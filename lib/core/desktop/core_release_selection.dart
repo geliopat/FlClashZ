@@ -190,7 +190,8 @@ final class CoreReleaseSelectionStore {
   Future<bool> restorePrevious({
     required Future<bool> Function() restart,
     bool Function()? healthy,
-  }) => _change(restore: true, restart: restart, healthy: healthy);
+    bool Function()? admit,
+  }) => _change(restore: true, restart: restart, healthy: healthy, admit: admit);
 
   Future<bool> _change({
     CoreReleaseRef? target,

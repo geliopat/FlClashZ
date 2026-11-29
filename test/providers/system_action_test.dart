@@ -260,6 +260,8 @@ void main() {
         expect(second, same(first));
         expect(notifier().exitRequested, isTrue);
         expect(notifier().isExiting, isFalse);
+        expect(await container.read(coreActionProvider.notifier).restartCore(), isFalse);
+        expect(await container.read(coreActionProvider.notifier).restartCore(repairHelper: true), isFalse);
         expect(action.calls, isEmpty);
         if (failed) {
           action.coreReleaseGate!.completeError(StateError('trial rolled back'));

@@ -249,7 +249,11 @@ class CoreAction extends _$CoreAction {
 
   /// [running] stands in for a run that a crash rolled back.
   Future<bool> restartCore({bool? running, bool repairHelper = false}) {
-    if (_exiting) return Future.value(false);
+    // Public requests must not enqueue work after exit is requested. The
+    // admitted release transaction still uses _restartCore for its rollback.
+    if (!ref.mounted || ref.read(systemActionProvider.notifier).exitRequested) {
+      return Future.value(false);
+    }
     final update = _coreReleaseOperation;
     if (update != null) {
       // A Helper repair must follow the exclusive core trial, not interrupt it.
@@ -365,15 +369,16 @@ class CoreAction extends _$CoreAction {
         ref.read(coreStatusProvider) == CoreStatus.connected;
 
     try {
+      bool canAdmit() => ref.mounted && !_exiting && !safeModeBuild &&
+          !ref.read(systemActionProvider.notifier).exitRequested &&
+          !ref.read(safeModeProvider) && (admit?.call() ?? true);
       final result = restore
-          ? await coreReleaseSelection.restorePrevious(restart: restart, healthy: healthy)
+          ? await coreReleaseSelection.restorePrevious(restart: restart, healthy: healthy, admit: canAdmit)
           : await coreReleaseSelection.activate(
               manifest!, bundledVersion: coreVersionDefine.isNotEmpty
                   ? coreVersionDefine : await _core.getCoreVersion(),
               restart: restart, healthy: healthy,
-              admit: () => ref.mounted && !_exiting && !safeModeBuild &&
-                  !ref.read(systemActionProvider.notifier).exitRequested &&
-                  !ref.read(safeModeProvider) && (admit?.call() ?? true),
+              admit: canAdmit,
             );
       outcome = result ? RecoveryOutcome.succeeded : RecoveryOutcome.failed;
       return result;

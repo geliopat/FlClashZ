@@ -51,6 +51,11 @@ void main() {
     }), isTrue);
     expect((await store.read()).current?.hash, manifest.hash);
     expect((await store.read()).pending, isFalse);
+    expect(await store.restorePrevious(admit: () => false, restart: () async {
+      fail('Revoked restoration must not restart');
+    }), isFalse);
+    expect((await store.read()).current?.hash, manifest.hash);
+    expect((await store.read()).pending, isFalse);
     expect(await store.restorePrevious(restart: () async {
       expect(await store.selectedForLaunch(), isNull);
       return true;
