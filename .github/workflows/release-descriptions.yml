@@ -28,7 +28,16 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
           if [[ "$REQUESTED_TAG" == all ]]; then
-            files=(docs/release-notes/v*.md)
+            # Candidate notes can exist before their release. Never create a
+            # release or fail the entire maintenance pass because of them.
+            gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false) | .tag_name' > "$RUNNER_TEMP/published-tags"
+            files=()
+            for file in docs/release-notes/v*.md; do
+              tag=$(basename "$file" .md)
+              if grep -Fxq "$tag" "$RUNNER_TEMP/published-tags"; then
+                files+=("$file")
+              fi
+            done
           else
             [[ "$REQUESTED_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
             files=("docs/release-notes/$REQUESTED_TAG.md")
@@ -42,7 +51,24 @@ jobs:
           done
           for file in "${files[@]}"; do
             tag=$(basename "$file" .md)
-            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file "$file"
+            gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json body --jq .body > "$RUNNER_TEMP/previous-notes.md"
+            # The versioned release pipeline appends the verified source and
+            # release commit; retain this exact provenance on later edits.
+            python3 - "$file" "$RUNNER_TEMP/previous-notes.md" "$RUNNER_TEMP/expected-notes.md" <<'PY'
+          import pathlib, re, sys
+          reviewed, previous, output = map(pathlib.Path, sys.argv[1:])
+          notes = reviewed.read_text(encoding="utf-8").rstrip()
+          existing = previous.read_text(encoding="utf-8").rstrip()
+          match = re.search(r"(?m)^Validated source: [0-9a-f]{40}\nRelease commit: [0-9a-f]{40}$", existing)
+          if match:
+              provenance = match.group(0)
+              if provenance not in notes:
+                  if re.search(r"(?m)^Release commit:", notes):
+                      raise SystemExit("Conflicting reviewed release provenance")
+                  notes += "\n\n" + provenance
+          output.write_text(notes + "\n", encoding="utf-8")
+          PY
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file "$RUNNER_TEMP/expected-notes.md"
             gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json body --jq .body > "$RUNNER_TEMP/actual-notes.md"
-            python3 -c 'import pathlib,sys; assert pathlib.Path(sys.argv[1]).read_text().rstrip() == pathlib.Path(sys.argv[2]).read_text().rstrip()' "$file" "$RUNNER_TEMP/actual-notes.md"
+            python3 -c 'import pathlib,sys; assert pathlib.Path(sys.argv[1]).read_text().rstrip() == pathlib.Path(sys.argv[2]).read_text().rstrip()' "$RUNNER_TEMP/expected-notes.md" "$RUNNER_TEMP/actual-notes.md"
           done
