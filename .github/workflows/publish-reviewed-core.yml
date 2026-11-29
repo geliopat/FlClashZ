@@ -1,0 +1,201 @@
+name: Publish independently reviewed core and verify public updater
+on:
+  workflow_dispatch:
+    inputs:
+      signed_run:
+        description: Successful Develop signed core acceptance run ID for this exact HEAD
+        type: string
+        required: true
+      core_version:
+        description: Exact independently signed core version
+        type: string
+        required: true
+      notes_ref:
+        description: Exact reviewed release-notes commit SHA in geliopat/Clash.Meta
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: flclashz-independent-core-signing
+  cancel-in-progress: false
+env:
+  SOURCE_RUN: ${{ inputs.signed_run }}
+  HOST_SHA: ${{ github.sha }}
+  CORE_VERSION: ${{ inputs.core_version }}
+  NOTES_REF: ${{ inputs.notes_ref }}
+  CORE_REPO: geliopat/Clash.Meta
+  TAG: flclashz-core-${{ inputs.core_version }}
+jobs:
+  publish:
+    if: github.repository == 'geliopat/FlClashZ' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      public_key: ${{ steps.verify.outputs.public_key }}
+      binary_hash: ${{ steps.verify.outputs.binary_hash }}
+      engine: ${{ steps.source.outputs.engine }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Retrieve exact successfully tested signed archive
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN" =~ ^[1-9][0-9]*$ && "$NOTES_REF" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$CORE_VERSION" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-z\.[1-9][0-9]*$ ]]
+          test "$(git rev-parse HEAD)" = "$HOST_SHA"
+          ENGINE_SHA=$(git rev-parse HEAD:core/third_party/mihomo)
+          [[ "$ENGINE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          grep -Fx "core_version: ${CORE_VERSION%%-*}" build_config.yaml
+          echo "ENGINE_SHA=$ENGINE_SHA" >> "$GITHUB_ENV"
+          echo "engine=$ENGINE_SHA" >> "$GITHUB_OUTPUT"
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN")
+          jq -e --arg sha "$HOST_SHA" '.head_sha == $sha and .head_branch == "develop" and .head_repository.full_name == "geliopat/FlClashZ" and .event == "workflow_dispatch" and .path == ".github/workflows/develop-signed-core.yml" and .status == "completed" and .conclusion == "success"' <<< "$run" >/dev/null
+          attempt=$(jq -er .run_attempt <<< "$run")
+          [[ "$attempt" =~ ^[1-9][0-9]*$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/attempts/$attempt/jobs?per_page=100" |
+            jq -e '.total_count == 6 and ([.jobs[] | select(.conclusion == "success") | .name] | sort == ["acceptance","core","installer / Test and build Windows Release","preflight","sign","signed-system"])' >/dev/null
+          artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/artifacts?per_page=100" | jq -ce --arg name "develop-signed-core-$attempt" '[.artifacts[] | select(.name == $name and .expired == false)] | select(length == 1) | .[0]')
+          id=$(jq -er .id <<< "$artifact")
+          digest=$(jq -er .digest <<< "$artifact")
+          size=$(jq -er .size_in_bytes <<< "$artifact")
+          [[ "$id" =~ ^[1-9][0-9]*$ && "$digest" =~ ^sha256:[0-9a-f]{64}$ && "$size" =~ ^[1-9][0-9]*$ ]]
+          (( size <= 300*1024*1024 ))
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/reviewed-core.zip"
+          printf '%s  %s\n' "${digest#sha256:}" "$RUNNER_TEMP/reviewed-core.zip" | sha256sum --check --status
+          echo "SIGNED_ARTIFACT=$id" >> "$GITHUB_ENV"
+          echo "SIGNED_ARTIFACT_DIGEST=$digest" >> "$GITHUB_ENV"
+          mkdir "$RUNNER_TEMP/reviewed-core"
+          python3 - <<'PY'
+          import os, pathlib, stat, zipfile
+          root = pathlib.Path(os.environ["RUNNER_TEMP"])
+          limits = {"FlClashCore.exe":256*1024*1024,"core-manifest.json":16384}
+          with zipfile.ZipFile(root / "reviewed-core.zip") as z:
+              entries = z.infolist()
+              if len(entries) != 2 or {e.filename for e in entries} != set(limits):
+                  raise SystemExit("Unexpected archive entries")
+              for e in entries:
+                  if e.is_dir() or stat.S_ISLNK(e.external_attr >> 16) or not 0 < e.file_size <= limits[e.filename]:
+                      raise SystemExit("Invalid archive entry")
+                  with z.open(e) as src, (root / "reviewed-core" / e.filename).open("xb") as dst:
+                      remaining = e.file_size
+                      while remaining:
+                          chunk = src.read(min(remaining, 1024*1024))
+                          if not chunk: raise SystemExit("Truncated archive")
+                          dst.write(chunk)
+                          remaining -= len(chunk)
+                      if src.read(1): raise SystemExit("Oversized archive")
+          PY
+      - name: Reverify exact signed binary without signing again
+        id: verify
+        env:
+          CORE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          PIN: ${{ vars.FLCLASHZ_UPDATE_PUBLIC_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, hashlib, json, os, pathlib, subprocess, tempfile
+          root = pathlib.Path(os.environ["RUNNER_TEMP"]) / "reviewed-core"
+          m = json.loads((root / "core-manifest.json").read_text())
+          expected = dict(schema=1, product="FlClashZ-core",version=os.environ["CORE_VERSION"],mihomoVersion=os.environ["CORE_VERSION"].split("-")[0],engineRevision=os.environ["ENGINE_SHA"],hostRevision=os.environ["HOST_SHA"],ipcRevision=1,os="windows",arch="amd64",name="FlClashCore.exe",url="https://github.com/geliopat/Clash.Meta/releases/download/"+os.environ["TAG"]+"/FlClashCore.exe")
+          if any(m.get(k) != v for k,v in expected.items()): raise SystemExit("Unexpected signed identity")
+          f = root / "FlClashCore.exe"
+          with f.open("rb") as stream:
+              if hashlib.file_digest(stream,"sha256").hexdigest() != m["sha256"] or f.stat().st_size != m["size"]: raise SystemExit("Binary mismatch")
+          seed = base64.b64decode(os.environ["CORE_SIGNING_KEY"].strip(),validate=True)
+          if len(seed) != 32: raise SystemExit("Invalid signing seed")
+          pub = subprocess.run(["openssl","pkey","-inform","DER","-pubout","-outform","DER"],input=bytes.fromhex("302e020100300506032b657004220420")+seed,capture_output=True,check=True).stdout
+          if len(pub)!=44 or not pub.startswith(bytes.fromhex("302a300506032b6570032100")): raise SystemExit("Invalid public key")
+          key=base64.b64encode(pub[-32:]).decode()
+          if os.environ["PIN"].strip() and os.environ["PIN"].strip()!=key: raise SystemExit("Public key mismatch")
+          fields="schema product version mihomoVersion engineRevision hostRevision ipcRevision os arch name size sha256".split()
+          msg=("flclashz-core-manifest-v1\n"+"\n".join(str(m[k]) for k in fields)+"\n").encode()
+          with tempfile.TemporaryDirectory() as temp:
+              p=pathlib.Path(temp)
+              (p/"pub").write_bytes(pub)
+              (p/"msg").write_bytes(msg)
+              (p/"sig").write_bytes(base64.b64decode(m["signature"],validate=True))
+              subprocess.run(["openssl","pkeyutl","-verify","-pubin","-keyform","DER","-inkey",str(p/"pub"),"-rawin","-in",str(p/"msg"),"-sigfile",str(p/"sig")],check=True)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+              out.write("public_key="+key+"\nbinary_hash="+m["sha256"]+"\n")
+          PY
+      - name: Publish reviewed notes with exactly the signed assets
+        env:
+          GH_TOKEN: ${{ secrets.CORE_RELEASE_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN"
+          test "$(gh api "repos/$CORE_REPO/commits/$ENGINE_SHA" --jq .sha)" = "$ENGINE_SHA"
+          test "$(gh api "repos/$CORE_REPO/commits/$NOTES_REF" --jq .sha)" = "$NOTES_REF"
+          gh api --method GET "repos/$CORE_REPO/contents/docs/release-notes/$TAG.md" -f ref="$NOTES_REF" | jq -er 'select(.type == "file" and .encoding == "base64" and .size > 0 and .size <= 65536) | .content' | base64 --decode > "$RUNNER_TEMP/reviewed-notes.md"
+          grep -Fx "# $TAG" "$RUNNER_TEMP/reviewed-notes.md"
+          if grep -Fxq '## Verified release provenance' "$RUNNER_TEMP/reviewed-notes.md"; then echo 'Reviewed notes must not contain generated provenance'; exit 1; fi
+          gh api --paginate "repos/$CORE_REPO/releases?per_page=100" --jq '.[].tag_name' > "$RUNNER_TEMP/core-tags"
+          python3 - "$TAG" "$RUNNER_TEMP/core-tags" <<'PY'
+          import pathlib, re, sys
+          pattern = r'flclashz-core-v(\d+)\.(\d+)\.(\d+)-z\.(\d+)'
+          target = tuple(map(int, re.fullmatch(pattern, sys.argv[1]).groups()))
+          for tag in pathlib.Path(sys.argv[2]).read_text().splitlines():
+              match = re.fullmatch(pattern, tag)
+              if match and tuple(map(int, match.groups())) >= target:
+                  raise SystemExit('Same or newer release already exists: ' + tag)
+          PY
+          if git ls-remote --exit-code --tags "https://github.com/$CORE_REPO.git" "refs/tags/$TAG" >/dev/null; then
+            echo 'Refusing to replace existing tag'; exit 1
+          else
+            status=$?; test "$status" = 2
+          fi
+          notes="$RUNNER_TEMP/release-notes.md"
+          cat "$RUNNER_TEMP/reviewed-notes.md" > "$notes"
+          printf '\n\n## Verified release provenance\n\nMihomo revision: %s\n\nHost adapter revision: %s\n\nIPC revision: 1; Windows amd64.\n\nReviewed notes revision: %s\n\nSigned acceptance: https://github.com/geliopat/FlClashZ/actions/runs/%s\n\nArtifact: %s (%s)\n' "$ENGINE_SHA" "$HOST_SHA" "$NOTES_REF" "$SOURCE_RUN" "$SIGNED_ARTIFACT" "$SIGNED_ARTIFACT_DIGEST" >> "$notes"
+          cd "$RUNNER_TEMP/reviewed-core"
+          gh release create "$TAG" FlClashCore.exe core-manifest.json --repo "$CORE_REPO" --target "$ENGINE_SHA" --draft --title "FlClashZ core $CORE_VERSION" --notes-file "$notes"
+          gh release view "$TAG" --repo "$CORE_REPO" --json isDraft,tagName,body,assets > "$RUNNER_TEMP/draft.json"
+          jq -e --arg tag "$TAG" '.isDraft and .tagName == $tag and ([.assets[].name] | sort == ["FlClashCore.exe","core-manifest.json"])' "$RUNNER_TEMP/draft.json" >/dev/null
+          python3 -c 'import json,pathlib,sys; assert json.loads(pathlib.Path(sys.argv[1]).read_text())["body"].rstrip() == pathlib.Path(sys.argv[2]).read_text().rstrip()' "$RUNNER_TEMP/draft.json" "$notes"
+          mkdir "$RUNNER_TEMP/check-upload"
+          gh release download "$TAG" --repo "$CORE_REPO" --pattern FlClashCore.exe --pattern core-manifest.json --dir "$RUNNER_TEMP/check-upload"
+          cmp FlClashCore.exe "$RUNNER_TEMP/check-upload/FlClashCore.exe"
+          cmp core-manifest.json "$RUNNER_TEMP/check-upload/core-manifest.json"
+          gh release edit "$TAG" --repo "$CORE_REPO" --draft=false --latest
+          test "$(gh api "repos/$CORE_REPO/releases/latest" --jq .tag_name)" = "$TAG"
+          gh api "repos/$CORE_REPO/releases/tags/$TAG" > "$RUNNER_TEMP/published.json"
+          python3 -c 'import json,pathlib,sys; a=json.loads(pathlib.Path(sys.argv[1]).read_text()); assert not a["draft"] and a["body"].rstrip() == pathlib.Path(sys.argv[2]).read_text().rstrip()' "$RUNNER_TEMP/published.json" "$notes"
+          echo "Published $TAG from audited signed artifact $SIGNED_ARTIFACT." >> "$GITHUB_STEP_SUMMARY"
+  public-updater:
+    needs: publish
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      FLCLASHZ_TEST_PUBLIC_CORE: '1'
+      FLCLASHZ_EXPECTED_CORE_VERSION: ${{ inputs.core_version }}
+      FLCLASHZ_EXPECTED_ENGINE_SHA: ${{ needs.publish.outputs.engine }}
+      FLCLASHZ_EXPECTED_HOST_SHA: ${{ github.sha }}
+      FLCLASHZ_EXPECTED_CORE_SHA256: ${{ needs.publish.outputs.binary_hash }}
+      FLCLASHZ_UPDATE_PUBLIC_KEY: ${{ needs.publish.outputs.public_key }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.6'
+          cache: true
+      - run: flutter pub get
+      - name: Check public latest using production downloader
+        shell: pwsh
+        run: |
+          if (!$env:FLCLASHZ_UPDATE_PUBLIC_KEY -or !$env:FLCLASHZ_EXPECTED_CORE_SHA256) { throw 'Missing verified publication identity' }
+          flutter test --no-pub "--dart-define=FLCLASHZ_UPDATE_PUBLIC_KEY=$env:FLCLASHZ_UPDATE_PUBLIC_KEY" test/features/update/public_core_release_test.dart
+          if ($LASTEXITCODE -ne 0) { throw 'Public updater acceptance failed' }
