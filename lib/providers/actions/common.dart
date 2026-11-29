@@ -304,20 +304,21 @@ class CommonAction extends _$CommonAction {
         clientError = compactError(error);
       }
     }
+    String? coreNotes;
     Future<void> coreCheck() async {
       if (!system.isWindows) return;
       final result = await checkComponent(() => _findCoreUpdate(updater, sources.$3));
       core = result.offer;
       if (result.error != null) coreError = compactError(result.error!);
-    }
-    String? coreNotes;
-    Future<bool> check() async {
-      await Future.wait([clientCheck(), coreCheck()]);
-      if (current() && core != null) {
+      final offer = result.offer;
+      if (current() && offer != null) {
         coreNotes = await fetchPublishedReleaseNotes(
-          repository: 'geliopat/Clash.Meta', tag: 'flclashz-core-${core!.manifest.version.value}',
+          repository: 'geliopat/Clash.Meta', tag: 'flclashz-core-${offer.manifest.version.value}',
           downloader: updater.downloader);
       }
+    }
+    Future<bool> check() async {
+      await Future.wait([clientCheck(), coreCheck()]);
       return true;
     }
     if (_componentUpdates.manual) {
