@@ -133,6 +133,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
           final layout = DashboardDensity.of(room);
           // The provider's few cards stay a column at any width: the grid
           // would stretch each over a row sized for the standard cards.
+          final adaptive = platform == SupportPlatform.Windows;
           final grid = layout.isDesktop && !providerMode;
           _wide = grid;
           final arranged = editing
@@ -140,6 +141,17 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
               : grid && !chosen
               ? wideDashboardWidgetsOf(platform)
               : null;
+          if (adaptive && !editing) {
+            return DashboardDensityScope(
+              density: DashboardDensity.mobile, scale: scale,
+              child: AdaptiveDashboardScope(child: _MobileDashboard(
+                platform: platform, arranged: arranged, gap: gap,
+                editing: false, providerMode: providerMode,
+                zapretWidgetEnabled: zapretWidgetEnabled,
+                cardKeyOf: _cardKeyOf, onDone: () => _setEditing(false, platform),
+              )),
+            );
+          }
           if (grid && !editing) {
             return DashboardDensityScope(
               density: layout,
@@ -280,6 +292,15 @@ class _MobileDashboard extends ConsumerWidget {
                 onDone: onDone,
               );
             }
+            if (platform == SupportPlatform.Windows) {
+              return SliverPadding(
+                padding: EdgeInsets.fromLTRB(16, top, 16, bottom),
+                sliver: SliverToBoxAdapter(child: _AdaptiveCards(
+                  widgets: widgets, gap: gap, providerMode: providerMode,
+                  cardKeyOf: cardKeyOf,
+                )),
+              );
+            }
             return SliverPadding(
               padding: EdgeInsets.fromLTRB(side, top, side, bottom),
               // A lazy list estimates the cards it has not laid out from the
@@ -342,5 +363,83 @@ class _MobileDashboard extends ConsumerWidget {
         ),
       ],
     );
+  }
+}
+
+
+/// Explicit preferred content widths avoid intrinsic layout on cards that
+/// contain LayoutBuilder, charts and scrollables. Dynamic labels are measured
+/// once per changed model, not by a second layout of every live card.
+class _AdaptiveCards extends ConsumerWidget {
+  const _AdaptiveCards({required this.widgets, required this.gap,
+    required this.providerMode, required this.cardKeyOf});
+  final List<DashboardWidget> widgets;
+  final double gap;
+  final bool providerMode;
+  final GlobalKey Function(DashboardWidget) cardKeyOf;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scale = DashboardDensityScope.scaleOf(context);
+    final labels = <String>[];
+    if (widgets.contains(DashboardWidget.profiles)) {
+      labels.add(ref.watch(currentProfileProvider.select((p) => p?.realLabel)) ?? '');
+    }
+    if (widgets.contains(DashboardWidget.proxyGroups) ||
+        (providerMode && widgets.contains(DashboardWidget.currentOutbound))) {
+      for (final group in ref.watch(currentGroupsStateProvider).value) {
+        labels.add(group.name);
+        final selected = ref.watch(selectedProxyNameProvider(group.name));
+        if (selected != null) labels.add(selected);
+      }
+    }
+    if (widgets.contains(DashboardWidget.zapret)) {
+      final strategy = ref.watch(zapretControllerProvider.select((s) {
+        final id = s.running ? s.activeStrategyId : s.selectedStrategyId;
+        return s.strategies.where((item) => item.id == id).firstOrNull?.name;
+      }));
+      if (strategy != null) labels.add(strategy);
+    }
+    double preferred = 300 * scale;
+    for (final widget in widgets) {
+      final base = switch (widget) {
+        DashboardWidget.currentOutbound => providerMode ? 340.0 : 420.0,
+        DashboardWidget.zapret => 400.0,
+        DashboardWidget.networkSpeed => 420.0,
+        DashboardWidget.profiles => 340.0,
+        _ => 320.0,
+      };
+      preferred = math.max(preferred, base * scale);
+      labels.add(widget.label(context));
+    }
+    final painter = TextPainter(textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context), maxLines: 1);
+    try {
+      for (final label in labels) {
+        painter.text = TextSpan(text: label, style: const TextStyle(fontSize: 14));
+        painter.layout();
+        preferred = math.max(preferred, painter.width + 130 * scale);
+      }
+    } finally {
+      painter.dispose();
+    }
+    preferred = math.min(preferred, 640 * scale);
+    return LayoutBuilder(builder: (context, constraints) {
+      final size = adaptiveDashboardSize(available: constraints.maxWidth,
+        preferred: preferred, gap: gap);
+      final total = size.width * size.columns + gap * (size.columns - 1);
+      return Center(child: SizedBox(width: total, child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (providerMode) const Padding(
+            padding: EdgeInsets.only(bottom: 12), child: ProviderHeader()),
+          Wrap(spacing: gap, runSpacing: gap, children: [
+            for (final widget in widgets)
+              SizedBox(width: size.width, child: RepaintBoundary(
+                key: cardKeyOf(widget), child: widget.card)),
+          ]),
+        ],
+      )));
+    });
   }
 }

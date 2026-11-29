@@ -330,3 +330,135 @@ class _SignalBars extends StatelessWidget {
     );
   }
 }
+
+
+/// Compact Windows group list. A load balancer has no fixed leaf: never
+/// display a sampled exit IP or country as if it were a permanent selection.
+class CompactServerGroupsCard extends ConsumerWidget {
+  const CompactServerGroupsCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final groups = ref.watch(currentGroupsStateProvider).value;
+    final hideIp = ref.watch(appSettingProvider.select((s) => s.hideIp));
+    final connected = ref.watch(coreStatusProvider) == CoreStatus.connected;
+    final running = ref.watch(isStartProvider);
+    return DashboardCard(
+      semanticLabel: context.appLocalizations.proxyGroup,
+      child: Column(mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DashboardCardHeader(glyph: AppGlyphs.layers,
+            title: context.appLocalizations.proxyGroup,
+            trailing: [DashboardIconButton(glyph: AppGlyphs.listChecks,
+              tooltip: context.appLocalizations.changeServer,
+              onPressed: groups.isEmpty ? null : () => showProxiesSheet(context))]),
+          if (groups.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Text(context.appLocalizations.proxyGroupsAfterStart)),
+          for (final group in groups)
+            _CompactGroupRow(key: ValueKey(group.name), group: group,
+              showIp: !hideIp && running && connected),
+        ],
+      ),
+    );
+  }
+}
+
+class _CompactGroupRow extends ConsumerWidget {
+  const _CompactGroupRow({super.key, required this.group, required this.showIp});
+  final Group group;
+  final bool showIp;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selected = ref.watch(selectedProxyNameProvider(group.name)) ?? '';
+    final target = group.type == GroupType.LoadBalance ? group.name : selected;
+    final leaf = target.isEmpty ? null : ref.watch(realSelectedProxyStateProvider(target));
+    final name = leaf?.proxyName ?? target;
+    final catalog = ref.watch(groupsProvider);
+    final terminal = catalog.getGroup(name);
+    final balancer = terminal?.type == GroupType.LoadBalance;
+    final fixed = name.isNotEmpty && terminal == null;
+    final flag = fixed ? name.flagCountryCode : null;
+    final url = leaf?.testUrl ?? group.testUrl;
+    final delay = name.isEmpty ? null : ref.watch(delayProvider(proxyName: name, testUrl: url));
+    final phase = name.isEmpty ? null : ref.watch(delayTestPhaseProvider(proxyName: name, testUrl: url));
+    final proxy = group.all.where((p) => p.name == target).firstOrNull ??
+      catalog.expand((g) => g.all).where((p) => p.name == name).firstOrNull;
+    final canTest = proxy != null && phase == null &&
+      ref.watch(coreStatusProvider) == CoreStatus.connected;
+    return Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Row(
+      spacing: 8,
+      children: [
+        Expanded(child: InkWell(
+          onTap: () => showProxiesSheet(context, groupName: group.name),
+          child: Row(spacing: 8, children: [
+            CountryBadge(countryCode: flag, size: 24, active: true,
+              checking: false, onRefresh: null),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min, children: [
+                EmojiText(group.name, maxLines: 2, overflow: TextOverflow.ellipsis,
+                  style: AppTextStyle.subheadline.of(context, emphasized: true)),
+                EmojiText(name.isEmpty ? '—' : name.withoutLeadingFlag,
+                  maxLines: 2, overflow: TextOverflow.ellipsis,
+                  style: DashboardText.label(context)),
+                if (showIp && fixed && !balancer) _CompactGroupIp(target: name),
+              ])),
+          ]),
+        )),
+        Tooltip(message: context.appLocalizations.delayTest,
+          child: InkWell(
+            onTap: canTest ? () => ref.read(proxiesActionProvider.notifier)
+              .proxyDelayTest(proxy, url) : null,
+            child: ConstrainedBox(constraints: const BoxConstraints(minWidth: 52, minHeight: 32),
+              child: Center(child: phase != null ? const CommonCircleLoading(size: 14)
+                : Text(delay == null || delay == 0 ? '—' : delay < 0 ? '×' : '$delay ms',
+                    style: DashboardText.figure(context, AppTextStyle.caption1,
+                      color: context.colorScheme.delayColor(delay) ?? context.colorScheme.onSurfaceVariant)))),
+          )),
+      ],
+    ));
+  }
+}
+
+class _CompactGroupIp extends ConsumerStatefulWidget {
+  const _CompactGroupIp({required this.target});
+  final String target;
+  @override
+  ConsumerState<_CompactGroupIp> createState() => _CompactGroupIpState();
+}
+
+class _CompactGroupIpState extends ConsumerState<_CompactGroupIp> {
+  late final OutboundIpProbe _probe = ref.read(outboundIpProbeProvider.notifier);
+  String? _watched;
+
+  void _sync() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || ref.read(appSettingProvider).hideIp) return;
+      final target = widget.target;
+      if (_watched == target) return;
+      if (_watched case final previous?) _probe.unwatch(previous);
+      _watched = target;
+      _probe.watch(target);
+    });
+  }
+
+  @override
+  void initState() { super.initState(); _sync(); }
+  @override
+  void didUpdateWidget(covariant _CompactGroupIp oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.target != widget.target) _sync();
+  }
+  @override
+  void dispose() {
+    if (_watched case final previous?) _probe.unwatch(previous);
+    super.dispose();
+  }
+  @override
+  Widget build(BuildContext context) {
+    final value = ref.watch(outboundIpProbeProvider.select((s) => s.entryOf(widget.target).value));
+    return value == null ? const SizedBox.shrink() : Text(value.ip,
+      maxLines: 1, overflow: TextOverflow.ellipsis, style: DashboardText.label(context));
+  }
+}

@@ -31,6 +31,17 @@ const _everyCard = [
 ];
 
 void main() {
+  test('adaptive dashboard shares width and fits at most two columns', () {
+    expect(adaptiveDashboardSize(available: 300, preferred: 400, gap: 16),
+      (width: 300.0, columns: 1));
+    expect(adaptiveDashboardSize(available: 815, preferred: 400, gap: 16),
+      (width: 400.0, columns: 1));
+    expect(adaptiveDashboardSize(available: 816, preferred: 400, gap: 16),
+      (width: 400.0, columns: 2));
+    expect(adaptiveDashboardSize(available: 2000, preferred: 400, gap: 16),
+      (width: 400.0, columns: 2));
+  });
+
   test('the window picks the density', () {
     DashboardDensity of(double width, double height) =>
         DashboardDensity.of(Size(width, height));

@@ -61,3 +61,27 @@ class DashboardDensityScope extends InheritedWidget {
   bool updateShouldNotify(DashboardDensityScope oldWidget) =>
       density != oldWidget.density || scale != oldWidget.scale;
 }
+
+
+/// A shared content-driven preferred width, capped to keep long labels from
+/// expanding the entire dashboard indefinitely. A narrow window may shrink
+/// below the preferred width; two columns are used only when both fit.
+({double width, int columns}) adaptiveDashboardSize({
+  required double available,
+  required double preferred,
+  required double gap,
+}) {
+  final room = math.max(0.0, available);
+  final width = math.min(room, preferred);
+  return (width: width, columns: room >= preferred * 2 + gap ? 2 : 1);
+}
+
+class AdaptiveDashboardScope extends InheritedWidget {
+  const AdaptiveDashboardScope({super.key, required super.child});
+
+  static bool of(BuildContext context) =>
+    context.dependOnInheritedWidgetOfExactType<AdaptiveDashboardScope>() != null;
+
+  @override
+  bool updateShouldNotify(AdaptiveDashboardScope oldWidget) => false;
+}

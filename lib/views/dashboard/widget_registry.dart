@@ -3,6 +3,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/widgets/widgets.dart';
+import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,7 +17,7 @@ extension DashboardWidgetView on DashboardWidget {
     DashboardWidget.networkTakeover => const NetworkTakeoverCard(),
     DashboardWidget.serviceStatus => const ServiceStatusCard(),
     DashboardWidget.profiles => const ProfilesCard(),
-    DashboardWidget.proxyGroups => const ProxyGroupsCard(),
+    DashboardWidget.proxyGroups => const _GroupListCard(),
     DashboardWidget.connectionStats => const ConnectionStatsCard(),
     DashboardWidget.intranetIp => const IntranetIpCard(),
     DashboardWidget.memoryInfo => const MemoryInfo(),
@@ -88,8 +89,15 @@ class _StatusCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
       ref.watch(providerModeProvider)
-      ? const ServerLocationCard()
+      ? (AdaptiveDashboardScope.of(context) ? const CompactServerGroupsCard() : const ServerLocationCard())
       : const CurrentOutboundCard();
+}
+
+class _GroupListCard extends StatelessWidget {
+  const _GroupListCard();
+  @override
+  Widget build(BuildContext context) => AdaptiveDashboardScope.of(context)
+    ? const CompactServerGroupsCard() : const ProxyGroupsCard();
 }
 
 /// The saved cards with the status card, unless [providerMode] lets it go,
