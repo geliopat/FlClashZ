@@ -2,6 +2,8 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/providers/outbound_ip.dart';
+import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/widgets/card.dart';
@@ -27,6 +29,26 @@ Group _group(String name, List<String> proxies, {String? now}) => Group(
   all: [for (final proxy in proxies) Proxy(name: proxy, type: 'ss')],
 );
 
+class _CompactIps extends OutboundIpProbe {
+  final watched = <String>{};
+  final requests = <String>[];
+
+  @override
+  RoutedProbeState<String, IpInfo> build() => const RoutedProbeState({
+    'Node': ProbeEntry(phase: ProbePhase.fresh,
+      value: IpInfo(ip: '203.0.113.9', countryCode: 'GB')),
+  });
+
+  @override
+  void watch(String target) {
+    watched.add(target);
+    requests.add(target);
+  }
+
+  @override
+  void unwatch(String target) => watched.remove(target);
+}
+
 void main() {
   late ProviderContainer container;
 
@@ -43,6 +65,7 @@ void main() {
           ]),
         ),
         coreStatusProvider.overrideWithBuild((_, _) => CoreStatus.connected),
+        outboundIpProbeProvider.overrideWith(_CompactIps.new),
       ],
     );
     globalState.container = container;
@@ -62,11 +85,14 @@ void main() {
     Size size = const Size(1200, 1000),
     double? width,
     double height = 420,
+    double textScale = 1,
     Widget card = const ProxyGroupsCard(),
   }) async {
     container.read(viewSizeProvider.notifier).value = size;
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final desktop = density.isDesktop;
@@ -82,7 +108,7 @@ void main() {
                 height: desktop ? height : null,
                 child: DashboardDensityScope(
                   density: density,
-                  scale: 1,
+                  scale: textScale,
                   child: card,
                 ),
               ),
@@ -132,6 +158,35 @@ void main() {
     await tester.pump();
     expect(name('Node'), findsNothing);
     expect(find.text('87 ms'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('compact groups hide IP and stop following it at large text scale', (tester) async {
+    const longLabel = 'Очень длинное название группы для проверки переноса строк и масштаба';
+    container.listen(runTimeProvider, (_, _) {});
+    container.read(runTimeProvider.notifier).value = 1;
+    container.read(groupsProvider.notifier).value = [
+      _group(longLabel, ['Node'], now: 'Node'),
+    ];
+    void hide(bool value) => container.read(appSettingProvider.notifier)
+      .update((state) => state.copyWith(hideIp: value));
+    hide(true);
+    await pumpCard(tester, density: DashboardDensity.mobile, width: 360,
+      textScale: 1.5, card: const CompactServerGroupsCard());
+    final ips = container.read(outboundIpProbeProvider.notifier) as _CompactIps;
+    expect(name(longLabel), findsOneWidget);
+    expect(find.text('203.0.113.9'), findsNothing);
+    expect(ips.requests, isEmpty);
+    hide(false);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('203.0.113.9'), findsOneWidget);
+    expect(ips.requests, ['Node']);
+    hide(true);
+    await tester.pump();
+    expect(find.text('203.0.113.9'), findsNothing);
+    expect(ips.watched, isEmpty);
+    expect(ips.requests, ['Node']);
     expect(tester.takeException(), isNull);
   });
 

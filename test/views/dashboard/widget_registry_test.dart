@@ -49,6 +49,17 @@ void main() {
     );
   });
 
+  test('Windows Zapret is fixed only outside ProviderMode', () {
+    const zapret = DashboardWidget.zapret;
+    const platform = SupportPlatform.Windows;
+    expect(withFixedCards([status], announcement: false,
+      platform: platform), contains(zapret));
+    expect(zapret.removable(providerMode: false, platform: platform), isFalse);
+    expect(withFixedCards([speed], announcement: false,
+      providerMode: true, platform: platform), isNot(contains(zapret)));
+    expect(zapret.removable(providerMode: true, platform: platform), isTrue);
+  });
+
   test('leaves the announcement out while the subscription sends none', () {
     expect(
       withFixedCards(const [speed, announcement, status], announcement: false),

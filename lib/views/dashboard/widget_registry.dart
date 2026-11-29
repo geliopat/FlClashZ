@@ -78,7 +78,7 @@ extension DashboardWidgetView on DashboardWidget {
   }) =>
       (providerMode || this != DashboardWidget.currentOutbound) &&
       this != DashboardWidget.announcement &&
-      !(platform == SupportPlatform.Windows &&
+      !(platform == SupportPlatform.Windows && !providerMode &&
           this == DashboardWidget.zapret);
 }
 
