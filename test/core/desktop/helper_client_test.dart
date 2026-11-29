@@ -417,6 +417,24 @@ void main() {
     },
   );
 
+  test('Helper ping and commands do not follow redirects and bound sending', () async {
+    final adapter = _ResponseAdapter((options) {
+      expect(options.followRedirects, isFalse);
+      expect(options.sendTimeout, options.receiveTimeout);
+      return ResponseBody.fromString('', HttpStatus.temporaryRedirect,
+        headers: {HttpHeaders.locationHeader: ['http://127.0.0.1:50124/']});
+    });
+    final client = _client(adapter);
+
+    expect(await client.readiness(), HelperReadiness.notReady);
+    await expectLater(
+      client.start(address: 'test-address', sessionId: _sessionId),
+      throwsA(isA<HelperException>()),
+    );
+    await expectLater(client.stop(_sessionId), throwsA(isA<HelperException>()));
+    expect(adapter.requestCount, 3);
+  });
+
   test('start waits longer than a ping for the Helper to answer', () async {
     Duration? receiveTimeout;
     final client = _client(

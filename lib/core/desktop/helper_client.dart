@@ -1019,7 +1019,10 @@ final class HelperClient {
     return Options(
       responseType: responseType,
       connectTimeout: const Duration(milliseconds: 300),
+      sendTimeout: receiveTimeout,
       receiveTimeout: receiveTimeout,
+      // The service is strictly local; a redirect is not a Helper reply.
+      followRedirects: false,
       // The Helper reports readiness via non-2xx (400, 409, ...), so only
       // transport errors should surface as DioExceptions.
       validateStatus: acceptAnyStatus ? (_) => true : null,
