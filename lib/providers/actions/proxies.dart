@@ -744,17 +744,13 @@ class ProxiesAction extends _$ProxiesAction {
     List<_DelayTestBatch> batches,
   ) {
     final groups = ref.read(groupsProvider);
-    final selectedMap = ref.read(selectedMapProvider);
+    final resolver = ProxySelectionResolver(groups, ref.read(selectedMapProvider));
     final seen = <String>{};
     final targets = <_DelayTestTarget>[];
     for (final batch in batches) {
       final fallbackTestUrl = ref.read(realTestUrlProvider(batch.testUrl));
       for (final proxy in batch.proxies) {
-        final state = computeRealSelectedProxyState(
-          proxy.name,
-          groups: groups,
-          selectedMap: selectedMap,
-        );
+        final state = resolver.resolve(proxy.name);
         if (state.proxyName.isEmpty) {
           continue;
         }
@@ -803,12 +799,10 @@ class ProxiesAction extends _$ProxiesAction {
       final intervals = ref.read(autoDelayProvider);
       if (intervals.active == 0 && intervals.others == 0) return;
       final groups = ref.read(groupsProvider);
-      final selected = ref.read(selectedMapProvider);
+      final resolver = ProxySelectionResolver(groups, ref.read(selectedMapProvider));
       final active = <String>{
-        for (final group in groups)
-          computeRealSelectedProxyState(group.name, groups: groups,
-              selectedMap: selected).proxyName,
-      };
+        for (final group in groups) resolver.resolve(group.name).proxyName,
+      }..remove('');
       final now = DateTime.now();
       final targets = _resolveDelayTestTargets(autoDelayBatches(groups))
           .where((target) => isAutoDelayProbeable(target.proxyName) &&

@@ -149,6 +149,26 @@ void main() {
         selectedMap: {}).proxyName, isEmpty);
     });
 
+    test('batch resolver preserves leaf and balancer keys and ignores cyclic delay entries', () {
+      const groups = [
+        Group(name: 'Root', type: GroupType.Selector, now: 'Pool'),
+        Group(name: 'Pool', type: GroupType.LoadBalance, now: 'Node',
+          testUrl: 'https://example.com/pool'),
+        Group(name: 'Cycle', type: GroupType.Selector, now: 'Cycle'),
+      ];
+      final resolver = ProxySelectionResolver(groups, {});
+      expect(resolver.resolve('Root').proxyName, 'Pool');
+      expect(resolver.resolve('Node').proxyName, 'Node');
+      expect(resolver.resolve('DIRECT').proxyName, 'DIRECT');
+      expect(resolver.resolve('Cycle').proxyName, isEmpty);
+      expect(resolver.delay('Root', 'https://example.com', {
+        'https://example.com/pool': {'Pool': 45},
+      }).delay, 45);
+      expect(resolver.delay('Cycle', 'https://example.com', {
+        'https://example.com': {'': 999},
+      }).delay, 0);
+    });
+
     test('Selector group prefers selectedMap value over realNow', () {
       final groups = [
         const Group(

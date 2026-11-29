@@ -68,22 +68,17 @@ List<Group> computeSort({
   required Map<String, String> selectedMap,
   required String defaultTestUrl,
 }) {
+  final resolver = sortType == ProxiesSortType.delay
+      ? ProxySelectionResolver(groups, selectedMap)
+      : null;
   List<Proxy> sortOfDelay({
-    required List<Group> groups,
     required List<Proxy> proxies,
     required DelayMap delayMap,
-    required Map<String, String> selectedMap,
     required String testUrl,
   }) {
     final delayStates = {
       for (final proxy in proxies)
-        proxy.name: computeProxyDelayState(
-          proxyName: proxy.name,
-          testUrl: testUrl,
-          groups: groups,
-          selectedMap: selectedMap,
-          delayMap: delayMap,
-        ),
+        proxy.name: resolver!.delay(proxy.name, testUrl, delayMap),
     };
     return List.of(proxies)
       ..sort((a, b) => delayStates[a.name]!.compareTo(delayStates[b.name]!));
@@ -98,10 +93,8 @@ List<Group> computeSort({
     final newProxies = switch (sortType) {
       ProxiesSortType.none => defaultProxyOrder(proxies, groups),
       ProxiesSortType.delay => sortOfDelay(
-        groups: groups,
         proxies: proxies,
         delayMap: delayMap,
-        selectedMap: selectedMap,
         testUrl: group.testUrl.takeFirstValid([defaultTestUrl]),
       ),
       ProxiesSortType.name => sortOfName(proxies),
@@ -129,6 +122,7 @@ List<Group> computeHideTimeout({
   required String defaultTestUrl,
 }) {
   final realStates = <String, SelectedProxyState>{};
+  final resolver = ProxySelectionResolver(allGroups, selectedMap);
   final proxyTypes = {
     for (final group in allGroups)
       for (final proxy in group.all) proxy.name: proxy.type,
@@ -148,11 +142,7 @@ List<Group> computeHideTimeout({
       }
       final state = realStates.putIfAbsent(
         proxy.name,
-        () => computeRealSelectedProxyState(
-          proxy.name,
-          groups: allGroups,
-          selectedMap: selectedMap,
-        ),
+        () => resolver.resolve(proxy.name),
       );
       if (_unprobeableProxyTypes.contains(proxyTypes[state.proxyName])) {
         return true;
@@ -165,44 +155,57 @@ List<Group> computeHideTimeout({
   }).toList();
 }
 
+/// Resolve many names against one immutable-in-practice group snapshot.
+/// A fresh resolver is created for each sort, visibility or probe batch;
+/// dynamic picks are never cached across changes to that snapshot.
+class ProxySelectionResolver {
+  ProxySelectionResolver(List<Group> groups, this._selectedMap)
+      : _catalog = {for (final group in groups) group.name: group};
+
+  final Map<String, Group> _catalog;
+  final Map<String, String> _selectedMap;
+
+  SelectedProxyState resolve(String proxyName) =>
+      resolveState(SelectedProxyState(proxyName: proxyName));
+
+  SelectedProxyState resolveState(SelectedProxyState state) {
+    if (state.proxyName.isEmpty) return state;
+    var resolved = state.copyWith(group: true);
+    final visited = <String>{};
+    while (resolved.proxyName.isNotEmpty) {
+      final group = _catalog[resolved.proxyName];
+      if (group == null) return resolved;
+      // Invalid cyclic groups cannot produce a valid probe target.
+      if (!visited.add(group.name)) return resolved.copyWith(proxyName: '');
+      resolved = resolved.copyWith(testUrl: group.testUrl ?? resolved.testUrl);
+      // A balancer's own native probe key is its only fixed identity.
+      if (group.type == GroupType.LoadBalance) return resolved;
+      final selected = group.getCurrentSelectedName(_selectedMap[group.name] ?? '');
+      if (selected.isEmpty) return resolved;
+      resolved = resolved.copyWith(proxyName: selected);
+    }
+    return resolved;
+  }
+
+  DelayState delay(String proxyName, String testUrl, DelayMap delayMap) {
+    final state = resolve(proxyName);
+    final values = delayMap[state.testUrl.takeFirstValid([testUrl])] ?? {};
+    final delay = state.proxyName.isEmpty ? null : values[state.proxyName];
+    return DelayState(delay: delay ?? 0, group: state.group);
+  }
+}
+
 SelectedProxyState getRealSelectedProxyState(
   SelectedProxyState state, {
   required List<Group> groups,
   required Map<String, String> selectedMap,
-}) {
-  if (state.proxyName.isEmpty) return state;
-  var resolved = state.copyWith(group: true);
-  final catalog = {for (final group in groups) group.name: group};
-  final visited = <String>{};
-  while (resolved.proxyName.isNotEmpty) {
-    final group = catalog[resolved.proxyName];
-    if (group == null) return resolved;
-    // A malformed or transient cyclic group must not overflow the UI
-    // stack or dispatch a probe to an arbitrary member.
-    if (!visited.add(group.name)) return resolved.copyWith(proxyName: '');
-    resolved = resolved.copyWith(testUrl: group.testUrl ?? resolved.testUrl);
-    // A balancer has no fixed leaf; preserve its own native probe key.
-    if (group.type == GroupType.LoadBalance) return resolved;
-    final selected = group.getCurrentSelectedName(
-      selectedMap[group.name] ?? '',
-    );
-    if (selected.isEmpty) return resolved;
-    resolved = resolved.copyWith(proxyName: selected);
-  }
-  return resolved;
-}
+}) => ProxySelectionResolver(groups, selectedMap).resolveState(state);
 
 SelectedProxyState computeRealSelectedProxyState(
   String proxyName, {
   required List<Group> groups,
   required Map<String, String> selectedMap,
-}) {
-  return getRealSelectedProxyState(
-    SelectedProxyState(proxyName: proxyName),
-    groups: groups,
-    selectedMap: selectedMap,
-  );
-}
+}) => ProxySelectionResolver(groups, selectedMap).resolve(proxyName);
 
 String delayTestKey(String testUrl, String proxyName) {
   return '$testUrl\u0000$proxyName';
@@ -214,14 +217,4 @@ DelayState computeProxyDelayState({
   required List<Group> groups,
   required Map<String, String> selectedMap,
   required DelayMap delayMap,
-}) {
-  final state = computeRealSelectedProxyState(
-    proxyName,
-    groups: groups,
-    selectedMap: selectedMap,
-  );
-  final currentDelayMap =
-      delayMap[state.testUrl.takeFirstValid([testUrl])] ?? {};
-  final delay = currentDelayMap[state.proxyName];
-  return DelayState(delay: delay ?? 0, group: state.group);
-}
+}) => ProxySelectionResolver(groups, selectedMap).delay(proxyName, testUrl, delayMap);
