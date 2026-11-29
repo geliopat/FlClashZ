@@ -103,7 +103,9 @@ class UpdateController extends ValueNotifier<UpdateState> {
     File? partial;
     File? file;
     var stopped = false;
+    UpdateException? failure;
     try {
+      _ensureCurrent(run);
       _file = null;
       _expected = null;
       final slot = updateSlotOf(release['tag_name'] as String? ?? '');
@@ -123,10 +125,12 @@ class UpdateController extends ValueNotifier<UpdateState> {
       await downloader.purge(keep: slot);
       _ensureCurrent(run);
       file = await _cached(asset, slot, expected, run);
+      _ensureCurrent(run);
       if (file == null) {
         partial = await _download(asset, slot, cancelToken, run);
         _ensureCurrent(run);
         value = const UpdateState(UpdatePhase.verifying);
+        _ensureCurrent(run);
         final actual = await hash(partial.path);
         _ensureCurrent(run);
         if (actual != expected) {
@@ -137,6 +141,7 @@ class UpdateController extends ValueNotifier<UpdateState> {
         _ensureCurrent(run);
       }
       value = const UpdateState(UpdatePhase.verifying);
+      _ensureCurrent(run);
       await platform.verify(file);
       _ensureCurrent(run);
       _file = file;
@@ -144,19 +149,14 @@ class UpdateController extends ValueNotifier<UpdateState> {
       file = null;
       value = const UpdateState(UpdatePhase.ready);
     } on UpdateException catch (error) {
-      if (run == _run) {
-        value = UpdateState(UpdatePhase.failed, error: error);
-      }
+      if (run == _run) failure = error;
     } catch (error) {
       stopped = error is _Superseded || cancelToken.isCancelled;
       if (run == _run && !cancelToken.isCancelled) {
         final kind = value.phase == UpdatePhase.verifying
             ? UpdateErrorKind.identityMismatch
             : UpdateErrorKind.network;
-        value = UpdateState(
-          UpdatePhase.failed,
-          error: UpdateException(kind, '$error'),
-        );
+        failure = UpdateException(kind, '$error');
       }
     } finally {
       if (identical(_cancelToken, cancelToken)) {
@@ -168,6 +168,11 @@ class UpdateController extends ValueNotifier<UpdateState> {
       if (file != null && !stopped && run == _run) {
         await _deleteDownload(file);
       }
+    }
+    // A failure enables Retry. Publish it only after the rejected download
+    // has been cleaned up, and never overwrite a newer or cancelled run.
+    if (failure != null && run == _run && !_disposed) {
+      value = UpdateState(UpdatePhase.failed, error: failure);
     }
   }
 
@@ -184,6 +189,7 @@ class UpdateController extends ValueNotifier<UpdateState> {
       return null;
     }
     value = const UpdateState(UpdatePhase.verifying);
+    _ensureCurrent(run);
     final matches =
         type == FileSystemEntityType.file && await hash(file.path) == expected;
     _ensureCurrent(run);
@@ -191,6 +197,7 @@ class UpdateController extends ValueNotifier<UpdateState> {
       return file;
     }
     value = const UpdateState(UpdatePhase.downloading);
+    _ensureCurrent(run);
     await _deleteDownload(file);
     return null;
   }

@@ -297,6 +297,56 @@ void main() {
     expect(update.value.error?.kind, UpdateErrorKind.busy);
   });
 
+  test('failure notification follows rejected-file cleanup', () async {
+    platform.verifyError = const UpdateException(UpdateErrorKind.identityMismatch);
+    final update = controller();
+    addTearDown(update.dispose);
+    final cached = File(p.join(root.path, '0.5.1', _name));
+    bool? fileExistsAtFailure;
+    update.addListener(() {
+      if (update.value.phase == UpdatePhase.failed) {
+        fileExistsAtFailure = cached.existsSync();
+      }
+    });
+
+    await update.download();
+
+    expect(update.value.error?.kind, UpdateErrorKind.identityMismatch);
+    expect(fileExistsAtFailure, isFalse);
+    expect(await files(), isEmpty);
+  });
+
+  test('synchronous cancellation before cache rejection leaves it untouched', () async {
+    final first = controller();
+    await first.download();
+    first.dispose();
+    final cached = (await files()).single..writeAsBytesSync([1, 2, 3]);
+
+    final again = controller();
+    addTearDown(again.dispose);
+    var checkedCache = false;
+    var cancelled = false;
+    again.addListener(() {
+      if (again.value.phase == UpdatePhase.verifying) checkedCache = true;
+      if (checkedCache && again.value.phase == UpdatePhase.downloading && !cancelled) {
+        cancelled = true;
+        again.cancel();
+      }
+    });
+
+    await again.download();
+
+    expect(cancelled, isTrue);
+    expect(again.value.phase, UpdatePhase.idle);
+    expect(cached.readAsBytesSync(), [1, 2, 3]);
+    expect(adapter.downloads, 1);
+
+    await again.download();
+    expect(again.value.phase, UpdatePhase.ready);
+    expect(adapter.downloads, 2);
+    expect(cached.readAsBytesSync(), _payload);
+  });
+
   test('a blocker keeps the download and explains itself', () async {
     final update = controller();
     await update.download();
