@@ -9,6 +9,25 @@ $Bundle = (Resolve-Path $Bundle).Path
 foreach ($name in @('FlClashZ.exe', 'FlClashCore.exe', 'FlClashZHelperService.exe', 'flutter_windows.dll', 'manifest.json', 'data/app.so', 'data/icudtl.dat', 'zapret/winws.exe', 'zapret/winws2.exe')) {
   if (!(Test-Path (Join-Path $Bundle $name))) { throw "Missing bundle component: $name" }
 }
+# A test compiled directly with Cargo is not evidence about the shipped Helper.
+# Verify the executable from this exact bundle using a genuine signed release.
+if ($env:FLCLASHZ_PACKAGED_CORE_MANIFEST) {
+  $manifest = (Resolve-Path -LiteralPath $env:FLCLASHZ_PACKAGED_CORE_MANIFEST).Path
+  $helper = Join-Path $Bundle 'FlClashZHelperService.exe'
+  & $helper --verify-core-release-manifest $manifest
+  if ($LASTEXITCODE -ne 0) { throw 'Packaged Helper cannot authenticate the official core manifest' }
+  $tampered = Join-Path $env:RUNNER_TEMP ("flclashz-tampered-" + [guid]::NewGuid() + ".json")
+  try {
+    $data = Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json
+    $data.sha256 = ('0' * 64)
+    [IO.File]::WriteAllText($tampered, ($data | ConvertTo-Json -Compress))
+    & $helper --verify-core-release-manifest $tampered
+    if ($LASTEXITCODE -eq 0) { throw 'Packaged Helper accepted a modified core manifest' }
+    Write-Host 'Packaged Helper verified the official core manifest and rejected tampering.'
+  } finally {
+    Remove-Item -LiteralPath $tampered -Force -ErrorAction SilentlyContinue
+  }
+}
 # The Windows path provider derives the app data subdirectory from these
 # version resource values. Reject an accidental upstream identity.
 $versionInfo = (Get-Item -LiteralPath (Join-Path $Bundle 'FlClashZ.exe')).VersionInfo

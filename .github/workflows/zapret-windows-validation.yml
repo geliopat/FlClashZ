@@ -301,6 +301,14 @@ jobs:
             }
           }
 
+      - name: Fetch pinned public signed core manifest for packaged Helper acceptance
+        shell: pwsh
+        run: |
+          $manifest = Join-Path $env:RUNNER_TEMP 'public-z4-core-manifest.json'
+          Invoke-WebRequest -Uri 'https://github.com/geliopat/Clash.Meta/releases/download/flclashz-core-v1.19.34-z.4/core-manifest.json' -OutFile $manifest
+          if ((Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash -ine '445bc3dd3682f393efce9af48ba5950cdb0e7ac417615f7e9d76aa1156b589b6') { throw 'Unexpected signed manifest fixture' }
+          "FLCLASHZ_PACKAGED_CORE_MANIFEST=$manifest" >> $env:GITHUB_ENV
+
       - name: Smoke test portable archive
         shell: pwsh
         run: |

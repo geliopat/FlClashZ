@@ -38,7 +38,25 @@ const ERROR_SERVICE_MARKED_FOR_DELETE: i32 = 1072;
 static OWNER_SID: OnceCell<String> = OnceCell::new();
 
 pub fn main() -> Result<()> {
-    match service_command(std::env::args_os().skip(1))? {
+    let args: Vec<OsString> = std::env::args_os().skip(1).collect();
+    if args.first().is_some_and(|arg| {
+        arg.as_os_str() == OsStr::new("--verify-core-release-manifest")
+    }) {
+        // Read-only verification of the actual compiled trust root. No
+        // service installation, executable launch, or privileged staging.
+        use std::io::Read;
+        if args.len() != 2 {
+            bail!("Expected exactly one core manifest path");
+        }
+        let file = std::fs::File::open(std::path::Path::new(&args[1]))?;
+        let mut bytes = Vec::new();
+        file.take((super::core_release::MAX_MANIFEST + 1) as u64)
+            .read_to_end(&mut bytes)?;
+        super::core_release::Manifest::verify(&bytes)?;
+        println!("Compiled core release key verified the manifest");
+        return Ok(());
+    }
+    match service_command(args)? {
         ServiceCommand::Run { owner_sid } => start_service(owner_sid).map_err(Into::into),
         ServiceCommand::Install { owner_pid } => install_service(owner_pid),
         ServiceCommand::Uninstall => uninstall_service(),
