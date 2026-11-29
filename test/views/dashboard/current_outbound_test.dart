@@ -55,6 +55,8 @@ class _RecordingSetupAction extends SetupAction {
 }
 
 class _Ips extends OutboundIpProbe {
+  final watched = <String>{};
+
   @override
   RoutedProbeState<String, IpInfo> build() => const RoutedProbeState({
     routedOutbound: ProbeEntry(
@@ -64,10 +66,10 @@ class _Ips extends OutboundIpProbe {
   });
 
   @override
-  void watch(String target) {}
+  void watch(String target) { watched.add(target); }
 
   @override
-  void unwatch(String target) {}
+  void unwatch(String target) { watched.remove(target); }
 }
 
 OutboundIpResult _address({int coreEpoch = 1}) => OutboundIpResult(
@@ -172,6 +174,35 @@ void main() {
   setUpAll(() => registerFallbackValue(const OutboundIpParams(timeout: 0)));
 
   group('the exit address', () {
+    testWidgets('hidden page releases exit IP tracking and restores it on return', (tester) async {
+      final ips = _Ips();
+      final container = ProviderContainer(overrides: [
+        profilesProvider.overrideWithValue(const [_profile]),
+        suspendProvider.overrideWithValue(false),
+        outboundIpProbeProvider.overrideWith(() => ips),
+        ipQualityProvider.overrideWith((_, _) async => _residential),
+      ]);
+      try {
+        Future<void> show(bool active) async {
+          await tester.pumpWidget(UncontrolledProviderScope(
+            container: container,
+            child: TestApp(child: PageActivityScope(isActive: active, child: _card())),
+          ));
+          await tester.pump();
+        }
+        await show(true);
+        expect(ips.watched, {routedOutbound});
+        await show(false);
+        expect(ips.watched, isEmpty);
+        await show(true);
+        expect(ips.watched, {routedOutbound});
+        await tester.pumpWidget(const SizedBox.shrink());
+        expect(ips.watched, isEmpty);
+      } finally {
+        container.dispose();
+      }
+    });
+
     testWidgets('shows beside the flag of its country, opening the details', (
       tester,
     ) async {

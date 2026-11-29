@@ -42,6 +42,7 @@ String? exitCountryCode(IpInfo? info) {
 mixin ExitIpLookup<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   late final OutboundIpProbe _exitProbe;
   var _following = false;
+  var _pageActive = false;
 
   @override
   void initState() {
@@ -49,9 +50,16 @@ mixin ExitIpLookup<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     _exitProbe = ref.read(outboundIpProbeProvider.notifier);
     ref.listenManual(
       appSettingProvider.select((state) => state.hideIp),
-      (_, hideIp) => _follow(!hideIp),
-      fireImmediately: true,
+      (_, hideIp) => _follow(_pageActive && !hideIp),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _pageActive = PageActivityScope.isActiveOf(context) &&
+        TickerMode.valuesOf(context).enabled;
+    _follow(_pageActive && !ref.read(appSettingProvider).hideIp);
   }
 
   @override
