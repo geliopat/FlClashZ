@@ -253,3 +253,7 @@ Complete the previous acceptance items first. The following supersede conflictin
 - Repository search did not provide reliable branch-wide reference counts (including a known definition). Legacy public/internal entry points are retained until their callers can be proven absent; no speculative removal of rollback or validation compatibility paths.
 
 - CI source review corrected a malformed duplicate section of the PowerShell Z5 IPC smoke script. Signing acceptance now records the exact tested host, engine, version, run, attempt, public key and binary hash; publication checks this receipt from the successful run and verifies the existing signature without exposing the private signing seed to the publication job. Full execution remains pending.
+
+### CI source review — exact signed candidate
+
+- Generalized the older Z3-only downloader/manifest acceptance fixtures to accept exact candidate version, host and engine identity from CI while preserving the old historical defaults. Both isolated-test-key and production-signed stages explicitly run the real Flutter downloader acceptance against their exact signed files before publication is eligible. These checks are not executed yet. Client release-description maintenance rejects conflicting validated-source as well as release-commit lines.

@@ -143,6 +143,21 @@ jobs:
         shell: pwsh
         run: |
           & .github/scripts/test-signed-core-system.ps1
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.6'
+          cache: true
+      - name: Check exact candidate with client downloader and isolated signing fixture
+        shell: pwsh
+        run: |
+          $env:FLCLASHZ_EXPECTED_CORE_VERSION = $env:CORE_VERSION
+          $env:FLCLASHZ_EXPECTED_ENGINE_SHA = $env:ENGINE_SHA
+          $env:FLCLASHZ_EXPECTED_HOST_SHA = $env:HOST_SHA
+          flutter pub get
+          if ($LASTEXITCODE -ne 0) { throw 'Flutter dependencies failed' }
+          flutter test --no-pub "--dart-define=FLCLASHZ_UPDATE_PUBLIC_KEY=$env:FLCLASHZ_UPDATE_PUBLIC_KEY" test/features/update/core_release_manifest_test.dart
+          if ($LASTEXITCODE -ne 0) { throw 'Exact candidate client acceptance failed' }
       - name: Prepare only verified unsigned bytes
         shell: pwsh
         run: |
@@ -230,11 +245,12 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   signed-system:
-    needs: sign
+    needs: [preflight, sign]
     runs-on: windows-2022
     timeout-minutes: 45
     env:
       FLCLASHZ_UPDATE_PUBLIC_KEY: ${{ needs.sign.outputs.public_key }}
+      ENGINE_SHA: ${{ needs.preflight.outputs.engine }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -252,6 +268,23 @@ jobs:
         run: |
           if (!$env:FLCLASHZ_UPDATE_PUBLIC_KEY) { throw 'Missing public key' }
           & .github/scripts/test-signed-core-system.ps1
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.6'
+          cache: true
+      - name: Check production-signed package with client downloader
+        shell: pwsh
+        env:
+          FLCLASHZ_TEST_SIGNED_CORE_DIR: ${{ runner.temp }}/develop-core-signed
+        run: |
+          $env:FLCLASHZ_EXPECTED_CORE_VERSION = $env:CORE_VERSION
+          $env:FLCLASHZ_EXPECTED_ENGINE_SHA = $env:ENGINE_SHA
+          $env:FLCLASHZ_EXPECTED_HOST_SHA = $env:HOST_SHA
+          flutter pub get
+          if ($LASTEXITCODE -ne 0) { throw 'Flutter dependencies failed' }
+          flutter test --no-pub "--dart-define=FLCLASHZ_UPDATE_PUBLIC_KEY=$env:FLCLASHZ_UPDATE_PUBLIC_KEY" test/features/update/core_release_manifest_test.dart
+          if ($LASTEXITCODE -ne 0) { throw 'Signed candidate client acceptance failed' }
   installer:
     needs: sign
     uses: ./.github/workflows/zapret-windows-validation.yml

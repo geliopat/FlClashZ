@@ -63,7 +63,7 @@ jobs:
           if match:
               provenance = match.group(0)
               if provenance not in notes:
-                  if re.search(r"(?m)^Release commit:", notes):
+                  if re.search(r"(?m)^(Validated source|Release commit):", notes):
                       raise SystemExit("Conflicting reviewed release provenance")
                   notes += "\n\n" + provenance
           output.write_text(notes + "\n", encoding="utf-8")

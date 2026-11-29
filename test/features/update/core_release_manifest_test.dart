@@ -98,21 +98,27 @@ void main() {
     ), throwsFormatException);
   });
 
+  // Historical Z3 validation still works without extra inputs. New signed
+  // candidate workflows supply their exact reviewed identity.
+  final candidateVersion = Platform.environment['FLCLASHZ_EXPECTED_CORE_VERSION'] ?? 'v1.19.34-z.3';
+  final candidateEngine = Platform.environment['FLCLASHZ_EXPECTED_ENGINE_SHA'] ?? 'd6f29e555e63906208d9b5cba098af802126ba24';
+  final candidateHost = Platform.environment['FLCLASHZ_EXPECTED_HOST_SHA'] ?? '03c93c9adf1d847be367f1ecd1f3381d6bb25183';
+
   test('authenticates actual candidate core with the configured test key', () async {
     final directory = Platform.environment['FLCLASHZ_TEST_SIGNED_CORE_DIR'];
     if (directory == null) return;
     final bytes = await File('$directory/core-manifest.json').readAsBytes();
     final verified = await CoreReleaseManifest.verify(bytes);
-    expect(verified.version.value, 'v1.19.34-z.3');
-    expect(verified.engineRevision, 'd6f29e555e63906208d9b5cba098af802126ba24');
-    expect(verified.hostRevision, '03c93c9adf1d847be367f1ecd1f3381d6bb25183');
+    expect(verified.version.value, candidateVersion);
+    expect(verified.engineRevision, candidateEngine);
+    expect(verified.hostRevision, candidateHost);
     await verified.verifyBinary(File('$directory/FlClashCore.exe'));
     final modified = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
-    modified['version'] = 'v1.19.34-z.4';
+    modified['version'] = candidateVersion == 'v1.19.34-z.4' ? 'v1.19.34-z.5' : 'v1.19.34-z.4';
     await expectLater(CoreReleaseManifest.verify(utf8.encode(jsonEncode(modified))), throwsFormatException);
   });
 
-  test('downloads the candidate z3 using the actual client downloader and isolated transport', () async {
+  test('downloads the exact candidate using the actual client downloader and isolated transport', () async {
     final directory = Platform.environment['FLCLASHZ_TEST_SIGNED_CORE_DIR'];
     if (directory == null) return;
     final expected = await CoreReleaseManifest.verify(
@@ -145,10 +151,10 @@ void main() {
         helper: HelperClient(),
       );
       final offer = await updater.check(url:
-        'https://github.com/geliopat/Clash.Meta/releases/download/flclashz-core-v1.19.34-z.3/core-manifest.json');
-      expect(offer.manifest.version.value, 'v1.19.34-z.3');
+        'https://github.com/geliopat/Clash.Meta/releases/download/flclashz-core-$candidateVersion/core-manifest.json');
+      expect(offer.manifest.version.value, candidateVersion);
       expect(offer.manifest.hash, expected.hash);
-      expect(offer.manifest.hostRevision, '03c93c9adf1d847be367f1ecd1f3381d6bb25183');
+      expect(offer.manifest.hostRevision, candidateHost);
       expect(offer.manifest.engineRevision, expected.engineRevision);
       final downloaded = await updater.downloadOffer(offer);
       try {
