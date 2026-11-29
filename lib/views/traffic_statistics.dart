@@ -6,16 +6,24 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/traffic_history.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
-import 'package:fl_clash/providers/connection_statistics.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/network_palette.dart';
+import 'package:fl_clash/ui/title_tabs.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class TrafficStatisticsView extends ConsumerWidget {
+class TrafficStatisticsView extends ConsumerStatefulWidget {
   const TrafficStatisticsView({super.key, required this.onBack});
   final VoidCallback onBack;
+
+  @override
+  ConsumerState<TrafficStatisticsView> createState() => _TrafficStatisticsViewState();
+}
+
+class _TrafficStatisticsViewState extends ConsumerState<TrafficStatisticsView> {
+  int _tab = 0;
+  int _days = 30;
 
   String _format(num value) {
     final size = value.traffic;
@@ -42,18 +50,6 @@ class TrafficStatisticsView extends ConsumerWidget {
         style: TextStyle(color: NetworkTone.upload.of(context)))),
     ]),
   );
-
-  Map<String, Traffic> _group(Iterable<TrackerInfo> connections,
-      String Function(TrackerInfo) key) {
-    final result = <String, Traffic>{};
-    for (final item in connections) {
-      final name = key(item);
-      final old = result[name] ?? const Traffic();
-      result[name] = Traffic(up: old.up + item.upload, down: old.down + item.download);
-    }
-    return Map.fromEntries(result.entries.toList()..sort((a, b) =>
-      (b.value.up + b.value.down).compareTo(a.value.up + a.value.down)));
-  }
 
   Future<void> _export(BuildContext context, TrafficHistory history) async {
     try {
@@ -83,7 +79,7 @@ class TrafficStatisticsView extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final ru = Localizations.localeOf(context).languageCode == 'ru';
     final l = context.appLocalizations;
     final history = ref.watch(trafficHistoryProvider);
@@ -93,20 +89,17 @@ class TrafficStatisticsView extends ConsumerWidget {
     final running = ref.watch(runTimeProvider) != null &&
       ref.watch(coreStatusProvider) == CoreStatus.connected;
     final latest = running ? speeds.list.safeLast(const Traffic()) : const Traffic();
-    final snapshot = ref.watch(connectionStatisticsProvider).asData?.value?.snapshot;
-    final connections = snapshot?.connections ?? const <TrackerInfo>[];
-    final unknown = ru ? 'Не определено' : 'Unknown';
-    final byApp = _group(connections, (item) => item.metadata.process.isEmpty
-      ? unknown : item.metadata.process);
-    final byChain = _group(connections, (item) => item.chains.isEmpty
-      ? unknown : item.chains.join(' → '));
+    final labels = ru ? ['Обзор', 'Приложения', 'Прокси', 'История']
+      : ['Overview', 'Applications', 'Proxies', 'History'];
     return CommonScaffold(
       title: ru ? 'Статистика трафика' : 'Traffic statistics',
-      backAction: onBack,
+      backAction: widget.onBack,
+      titleWidget: PageTitleTabs(labels: labels, selectedIndex: _tab,
+        onSelected: (index) => setState(() => _tab = index)),
       body: ListView(
         padding: EdgeInsets.fromLTRB(16, context.appBarInset + 16, 16, 24 + context.bottomInset),
         children: [
-          _section(ru ? 'Скорость в реальном времени' : 'Live speed', Column(children: [
+          if (_tab == 0) _section(ru ? 'Скорость в реальном времени' : 'Live speed', Column(children: [
             Row(children: [
               Expanded(child: Text('↓ ${_format(latest.down)}/s',
                 style: TextStyle(color: NetworkTone.download.of(context)))),
@@ -129,7 +122,7 @@ class TrafficStatisticsView extends ConsumerWidget {
             Traffic difference(Traffic a, Traffic b) => Traffic(
               up: math.max(0, a.up - b.up), down: math.max(0, a.down - b.down));
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _section(ru ? 'Объём трафика' : 'Traffic volume', Column(children: [
+              if (_tab == 0) _section(ru ? 'Объём трафика' : 'Traffic volume', Column(children: [
                 _row(context, l.forkSidebarSession, session),
                 Text(onlyProxy ? (ru ? 'Сессия: только PROXY' : 'Session: PROXY only')
                   : (ru ? 'Сессия: весь трафик ядра' : 'Session: all core traffic')),
@@ -146,7 +139,7 @@ class TrafficStatisticsView extends ConsumerWidget {
                 Text(ru ? '* DIRECT — разница между общим и проксированным трафиком ядра. Только сохранённые наблюдения; пропущенные данные не восстанавливаются.'
                   : '* DIRECT is the difference between total and proxied core traffic. Only recorded observations are included.'),
               ])),
-              _section(ru ? 'История по дням' : 'Daily history', Column(children: [
+              if (_tab == 3) _section(ru ? 'История по дням' : 'Daily history', Column(children: [
                 if (daily.isEmpty) Text(ru ? 'Нет сохранённых данных' : 'No recorded data'),
                 for (final entry in daily.entries)
                   _row(context, entry.key.toIso8601String().split('T').first, entry.value.all),
@@ -157,19 +150,31 @@ class TrafficStatisticsView extends ConsumerWidget {
                     child: Text(ru ? 'Очистить историю' : 'Clear history')),
                 ]),
               ])),
+              if (_tab == 1 || _tab == 2)
+                _section(labels[_tab], Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  SegmentedControl<int>(
+                    segments: [
+                      (1, ru ? 'Сегодня' : 'Today'),
+                      (7, ru ? '7 дней' : '7 days'),
+                      (30, ru ? '30 дней' : '30 days'),
+                    ],
+                    value: _days,
+                    onChanged: (days) => setState(() => _days = days),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(ru
+                    ? 'Накопленные данные по событиям ядра. Пропущенные события и трафик до начала сбора не учитываются.'
+                    : 'Recorded core events only. Missed events and earlier traffic are not reconstructed.'),
+                  if (!history.loaded) const CircularProgressIndicator()
+                  else ...[
+                    if (history.categories.totals(now, _tab == 1 ? 'apps' : 'proxies', days: _days).isEmpty)
+                      Text(ru ? 'Нет сохранённых данных' : 'No recorded data'),
+                    for (final row in history.categories.totals(now, _tab == 1 ? 'apps' : 'proxies', days: _days).entries)
+                      _row(context, row.key.isEmpty ? (ru ? 'Не определено / прочее' : 'Unknown / other') : row.key, row.value),
+                  ],
+                ])),
             ]);
           }),
-          Text(ru ? 'Разбивка ниже учитывает только открытые соединения, не исторический трафик.'
-            : 'Breakdowns below cover active connections only, not historical traffic.'),
-          const SizedBox(height: 12),
-          _section(ru ? 'По приложениям' : 'By application', Column(children: [
-            if (byApp.isEmpty) Text(ru ? 'Нет доступных соединений' : 'No available connections'),
-            for (final entry in byApp.entries) _row(context, entry.key, entry.value),
-          ])),
-          _section(ru ? 'По цепочкам прокси' : 'By proxy chain', Column(children: [
-            if (byChain.isEmpty) Text(ru ? 'Нет доступных соединений' : 'No available connections'),
-            for (final entry in byChain.entries) _row(context, entry.key, entry.value),
-          ])),
         ],
       ),
     );

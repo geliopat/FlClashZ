@@ -109,6 +109,118 @@ class RollingTrafficWindow {
   }
 }
 
+/// Aggregate per-flow cumulative event counters into bounded local calendar
+/// days. No destinations, IPs, process paths or flow identifiers are persisted.
+class CategorizedTrafficWindow {
+  static const maxTracked = 32768;
+  static const maxCategories = 512;
+  final _flows = <String, ({String app, String proxy, int up, int down})>{};
+  final _days = <String, Map<String, Map<String, Traffic>>>{};
+
+  static String dayKey(DateTime at) => at.toLocal().toIso8601String().split('T').first;
+
+  void prune(DateTime at) {
+    final local = at.toLocal();
+    final first = dayKey(DateTime(local.year, local.month, local.day - 29));
+    final last = dayKey(local);
+    _days.removeWhere((key, _) => key.compareTo(first) < 0 || key.compareTo(last) > 0);
+  }
+
+  void newCore() => _flows.clear();
+
+  void clear() => _days.clear();
+
+  void opened(DateTime at, TrackerInfo item) {
+    if (_flows.containsKey(item.id)) return;
+    if (_flows.length >= maxTracked) _flows.remove(_flows.keys.first);
+    final process = item.metadata.process.trim();
+    // Mihomo reports the leaf outbound first; keep the complete chain as a
+    // separate category so chained proxies are not counted multiple times.
+    _flows[item.id] = (
+      app: process.isEmpty ? '' : process,
+      proxy: item.chains.isEmpty ? '' : item.chains.first,
+      up: 0, down: 0,
+    );
+    update(at, {item.id: (upload: item.upload, download: item.download)});
+  }
+
+  void update(DateTime at, Map<String, RequestTraffic> samples) {
+    for (final entry in samples.entries) {
+      final previous = _flows[entry.key];
+      if (previous == null) continue;
+      final up = entry.value.upload;
+      final down = entry.value.download;
+      // Stale or repeated cumulative reports must never add bytes twice.
+      final nextUp = up > previous.up ? up : previous.up;
+      final nextDown = down > previous.down ? down : previous.down;
+      _flows.remove(entry.key);
+      _flows[entry.key] = (app: previous.app, proxy: previous.proxy,
+        up: nextUp, down: nextDown);
+      final du = nextUp - previous.up;
+      final dd = nextDown - previous.down;
+      if (du == 0 && dd == 0) continue;
+      prune(at);
+      final day = _days.putIfAbsent(dayKey(at), () => {});
+      void add(String category, String name) {
+        final group = day.putIfAbsent(category, () => {});
+        if (!group.containsKey(name) && group.length >= maxCategories) name = '';
+        final old = group[name] ?? const Traffic();
+        group[name] = Traffic(up: old.up + du, down: old.down + dd);
+      }
+      add('apps', previous.app);
+      add('proxies', previous.proxy);
+    }
+  }
+
+  Map<String, Traffic> totals(DateTime at, String category, {int days = 30}) {
+    if (days < 1 || days > 30) throw ArgumentError.value(days);
+    prune(at);
+    final local = at.toLocal();
+    final cutoff = dayKey(DateTime(local.year, local.month, local.day - days + 1));
+    final result = <String, Traffic>{};
+    for (final entry in _days.entries) {
+      if (entry.key.compareTo(cutoff) < 0) continue;
+      for (final row in (entry.value[category] ?? const <String, Traffic>{}).entries) {
+        final old = result[row.key] ?? const Traffic();
+        result[row.key] = Traffic(up: old.up + row.value.up, down: old.down + row.value.down);
+      }
+    }
+    return Map.fromEntries(result.entries.toList()..sort((a, b) =>
+      (b.value.up + b.value.down).compareTo(a.value.up + a.value.down)));
+  }
+
+  Map<String, Object> toJson() => {
+    for (final day in _days.entries) day.key: {
+      for (final group in day.value.entries) group.key: {
+        for (final row in group.value.entries) row.key: [row.value.up, row.value.down],
+      },
+    },
+  };
+
+  void restore(Object? raw, DateTime at) {
+    if (raw is! Map) return;
+    for (final day in raw.entries) {
+      if (day.key is! String || DateTime.tryParse(day.key as String) == null || day.value is! Map) continue;
+      final groups = <String, Map<String, Traffic>>{};
+      for (final category in ['apps', 'proxies']) {
+        final value = (day.value as Map)[category];
+        if (value is! Map) continue;
+        final rows = <String, Traffic>{};
+        for (final row in value.entries.take(maxCategories + 1)) {
+          final bytes = row.value;
+          if (row.key is String && bytes is List && bytes.length == 2 &&
+              bytes.every((v) => v is int && v >= 0)) {
+            rows[row.key as String] = Traffic(up: bytes[0] as int, down: bytes[1] as int);
+          }
+        }
+        groups[category] = rows;
+      }
+      _days[day.key as String] = groups;
+    }
+    prune(at);
+  }
+}
+
 /// The history is independent of the sidebar lifecycle. It keeps recording
 /// while the Windows window is in the tray and survives normal restarts.
 class TrafficHistory {
@@ -116,6 +228,8 @@ class TrafficHistory {
 
   final bool persist;
   final window = RollingTrafficWindow();
+  final categories = CategorizedTrafficWindow();
+  int _categoryEpoch = 0;
   final revision = ValueNotifier<int>(0);
   Future<void>? _loading;
   Future<void> _writes = Future.value();
@@ -142,7 +256,14 @@ class TrafficHistory {
       if (!persist) return;
       final file = await _file();
       if (await file.exists()) {
-        window.restore(jsonDecode(await file.readAsString()), DateTime.now());
+        final raw = jsonDecode(await file.readAsString());
+        final now = DateTime.now();
+        if (raw is Map && raw['schema'] == 2) {
+          window.restore(raw['minutes'], now);
+          categories.restore(raw['categories'], now);
+        } else {
+          window.restore(raw, now);
+        }
       }
     } catch (error) {
       commonPrint.log('Traffic history read: ${compactError(error)}',
@@ -160,6 +281,10 @@ class TrafficHistory {
     final now = DateTime.now();
     window.record(now, all: all, proxy: proxy);
     revision.value++;
+    _scheduleSave(now);
+  }
+
+  void _scheduleSave(DateTime now) {
     final last = _lastSave;
     if (last == null || now.difference(last).abs() >= const Duration(minutes: 1)) {
       _lastSave = now;
@@ -167,10 +292,36 @@ class TrafficHistory {
     }
   }
 
+  void newCore() {
+    _categoryEpoch++;
+    categories.newCore();
+  }
+
+  Future<void> observeRequest(TrackerInfo item) async {
+    final epoch = _categoryEpoch;
+    await load();
+    if (_disposed || epoch != _categoryEpoch) return;
+    final now = DateTime.now();
+    categories.opened(now, item);
+    revision.value++;
+    _scheduleSave(now);
+  }
+
+  Future<void> observeRequestTraffic(Map<String, RequestTraffic> samples) async {
+    final epoch = _categoryEpoch;
+    await load();
+    if (_disposed || epoch != _categoryEpoch) return;
+    final now = DateTime.now();
+    categories.update(now, samples);
+    revision.value++;
+    _scheduleSave(now);
+  }
+
   Future<void> clearHistory() async {
     await load();
     if (_disposed) return;
     window.clear();
+    categories.clear();
     revision.value++;
     await flush();
   }
@@ -195,7 +346,10 @@ class TrafficHistory {
         await load();
         window.prune(DateTime.now());
         final file = await _file();
-        await file.writeAsStringAtomically(jsonEncode(window.toJson()));
+        categories.prune(DateTime.now());
+        await file.writeAsStringAtomically(jsonEncode({
+          'schema': 2, 'minutes': window.toJson(), 'categories': categories.toJson(),
+        }));
       } catch (error) {
         commonPrint.log('Traffic history save: ${compactError(error)}',
             logLevel: LogLevel.warning);

@@ -75,6 +75,29 @@ void main() {
     expect(history.total(start, onlyProxy: false), const Traffic(up: 1, down: 3));
   });
 
+  test('category totals accumulate deltas, survive restore and reject duplicates', () {
+    final window = CategorizedTrafficWindow();
+    final item = TrackerInfo(id: 'flow', start: start,
+      metadata: const Metadata(process: 'app.exe'), chains: const ['server', 'group'],
+      rule: '', rulePayload: '');
+    window.opened(start, item);
+    window.update(start, {'flow': (upload: 10, download: 20)});
+    window.update(start, {'flow': (upload: 10, download: 20)});
+    window.update(start, {'flow': (upload: 5, download: 10)});
+    window.update(start, {'flow': (upload: 15, download: 30)});
+    expect(window.totals(start, 'apps')['app.exe'], const Traffic(up: 15, down: 30));
+    expect(window.totals(start, 'proxies')['server'], const Traffic(up: 15, down: 30));
+    expect(window.totals(start, 'proxies').containsKey('group'), isFalse);
+    final restored = CategorizedTrafficWindow()..restore(window.toJson(), start);
+    expect(restored.totals(start, 'apps'), window.totals(start, 'apps'));
+    window.clear();
+    window.update(start, {'flow': (upload: 17, download: 33)});
+    expect(window.totals(start, 'apps')['app.exe'], const Traffic(up: 2, down: 3));
+    window.newCore();
+    window.update(start, {'flow': (upload: 99, download: 99)});
+    expect(window.totals(start, 'apps')['app.exe'], const Traffic(up: 2, down: 3));
+  });
+
   test('first sample after reconnect establishes a baseline', () {
     final history = RollingTrafficWindow();
     history.record(start, all: const Traffic(up: 500, down: 900));
