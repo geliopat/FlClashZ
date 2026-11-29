@@ -27,7 +27,11 @@ final class PreparedCoreRelease {
   /// Only delete our private download directory, never a local import.
   Future<void> dispose() async {
     if (downloaded && await binary.parent.exists()) {
+      final slot = binary.parent.parent;
       await binary.parent.delete(recursive: true);
+      // Each core transfer has a random private slot. Remove it only if
+      // empty; never recursively delete a shared cache or another transfer.
+      try { await slot.delete(); } on FileSystemException { /* nonempty or absent */ }
     }
   }
 }

@@ -171,7 +171,10 @@ class _DashboardEditorState extends ConsumerState<DashboardEditor>
       for (final card in DashboardWidget.values)
         if (card.removable(providerMode: providerMode, platform: widget.platform) &&
             card.platforms.contains(widget.platform) &&
-            !shown.contains(card))
+            !shown.contains(card) &&
+            !(widget.platform == SupportPlatform.Windows && providerMode &&
+                isCompactGroupAlias(card) &&
+                (card == DashboardWidget.currentOutbound || shown.any(isCompactGroupAlias))))
           card,
     ];
     final scale = DashboardDensityScope.scaleOf(context);
@@ -210,7 +213,7 @@ class _DashboardEditorState extends ConsumerState<DashboardEditor>
                       cardKey: widget.cardKeyOf(card),
                       index: index,
                       sway: sway,
-                      onRemove: card.removable(providerMode: providerMode)
+                      onRemove: card.removable(providerMode: providerMode, platform: widget.platform)
                           ? () => _remove(card)
                           : null,
                     ),
@@ -228,7 +231,9 @@ class _DashboardEditorState extends ConsumerState<DashboardEditor>
                     child: AbsorbPointer(
                       child: RepaintBoundary(
                         key: widget.cardKeyOf(cards[index]),
-                        child: cards[index].card,
+                        child: widget.platform == SupportPlatform.Windows
+                            ? AdaptiveDashboardScope(child: cards[index].card)
+                            : cards[index].card,
                       ),
                     ),
                   ),

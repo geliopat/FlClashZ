@@ -141,12 +141,12 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
               : _wide && !chosen
               ? wideDashboardWidgetsOf(platform)
               : null;
-          if (adaptive && !editing) {
+          if (adaptive) {
             return DashboardDensityScope(
               density: DashboardDensity.mobile, scale: scale,
               child: AdaptiveDashboardScope(child: _MobileDashboard(
                 platform: platform, arranged: arranged, gap: gap,
-                editing: false, providerMode: providerMode,
+                editing: editing, providerMode: providerMode,
                 zapretWidgetEnabled: zapretWidgetEnabled,
                 cardKeyOf: _cardKeyOf, onDone: () => _setEditing(false, platform),
               )),
@@ -268,7 +268,7 @@ class _MobileDashboard extends ConsumerWidget {
         SliverLayoutBuilder(
           builder: (context, constraints) {
             final side = dashboardMobileSideOf(constraints.crossAxisExtent);
-            final widgets = withFixedCards(
+            final fixed = withFixedCards(
               [
                 for (final widget in saved)
                   if (widget.platforms.contains(platform)) widget,
@@ -277,6 +277,9 @@ class _MobileDashboard extends ConsumerWidget {
               providerMode: providerMode,
               platform: platform,
             );
+            final widgets = platform == SupportPlatform.Windows
+                ? windowsDashboardCards(fixed, providerMode: providerMode)
+                : fixed;
             if (editing) {
               return DashboardEditor(
                 platform: platform,
@@ -376,17 +379,7 @@ class _AdaptiveCards extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scale = DashboardDensityScope.scaleOf(context);
-    // ProviderMode can list both legacy aliases for the same compact card.
-    // Render it once, in the position of the first alias; keep saved data.
-    var serverListSeen = false;
-    final cards = widgets.where((widget) {
-      if (providerMode && (widget == DashboardWidget.currentOutbound ||
-          widget == DashboardWidget.proxyGroups)) {
-        if (serverListSeen) return false;
-        serverListSeen = true;
-      }
-      return true;
-    }).toList();
+    final cards = widgets;
     final labels = <String>[];
     if (widgets.contains(DashboardWidget.profiles)) {
       labels.add(ref.watch(currentProfileProvider.select((p) => p?.realLabel)) ?? '');

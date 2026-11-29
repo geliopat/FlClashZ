@@ -126,3 +126,24 @@ List<DashboardWidget> withFixedCards(
   }
   return result;
 }
+
+/// Windows ProviderMode's historical status and group entries are aliases for
+/// one compact group card. Keep the first saved position and do not render a
+/// duplicate GlobalKey, even if imported settings contain repeated entries.
+bool isCompactGroupAlias(DashboardWidget widget) =>
+    widget == DashboardWidget.currentOutbound || widget == DashboardWidget.proxyGroups;
+
+List<DashboardWidget> windowsDashboardCards(
+  List<DashboardWidget> widgets, {required bool providerMode}
+) {
+  final seen = <DashboardWidget>{};
+  var groupsSeen = false;
+  return [
+    for (final widget in widgets)
+      if (seen.add(widget))
+        if (!providerMode || !isCompactGroupAlias(widget))
+          widget
+        else if (!groupsSeen)
+          (() { groupsSeen = true; return widget; })(),
+  ];
+}

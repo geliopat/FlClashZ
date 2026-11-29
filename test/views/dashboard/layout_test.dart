@@ -6,6 +6,7 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/dashboard.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
+import 'package:fl_clash/views/dashboard/widget_registry.dart';
 import 'package:fl_clash/views/dashboard/widgets/card.dart';
 import 'package:fl_clash/views/dashboard/widgets/widgets.dart';
 import 'package:flutter/rendering.dart';
@@ -40,6 +41,25 @@ void main() {
       (width: 400.0, columns: 2));
     expect(adaptiveDashboardSize(available: 2000, preferred: 400, gap: 16),
       (width: 400.0, columns: 2));
+  });
+
+  test('Windows normalizes duplicate cards and preserves first provider alias', () {
+    const saved = [
+      DashboardWidget.networkSpeed,
+      DashboardWidget.currentOutbound,
+      DashboardWidget.profiles,
+      DashboardWidget.proxyGroups,
+      DashboardWidget.networkSpeed,
+    ];
+    expect(windowsDashboardCards(saved, providerMode: true), [
+      DashboardWidget.networkSpeed,
+      DashboardWidget.currentOutbound,
+      DashboardWidget.profiles,
+    ]);
+    expect(windowsDashboardCards(saved, providerMode: false), saved.take(4));
+    expect(windowsDashboardCards([
+      DashboardWidget.proxyGroups, DashboardWidget.currentOutbound,
+    ], providerMode: true), [DashboardWidget.proxyGroups]);
   });
 
   test('the window picks the density', () {

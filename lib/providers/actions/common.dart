@@ -414,9 +414,11 @@ class CommonAction extends _$CommonAction {
       try {
         prepared = await updater.downloadOffer(offer, cancelToken: progress.token,
           onProgress: progress.received, onVerifying: progress.verifying);
-        if (progress.cancelled || !current() || !await _isNewCoreOffer(offer) || !current()) return progress.cancelled;
+        if (progress.cancelled || !current() || !await _isNewCoreOffer(offer) ||
+            progress.cancelled || !current()) return progress.cancelled;
         final manifest = await updater.stage(prepared);
-        if (progress.cancelled || !current() || !await _isNewCoreOffer(offer) || !current()) return progress.cancelled;
+        if (progress.cancelled || !current() || !await _isNewCoreOffer(offer) ||
+            progress.cancelled || !current()) return progress.cancelled;
         if (!progress.beginInstall()) return progress.cancelled;
         ok = await ref.read(coreActionProvider.notifier).activateCoreRelease(manifest);
       } catch (error) {
