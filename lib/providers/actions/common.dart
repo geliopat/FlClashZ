@@ -1,13 +1,32 @@
 part of '../action.dart';
 
+final updatePlatformResolverProvider = Provider<Future<UpdatePlatform> Function(ExitApp)>((ref) =>
+    (exitApp) => resolveUpdatePlatform(exitApp: exitApp));
+
 @Riverpod(keepAlive: true)
 class CommonAction extends _$CommonAction {
   CoreController get _core => ref.read(coreHandlerProvider);
   Future<void>? _trafficUpdate;
+  int _trafficCoreGeneration = 0;
+  int _trafficScopeGeneration = 0;
   bool _trayOperationInProgress = false;
+  Future<bool>? _coreUpdate;
 
   @override
-  void build() {}
+  void build() {
+    ref.listen(coreStatusProvider, (previous, next) {
+      if (previous != next) _trafficCoreGeneration++;
+    });
+    ref.listen(appSettingProvider.select((state) => state.onlyStatisticsProxy),
+        (previous, next) {
+      if (previous == next) return;
+      _trafficScopeGeneration++;
+      // The chart and running total belong to one scope only. Persisted
+      // history is independent and continues to retain both scopes.
+      ref.read(trafficsProvider.notifier).clear();
+      ref.read(totalTrafficProvider.notifier).value = const Traffic();
+    });
+  }
 
   void toggleRunning() {
     final running = !ref.read(isStartProvider);
@@ -43,7 +62,9 @@ class CommonAction extends _$CommonAction {
   /// Use exactly the dashboard's coordinated restart, not app relaunch.
   Future<void> restartFromTray() async {
     if (_trayOperationInProgress || !ref.read(initProvider) ||
-        ref.read(coreStatusProvider) == CoreStatus.connecting) return;
+        ref.read(coreStatusProvider) == CoreStatus.connecting) {
+      return;
+    }
     final restartAll = !ref.read(safeModeProvider);
     if (restartAll) {
       final zapret = ref.read(zapretControllerProvider);
@@ -105,6 +126,11 @@ class CommonAction extends _$CommonAction {
         ? ref.read(trafficHistoryProvider)
         : null;
     final generation = history?.generation;
+    final coreGeneration = _trafficCoreGeneration;
+    final scopeGeneration = _trafficScopeGeneration;
+    bool current() => ref.mounted &&
+        coreGeneration == _trafficCoreGeneration &&
+        generation == history?.generation;
     if (history?.resetting == true) return;
     try {
       final onlyStatisticsProxy = ref.read(
@@ -118,15 +144,17 @@ class CommonAction extends _$CommonAction {
         else
           Future<Traffic?>.value(null),
       ]);
-      if (!ref.mounted || generation != history?.generation) return;
+      if (!current()) return;
       if (history != null) {
         await history.record(
           generation: generation!,
           all: onlyStatisticsProxy ? alternateTotal : totalTraffic,
           proxy: onlyStatisticsProxy ? totalTraffic : alternateTotal,
         );
-        if (!ref.mounted || generation != history.generation) return;
+        if (!current()) return;
       }
+      // History retains both scopes; the visible series must not mix them.
+      if (scopeGeneration != _trafficScopeGeneration) return;
       if (traffic != null) {
         ref.read(trafficsProvider.notifier).addTraffic(traffic);
       }
@@ -200,23 +228,113 @@ class CommonAction extends _$CommonAction {
 
   Future<bool> autoCheckUpdate() async {
     if (!ref.read(appSettingProvider).autoCheckUpdate) return false;
-    final Map<String, dynamic>? res;
+    var offered = false;
     try {
-      res = await checkForUpdate();
+      final res = await checkForUpdate();
+      if (ref.mounted && res != null &&
+          (res['_required'] == true ||
+              res['tag_name'] != ref.read(appSettingProvider).hiddenUpdate)) {
+        await checkUpdateResultHandle(data: res);
+        offered = true;
+      }
     } catch (error) {
       commonPrint.log(
         'checkForUpdate failed: ${compactError(error)}',
         logLevel: LogLevel.warning,
       );
-      return false;
     }
-    if (res == null ||
-        res['_required'] != true &&
-            res['tag_name'] == ref.read(appSettingProvider).hiddenUpdate) {
-      return false;
+    if (!ref.mounted || ref.read(systemActionProvider.notifier).isExiting) {
+      return offered;
     }
-    await checkUpdateResultHandle(data: res);
-    return true;
+    // Same automatic update entry point and preference, no separate timer.
+    final coreOffered = await checkCoreUpdate();
+    return offered || coreOffered;
+  }
+
+  bool get _canUpdateCore => ref.mounted && system.isWindows &&
+      !safeModeBuild && !ref.read(safeModeProvider) &&
+      ref.read(initProvider) &&
+      ref.read(coreStatusProvider) == CoreStatus.connected &&
+      !ref.read(systemActionProvider.notifier).isExiting;
+
+  Future<bool> checkCoreUpdate({bool isUser = false}) {
+    if (!_canUpdateCore) return Future.value(false);
+    return _coreUpdate ??= _checkCoreUpdate(isUser: isUser).whenComplete(() {
+      _coreUpdate = null;
+    });
+  }
+
+  Future<bool> _checkCoreUpdate({required bool isUser}) async {
+    final ru = Intl.getCurrentLocale().split(RegExp(r'[-_]')).first == 'ru';
+    String tr(String russian, String english) => ru ? russian : english;
+    final title = tr('Обновление ядра', 'Core update');
+    final updater = CoreReleaseUpdater(
+      downloader: UpdateDownloader(
+        root: () async => Directory(join(await appPath.homeDirPath, 'core-update-downloads')),
+      ),
+      helper: helperClient,
+    );
+    PreparedCoreRelease? prepared;
+    try {
+      final source = ref.read(currentProfileProvider)?.headers.coreUpdateManifestUrl
+          ?? defaultCoreManifestUrl;
+      final offer = await updater.check(url: source);
+      final journal = await coreReleaseSelection.read();
+      if (!_canUpdateCore) return false;
+      final raw = coreVersionDefine.isNotEmpty ? coreVersionDefine : bundledMihomoVersion;
+      final bundled = raw.startsWith('v') ? raw : 'v$raw';
+      final minimum = CoreReleaseVersion.parse('$bundled-z.1');
+      final version = offer.manifest.version;
+      if (version.compareTo(CoreReleaseVersion.parse(minimumIndependentCoreVersion)) < 0 ||
+          version.compareTo(minimum) < 0 ||
+          (journal.current != null && version.compareTo(journal.current!.version) <= 0)) {
+        if (isUser) {
+          await dialogs.showAlert(
+            title: title,
+            message: TextSpan(text: tr('Обновлений ядра нет', 'No core updates')),
+          );
+        }
+        return false;
+      }
+      final approved = await dialogs.showMessage(
+        title: title,
+        message: TextSpan(text: tr(
+          'Доступна версия ${version.value}. Установить и перезапустить ядро?',
+          'Version ${version.value} is available. Install and restart the core?',
+        )),
+        confirmText: tr('Обновить', 'Update'),
+      );
+      if (approved != true || !_canUpdateCore) return true;
+      await globalState.loadingRun(() async {
+        prepared = await updater.downloadOffer(offer);
+        if (!_canUpdateCore) return false;
+        final manifest = await updater.stage(prepared!);
+        if (!_canUpdateCore) return false;
+        final ok = await ref.read(coreActionProvider.notifier).activateCoreRelease(manifest);
+        if (ref.mounted) {
+          dialogs.showNotifier(ok
+              ? tr('Ядро обновлено: ${version.value}', 'Core updated: ${version.value}')
+              : tr('Обновление ядра не применено', 'Core update not applied'));
+        }
+        return ok;
+      }, title: title, tag: null);
+      return true;
+    } catch (error) {
+      commonPrint.log('Core update: ${compactError(error)}', logLevel: LogLevel.warning);
+      if (isUser && ref.mounted) {
+        await dialogs.showAlert(title: title, message: TextSpan(text: tr(
+          'Ошибка обновления ядра: ${compactError(error)}',
+          'Core update failed: ${compactError(error)}',
+        )));
+      }
+      return false;
+    } finally {
+      try {
+        await prepared?.dispose();
+      } catch (error) {
+        commonPrint.log('Core update cleanup: ${compactError(error)}', logLevel: LogLevel.warning);
+      }
+    }
   }
 
   TextSpan _releaseSpan(BuildContext context, String? body) {
@@ -263,8 +381,8 @@ class CommonAction extends _$CommonAction {
 
   Future<UpdatePlatform> _updatePlatform() async {
     try {
-      return await resolveUpdatePlatform(
-        exitApp: () => ref.read(systemActionProvider.notifier).handleExit(),
+      return await ref.read(updatePlatformResolverProvider)(
+        () => ref.read(systemActionProvider.notifier).handleExit(),
       );
     } catch (error) {
       commonPrint.log(
@@ -293,6 +411,7 @@ class CommonAction extends _$CommonAction {
       final context = globalState.navigatorKey.currentContext!;
       final notes = _releaseSpan(context, data['body'] as String?);
       final platform = await _updatePlatform();
+      if (!context.mounted || !ref.mounted) return;
       final required = data['_required'] == true;
       final downloader = UpdateDownloader(root: _updateCacheRoot);
       await dialogs.showCommonDialog<void>(

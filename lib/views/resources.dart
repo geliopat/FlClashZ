@@ -7,14 +7,54 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
+import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/providers/database.dart';
+import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
+import 'package:fl_clash/views/proxies/providers.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' hide context;
+
+// Capability is published before connected status.
+final scopedGeoUiProvider = Provider<bool>((ref) {
+  final connected = ref.watch(coreStatusProvider) == CoreStatus.connected;
+  return system.isWindows && connected && !ref.watch(safeModeProvider) &&
+      ref.read(coreActionProvider.notifier).supportsProfileGeoData;
+});
+
+final _originalGeoInfoProvider = FutureProvider.autoDispose<Map<GeoResource, OriginalGeoResourceInfo>>((ref) async {
+  final connected = ref.watch(coreStatusProvider) == CoreStatus.connected;
+  ref.watch(initProvider);
+  if (!ref.watch(scopedGeoUiProvider) || !connected) return const {};
+  final items = await ref.read(coreHandlerProvider).getOriginalGeoData();
+  return {for (final item in items) item.resource: item};
+});
+
+typedef _ProfileResourcesSnapshot = ({
+  ProfileGeoDataInfo geo,
+  List<ExternalProvider> providers,
+});
+
+final _profileResourcesSnapshotProvider = FutureProvider.autoDispose.family<_ProfileResourcesSnapshot?, int>((ref, id) async {
+  final applied = ref.watch(appliedProfileResourcesProvider);
+  final selected = ref.watch(currentProfileIdProvider);
+  final connected = ref.watch(coreStatusProvider) == CoreStatus.connected;
+  ref.watch(providersProvider);
+  if (!ref.watch(scopedGeoUiProvider) || !connected || selected != id || applied.id != id) return null;
+  final core = ref.read(coreHandlerProvider);
+  final geo = await core.getProfileGeoData();
+  if (!ref.mounted || geo == null || geo.profileId != id) return null;
+  final providers = await core.getExternalProviders();
+  if (!ref.mounted || ref.read(currentProfileIdProvider) != id ||
+      ref.read(appliedProfileResourcesProvider) != applied) {
+    return null;
+  }
+  return (geo: geo, providers: providers);
+});
 
 typedef _RemoteResources = ({
   List<IconSet> iconSets,
@@ -59,8 +99,9 @@ class _ResourcesViewState extends ConsumerState<ResourcesView> {
     }
     final resources = _readResources();
     final loads = <String, Future<FileInfo?>>{
-      for (final type in GeoResource.values)
-        type.updatingKey: _geoFileInfo(type),
+      if (!ref.read(scopedGeoUiProvider))
+        for (final type in GeoResource.values)
+          type.updatingKey: _geoFileInfo(type),
       for (final provider in resources.ruleProviders)
         provider.updatingKey: provider.fileInfo,
       for (final script in resources.scripts)
@@ -212,7 +253,8 @@ class _ResourcesViewState extends ConsumerState<ResourcesView> {
               ],
             ),
             generateSection(
-              title: appLocalizations.geoResources,
+              title: ref.watch(scopedGeoUiProvider)
+                  ? appLocalizations.forkOriginalGeoResources : appLocalizations.geoResources,
               items: [
                 for (final geoResource in GeoResource.values)
                   _GeoResourceItem(geoResource, preloaded: _fileInfos),
@@ -260,6 +302,10 @@ class _ResourceItem extends StatelessWidget {
   final String? chip;
   final DateTime? lastUpdateTime;
   final bool pending;
+  final bool staged;
+  final bool showSource;
+  final bool showSyncButton;
+  final bool allowSync;
   final bool isUpdating;
   final Future<void> Function() onSync;
   final VoidCallback? onEdit;
@@ -270,6 +316,10 @@ class _ResourceItem extends StatelessWidget {
     required this.chip,
     required this.lastUpdateTime,
     this.pending = false,
+    this.staged = false,
+    this.showSource = false,
+    this.showSyncButton = false,
+    this.allowSync = true,
     required this.isUpdating,
     required this.onSync,
     this.onEdit,
@@ -289,7 +339,7 @@ class _ResourceItem extends StatelessWidget {
     final appLocalizations = context.appLocalizations;
     final url = this.url;
     return [
-      if (!isUpdating)
+      if (!isUpdating && allowSync)
         CommonPopupMenuItem(
           glyph: AppGlyphs.sync,
           label: appLocalizations.sync,
@@ -344,13 +394,34 @@ class _ResourceItem extends StatelessWidget {
       child: DecorationListItem(
         onPressed: onEdit,
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: lastUpdateTime != null || pending
-            ? LastUpdateTimeText(
-                lastUpdateDate: lastUpdateTime,
-                style: subtitleStyle,
-              )
-            : Text(context.appLocalizations.unknown, style: subtitleStyle),
-        trailing: _buildTrailing(context),
+        subtitle: !showSource && !staged
+            ? (lastUpdateTime != null || pending
+                ? LastUpdateTimeText(lastUpdateDate: lastUpdateTime, style: subtitleStyle)
+                : Text(context.appLocalizations.unknown, style: subtitleStyle))
+            : Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (showSource && url != null)
+              Text(url!, style: subtitleStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+            if (lastUpdateTime != null || pending)
+              LastUpdateTimeText(lastUpdateDate: lastUpdateTime, style: subtitleStyle)
+            else
+              Text(context.appLocalizations.unknown, style: subtitleStyle),
+            if (staged)
+              Text(context.appLocalizations.forkGeoPendingRestart, style: subtitleStyle),
+          ],
+        ),
+        trailing: showSyncButton && !isUpdating && allowSync
+            ? Row(mainAxisSize: MainAxisSize.min, children: [
+                _buildTrailing(context),
+                IconButton(
+                  tooltip: context.appLocalizations.sync,
+                  icon: const GlyphIcon(AppGlyphs.sync),
+                  onPressed: () => globalState.safeRun<void>(onSync, title: title, silence: false),
+                ),
+              ])
+            : _buildTrailing(context),
       ),
     );
   }
@@ -367,6 +438,7 @@ class _FileInfoBuilder extends ConsumerStatefulWidget {
   builder;
 
   const _FileInfoBuilder({
+    super.key,
     required this.source,
     required this.updatingKey,
     required this.preloaded,
@@ -392,7 +464,7 @@ class _FileInfoBuilderState extends ConsumerState<_FileInfoBuilder> {
   @override
   void didUpdateWidget(covariant _FileInfoBuilder oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.source != widget.source) {
+    if (oldWidget.source != widget.source || oldWidget.updatingKey != widget.updatingKey) {
       _fileInfoFuture = widget.load();
     }
   }
@@ -428,7 +500,11 @@ Future<FileInfo?> _geoFileInfo(GeoResource type) async {
     GeoResource.GEOSITE => GEOSITE,
   };
   final homePath = await appPath.homeDirPath;
-  final file = File(join(homePath, fileName));
+  return _geoFileInfoAt(join(homePath, fileName), type);
+}
+
+Future<FileInfo?> _geoFileInfoAt(String path, GeoResource type) async {
+  final file = File(path);
   // Windows stages mapped databases until the next Core restart.
   if (Platform.isWindows && (type == GeoResource.MMDB || type == GeoResource.ASN)) {
     final pending = File('${file.path}.pending');
@@ -477,22 +553,122 @@ class _GeoResourceItem extends ConsumerWidget {
     final url = ref.watch(
       patchClashConfigProvider.select((state) => state.geoXUrl[type]),
     );
+    final scoped = ref.watch(scopedGeoUiProvider);
+    final original = scoped ? ref.watch(_originalGeoInfoProvider) : null;
+    final metadata = original == null || original.isLoading
+        ? null : original.asData?.value[type];
+    final sources = ref.watch(yamlSectionSourcesProvider);
+    final supplied = sources?.profileId == ref.watch(currentProfileIdProvider)
+        ? profileGeoUrls(sources?.explicit['geox-url'])[type] : null;
+    final locked = !scoped && system.isWindows && supplied != null;
+    final revision = scoped ? ref.watch(scopedGeoRevisionProvider.select((state) => state[type.updatingKey] ?? 0)) : 0;
+    final staged = scoped && (ref.read(geoResourceActionProvider.notifier).pendingState(type) ?? metadata?.pending ?? false);
     return _FileInfoBuilder(
-      source: type,
+      key: ValueKey((type, scoped, metadata?.path)),
+      source: (type, scoped, metadata?.path, revision),
       updatingKey: type.updatingKey,
-      preloaded: preloaded,
-      load: () => _geoFileInfo(type),
+      preloaded: scoped ? const {} : preloaded,
+      load: () async {
+        if (!scoped) return _geoFileInfo(type);
+        if (metadata == null) return null;
+        return _geoFileInfoAt(metadata.path, type);
+      },
       builder: (context, fileInfo, pending) => _ResourceItem(
         title: type.name,
-        url: url,
+        url: locked ? supplied : url,
         chip: fileInfo?.size.traffic.show,
         lastUpdateTime: fileInfo?.lastModified,
         pending: pending,
+        staged: staged,
+        allowSync: !scoped || metadata != null,
         isUpdating: isUpdating,
         onSync: () => ref
             .read(geoResourceActionProvider.notifier)
             .updateGeoResource(type),
-        onEdit: url == null ? null : () => _updateUrl(context, ref, url),
+        onEdit: locked || url == null ? null : () => _updateUrl(context, ref, url),
+      ),
+    );
+  }
+}
+
+/// The profile information sheet uses the acknowledged native scope.
+class ProfileResourcesSliver extends ConsumerWidget {
+  const ProfileResourcesSliver({super.key, required this.profileId});
+  final int profileId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.appLocalizations;
+    final snapshot = ref.watch(_profileResourcesSnapshotProvider(profileId));
+    final updating = ref.watch(isUpdatingProvider(profileResourcesUpdatingKey(profileId)));
+    final data = snapshot.isLoading ? null : snapshot.asData?.value;
+    if (data == null) {
+      return SliverToBoxAdapter(
+        child: generateSection(title: l10n.resources, items: [
+          ListItem(title: Text(l10n.forkProfileResourcesUnavailable),
+            trailing: snapshot.isLoading ? const CommonCircleLoading(size: 24) : null),
+        ]),
+      );
+    }
+    final geo = data.geo;
+    return SliverMainAxisGroup(slivers: [
+      SliverToBoxAdapter(child: ListHeader(
+        title: l10n.resources,
+        actions: [
+          IconButtonData(
+            glyph: AppGlyphs.sync, tooltip: l10n.update, isLoading: updating,
+            onPressed: () async {
+              if (updating) return;
+              final failures = await ref.read(resourcesActionProvider.notifier).refreshAppliedProfile(profileId);
+              if (context.mounted) dialogs.showFailures(failures);
+            },
+          ),
+        ],
+      )),
+      SliverToBoxAdapter(child: generateSection(
+        title: l10n.geoResources,
+        items: [
+          ListItem(title: const Text('geodata-mode'),
+            subtitle: Text(geo.geodataMode ? 'true · DAT' : 'false · MMDB')),
+          for (final item in geo.resources)
+            _ProfileGeoResourceItem(profileId: profileId, item: item,
+              key: ValueKey((profileId, item.resource, item.path))),
+        ],
+      )),
+      if (data.providers.isNotEmpty)
+        ExternalProvidersSliver(providers: data.providers, showUpdateAll: false),
+    ]);
+  }
+}
+
+class _ProfileGeoResourceItem extends ConsumerWidget {
+  const _ProfileGeoResourceItem({super.key, required this.profileId, required this.item});
+  final int profileId;
+  final ProfileGeoResourceInfo item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final key = scopedGeoKey(item.resource, profileId: profileId);
+    final updating = ref.watch(isUpdatingProvider(key));
+    final revision = ref.watch(scopedGeoRevisionProvider.select((state) => state[key] ?? 0));
+    final staged = ref.read(geoResourceActionProvider.notifier).pendingState(
+      item.resource, profileId: profileId,
+    ) ?? item.pending;
+    return _FileInfoBuilder(
+      source: (item.path, revision),
+      updatingKey: key,
+      preloaded: const {},
+      load: () => _geoFileInfoAt(item.path, item.resource),
+      builder: (context, fileInfo, pending) => _ResourceItem(
+        title: basename(item.path), url: item.url,
+        chip: fileInfo?.size.traffic.show, lastUpdateTime: fileInfo?.lastModified,
+        pending: pending, staged: staged, isUpdating: updating,
+        showSource: true, showSyncButton: true,
+        onSync: () async {
+          await ref.read(geoResourceActionProvider.notifier).updateScopedResource(
+            item.resource, profileId: profileId,
+          );
+        },
       ),
     );
   }

@@ -1,50 +1,67 @@
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/views/engine_diagnostics.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/ui/title_tabs.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'connections.dart';
 import 'requests.dart';
 
-class ConnectionFeedsView extends ConsumerStatefulWidget {
+enum _ConnectionFeed { live, recent, closed }
+
+class ConnectionFeedsView extends StatefulWidget {
   const ConnectionFeedsView({super.key});
 
   @override
-  ConsumerState<ConnectionFeedsView> createState() =>
+  State<ConnectionFeedsView> createState() =>
       _ConnectionFeedsViewState();
 }
 
-class _ConnectionFeedsViewState extends ConsumerState<ConnectionFeedsView> {
-  final _shown = <RequestFeed>{};
+class _ConnectionFeedsViewState extends State<ConnectionFeedsView> {
+  final _shown = <_ConnectionFeed>{};
+  _ConnectionFeed _feed = _ConnectionFeed.live;
+  bool _pageActive = false;
 
-  Widget _titleTabs(RequestFeed feed) {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final active = PageActivityScope.isActiveOf(context);
+    if (active && !_pageActive) {
+      _feed = _ConnectionFeed.live;
+    }
+    _pageActive = active;
+  }
+
+  Widget _titleTabs(_ConnectionFeed feed) {
     final l = context.appLocalizations;
     return PageTitleTabs(
-      labels: [l.recentRequests, l.liveConnections],
-      selectedIndex: feed == RequestFeed.recent ? 0 : 1,
-      onSelected: (index) => ref.read(appSettingProvider.notifier).update(
-        (state) => state.copyWith(requestFeed:
-            index == 0 ? RequestFeed.recent : RequestFeed.live),
-      ),
+      labels: [
+        l.liveConnections,
+        l.recentRequests,
+        if (system.isWindows)
+          Localizations.localeOf(context).languageCode == 'ru'
+              ? 'Закрытые' : 'Closed',
+      ],
+      selectedIndex: feed.index,
+      onSelected: (index) => setState(() {
+        _feed = _ConnectionFeed.values[index];
+      }),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final feed = ref.watch(
-      appSettingProvider.select((state) => state.requestFeed),
-    );
+    final feed = _feed;
     _shown.add(feed);
-    final pageActive = PageActivityScope.isActiveOf(context);
+    final pageActive = _pageActive;
     final titleTabs = _titleTabs(feed);
     return IndexedStack(
       index: feed.index,
       children: [
-        for (final option in RequestFeed.values)
-          if (!_shown.contains(option))
+        for (final option in _ConnectionFeed.values)
+          if (option == _ConnectionFeed.closed && !system.isWindows)
+            const SizedBox.shrink()
+          else if (!_shown.contains(option))
             const SizedBox.shrink()
           else
             PageActivityScope(
@@ -54,10 +71,14 @@ class _ConnectionFeedsViewState extends ConsumerState<ConnectionFeedsView> {
                 child: ExcludeFocus(
                   excluding: option != feed,
                   child: switch (option) {
-                    RequestFeed.recent => RequestsView(
+                    _ConnectionFeed.recent => RequestsView(
                       titleWidget: titleTabs,
                     ),
-                    RequestFeed.live => ConnectionsView(
+                    _ConnectionFeed.live => ConnectionsView(
+                      titleWidget: titleTabs,
+                    ),
+                    _ConnectionFeed.closed => EngineDiagnosticsView(
+                      section: EngineDiagnosticsSection.closed,
                       titleWidget: titleTabs,
                     ),
                   },

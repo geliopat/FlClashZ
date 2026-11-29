@@ -77,7 +77,9 @@ enum LoadBalanceStrategy {
   @JsonValue('round-robin')
   roundRobin('round-robin'),
   @JsonValue('sticky-sessions')
-  stickySessions('sticky-sessions');
+  stickySessions('sticky-sessions'),
+  @JsonValue('adaptive-balance')
+  adaptiveBalance('adaptive-balance');
 
   final String value;
 
@@ -218,10 +220,12 @@ enum CoreEventType {
   delay,
   request,
   requestTraffic,
+  closedFlowChanged,
   dns,
   loaded,
   crash,
   geoUpdate,
+  scopedGeoUpdate,
   routeChanged,
   dialerLoop,
   tunFailed,
@@ -230,8 +234,6 @@ enum CoreEventType {
 enum FindProcessMode { always, strict, off }
 
 enum InterfaceNameMode { clear, follow, custom }
-
-enum RestoreOption { all, onlyProfiles }
 
 enum ProxiesType { tab, list }
 
@@ -820,8 +822,6 @@ enum RuleProviderBehavior { domain, ipcidr, classical }
 
 enum RuleProviderFormat { yaml, text, mrs }
 
-enum RestoreStrategy { compatible, override }
-
 enum TabAnimation { slide, fade }
 
 enum LiquidGlassMode { none, standard, ultra }
@@ -837,7 +837,6 @@ enum LoadingTag {
   scripts,
   ruleProviders,
   iconSets,
-  backup_restore,
   access,
   proxies,
   checkUpdate,

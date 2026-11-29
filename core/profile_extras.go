@@ -9,12 +9,11 @@ import (
 
 // What the core keeps of a profile beyond what mihomo parses out of it:
 // the order its proxies came in, what it says about them, and the dialer
-// chains that would loop. The test URL goes in the other way, onto every
-// group and provider that names none, which is where mihomo reads it.
+// chains that would loop. Only call after successful parsing (and any
+// required persistence); URL defaults are injected before parsing.
 func captureProfileExtras(raw *config.RawConfig) {
 	captureDescriptions(raw)
 	captureProxyOrder(raw)
-	injectTestURL(raw)
 	for _, name := range dialerLoopsOf(raw) {
 		reportDialerLoop(name)
 	}
@@ -92,16 +91,17 @@ func dialerLoopsOf(raw *config.RawConfig) []string {
 	const (
 		unseen = iota
 		visiting
-		done
+		acyclic
+		reachesCycle
 	)
 	state := map[string]int{}
 	var loops []string
 	var visit func(name string) bool
 	visit = func(name string) bool {
 		switch state[name] {
-		case visiting:
+		case visiting, reachesCycle:
 			return true
-		case done:
+		case acyclic:
 			return false
 		}
 		state[name] = visiting
@@ -111,7 +111,11 @@ func dialerLoopsOf(raw *config.RawConfig) []string {
 				looped = true
 			}
 		}
-		state[name] = done
+		if looped {
+			state[name] = reachesCycle
+		} else {
+			state[name] = acyclic
+		}
 		return looped
 	}
 	for _, item := range raw.Proxy {

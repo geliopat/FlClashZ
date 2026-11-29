@@ -87,6 +87,7 @@ const _$LoadBalanceStrategyEnumMap = {
   LoadBalanceStrategy.consistentHashing: 'consistent-hashing',
   LoadBalanceStrategy.roundRobin: 'round-robin',
   LoadBalanceStrategy.stickySessions: 'sticky-sessions',
+  LoadBalanceStrategy.adaptiveBalance: 'adaptive-balance',
 };
 
 _Proxy _$ProxyFromJson(Map<String, dynamic> json) => _Proxy(
@@ -380,7 +381,7 @@ _Dns _$DnsFromJson(Map<String, dynamic> json) => _Dns(
       (json['fake-ip-filter'] as List<dynamic>?)
           ?.map((e) => e as String)
           .toList() ??
-      const ['dns.msftnsci.com', 'www.msftnsci.com', 'www.msftconnecttest.com'],
+      const ['dns.msftncsi.com', 'www.msftncsi.com', 'www.msftconnecttest.com'],
   fakeIpFilterMode:
       $enumDecodeNullable(
         _$FakeIpFilterModeEnumMap,
@@ -571,6 +572,7 @@ Map<String, dynamic> _$ProfileTunToJson(_ProfileTun instance) =>
 
 _ProfileOverrides _$ProfileOverridesFromJson(Map<String, dynamic> json) =>
     _ProfileOverrides(
+      additionalSettingsYaml: json['additional-settings-yaml'] as String? ?? '',
       dns: json['dns'] == null
           ? defaultDns
           : Dns.safeDnsFromJson(json['dns'] as Map<String, Object?>),
@@ -626,6 +628,7 @@ Map<String, dynamic> _$ProfileOverridesToJson(_ProfileOverrides instance) =>
           .map((e) => _$TunOverrideKeyEnumMap[e]!)
           .toList(),
       'proxy-providers': instance.proxyProviders,
+      'additional-settings-yaml': instance.additionalSettingsYaml,
     };
 
 const _$DnsOverrideKeyEnumMap = {

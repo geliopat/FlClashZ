@@ -42,6 +42,7 @@ class _CoreContainerState extends ConsumerState<CoreManager>
     ref.listenManual(currentProfileIdProvider, (prev, next) {
       if (prev == next) return;
       runAfterFrame(() {
+        if (!mounted || ref.read(systemActionProvider.notifier).isExiting) return;
         unawaited(ref.read(setupActionProvider.notifier).fullSetup());
       });
     });
@@ -103,6 +104,8 @@ class _CoreContainerState extends ConsumerState<CoreManager>
   @override
   void dispose() {
     coreEventManager.removeListener(this);
+    debouncer.cancel((FunctionTag.updateDelay, this));
+    debouncer.cancel((FunctionTag.loadedProvider, this));
     super.dispose();
   }
 
@@ -111,7 +114,8 @@ class _CoreContainerState extends ConsumerState<CoreManager>
     super.onDelay(delay);
     final proxiesAction = ref.read(proxiesActionProvider.notifier);
     proxiesAction.setDelay(delay);
-    debouncer.call(FunctionTag.updateDelay, () async {
+    debouncer.call((FunctionTag.updateDelay, this), () async {
+      if (!mounted || ref.read(systemActionProvider.notifier).isExiting) return;
       proxiesAction.updateGroupsDebounce();
     }, duration: const Duration(milliseconds: 5000));
   }
@@ -172,14 +176,26 @@ class _CoreContainerState extends ConsumerState<CoreManager>
 
   @override
   Future<void> onLoaded(String providerName) async {
-    final provider = await _core.getExternalProvider(providerName);
-    if (!mounted) {
-      return;
+    if (!mounted) return;
+    final scoped = system.isWindows &&
+        ref.read(coreActionProvider.notifier).supportsProfileGeoData;
+    if (!scoped) {
+      final provider = await _core.getExternalProvider(providerName);
+      if (!mounted) return;
+      ref.read(providersProvider.notifier).setProvider(provider);
     }
-    ref.read(providersProvider.notifier).setProvider(provider);
-    debouncer.call(FunctionTag.loadedProvider, () async {
-      if (!mounted) {
-        return;
+    debouncer.call((FunctionTag.loadedProvider, this), () async {
+      if (!mounted) return;
+      if (scoped && ref.read(coreStatusProvider) == CoreStatus.connected) {
+        // Loaded is name-only and may refer to either provider kind.
+        // Refresh a guarded native snapshot, not a by-name lookup.
+        try {
+          await ref.read(providersProvider.notifier).syncProviders();
+        } catch (error) {
+          commonPrint.log('provider snapshot refresh: $error',
+              logLevel: coreFailureLogLevel(error));
+        }
+        if (!mounted) return;
       }
       ref.read(proxiesActionProvider.notifier).updateGroupsDebounce();
     }, duration: const Duration(milliseconds: 5000));
@@ -188,6 +204,7 @@ class _CoreContainerState extends ConsumerState<CoreManager>
 
   @override
   Future<void> onCrash(String message) async {
+    if (!mounted || ref.read(systemActionProvider.notifier).isExiting) return;
     if (ref.read(coreStatusProvider) != CoreStatus.connected) {
       return;
     }
@@ -205,6 +222,11 @@ class _CoreContainerState extends ConsumerState<CoreManager>
         .read(geoResourceActionProvider.notifier)
         .handleCoreUpdate(geoType, updating, skipped, error);
     super.onGeoUpdate(geoType, updating, skipped, error);
+  }
+
+  @override
+  void onScopedGeoUpdate(ScopedGeoStatus status) {
+    ref.read(geoResourceActionProvider.notifier).handleScopedUpdate(status);
   }
 
   @override

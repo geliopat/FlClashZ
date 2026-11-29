@@ -13,7 +13,10 @@ import 'package:fl_clash/common/request.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/state.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fl_clash/common/file_logger.dart';
+import 'package:fl_clash/common/print.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import '../helpers/app_paths.dart';
 
 class _StalledHttpClient extends Fake implements HttpClient {
   @override
@@ -69,6 +72,15 @@ class _HostAdapter implements HttpClientAdapter {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  late Directory logRoot;
+  setUpAll(() async {
+    logRoot = await Directory.systemTemp.createTemp('client-log-test-');
+    await useAppPaths(logRoot);
+  });
+  tearDownAll(() async {
+    await appFileLogger.flush();
+    if (await logRoot.exists()) await logRoot.delete(recursive: true);
+  });
 
   test('getTextResponseForUrl propagates the typed DioException', () async {
     // flutter_test's mocked HttpClient answers every request with HTTP 400,
@@ -516,6 +528,10 @@ void main() {
   testWidgets('a stalled download fails at the shared download deadline', (
     tester,
   ) async {
+    // Fake time must not start a filesystem append that escapes its zone.
+    final previousSink = commonPrint.applicationLogSinkForTesting;
+    commonPrint.applicationLogSinkForTesting = (_) {};
+    addTearDown(() => commonPrint.applicationLogSinkForTesting = previousSink);
     late final Future<Response<String>> pending;
     HttpOverrides.runZoned(() {
       pending = Request().getTextResponseForUrl('http://127.0.0.1/stalled');

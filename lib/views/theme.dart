@@ -1,3 +1,4 @@
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -8,6 +9,10 @@ import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/providers/window_material.dart';
+import 'package:fl_clash/providers/appearance.dart';
+import 'package:fl_clash/providers/material_appearance.dart';
+import 'package:fl_clash/ui/hover_glow.dart';
+import 'package:fl_clash/ui/network_palette.dart';
 import 'package:window/window.dart' show WindowEffect;
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/font_family.dart';
@@ -30,11 +35,18 @@ class ThemeView extends StatelessWidget {
           bottom: 32 + context.bottomInset,
         ),
         children: [
-          const ThemeLivePreview(),
+          if (!system.isWindows) const ThemeLivePreview(),
           const SizedBox(height: 16),
           const ManagedSettingsHint(keys: themePageKeys),
           if (system.isWindows && !safeModeBuild) ...const [
             _WindowMaterialItem(),
+            _SurfaceAppearanceItem(AppearanceSurface.window),
+            _SurfaceAppearanceItem(AppearanceSurface.card),
+            _SurfaceAppearanceItem(AppearanceSurface.button),
+            SizedBox(height: 8),
+            _WindowMaterialPreview(),
+            SizedBox(height: 16),
+            _GlowIntensityItem(),
             SizedBox(height: 16),
           ],
           const ManagedSetting(
@@ -49,7 +61,7 @@ class ThemeView extends StatelessWidget {
           const SizedBox(height: 16),
           const ManagedSetting(
             settingKey: 'view.app.color',
-            child: _PrimaryColorItem(),
+            child: _PrimaryColorItem(key: ValueKey('theme-primary-color')),
           ),
           const SizedBox(height: 16),
           const ManagedSetting(
@@ -76,9 +88,9 @@ class ThemeView extends StatelessWidget {
           ],
           const ManagedSetting(settingKey: hideIpSetting, child: _HideIpItem()),
           const SizedBox(height: 16),
-          const _FontFamilyItem(),
+          const _FontFamilyItem(key: ValueKey('theme-font-family')),
           const SizedBox(height: 16),
-          const _TextScaleFactorItem(),
+          const _TextScaleFactorItem(key: ValueKey('theme-text-scale')),
         ],
       ),
     );
@@ -96,6 +108,7 @@ class _WindowMaterialItem extends ConsumerWidget {
     final selected = preference.value ?? WindowEffect.none;
     String label(WindowEffect effect) => switch (effect) {
       WindowEffect.mica => 'Mica',
+      WindowEffect.micaAlt => 'Mica Alt',
       WindowEffect.acrylic => 'Acrylic',
       _ => ru ? 'Без прозрачности' : 'Opaque',
     };
@@ -120,6 +133,271 @@ class _WindowMaterialItem extends ConsumerWidget {
             }
           }
         },
+      ),
+    );
+  }
+}
+
+class _SurfaceAppearanceItem extends ConsumerWidget {
+  const _SurfaceAppearanceItem(this.surface);
+  final AppearanceSurface surface;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(materialAppearanceProvider);
+    final controller = ref.read(materialAppearanceProvider.notifier);
+    final window = surface == AppearanceSurface.window;
+    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    final stored = surface == AppearanceSurface.card ? settings.card : settings.button;
+    final pane = stored ?? defaultPaneAppearance;
+    final native = window
+        ? paneEffect(ref.watch(windowMaterialPreferenceProvider).value?.name)
+        : pane.effect;
+    String label(MaterialEffect e) => switch (e) {
+      MaterialEffect.mica => 'Mica',
+      MaterialEffect.micaAlt => 'Mica Alt',
+      MaterialEffect.acrylic => 'Acrylic',
+      _ => ru ? 'Без прозрачности' : 'Opaque',
+    };
+    MaterialAppearance updatePane(PaneAppearance? value) => (
+      windowOpacity: settings.windowOpacity,
+      windowTint: settings.windowTint,
+      card: surface == AppearanceSurface.card ? value : settings.card,
+      button: surface == AppearanceSurface.button ? value : settings.button,
+    );
+    MaterialAppearance updateWindow({double? opacity, double? tint, bool reset = false}) => (
+      windowOpacity: reset ? null : opacity ?? settings.windowOpacity,
+      windowTint: reset ? 0.0 : tint ?? settings.windowTint,
+      card: settings.card, button: settings.button,
+    );
+    Future<void> save(MaterialAppearance value) async {
+      try {
+        await controller.save(value);
+      } catch (error) {
+        if (context.mounted) dialogs.showNotifier(error.toString(), level: MessageLevel.error);
+      }
+    }
+    Widget control(String name, double value, double max, MaterialAppearance Function(double) change) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('$name: ${max == 1 ? '${(value * 100).round()}%' : value.round()}'),
+        SliderTheme(
+          data: SliderDefaultsM3(context),
+          child: Slider(
+            value: value, max: max, divisions: max == 1 ? 20 : 24,
+            onChanged: (value) => controller.preview(change(value)),
+            onChangeEnd: (value) => unawaited(save(change(value))),
+          ),
+        ),
+      ]);
+    final heading = switch (surface) {
+      AppearanceSurface.window => ru ? 'Параметры окна' : 'Window parameters',
+      AppearanceSurface.card => ru ? 'Материал карточек' : 'Card material',
+      AppearanceSurface.button => ru ? 'Материал кнопок' : 'Button material',
+    };
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(child: Text(heading)),
+          _ResetButton(onPressed: () => unawaited(save(
+            window ? updateWindow(reset: true) : updatePane(null),
+          ))),
+        ]),
+        if (!window)
+          ListItem<MaterialEffect>.options(
+            title: Text(ru ? 'Материал' : 'Material'),
+            subtitle: stored == null ? Text(ru ? 'Исходное оформление' : 'Original appearance') : null,
+            options: MaterialEffect.values, value: pane.effect, textBuilder: label,
+            onChanged: (effect) => unawaited(save(updatePane((
+              effect: effect, opacity: pane.opacity, blur: pane.blur, tint: pane.tint,
+            )))),
+          ),
+        if (native != MaterialEffect.none) ...[
+          control(ru ? 'Непрозрачность' : 'Opacity',
+            window ? windowOverlayOpacity(native, settings) : pane.opacity, 1,
+            (v) => window ? updateWindow(opacity: v) : updatePane((
+              effect: pane.effect, opacity: v, blur: pane.blur, tint: pane.tint,
+            ))),
+          control(ru ? 'Оттенок' : 'Tint',
+            window ? settings.windowTint : pane.tint, 1,
+            (v) => window ? updateWindow(tint: v) : updatePane((
+              effect: pane.effect, opacity: pane.opacity, blur: pane.blur, tint: v,
+            ))),
+          if (!window && native == MaterialEffect.acrylic)
+            control(ru ? 'Размытие' : 'Blur', pane.blur, 24,
+              (v) => updatePane((
+                effect: pane.effect, opacity: pane.opacity, blur: v, tint: pane.tint,
+              ))),
+        ],
+        if (window)
+          Text(ru ? 'Размытие системного материала задаёт Windows.'
+              : 'Windows controls the native material blur.', style: context.listCaptionStyle),
+      ]),
+    );
+  }
+}
+
+class _WindowMaterialPreview extends ConsumerWidget {
+  const _WindowMaterialPreview();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final actual = ref.watch(windowMaterialProvider);
+    final requested = ref.watch(windowMaterialPreferenceProvider);
+    final settings = ref.watch(materialAppearanceProvider);
+    final effect = actual.value ?? WindowEffect.none;
+    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    String label(MaterialEffect effect) => switch (effect) {
+      MaterialEffect.mica => 'Mica',
+      MaterialEffect.micaAlt => 'Mica Alt',
+      MaterialEffect.acrylic => 'Acrylic',
+      _ => ru ? 'Без прозрачности' : 'Opaque',
+    };
+    final scheme = context.colorScheme;
+    final actualLabel = label(paneEffect(effect.name));
+    final requestedEffect = requested.value;
+    final fallback = !actual.isLoading && requestedEffect != null &&
+        requestedEffect != effect;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          Text('${ru ? 'Предпросмотр окна' : 'Window preview'} · $actualLabel',
+            style: context.listCaptionStyle),
+          if (actual.isLoading || requested.isLoading)
+            Text(ru ? 'Применение материала…' : 'Applying material…',
+              style: context.listCaptionStyle)
+          else if (fallback)
+            Text(ru ? 'Запрошенный материал недоступен, используется $actualLabel.'
+                : 'Requested material unavailable; using $actualLabel.',
+                style: context.listCaptionStyle),
+          CommonCard(
+            inert: true,
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                Builder(builder: (context) {
+                  final background = PaneBackdropEstimate.maybeOf(context) ??
+                      estimatedBackdrop(context.colorScheme,
+                        SurfaceLevel.card.colorOf(context.colorScheme));
+                  final foreground = readableForeground(scheme.onSurface, background);
+                  return Text(ru ? 'Соединения' : 'Connections',
+                    style: AppTextStyle.headline.of(context).copyWith(color: foreground));
+                }),
+                Builder(builder: (context) => Wrap(
+                  spacing: 16, runSpacing: 8,
+                  children: [
+                    for (final (name, tone) in [
+                      ('TCP', NetworkTone.tcp), ('UDP', NetworkTone.udp),
+                      ('ICMP', NetworkTone.icmp), ('DIRECT', NetworkTone.direct),
+                      ('REJECT', NetworkTone.reject), ('PROXY', NetworkTone.proxy),
+                      ('RULE', NetworkTone.rule), ('↓ 12 MB/s', NetworkTone.download),
+                      ('↑ 2 MB/s', NetworkTone.upload), ('0 B/s', NetworkTone.inactive),
+                    ]) Text(name, style: TextStyle(color: tone.of(context))),
+                  ],
+                )),
+              ],
+            ),
+          ),
+          Wrap(
+            spacing: 8, runSpacing: 8,
+            children: [
+              TonalButton(label: ru ? 'Пример кнопки' : 'Example button', onPressed: () {}),
+              TonalButtonGroup(children: [
+                IconButton(onPressed: () {}, tooltip: ru ? 'Обновить' : 'Refresh',
+                  icon: const GlyphIcon(AppGlyphs.refresh)),
+                IconButton(onPressed: null, tooltip: ru ? 'Недоступно' : 'Disabled',
+                  icon: const GlyphIcon(AppGlyphs.refresh)),
+              ]),
+            ],
+          ),
+          Text(ru ? 'Сравнение локальных материалов' : 'Local material comparison',
+            style: context.listCaptionStyle),
+          LayoutBuilder(builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final columns = width >= 600 ? 4 : width >= 280 ? 2 : 1;
+            final sampleWidth = (width - 8 * (columns - 1)) / columns;
+            final pane = settings.card ?? defaultPaneAppearance;
+            return Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final material in MaterialEffect.values)
+                SizedBox(width: sampleWidth, child: LocalMaterialPane(
+                  appearance: (effect: material, opacity: pane.opacity,
+                    blur: pane.blur, tint: pane.tint),
+                  color: SurfaceLevel.card.colorOf(scheme),
+                  shape: AppShape.md,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Builder(builder: (context) {
+                      final background = PaneBackdropEstimate.maybeOf(context)!;
+                      final foreground = readableForeground(scheme.onSurface, background);
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 6,
+                        children: [
+                          Text(label(material), style: TextStyle(color: foreground)),
+                          Text('TCP / UDP', style: TextStyle(color: NetworkTone.tcp.on(background))),
+                          Text('DIRECT', style: TextStyle(color: NetworkTone.direct.on(background))),
+                        ],
+                      );
+                    }),
+                  ),
+                )),
+            ]);
+          }),
+          Text(ru
+              ? 'Окно использует DWM. Локальные образцы — имитация Flutter; контраст рассчитан по цвету темы, не по пикселям рабочего стола.'
+              : 'The window uses DWM. Local samples are Flutter approximations; contrast is estimated from theme colors, not measured desktop pixels.',
+            style: context.listCaptionStyle),
+        ],
+      ),
+    );
+  }
+}
+
+class _GlowIntensityItem extends ConsumerWidget {
+  const _GlowIntensityItem();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final value = ref.watch(glowIntensityProvider);
+    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    Future<void> save(double value) async {
+      try {
+        await ref.read(glowIntensityProvider.notifier).save(value);
+      } catch (error) {
+        if (context.mounted) {
+          dialogs.showNotifier(error.toString(), level: MessageLevel.error);
+        }
+      }
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            Expanded(child: Text(ru ? 'Интенсивность свечения' : 'Glow intensity')),
+            Text('${(value * 100).round()}%'),
+            _ResetButton(onPressed: () => unawaited(save(defaultGlowIntensity))),
+          ]),
+          SliderTheme(
+            data: SliderDefaultsM3(context),
+            child: Slider(
+              value: value,
+              divisions: 20,
+              label: '${(value * 100).round()}%',
+              onChanged: ref.read(glowIntensityProvider.notifier).preview,
+              onChangeEnd: (value) => unawaited(save(value)),
+            ),
+          ),
+          Text(ru ? '0% — без свечения. Клавиатурный фокус сохраняется.'
+              : '0% disables glow. Keyboard focus remains visible.',
+              style: context.listCaptionStyle),
+        ],
       ),
     );
   }
@@ -178,7 +456,7 @@ class _ThemeModeItem extends ConsumerWidget {
 }
 
 class _PrimaryColorItem extends ConsumerWidget {
-  const _PrimaryColorItem();
+  const _PrimaryColorItem({super.key});
 
   Future<void> _handleReset(BuildContext context, WidgetRef ref) async {
     final res = await dialogs.showMessage(
@@ -917,7 +1195,7 @@ class _HideIpItem extends ConsumerWidget {
 }
 
 class _FontFamilyItem extends ConsumerWidget {
-  const _FontFamilyItem();
+  const _FontFamilyItem({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -998,7 +1276,7 @@ class _FontFamilyItem extends ConsumerWidget {
 }
 
 class _TextScaleFactorItem extends ConsumerStatefulWidget {
-  const _TextScaleFactorItem();
+  const _TextScaleFactorItem({super.key});
 
   static const _step = 0.05;
 

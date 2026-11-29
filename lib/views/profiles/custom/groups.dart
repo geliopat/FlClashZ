@@ -82,7 +82,8 @@ enum _GroupOption {
         _GroupOption.strategy => type == GroupType.LoadBalance,
         hashKey =>
           type == GroupType.LoadBalance &&
-              strategy != LoadBalanceStrategy.roundRobin,
+              strategy != LoadBalanceStrategy.roundRobin &&
+              strategy != LoadBalanceStrategy.adaptiveBalance,
         _ => true,
       };
 
@@ -598,7 +599,17 @@ class _EditProxyGroupViewState extends ConsumerState<EditProxyGroupView> {
       PagedSheetRoute(
         builder: (context) => SelectionSheet<LoadBalanceStrategy>(
           title: context.appLocalizations.strategy,
-          sections: const [SelectionSection(items: LoadBalanceStrategy.values)],
+          sections: [
+            SelectionSection(
+              items: LoadBalanceStrategy.values,
+              subtitleBuilder: (context, item) =>
+                  item == LoadBalanceStrategy.adaptiveBalance
+                      ? Localizations.localeOf(context).languageCode == 'ru'
+                          ? 'Учитывает задержку, нестабильность и ошибки недавних проверок; распределяет между близкими по оценке узлами.'
+                          : 'Uses recent latency, jitter and failures; balances across similarly scored nodes.'
+                      : null,
+            ),
+          ],
           labelBuilder: (item) => item.value,
           selectedOf: (ref) => ref.watch(
             proxyGroupProvider.select(
@@ -615,7 +626,9 @@ class _EditProxyGroupViewState extends ConsumerState<EditProxyGroupView> {
     }
     ref
         .read(proxyGroupProvider.notifier)
-        .update((state) => state.copyWith(strategy: value));
+        .update((state) => value == LoadBalanceStrategy.adaptiveBalance
+            ? state.copyWith(strategy: value, hashKey: null)
+            : state.copyWith(strategy: value));
   }
 
   Future<void> _showEmptyFallbackOptions() async {

@@ -133,7 +133,6 @@ void main() {
       expect(restored.autoCheckUpdate, false);
       expect(restored.sidebarExpanded, true);
       expect(restored.minimizeOnExit, false);
-      expect(restored.restoreStrategy, RestoreStrategy.compatible);
       expect(restored.filters, defaultFilters);
       expect(restored.testUrl, defaultTestUrl);
     });
@@ -520,7 +519,7 @@ void main() {
     UpdateParams liveParams(PatchClashConfig config) =>
         config.toUpdateParams(authentication: const [], skipCertVerify: false);
 
-    test('drops every field the update params patch live', () {
+    test('drops only fields the host really patches live', () {
       final live = defaultClashConfig.copyWith(
         tun: const Tun(enable: false, stack: TunStack.gvisor, mtu: 1500),
         mixedPort: 8899,
@@ -545,9 +544,24 @@ void main() {
       expect(liveKeys, isNotEmpty);
       for (final key in liveKeys) {
         expect(live.toJson()[key], isNot(defaults[key]), reason: key);
-        expect(live.setupOnly.toJson()[key], defaults[key], reason: key);
+        expect(live.setupOnly.toJson()[key],
+            Platform.isWindows && key == 'geox-url' ? live.toJson()[key] : defaults[key], reason: key);
       }
-      expect(live.setupOnly, defaultClashConfig.setupOnly);
+      final expected = Platform.isWindows
+          ? defaultClashConfig.setupOnly.copyWith(geoXUrl: live.geoXUrl)
+          : defaultClashConfig.setupOnly;
+      expect(live.setupOnly, expected);
+    });
+
+    test('Windows resource URL changes require full setup', () {
+      final changed = defaultClashConfig.copyWith(
+        geoXUrl: {...defaultGeoXUrl, GeoResource.MMDB: 'https://profile.test/mmdb'},
+      );
+      expect(changed.setupOnly.geoXUrl, Platform.isWindows
+          ? changed.geoXUrl : defaultClashConfig.geoXUrl);
+      if (Platform.isWindows) {
+        expect(changed.setupOnly, isNot(defaultClashConfig.setupOnly));
+      }
     });
 
     test('keeps each field only a full setup carries', () {
@@ -749,46 +763,6 @@ void main() {
   });
 
   group('Config composite serialization', () {
-    test('DAVProps obfuscates and restores its password', () {
-      const props = DAVProps(
-        uri: 'https://dav.example.com',
-        user: 'user',
-        password: '密碼-🔐',
-      );
-
-      final json = props.toJson();
-
-      expect(json['password'], startsWith('v1.'));
-      expect(json['password'], isNot(contains('密碼')));
-      expect(DAVProps.fromJson(json), props);
-      expect(props.toString(), isNot(contains('密碼')));
-      expect(props.toString(), contains('password: ***'));
-    });
-
-    test('DAVProps accepts and rewrites a legacy plain-text password', () {
-      final props = DAVProps.fromJson({
-        'uri': 'https://dav.example.com',
-        'user': 'user',
-        'password': 'legacy-secret',
-        'fileName': 'backup.zip',
-      });
-
-      expect(props.password, 'legacy-secret');
-      expect(props.toJson()['password'], startsWith('v1.'));
-      expect(props.toJson()['password'], isNot(contains('legacy-secret')));
-    });
-
-    test('DAVProps rejects a damaged obfuscated password', () {
-      final props = DAVProps.fromJson({
-        'uri': 'https://dav.example.com',
-        'user': 'user',
-        'password': 'v1.invalid.invalid',
-        'fileName': 'backup.zip',
-      });
-
-      expect(props.password, isEmpty);
-    });
-
     test('default Config round-trip', () {
       const config = Config(themeProps: ThemeProps());
       final restored = roundTrip(() => config.toJson(), Config.fromJson);
@@ -1009,6 +983,12 @@ void main() {
       ]);
     });
 
+    test('fresh config does not migrate its defaults into local ownership', () {
+      final config = Config.realFromJson(null);
+      expect(hasYamlSourceVersion(config.appSettingProps.panelSetSettings), isTrue);
+      expect(config.appSettingProps.ownedSettings, isEmpty);
+    });
+
     test('realFromJson handles null', () {
       final result = Config.realFromJson(null);
       expect(result.appSettingProps.onlyStatisticsProxy, false);
@@ -1151,6 +1131,18 @@ void main() {
             .containsKey('hash-key'),
         isFalse,
       );
+    });
+
+    test('adaptive balance round trips and never emits a hash key', () {
+      final adaptive = group.copyWith(
+        type: GroupType.LoadBalance,
+        strategy: LoadBalanceStrategy.adaptiveBalance,
+        hashKey: 'in-user',
+      );
+      expect(adaptive.definition['strategy'], 'adaptive-balance');
+      expect(adaptive.definition.containsKey('hash-key'), isFalse);
+      expect(ProxyGroup.fromJson(adaptive.toJson()).strategy,
+          LoadBalanceStrategy.adaptiveBalance);
     });
 
     test('reads its YAML back and keeps what the YAML does not carry', () {

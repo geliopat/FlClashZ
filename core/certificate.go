@@ -37,13 +37,7 @@ var warnUntrusted = func(host string, leaf *x509.Certificate, err error) {
 func downloadBytes(url string, timeout time.Duration, skipVerify bool) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
-	var resp *http.Response
-	var err error
-	if skipVerify {
-		resp, err = getUnverified(ctx, url)
-	} else {
-		resp, err = mihomoHttp.HttpRequest(ctx, url, http.MethodGet, nil, nil)
-	}
+	resp, err := requestDownload(ctx, url, nil, skipVerify)
 	if err != nil {
 		return nil, err
 	}
@@ -61,24 +55,61 @@ func downloadBytes(url string, timeout time.Duration, skipVerify bool) ([]byte, 
 	return buf, err
 }
 
+// Use the same per-request policy for ordinary downloads and Mihomo's
+// conditional HTTPVehicle requests. Do not change global TLS verification.
+func requestDownload(ctx context.Context, url string, header http.Header, skipVerify bool) (*http.Response, error) {
+	return requestDownloadWithRouting(ctx, url, header, skipVerify, false)
+}
+
+func requestDownloadWithRouting(ctx context.Context, url string, header http.Header, skipVerify, requireTunnel bool) (*http.Response, error) {
+	if skipVerify {
+		return getUnverifiedWithRouting(ctx, url, header, requireTunnel)
+	}
+	if requireTunnel {
+		return mihomoHttp.HttpRequest(ctx, url, http.MethodGet, header, nil, mihomoHttp.WithRequiredTunnel())
+	}
+	return mihomoHttp.HttpRequest(ctx, url, http.MethodGet, header, nil)
+}
+
+func getUnverified(ctx context.Context, url string) (*http.Response, error) {
+	return getUnverifiedWithHeaders(ctx, url, nil)
+}
+
 // mihomo's HttpRequest, but every TLS connection is checked against the host it
 // dialed: a redirect changes that host, and an IP address never travels as SNI.
-func getUnverified(ctx context.Context, url string) (*http.Response, error) {
+func getUnverifiedWithHeaders(ctx context.Context, url string, header http.Header) (*http.Response, error) {
+	return getUnverifiedWithRouting(ctx, url, header, false)
+}
+
+func getUnverifiedWithRouting(ctx context.Context, url string, header http.Header, requireTunnel bool) (*http.Response, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", mihomoHttp.UA())
+	for key, values := range header {
+		for _, value := range values {
+			req.Header.Add(key, value)
+		}
+	}
+	if req.Header.Get("User-Agent") == "" {
+		req.Header.Set("User-Agent", mihomoHttp.UA())
+	}
 	if user := req.URL.User; user != nil {
 		password, _ := user.Password()
 		req.SetBasicAuth(user.Username(), password)
 	}
+	dial := dialDownload
+	if requireTunnel {
+		dial = func(ctx context.Context, network, address string) (net.Conn, error) {
+			return mihomoHttp.DialRoutedDownload(ctx, network, address, "")
+		}
+	}
 	// The transport detaches its dials from the request; the handshake must not outlive it.
 	client := http.Client{Transport: &http.Transport{
 		DisableKeepAlives: true,
-		DialContext:       dialDownload,
+		DialContext:       dial,
 		DialTLSContext: func(_ context.Context, network, address string) (net.Conn, error) {
-			return dialUnverifiedTLS(ctx, network, address)
+			return dialUnverifiedTLSWith(ctx, network, address, dial)
 		},
 	}}
 	return client.Do(req)
@@ -92,6 +123,12 @@ func dialDownload(ctx context.Context, network, address string) (net.Conn, error
 }
 
 func dialUnverifiedTLS(ctx context.Context, network, address string) (net.Conn, error) {
+	return dialUnverifiedTLSWith(ctx, network, address, dialDownload)
+}
+
+func dialUnverifiedTLSWith(ctx context.Context, network, address string,
+	dial func(context.Context, string, string) (net.Conn, error),
+) (net.Conn, error) {
 	host, _, err := net.SplitHostPort(address)
 	if err != nil {
 		return nil, err
@@ -100,7 +137,7 @@ func dialUnverifiedTLS(ctx context.Context, network, address string) (net.Conn, 
 	if err != nil {
 		return nil, err
 	}
-	conn, err := dialDownload(ctx, network, address)
+	conn, err := dial(ctx, network, address)
 	if err != nil {
 		return nil, err
 	}

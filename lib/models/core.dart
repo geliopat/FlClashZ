@@ -12,6 +12,7 @@ abstract class SetupParams with _$SetupParams {
     @JsonKey(name: 'test-url') required String testUrl,
     @Default(false) @JsonKey(name: 'skip-cert-verify') bool skipCertVerify,
     @JsonKey(includeIfNull: false) SetupBase? base,
+    @JsonKey(name: 'profile-geo', includeIfNull: false) Map<String, dynamic>? profileGeo,
   }) = _SetupParams;
 
   factory SetupParams.fromJson(Map<String, dynamic> json) =>
@@ -42,6 +43,7 @@ abstract class ProfileBase with _$ProfileBase {
 
     /// The keys the file names itself, top level and `tun.*`.
     @Default([]) List<String> present,
+    @Default({}) @JsonKey(name: 'source-settings') Map<String, dynamic> sourceSettings,
     @Default(false) @JsonKey(name: 'global-override') bool globalOverride,
   }) = _ProfileBase;
 
@@ -323,6 +325,7 @@ SubscriptionInfo? subscriptionInfoFormCore(Map<String, Object?>? json) {
 @freezed
 abstract class ExternalProvider with _$ExternalProvider {
   const factory ExternalProvider({
+    @JsonKey(name: 'scope-token') String? scopeToken,
     required String name,
     required String type,
     String? path,
@@ -338,7 +341,12 @@ abstract class ExternalProvider with _$ExternalProvider {
 }
 
 extension ExternalProviderExt on ExternalProvider {
-  String get updatingKey => 'provider_$name';
+  String get updatingKey => scopeToken == null
+      ? 'provider_$name'
+      : 'provider_scoped_${type}_${name.length}_$name';
+  bool sameIdentity(ExternalProvider other) =>
+      name == other.name && type == other.type &&
+      path == other.path && scopeToken == other.scopeToken;
 }
 
 @freezed

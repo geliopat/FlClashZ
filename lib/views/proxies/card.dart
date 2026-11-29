@@ -3,6 +3,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/views/chain_health.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
@@ -106,6 +107,8 @@ class ProxyCard extends ConsumerWidget {
     required bool addable,
   }) {
     final appLocalizations = context.appLocalizations;
+    final speedGroup = ref.watch(groupsProvider).getGroup(proxy.name);
+    final speedReady = system.isWindows && !ref.watch(speedTestProvider.select((state) => state.busy)) && ref.watch(coreStatusProvider) == CoreStatus.connected;
     return [
       if (groupType == GroupType.Selector)
         CommonPopupMenuItem(
@@ -121,13 +124,30 @@ class ProxyCard extends ConsumerWidget {
           checked: pinned,
           onPressed: () => _handleSelect(ref),
         ),
-      if (system.isWindows && speedTestableProxy(proxy) &&
-          !ref.watch(speedTestProvider.select((state) => state.busy)) &&
-          ref.watch(coreStatusProvider) == CoreStatus.connected)
+      if (system.isWindows && (speedTestableProxy(proxy) || speedGroup != null))
         CommonPopupMenuItem(
           glyph: AppGlyphs.speed,
           label: appLocalizations.forkSpeedTest,
-          onPressed: () => ref.read(speedTestProvider.notifier).testProxy(proxy),
+          onPressed: speedReady ? () => ref.read(speedTestProvider.notifier).testProxy(proxy) : null,
+        ),
+      if (system.isWindows && speedGroup != null)
+        CommonPopupMenuItem(
+          glyph: AppGlyphs.speed,
+          label: Localizations.localeOf(context).languageCode == 'ru' ? 'Проверить серверы группы' : 'Test group members',
+          onPressed: speedReady ? () => ref.read(speedTestProvider.notifier).testGroupMembers(proxy.name) : null,
+        ),
+      if (system.isWindows && (speedGroup != null || speedTestableProxy(proxy)))
+        CommonPopupMenuItem(
+          glyph: AppGlyphs.latency,
+          label: Localizations.localeOf(context).languageCode == 'ru'
+              ? 'Проверка каскада' : 'Chain Health',
+          onPressed: () => BaseNavigator.push<void>(
+            context,
+            ChainHealthView(
+              groupName: speedGroup != null ? proxy.name : null,
+              ownerName: speedGroup == null ? proxy.name : null,
+            ),
+          ),
         ),
       if (addable)
         CommonPopupMenuItem(
@@ -146,7 +166,7 @@ class ProxyCard extends ConsumerWidget {
     final showSpeed = showProxySpeedMetrics(
       ref.watch(proxiesStyleSettingProvider.select((state) => state.layout)),
       isWindows: system.isWindows,
-    ) && speedTestableProxy(proxy);
+    ) && (speedTestableProxy(proxy) || ref.watch(groupsProvider.select((groups) => groups.getGroup(proxy.name) != null)));
     final delayText = _DelayText(
       proxy: proxy,
       testUrl: testUrl,
@@ -492,7 +512,7 @@ class _ProxySpeedText extends ConsumerWidget {
       height: globalState.measure.textHeight(AppTextStyle.caption2) + 2,
       child: pending
           ? Row(children: [
-              if (running) CommonCircleLoading(size: 12)
+              if (running) const CommonCircleLoading(size: 12)
               else const GlyphIcon(AppGlyphs.clock, size: 12),
               const SizedBox(width: 6),
               Expanded(child: Text(l.forkSpeedTest, style: style,

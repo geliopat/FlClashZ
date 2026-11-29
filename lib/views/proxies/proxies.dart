@@ -3,6 +3,8 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/proxies/list.dart';
+import 'package:fl_clash/views/chain_health.dart';
+import 'package:fl_clash/views/engine_diagnostics.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,7 +36,42 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
 
   List<CommonPopupMenuItem> _buildMenuItems(BuildContext context) {
     final appLocalizations = context.appLocalizations;
+    final group = ref.watch(proxiesTabControllerStateProvider.select((s) => s.currentGroupName));
+    final speedReady = system.isWindows && !ref.watch(speedTestProvider.select((s) => s.busy)) &&
+        ref.watch(coreStatusProvider) == CoreStatus.connected;
+    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    final result = system.isWindows && group != null
+        ? ref.watch(speedTestProvider.select((s) => s.results[group])) : null;
+    String groupSpeed(double? rate, String error) =>
+        rate != null ? '${rate.toStringAsFixed(1)} ${appLocalizations.forkSpeedMbps}'
+            : error.isNotEmpty ? error : '—';
     return [
+      if (system.isWindows && _isTab && group != null && !widget.picker) ...[
+        CommonPopupMenuItem(glyph: AppGlyphs.speed,
+          label: ru ? 'Скорость текущей группы' : 'Current group speed',
+          subtitle: result == null ? null : '↓ ${groupSpeed(result.download, result.downloadError)} · ↑ ${groupSpeed(result.upload, result.uploadError)}',
+          onPressed: speedReady ? () => ref.read(speedTestProvider.notifier).testGroup(group) : null),
+        CommonPopupMenuItem(glyph: AppGlyphs.speed,
+          label: ru ? 'Проверить серверы группы' : 'Test group members',
+          onPressed: speedReady ? () => ref.read(speedTestProvider.notifier).testGroupMembers(group) : null),
+      ],
+      if (system.isWindows && !widget.picker) ...[
+        CommonPopupMenuItem(
+          glyph: AppGlyphs.latency,
+          label: ru ? 'Проверка каскадов (Chain Health)' : 'Chain Health',
+          onPressed: () => BaseNavigator.push<void>(
+            context, ChainHealthView(groupName: _isTab ? group : null),
+          ),
+        ),
+        CommonPopupMenuItem(
+          glyph: AppGlyphs.cpu,
+          label: ru ? 'Диагностика цепочек' : 'Chain diagnostics',
+          onPressed: () => BaseNavigator.push<void>(
+            context,
+            const EngineDiagnosticsView(section: EngineDiagnosticsSection.chains),
+          ),
+        ),
+      ],
       if (_isTab && !ref.watch(oneGroupProvider))
         CommonPopupMenuItem(
           glyph: AppGlyphs.locate,

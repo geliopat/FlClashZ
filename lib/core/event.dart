@@ -32,6 +32,8 @@ abstract mixin class CoreEventListener {
 
   void onDns(DnsQuery dnsQuery) {}
 
+  void onClosedFlowChanged() {}
+
   void onLoaded(String providerName) {}
 
   void onCrash(String message) {}
@@ -42,6 +44,8 @@ abstract mixin class CoreEventListener {
     bool skipped,
     String? error,
   ) {}
+
+  void onScopedGeoUpdate(ScopedGeoStatus status) {}
 
   void onRouteChanged(RouteSnapshot snapshot) {}
 
@@ -76,6 +80,9 @@ class CoreEventManager {
                   ),
               });
               break;
+            case CoreEventType.closedFlowChanged:
+              listener.onClosedFlowChanged();
+              break;
             case CoreEventType.dns:
               listener.onDns(DnsQuery.fromJson(event.data));
               break;
@@ -93,6 +100,11 @@ class CoreEventManager {
                 data['skipped'] as bool? ?? false,
                 data['error'] as String?,
               );
+              break;
+            case CoreEventType.scopedGeoUpdate:
+              listener.onScopedGeoUpdate(ScopedGeoStatus.fromJson(
+                Map<String, dynamic>.from(event.data as Map),
+              ));
               break;
             case CoreEventType.routeChanged:
               listener.onRouteChanged(

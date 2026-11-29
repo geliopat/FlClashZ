@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive_io.dart';
@@ -41,12 +42,13 @@ class FileLogger {
   Future<void> _drain = Future.value();
   Future<void> _archiving = Future.value();
   bool _enabled = false;
+  bool _scheduled = false;
   String? _day;
   File? _file;
   int _size = 0;
 
   late final _dayPattern = RegExp(
-    (prefix == appName ? r'^FlClash[ZX]' : '^'+RegExp.escape(prefix)) +
+    (prefix == appName ? r'^FlClash[ZX]' : '^${RegExp.escape(prefix)}') +
     r'_(\d{4}-\d{2}-\d{2})(?:_\d+)?\.log$',
   );
 
@@ -76,13 +78,38 @@ class FileLogger {
   }
 
   void _schedule() {
-    if (!_enabled) {
-      return;
-    }
-    _drain = _drain.then((_) => _flush()).catchError((_) {});
+    if (!_enabled || _scheduled || _pending.isEmpty) return;
+    _scheduled = true;
+    _drain = Future<void>.microtask(() async {
+      try {
+        // One writer owns the bounded queue; bursts do not create a future
+        // per log line. Entries arriving during an append form the next batch.
+        while (_pending.isNotEmpty) {
+          await _flush();
+        }
+      } catch (_) {
+        // Retain the pending batch and retry on the next explicit flush/write.
+      } finally {
+        _scheduled = false;
+      }
+    });
   }
 
-  Future<void> flush() => _drain;
+  Future<void> flush() {
+    if (_pending.isNotEmpty) _schedule();
+    return _drain;
+  }
+
+  /// Snapshot the allow-listed retained log files, never unrelated files in
+  /// the log directory. Report pending writes that could not be flushed.
+  Future<({List<File> files, int pending})> retainedFiles() async {
+    await flush();
+    final files = await Directory(await directoryPath).list(followLinks: false)
+        .where((entry) => entry is File && _dayPattern.hasMatch(basename(entry.path)))
+        .cast<File>().toList();
+    files.sort((a, b) => a.path.compareTo(b.path));
+    return (files: files, pending: _pending.length);
+  }
 
   /// How long [archiveToday] keeps an archive for the app still reading it.
   static const shareRetention = Duration(days: 1);
@@ -156,7 +183,7 @@ class FileLogger {
   }
 
   Future<void> dispose() async {
-    await _drain;
+    await flush();
     _file = null;
     _day = null;
   }
@@ -165,11 +192,23 @@ class FileLogger {
     if (_pending.isEmpty) {
       return;
     }
-    final lines = '${_pending.join('\n')}\n';
+    final batch = List<String>.of(_pending);
     _pending.clear();
-    final file = await _target(lines.length);
-    await file.writeAsString(lines, mode: FileMode.append, flush: true);
-    _size += lines.length;
+    final bytes = utf8.encode('${batch.join('\n')}\n');
+    try {
+      final file = await _target(bytes.length);
+      await file.writeAsBytes(bytes, mode: FileMode.append, flush: true);
+      _size += bytes.length;
+    } catch (_) {
+      // Retry on the next write/flush, with a bounded queue. An interrupted
+      // OS append can leave a partial line; never truncate existing history.
+      _file = null;
+      _pending.insertAll(0, batch);
+      if (_pending.length > _pendingLimit) {
+        _pending.removeRange(0, _pending.length - _pendingLimit);
+      }
+      rethrow;
+    }
   }
 
   Future<File> _target(int incoming) async {
@@ -242,4 +281,9 @@ final zapretFileLogger = FileLogger(
 final crashFileLogger = FileLogger(
   prefix: 'Crashes',
   directory: () async => join(await appPath.homeDirPath, logsDirectoryName, 'crashes'),
+);
+
+final appFileLogger = FileLogger(
+  prefix: 'Application',
+  directory: () async => join(await appPath.homeDirPath, logsDirectoryName, 'application'),
 );

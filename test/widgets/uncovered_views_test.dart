@@ -201,7 +201,6 @@ void main() {
     await tester.pump();
 
     expect(find.byType(AboutView), findsOneWidget);
-    expect(find.text('Telegram'), findsOneWidget);
     final hero = find.byWidgetPredicate(
       (widget) => widget.runtimeType.toString() == '_AboutHero',
     );
@@ -211,6 +210,12 @@ void main() {
     );
     expect(tester.takeException(), null);
 
+    await tester.scrollUntilVisible(
+      find.text('github.com/geliopat/FlClashZ'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('github.com/geliopat/FlClashZ'), findsOneWidget);
     final scrollables = find.byType(Scrollable);
     if (scrollables.evaluate().isNotEmpty) {
       for (var index = 0; index < 4; index++) {

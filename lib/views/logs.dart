@@ -5,7 +5,9 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:flutter/services.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/title_tabs.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,6 +54,13 @@ class LogsView extends ConsumerStatefulWidget {
 class _LogsViewState extends ConsumerState<LogsView>
     with RouteMotionHoldMixin<LogsView> {
   final _listController = LogListController();
+  bool _pageActive = true;
+  bool? _sectionActive;
+  LogLevel? _level;
+  static const _levels = <LogLevel?>[null, LogLevel.info, LogLevel.warning, LogLevel.error, LogLevel.debug];
+
+  List<Log> _visibleLogs(LogsState state) => _level == null
+      ? state.list : state.list.where((log) => log.logLevel == _level).toList(growable: false);
   late final ScrollController _scrollController;
   late final _physics = FollowEndScrollPhysics(
     isFollowing: () => _listController.value.autoScrollToEnd,
@@ -66,16 +75,60 @@ class _LogsViewState extends ConsumerState<LogsView>
     );
     _listController.setLogs(ref.read(logsProvider).list);
     ref.listenManual(logsProvider.select((state) => state.revision), (_, _) {
-      updateLogsThrottler();
+      if (_pageActive) updateLogsThrottler();
     });
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final active = PageActivityScope.isActiveOf(context);
+    final resumed = active && !_pageActive;
+    _pageActive = active;
+    final section = SectionActivityScope.isActiveOf(context);
+    final left = _sectionActive == true && !section;
+    _sectionActive = section;
+    if (left) _level = null;
+    if (left) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _listController.resumeAutoScrollToEnd(ref.read(logsProvider).list);
+      });
+    }
+    if (resumed) updateLogsThrottler();
+  }
+
   List<IconButtonData> _buildActions() {
+    if (!system.isWindows) {
+      return [
+        IconButtonData(
+          glyph: AppGlyphs.export,
+          tooltip: context.appLocalizations.exportLogs,
+          onPressed: _handleExport,
+        ),
+      ];
+    }
+    final ru = Localizations.localeOf(context).languageCode == 'ru';
     return [
       IconButtonData(
-        glyph: AppGlyphs.export,
-        tooltip: context.appLocalizations.exportLogs,
-        onPressed: _handleExport,
+        glyph: AppGlyphs.openExternal,
+        tooltip: context.appLocalizations.openLogsFolder,
+        onPressed: () async => system.openDirectory(await fileLogger.directoryPath),
+      ),
+      IconButtonData(
+        glyph: AppGlyphs.clearAll,
+        tooltip: ru ? 'Очистить отображаемый журнал' : 'Clear displayed log',
+        onPressed: () {
+          final logs = ref.read(logsProvider.notifier);
+          logs.clearVisible();
+          _listController.resumeAutoScrollToEnd(ref.read(logsProvider).list);
+        },
+      ),
+      IconButtonData(
+        glyph: AppGlyphs.copy,
+        tooltip: ru ? 'Копировать видимые записи' : 'Copy visible entries',
+        onPressed: () async => Clipboard.setData(ClipboardData(
+          text: _visibleLogs(_listController.value).reversed.map((log) => '[${log.dateTime}] [${log.logLevel.name.toUpperCase()}] ${log.payload}').join('\n'),
+        )),
       ),
     ];
   }
@@ -102,12 +155,14 @@ class _LogsViewState extends ConsumerState<LogsView>
   }
 
   void updateLogsThrottler() {
-    throttler.call(FunctionTag.logs, () {
-      if (!mounted) {
+    throttler.call((FunctionTag.logs, this), () {
+      if (!mounted || !_pageActive) {
         return;
       }
       updateWhenRouteSettled(
-        () => _listController.setLogs(ref.read(logsProvider).list),
+        () {
+          if (mounted && _pageActive) _listController.setLogs(ref.read(logsProvider).list);
+        },
       );
     }, duration: renderThrottleDuration);
   }
@@ -120,10 +175,17 @@ class _LogsViewState extends ConsumerState<LogsView>
       onKeywordsUpdate: _listController.updateKeywords,
       searchState: AppBarSearchState(onSearch: _listController.search),
       title: '${appLocalizations.logs} Mihomo',
+      titleWidget: system.isWindows ? PageTitleTabs(
+        labels: [appLocalizations.forkAllEvents, appLocalizations.forkInfo,
+          Localizations.localeOf(context).languageCode == 'ru' ? 'Предупреждения' : 'Warnings',
+          appLocalizations.forkErrors, appLocalizations.forkDebug],
+        selectedIndex: _levels.indexOf(_level),
+        onSelected: (index) => setState(() => _level = _levels[index]),
+      ) : null,
       body: ValueListenableBuilder<LogsState>(
         valueListenable: _listController,
         builder: (context, state, _) {
-          final logs = state.list;
+          final logs = _visibleLogs(state);
           return NullStatusSwitcher(
             isEmpty: logs.isEmpty,
             isSearching: state.isSearching,
@@ -153,7 +215,7 @@ class _LogsViewState extends ConsumerState<LogsView>
                   child: SuperListView.separated(
                     physics: _physics,
                     reverse: true,
-                    shrinkWrap: true,
+                    shrinkWrap: false,
                     controller: _scrollController,
                     padding: EdgeInsets.only(
                       top: context.contentTopPadding,

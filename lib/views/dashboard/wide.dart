@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/ui.dart';
@@ -91,6 +90,10 @@ List<DashboardWidget> wideDashboardWidgetsOf(SupportPlatform platform) => [
     if (card.platforms.contains(platform)) card,
 ];
 
+/// Zapret includes a second strategy row; ordinary controls have one row.
+double wideControlRowHeight(WideRow row, {required bool compact, required double scale}) =>
+    (row.cards.contains(DashboardWidget.zapret) ? 128 : compact ? 56 : 64) * scale;
+
 /// Four columns fill the window, the tables taking what the rows above them
 /// leave when they come last. A window too short for the tables, and every two
 /// column one, gets the summary cards instead, so no list scrolls inside a page
@@ -143,6 +146,9 @@ class _WideDashboardState extends ConsumerState<WideDashboard> {
       WideRowKind.middle => ((compact ? 152 : 176) + (offers ? 44 : 0)) * scale,
       WideRowKind.bottom => (compact ? 112 : 120) * scale,
     };
+    double rowHeight(WideRow row) => row.kind == WideRowKind.control
+        ? wideControlRowHeight(row, compact: compact, scale: scale)
+        : heightOf(row.kind);
     final tablesHeight = connectionsTableMinHeight(density, scale);
     final rows = wideRowsOf(cards, columns);
     final last = rows.lastOrNull;
@@ -166,7 +172,7 @@ class _WideDashboardState extends ConsumerState<WideDashboard> {
             gap * (rows.length - 1) +
             rows
                 .where((row) => !bottomLast || row != last)
-                .fold(0.0, (sum, row) => sum + heightOf(row.kind));
+                .fold(0.0, (sum, row) => sum + rowHeight(row));
         final tablesFit =
             columns == 4 &&
             bottomLast &&
@@ -214,7 +220,7 @@ class _WideDashboardState extends ConsumerState<WideDashboard> {
           if (row == last && fills) {
             return Expanded(child: content);
           }
-          return SizedBox(height: heightOf(row.kind), child: content);
+          return SizedBox(height: rowHeight(row), child: content);
         }
 
         return SingleChildScrollView(
@@ -268,9 +274,7 @@ class _WideCard extends StatelessWidget {
         const NetworkTakeoverTile(TakeoverSwitch.systemProxy),
         const NetworkTakeoverTile(TakeoverSwitch.tun),
       ),
-      DashboardWidget.vpnButton => system.isWindows
-          ? pair(const VpnTile(), const ZapretTile())
-          : const VpnTile(),
+      DashboardWidget.vpnButton => const VpnTile(),
       DashboardWidget.serviceStatus => LayoutBuilder(
         builder: (context, constraints) =>
             ServiceStatusCard(columns: serviceColumns(constraints.maxWidth)),

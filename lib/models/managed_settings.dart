@@ -1,4 +1,5 @@
 import 'clash_config.dart';
+import 'config.dart';
 import 'provider_headers.dart';
 
 /// Flags of `flclashz-settings` and the app switch each one drives.
@@ -102,6 +103,77 @@ const managedClashKeys = {
 };
 
 String clashSettingKey(String yamlKey) => 'clash.$yamlKey';
+
+bool isClashOwnershipKey(String key) =>
+    key.startsWith('clash.') && managedClashKeys.contains(key.substring(6));
+
+// Store only provenance (not profile values or credentials) in the existing
+// persisted set. The prefix is disjoint from the header-owned setting names.
+const _yamlSourcePrefix = 'profile.yaml.source.';
+const _yamlSourceVersion = 'profile.yaml.version.1';
+
+bool hasYamlSourceVersion(Set<String> markers) => markers.contains(_yamlSourceVersion);
+
+Set<String> previousYamlSources(Set<String> markers) => {
+  for (final marker in markers)
+    if (marker.startsWith(_yamlSourcePrefix) &&
+        managedClashKeys.contains(marker.substring(_yamlSourcePrefix.length)))
+      marker.substring(_yamlSourcePrefix.length),
+};
+
+Set<String> withYamlSources(Set<String> markers, Set<String> named) => {
+  for (final marker in markers)
+    if (!marker.startsWith(_yamlSourcePrefix)) marker,
+  _yamlSourceVersion,
+  for (final key in named.intersection(managedClashKeys)) '$_yamlSourcePrefix$key',
+};
+
+/// Preserve discrepancies during the one-time legacy migration, even if
+/// the saved value equals the app default (false, zero, empty are intentional).
+/// An old inherited value may also differ; let the user return it to provider
+/// ownership using the visible reference instead of silently overwriting it.
+Set<String> legacyLocalClashKeys(
+  PatchClashConfig current, AuthenticationProps authentication, Set<String> named, {
+  required PatchClashConfig inherited,
+  required AuthenticationProps inheritedAuthentication,
+}) => {
+  for (final key in managedClashKeys)
+    if (key == 'authentication'
+        ? authentication != (named.contains(key) ? inheritedAuthentication : const AuthenticationProps())
+        : keepOwnedSettings(current, named.contains(key) ? inherited : defaultClashConfig,
+              {clashSettingKey(key)}) != (named.contains(key) ? inherited : defaultClashConfig))
+      clashSettingKey(key),
+};
+
+/// Only UI-safe reference values; never keep another copy of credentials,
+/// provider URLs or secret strings in the observable reference state.
+Map<String, Object> yamlSettingReferences(
+  PatchClashConfig inherited, AuthenticationProps authentication, Set<String> named,
+) {
+  final json = inherited.toJson();
+  final tun = inherited.tun.toJson();
+  return {
+    for (final key in named.intersection(managedClashKeys))
+      clashSettingKey(key): switch (key) {
+        'authentication' => authentication.enable,
+        'secret' => inherited.secret.isEmpty ? '' : '••••',
+        'geox-url' => '${inherited.geoXUrl.length} URL',
+        _ => (key.startsWith('tun.') ? tun[key.substring(4)] : json[key]) ?? '',
+      },
+  };
+}
+
+Set<String> keptClashKeys({
+  required Set<String> named,
+  required Set<String> previous,
+  required Set<String> owned,
+  Set<String> released = const {},
+}) => {
+  ...owned,
+  for (final key in managedClashKeys)
+    if (!named.contains(key) && !previous.contains(key) &&
+        !released.contains(clashSettingKey(key))) clashSettingKey(key),
+};
 
 /// The lockable keys of each settings page, for its hint.
 const generalPageKeys = {

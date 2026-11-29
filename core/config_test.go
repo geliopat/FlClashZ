@@ -9,6 +9,7 @@ import (
 	"net/netip"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -150,8 +151,10 @@ func TestUpdateConfigAppliesGeoResourceUrls(t *testing.T) {
 		"geoip":   "https://example.test/geoip.dat",
 		"geosite": "https://example.test/geosite.dat",
 	}
-	for _, resource := range geoResources {
+	previousURLs := map[string]string{}
+	for name, resource := range geoResources {
 		resource, previous := resource, resource.url()
+		previousURLs[name] = previous
 		t.Cleanup(func() { resource.setUrl(previous) })
 	}
 
@@ -160,6 +163,7 @@ func TestUpdateConfigAppliesGeoResourceUrls(t *testing.T) {
 	}
 
 	for key, want := range requested {
+		if runtime.GOOS == "windows" { want = previousURLs[strings.ToUpper(key)] }
 		if got := geoResources[strings.ToUpper(key)].url(); got != want {
 			t.Errorf("%s url = %q, want %q; sync and the auto updater would keep the old link", key, got, want)
 		}
@@ -826,9 +830,36 @@ func withSetupConfig(t *testing.T, apply func(*SetupParams) error) {
 	})
 }
 
-// applyConfig rolls back to the default config when the profile fails to parse.
-// That rollback is the whole recovery: the error reaches the host and the
-// listeners keep serving while the user picks another profile.
+func TestWindowsRejectedConfigKeepsAppliedProfile(t *testing.T) {
+	if runtime.GOOS != "windows" { t.Skip("Windows profile transaction") }
+	home := t.TempDir()
+	previousHome := constant.Path.HomeDir()
+	constant.SetHomeDir(home)
+	t.Cleanup(func(){ constant.SetHomeDir(previousHome) })
+	previous := &config.Config{}
+	withCurrentConfig(t, previous)
+	oldURL := currentTestURL()
+	oldSkip := skipCertVerify.Load()
+	if err := os.WriteFile(filepath.Join(home, "config.yaml"), []byte("proxies: ["), 0600); err != nil { t.Fatal(err) }
+	params := defaultSetupParams()
+	params.TestURL = "https://rejected.example/generate_204"
+	params.SkipCertVerify = !oldSkip
+	if err := applyConfig(params); err == nil { t.Fatal("accepted invalid profile") }
+	if currentConfig != previous || currentTestURL() != oldURL || skipCertVerify.Load() != oldSkip {
+		t.Fatal("rejected profile replaced active state")
+	}
+}
+
+func TestWindowsColdStartNeedsAcceptedProfile(t *testing.T) {
+	if runtime.GOOS != "windows" { t.Skip("Windows profile transaction") }
+	withCurrentConfig(t, nil)
+	old := isRunning.Load()
+	isRunning.Store(false)
+	t.Cleanup(func(){ isRunning.Store(old) })
+	if handleStartListener() || isRunning.Load() { t.Fatal("started without accepted profile") }
+}
+
+// A failed apply must be reported without disrupting the accepted profile.
 func TestHandleSetupConfigKeepsTheListenerWhenTheProfileFails(t *testing.T) {
 	withSetupConfig(t, func(*SetupParams) error { return errors.New("bad profile") })
 
@@ -1117,5 +1148,55 @@ func TestAppliedHostsSnapshot(t *testing.T) {
 	if len(got) != 2 || strings.Join(got["example.test"], ",") != "192.0.2.1,2001:db8::1" ||
 		strings.Join(got["*.alias.test"], ",") != "example.test" {
 		t.Fatalf("unexpected applied hosts: %v", got)
+	}
+}
+
+func TestProfileProbeSettingsRestoreExactState(t *testing.T) {
+	originalURL := testURL.Load()
+	originalSkip := skipCertVerify.Load()
+	t.Cleanup(func() {
+		testURL.Store(originalURL)
+		skipCertVerify.Store(originalSkip)
+	})
+	for _, old := range []*string{nil, originalURL} {
+		testURL.Store(old)
+		skipCertVerify.Store(true)
+		params := defaultSetupParams()
+		params.TestURL = "https://replacement.example/generate_204"
+		params.SkipCertVerify = false
+		previous := applyProfileProbeSettings(params)
+		if currentTestURL() != params.TestURL || skipCertVerify.Load() {
+			t.Fatal("new profile probe settings not applied")
+		}
+		previous.restore()
+		if testURL.Load() != old || !skipCertVerify.Load() {
+			t.Fatal("profile probe settings did not restore exact state")
+		}
+	}
+}
+
+func TestDialerLoopsOfRetainsCycleReachabilityForEachProxy(t *testing.T) {
+	raw := config.DefaultRawConfig()
+	raw.Proxy = []map[string]any{
+		{"name": "a", "dialer-proxy": "group"},
+		{"name": "b", "dialer-proxy": "group"},
+		{"name": "c", "dialer-proxy": "direct-leaf"},
+		{"name": "direct-leaf"},
+	}
+	raw.ProxyGroup = []map[string]any{
+		{"name": "group", "type": "select", "proxies": []any{"a", "direct-leaf"}},
+	}
+	got := dialerLoopsOf(raw)
+	if len(got) != 2 || got[0] != "a" || got[1] != "b" {
+		t.Fatalf("loops = %v, want a and b", got)
+	}
+}
+
+func TestApplyInitializedConfigRejectsAfterShutdown(t *testing.T) {
+	previous := isInit.Load()
+	isInit.Store(false)
+	t.Cleanup(func() { isInit.Store(previous) })
+	if err := applyInitializedConfig(defaultSetupParams()); !errors.Is(err, errNotInitialized) {
+		t.Fatalf("apply after shutdown = %v", err)
 	}
 }

@@ -1,6 +1,6 @@
 part of '../action.dart';
 
-enum _SetupTaskResult { completed, handoffToCoreRestart, failed }
+enum _SetupTaskResult { completed, handoffToCoreRestart, handoffToGeoRestart, failed }
 
 typedef _SetupInputs = (
   SetupState,
@@ -14,6 +14,7 @@ typedef BuiltProfile = ({
   String md5,
   ConfigCounts counts,
   SetupBase? base,
+  Map<String, dynamic>? profileGeo,
 });
 
 class _RunRequest {
@@ -52,10 +53,23 @@ class SetupAction extends _$SetupAction {
   var _lastPushDuration = Duration.zero;
   var _pendingForceApply = false;
   var _pushes = 0;
+  var _coreGeneration = 0;
   var _tunMissed = false;
   var _configRequests = 0;
   var _setupAfterInit = false;
   Completer<void>? _initialized;
+  bool get _exiting => !ref.mounted || ref.read(systemActionProvider.notifier).isExiting;
+
+  void quiesceForExit() {
+    _stopRuntimeTicker();
+    debouncer.cancel(FunctionTag.applyProfile);
+    debouncer.cancel(FunctionTag.updateConfig);
+    debouncer.cancel(FunctionTag.suspend);
+    _pendingForceApply = false;
+    _setupAfterInit = false;
+    _initialized?.complete();
+    _initialized = null;
+  }
 
   /// Moves as each config push starts and again once the Core answers it.
   int get pushes => _pushes;
@@ -68,6 +82,15 @@ class SetupAction extends _$SetupAction {
   @override
   void build() {
     ref.onDispose(_stopRuntimeTicker);
+    ref.listen(coreStatusProvider, (before, after) {
+      if (before == after || !system.isWindows) return;
+      _coreGeneration++;
+      // A different core process cannot inherit an acknowledged apply.
+      _appliedInputs = null;
+      _appliedHostCandidates = const {};
+      globalState.lastConfigMd5 = null;
+      globalState.lastConfigCounts = null;
+    });
     ref.listen(appVisibleProvider, (_, _) => _syncRuntimeTicker());
     ref.listen(
       appSettingProvider.select((state) => state.showTrayTitle),
@@ -107,6 +130,7 @@ class SetupAction extends _$SetupAction {
       _setupParams.copyWith(selectedMap: const {});
 
   Future<bool> fullSetup() async {
+    if (_exiting) return false;
     // Startup may already be applying the profile this replaces.
     if (!ref.read(initProvider)) {
       _setupAfterInit = true;
@@ -146,7 +170,7 @@ class SetupAction extends _$SetupAction {
   }
 
   void _syncRuntimeTicker() {
-    if (_startTime == null || !_isTrafficShown) {
+    if (_exiting || _startTime == null || !_isTrafficShown) {
       _stopRuntimeTicker();
       return;
     }
@@ -206,12 +230,14 @@ class SetupAction extends _$SetupAction {
   }
 
   Future<bool> setRunning(bool running, {bool initialize = false}) async {
+    if (_exiting) return false;
     if (running && !initialize && !ref.read(initProvider)) {
       // A start from Quick Settings, automation or Always-on can arrive while
       // startup is still deciding the run; it waits for that, and yields to
       // whatever command startup or the user gave since.
       final before = _latestRunRequest;
       await (_initialized ??= Completer<void>()).future;
+      if (_exiting) return false;
       if (!identical(_latestRunRequest, before)) {
         return true;
       }
@@ -230,7 +256,11 @@ class SetupAction extends _$SetupAction {
       forceZapret: running,
       onZapretStopError: (error) => stopError = error,
     );
-    if (stopError != null) throw stopError!;
+    if (stopError case final error?) {
+      if (error is Exception) throw error;
+      if (error is Error) throw error;
+      throw StateError(error.toString());
+    }
     return success;
   }
 
@@ -242,6 +272,7 @@ class SetupAction extends _$SetupAction {
     bool forceZapret = false,
     void Function(Object)? onZapretStopError,
   }) {
+    if (_exiting) return Future.value(false);
     final request = _RunRequest(
       running: running,
       initialize: initialize,
@@ -403,9 +434,10 @@ class SetupAction extends _$SetupAction {
 
   /// An excluded SSID parks the listener without ending the run.
   void syncSuspend() {
+    if (_exiting) return;
     debouncer.call(FunctionTag.suspend, () {
       return _listenerScheduler.run(() async {
-        if (!ref.read(isStartProvider) || ref.read(safeModeProvider)) {
+        if (_exiting || !ref.read(isStartProvider) || ref.read(safeModeProvider)) {
           return;
         }
         await _setListening(!ref.read(suspendProvider));
@@ -414,6 +446,7 @@ class SetupAction extends _$SetupAction {
   }
 
   Future<void> restartVpn() async {
+    if (_exiting) return;
     if (!ref.read(isStartProvider)) {
       return;
     }
@@ -485,7 +518,7 @@ class SetupAction extends _$SetupAction {
     _setLocalRunning(!request.running);
   }
 
-  bool _isCurrent(_RunRequest request) => identical(_latestRunRequest, request);
+  bool _isCurrent(_RunRequest request) => !_exiting && identical(_latestRunRequest, request);
 
   /// Identity of the latest run request, answered or rolled back alike.
   Object? get runIntent => _latestRunRequest;
@@ -499,6 +532,7 @@ class SetupAction extends _$SetupAction {
   }
 
   Future<void> updateConfigDebounce() async {
+    if (_exiting) return;
     _configRequests++;
     debouncer.call(FunctionTag.updateConfig, updateConfig);
   }
@@ -516,6 +550,7 @@ class SetupAction extends _$SetupAction {
 
   @visibleForTesting
   Future<void> updateConfig() async {
+    if (_exiting) return;
     _configRequests++;
     await globalState.safeRun(() async {
       final patchConfig = ref.read(patchClashConfigProvider);
@@ -527,6 +562,7 @@ class SetupAction extends _$SetupAction {
       // Behind the apply in flight: until its push lands the Core has no
       // config to update and answers "config is not applied".
       final message = await _setupScheduler.run(() {
+        if (_exiting) return Future.value('');
         final networkSetting = ref.read(networkSettingProvider);
         return _core.updateConfig(
           _effectivePatchConfig(
@@ -551,6 +587,7 @@ class SetupAction extends _$SetupAction {
   Duration get maxApplyDebounce => const Duration(seconds: 10);
 
   void applyProfileDebounce({bool silence = false, bool force = false}) {
+    if (_exiting) return;
     _configRequests++;
     _pendingForceApply |= force;
     debouncer.call(
@@ -619,6 +656,7 @@ class SetupAction extends _$SetupAction {
   /// Whether the Core runs what the current profile and settings make now.
   Future<bool> inputsApplied() async {
     final applied = _appliedInputs;
+    final generation = _coreGeneration;
     if (applied == null) {
       return false;
     }
@@ -629,7 +667,11 @@ class SetupAction extends _$SetupAction {
     } catch (_) {
       return false;
     }
-    return applied ==
+    return !_exiting &&
+        generation == _coreGeneration &&
+        applied == _appliedInputs &&
+        profileId == ref.read(currentProfileIdProvider) &&
+        applied ==
         (
           setupState,
           _effectivePatchConfig(ref.read(patchClashConfigProvider)),
@@ -639,8 +681,8 @@ class SetupAction extends _$SetupAction {
   }
 
   // False means building the profile, the config write, or the Core setup
-  // step failed; a profile that fails to build is still pushed to the Core
-  // as the empty config so it never keeps serving the previous one.
+  // step failed. Windows retains the last accepted profile on build failure;
+  // the old non-Windows fallback is kept for its existing service contract.
   // authorizeCore failures still throw.
   Future<bool> applyProfile({
     bool silence = false,
@@ -660,8 +702,10 @@ class SetupAction extends _$SetupAction {
     bool force = false,
     Future<void> Function()? preloadInvoke,
   }) async {
+    if (_exiting) return _SetupTaskResult.failed;
     _configRequests++;
     final result = await _setupScheduler.run(() {
+      if (_exiting) return Future.value(_SetupTaskResult.failed);
       return _setupConfig(
         force: force,
         silence: silence,
@@ -672,6 +716,11 @@ class SetupAction extends _$SetupAction {
         },
       );
     });
+    if (result == _SetupTaskResult.handoffToGeoRestart) {
+      // The setup queue is free before the restart worker applies the profile.
+      final restarted = await ref.read(coreActionProvider.notifier).restartForGeoScope();
+      return restarted ? _SetupTaskResult.completed : _SetupTaskResult.failed;
+    }
     if (result != _SetupTaskResult.handoffToCoreRestart) {
       if (result == _SetupTaskResult.completed) _reconcileTun();
       return result;
@@ -682,6 +731,7 @@ class SetupAction extends _$SetupAction {
   }
 
   Future<bool> _restartCoreAfterAuthorization() async {
+    if (_exiting) return false;
     _tunMissed = false;
     final coreAction = ref.read(coreActionProvider.notifier);
     // Awaited from inside its own restore, the restart would wait on itself.
@@ -707,6 +757,7 @@ class SetupAction extends _$SetupAction {
   /// authorizes again, as the authorization the Core ran under did not hold.
   Future<void> tunFailed() async {
     while (true) {
+      if (_exiting) return;
       final tun = ref.read(patchClashConfigProvider).tun;
       final profileId = ref.read(currentProfileIdProvider);
       final requests = _configRequests;
@@ -717,7 +768,7 @@ class SetupAction extends _$SetupAction {
         await Future<void>.delayed(tunRecheckDelay);
         continue;
       }
-      if (!await confirmTunFailed()) return;
+      if (!await confirmTunFailed() || _exiting) return;
       // A config asked for meanwhile may sit behind the answer, unpushed.
       if (!_pushWaiting &&
           requests == _configRequests &&
@@ -744,7 +795,7 @@ class SetupAction extends _$SetupAction {
   }) async {
     final profileId = setupState.profileId;
     if (profileId == null) {
-      return (yaml: '', md5: '', counts: configCountsOf(const {}), base: null);
+      return (yaml: '', md5: '', counts: configCountsOf(const {}), base: null, profileGeo: null);
     }
     final defaultUA = globalState.ua;
     final networkSetting = ref.read(
@@ -765,10 +816,10 @@ class SetupAction extends _$SetupAction {
     final hasScript = scriptContent?.isNotEmpty == true;
     // Chains build on the profile's own proxies and groups, which a base
     // leaves out for the Core to merge back in.
-    final profileBase =
-        !isCustom && !hasScript && setupState.proxyChains.isEmpty
+    final sourceBase = !isCustom && (system.isWindows || (!hasScript && setupState.proxyChains.isEmpty))
         ? await _core.getProfileBase(profileId)
         : null;
+    final profileBase = !hasScript && setupState.proxyChains.isEmpty ? sourceBase : null;
     Map<String, dynamic> rawConfig = isCustom
         ? {
             'proxies': appProxiesPayload(
@@ -780,6 +831,11 @@ class SetupAction extends _$SetupAction {
         : profileBase?.base.config ?? await _core.getConfig(profileId);
     final proxyGroups = isCustom ? setupState.proxyGroups : <ProxyGroup>[];
     final rules = isCustom ? setupState.rules : <Rule>[];
+    if (system.isWindows && !isCustom && sourceBase != null) {
+      rawConfig = restoreExplicitMihomoSettings(
+        rawConfig, sourceBase.base.sourceSettings,
+      );
+    }
     if (hasScript) {
       rawConfig = await handleEvaluate(scriptContent!, rawConfig);
     }
@@ -797,6 +853,10 @@ class SetupAction extends _$SetupAction {
     );
     final matchTarget = setupState.matchTarget?.trim();
     final matchOverride = matchTarget?.isNotEmpty == true ? matchTarget : null;
+    final explicitGeo = isCustom ? null : hasScript
+        ? rawConfig['geox-url'] : sourceBase?.base.sourceSettings['geox-url'];
+    final profileGeo = system.isWindows
+        ? profileGeoSetupPayload(profileId, explicitGeo) : null;
     final res = await makeRealProfileTask(
       MakeRealProfileState(
         rules: rules,
@@ -806,7 +866,9 @@ class SetupAction extends _$SetupAction {
         profilesPath: directory,
         profileId: profileId,
         rawConfig: rawConfig,
-        realPatchConfig: patchConfig,
+        realPatchConfig: system.isWindows && !isCustom
+            ? withProfileGeoUrls(patchConfig, explicitGeo)
+            : patchConfig,
         overrides: setupState.overrides,
         bypassPrivateRoute: networkSetting.bypassPrivateRoute,
         keepEmptyDnsOverrides: setupState.profileType != ProfileType.custom,
@@ -833,7 +895,7 @@ class SetupAction extends _$SetupAction {
       }
     }
     if (profileBase == null) {
-      return (yaml: res.yaml, md5: res.md5, counts: res.counts, base: null);
+      return (yaml: res.yaml, md5: res.md5, counts: res.counts, base: null, profileGeo: profileGeo);
     }
     final (:base, :path) = profileBase;
     return (
@@ -844,6 +906,7 @@ class SetupAction extends _$SetupAction {
         proxies: res.counts.proxies + base.proxies,
         rules: res.counts.rules + base.rules,
       ),
+      profileGeo: profileGeo,
       base: SetupBase(
         path: path,
         overlay: res.yaml,
@@ -1082,16 +1145,41 @@ class SetupAction extends _$SetupAction {
       return _SetupTaskResult.handoffToCoreRestart;
     }
     final pushWatch = Stopwatch()..start();
+    final coreGeneration = _coreGeneration;
+    bool currentCore() => !_exiting &&
+        (!system.isWindows || coreGeneration == _coreGeneration);
+    void checkCurrentCore() {
+      if (!currentCore()) {
+        throw const CoreMethodException(
+          code: 'no_response',
+          message: 'Profile apply superseded by core lifecycle change',
+        );
+      }
+    }
     final realPatchConfig = _effectivePatchConfig(patchConfig);
     final networkSetting = ref.read(networkSettingProvider);
+    final subscriptionRevision = system.isWindows
+        ? ref.read(resourcesActionProvider.notifier).subscriptionRefreshRevision(profile?.id)
+        : null;
     SetupState? setupState;
     final realProfile = await globalState.safeRun(() async {
       final state = await ref.read(setupStateProvider(profile?.id).future);
       setupState = state;
       return getProfile(setupState: state, patchConfig: realPatchConfig);
     }, title: 'build profile');
+    if (!currentCore()) return _SetupTaskResult.failed;
     final profileFailed = realProfile == null;
-    final setupParams = _setupParams.copyWith(base: realProfile?.base);
+    if (system.isWindows && profileFailed) {
+      // No empty/default replacement and no listener start after build error.
+      return _SetupTaskResult.failed;
+    }
+    // Never send a partial contract to Z3 or an unfinished candidate.
+    final scopedGeo = system.isWindows && !ref.read(safeModeProvider) &&
+        ref.read(coreActionProvider.notifier).supportsProfileGeoData;
+    var setupParams = _setupParams.copyWith(
+      base: realProfile?.base,
+      profileGeo: scopedGeo ? realProfile?.profileGeo : null,
+    );
     final inputs = switch (setupState) {
       final state? when !profileFailed => (
         state,
@@ -1102,123 +1190,199 @@ class SetupAction extends _$SetupAction {
       _ => null,
     };
     final yamlString = realProfile?.yaml ?? '';
-    final yamlMd5 = realProfile?.md5 ?? '';
-    final hostCandidates = _builtHostCandidates.remove(yamlMd5) ?? const <String, Map<String, String>>{};
+    final builtDigest = realProfile?.md5 ?? '';
+    // Two profiles may have identical YAML but still own different files.
+    final yamlMd5 = scopedGeo
+        ? '$builtDigest:${setupParams.profileGeo}'.toMd5() : builtDigest;
+    final hostCandidates = _builtHostCandidates.remove(builtDigest) ?? const <String, Map<String, String>>{};
     if (!profileFailed && yamlMd5 == globalState.lastConfigMd5 && !force) {
       _appliedInputs = inputs;
       _appliedHostCandidates = hostCandidates;
       globalState.lastConfigCounts = realProfile.counts;
       await preloadInvoke?.call();
+      if (!currentCore()) return _SetupTaskResult.failed;
       await _syncZapretInfrastructure(realProfile, profile?.id);
+      if (!currentCore()) return _SetupTaskResult.failed;
       if (system.isWindows) {
-        unawaited(ref.read(resourcesActionProvider.notifier).profileApplied(profile?.id));
+        unawaited(ref.read(resourcesActionProvider.notifier).profileApplied(
+              profile?.id, subscriptionRevision: subscriptionRevision, configDigest: yamlMd5));
       }
       return _SetupTaskResult.completed;
     }
-    // Go answers a config it rejects by running its built-in default, which
-    // has no proxies, so until this push succeeds no applied config is known.
+    // Z3 rejects invalid Windows profiles without replacing native routes.
+    // Keep the last acknowledged display metadata until a definite answer.
+    final previousCounts = globalState.lastConfigCounts;
+    final previousHosts = _appliedHostCandidates;
+    // Until the push succeeds do not report the new profile as applied.
     _appliedInputs = null;
     if (system.isWindows) {
       unawaited(ref.read(resourcesActionProvider.notifier).profileApplied(null));
     }
     _appliedHostCandidates = const {};
-    _pushes++;
-    if (system.isWindows) {
-      ref.read(proxiesActionProvider.notifier).cancelDelayTests();
-    }
-    globalState.lastConfigMd5 = null;
-    globalState.lastConfigCounts = null;
-    if (system.isAndroid) {
-      await ref.read(vpnOptionsProvider.future);
-      await preferences.saveShareState(ref.read(sharedStateProvider));
-      await preferences.saveAppliedConfigMd5(null);
-    }
-    // Recaptured so _start's catch can roll back after safeRun swallows it.
-    (Object, StackTrace)? handoffFailure;
-    var setupFailed = false;
-    await globalState.loadingRun(
-      () async {
-        ZapretController? zapret;
-        ({int revision, bool restore, bool wasStopping, bool changed})? transition;
-        var protectionYaml = '';
-        var accepted = false;
-        try {
-          if (system.isWindows && !ref.read(safeModeProvider)) {
-            protectionYaml = await _zapretEffectiveYaml(realProfile);
-            final controller = ref.read(zapretControllerProvider.notifier);
-            zapret = controller;
-            transition = await controller.beginProfileApply(protectionYaml, profile?.id);
-          }
-          if (setupParams.base == null) {
-            final configFilePath = await appPath.configFilePath;
-            await File(configFilePath).writeAsStringAtomically(yamlString);
-          }
-          final profileId = profile?.id;
-          if (profileId != null) {
-            await appPath.ensureProviderDirs(profileId);
-          }
-          final String message;
+    final pushRevision = ++_pushes;
+    try {
+      if (system.isWindows) {
+        ref.read(proxiesActionProvider.notifier).cancelDelayTests();
+      }
+      globalState.lastConfigMd5 = null;
+      globalState.lastConfigCounts = null;
+      if (system.isAndroid) {
+        await ref.read(vpnOptionsProvider.future);
+        await preferences.saveShareState(ref.read(sharedStateProvider));
+        await preferences.saveAppliedConfigMd5(null);
+      }
+      // Recaptured so _start's catch can roll back after safeRun swallows it.
+      (Object, StackTrace)? handoffFailure;
+      var setupFailed = false;
+      var geoRestartRequired = false;
+      await globalState.loadingRun(
+        () async {
+          ZapretController? zapret;
+          ({int revision, bool restore, bool wasStopping, bool changed})? transition;
+          var protectionYaml = '';
+          var accepted = false;
+          Directory? stagedBase;
           try {
-            message = await _core.setupConfig(
-              params: setupParams,
-              preloadInvoke: preloadInvoke,
-            );
-          } finally {
-            _pushes++;
-          }
-          if (message.isNotEmpty) {
-            globalState.lastConfigCounts = configCountsOf(const {});
-            await globalState.safeRun(() => onUpdated?.call());
-            throw MessageException(message);
-          }
-          accepted = !profileFailed;
-          if (accepted) _appliedHostCandidates = hostCandidates;
-        } catch (e, s) {
-          setupFailed = true;
-          if (preloadInvoke != null) {
-            handoffFailure = (e, s);
-          }
-          rethrow;
-        } finally {
-          if (zapret != null && transition != null) {
+            if (system.isWindows && !ref.read(safeModeProvider)) {
+              protectionYaml = await _zapretEffectiveYaml(realProfile);
+              final controller = ref.read(zapretControllerProvider.notifier);
+              zapret = controller;
+              transition = await controller.beginProfileApply(protectionYaml, profile?.id);
+            }
+            if (setupParams.base == null) {
+              if (system.isWindows) {
+                // Send the complete overlay through the native parse-then-write
+                // path. The empty base adds no routes, proxies or resources.
+                stagedBase = await Directory(await appPath.homeDirPath)
+                    .createTemp('profile-apply-');
+                final empty = File(join(stagedBase.path, 'base.yaml'));
+                await empty.writeAsString('{}', flush: true);
+                setupParams = setupParams.copyWith(base: SetupBase(
+                  path: empty.path, overlay: yamlString.isEmpty ? '{}' : yamlString,
+                ));
+              } else {
+                final configFilePath = await appPath.configFilePath;
+                await File(configFilePath).writeAsStringAtomically(yamlString);
+              }
+            }
+            final profileId = profile?.id;
+            if (profileId != null) {
+              await appPath.ensureProviderDirs(profileId);
+            }
+            checkCurrentCore();
+            final String message;
             try {
-              await zapret.finishProfileApply(transition,
-                yaml: protectionYaml, profileId: profile?.id, accepted: accepted);
-            } catch (error) {
-              // Core apply has already completed. Surface the Zapret error
-              // without rolling back or misreporting the Mihomo config.
-              commonPrint.log('Zapret infrastructure reconciliation failed: $error',
-                logLevel: LogLevel.warning);
+              message = await _core.setupConfig(
+                params: setupParams,
+                // Windows native acceptance and listener startup are distinct
+                // operations. A failed listener must not masquerade as native
+                // rejection of an already committed profile.
+                preloadInvoke: system.isWindows ? null : preloadInvoke,
+              );
+            } on CoreMethodException catch (error) {
+              if (scopedGeo && error.code == 'geo_scope_restart_required' && currentCore()) {
+                // The old process refused the setup before native parsing.
+                globalState.lastConfigCounts = previousCounts;
+                _appliedHostCandidates = previousHosts;
+                geoRestartRequired = true;
+                return;
+              }
+              rethrow;
+            } finally {
+              _pushes++;
+            }
+            checkCurrentCore();
+            if (message.isNotEmpty) {
+              if (system.isWindows) {
+                // An explicit rejection (unlike a lost IPC response) proves
+                // the old config remains in the same native process.
+                if (coreGeneration == _coreGeneration) {
+                  globalState.lastConfigCounts = previousCounts;
+                  _appliedHostCandidates = previousHosts;
+                }
+              } else {
+                globalState.lastConfigCounts = configCountsOf(const {});
+              }
+              // Do not restore the old digest or input equality: a retry
+              // must submit the current settings again.
+              await globalState.safeRun(() => onUpdated?.call());
+              throw MessageException(message);
+            }
+            accepted = !profileFailed;
+            if (accepted) {
+              _appliedHostCandidates = hostCandidates;
+              if (system.isWindows) {
+                globalState.lastConfigCounts = realProfile.counts;
+              }
+            }
+            if (system.isWindows) {
+              await preloadInvoke?.call();
+              checkCurrentCore();
+            }
+          } catch (e, s) {
+            setupFailed = true;
+            if (preloadInvoke != null) {
+              handoffFailure = (e, s);
+            }
+            rethrow;
+          } finally {
+            if (stagedBase != null) {
+              try {
+                await stagedBase.delete(recursive: true);
+              } on FileSystemException {
+                // Best-effort cleanup must not mask the profile apply result.
+              }
+            }
+            if (zapret != null && transition != null) {
+              try {
+                await zapret.finishProfileApply(transition,
+                  yaml: protectionYaml, profileId: profile?.id,
+                  accepted: accepted && currentCore());
+              } catch (error) {
+                // Core apply has already completed. Surface the Zapret error
+                // without rolling back or misreporting the Mihomo config.
+                commonPrint.log('Zapret infrastructure reconciliation failed: $error',
+                  logLevel: LogLevel.warning);
+              }
             }
           }
-        }
-        globalState.lastConfigMd5 = yamlMd5;
-        globalState.lastConfigCounts =
-            realProfile?.counts ?? configCountsOf(const {});
-        _appliedInputs = inputs;
-        if (system.isAndroid) {
-          await preferences.saveAppliedConfigMd5(yamlMd5);
-        }
-        if (profile?.id == ref.read(currentProfileIdProvider)) {
-          await ref
-              .read(proxiesActionProvider.notifier)
-              .resendPicksSince(setupParams.selectedMap);
-        }
-        await onUpdated?.call();
-        if (system.isWindows && accepted) {
-          unawaited(ref.read(resourcesActionProvider.notifier).profileApplied(profile?.id));
-        }
-      },
-      silence: true,
-      tag: !silence ? LoadingTag.proxies : null,
-    );
-    _lastPushDuration = pushWatch.elapsed;
-    if (handoffFailure != null) {
-      Error.throwWithStackTrace(handoffFailure!.$1, handoffFailure!.$2);
+          if (!currentCore()) { setupFailed = true; return; }
+          globalState.lastConfigMd5 = yamlMd5;
+          globalState.lastConfigCounts =
+              realProfile?.counts ?? configCountsOf(const {});
+          _appliedInputs = inputs;
+          if (system.isAndroid) {
+            await preferences.saveAppliedConfigMd5(yamlMd5);
+          }
+          if (profile?.id == ref.read(currentProfileIdProvider)) {
+            await ref
+                .read(proxiesActionProvider.notifier)
+                .resendPicksSince(setupParams.selectedMap);
+          }
+          if (!currentCore()) { setupFailed = true; return; }
+          await onUpdated?.call();
+          if (!currentCore()) { setupFailed = true; return; }
+          if (system.isWindows && accepted) {
+            unawaited(ref.read(resourcesActionProvider.notifier).profileApplied(
+              profile?.id, subscriptionRevision: subscriptionRevision, configDigest: yamlMd5));
+          }
+        },
+        silence: true,
+        tag: !silence ? LoadingTag.proxies : null,
+      );
+      _lastPushDuration = pushWatch.elapsed;
+      if (geoRestartRequired) return _SetupTaskResult.handoffToGeoRestart;
+      if (handoffFailure != null) {
+        Error.throwWithStackTrace(handoffFailure!.$1, handoffFailure!.$2);
+      }
+      if (setupFailed || profileFailed) {
+        return _SetupTaskResult.failed;
+      }
+      return _SetupTaskResult.completed;
+    } finally {
+      // Staging, preference or Zapret preparation can fail before the
+      // native setupConfig RPC. Always release the in-flight revision.
+      if (_pushes == pushRevision) _pushes++;
     }
-    if (setupFailed || profileFailed) {
-      return _SetupTaskResult.failed;
-    }
-    return _SetupTaskResult.completed;
   }
 }

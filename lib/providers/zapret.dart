@@ -5,6 +5,8 @@ import 'dart:io';
 
 import 'package:fl_clash/common/system.dart';
 import 'package:fl_clash/common/file_logger.dart';
+import 'package:fl_clash/common/print.dart';
+import 'package:fl_clash/common/recovery_journal.dart';
 import 'package:fl_clash/providers/zapret_list_updater.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/app.dart';
@@ -528,16 +530,20 @@ class ZapretController extends Notifier<ZapretState> {
   bool _collectingLogs = false;
   final _seenLogEvents = <String>{};
 
-  bool _canCommitListUpdate() => ref.mounted && ref.read(initProvider) &&
+  bool _canCommitListUpdate() => !_exiting && ref.read(initProvider) &&
       !ref.read(safeModeProvider) && state.available && !state.busy &&
       !state.dashboardRestarting && !_coreRestarting && !_profileApplying;
 
   Future<void> _maybeUpdateLists() async {
     if (_checkingListUpdate || !_canCommitListUpdate() ||
-        !zapretListUpdater.isDue) return;
+        !zapretListUpdater.isDue) {
+      return;
+    }
     final now = DateTime.now();
     if (_listReadinessRetry case final retry? when now.isBefore(retry) &&
-        retry.difference(now) <= zapretListRetryInterval) return;
+        retry.difference(now) <= zapretListRetryInterval) {
+      return;
+    }
     _checkingListUpdate = true;
     try {
       final readiness = await _client.readiness(
@@ -572,10 +578,11 @@ class ZapretController extends Notifier<ZapretState> {
   }
 
   Future<void> collectPersistentLogs() async {
-    if (_collectingLogs || !Platform.isWindows) return;
+    if (_collectingLogs || !Platform.isWindows || _exiting) return;
     _collectingLogs = true;
     try {
       final logs = await _client.zapretLogs();
+      if (_exiting) return;
       zapretFileLogger.enable();
       crashFileLogger.enable();
       for (final entry in logs) {
@@ -618,6 +625,9 @@ class ZapretController extends Notifier<ZapretState> {
     return _baseUptime + _uptime.elapsed;
   }
   var _refreshing = false;
+  int _statusRevision = 0;
+  int _watchdogRevision = 0;
+  bool _watchdogChanging = false;
   bool _cancelTrial = false;
   bool _lifecycleStopping = false;
   int _lifecycleRevision = 0;
@@ -631,12 +641,17 @@ class ZapretController extends Notifier<ZapretState> {
   bool _profileApplying = false;
   bool _profileBlocked = false;
   bool _desiredRunning = false;
+  // Do not forget a failed stop just because a later IPC poll is unavailable.
+  bool _stopUnconfirmed = false;
 
-  bool get _launchBlocked => _lifecycleStopping || _coreRestarting ||
+  bool get _exiting => !ref.mounted || ref.read(systemActionProvider.notifier).isExiting;
+
+  bool get _launchBlocked => _exiting || _lifecycleStopping || _coreRestarting ||
       _profileApplying || _profileBlocked || ref.read(safeModeProvider) ||
       ref.read(coreStatusProvider) != CoreStatus.connected;
 
   Future<bool> beginCoreRestart({bool repairHelper = false}) async {
+    ++_statusRevision;
     _coreRestarting = true;
     final restore = state.running || _desiredRunning;
     final readiness = await _client.readiness(
@@ -645,7 +660,7 @@ class ZapretController extends Notifier<ZapretState> {
     if (readiness == HelperReadiness.ready) {
       final stopped = await stopAlongsideMihomo();
       if (repairHelper) {
-        await windows!.ensureHelperReady(forceReinstall: true);
+        await _recoverHelper(forceReinstall: true);
         // Verify the new service is reachable and no local engine survived.
         await stopAlongsideMihomo();
       }
@@ -661,9 +676,22 @@ class ZapretController extends Notifier<ZapretState> {
     _lifecycleStopping = true;
     _cancelTrial = true;
     _desiredRunning = false;
-    await windows!.ensureHelperReady(forceReinstall: repairHelper);
+    await _recoverHelper(forceReinstall: repairHelper);
     await stopAlongsideMihomo();
     return restore;
+  }
+
+  Future<void> _recoverHelper({required bool forceReinstall}) async {
+    if (_exiting) throw StateError('Application is exiting');
+    final action = forceReinstall ? 'reinstall' : 'restore-service';
+    final id = recoveryJournal.begin('Helper', action);
+    var outcome = RecoveryOutcome.failed;
+    try {
+      await windows!.ensureHelperReady(forceReinstall: forceReinstall);
+      outcome = RecoveryOutcome.succeeded;
+    } finally {
+      recoveryJournal.record(id, 'Helper', action, outcome);
+    }
   }
 
   void endCoreRestart() {
@@ -819,9 +847,11 @@ class ZapretController extends Notifier<ZapretState> {
           unawaited(collectPersistentLogs());
           unawaited(refresh().then((_) {
             if (ref.mounted) unawaited(_maybeUpdateLists());
-            if (ref.mounted) return _syncHeaderOverlay().then((_) {
-              if (ref.mounted) return _reconcileInfrastructure();
-            });
+            if (ref.mounted) {
+              return _syncHeaderOverlay().then((_) {
+                if (ref.mounted) return _reconcileInfrastructure();
+              });
+            }
           }));
         }
       });
@@ -833,6 +863,7 @@ class ZapretController extends Notifier<ZapretState> {
   /// strategy is persisted independently of the running profile.
   Future<void> loadStrategies() async {
     if (!Platform.isWindows || !ref.mounted) return;
+    final watchdogRevision = _watchdogRevision;
     try {
       final strategies = await _client.zapretStrategies();
       final preferences = await SharedPreferences.getInstance();
@@ -853,7 +884,8 @@ class ZapretController extends Notifier<ZapretState> {
         strategies: strategies,
         selectedStrategyId: selectedId,
         debugLogs: preferences.getBool(_debugPreferenceKey) ?? false,
-        watchdog: preferences.getBool('zapret.watchdog') ?? true,
+        watchdog: !_watchdogChanging && watchdogRevision == _watchdogRevision
+            ? preferences.getBool('zapret.watchdog') ?? true : state.watchdog,
         trials: _restoreTrials(preferences, strategies.map((item) => item.id).toSet()),
         clearError: strategies.isNotEmpty,
       );
@@ -965,42 +997,58 @@ class ZapretController extends Notifier<ZapretState> {
 
   /// Start only after the new Mihomo run is ready. A later stop supersedes this.
   Future<void> startAlongsideMihomo({bool force = false}) async {
-    if (!Platform.isWindows || !ref.mounted || _coreRestarting) return;
+    if (!Platform.isWindows || _exiting || _coreRestarting) return;
     final revision = ++_lifecycleRevision;
     final preferences = await SharedPreferences.getInstance();
-    if (!ref.mounted || revision != _lifecycleRevision || _coreRestarting) return;
+    if (_exiting || revision != _lifecycleRevision || _coreRestarting) return;
     _lifecycleStopping = false;
     _initialTuneAttempted = false;
     _failedChecks = 0;
     _fallbackAfter = null;
     _applyHeaderOverlay(preferences);
     if (_launchBlocked || (!force && !state.startWithMihomo)) return;
-    await loadStrategies();
-    await refresh();
-    if (ref.mounted && revision == _lifecycleRevision && !state.available) {
-      throw HelperException(code: 'helperZapretStillUnavailable', message: state.error ?? AppLocalizations().forkCatalogUnavailable);
-    }
-    if (ref.mounted && revision == _lifecycleRevision && !_launchBlocked &&
-        state.available && !state.busy && !state.running) {
-      await setEnabled(true, reason: force ? 'mihomo_restore' : 'mihomo_start');
+    final id = recoveryJournal.begin('Zapret', force ? 'mihomo-restore' : 'mihomo-start');
+    final action = force ? 'mihomo-restore' : 'mihomo-start';
+    var outcome = RecoveryOutcome.interrupted;
+    try {
+      await loadStrategies();
+      await refresh();
+      if (!ref.mounted || revision != _lifecycleRevision || _launchBlocked) return;
+      if (!state.available) {
+        throw HelperException(code: 'helperZapretStillUnavailable', message: state.error ?? AppLocalizations().forkCatalogUnavailable);
+      }
+      if (!state.busy && !state.running) {
+        await setEnabled(true, reason: force ? 'mihomo_restore' : 'mihomo_start');
+      }
+      if (!ref.mounted || revision != _lifecycleRevision || _launchBlocked) return;
+      outcome = state.running ? RecoveryOutcome.succeeded : RecoveryOutcome.failed;
+      if (!state.running) throw StateError(state.error ?? AppLocalizations().forkCoreRecoveredZapretStopped);
+    } catch (_) {
+      outcome = RecoveryOutcome.failed;
+      rethrow;
+    } finally {
+      recoveryJournal.record(id, 'Zapret', action, outcome);
     }
   }
 
   /// Cancel trials and suppress restoration before stopping the service.
   Future<bool> stopAlongsideMihomo() async {
     if (!Platform.isWindows || !ref.mounted) return false;
+    ++_statusRevision;
     ++_lifecycleRevision;
     _lifecycleStopping = true;
     _cancelTrial = true;
     final wasRunning = state.running || _desiredRunning;
+    _stopUnconfirmed = _stopUnconfirmed || wasRunning || state.busy;
     _desiredRunning = false;
     final readiness = await _client.readiness(timeout: _readinessTimeout, logFailure: false);
     if (readiness != HelperReadiness.ready) {
-      if (wasRunning || state.busy) {
+      if (_stopUnconfirmed) {
         throw StateError(AppLocalizations().forkStopUnconfirmed);
       }
       return false;
     }
+    _stopUnconfirmed = true;
     final before = await _client.zapretStatus();
     // Stop immediately; the service rejects any earlier command arriving late.
     await _client.stopZapret();
@@ -1015,7 +1063,13 @@ class ZapretController extends Notifier<ZapretState> {
     // Confirm again after all Dart workers have drained.
     final stopped = await _client.stopZapret();
     if (stopped.running) throw StateError(AppLocalizations().forkStillRunning);
-    await refresh();
+    _stopUnconfirmed = false;
+    if (ref.mounted) {
+      // A poll that started before stop may still own the refresh slot.
+      // Publish the confirmed stop directly and invalidate that old poll.
+      ++_statusRevision;
+      _applyHelperStatus(stopped);
+    }
     return wasRunning || before.running;
   }
 
@@ -1026,29 +1080,16 @@ class ZapretController extends Notifier<ZapretState> {
   }
 
   Future<void> refresh() async {
-    if (!Platform.isWindows || _refreshing || state.busy) return;
+    if (!Platform.isWindows || _exiting || _refreshing || state.busy) return;
     _refreshing = true;
+    final revision = _statusRevision;
+    bool current() => !_exiting && revision == _statusRevision && !state.busy;
     try {
       final response = await _client.zapretStatus();
-      if (!ref.mounted || state.busy) return;
-      state = state.copyWith(
-        available: state.strategies.isNotEmpty,
-        running: response.running,
-        elapsed: _observeProcess(response.running, response.pid, response.uptimeMs),
-        pid: response.pid,
-        clearPid: !response.running,
-        cleanedProcesses: response.cleanedProcesses,
-        activeStrategyId: response.strategyId,
-        activeEngine: response.engine,
-        clearActiveStrategy: !response.running,
-        clearActiveEngine: !response.running,
-        activeMode: response.mode,
-        clearActiveMode: !response.running,
-        winDivertFilters: response.winDivertFilters,
-        processingLists: response.processingLists,
-      );
+      if (!current()) return;
+      _applyHelperStatus(response);
     } on HelperException catch (error) {
-      if (!ref.mounted) return;
+      if (!current()) return;
       state = state.copyWith(
         available: false,
         running: false,
@@ -1062,7 +1103,7 @@ class ZapretController extends Notifier<ZapretState> {
         error: error.message,
       );
     } catch (error) {
-      if (!ref.mounted) return;
+      if (!current()) return;
       state = state.copyWith(
         available: false,
         running: false,
@@ -1080,6 +1121,25 @@ class ZapretController extends Notifier<ZapretState> {
     }
   }
 
+  void _applyHelperStatus(HelperZapretStatus response) {
+    state = state.copyWith(
+      available: state.strategies.isNotEmpty,
+      running: response.running,
+      elapsed: _observeProcess(response.running, response.pid, response.uptimeMs),
+      pid: response.pid,
+      clearPid: !response.running,
+      cleanedProcesses: response.cleanedProcesses,
+      activeStrategyId: response.strategyId,
+      activeEngine: response.engine,
+      clearActiveStrategy: !response.running,
+      clearActiveEngine: !response.running,
+      activeMode: response.mode,
+      clearActiveMode: !response.running,
+      winDivertFilters: response.winDivertFilters,
+      processingLists: response.processingLists,
+    );
+  }
+
   Future<void> setEnabled(bool enabled, {String reason = 'manual'}) async {
     if (!Platform.isWindows || state.busy) return;
     if (enabled && _launchBlocked) return;
@@ -1088,6 +1148,7 @@ class ZapretController extends Notifier<ZapretState> {
       _initialTuneAttempted = false;
       _failedChecks = 0;
     }
+    ++_statusRevision;
     state = state.copyWith(busy: true, clearError: true);
     try {
       await _requireHelper();
@@ -1140,7 +1201,7 @@ class ZapretController extends Notifier<ZapretState> {
   /// could not be loaded. Do not replace a service outside the coordinated
   /// core restart: it may own both processes.
   Future<void> restartFromDashboard({bool restartAll = false}) async {
-    if (!Platform.isWindows || !ref.mounted || state.busy ||
+    if (!Platform.isWindows || _exiting || state.busy ||
         state.dashboardRestarting || _coreRestarting || _profileApplying ||
         ref.read(safeModeProvider)) {
       return;
@@ -1150,6 +1211,7 @@ class ZapretController extends Notifier<ZapretState> {
     try {
       // Keep other strategy operations out of the read-only preflight,
       // but release busy before the restart worker drains Zapret.
+      ++_statusRevision;
       state = state.copyWith(busy: true);
       final bool needsRepair;
       try {
@@ -1223,6 +1285,9 @@ class ZapretController extends Notifier<ZapretState> {
   /// before it starts the selected winws.exe or winws2.exe profile.
   Future<void> restart({String reason = 'manual'}) async {
     if (!Platform.isWindows || state.busy || _launchBlocked) return;
+    final id = recoveryJournal.begin('Zapret', 'restart');
+    var outcome = RecoveryOutcome.interrupted;
+    ++_statusRevision;
     state = state.copyWith(busy: true, clearError: true);
     try {
       await _requireHelper();
@@ -1236,6 +1301,7 @@ class ZapretController extends Notifier<ZapretState> {
               watchdog: state.watchdog,
         mode: (state.supportsSplitMode ? _effectiveMode(state.mode) : ZapretMode.fullBypass).name,
       );
+      outcome = response.running ? RecoveryOutcome.succeeded : RecoveryOutcome.failed;
       if (!ref.mounted) return;
       _desiredRunning = response.running && !_launchBlocked;
       if (protection.fingerprint == _infrastructure?.fingerprint) {
@@ -1258,11 +1324,13 @@ class ZapretController extends Notifier<ZapretState> {
         processingLists: response.processingLists,
       );
     } catch (error) {
+      outcome = RecoveryOutcome.failed;
       if (ref.mounted) {
         state = state.copyWith(error: _errorMessage(error));
       }
       rethrow;
     } finally {
+      recoveryJournal.record(id, 'Zapret', 'restart', outcome);
       if (ref.mounted) {
         state = state.copyWith(busy: false);
       }
@@ -1270,11 +1338,52 @@ class ZapretController extends Notifier<ZapretState> {
   }
 
   Future<void> setWatchdog(bool value) async {
-    if (state.busy || _launchBlocked) return;
-    if (state.available) await _client.setZapretWatchdog(value);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('zapret.watchdog', value);
-    if (ref.mounted) state = state.copyWith(watchdog: value);
+    if (state.busy || _watchdogChanging || _launchBlocked || value == state.watchdog) return;
+    _watchdogChanging = true;
+    ++_watchdogRevision;
+    ++_statusRevision;
+    final lifecycle = _lifecycleRevision;
+    final previous = state.watchdog;
+    var helperAccepted = false;
+    state = state.copyWith(busy: true, clearError: true);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (_exiting || lifecycle != _lifecycleRevision || _launchBlocked) return;
+      if (state.available) {
+        await _client.setZapretWatchdog(value);
+        helperAccepted = true;
+      }
+      if (!await prefs.setBool('zapret.watchdog', value)) {
+        throw StateError('Zapret watchdog preference write rejected');
+      }
+      if (ref.mounted) state = state.copyWith(watchdog: value);
+    } catch (error) {
+      var restored = !helperAccepted;
+      if (helperAccepted && !_exiting &&
+          lifecycle == _lifecycleRevision && !_launchBlocked) {
+        try {
+          await _client.setZapretWatchdog(previous);
+          restored = true;
+        } catch (rollbackError) {
+          commonPrint.log('Zapret watchdog rollback failed: $rollbackError',
+              logLevel: LogLevel.warning);
+        }
+      }
+      if (ref.mounted) {
+        // If compensation is unconfirmed, retain the last acknowledged
+        // runtime value and surface the persistence error rather than lie.
+        state = state.copyWith(
+          watchdog: restored ? previous : value,
+          error: _errorMessage(error),
+        );
+      }
+      commonPrint.log('Zapret watchdog setting not saved: $error',
+          logLevel: LogLevel.warning);
+    } finally {
+      ++_watchdogRevision;
+      _watchdogChanging = false;
+      if (ref.mounted) state = state.copyWith(busy: false);
+    }
   }
 
   Future<void> setAutoFallback(bool value) async {
@@ -1365,6 +1474,7 @@ class ZapretController extends Notifier<ZapretState> {
     final runClock = Stopwatch()..start();
     final strategies = state.strategies.toList();
     final selectedMode = _effectiveMode(state.mode);
+    ++_statusRevision;
     state = state.copyWith(busy: true, trials: const [], testProgress: l.forkPreparing, clearTestSummary: true, clearError: true);
     final results = <String, ZapretTrial>{};
     HelperZapretStatus? original;
@@ -1530,11 +1640,12 @@ class ZapretController extends Notifier<ZapretState> {
             }
           }
         }
-        if (!ref.mounted) return;
-        state = state.copyWith(busy: false, clearTestProgress: true,
-            testSummary: historyError == null ? summary : '$summary\n$historyError',
-            trials: interrupted ? previousTrials : List.unmodifiable(ranked), error: failure);
-        await refresh();
+        if (ref.mounted) {
+          state = state.copyWith(busy: false, clearTestProgress: true,
+              testSummary: historyError == null ? summary : '$summary\n$historyError',
+              trials: interrupted ? previousTrials : List.unmodifiable(ranked), error: failure);
+          await refresh();
+        }
       }
     }
   }
@@ -1554,7 +1665,9 @@ class ZapretController extends Notifier<ZapretState> {
 
   Future<void> _automaticTune() async {
     if (!ref.mounted || _launchBlocked || state.busy || !state.running ||
-        state.strategies.isEmpty) return;
+        state.strategies.isEmpty) {
+      return;
+    }
     final revision = _lifecycleRevision;
     final profile = ref.read(currentProfileIdProvider);
     final policy = _policySignature;
@@ -1562,7 +1675,9 @@ class ZapretController extends Notifier<ZapretState> {
     if (!ref.mounted || revision != _lifecycleRevision ||
         profile != ref.read(currentProfileIdProvider) || policy != _policySignature ||
         _cancelTrial || _launchBlocked || state.busy || !state.running ||
-        state.error != null) return;
+        state.error != null) {
+      return;
+    }
     final winner = state.trials.where(_compatibleTrial).firstOrNull;
     if (winner != null) await _applySelection(winner.id, winner.mode);
   }
@@ -1613,6 +1728,7 @@ class ZapretController extends Notifier<ZapretState> {
         await _automaticTune();
         return;
       }
+      ++_statusRevision;
       state = state.copyWith(busy: true);
       var accepted = false;
       try {

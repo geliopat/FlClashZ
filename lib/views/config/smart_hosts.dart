@@ -33,13 +33,15 @@ class SmartHostsView extends ConsumerWidget {
       ),
     );
     return CommonScaffold(
-      title: AppLocalizations.of(context).forkSmartHosts,
+      title: 'Hosts',
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(
           top: context.sectionsTopPadding,
           bottom: 16 + context.bottomInset,
         ),
         children: [
+          generateSection(items: [const ManualHostsItem()]),
+          const ListSectionGap(),
           generateSection(
             title: AppLocalizations.of(context).forkManagement,
             items: [
@@ -69,7 +71,7 @@ class SmartHostsView extends ConsumerWidget {
                 title: Text(AppLocalizations.of(context).forkUpdateNow),
                 subtitle: Text(state.lastUpdate == null ? AppLocalizations.of(context).forkNoUpdate : '${AppLocalizations.of(context).lastUpdated}: ${state.lastUpdate!.toLocal().toString().split('.').first}'),
                 onTap: state.updating || !state.enabled ? null : controller.refresh,
-                trailing: state.updating ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : null,
+                trailing: state.updating ? const SizedBox.square(dimension: 18, child: CommonCircleLoading(size: 18)) : null,
               ),
             ],
             footer: AppLocalizations.of(context).forkSmartHostsHint,
@@ -144,7 +146,7 @@ class SmartHostsView extends ConsumerWidget {
                 title: Text(AppLocalizations.of(context).forkCheckCdn),
                 subtitle: Text(state.cdnMessage ?? AppLocalizations.of(context).forkRealDirect),
                 onTap: state.cdnChecking || state.updating ? null : controller.checkCdn,
-                trailing: state.cdnChecking ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : null,
+                trailing: state.cdnChecking ? const SizedBox.square(dimension: 18, child: CommonCircleLoading(size: 18)) : null,
               ),
               for (final record in state.cdnMeasurements)
                 ListItem(title: Text(record.host),
@@ -232,7 +234,7 @@ class _AppliedHostsViewState extends ConsumerState<_AppliedHostsView> {
         title: AppLocalizations.of(context).forkAppliedHosts,
         body: Center(
           child: snapshot.connectionState != ConnectionState.done
-              ? const CircularProgressIndicator()
+              ? const CommonCircleLoading()
               : Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -279,7 +281,7 @@ class _SmartHostsEntriesState extends State<_SmartHostsEntries> {
     return CommonScaffold(
       title: '${widget.title ?? AppLocalizations.of(context).forkReceivedHosts} (${widget.entries.length})',
       searchState: AppBarSearchState(onSearch: (query) => setState(() => _query = query)),
-      body: ListView.builder(
+      body: Builder(builder: (context) => ListView.builder(
         padding: EdgeInsets.fromLTRB(16, context.contentTopPadding, 16, 16 + context.bottomInset),
         itemCount: entries.length + 1,
         itemBuilder: (context, index) {
@@ -304,7 +306,44 @@ class _SmartHostsEntriesState extends State<_SmartHostsEntries> {
             ].join('\n'), maxLines: 12),
           );
         },
+      )),
+    );
+  }
+}
+
+class ManualHostsItem extends ConsumerWidget {
+  const ManualHostsItem({super.key});
+
+  @override
+  Widget build(BuildContext context, ref) {
+    final appLocalizations = context.appLocalizations;
+    final hosts = ref.watch(
+      patchClashConfigProvider.select((state) => state.hosts),
+    );
+    return ListItem.open(
+      title: Text(Localizations.localeOf(context).languageCode == 'ru'
+          ? 'Добавить записи' : 'Add records'),
+      subtitle: Text(
+        hosts.isEmpty
+            ? appLocalizations.none
+            : appLocalizations.itemsCount(hosts.length),
       ),
+      widget: MapEditView(
+        title: 'Hosts',
+        entries: hosts,
+        keyMaxLength: TextInputLimits.domain,
+        valueMaxLength: TextInputLimits.hostValue,
+        titleBuilder: (item) => Text(item.key),
+        subtitleBuilder: (item) => Text(item.value),
+      ),
+      onChanged: (value) {
+        if (value is! Map<String, String>) {
+          return;
+        }
+        ref
+            .read(patchClashConfigProvider.notifier)
+            .update((state) => state.copyWith(hosts: value));
+      },
     );
   }
 }

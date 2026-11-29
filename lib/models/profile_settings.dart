@@ -3,6 +3,7 @@ import 'package:fl_clash/common/cidr.dart';
 import 'package:fl_clash/common/input_limits.dart';
 import 'package:fl_clash/enum/enum.dart';
 
+import 'additional_mihomo_settings.dart';
 import 'clash_config.dart';
 import 'config.dart';
 
@@ -156,7 +157,7 @@ PatchClashConfig syncProfileSettings(
     next = next.copyWith(
       geoXUrl: {
         for (final resource in GeoResource.values)
-          resource: switch (geoXUrl[resource.jsonKey]) {
+          resource: switch (geoXUrl[resource.jsonKey] ?? geoXUrl[resource.legacyJsonKey]) {
             final String url when url.isNotEmpty => url,
             _ => next.geoXUrl[resource] ?? defaultGeoXUrl[resource]!,
           },
@@ -207,4 +208,106 @@ extension on GeoResource {
     GeoResource.GEOIP => 'geoip',
     GeoResource.GEOSITE => 'geosite',
   };
+  String get legacyJsonKey => switch (this) {
+    GeoResource.GEOIP => 'geo-ip',
+    GeoResource.GEOSITE => 'geo-site',
+    _ => jsonKey,
+  };
 }
+
+/// Resource URLs explicitly supplied by a subscription must not be replaced
+/// by an app default or a remembered override. Missing entries may use the
+/// app's configured source. Empty URL values do not name a resource.
+Map<GeoResource, String> profileGeoUrls(Object? raw) => {
+  if (raw is Map)
+    for (final resource in GeoResource.values)
+      if ((raw[resource.jsonKey] ?? raw[resource.legacyJsonKey]) case final String url when url.trim().isNotEmpty)
+        resource: url,
+};
+
+/// Wire only explicit source ownership, not the inherited/default URL map.
+Map<String, dynamic> profileGeoSetupPayload(int profileId, Object? raw) => {
+  'profile-id': profileId,
+  'sources': {
+    for (final entry in profileGeoUrls(raw).entries)
+      entry.key.jsonKey: entry.value,
+  },
+};
+
+PatchClashConfig withProfileGeoUrls(PatchClashConfig patch, Object? raw) {
+  final supplied = profileGeoUrls(raw);
+  return supplied.isEmpty ? patch : patch.copyWith(
+    geoXUrl: {...patch.geoXUrl, ...supplied},
+  );
+}
+
+ 
+/// Extract only recognized editor fields, with explicit presence independent
+/// of truthiness. Unknown keys stay in the original YAML and are not rewritten
+/// merely to display a settings page.
+Map<String, Object?> sectionOverrideValues(
+  Map<String, dynamic> config, String section, Iterable<OverrideKey> keys,
+) {
+  final sectionValue = config[section];
+  if (sectionValue is! Map) return const {};
+  final raw = section == 'tun'
+      ? normalizeTunRouteAliases(Map<String, dynamic>.from(sectionValue))
+      : sectionValue;
+  final result = <String, Object?>{};
+  // Z3 only reads legacy sniffing/port-whitelist when sniff is empty.
+  // Present the effective protocols in the regular typed editor as well.
+  final sniff = raw['sniff'];
+  final legacy = raw['sniffing'];
+  final legacyPorts = raw['port-whitelist'];
+  final legacySniff = section == 'sniffer' &&
+      (sniff is! Map || sniff.isEmpty) && legacy is List
+      ? <String, Object?>{
+          for (final name in legacy.whereType<String>())
+            name.toUpperCase(): {
+              if (legacyPorts is List) 'ports': legacyPorts.map((port) => port.toString()).toList(),
+            },
+        }
+      : null;
+  for (final key in keys) {
+    final parent = key.parent;
+    final node = parent == null ? raw : parent == 'sniff' && legacySniff != null ? legacySniff : raw[parent];
+    if (node is! Map) continue;
+    final field = parent == null ? key.path : key.field;
+    if (node.containsKey(field)) {
+      result[key.path] = node[field];
+    } else if (section == 'sniffer' && parent == 'sniff') {
+      for (final entry in node.entries) {
+        if (entry.key.toString().toUpperCase() == field.toUpperCase()) {
+          result[key.path] = entry.value;
+          break;
+        }
+      }
+    }
+  }
+  return Map.unmodifiable(result);
+}
+
+Map<String, Object?> overrideFieldDocument(OverrideKey key, Object? value) =>
+    key.parent == null
+      ? {key.path: value}
+      : {key.parent!: {key.field: value}};
+
+typedef YamlSectionSources = ({
+  int profileId,
+  Map<String, Object?> dns,
+  Map<String, Object?> tun,
+  Map<String, Object?> sniffer,
+  Map<String, Object?> ntp,
+  Map<String, dynamic> explicit,
+  Map<String, dynamic> defaults,
+});
+
+YamlSectionSources yamlSectionSourcesOf(int id, Map<String, dynamic> config, {Map<String, dynamic> defaults = const {}}) => (
+  profileId: id,
+  dns: sectionOverrideValues(config, 'dns', DnsOverrideKey.values),
+  tun: sectionOverrideValues(config, 'tun', TunOverrideKey.values),
+  sniffer: sectionOverrideValues(config, 'sniffer', SnifferOverrideKey.values),
+  ntp: sectionOverrideValues(config, 'ntp', NtpOverrideKey.values),
+  explicit: Map.unmodifiable(config),
+  defaults: Map.unmodifiable(defaults),
+);

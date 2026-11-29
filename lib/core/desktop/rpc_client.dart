@@ -35,6 +35,8 @@ abstract interface class CoreRpcChannel {
 final class CoreRpcClient implements CoreRpcChannel {
   final DesktopCoreTransport transport;
   final Duration extensionGrace;
+  final Future<CoreMethodResponse> Function(CoreMethodResponse, {CoreMethod? method}) _resolveSpill;
+  final Map<String, String> _resolving = {};
   final Map<String, ({Completer<Object?> completer, CoreMethod method})>
   _pending = {};
   late final StreamSubscription<Uint8List> _frameSubscription;
@@ -53,12 +55,18 @@ final class CoreRpcClient implements CoreRpcChannel {
   CoreRpcClient(
     this.transport, {
     @visibleForTesting this.extensionGrace = _maxExtensionGrace,
-  }) {
+    @visibleForTesting Future<CoreMethodResponse> Function(CoreMethodResponse, {CoreMethod? method})? resolveSpill,
+  }) : _resolveSpill = resolveSpill ?? resolveSpilledResponse {
     _frameSubscription = transport.frames.listen(
       _handleFrame,
       onError: _handleFrameError,
+      onDone: _handleStreamDone,
     );
-    _eventSubscription = transport.events.listen(_handleTransportEvent);
+    _eventSubscription = transport.events.listen(
+      _handleTransportEvent,
+      onError: _handleFrameError,
+      onDone: _handleStreamDone,
+    );
   }
 
   int get pendingCount => _pending.length;
@@ -86,7 +94,7 @@ final class CoreRpcClient implements CoreRpcChannel {
         completer.future,
       ]);
       if (completer.isCompleted) {
-        return await completer.future as T?;
+        return _checkedResult<T>(method, await completer.future);
       }
       if (stopwatch.elapsed >= requestTimeout) {
         throw TimeoutException('Core method ${method.name} timed out');
@@ -96,13 +104,13 @@ final class CoreRpcClient implements CoreRpcChannel {
           CoreMethodCall(id: id, method: method, arguments: arguments),
         ),
       );
-      return await _awaitResponse(
-            method: method,
-            completer: completer,
-            idleTimeout: requestTimeout,
-            elapsed: stopwatch,
-          )
-          as T?;
+      final result = await _awaitResponse(
+        method: method,
+        completer: completer,
+        idleTimeout: requestTimeout,
+        elapsed: stopwatch,
+      );
+      return _checkedResult<T>(method, result);
     } on TimeoutException {
       commonPrint.log(
         'Core method ${method.name} timed out after '
@@ -113,6 +121,7 @@ final class CoreRpcClient implements CoreRpcChannel {
       return null;
     } on CoreMethodException {
       _pending.remove(id);
+      _resolving.remove(id);
       rethrow;
     } catch (error) {
       _removePending(id, completer);
@@ -161,9 +170,19 @@ final class CoreRpcClient implements CoreRpcChannel {
     }
   }
 
+  static T? _checkedResult<T>(CoreMethod method, Object? result) {
+    if (result == null) return null;
+    if (result is T) return result as T;
+    throw CoreMethodException(
+      code: 'invalid_response',
+      message: 'Unexpected result type for ${method.name}',
+    );
+  }
+
   static Duration _shorter(Duration a, Duration b) => a < b ? a : b;
 
   void _removePending(String id, Completer<Object?> completer) {
+    _resolving.remove(id);
     final removed = _pending.remove(id);
     if (identical(removed?.completer, completer) && !completer.isCompleted) {
       completer.complete(null);
@@ -180,13 +199,49 @@ final class CoreRpcClient implements CoreRpcChannel {
       if (data.containsKey('method')) {
         _handleMethodCall(CoreMethodCall.fromJson(data));
       } else {
-        _handleResponse(CoreMethodResponse.fromJson(data));
+        _decodeResponse(data);
       }
     } catch (error) {
       commonPrint.log(
         'Failed to parse transport data: $error',
         logLevel: LogLevel.error,
       );
+    }
+  }
+
+  /// Invalid envelopes are not proof of liveness and must never be
+  /// interpreted as a successful null result. Fail only the correlated call;
+  /// malformed callbacks or unknown IDs cannot cancel unrelated requests.
+  void _decodeResponse(Map<String, Object?> data) {
+    final id = data['id'];
+    if (id is! String || id.isEmpty) {
+      throw const FormatException('Missing Core response ID');
+    }
+    final error = data['error'];
+    final file = data['file'];
+    try {
+      if ((error != null && error is! Map) ||
+          (file != null && (file is! String || file.isEmpty)) ||
+          (error != null && file != null) ||
+          ((error != null || file != null) && data['result'] != null) ||
+          (!data.containsKey('result') && error == null && file == null)) {
+        throw const FormatException('Invalid Core response envelope');
+      }
+      _handleResponse(CoreMethodResponse.fromJson(data));
+    } catch (_) {
+      // A duplicate malformed frame must not invalidate an active spill.
+      if (!_resolving.containsKey(id)) {
+        final pending = _pending.remove(id);
+        if (pending != null && !pending.completer.isCompleted) {
+          pending.completer.completeError(
+            const CoreMethodException(
+              code: 'invalid_response',
+              message: 'Malformed Core response',
+            ),
+          );
+        }
+      }
+      throw const FormatException('Invalid Core response envelope');
     }
   }
 
@@ -210,22 +265,55 @@ final class CoreRpcClient implements CoreRpcChannel {
       ..reset()
       ..start();
     final id = response.id;
-    final pending = id == null ? null : _pending.remove(id);
-    final completer = pending?.completer;
-    if (pending == null || completer == null || completer.isCompleted) {
-      unawaited(discardSpilledResponse(response));
+    final pending = id == null ? null : _pending[id];
+    if (id == null || pending == null || pending.completer.isCompleted) {
+      unawaited(discardSpilledResponse(response).catchError((Object _) {}));
       return;
     }
-    if (response.file != null) {
-      unawaited(
-        resolveSpilledResponse(
-          response,
-          method: pending.method,
-        ).then((resolved) => _complete(completer, resolved)),
-      );
+    final activeFile = _resolving[id];
+    if (activeFile != null) {
+      // A duplicate must not delete the file currently being decoded.
+      if (response.file != activeFile) {
+        unawaited(discardSpilledResponse(response).catchError((Object _) {}));
+      }
       return;
     }
+    final completer = pending.completer;
+    if (response.file case final file?) {
+      // Keep the request pending until decoding finishes so that disconnect,
+      // timeout and close can invalidate it like any other RPC.
+      _resolving[id] = file;
+      unawaited(_finishSpill(id, response, pending.method, completer));
+      return;
+    }
+    _pending.remove(id);
     _complete(completer, response);
+  }
+
+  Future<void> _finishSpill(
+    String id,
+    CoreMethodResponse response,
+    CoreMethod method,
+    Completer<Object?> completer,
+  ) async {
+    CoreMethodResponse resolved;
+    try {
+      resolved = await _resolveSpill(response, method: method);
+      if (resolved.id != id) {
+        throw const FormatException('Spilled response ID mismatch');
+      }
+    } catch (error) {
+      resolved = CoreMethodResponse(
+        id: id,
+        error: CoreMethodError(code: 'spill_error', message: '$error'),
+      );
+    }
+    if (!identical(_pending[id]?.completer, completer)) {
+      return;
+    }
+    _pending.remove(id);
+    _resolving.remove(id);
+    _complete(completer, resolved);
   }
 
   void _complete(Completer<Object?> completer, CoreMethodResponse response) {
@@ -251,6 +339,17 @@ final class CoreRpcClient implements CoreRpcChannel {
       'Transport data stream error: $error',
       logLevel: LogLevel.debug,
     );
+    _failPending(const CoreMethodException(
+      code: 'transport_error',
+      message: 'Core transport stream failed',
+    ));
+  }
+
+  void _handleStreamDone() {
+    _failPending(const CoreMethodException(
+      code: 'transport_disconnected',
+      message: 'Core transport stream closed',
+    ));
   }
 
   void _handleTransportEvent(DesktopTransportEvent event) {
@@ -280,6 +379,7 @@ final class CoreRpcClient implements CoreRpcChannel {
       for (final pending in _pending.values) pending.completer,
     ];
     _pending.clear();
+    _resolving.clear();
     for (final completer in completers) {
       if (!completer.isCompleted) {
         completer.completeError(error);

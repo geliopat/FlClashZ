@@ -3,6 +3,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/desktop/helper_client.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
+import 'engine_controls.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,17 +45,17 @@ class ZapretStatusButton extends ConsumerWidget {
     final icon = busy
         ? const SizedBox.square(
             dimension: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
+            child: CommonCircleLoading(size: 18),
           )
         : ZapretMark(running: state.running);
     final iconOnly = state.running || ViewScope.isMobileOf(context);
     const style = ElasticPress.buttonStyle;
-    return Tooltip(
-      message: state.error ?? 'Zapret',
-      child: FadeScaleBox(
+    final tooltip = state.error ?? 'Zapret';
+    final button = FadeScaleBox(
         alignment: Alignment.centerRight,
         child: iconOnly
             ? IconButton.filled(
+                tooltip: tooltip,
                 style: style,
                 onPressed: busy || safeMode || !initialized
                     ? null
@@ -73,8 +74,8 @@ class ZapretStatusButton extends ConsumerWidget {
                         ? 'Zapret включён'
                         : 'Zapret выключен'),
               ),
-      ),
     );
+    return iconOnly ? button : Tooltip(message: tooltip, child: button);
   }
 }
 
@@ -94,10 +95,7 @@ class ZapretMark extends StatelessWidget {
         child: Text(
           'Z',
           textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 18,
-            height: 1,
-            fontWeight: FontWeight.w800,
+          style: AppTextStyle.custom(context, size: 18, leading: 18, weight: FontWeight.w800).copyWith(
             color: color ??
                 (running
                     ? context.colorScheme.success
@@ -135,7 +133,22 @@ class ProviderZapretButton extends ConsumerWidget {
     final state = ref.watch(zapretControllerProvider);
     final scheme = context.colorScheme;
     final duration = context.motionDuration(_duration);
-    final label = state.running ? 'Остановить Zapret' : 'Запустить Zapret';
+    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    final label = state.running ? (ru ? 'Остановить Zapret' : 'Stop Zapret')
+        : (ru ? 'Запустить Zapret' : 'Start Zapret');
+    if (system.isWindows) {
+      final initialized = ref.watch(initProvider);
+      final safe = ref.watch(safeModeProvider);
+      final connecting = ref.watch(coreStatusProvider) == CoreStatus.connecting;
+      return EngineControlButton(
+        name: 'Zapret', actionLabel: label, running: state.running,
+        elapsedMilliseconds: state.elapsed.inMilliseconds,
+        busy: state.busy || state.dashboardRestarting || connecting,
+        error: state.error,
+        onPressed: initialized && !safe && !connecting && state.available &&
+            !state.busy && !state.dashboardRestarting ? () => _toggle(ref, state) : null,
+      );
+    }
     return Tooltip(
       message: state.error ?? label,
       child: Semantics(
@@ -171,10 +184,7 @@ class ProviderZapretButton extends ConsumerWidget {
                 child: state.busy
                     ? SizedBox.square(
                         dimension: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: ink,
-                        ),
+                        child: CommonCircleLoading(size: 22, color: ink),
                       )
                     : Row(
                         mainAxisSize: MainAxisSize.min,

@@ -1,7 +1,9 @@
 package core
 
 import (
+	"errors"
 	"io"
+	"os"
 	"net"
 	"testing"
 	"time"
@@ -42,11 +44,8 @@ func TestProxyOnlyTrafficLeavesOutADirectProxyOfAnyName(t *testing.T) {
 			0,
 			true,
 		)
-		// The accounting tunnel wraps the inbound side; here the tracker
-		// stands in for it, so the bytes count as sent back to the client.
-		inbound := &accountedConn{Conn: tracker, metadata: metadata}
-
-		if _, err := inbound.Write([]byte("hello")); err != nil {
+		// Native tracker writes account bytes uploaded to the outbound.
+		if _, err := tracker.Write([]byte("hello")); err != nil {
 			t.Fatalf("write through %s: %v", test.outbound.Name(), err)
 		}
 		_ = tracker.Close()
@@ -54,8 +53,8 @@ func TestProxyOnlyTrafficLeavesOutADirectProxyOfAnyName(t *testing.T) {
 
 		all := handleGetTotalTraffic(false)
 		proxied := handleGetTotalTraffic(true)
-		if all.Up != 5 || proxied.Down != test.proxied {
-			t.Errorf("%s: total %d, proxied %d; want 5 and %d", test.outbound.Name(), all.Up, proxied.Down, test.proxied)
+		if all.Up != 5 || all.Down != 0 || proxied.Up != test.proxied || proxied.Down != 0 {
+			t.Errorf("%s: total %d/%d, proxied %d/%d; want 5/0 and %d/0", test.outbound.Name(), all.Up, all.Down, proxied.Up, proxied.Down, test.proxied)
 		}
 	}
 	handleResetTraffic()
@@ -143,5 +142,23 @@ func TestAConnectionArrivingAfterTheStopIsTurnedAway(t *testing.T) {
 	}
 	if _, err := local.Write([]byte("x")); err == nil {
 		t.Error("a connection turned away after the stop is still open")
+	}
+}
+
+func TestStopNetworkClosesUntrackedInboundAndActiveTrackers(t *testing.T) {
+	isRunning.Store(true)
+	local, remote := net.Pipe()
+	t.Cleanup(func() { _ = remote.Close() })
+	early := &ownedInboundConn{Conn: local}
+	openInbound.Store(early, struct{}{})
+	t.Cleanup(func() { openInbound.Delete(early); _ = local.Close() })
+	tracker := newPipeTracker(t)
+	handleStopListener()
+	if statistic.DefaultManager.Get(tracker.ID()) != nil {
+		t.Fatal("active tracker survived network stop")
+	}
+	_ = local.SetWriteDeadline(time.Now().Add(time.Second))
+	if _, err := local.Write([]byte("closed")); err == nil || errors.Is(err, os.ErrDeadlineExceeded) {
+		t.Fatal("untracked inbound survived network stop")
 	}
 }

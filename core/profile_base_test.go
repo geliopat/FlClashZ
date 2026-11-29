@@ -542,3 +542,135 @@ func TestEncodeConfigMappingKeepsEveryKeyAfterAnOpenEndedScalar(t *testing.T) {
 		t.Errorf("decoded %d rules, want all %d in order", len(decoded.Rules), len(rules))
 	}
 }
+
+func TestUnknownProfileExtensionsSurviveWithoutRestoringManagedFields(t *testing.T) {
+	var source, destination yaml.Node
+	if err := yaml.Unmarshal([]byte("x-meta: &meta {future: true}\nx-extension: *meta\nlisteners: [{name: old}]\nexternal-controller: '0.0.0.0:9090'\nx-local: old\n"), &source); err != nil {
+		t.Fatal(err)
+	}
+	if err := yaml.Unmarshal([]byte("external-controller: ''\nx-local: new\n"), &destination); err != nil {
+		t.Fatal(err)
+	}
+	profile, err := documentMapping(&source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	overlay, err := documentMapping(&destination)
+	if err != nil {
+		t.Fatal(err)
+	}
+	preserveUnknownProfileKeys(profile, overlay)
+	if mappingValue(overlay, "listeners") != nil {
+		t.Fatal("omitted known field was restored")
+	}
+	if mappingValue(overlay, "external-controller").Value != "" ||
+		mappingValue(overlay, "x-local").Value != "new" {
+		t.Fatal("overlay was overwritten")
+	}
+	var extension map[string]any
+	node := mappingValue(overlay, "x-extension")
+	if node == nil || node.Decode(&extension) != nil || extension["future"] != true {
+		t.Fatalf("unknown extension or alias lost: %v", extension)
+	}
+}
+
+func TestSourceSettingsDoNotInventDefaults(t *testing.T) {
+	path := writeBaseProfile(t, "dns:\n  respect-rules: false\n  ipv6-timeout: 0\n  fallback: []\ntun:\n  strict-route: false\nsniffer:\n  skip-domain: []\n")
+	base, err := handleGetProfileBase(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dns := base.SourceSettings["dns"].(map[string]any)
+	if len(dns) != 3 || dns["respect-rules"] != false || dns["ipv6-timeout"] != 0 {
+		t.Fatalf("explicit DNS settings: %#v", dns)
+	}
+	if fallback, ok := dns["fallback"].([]any); !ok || len(fallback) != 0 {
+		t.Fatalf("empty fallback not preserved: %#v", dns["fallback"])
+	}
+	tun := base.SourceSettings["tun"].(map[string]any)
+	if len(tun) != 1 || tun["strict-route"] != false {
+		t.Fatalf("explicit TUN settings: %#v", tun)
+	}
+}
+
+func TestEffectiveProfileSettingsReachMihomoParserAndDisk(t *testing.T) {
+    path := writeBaseProfile(t, "mixed-port: 7890\nkeep-alive-idle: 30\ntcp-concurrent: true\ndns:\n  enable: true\n  nameserver: [1.1.1.1]\nrules: ['MATCH,DIRECT']\n")
+    // As in a real profile build, the host supplies only the effective values,
+    // leaving the source's proxy and rule definitions to the base merge.
+    overlay := `mixed-port: 7890
+keep-alive-idle: 0
+keep-alive-interval: 45
+disable-keep-alive: true
+tcp-concurrent: false
+geox-url:
+  geoip: https://resources.example/geoip.dat
+  geosite: https://resources.example/geosite.dat
+dns:
+  enable: true
+  nameserver: [1.1.1.1]
+  prefer-h3: false
+  fallback: []
+tun:
+  enable: false
+  auto-route: true
+  auto-detect-interface: true
+  strict-route: false
+  dns-hijack: [any:53]
+ntp:
+  enable: false
+  interval: 60
+profile:
+  store-selected: false
+  store-fake-ip: false
+rules: []
+`
+    configPath := filepath.Join(t.TempDir(), "config.yaml")
+    cfg, err := loadConfigWithBase(&SetupBase{Path:path, Overlay:overlay}, configPath)
+    if err != nil { t.Fatal(err) }
+    check := func(c *config.Config) {
+        t.Helper()
+        if c.General.KeepAliveIdle != 0 || c.General.KeepAliveInterval != 45 || !c.General.DisableKeepAlive || c.General.TCPConcurrent {
+            t.Fatalf("effective keepalive or TCP values differ: %+v", c.General)
+        }
+        if c.General.GeoXUrl.GeoIp != "https://resources.example/geoip.dat" || c.General.GeoXUrl.GeoSite != "https://resources.example/geosite.dat" {
+            t.Fatal("resource source replaced by the parser")
+        }
+        if !c.General.Tun.AutoRoute || !c.General.Tun.AutoDetectInterface || c.General.Tun.StrictRoute || c.General.Tun.Enable {
+            t.Fatal("TUN protection or explicit values changed")
+        }
+        if c.DNS.PreferH3 || len(c.DNS.Fallback) != 0 || len(c.DNS.NameServer) != 1 {
+            t.Fatal("effective DNS settings differ")
+        }
+        if c.Profile.StoreSelected || c.Profile.StoreFakeIP { t.Fatal("explicit profile values changed") }
+    }
+    check(cfg)
+    reloaded, err := loadConfig(configPath)
+    if err != nil { t.Fatal(err) }
+    check(reloaded)
+    raw, err := handleGetConfig(configPath)
+    if err != nil { t.Fatal(err) }
+    if raw.KeepAliveIdle != 0 || raw.GeoXUrl.GeoSite != "https://resources.example/geosite.dat" {
+        t.Fatal("written config does not match effective values")
+    }
+}
+
+func TestMergeProfileBaseRejectsRecursiveAliases(t *testing.T) {
+	path := writeBaseProfile(t, "x-loop: &loop {<<: *loop}\nproxies: []\n")
+	if _, err := mergeProfileBase(&SetupBase{Path: path, Overlay: "{}"}); err == nil {
+		t.Fatal("recursive source alias accepted")
+	}
+	path = writeBaseProfile(t, "proxies: []\n")
+	if _, err := mergeProfileBase(&SetupBase{Path: path, Overlay: "x-loop: &loop {<<: *loop}\n"}); err == nil {
+		t.Fatal("recursive overlay alias accepted")
+	}
+}
+
+func TestValidateProfileAliasesAllowsRepeatedAnchors(t *testing.T) {
+	var document yaml.Node
+	if err := yaml.Unmarshal([]byte("x: &x {port: 80}\na: {<<: *x}\nb: {<<: *x}\n"), &document); err != nil {
+		t.Fatal(err)
+	}
+	if err := validateProfileAliases(&document); err != nil {
+		t.Fatal(err)
+	}
+}

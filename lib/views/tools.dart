@@ -9,7 +9,6 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/about.dart';
 import 'package:fl_clash/views/access.dart';
-import 'package:fl_clash/views/backup_and_restore.dart';
 import 'package:fl_clash/views/config/general.dart';
 import 'package:fl_clash/views/hotkey.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -18,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'config/advanced.dart';
+import 'config/network_tests.dart';
 import 'config/custom_resources.dart';
 import 'developer.dart';
 import 'diagnostics.dart';
@@ -64,6 +64,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
           if (Platform.isWindows) const _ZapretItem(),
           if (Platform.isWindows) const _DiagnosticsItem(),
           const _GeneralItem(),
+          if (Platform.isWindows) const _NetworkTestsItem(),
         ],
       );
     }
@@ -72,7 +73,6 @@ class _ToolViewState extends ConsumerState<ToolsView> {
       items: [
         const _LocaleItem(),
         const _ThemeItem(),
-        const _BackupItem(),
         if (system.isDesktop) const _HotkeyItem(),
         if (system.isAndroid) const _AccessItem(),
         const _AdvancedConfigItem(),
@@ -80,6 +80,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         if (Platform.isWindows) const _ZapretItem(),
           if (Platform.isWindows) const _DiagnosticsItem(),
         const _GeneralItem(),
+        if (Platform.isWindows) const _NetworkTestsItem(),
       ],
       footer: [
         if (system.isAndroid) appLocalizations.accessControlDesc,
@@ -199,19 +200,6 @@ class _ThemeItem extends StatelessWidget {
       leading: const GlyphIcon(AppGlyphs.paintbrush),
       title: Text(context.appLocalizations.theme),
       widget: const ThemeView(),
-    );
-  }
-}
-
-class _BackupItem extends StatelessWidget {
-  const _BackupItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.databaseBackup),
-      title: Text(context.appLocalizations.backupAndRestore),
-      widget: const BackupAndRestore(),
     );
   }
 }
@@ -343,4 +331,17 @@ class _DeveloperItem extends StatelessWidget {
       widget: const DeveloperView(),
     );
   }
+}
+
+
+class _NetworkTestsItem extends StatelessWidget {
+  const _NetworkTestsItem();
+
+  @override
+  Widget build(BuildContext context) => ListItem.open(
+    leading: const GlyphIcon(AppGlyphs.heartPulse),
+    title: Text(Localizations.localeOf(context).languageCode == 'ru'
+        ? 'Сетевые тесты' : 'Network tests'),
+    widget: const NetworkTestsView(),
+  );
 }

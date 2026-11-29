@@ -26,6 +26,8 @@ class RequestsView extends ConsumerStatefulWidget {
 class _RequestsViewState extends ConsumerState<RequestsView>
     with RouteMotionHoldMixin<RequestsView> {
   final _listController = TrackerInfoListController();
+  bool _pageActive = false;
+  bool? _sectionActive;
   late final ScrollController _scrollController;
   late final _physics = FollowEndScrollPhysics(
     isFollowing: () => _listController.value.autoScrollToEnd,
@@ -42,12 +44,36 @@ class _RequestsViewState extends ConsumerState<RequestsView>
       _,
       _,
     ) {
-      updateRequestsThrottler();
+      if (_pageActive) updateRequestsThrottler();
     });
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final sectionActive = SectionActivityScope.isActiveOf(context);
+    final left = _sectionActive == true && !sectionActive;
+    _sectionActive = sectionActive;
+    if (left) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _listController.resumeAutoScrollToEnd(ref.read(requestsProvider).list);
+      });
+    }
+    final active = PageActivityScope.isActiveOf(context);
+    if (active == _pageActive) return;
+    _pageActive = active;
+    // Keep the list controller and its state, but catch up with the
+    // shared request history only when the feed becomes visible.
+    if (active) {
+      updateRequestsThrottler();
+    } else {
+      throttler.cancel((FunctionTag.requests, this));
+    }
+  }
+
+  @override
   void dispose() {
+    throttler.cancel((FunctionTag.requests, this));
     _listController.dispose();
     if (widget.scrollController == null) {
       _scrollController.dispose();
@@ -57,11 +83,14 @@ class _RequestsViewState extends ConsumerState<RequestsView>
 
   void updateRequestsThrottler() {
     throttler.call((FunctionTag.requests, this), () {
-      if (!mounted) {
+      if (!mounted || !_pageActive) {
         return;
       }
       updateWhenRouteSettled(
-        () => _listController.setTrackerInfos(ref.read(requestsProvider).list),
+        () {
+          if (!mounted || !_pageActive) return;
+          _listController.setTrackerInfos(ref.read(requestsProvider).list);
+        },
       );
     }, duration: renderThrottleDuration);
   }

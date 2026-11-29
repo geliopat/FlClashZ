@@ -244,18 +244,40 @@ class ClashProvidersAction extends _$ClashProvidersAction {
 
   /// A reapply would close every connection and reset the route.
   Future<void> _reloadIfReferenced(ClashProvider provider) async {
+    final selected = ref.read(currentProfileIdProvider);
+    final pushes = ref.read(setupActionProvider.notifier).pushes;
+    bool current() => ref.mounted &&
+        selected == ref.read(currentProfileIdProvider) &&
+        pushes == ref.read(setupActionProvider.notifier).pushes;
     if (!await _currentUses(
       (profileId) =>
           _isReferenced(profileId, ProviderKind.rule, {provider.label}),
     )) {
       return;
     }
+    if (!current()) return;
     try {
-      final message = await _core.updateExternalProvider(
-        providerName: provider.label,
-      );
-      if (message.isEmpty) {
-        return;
+      if (system.isWindows &&
+          ref.read(coreActionProvider.notifier).supportsProfileGeoData) {
+        final path = await provider.corePath;
+        if (!current()) return;
+        final snapshots = await _core.getExternalProviders();
+        if (!current()) return;
+        for (final snapshot in snapshots) {
+          if (snapshot.name == provider.label && snapshot.type == 'Rule' &&
+              snapshot.path == path && snapshot.scopeToken != null) {
+            final refreshed = await _core.updateScopedExternalProvider(snapshot);
+            if (current()) {
+              ref.read(providersProvider.notifier).setProvider(refreshed);
+            }
+            return;
+          }
+        }
+      } else {
+        final message = await _core.updateExternalProvider(
+          providerName: provider.label,
+        );
+        if (message.isEmpty) return;
       }
     } catch (error) {
       commonPrint.log(
@@ -263,6 +285,7 @@ class ClashProvidersAction extends _$ClashProvidersAction {
         logLevel: coreFailureLogLevel(error),
       );
     }
+    if (!current()) return;
     ref
         .read(setupActionProvider.notifier)
         .applyProfileDebounce(silence: true, force: true);

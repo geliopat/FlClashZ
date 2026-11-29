@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:collection/collection.dart';
 import 'package:fl_clash/common/common.dart';
@@ -105,6 +104,28 @@ abstract class Metadata with _$Metadata {
       _$MetadataFromJson(json);
 }
 
+/// Stable, forward-compatible IPC description of a failed dial.
+class RequestFailure {
+  final String kind;
+  final String message;
+
+  const RequestFailure({required this.kind, required this.message});
+
+  factory RequestFailure.fromJson(Map<String, dynamic> json) => RequestFailure(
+    kind: json['kind'] as String? ?? 'other',
+    message: json['message'] as String? ?? '',
+  );
+
+  Map<String, dynamic> toJson() => {'kind': kind, 'message': message};
+
+  @override
+  bool operator ==(Object other) =>
+      other is RequestFailure && other.kind == kind && other.message == message;
+
+  @override
+  int get hashCode => Object.hash(kind, message);
+}
+
 @freezed
 abstract class TrackerInfo with _$TrackerInfo {
   const factory TrackerInfo({
@@ -118,6 +139,8 @@ abstract class TrackerInfo with _$TrackerInfo {
     required String rulePayload,
     int? downloadSpeed,
     int? uploadSpeed,
+    DateTime? closedAt,
+    RequestFailure? failure,
   }) = _TrackerInfo;
 
   factory TrackerInfo.fromJson(Map<String, Object?> json) =>
@@ -174,6 +197,7 @@ extension TrackerInfoExt on TrackerInfo {
     rule,
     rulePayload,
     ...chains,
+    if (failure != null) ...[failure!.kind, failure!.message],
   ];
 }
 
@@ -275,6 +299,7 @@ abstract class DnsQuery with _$DnsQuery {
     DnsQueryInitiator? initiator,
     @Default('') String upstream,
     @Default(false) bool cached,
+    @Default([]) List<String> stages,
     @Default([]) List<String> answers,
     @Default('') String rcode,
     @Default('') String error,
@@ -287,7 +312,7 @@ abstract class DnsQuery with _$DnsQuery {
 }
 
 extension DnsQueryExt on DnsQuery {
-  // dns_watch.go wraps these three Mihomo package-level resolvers.
+  // Native Mihomo notifies the host of the initiating resolver.
   // The initiator is not proof of which upstream DNS server answered.
   String get resolverName => switch (initiator) {
     DnsQueryInitiator.rule => 'DefaultResolver',
@@ -319,6 +344,7 @@ extension DnsQueryExt on DnsQuery {
     rcode,
     resolverName,
     upstream,
+    ...stages,
     error,
     ...answers,
   ];
@@ -347,106 +373,6 @@ extension DnsQueriesStateExt on DnsQueriesState {
         .whereMatches(searchQuery, (dnsQuery) => dnsQuery.searchFields)
         .toList();
   }
-}
-
-const defaultDavFileName = 'backup.zip';
-const _davPasswordFormatVersion = 'v1';
-const _davPasswordNonceLength = 16;
-const _davPasswordObfuscationMask = <int>[
-  0x9d,
-  0x42,
-  0xe7,
-  0x1b,
-  0x68,
-  0xb4,
-  0x35,
-  0xca,
-  0x7f,
-  0x20,
-  0xd1,
-  0x56,
-  0x83,
-  0xfa,
-  0x0c,
-  0xa9,
-];
-
-// This only prevents accidental plain-text disclosure. It is deliberately not
-// a security boundary against reverse engineering or same-user access.
-String _encodeDavPassword(String password) {
-  if (password.isEmpty) {
-    return '';
-  }
-  final random = Random.secure();
-  final nonce = List<int>.generate(
-    _davPasswordNonceLength,
-    (_) => random.nextInt(256),
-    growable: false,
-  );
-  final passwordBytes = utf8.encode(password);
-  final obfuscated = List<int>.generate(
-    passwordBytes.length,
-    (index) =>
-        passwordBytes[index] ^
-        nonce[index % nonce.length] ^
-        _davPasswordObfuscationMask[index % _davPasswordObfuscationMask.length],
-    growable: false,
-  );
-  return [
-    _davPasswordFormatVersion,
-    base64UrlEncode(nonce),
-    base64UrlEncode(obfuscated),
-  ].join('.');
-}
-
-String _decodeDavPassword(String? value) {
-  if (value == null || value.isEmpty) {
-    return '';
-  }
-  final parts = value.split('.');
-  if (parts.length != 3 || parts[0] != _davPasswordFormatVersion) {
-    return value;
-  }
-  try {
-    final nonce = base64Url.decode(parts[1]);
-    final obfuscated = base64Url.decode(parts[2]);
-    if (nonce.length != _davPasswordNonceLength) {
-      return '';
-    }
-    final passwordBytes = List<int>.generate(
-      obfuscated.length,
-      (index) =>
-          obfuscated[index] ^
-          nonce[index % nonce.length] ^
-          _davPasswordObfuscationMask[index %
-              _davPasswordObfuscationMask.length],
-      growable: false,
-    );
-    return utf8.decode(passwordBytes);
-  } on FormatException {
-    return '';
-  }
-}
-
-@Freezed(toStringOverride: false)
-abstract class DAVProps with _$DAVProps {
-  const DAVProps._();
-
-  const factory DAVProps({
-    required String uri,
-    required String user,
-    @JsonKey(fromJson: _decodeDavPassword, toJson: _encodeDavPassword)
-    @Default('')
-    String password,
-    @Default(defaultDavFileName) String fileName,
-  }) = _DAVProps;
-
-  factory DAVProps.fromJson(Map<String, Object?> json) =>
-      _$DAVPropsFromJson(json);
-
-  @override
-  String toString() =>
-      'DAVProps(uri: $uri, user: $user, password: ***, fileName: $fileName)';
 }
 
 @freezed

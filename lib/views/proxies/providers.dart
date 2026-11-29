@@ -20,8 +20,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class ExternalProvidersSliver extends ConsumerStatefulWidget {
   final List<ExternalProvider> providers;
+  final bool showUpdateAll;
 
-  const ExternalProvidersSliver({super.key, required this.providers});
+  const ExternalProvidersSliver({super.key, required this.providers, this.showUpdateAll = true});
 
   @override
   ConsumerState<ExternalProvidersSliver> createState() =>
@@ -79,7 +80,8 @@ class _ExternalProvidersSliverState
           child: ListHeader(
             title: appLocalizations.providers,
             actions: [
-              IconButtonData(
+              if (widget.showUpdateAll)
+                IconButtonData(
                 glyph: AppGlyphs.sync,
                 tooltip: appLocalizations.update,
                 isLoading: _isUpdating,
@@ -96,7 +98,7 @@ class _ExternalProvidersSliverState
             return ItemPositionProvider(
               position: position,
               child: ProviderItem(
-                key: ValueKey(provider.name),
+                key: ValueKey((provider.scopeToken, provider.type, provider.name, provider.path)),
                 provider: provider,
               ),
             );
@@ -143,10 +145,13 @@ class _ProviderItemState extends ConsumerState<ProviderItem> {
     final clashProvidersAction = ref.read(
       clashProvidersActionProvider.notifier,
     );
-    final file = await _probeProviderFile(provider.path);
+    final snapshot = provider;
+    final file = await _probeProviderFile(snapshot.path);
     final isAppRuleSet =
-        await clashProvidersAction.remoteProviderOf(provider) != null;
-    if (!mounted || (file == _file && isAppRuleSet == _isAppRuleSet)) {
+        await clashProvidersAction.remoteProviderOf(snapshot) != null;
+    if (!mounted || !provider.sameIdentity(snapshot) ||
+        provider.updateAt != snapshot.updateAt ||
+        (file == _file && isAppRuleSet == _isAppRuleSet)) {
       return;
     }
     setState(() {
@@ -171,9 +176,12 @@ class _ProviderItemState extends ConsumerState<ProviderItem> {
   Future<void> _handleSideLoadProvider() async {
     final proxiesAction = ref.read(proxiesActionProvider.notifier);
     await globalState.safeRun<void>(() async {
+      final snapshot = provider;
       final platformFile = await picker.pickerFile();
-      if (platformFile == null) return;
-      await _sideLoadProvider(ref, provider, await platformFile.readBytes());
+      if (platformFile == null || !mounted || !provider.sameIdentity(snapshot)) return;
+      final bytes = await platformFile.readBytes();
+      if (!mounted || !provider.sameIdentity(snapshot)) return;
+      await _sideLoadProvider(ref, snapshot, bytes);
     });
     proxiesAction.updateGroupsDebounce();
   }
@@ -442,7 +450,11 @@ Future<void> _sideLoadProvider(
     throw MessageException(currentAppLocalizations.providerReplacedTip);
   }
   if (message.isNotEmpty) throw MessageException(message);
-  await File(path).safeWriteAsBytes(bytes);
+  // Scoped native IPC validates and installs the payload. A second host
+  // write would bypass its cancellation fence and overwrite a newer cache.
+  if (provider.scopeToken == null) {
+    await File(path).safeWriteAsBytes(bytes);
+  }
 }
 
 class _EditProviderView extends ConsumerStatefulWidget {

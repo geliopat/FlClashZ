@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/core.dart';
+import 'package:fl_clash/core/connection_snapshot.dart';
 import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/core/spill.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -16,7 +17,7 @@ class CoreController {
   static CoreController? _instance;
   late CoreHandlerInterface _interface;
 
-  CoreController._internal() {
+  CoreController._internal() : _snapshotMaxAge = const Duration(milliseconds: 900) {
     if (system.isAndroid) {
       _interface = coreLib!;
     } else {
@@ -25,12 +26,13 @@ class CoreController {
   }
 
   @visibleForTesting
-  CoreController.test(this._interface) {
+  CoreController.test(this._interface) : _snapshotMaxAge = const Duration(milliseconds: 900) {
     _instance = this;
   }
 
   @visibleForTesting
-  CoreController.scoped(this._interface);
+  CoreController.scoped(this._interface, {Duration? snapshotMaxAge})
+    : _snapshotMaxAge = snapshotMaxAge ?? const Duration(milliseconds: 900);
 
   @visibleForTesting
   static void resetInstance() {
@@ -42,11 +44,41 @@ class CoreController {
     return _instance!;
   }
 
-  Future<CoreLifecycleResult> start() => _interface.start();
+  final Duration _snapshotMaxAge;
+  final _engineDiagnosticsScheduler = TaskPool(1);
+  int _engineDiagnosticsGeneration = 0;
+  late final _connectionSnapshots = ConnectionSnapshotReader(_interface.getConnections, maxAge: _snapshotMaxAge);
 
-  Future<CoreLifecycleResult> restart() => _interface.restart();
+  Future<ConnectionSnapshot> getConnectionSnapshot({bool fresh = false}) =>
+      _connectionSnapshots.read(fresh: fresh);
 
-  Future<CoreLifecycleResult> close() => _interface.close();
+  void invalidateConnectionSnapshot() => _connectionSnapshots.invalidate();
+
+  Future<T> _invalidateConnectionsDuring<T>(Future<T> Function() operation) async {
+    _connectionSnapshots.invalidate();
+    try {
+      return await operation();
+    } finally {
+      _connectionSnapshots.invalidate();
+    }
+  }
+
+  Future<CoreLifecycleResult> _changeCoreLifecycle(
+    Future<CoreLifecycleResult> Function() operation,
+  ) async {
+    _engineDiagnosticsGeneration++;
+    try {
+      return await _invalidateConnectionsDuring(operation);
+    } finally {
+      _engineDiagnosticsGeneration++;
+    }
+  }
+
+  Future<CoreLifecycleResult> start() => _changeCoreLifecycle(_interface.start);
+
+  Future<CoreLifecycleResult> restart() => _changeCoreLifecycle(_interface.restart);
+
+  Future<CoreLifecycleResult> close() => _changeCoreLifecycle(_interface.close);
 
   static Future<void> ensureHomeDir() async {
     final homePath = await appPath.homeDirPath;
@@ -184,6 +216,12 @@ class CoreController {
     if (preloadInvoke == null) {
       return _interface.setupConfig(params);
     }
+    if (system.isWindows) {
+      // Do not open listeners until the exact profile was accepted.
+      final result = await _interface.setupConfig(params);
+      if (result.isEmpty) await preloadInvoke();
+      return result;
+    }
     final (result, _) = await (
       _interface.setupConfig(params),
       preloadInvoke(),
@@ -240,15 +278,15 @@ class CoreController {
   }
 
   Future<void> closeConnection(String id) async {
-    await _interface.closeConnection(id);
+    await _invalidateConnectionsDuring(() => _interface.closeConnection(id));
   }
 
   Future<void> closeConnections() async {
-    await _interface.closeConnections();
+    await _invalidateConnectionsDuring(_interface.closeConnections);
   }
 
   Future<void> resetConnections() async {
-    await _interface.resetConnections();
+    await _invalidateConnectionsDuring(_interface.resetConnections);
   }
 
   Future<bool> clearDnsCache() async {
@@ -268,6 +306,15 @@ class CoreController {
   Future<String> updateGeoData(String type) {
     return _interface.updateGeoData(type);
   }
+
+  Future<String> updateScopedGeoData(ScopedGeoRequest request) => _interface.updateScopedGeoData(request);
+
+  Future<ScopedGeoStatus?> getScopedGeoUpdateStatus(ScopedGeoRequest request) =>
+      _interface.getScopedGeoUpdateStatus(request);
+
+  Future<ProfileGeoDataInfo?> getProfileGeoData() => _interface.getProfileGeoData();
+
+  Future<List<OriginalGeoResourceInfo>> getOriginalGeoData() => _interface.getOriginalGeoData();
 
   Future<String> sideLoadExternalProvider({
     required String providerName,
@@ -302,6 +349,9 @@ class CoreController {
   Future<String> updateExternalProvider({required String providerName}) async {
     return _interface.updateExternalProvider(providerName);
   }
+
+  Future<ExternalProvider> updateScopedExternalProvider(ExternalProvider provider, {String? data, bool acceptInitialCheck = false}) =>
+      _interface.updateScopedExternalProvider(provider, data: data, acceptInitialCheck: acceptInitialCheck);
 
   Future<bool> startListener() async {
     return _interface.startListener();
@@ -384,6 +434,125 @@ class CoreController {
 
   Future<String> getCoreVersion() async {
     return _interface.getCoreVersion();
+  }
+
+  /// Feature discovery must use the running process, not the installed
+  /// manifest or the upstream Mihomo version. Old signed hosts lack this RPC.
+  Future<Set<String>> getCoreCapabilities() async {
+    try {
+      final data = await _interface.invokeMethod<List<dynamic>>(
+        method: CoreMethod.getCoreCapabilities,
+      );
+      return data?.whereType<String>().toSet() ?? const {};
+    } on CoreMethodException catch (error) {
+      if (error.code == 'not_implemented') return const {};
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>?> getCoreIdentity() async {
+    try {
+      return await _interface.invokeMethod<Map<String, dynamic>>(
+        method: CoreMethod.getCoreIdentity,
+      );
+    } on CoreMethodException catch (error) {
+      if (error.code == 'not_implemented') return null;
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>> getChainHealth() async {
+    final result = await _interface.invokeMethod<Map<String, dynamic>>(
+      method: CoreMethod.getChainHealth,
+    );
+    if (result == null) throw const CoreMethodException(code: 'no_response', message: 'No chain health response');
+    return result;
+  }
+
+  Future<void> setChainHealth({
+    required String name, required String group, required String identity,
+    required bool enabled,
+  }) async {
+    final result = await _interface.invokeMethod<bool>(
+      method: CoreMethod.setChainHealth,
+      arguments: {'name': name, 'group': group, 'identity': identity, 'enabled': enabled},
+    );
+    if (result != true) throw const CoreMethodException(code: 'invalid_response', message: 'Chain health setting not applied');
+  }
+
+  Future<Map<String, dynamic>> getEngineDiagnostics() async {
+    final result = await _interface.invokeMethod<Map<String, dynamic>>(
+      method: CoreMethod.getEngineDiagnostics,
+    );
+    if (result == null) {
+      throw const CoreMethodException(code: 'no_response', message: 'No engine diagnostics response');
+    }
+    return result;
+  }
+
+  /// Z3 accepts a complete settings object. Serialize all client writes,
+  /// including read/modify/write, to avoid lost updates between pages.
+  Future<Map<String, dynamic>> patchEngineDiagnostics({
+    int? closedFlowCapacity,
+    bool? chainDiagnostics,
+    bool Function()? isCurrent,
+  }) {
+    final generation = _engineDiagnosticsGeneration;
+    void checkGeneration() {
+      if (generation != _engineDiagnosticsGeneration || isCurrent?.call() == false) {
+        throw const CoreMethodException(
+          code: 'no_response', message: 'Core diagnostics request superseded',
+        );
+      }
+    }
+    return _engineDiagnosticsScheduler.run(() async {
+      checkGeneration();
+      final snapshot = await getEngineDiagnostics();
+      checkGeneration();
+      final settings = snapshot['settings'] as Map;
+      await _writeEngineDiagnostics(
+        closedFlowCapacity: closedFlowCapacity ?? settings['closedFlowCapacity'] as int,
+        chainDiagnostics: chainDiagnostics ?? settings['chainDiagnostics'] as bool,
+      );
+      checkGeneration();
+      final updated = await getEngineDiagnostics();
+      checkGeneration();
+      return updated;
+    });
+  }
+
+  Future<void> setEngineDiagnostics({
+    required int closedFlowCapacity,
+    required bool chainDiagnostics,
+  }) {
+    final generation = _engineDiagnosticsGeneration;
+    return _engineDiagnosticsScheduler.run(() async {
+      if (generation != _engineDiagnosticsGeneration) {
+        throw const CoreMethodException(
+          code: 'no_response', message: 'Core diagnostics request superseded',
+        );
+      }
+      return _writeEngineDiagnostics(
+        closedFlowCapacity: closedFlowCapacity, chainDiagnostics: chainDiagnostics,
+      );
+    });
+  }
+
+  Future<void> _writeEngineDiagnostics({
+    required int closedFlowCapacity,
+    required bool chainDiagnostics,
+  }) async {
+    final result = await _interface.invokeMethod<Map<String, dynamic>>(
+      method: CoreMethod.setEngineDiagnostics,
+      arguments: {
+        'closedFlowCapacity': closedFlowCapacity,
+        'chainDiagnostics': chainDiagnostics,
+      },
+    );
+    if (result == null || result['closedFlowCapacity'] != closedFlowCapacity ||
+        result['chainDiagnostics'] != chainDiagnostics) {
+      throw const CoreMethodException(code: 'invalid_response', message: 'Diagnostics settings not applied');
+    }
   }
 
   Future<bool> shutdown() => _interface.shutdown();

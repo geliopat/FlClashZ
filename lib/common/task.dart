@@ -136,6 +136,9 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
   final profilesPath = data.profilesPath;
   final profileId = data.profileId;
   final overrides = data.overrides;
+  if (Platform.isWindows && !data.safeMode) {
+    applyAdditionalSettings(rawConfig, overrides.additionalSettingsYaml);
+  }
   final addedRules = data.addedRules;
   final appendSystemDns = data.appendSystemDns;
   final defaultUA = data.defaultUA;
@@ -156,7 +159,11 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
     }
     for (final name in providers.keys) {
       final provider = providers[name];
-      if (provider is! Map || provider['type'] == 'inline') {
+      if (provider is! Map || provider['type'] == 'inline') continue;
+      if (Platform.isWindows && (provider['type'] == 'file' ||
+          (provider['path'] is String && (provider['path'] as String).trim().isNotEmpty))) {
+        // Both file sources and explicitly configured HTTP caches belong to
+        // the subscription. The core still validates allowed resource paths.
         continue;
       }
       // Two providers may share a URL and differ only by header.
@@ -217,12 +224,18 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
   rawConfig['keep-alive-interval'] = realPatchConfig.keepAliveInterval;
   rawConfig['keep-alive-idle'] = realPatchConfig.keepAliveIdle;
   rawConfig['disable-keep-alive'] = realPatchConfig.disableKeepAlive;
-  rawConfig['routing-mark'] = realPatchConfig.routingMark;
+  rawConfig['routing-mark'] = Platform.isWindows ? 0 : realPatchConfig.routingMark;
   rawConfig['mixed-port'] = realPatchConfig.mixedPort;
   rawConfig['port'] = realPatchConfig.port;
   rawConfig['socks-port'] = realPatchConfig.socksPort;
-  rawConfig['redir-port'] = realPatchConfig.redirPort;
-  rawConfig['tproxy-port'] = realPatchConfig.tproxyPort;
+  // The Windows build cannot retrieve REDIR destinations or create
+  // transparent Linux TPROXY sockets. Use the native TUN inbound instead.
+  rawConfig['redir-port'] = Platform.isWindows ? 0 : realPatchConfig.redirPort;
+  rawConfig['tproxy-port'] = Platform.isWindows ? 0 : realPatchConfig.tproxyPort;
+  if (Platform.isWindows) {
+    rawConfig.remove('inbound-mptcp');
+    rawConfig.remove('external-controller-routing-mark');
+  }
   rawConfig['find-process-mode'] = realPatchConfig.findProcessMode.name;
   rawConfig['allow-lan'] = realPatchConfig.allowLan;
   // The app owns local inbound authentication; a profile-provided
@@ -235,12 +248,22 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
   // interface-name wins over the detected interface anyway. A profile's own
   // dns-hijack may leave queries to other resolvers unhijacked, so only a
   // picked key replaces any:53.
+  final sourceTun = rawConfig['tun'];
   final tun = {
-    if (rawConfig['tun'] is Map) ...rawConfig['tun'] as Map,
+    if (sourceTun is Map)
+      ...(Platform.isWindows
+          ? normalizeTunRouteAliases(Map<String, dynamic>.from(sourceTun))
+          : sourceTun),
     'dns-hijack': defaultDnsHijack,
-    ...overrides.tun.overrideJson(overrides.tunOverrideKeys),
+    ...overrides.tun.overrideJson(overrides.tunOverrideKeys, keepEmpty: Platform.isWindows && data.keepEmptyDnsOverrides),
+    // Preserve resolver protection when the explicit list is empty.
+    if (Platform.isWindows && overrides.tunOverrideKeys.contains(TunOverrideKey.dnsHijack) &&
+        overrides.tun.dnsHijack.isEmpty) 'dns-hijack': defaultDnsHijack,
     ...realPatchConfig.tun.coreJson,
     'auto-detect-interface': true,
+    // The Windows application owns resolver interception, including the OS
+    // DNS mode introduced by the pinned sing-tun implementation.
+    if (Platform.isWindows) 'dns-mode': 'hijack',
   };
   if (data.bypassPrivateRoute) {
     tun['route-exclude-address'] = [
@@ -252,8 +275,20 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
   rawConfig['geodata-loader'] = realPatchConfig.geodataLoader.name;
   rawConfig['geo-auto-update'] = realPatchConfig.geoAutoUpdate;
   rawConfig['geo-update-interval'] = realPatchConfig.geoUpdateInterval;
+  if (Platform.isWindows) {
+    final rawSniffer = rawConfig['sniffer'];
+    if (rawSniffer is Map) {
+      rawConfig['sniffer'] = normalizeLegacySniffer(
+        Map<String, dynamic>.from(rawSniffer),
+      );
+    }
+    // Z3 explicitly ignores the removed global fingerprint. Per-proxy
+    // client-fingerprint settings remain untouched.
+    rawConfig.remove('global-client-fingerprint');
+  }
   final snifferOverride = overrides.sniffer.overrideJson(
     overrides.snifferOverrideKeys,
+    keepEmpty: Platform.isWindows && data.keepEmptyDnsOverrides,
   );
   if (snifferOverride.isNotEmpty) {
     rawConfig['sniffer'] = mergeSnifferOverride(
@@ -292,7 +327,10 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
   confineProviders('rule-providers', rulesProviderDirectoryName);
   injectUnconfinedProviders('proxy-providers', data.injectedProxyProviders);
   injectUnconfinedProviders('rule-providers', data.injectedRuleProviders);
-  rawConfig['profile']['store-selected'] = false;
+  rawConfig['profile'] = {
+    if (rawConfig['profile'] is Map) ...rawConfig['profile'] as Map,
+    'store-selected': false,
+  };
   rawConfig['geox-url'] = realPatchConfig.geoXUrl.raw;
   rawConfig['global-ua'] = realPatchConfig.globalUa ?? defaultUA;
   if (rawConfig['hosts'] == null) {
@@ -307,10 +345,24 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
   final isEnableDns = rawDns['enable'] == true;
   const systemDns = 'system://';
   if (!isEnableDns) {
-    rawDns = mergeDnsOverride(
-      rawDns,
-      baselineDns.overrideJson(baselineDnsOverrideKeys),
-    );
+    final baseline = baselineDns.overrideJson(baselineDnsOverrideKeys);
+    if (Platform.isWindows) {
+      // The DNS service is needed for interception, but explicitly supplied
+      // resolver URLs and mode must not be replaced by the app baseline.
+      final nameservers = rawDns['nameserver'];
+      final mode = rawDns['enhanced-mode'];
+      rawDns = {
+        ...baseline,
+        ...rawDns,
+        'enable': true,
+        if (nameservers is! List || nameservers.isEmpty)
+          'nameserver': baseline['nameserver'],
+        if (mode is! String || mode.isEmpty)
+          'enhanced-mode': baseline['enhanced-mode'],
+      };
+    } else {
+      rawDns = mergeDnsOverride(rawDns, baseline);
+    }
   }
   rawDns = mergeDnsOverride(
     rawDns,
@@ -319,8 +371,12 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
       keepEmpty: data.keepEmptyDnsOverrides,
     ),
   );
+  if (Platform.isWindows) rawDns.remove('listen-routing-mark');
   rawConfig['dns'] = rawDns;
-  final ntpOverride = overrides.ntp.overrideJson(overrides.ntpOverrideKeys);
+  final ntpOverride = overrides.ntp.overrideJson(
+    overrides.ntpOverrideKeys,
+    keepEmpty: Platform.isWindows && data.keepEmptyDnsOverrides,
+  );
   if (ntpOverride.isNotEmpty) {
     final rawNtp = rawConfig['ntp'] is Map
         ? Map<String, dynamic>.from(rawConfig['ntp'] as Map)
@@ -581,13 +637,13 @@ Future<MigrationData> migrateLegacyConfig({
     final vpnPropsRaw = configMap['vpnProps'] as Map;
     vpnPropsRaw['accessControlProps'] = vpnPropsRaw['accessControl'];
   }
-  configMap['davProps'] = configMap['dav'];
+  configMap.remove('dav');
+  configMap.remove('davProps');
   final appSettingProps = Map<String, dynamic>.from(
     configMap['appSetting'] as Map? ?? const {},
   );
-  if (appSettingProps['recoveryStrategy'] != null) {
-    appSettingProps['restoreStrategy'] = appSettingProps['recoveryStrategy'];
-  }
+  appSettingProps.remove('recoveryStrategy');
+  appSettingProps.remove('restoreStrategy');
   appSettingProps['ownedSettings'] = {
     ...?(appSettingProps['ownedSettings'] as List?)?.cast<String>(),
     if (appSettingProps['overrideNetworkSettings'] == true)
@@ -614,7 +670,7 @@ Future<MigrationData> migrateLegacyConfig({
       continue;
     }
     final newId = idMap.updateCacheValue(rawScript['id'], () => snowflake.id);
-    final path = BackupEntries.resolve(targetPath, BackupEntries.script(newId));
+    final path = join(targetPath, 'scripts', '$newId.js');
     final file = File(path);
     await file.safeWriteAsString(content);
     scripts.add(
@@ -639,7 +695,7 @@ Future<MigrationData> migrateLegacyConfig({
   final List<Profile> profiles = [];
   for (final rawProfile in rawProfiles) {
     final rawId = rawProfile['id'] as String?;
-    // The id names the profile's file in the backup.
+    // The id names the profile's file in the old data directory.
     if (rawId == null || !_isPlainFileName(rawId)) {
       continue;
     }
@@ -692,12 +748,9 @@ Future<MigrationData> migrateLegacyConfig({
     rawProfile['type'] = rawUrl is String && rawUrl.isNotEmpty ? 'url' : 'file';
 
     final sourceFile = File(
-      BackupEntries.resolve(sourcePath, BackupEntries.profile(rawId)),
+      join(sourcePath, profilesDirectoryName, '$rawId.yaml'),
     );
-    final targetFilePath = BackupEntries.resolve(
-      targetPath,
-      BackupEntries.profile(profileId),
-    );
+    final targetFilePath = join(targetPath, profilesDirectoryName, '$profileId.yaml');
     if (await sourceFile.exists()) {
       await sourceFile.safeCopy(targetFilePath);
     }

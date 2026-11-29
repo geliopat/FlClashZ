@@ -87,7 +87,9 @@ class _CoreStatusButtonState extends ConsumerState<CoreStatusButton> {
         message: TextSpan(text: tip),
       );
       if (res != true || !mounted ||
-          (system.isWindows && !ref.read(initProvider))) return;
+          (system.isWindows && !ref.read(initProvider))) {
+        return;
+      }
       if (restartAll) {
         if (ref.read(safeModeProvider)) return;
         await ref.read(zapretControllerProvider.notifier)
@@ -105,20 +107,24 @@ class _CoreStatusButtonState extends ConsumerState<CoreStatusButton> {
   @override
   Widget build(BuildContext context) {
     final restartAll = system.isWindows && !ref.watch(safeModeProvider);
-    final zapretBusy = restartAll && ref.watch(zapretControllerProvider.select((state) => state.busy || state.dashboardRestarting));
+    final initialized = !system.isWindows || ref.watch(initProvider);
+    final zapretBusy = restartAll && initialized && ref.watch(zapretControllerProvider.select((state) => state.busy || state.dashboardRestarting));
     final coreStatus = _holdTimer != null || _requesting ? CoreStatus.connecting : _status;
     final appLocalizations = context.appLocalizations;
-    final canRestart = (!_requesting && !zapretBusy) && (!system.isWindows || ref.watch(initProvider));
+    final canRestart = !_requesting && !zapretBusy && initialized;
     const style = ElasticPress.buttonStyle;
-    final iconOnly =
-        coreStatus == CoreStatus.connected || ViewScope.isMobileOf(context);
+    // The Windows caption can live above the page's ViewScope. Keep the
+    // original desktop button rather than requiring a page scope there.
+    final mobile = InheritedModel.inheritFrom<ViewScope>(context,
+      aspect: ViewScopeAspect.isMobile)?.isMobile ?? false;
+    final iconOnly = coreStatus == CoreStatus.connected || mobile;
     final icon = CorePulse(status: coreStatus);
-    return Tooltip(
-      message: restartAll ? AppLocalizations.of(context).forkRestartAll : appLocalizations.coreStatus,
-      child: FadeScaleBox(
+    final tooltip = restartAll ? AppLocalizations.of(context).forkRestartAll : appLocalizations.coreStatus;
+    final button = FadeScaleBox(
         alignment: Alignment.centerRight,
         child: iconOnly
             ? IconButton.filled(
+                tooltip: tooltip,
                 key: ValueKey(iconOnly),
                 style: style,
                 onPressed: canRestart ? _handleConnection : null,
@@ -140,8 +146,8 @@ class _CoreStatusButtonState extends ConsumerState<CoreStatusButton> {
                   CoreStatus.disconnected => appLocalizations.disconnected,
                 }),
               ),
-      ),
     );
+    return iconOnly ? button : Tooltip(message: tooltip, child: button);
   }
 }
 
@@ -270,7 +276,8 @@ class _CorePulseState extends State<CorePulse> with TickerProviderStateMixin {
     _beats?.cancel();
     _beats = null;
     _motion.stop();
-    if (context.disableAnimations) {
+    if (context.disableAnimations || !TickerMode.valuesOf(context).enabled) {
+      _morph.stop();
       _morph.value = 1;
       _motion.value = 0;
       return;
