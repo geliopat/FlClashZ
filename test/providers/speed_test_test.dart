@@ -1,10 +1,89 @@
+import 'dart:async';
+
+import 'package:fl_clash/core/controller.dart';
+import 'package:fl_clash/core/interface.dart';
+import 'package:fl_clash/providers/action.dart';
+import 'package:fl_clash/providers/app.dart';
+import 'package:fl_clash/providers/config.dart';
+import 'package:fl_clash/providers/core.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:riverpod/riverpod.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/speed_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fl_clash/views/proxies/common.dart';
 
+class _SpeedCore extends Mock implements CoreHandlerInterface {}
+
+class _SpeedCoreAction extends CoreAction {
+  _SpeedCoreAction(this.canCancel);
+  final bool canCancel;
+
+  @override
+  bool get supportsSpeedTestCancel => canCancel;
+}
+
+class _FixedSpeedSettings extends SpeedTestSettingsController {
+  @override
+  SpeedTestSettings build() => const SpeedTestSettings();
+}
+
 void main() {
+  setUpAll(() {
+    registerFallbackValue(const ProxySpeedRequest(proxyName: 'test', service: 'custom'));
+  });
+
+  for (final canCancel in [false, true]) {
+    test('stop queue and hold active slot; native cancellation=$canCancel', () async {
+      final core = _SpeedCore();
+      final started = Completer<ProxySpeedRequest>();
+      final held = Completer<ProxySpeedResult?>();
+      final cancelled = <String>[];
+      when(() => core.speedTest(any())).thenAnswer((call) {
+        final request = call.positionalArguments.single as ProxySpeedRequest;
+        if (!started.isCompleted) started.complete(request);
+        return held.future;
+      });
+      when(() => core.cancelSpeedTest(any())).thenAnswer((call) async {
+        cancelled.add(call.positionalArguments.single as String);
+        return true;
+      });
+      final container = ProviderContainer(overrides: [
+        coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+        coreActionProvider.overrideWith(() => _SpeedCoreAction(canCancel)),
+        speedTestSettingsProvider.overrideWith(_FixedSpeedSettings.new),
+        currentProfileIdProvider.overrideWithBuild((_, _) => null),
+      ]);
+      addTearDown(container.dispose);
+      container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
+      container.read(groupsProvider.notifier).value = const [
+        Group(name: 'Group', type: GroupType.Selector, all: [
+          Proxy(name: 'Node', type: 'Vless'),
+        ]),
+      ];
+      final controller = container.read(speedTestProvider.notifier);
+      final operation = controller.testAll();
+      try {
+        final request = await started.future.timeout(const Duration(seconds: 5));
+        expect(request.requestId.isNotEmpty, canCancel);
+        controller.stop();
+        controller.stop();
+        expect(container.read(speedTestProvider).stopping, isTrue);
+        expect(container.read(speedTestProvider).busy, isTrue);
+        expect(container.read(speedTestProvider).pending, isEmpty);
+        await controller.testAll();
+        expect(cancelled, canCancel ? [request.requestId] : isEmpty);
+      } finally {
+        held.complete(const ProxySpeedResult(download: 1));
+        await operation;
+      }
+      expect(container.read(speedTestProvider).busy, isFalse);
+      expect(container.read(speedTestProvider).stopping, isFalse);
+      expect(container.read(speedTestProvider).results, isEmpty);
+      verify(() => core.speedTest(any())).called(1);
+    });
+  }
   test('speed options are transmitted to core without changing route name', () {
     const request = ProxySpeedRequest(proxyName: 'Balance', service: 'cachefly',
       streams: 8, seconds: 15, maxMB: 50, direction: 'download');
