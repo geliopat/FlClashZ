@@ -43,6 +43,7 @@ final class CoreRpcClient implements CoreRpcChannel {
   late final StreamSubscription<DesktopTransportEvent> _eventSubscription;
 
   int _methodCallId = 0;
+  bool _streamEnded = false;
   Future<void>? _closeOperation;
 
   /// Time since Core last answered any request. A method timeout is a liveness
@@ -77,7 +78,7 @@ final class CoreRpcClient implements CoreRpcChannel {
     Object? arguments,
     Duration? timeout,
   }) async {
-    if (_closeOperation != null) {
+    if (_closeOperation != null || _streamEnded) {
       throw const CoreMethodException(
         code: 'transport_disconnected',
         message: 'Core RPC client is closed',
@@ -121,7 +122,6 @@ final class CoreRpcClient implements CoreRpcChannel {
       return null;
     } on CoreMethodException {
       _pending.remove(id);
-      _resolving.remove(id);
       rethrow;
     } catch (error) {
       _removePending(id, completer);
@@ -182,7 +182,6 @@ final class CoreRpcClient implements CoreRpcChannel {
   static Duration _shorter(Duration a, Duration b) => a < b ? a : b;
 
   void _removePending(String id, Completer<Object?> completer) {
-    _resolving.remove(id);
     final removed = _pending.remove(id);
     if (identical(removed?.completer, completer) && !completer.isCompleted) {
       completer.complete(null);
@@ -265,17 +264,18 @@ final class CoreRpcClient implements CoreRpcChannel {
       ..reset()
       ..start();
     final id = response.id;
-    final pending = id == null ? null : _pending[id];
-    if (id == null || pending == null || pending.completer.isCompleted) {
-      unawaited(discardSpilledResponse(response).catchError((Object _) {}));
-      return;
-    }
     final activeFile = _resolving[id];
     if (activeFile != null) {
-      // A duplicate must not delete the file currently being decoded.
+      // Keep ownership until decoding settles, even if the RPC has expired.
+      // A duplicate must not delete a file still owned by the decoder.
       if (response.file != activeFile) {
         unawaited(discardSpilledResponse(response).catchError((Object _) {}));
       }
+      return;
+    }
+    final pending = id == null ? null : _pending[id];
+    if (id == null || pending == null || pending.completer.isCompleted) {
+      unawaited(discardSpilledResponse(response).catchError((Object _) {}));
       return;
     }
     final completer = pending.completer;
@@ -308,11 +308,14 @@ final class CoreRpcClient implements CoreRpcChannel {
         error: CoreMethodError(code: 'spill_error', message: '$error'),
       );
     }
+    _resolving.remove(id);
     if (!identical(_pending[id]?.completer, completer)) {
+      // A spilled envelope may itself contain a path to a generated profile.
+      // No caller remains to consume that result after timeout or disconnect.
+      await discardSpilledResponse(resolved).catchError((Object _) {});
       return;
     }
     _pending.remove(id);
-    _resolving.remove(id);
     _complete(completer, resolved);
   }
 
@@ -346,6 +349,7 @@ final class CoreRpcClient implements CoreRpcChannel {
   }
 
   void _handleStreamDone() {
+    _streamEnded = true;
     _failPending(const CoreMethodException(
       code: 'transport_disconnected',
       message: 'Core transport stream closed',
@@ -379,7 +383,7 @@ final class CoreRpcClient implements CoreRpcChannel {
       for (final pending in _pending.values) pending.completer,
     ];
     _pending.clear();
-    _resolving.clear();
+    // In-flight decoders release their own entries when they settle.
     for (final completer in completers) {
       if (!completer.isCompleted) {
         completer.completeError(error);

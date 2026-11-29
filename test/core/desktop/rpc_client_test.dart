@@ -80,6 +80,52 @@ void main() {
     });
   }
 
+  test('a disconnected spill retains decoder ownership and discards its late result', () async {
+    final home = Directory.systemTemp.createTempSync('rpc_late_spill');
+    addTearDown(() => home.deleteSync(recursive: true));
+    await useAppPaths(home);
+    final transport = FakeDesktopCoreTransport.connected();
+    final entered = Completer<void>();
+    final decoding = Completer<CoreMethodResponse>();
+    final client = CoreRpcClient(transport, resolveSpill: (response, {method}) {
+      entered.complete();
+      return decoding.future;
+    });
+    addTearDown(transport.close);
+    addTearDown(client.close);
+    final invocation = client.invoke<String>(method: CoreMethod.buildProfile);
+    final rejected = expectLater(invocation, throwsA(
+      isA<CoreMethodException>().having((e) => e.code, 'code', 'transport_disconnected'),
+    ));
+    final request = await _sentRequest(transport);
+    final id = request['id'] as String;
+    final envelope = File(join(home.path, coreSpillDirectoryName, 'envelope.json'))
+      ..createSync(recursive: true);
+    final built = File(join(home.path, coreSpillDirectoryName, 'built.yaml'))
+      ..writeAsStringSync('mode: rule');
+    transport.addJson({'id': id, 'file': envelope.path});
+    await entered.future.timeout(const Duration(seconds: 5));
+    try {
+      transport.disconnect(1);
+      await rejected;
+      expect(client.pendingCount, 0);
+      transport.connect(generation: 2);
+      transport.addJson({'id': id, 'file': envelope.path});
+      await pumpEventQueue();
+      expect(envelope.existsSync(), isTrue);
+    } finally {
+      // The actual decoder owns and deletes the envelope, not its duplicate.
+      if (envelope.existsSync()) envelope.deleteSync();
+      decoding.complete(CoreMethodResponse(id: id, result: built.path));
+    }
+    final deadline = Stopwatch()..start();
+    while (built.existsSync() && deadline.elapsed < const Duration(seconds: 5)) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    expect(built.existsSync(), isFalse);
+    expect(client.pendingCount, 0);
+  });
+
   test('correlates a response and ignores a late duplicate', () async {
     final transport = FakeDesktopCoreTransport.connected();
     final client = CoreRpcClient(transport);
@@ -352,6 +398,14 @@ void main() {
     await _sentRequest(transport);
     await transport.close();
     await rejected;
+    expect(client.pendingCount, 0);
+    await expectLater(
+      client.invoke<bool>(method: CoreMethod.getIsInit),
+      throwsA(isA<CoreMethodException>().having(
+        (e) => e.code, 'code', 'transport_disconnected',
+      )),
+    );
+    expect(transport.sentMessages, hasLength(1));
     expect(client.pendingCount, 0);
   });
 
