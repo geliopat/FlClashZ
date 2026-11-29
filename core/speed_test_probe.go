@@ -92,6 +92,12 @@ func (s *speedCancellation) stop(id string) bool {
     return true
 }
 
+func (s *speedCancellation) stopCurrent() {
+    s.mu.Lock()
+    defer s.mu.Unlock()
+    if s.cancel != nil { s.cancel() }
+}
+
 func cancelSpeedTest(id string) bool { return speedCancels.stop(id) }
 
 func handleSpeedTest(params *ProxySpeedRequest) *ProxySpeedResult {
@@ -103,10 +109,21 @@ func handleSpeedTest(params *ProxySpeedRequest) *ProxySpeedResult {
 	}
 	defer speedTestLock.Unlock()
     if len(params.RequestID) > 128 { return failed("invalid-request-id") }
+    // Serialize admission with profile replacement and native shutdown.
+    configMu.Lock()
     ctx, finish := speedCancels.begin(params.RequestID)
     defer finish()
-    if ctx.Err() != nil { return failed("cancelled") }
-	proxy, direct, err := resolveSpeedRoute(lookupProxy(params.ProxyName))
+    if ctx.Err() != nil {
+        configMu.Unlock()
+        return failed("cancelled")
+    }
+    if !isInit.Load() {
+        configMu.Unlock()
+        return failed("unsupported")
+    }
+    root := lookupProxy(params.ProxyName)
+    configMu.Unlock()
+    proxy, direct, err := resolveSpeedRoute(root)
 	if err != nil { return failed(err.Error()) }
 	dialer := &probeDialer{proxy: proxy}
 	tlsConfig, err := ca.GetTLSConfig(ca.Option{})
@@ -114,13 +131,24 @@ func handleSpeedTest(params *ProxySpeedRequest) *ProxySpeedResult {
 		return failed("failed")
 	}
 	transport := &http.Transport{
-		DialContext: func(ctx context.Context, network, address string) (net.Conn, error) {
+		DialContext: func(dialCtx context.Context, network, address string) (net.Conn, error) {
+            // HTTP transports may detach an in-progress dial from the
+            // request context. Bind it to the whole measurement as well.
+            dialCtx, cancelDial := context.WithCancel(dialCtx)
+            stopDial := context.AfterFunc(ctx, cancelDial)
+            defer stopDial()
+            defer cancelDial()
+            if ctx.Err() != nil { return nil, ctx.Err() }
 			// Recheck a dynamic group's current members before each connection.
 			// No fallback to the system network or a DIRECT member is allowed.
 			_, nowDirect, routeErr := resolveSpeedRoute(proxy)
 			if routeErr != nil || nowDirect != direct { return nil, fmt.Errorf("speed route changed") }
-			conn, err := dialer.dial(ctx, network, address)
+			conn, err := dialer.dial(dialCtx, network, address)
 			if err != nil { return nil, err }
+            if ctx.Err() != nil {
+                _ = conn.Close()
+                return nil, ctx.Err()
+            }
 			if !direct {
 				if routed, ok := conn.(constant.Conn); ok {
 					for _, name := range routed.Chains() {

@@ -167,7 +167,8 @@ func handleShutdown() bool {
 	func() {
 		configMu.Lock()
 		defer configMu.Unlock()
-		// Cancel downloads before tearing down the transport they use.
+		// Cancel downloads and speed measurements before tearing down their transport.
+		speedCancels.stopCurrent()
 		stopGeoUpdater()
 		stopScopedGeoLocked()
 		stopAllChainHealth()

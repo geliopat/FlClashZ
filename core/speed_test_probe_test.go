@@ -182,6 +182,51 @@ func TestSpeedCancellationIsScopedAndHandlesEarlyStop(t *testing.T) {
     if next.Err() == nil { t.Fatal("active measurement not cancelled") }
 }
 
+func TestSpeedCancellationStopsActiveBodyRead(t *testing.T) {
+    started := make(chan struct{})
+    stopped := make(chan struct{})
+    release := make(chan struct{})
+    server := httptest.NewServer(stdhttp.HandlerFunc(func(w stdhttp.ResponseWriter, r *stdhttp.Request) {
+        w.Header().Set("Content-Type", "application/octet-stream")
+        _, _ = io.WriteString(w, strings.Repeat("x", 1024))
+        w.(stdhttp.Flusher).Flush()
+        close(started)
+        select {
+        case <-r.Context().Done():
+            close(stopped)
+        case <-release:
+        }
+    }))
+    defer server.Close()
+    defer close(release)
+    var s speedCancellation
+    ctx, finish := s.begin("active")
+    defer finish()
+    done := make(chan string, 1)
+    go func() {
+        _, _, reason := measureSpeedPhaseContext(ctx, &http.Client{}, "custom",
+            server.URL, false, false, speedOptions{1, 25, 1000000, "download"})
+        done <- reason
+    }()
+    select {
+    case <-started:
+    case <-time.After(5*time.Second):
+        t.Fatal("measurement did not start")
+    }
+    s.stopCurrent()
+    select {
+    case reason := <-done:
+        if reason != "cancelled" { t.Fatalf("unexpected result: %s", reason) }
+    case <-time.After(5*time.Second):
+        t.Fatal("active body read was not cancelled")
+    }
+    select {
+    case <-stopped:
+    case <-time.After(5*time.Second):
+        t.Fatal("HTTP request remained active after cancellation")
+    }
+}
+
 func TestSpeedPhaseAlreadyCancelled(t *testing.T) {
     ctx, cancel := context.WithCancel(context.Background())
     cancel()

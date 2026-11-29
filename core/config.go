@@ -286,6 +286,8 @@ func applyConfigWithInitialization(params *SetupParams, requireInit bool) error 
 	// while its providers were still empty.
 	patchSelectGroup(cfg.Proxies, params.SelectedMap)
 	carried := carriedPicks()
+	// A speed measurement is bound to the admitted profile, not its replacement.
+	speedCancels.stopCurrent()
 	stopAllChainHealth()
 	currentConfig = cfg
 	hub.ApplyConfig(mihomoConfig(cfg))
