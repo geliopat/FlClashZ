@@ -97,6 +97,7 @@ class _TrafficStatisticsViewState extends ConsumerState<TrafficStatisticsView> {
       titleWidget: PageTitleTabs(labels: labels, selectedIndex: _tab,
         onSelected: (index) => setState(() => _tab = index)),
       body: ListView(
+        key: ValueKey('traffic-tab-$_tab'),
         padding: EdgeInsets.fromLTRB(16, context.appBarInset + 16, 16, 24 + context.bottomInset),
         children: [
           if (_tab == 0) _section(ru ? 'Скорость в реальном времени' : 'Live speed', Column(children: [
@@ -118,7 +119,10 @@ class _TrafficStatisticsViewState extends ConsumerState<TrafficStatisticsView> {
           ])),
           ValueListenableBuilder<int>(valueListenable: history.revision, builder: (context, _, _) {
             final now = DateTime.now();
-            final daily = history.window.daily(now);
+            final daily = _tab == 3 ? history.window.daily(now) : const <DateTime, ({Traffic all, Traffic proxy})>{};
+            final categoryTotals = _tab == 1 || _tab == 2
+              ? history.categories.totals(now, _tab == 1 ? 'apps' : 'proxies', days: _days)
+              : const <String, Traffic>{};
             Traffic difference(Traffic a, Traffic b) => Traffic(
               up: math.max(0, a.up - b.up), down: math.max(0, a.down - b.down));
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -167,9 +171,9 @@ class _TrafficStatisticsViewState extends ConsumerState<TrafficStatisticsView> {
                     : 'Recorded core events only. Missed events and earlier traffic are not reconstructed.'),
                   if (!history.loaded) const CircularProgressIndicator()
                   else ...[
-                    if (history.categories.totals(now, _tab == 1 ? 'apps' : 'proxies', days: _days).isEmpty)
+                    if (categoryTotals.isEmpty)
                       Text(ru ? 'Нет сохранённых данных' : 'No recorded data'),
-                    for (final row in history.categories.totals(now, _tab == 1 ? 'apps' : 'proxies', days: _days).entries)
+                    for (final row in categoryTotals.entries)
                       _row(context, row.key.isEmpty ? (ru ? 'Не определено / прочее' : 'Unknown / other') : row.key, row.value),
                   ],
                 ])),

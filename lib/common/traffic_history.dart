@@ -130,21 +130,22 @@ class CategorizedTrafficWindow {
 
   void clear() => _days.clear();
 
-  void opened(DateTime at, TrackerInfo item) {
-    if (_flows.containsKey(item.id)) return;
+  bool opened(DateTime at, TrackerInfo item) {
+    if (_flows.containsKey(item.id)) return false;
     if (_flows.length >= maxTracked) _flows.remove(_flows.keys.first);
     final process = item.metadata.process.trim();
-    // Mihomo reports the leaf outbound first; keep the complete chain as a
-    // separate category so chained proxies are not counted multiple times.
+    // Mihomo reports the leaf outbound first. Attribute to that exit only,
+    // so chained proxies are not counted multiple times.
     _flows[item.id] = (
       app: process.isEmpty ? '' : process,
       proxy: item.chains.isEmpty ? '' : item.chains.first,
       up: 0, down: 0,
     );
-    update(at, {item.id: (upload: item.upload, download: item.download)});
+    return update(at, {item.id: (upload: item.upload, download: item.download)});
   }
 
-  void update(DateTime at, Map<String, RequestTraffic> samples) {
+  bool update(DateTime at, Map<String, RequestTraffic> samples) {
+    var changed = false;
     for (final entry in samples.entries) {
       final previous = _flows[entry.key];
       if (previous == null) continue;
@@ -159,7 +160,8 @@ class CategorizedTrafficWindow {
       final du = nextUp - previous.up;
       final dd = nextDown - previous.down;
       if (du == 0 && dd == 0) continue;
-      prune(at);
+      if (!changed) prune(at);
+      changed = true;
       final day = _days.putIfAbsent(dayKey(at), () => {});
       void add(String category, String name) {
         final group = day.putIfAbsent(category, () => {});
@@ -170,6 +172,7 @@ class CategorizedTrafficWindow {
       add('apps', previous.app);
       add('proxies', previous.proxy);
     }
+    return changed;
   }
 
   Map<String, Traffic> totals(DateTime at, String category, {int days = 30}) {
@@ -302,9 +305,10 @@ class TrafficHistory {
     await load();
     if (_disposed || epoch != _categoryEpoch) return;
     final now = DateTime.now();
-    categories.opened(now, item);
-    revision.value++;
-    _scheduleSave(now);
+    if (categories.opened(now, item)) {
+      revision.value++;
+      _scheduleSave(now);
+    }
   }
 
   Future<void> observeRequestTraffic(Map<String, RequestTraffic> samples) async {
@@ -312,9 +316,10 @@ class TrafficHistory {
     await load();
     if (_disposed || epoch != _categoryEpoch) return;
     final now = DateTime.now();
-    categories.update(now, samples);
-    revision.value++;
-    _scheduleSave(now);
+    if (categories.update(now, samples)) {
+      revision.value++;
+      _scheduleSave(now);
+    }
   }
 
   Future<void> clearHistory() async {
