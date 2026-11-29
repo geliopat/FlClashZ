@@ -23,6 +23,7 @@ final class FakeDesktopCoreTransport implements DesktopCoreTransport {
   TransportConnected? _connection;
   TransportFailed? _failure;
   Object? closeError;
+  Future<void>? closeGate;
   Future<void>? _closeOperation;
   final Completer<void> _closed = Completer<void>();
   int closeCount = 0;
@@ -147,6 +148,7 @@ final class FakeDesktopCoreTransport implements DesktopCoreTransport {
     closeCount++;
     state = DesktopTransportState.closed;
     _connection = null;
+    await closeGate;
     await _eventController.close();
     await _frameController.close();
     if (!_closed.isCompleted) {

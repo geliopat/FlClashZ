@@ -64,6 +64,7 @@ final class DesktopCoreTransportBinding implements DesktopCoreTransport {
       StreamController<Uint8List>.broadcast();
   StreamSubscription<DesktopTransportEvent>? _eventSubscription;
   StreamSubscription<Uint8List>? _frameSubscription;
+  Future<void>? _replaceOperation;
   Future<void>? _closeOperation;
 
   DesktopCoreTransportBinding(DesktopCoreTransport transport)
@@ -105,6 +106,20 @@ final class DesktopCoreTransportBinding implements DesktopCoreTransport {
     if (_closeOperation != null) {
       throw StateError('IPC transport binding is closed');
     }
+    if (_replaceOperation != null) {
+      throw StateError('IPC transport replacement is in progress');
+    }
+    if (identical(next, _transport)) return;
+    final operation = _replace(next);
+    _replaceOperation = operation;
+    try {
+      await operation;
+    } finally {
+      _replaceOperation = null;
+    }
+  }
+
+  Future<void> _replace(DesktopCoreTransport next) async {
     final previous = _transport;
     if (previous.state == DesktopTransportState.connected) {
       _eventController.add(
@@ -140,6 +155,16 @@ final class DesktopCoreTransportBinding implements DesktopCoreTransport {
   }
 
   Future<void> _close() async {
+    // Replacement transfers ownership to the next transport even when the
+    // previous close fails. Let it settle before cancelling the final binding.
+    final replacement = _replaceOperation;
+    if (replacement != null) {
+      try {
+        await replacement;
+      } catch (_) {
+        // The replace caller receives that failure; still close its successor.
+      }
+    }
     await _unbind();
     try {
       await _transport.close();

@@ -378,6 +378,35 @@ void main() {
     await binding.close();
   });
 
+  for (final fails in [false, true]) {
+    test('close waits for replacement and closes its successor (failure=$fails)', () async {
+      final gate = Completer<void>();
+      final first = FakeDesktopCoreTransport()
+        ..closeGate = gate.future
+        ..closeError = fails ? StateError('close failed') : null;
+      final next = FakeDesktopCoreTransport(address: 'next');
+      final binding = DesktopCoreTransportBinding(first);
+      final replacing = binding.replace(next);
+      final settled = fails ? expectLater(replacing, throwsStateError) : replacing;
+      await pumpEventQueue();
+      expect(first.closeCount, 1);
+
+      final closing = binding.close();
+      try {
+        await pumpEventQueue();
+        expect(next.closeCount, 0);
+      } finally {
+        gate.complete();
+        await settled;
+        await closing;
+      }
+      expect(next.closeCount, 1);
+      expect(binding.state, DesktopTransportState.closed);
+      await binding.close();
+      expect(next.closeCount, 1);
+    });
+  }
+
   test(
     'replacement remains usable when the old transport close fails',
     () async {
