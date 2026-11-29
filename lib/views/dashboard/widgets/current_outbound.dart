@@ -220,7 +220,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard>
                           Transform.translate(
                             offset: const Offset(8, 0),
                             child: DashboardIconButton(
-                              glyph: AppGlyphs.swap,
+                              glyph: AppGlyphs.listChecks,
                               tooltip: appLocalizations.changeServer,
                               onPressed: hasGroups
                                   ? () => showProxiesSheet(context)
@@ -625,7 +625,7 @@ class _CountryBadgeState extends State<CountryBadge>
       child: flag != null
           ? null
           : code == null || code.isEmpty
-          ? GlyphIcon(AppGlyphs.proxies, size: size * 0.42, color: foreground)
+          ? GlyphIcon(AppGlyphs.globe, size: size * 0.42, color: foreground)
           : Text(code.toUpperCase(), maxLines: 1, style: codeStyle),
     );
     if (onRefresh == null) {

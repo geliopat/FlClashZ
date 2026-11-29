@@ -6,6 +6,54 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 abstract final class AppGlyphs {
+  // Approved sidebar contours. Keep the older functional glyphs available
+  // elsewhere; navigation uses these dedicated symbols.
+  static const home = Glyph([
+    GlyphPath('M3 11L12 3L21 11', role: GlyphRole.line),
+    GlyphPath('M5 10V20H19V10', role: GlyphRole.line),
+    GlyphPath('M10 20V14H14V20', role: GlyphRole.line),
+  ]);
+
+  static const files = Glyph([
+    GlyphPath('M9 3H17L21 7V16Q21 18 19 18',
+        role: GlyphRole.line),
+    GlyphPath('M17 3V7H21', role: GlyphRole.line),
+    GlyphPath('M5 7H11L15 11V20Q15 21 14 21H5Q3 21 3 19V9Q3 7 5 7Z'),
+    GlyphPath('M11 7V11H15', role: GlyphRole.detail),
+  ]);
+
+  static const network = Glyph([
+    GlyphBox(9, 3, 15, 9, 1),
+    GlyphBox(3, 15, 9, 21, 1),
+    GlyphBox(15, 15, 21, 21, 1),
+    GlyphPath('M12 9V12M6 15V12H18V15', role: GlyphRole.line),
+  ]);
+
+  static const fileText = Glyph([
+    GlyphPath('M6 3H14L20 9V19Q20 21 18 21H6Q4 21 4 19V5Q4 3 6 3Z'),
+    GlyphPath('M14 3V9H20', role: GlyphRole.detail),
+    GlyphPath('M8 13H16M8 17H16', role: GlyphRole.detail),
+  ]);
+
+  static const clipboardList = Glyph([
+    GlyphPath('M8 5H6Q4 5 4 7V19Q4 21 6 21H18Q20 21 20 19V7Q20 5 18 5H16',
+        role: GlyphRole.line),
+    GlyphBox(8, 3, 16, 7, 1.5),
+    GlyphPath('M11 11H16M11 15H16', role: GlyphRole.line),
+    GlyphCircle(8, 11, 0.7, role: GlyphRole.line, solid: true),
+    GlyphCircle(8, 15, 0.7, role: GlyphRole.line, solid: true),
+  ]);
+
+  // Open shield outline with a diagonal strike: retain the strike at every
+  // selection fill rather than filling over the slash.
+  static const shieldOff = Glyph([
+    GlyphPath('M8.1 4.1L12 2.8Q15.4 5 20 6V11.5Q20 14 18.6 16.1',
+        role: GlyphRole.line),
+    GlyphPath('M4 7.5V11.5Q4 17 12 21Q14.1 20 15.9 18.5',
+        role: GlyphRole.line),
+    GlyphPath('M3 3L21 21', role: GlyphRole.line),
+  ]);
+
   static const dashboard = Glyph([
     GlyphBox(3.5, 3.5, 10.5, 11.5, 2),
     GlyphBox(13.5, 3.5, 20.5, 9.5, 2),
@@ -61,6 +109,16 @@ abstract final class AppGlyphs {
   ]);
 
   static const clock = requests;
+
+  // Clock at 3:00: dedicated to latency tests, not history or queued work.
+  static const latency = Glyph([
+    GlyphCircle(12, 12, 8.8),
+    GlyphPolyline([
+      GlyphVertex(12, 6.5),
+      GlyphVertex(12, 12, 0.6),
+      GlyphVertex(16.8, 12),
+    ], role: GlyphRole.detail),
+  ]);
 
   static const connections = Glyph([
     GlyphCircle(12, 5.2, 2.4),
@@ -455,7 +513,54 @@ abstract final class AppGlyphs {
     ], role: GlyphRole.detail),
   ]);
 
-  static const stop = Glyph([GlyphBox(6, 6, 18, 18, 2.5)]);
+  static const playCircle = Glyph([
+    GlyphCircle(12, 12, 8.8),
+    GlyphPolyline([
+      GlyphVertex(10, 8, 0.4),
+      GlyphVertex(16, 12, 0.4),
+      GlyphVertex(10, 16, 0.4),
+    ], closed: true, role: GlyphRole.detail),
+  ]);
+
+  static const stopCircle = Glyph([
+    GlyphCircle(12, 12, 8.8),
+    GlyphBox(8.5, 8.5, 15.5, 15.5, 1, role: GlyphRole.detail),
+  ]);
+
+  static const stop = stopCircle;
+
+  static const restart = Glyph([
+    GlyphPath('M19.5 15.5 A8.3 8.3 0 1 1 19.5 8.5',
+        role: GlyphRole.line),
+    GlyphPath('M19.5 3.5V8.5H14.5', role: GlyphRole.line),
+  ]);
+
+  static const download = Glyph([
+    GlyphPath('M12 3V15M7 10L12 15L17 10', role: GlyphRole.line),
+    GlyphPath('M3 15V19Q3 21 5 21H19Q21 21 21 19V15',
+        role: GlyphRole.line),
+  ]);
+
+  static const pause = Glyph([
+    GlyphBox(6, 4, 9.5, 20, 0.8),
+    GlyphBox(14.5, 4, 18, 20, 0.8),
+  ]);
+
+  static const heartPulse = Glyph([
+    GlyphPath(
+      'M3 12C0 5 7 1 12 7C17 1 24 5 21 12M4.8 15L12 21L19.2 15',
+      role: GlyphRole.line,
+    ),
+    GlyphPath('M2 12H7L9 9L12 15L15 11H22', role: GlyphRole.line),
+  ]);
+
+  static const databaseBackup = Glyph([
+    GlyphOval(3, 3, 19, 9, role: GlyphRole.line),
+    GlyphPath('M3 6V18C3 20 7 21 11 21M3 12C3 14 7 15 11 15M19 6V10',
+        role: GlyphRole.line),
+    GlyphPath('M13 17A4.5 4.5 0 1 1 17.5 21M13 13V17H17',
+        role: GlyphRole.line),
+  ]);
 
   /// A headset: the band, two cups and a mic boom.
   static const globe = Glyph([
@@ -588,6 +693,28 @@ abstract final class AppGlyphs {
       GlyphVertex(6.5, 18),
     ], role: GlyphRole.line),
   ], matchTextDirection: true);
+
+  // A checklist denotes choosing a strategy rather than filtering the list.
+  static const listChecks = Glyph([
+    GlyphPolyline([
+      GlyphVertex(3.5, 6),
+      GlyphVertex(5.5, 8),
+      GlyphVertex(9, 4.5),
+    ], role: GlyphRole.line),
+    GlyphPolyline([
+      GlyphVertex(3.5, 15),
+      GlyphVertex(5.5, 17),
+      GlyphVertex(9, 13.5),
+    ], role: GlyphRole.line),
+    GlyphPolyline([
+      GlyphVertex(13, 6.5),
+      GlyphVertex(20.5, 6.5),
+    ], role: GlyphRole.line),
+    GlyphPolyline([
+      GlyphVertex(13, 15.5),
+      GlyphVertex(20.5, 15.5),
+    ], role: GlyphRole.line),
+  ]);
 
   static const listAdd = Glyph([
     GlyphPolyline([
@@ -1734,16 +1861,10 @@ abstract final class AppGlyphs {
     ], role: GlyphRole.line),
   ]);
 
+  // Download and upload: distinct from the clock and horizontal swap.
   static const speed = Glyph([
-    GlyphPath(
-      'M6.759 19.057 Q5.259 19.057 4.396 17.83 A8.8 8.8 0 1 1 19.604 17.83 '
-      'Q18.741 19.057 17.241 19.057 Z',
-    ),
-    GlyphCircle(12, 13.4, 1.4, role: GlyphRole.detail, solid: true),
-    GlyphPolyline([
-      GlyphVertex(12, 13.4),
-      GlyphVertex(15.47, 9.26),
-    ], role: GlyphRole.detail),
+    GlyphPath('M7 3.5V20.5M3 16.5L7 20.5L11 16.5', role: GlyphRole.line),
+    GlyphPath('M17 20.5V3.5M13 7.5L17 3.5L21 7.5', role: GlyphRole.line),
   ]);
 
   static const dataUsage = Glyph([
@@ -1959,18 +2080,13 @@ abstract final class AppGlyphs {
   ]);
 
   static Glyph sidebar(double progress) {
-    final divider = lerpDouble(8.5, 11.5, progress)!;
+    final divider = lerpDouble(9, 11.5, progress)!;
     return Glyph([
-      const GlyphBox(3, 4.5, 21, 19.5, 3.5),
+      const GlyphBox(3, 3.5, 21, 20.5, 2.5),
       GlyphPolyline([
-        GlyphVertex(divider, 4.5),
-        GlyphVertex(divider, 19.5),
+        GlyphVertex(divider, 3.5),
+        GlyphVertex(divider, 20.5),
       ], role: GlyphRole.detail),
-      for (final y in const [8.5, 11.0, 13.5])
-        GlyphPolyline([
-          GlyphVertex(5.5, y),
-          GlyphVertex(divider - 2.5, y),
-        ], role: GlyphRole.detail),
     ], matchTextDirection: true);
   }
 

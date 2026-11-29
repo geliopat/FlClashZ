@@ -1,4 +1,5 @@
 import 'package:fl_clash/l10n/l10n.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/models/managed_settings.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -75,30 +76,54 @@ class ZapretView extends ConsumerWidget {
     );
 
     final sections = <Widget>[
+      ManagedSettingsHint(keys: zapretPageKeys.difference({zapretStartSetting})),
       generateSection(
         title: AppLocalizations.of(context).forkState,
         items: [
           ListItem(
-            leading: Icon(
-              zapret.running ? Icons.check_circle_rounded : Icons.pause_circle_outline,
-              color: zapret.running
-                  ? context.colorScheme.primary
-                  : context.colorScheme.onSurfaceVariant,
-            ),
+            leading: zapret.busy || zapret.dashboardRestarting
+                ? const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Tooltip(
+                    message: zapret.running
+                        ? AppLocalizations.of(context).forkStopZapret
+                        : AppLocalizations.of(context).forkStartZapret,
+                    child: GlyphIcon(
+                      zapret.running
+                          ? AppGlyphs.stopCircle
+                          : AppGlyphs.playCircle,
+                      color: zapret.running
+                          ? context.colorScheme.primary
+                          : context.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
             title: const Text('Zapret'),
-            subtitle: Text(zapret.running ? AppLocalizations.of(context).forkStarted : AppLocalizations.of(context).forkStopped),
-          ),
-          ListItem(
-            title: Text(zapret.running ? AppLocalizations.of(context).forkStopZapret : AppLocalizations.of(context).forkStartZapret),
-            leading: Icon(zapret.running ? Icons.stop_circle_outlined : Icons.play_circle_outline),
-            onTap: zapret.busy || !zapret.available ? null : () => ref.read(zapretControllerProvider.notifier).setEnabled(!zapret.running),
+            subtitle: Text(
+              zapret.running
+                  ? AppLocalizations.of(context).forkStarted
+                  : AppLocalizations.of(context).forkStopped,
+            ),
+            onTap: zapret.busy || zapret.dashboardRestarting || !zapret.available
+                ? null
+                : () async {
+                    try {
+                      await ref.read(zapretControllerProvider.notifier)
+                          .setEnabled(!zapret.running);
+                    } catch (_) {
+                      // The controller exposes the failure in the error row.
+                    }
+                  },
           ),
           if (zapret.running)
             ListItem(
+              leading: const GlyphIcon(AppGlyphs.restart),
               title: Text(AppLocalizations.of(context).forkRestartZapret),
               onTap: zapret.busy ? null : () => ref.read(zapretControllerProvider.notifier).restart(),
             ),
           ListItem(
+            leading: const GlyphIcon(AppGlyphs.listChecks),
             title: Text(AppLocalizations.of(context).forkStrategy),
             onTap: zapret.busy ? null : () => showZapretStrategiesSheet(context),
             subtitle: Text(
@@ -131,7 +156,7 @@ class ZapretView extends ConsumerWidget {
           ],
           if (zapret.error != null)
             ListItem(
-              leading: Icon(Icons.error_outline, color: context.colorScheme.error),
+              leading: GlyphIcon(AppGlyphs.error, color: context.colorScheme.error),
               title: Text(AppLocalizations.of(context).forkHelperError),
               subtitle: Text(
                 zapret.error!,
@@ -139,7 +164,7 @@ class ZapretView extends ConsumerWidget {
               ),
             ),
           ListItem(
-            leading: const Icon(Icons.refresh),
+            leading: const GlyphIcon(AppGlyphs.refresh),
             title: Text(AppLocalizations.of(context).forkRefreshStatus),
             onTap: zapret.busy
                 ? null
@@ -170,14 +195,14 @@ class ZapretView extends ConsumerWidget {
                 '${AppLocalizations.of(context).forkScreenOnly}: $screened · ${AppLocalizations.of(context).forkNoVerifiedResult}: ${(zapret.strategies.length - zapret.trials.length).clamp(0, zapret.strategies.length)}',
                 AppLocalizations.of(context).forkTuneResults,
               ].join('\n'), maxLines: 8),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const GlyphIcon(AppGlyphs.chevronForward),
               onTap: showAllTrials,
             ),
           ListItem(
-            leading: const Icon(Icons.history),
+            leading: const GlyphIcon(AppGlyphs.clock),
             title: Text(AppLocalizations.of(context).forkAutoTuneHistory),
             subtitle: Text(AppLocalizations.of(context).forkLastThirtyRuns),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: const GlyphIcon(AppGlyphs.chevronForward),
             onTap: () => BaseNavigator.push<void>(context, const _ZapretHistoryView()),
           ),
           ManagedSetting(
@@ -246,7 +271,7 @@ class ZapretView extends ConsumerWidget {
               ),
             ),
           ListItem(
-            leading: const Icon(Icons.speed),
+            leading: const GlyphIcon(AppGlyphs.latency),
             title: Text(AppLocalizations.of(context).forkCheckNow),
             onTap: () => ref
                 .read(zapretDiagnosticsProvider.notifier)
@@ -303,7 +328,7 @@ class _ZapretHistoryViewState extends State<_ZapretHistoryView> {
             if (runs.isEmpty) Center(child: Text(AppLocalizations.of(context).forkEmptyHistory)),
             for (final run in runs)
               ListItem(
-                leading: const Icon(Icons.history),
+                leading: const GlyphIcon(AppGlyphs.clock),
                 title: Text(_runDate(run.at)),
                 subtitle: Text([
                   run.tuneMode?.localizedLabel(AppLocalizations.of(context)) ?? AppLocalizations.of(context).forkPreviousRun,
@@ -311,7 +336,7 @@ class _ZapretHistoryViewState extends State<_ZapretHistoryView> {
                   '${AppLocalizations.of(context).forkResults}: ${run.trials.length}${run.totalStrategies == null ? '' : '/${run.totalStrategies}'} · ${AppLocalizations.of(context).forkSuccess}: ${run.trials.where((trial) => trial.confirmed).length}',
                   if (run.failure != null) AppLocalizations.of(context).forkCompletedWithError,
                 ].join('\n')),
-                trailing: const Icon(Icons.chevron_right),
+                trailing: const GlyphIcon(AppGlyphs.chevronForward),
                 onTap: () => BaseNavigator.push<void>(context, ZapretResultsView(run: run)),
               ),
           ],
@@ -394,7 +419,7 @@ class ZapretResultsView extends ConsumerWidget {
                         style: Theme.of(context).textTheme.titleMedium,
                       )),
                       if (run == null && zapret.activeStrategyId == trial.id)
-                        const Icon(Icons.check_circle_outline),
+                        const GlyphIcon(AppGlyphs.checkCircle),
                       if (run == null && trial.confirmed)
                         TextButton(onPressed: zapret.busy ? null : () => apply(trial), child: Text(AppLocalizations.of(context).submit)),
                     ]),

@@ -1,8 +1,11 @@
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/views/navigation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +16,19 @@ const _edgeTolerance = 12;
 
 final _glyphs = {
   'dashboard': AppGlyphs.dashboard,
+  'home': AppGlyphs.home,
+  'files': AppGlyphs.files,
+  'network': AppGlyphs.network,
+  'fileText': AppGlyphs.fileText,
+  'clipboardList': AppGlyphs.clipboardList,
+  'shieldOff': AppGlyphs.shieldOff,
+  'playCircle': AppGlyphs.playCircle,
+  'stopCircle': AppGlyphs.stopCircle,
+  'restart': AppGlyphs.restart,
+  'download': AppGlyphs.download,
+  'pause': AppGlyphs.pause,
+  'heartPulse': AppGlyphs.heartPulse,
+  'databaseBackup': AppGlyphs.databaseBackup,
   'proxies': AppGlyphs.proxies,
   'profiles': AppGlyphs.profiles,
   'requests': AppGlyphs.requests,
@@ -121,6 +137,8 @@ final _glyphs = {
   'shuffle': AppGlyphs.shuffle,
   'split': AppGlyphs.split,
   'speed': AppGlyphs.speed,
+  'latency': AppGlyphs.latency,
+  'listChecks': AppGlyphs.listChecks,
   'dataUsage': AppGlyphs.dataUsage,
   'memory': AppGlyphs.memory,
   'cpu': AppGlyphs.cpu,
@@ -134,7 +152,7 @@ final _glyphs = {
   'collapsed sidebar': AppGlyphs.sidebar(0),
   'expanded sidebar': AppGlyphs.sidebar(1),
   'play': AppGlyphs.playPause(0),
-  'pause': AppGlyphs.playPause(1),
+  'play pause end': AppGlyphs.playPause(1),
   'play pause midway': AppGlyphs.playPause(0.5),
   'play pause overshoot': AppGlyphs.playPause(1.1),
 };
@@ -192,6 +210,46 @@ void main() {
       GlyphVertex(12, 20),
     ], role: GlyphRole.detail),
   ]);
+
+  test('navigation uses the approved sidebar glyphs', () {
+    final items = navigation.getItems(hasProxies: true, openLogs: true);
+    final glyphs = {for (final item in items) item.label: item.glyph};
+    expect(glyphs[PageLabel.dashboard], AppGlyphs.home);
+    expect(glyphs[PageLabel.proxies], AppGlyphs.globe);
+    expect(glyphs[PageLabel.profiles], AppGlyphs.files);
+    expect(glyphs[PageLabel.connections], AppGlyphs.network);
+    expect(glyphs[PageLabel.logs], AppGlyphs.fileText);
+    expect(glyphs[PageLabel.tools], AppGlyphs.settings);
+    if (Platform.isWindows) {
+      expect(glyphs[PageLabel.zapret], AppGlyphs.shieldOff);
+      expect(glyphs[PageLabel.zapretLogs], AppGlyphs.fileText);
+      expect(glyphs[PageLabel.serviceJournal], AppGlyphs.clipboardList);
+    }
+  });
+
+  test('strategy checklist is distinct from the filter glyph', () async {
+    final checklist = await _render(AppGlyphs.listChecks, 0);
+    expect(checklist, isNot(await _render(AppGlyphs.filter, 0)));
+  });
+
+  test('latency clock and transfer arrows are distinct from history and bolt', () async {
+    final latency = await _render(AppGlyphs.latency, 0);
+    expect(latency, isNot(await _render(AppGlyphs.clock, 0)));
+    expect(latency, isNot(await _render(AppGlyphs.speed, 0)));
+    expect(latency, isNot(await _render(AppGlyphs.bolt, 0)));
+    expect(_alphaAt(latency, 14, 12), greaterThan(0));
+  });
+
+  test('speed uses separated download and upload arrows', () async {
+    final pixels = await _render(AppGlyphs.speed, 0);
+    expect(_alphaAt(pixels, 7, 12), greaterThan(200));
+    expect(_alphaAt(pixels, 17, 12), greaterThan(200));
+    expect(_alphaAt(pixels, 4, 17.5), greaterThan(200));
+    expect(_alphaAt(pixels, 20, 6.5), greaterThan(200));
+    expect(_alphaAt(pixels, 12, 12), lessThan(20));
+    expect(pixels, isNot(await _render(AppGlyphs.swap, 0)));
+    expect(pixels, isNot(await _render(AppGlyphs.sort, 0)));
+  });
 
   test('a body fills inward from its outline', () async {
     final pixels = await _render(ring, 0.5);

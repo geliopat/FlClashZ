@@ -18,9 +18,13 @@ const hideIpSetting = 'app.hideIp';
 /// Driven by `flclashz-special: novibrate`.
 const vibrationSetting = 'app.vibration';
 
-/// Cards the user arranged; `flclashz-widgets` replaces them only under
-/// `denywidgets`.
+/// Cards supplied by `flclashz-widgets` can be returned to the provider.
+/// `denywidgets` remains a separate forced policy.
 const dashboardWidgetsSetting = 'app.dashboardWidgets';
+
+/// The profile-update-interval header belongs to a single subscription.
+String profileUpdateIntervalSetting(int profileId) =>
+    'profile.$profileId.updateInterval';
 
 // Each Zapret option has the same ownership semantics as other settings.
 const zapretStartSetting = 'zapret.autostart';
@@ -147,6 +151,7 @@ const themePageKeys = {
   'view.app.color',
   'view.app.black',
   vibrationSetting,
+  hideIpSetting,
 };
 
 const proxiesPageKeys = {

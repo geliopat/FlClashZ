@@ -1,4 +1,5 @@
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/common/system.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/typography.dart';
@@ -15,7 +16,14 @@ double get listHeaderHeight {
       2;
 }
 
-double getItemHeight(ProxyCardType proxyCardType) {
+/// Dense layout keeps its original dimensions, regardless of card size.
+bool showProxySpeedMetrics(ProxiesLayout layout, {required bool isWindows}) =>
+    isWindows && layout != ProxiesLayout.tight;
+
+double getItemHeight(
+  ProxyCardType proxyCardType, {
+  ProxiesLayout layout = ProxiesLayout.standard,
+}) {
   final measure = globalState.measure;
   final baseHeight =
       16 +
@@ -23,18 +31,22 @@ double getItemHeight(ProxyCardType proxyCardType) {
       measure.textHeight(AppTextStyle.footnote) +
       8 +
       4;
-  return switch (proxyCardType) {
+  final speedHeight = showProxySpeedMetrics(layout, isWindows: system.isWindows)
+      ? measure.textHeight(AppTextStyle.caption2) + 10 : 0.0;
+  return speedHeight + (switch (proxyCardType) {
     ProxyCardType.loose =>
       baseHeight + measure.textHeight(AppTextStyle.caption2) + 6,
     ProxyCardType.standard => baseHeight,
     ProxyCardType.compact =>
       baseHeight - measure.textHeight(AppTextStyle.subheadline),
     ProxyCardType.oneline => 20 + measure.textHeight(AppTextStyle.subheadline),
-  };
+  });
 }
 
-double getRowExtent(ProxyCardType proxyCardType) =>
-    getItemHeight(proxyCardType) + proxyGridSpacing;
+double getRowExtent(
+  ProxyCardType proxyCardType, {
+  ProxiesLayout layout = ProxiesLayout.standard,
+}) => getItemHeight(proxyCardType, layout: layout) + proxyGridSpacing;
 
 class GroupOffsets {
   const GroupOffsets(this.groups, this.offsets);

@@ -65,7 +65,7 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
     }
     final isDelayTesting = ref.watch(currentGroupDelayTestingProvider);
     return IconButtonData(
-      glyph: AppGlyphs.bolt,
+      glyph: AppGlyphs.latency,
       onPressed: () {
         _proxiesTabKey.currentState?.delayTestCurrentGroup();
       },
@@ -155,11 +155,13 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
       delayTestingGroupsProvider.select((state) => state.isNotEmpty),
     );
     final appLocalizations = context.appLocalizations;
+    final speedBusy = system.isWindows && ref.watch(speedTestProvider.select((state) => state.busy));
+    final speedAvailable = system.isWindows && ref.watch(coreStatusProvider) == CoreStatus.connected;
     final barActions = [
       if (!picker) ...[
         if (ref.watch(globalModeAllowedProvider))
           IconButtonData(
-            glyph: mode == Mode.global ? AppGlyphs.proxies : AppGlyphs.rules,
+            glyph: mode == Mode.global ? AppGlyphs.globe : AppGlyphs.rules,
             tooltip:
                 '${appLocalizations.outboundMode}: '
                 '${mode == Mode.global ? appLocalizations.global : appLocalizations.rule}',
@@ -168,7 +170,7 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
                 .pickMode(mode == Mode.global ? Mode.rule : Mode.global),
           ),
         IconButtonData(
-          glyph: AppGlyphs.bolt,
+          glyph: AppGlyphs.latency,
           tooltip: appLocalizations.delayTestAll,
           isLoading: isTestingAll,
           onPressed: isTestingAll
@@ -177,6 +179,14 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
                     .read(proxiesActionProvider.notifier)
                     .delayTestAllGroups(),
         ),
+        if (system.isWindows)
+          IconButtonData(
+            glyph: AppGlyphs.speed,
+            tooltip: appLocalizations.forkSpeedTestAll,
+            isLoading: speedBusy,
+            onPressed: speedBusy || !speedAvailable ? null : () =>
+                ref.read(speedTestProvider.notifier).testAll(),
+          ),
       ],
     ];
     return CommonScaffold(
