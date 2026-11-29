@@ -26,7 +26,7 @@ void main() {
     expect(showProxySpeedMetrics(ProxiesLayout.loose, isWindows: true), isTrue);
     expect(showProxySpeedMetrics(ProxiesLayout.standard, isWindows: false), isFalse);
   });
-  test('global speed target list contains each concrete node once and DIRECT', () {
+  test('global speed target list contains every group, each node once and DIRECT', () {
     const a = Proxy(name: 'A', type: 'Vless');
     const b = Proxy(name: 'B', type: 'Vless');
     const balance = Proxy(name: 'Balance', type: 'LoadBalance');
@@ -35,7 +35,7 @@ void main() {
       Group(name: 'Balance', type: GroupType.LoadBalance, all: [a, b]),
       Group(name: 'Second', type: GroupType.Selector, all: [a, b, Proxy(name: 'DIRECT', type: 'Direct')]),
     ];
-    expect(speedTestTargets(groups), {'A', 'B', 'DIRECT'});
+    expect(speedTestTargets(groups), {'First', 'Balance', 'Second', 'A', 'B', 'DIRECT'});
     expect(speedTestableProxy(balance), isFalse);
   });
   test('custom endpoints require HTTP(S) and no credentials', () {

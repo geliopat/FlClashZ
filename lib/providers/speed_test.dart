@@ -134,6 +134,7 @@ bool speedTestableProxy(Proxy proxy) =>
 Set<String> speedTestTargets(List<Group> groups) {
   final groupNames = groups.map((group) => group.name).toSet();
   return {
+    for (final group in groups) if (group.name.isNotEmpty) group.name,
     for (final group in groups)
       for (final proxy in group.all)
         if (!groupNames.contains(proxy.name) && speedTestableProxy(proxy))
@@ -163,13 +164,21 @@ class SpeedTestController extends Notifier<SpeedTestState> {
     ref.listen(coreStatusProvider, (_, status) {
       if (status != CoreStatus.connected) _invalidate();
     });
-    ref.listen(speedTestSettingsProvider, (_, _) => _invalidate());
+    ref.listen(speedTestSettingsProvider, (_, _) => stop());
     return const SpeedTestState();
   }
 
   void _invalidate() {
     _generation++;
     state = SpeedTestState(busy: state.busy);
+  }
+
+  // Stop queued probes; Z4 has no active speed-test cancellation RPC.
+  // Keep the in-flight slot occupied until it actually returns.
+  void stop() {
+    if (!state.busy) return;
+    _generation++;
+    state = SpeedTestState(running: state.running, results: state.results, busy: true);
   }
 
   Future<void> testAll() => _run(speedTestTargets(ref.read(groupsProvider)));

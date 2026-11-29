@@ -154,8 +154,9 @@ class ManagedSettingRegion extends StatelessWidget {
   final bool dimsWhenLocked;
   final bool showsLock;
 
-  Widget _withLock({required bool locked}) => showsLock
-      ? TitleBadge(badge: SettingLock(locked: locked), caption: caption, child: child)
+  Widget _withLock(BuildContext context, {required bool locked}) => showsLock
+      ? TitleBadge(badge: SettingLock(locked: locked), caption: caption,
+          titleColor: locked ? null : context.colorScheme.primary, child: child)
       : child;
 
   Widget _withoutLock() => caption == null ? child
@@ -167,7 +168,7 @@ class ManagedSettingRegion extends StatelessWidget {
       if (!dimsWhenLocked) return _withoutLock();
       return _LockedSetting(
         onTakeOver: onTakeOver,
-        child: _withLock(locked: true),
+        child: _withLock(context, locked: true),
       );
     }
     if (!releasable) return _withoutLock();
@@ -181,7 +182,7 @@ class ManagedSettingRegion extends StatelessWidget {
       ],
       child: Semantics(
         hint: context.appLocalizations.managedByYou,
-        child: _withLock(locked: false),
+        child: _withLock(context, locked: false),
       ),
     );
   }
@@ -270,7 +271,7 @@ class _LockedSettingState extends State<_LockedSetting> {
               ),
             ),
             child: Opacity(
-              opacity: 0.5,
+              opacity: 0.85,
               child: ExcludeFocus(child: IgnorePointer(child: widget.child)),
             ),
           ),

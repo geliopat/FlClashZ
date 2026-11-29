@@ -3,10 +3,11 @@ import 'package:fl_clash/ui/typography.dart';
 
 /// A null [badge] clears one set further up, for titles nested in a marked one.
 class TitleBadge extends InheritedWidget {
-  const TitleBadge({super.key, required this.badge, this.caption, required super.child});
+  const TitleBadge({super.key, required this.badge, this.caption, this.titleColor, required super.child});
 
   final Widget? badge;
   final String? caption;
+  final Color? titleColor;
 
   static String? captionOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<TitleBadge>()?.caption;
@@ -17,6 +18,11 @@ class TitleBadge extends InheritedWidget {
   static Widget wrap(BuildContext context, Widget title) {
     final badge = of(context);
     final caption = captionOf(context);
+    final color = context.dependOnInheritedWidgetOfExactType<TitleBadge>()?.titleColor;
+    if (color != null && title is Text) {
+      title = Text(title.data ?? '', style: (title.style ?? const TextStyle()).copyWith(color: color),
+        maxLines: title.maxLines, overflow: title.overflow);
+    }
     final heading = badge == null ? title : Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -45,5 +51,5 @@ class TitleBadge extends InheritedWidget {
 
   @override
   bool updateShouldNotify(TitleBadge oldWidget) =>
-      badge != oldWidget.badge || caption != oldWidget.caption;
+      badge != oldWidget.badge || caption != oldWidget.caption || titleColor != oldWidget.titleColor;
 }

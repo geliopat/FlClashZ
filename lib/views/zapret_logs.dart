@@ -266,12 +266,6 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
       items: [
         if (_tab == 0)
           ListItem(
-            title: Text(l.openLogsFolder),
-            leading: const GlyphIcon(AppGlyphs.openExternal),
-            onTap: () async => system.openDirectory(await zapretFileLogger.directoryPath),
-          ),
-        if (_tab == 0)
-          ListItem(
             leading: const GlyphIcon(AppGlyphs.clearAll),
             title: Text(Localizations.localeOf(context).languageCode == 'ru' ? 'Очистить отображаемый журнал' : 'Clear displayed log'),
             onTap: _clearing ? null : _clearLive,
@@ -291,18 +285,6 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
             onChanged: (level) => setState(() => _filter = level),
           ),
         ],
-          ListItem(
-            title: Text(Localizations.localeOf(context).languageCode == 'ru' ? 'Копировать видимые записи' : 'Copy visible entries'),
-            onTap: filtered.isEmpty ? null : () async => Clipboard.setData(ClipboardData(
-              text: filtered.map((entry) => '[${entry.log.time.toLocal()}] [${entry.component}] [${entry.log.level}] ${entry.log.message}').join('\n'),
-            )),
-          ),
-        if (_tab != 0)
-          ListItem(
-            title: Text(l.update),
-            trailing: const GlyphIcon(AppGlyphs.refresh),
-            onTap: _reloadArchive,
-          ),
         if (error != null)
           ListItem(title: Text(l.forkLogReadError), subtitle: Text(error)),
       ],
@@ -376,6 +358,25 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
         selectedIndex: _filters.indexOf(_filter),
         onSelected: (index) => setState(() => _filter = _filters[index]),
       ),
+      groupActions: true,
+      iconActions: [
+        IconButtonData(glyph: AppGlyphs.copy,
+          tooltip: Localizations.localeOf(context).languageCode == 'ru' ? 'Копировать весь журнал' : 'Copy entire log',
+          onPressed: () async {
+            final entries = _tab == 0
+              ? <_JournalEntry>[for (final log in _logs) (log: log, component: 'Zapret')]
+              : (await _loadArchive()).entries;
+            await Clipboard.setData(ClipboardData(text: entries.map((entry) =>
+              '[${entry.log.time.toLocal()}] [${entry.component}] [${entry.log.level}] ${entry.log.message}').join('\n')));
+          }),
+        IconButtonData(glyph: AppGlyphs.refresh, tooltip: l.update,
+          onPressed: () {
+            if (_tab == 0) { unawaited(poll(() => mounted)); }
+            else { _reloadArchive(); }
+          }),
+        IconButtonData(glyph: AppGlyphs.openExternal, tooltip: l.openLogsFolder,
+          onPressed: () async => system.openDirectory(await (widget.crashOnly ? crashFileLogger : zapretFileLogger).directoryPath)),
+      ],
       searchState: AppBarSearchState(onSearch: (query) => setState(() => _query = query)),
       body: Builder(
         builder: (context) => _tab == 0

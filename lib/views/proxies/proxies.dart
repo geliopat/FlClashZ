@@ -218,11 +218,12 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
         ),
         if (system.isWindows)
           IconButtonData(
-            glyph: AppGlyphs.speed,
-            tooltip: appLocalizations.forkSpeedTestAll,
-            isLoading: speedBusy,
-            onPressed: speedBusy || !speedAvailable ? null : () =>
-                ref.read(speedTestProvider.notifier).testAll(),
+            glyph: speedBusy ? AppGlyphs.stopCircle : AppGlyphs.speed,
+            tooltip: speedBusy
+                ? (Localizations.localeOf(context).languageCode == 'ru' ? 'Остановить очередь тестов' : 'Stop queued tests')
+                : appLocalizations.forkSpeedTestAll,
+            onPressed: speedBusy ? () => ref.read(speedTestProvider.notifier).stop()
+                : !speedAvailable ? null : () => ref.read(speedTestProvider.notifier).testAll(),
           ),
       ],
     ];

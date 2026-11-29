@@ -2,6 +2,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/config.dart';
+import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,6 +35,23 @@ class ProxiesSetting extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const ManagedSettingsHint(keys: proxiesPageKeys),
+          if (ref.watch(managedSettingsProvider).any((key) =>
+              proxiesPageKeys.contains(key) && ref.watch(appSettingProvider).ownedSettings.contains(key)))
+            Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(
+              onPressed: () async {
+                final confirmed = await dialogs.showMessage(
+                  title: appLocalizations.returnAllToProvider,
+                  message: TextSpan(text: appLocalizations.returnAllToProviderTip),
+                );
+                if (confirmed != true || !context.mounted) return;
+                final owned = ref.read(appSettingProvider).ownedSettings;
+                final managed = ref.read(managedSettingsProvider);
+                for (final key in proxiesPageKeys.where((k) => owned.contains(k) && managed.contains(k))) {
+                  ref.read(managedSettingsActionProvider.notifier).release(key);
+                }
+              },
+              child: Text(appLocalizations.returnAllToProvider),
+            )),
           generateSection(
             items: [
               ConfigOptionsItem<ProxiesType>(
