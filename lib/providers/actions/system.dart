@@ -5,7 +5,14 @@ class SystemAction extends _$SystemAction {
   CoreController get _core => ref.read(coreHandlerProvider);
 
   SystemExitCoordinator? _exitCoordinator;
+  Future<void>? _deferredExit;
   bool get isExiting => _exitCoordinator != null;
+  // A pending exit revokes new updates without interrupting a rollback.
+  bool get exitRequested => isExiting || _deferredExit != null;
+
+  @protected
+  Future<bool>? get pendingCoreRelease => system.isWindows
+      ? ref.read(coreActionProvider.notifier).pendingCoreRelease : null;
 
   @override
   void build() {}
@@ -24,6 +31,31 @@ class SystemAction extends _$SystemAction {
   }
 
   Future<void> handleExit([bool needSave = true]) {
+    if (_deferredExit case final waiting?) return waiting;
+    final pending = pendingCoreRelease;
+    if (!isExiting && pending != null) {
+      final completion = Completer<void>();
+      _deferredExit = completion.future;
+      unawaited(_exitAfterCoreRelease(pending, needSave, completion));
+      return completion.future;
+    }
+    return _beginExit(needSave);
+  }
+
+  Future<void> _exitAfterCoreRelease(Future<bool> pending, bool needSave,
+      Completer<void> completion) async {
+    try {
+      try { await pending; } catch (error) {
+        commonPrint.log('Core update before exit: ${compactError(error)}', logLevel: LogLevel.warning);
+      }
+      await _beginExit(needSave);
+      completion.complete();
+    } catch (error, stack) {
+      completion.completeError(error, stack);
+    }
+  }
+
+  Future<void> _beginExit(bool needSave) {
     final coordinator = _exitCoordinator ??= SystemExitCoordinator(
       watchdogDuration: exitWatchdogDuration,
       closeWindow: closeWindow,
@@ -35,7 +67,7 @@ class SystemAction extends _$SystemAction {
 
   /// The new copy waits for this one to quit, as only one may run.
   Future<void> handleRestart() async {
-    if (isExiting) return;
+    if (exitRequested) return;
     try {
       await relaunchSelf();
     } catch (error) {

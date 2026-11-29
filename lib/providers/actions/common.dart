@@ -239,7 +239,7 @@ class CommonAction extends _$CommonAction {
       !safeModeBuild && !ref.read(safeModeProvider) &&
       ref.read(initProvider) &&
       ref.read(coreStatusProvider) == CoreStatus.connected &&
-      !ref.read(systemActionProvider.notifier).isExiting;
+      !ref.read(systemActionProvider.notifier).exitRequested;
 
   CoreReleaseUpdater _coreUpdater() => CoreReleaseUpdater(
     downloader: UpdateDownloader(
@@ -284,7 +284,7 @@ class CommonAction extends _$CommonAction {
     // Capture source identity when a real update check starts.
     final sources = _updateSources();
     bool current() => ref.mounted && sources == _updateSources() &&
-        !ref.read(systemActionProvider.notifier).isExiting;
+        !ref.read(systemActionProvider.notifier).exitRequested;
     final ru = Intl.getCurrentLocale().split(RegExp(r'[-_]')).first == 'ru';
     String tr(String russian, String english) => ru ? russian : english;
     final updater = _coreUpdater();
@@ -331,7 +331,7 @@ class CommonAction extends _$CommonAction {
       await check();
     }
     if (!current()) {
-      if (ref.mounted && _componentUpdates.manual && !ref.read(systemActionProvider.notifier).isExiting) {
+      if (ref.mounted && _componentUpdates.manual && !ref.read(systemActionProvider.notifier).exitRequested) {
         dialogs.showNotifier(tr('Источник обновлений изменился. Повторите проверку.',
             'Update source changed. Check again.'));
       }
@@ -510,7 +510,7 @@ class CommonAction extends _$CommonAction {
     if (safeModeBuild || ref.read(safeModeProvider)) {
       return UpdateErrorKind.safeMode;
     }
-    if (ref.read(systemActionProvider.notifier).isExiting ||
+    if (ref.read(systemActionProvider.notifier).exitRequested ||
         ref.read(setupActionProvider.notifier).isChangingRun) {
       return UpdateErrorKind.busy;
     }

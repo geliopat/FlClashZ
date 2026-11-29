@@ -11,6 +11,7 @@ class CoreAction extends _$CoreAction {
   int _requestedRestartRevision = 0;
   Future<bool>? _restartOperation;
   Future<bool>? _coreReleaseOperation;
+  Future<bool>? get pendingCoreRelease => _coreReleaseOperation;
   bool _coreReleaseCrashed = false;
   bool get isRestarting => _restartOperation != null || _coreReleaseOperation != null;
   int _restartsBegun = 0;
@@ -291,7 +292,9 @@ class CoreAction extends _$CoreAction {
     bool restore = false,
     bool Function()? admit,
   }) {
-    if (_exiting) return Future.value(false);
+    if (_exiting || ref.read(systemActionProvider.notifier).exitRequested) {
+      return Future.value(false);
+    }
     if (!system.isWindows || safeModeBuild || ref.read(safeModeProvider)) {
       return Future.error(StateError('Independent core updates require normal Windows mode'));
     }
@@ -369,6 +372,7 @@ class CoreAction extends _$CoreAction {
                   ? coreVersionDefine : await _core.getCoreVersion(),
               restart: restart, healthy: healthy,
               admit: () => ref.mounted && !_exiting && !safeModeBuild &&
+                  !ref.read(systemActionProvider.notifier).exitRequested &&
                   !ref.read(safeModeProvider) && (admit?.call() ?? true),
             );
       outcome = result ? RecoveryOutcome.succeeded : RecoveryOutcome.failed;

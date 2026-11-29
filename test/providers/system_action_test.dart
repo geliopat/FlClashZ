@@ -24,6 +24,10 @@ class TestSystemAction extends SystemAction {
   final List<String> calls = [];
   final List<bool> cleanupNeedSave = [];
   Completer<void>? closeCoreGate;
+  Completer<bool>? coreReleaseGate;
+
+  @override
+  Future<bool>? get pendingCoreRelease => coreReleaseGate?.future;
   Object? cleanupError;
   Duration watchdog = const Duration(hours: 1);
   Error? relaunchError;
@@ -243,6 +247,26 @@ void main() {
 
       expect(action.cleanupNeedSave, [false]);
     });
+
+    for (final failed in [false, true]) {
+      test('exit waits for core activation or rollback; failed=$failed', () async {
+        action.coreReleaseGate = Completer<bool>();
+        final first = notifier().handleExit();
+        final second = notifier().handleExit(false);
+        expect(second, same(first));
+        expect(notifier().exitRequested, isTrue);
+        expect(notifier().isExiting, isFalse);
+        expect(action.calls, isEmpty);
+        if (failed) {
+          action.coreReleaseGate!.completeError(StateError('trial rolled back'));
+        } else {
+          action.coreReleaseGate!.complete(true);
+        }
+        await Future.wait([first, second]);
+        expect(action.calls, ['cleanup', 'window', 'core', 'exit']);
+        expect(action.cleanupNeedSave, [true]);
+      });
+    }
 
     test('concurrent exit requests share one shutdown', () async {
       action.closeCoreGate = Completer<void>();
