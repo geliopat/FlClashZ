@@ -203,8 +203,11 @@ jobs:
             echo "::error::Version tag already exists; refusing to replace it."
             exit 1
           fi
-          notes=$(printf 'FlClashZ Windows x64\n\nValidated source: %s\nRelease commit: %s\n' "$CANDIDATE_SHA" "$SHA")
-          gh release create "$TAG" dist/* --target "$SHA" --title "FlClashZ $TAG" --notes "$notes" --draft
+          test -s "docs/release-notes/$TAG.md" || { echo "::error::Missing reviewed release notes for $TAG"; exit 1; }
+          notes_file="$RUNNER_TEMP/release-notes.md"
+          cat "docs/release-notes/$TAG.md" > "$notes_file"
+          printf '\n\nValidated source: %s\nRelease commit: %s\n' "$CANDIDATE_SHA" "$SHA" >> "$notes_file"
+          gh release create "$TAG" dist/* --target "$SHA" --title "FlClashZ $TAG" --notes-file "$notes_file" --draft
           gh release edit "$TAG" --draft=false --latest
       - name: Verify versioned and latest release manifest
         shell: bash
