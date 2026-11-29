@@ -87,6 +87,7 @@ class SetupAction extends _$SetupAction {
 
   bool get _isTrafficShown =>
       ref.read(appVisibleProvider) ||
+      (system.isWindows && !ref.read(safeModeProvider)) ||
       (system.isMacOS &&
           !ref.read(safeModeProvider) &&
           ref.read(appSettingProvider).showTrayTitle);
@@ -326,7 +327,7 @@ class SetupAction extends _$SetupAction {
     if (!_isCurrent(request)) {
       return true;
     }
-    _clearTraffic();
+    await _clearTraffic(request, capture: answered);
     // A silent Core is gone or hung; running again would proxy traffic to it.
     if (!answered) {
       throw _unanswered(CoreMethod.stopListener);
@@ -334,8 +335,30 @@ class SetupAction extends _$SetupAction {
     return true;
   }
 
-  void _clearTraffic() {
-    resetCoreTraffic();
+  Future<void> _clearTraffic(_RunRequest request, {bool capture = true}) async {
+    if (system.isWindows && capture &&
+        ref.read(coreStatusProvider) == CoreStatus.connected) {
+      await ref.read(commonActionProvider.notifier).updateTraffic();
+      if (!ref.mounted || !_isCurrent(request)) return;
+    }
+    if (!ref.mounted || !_isCurrent(request)) return;
+    final history = system.isWindows && !ref.read(safeModeProvider)
+        ? ref.read(trafficHistoryProvider)
+        : null;
+    final reset = history?.beginReset();
+    var confirmed = false;
+    try {
+      await resetCoreTraffic();
+      confirmed = true;
+    } catch (error) {
+      commonPrint.log('Traffic reset: ${compactError(error)}',
+          logLevel: LogLevel.warning);
+    } finally {
+      if (reset != null) {
+        history!.finishReset(reset, confirmed: confirmed);
+      }
+    }
+    if (!ref.mounted || !_isCurrent(request)) return;
     ref.read(trafficsProvider.notifier).clear();
     ref.read(totalTrafficProvider.notifier).value = const Traffic();
   }
@@ -444,7 +467,7 @@ class SetupAction extends _$SetupAction {
       _keepRunning(request);
       throw _unanswered(CoreMethod.startListener);
     }
-    _clearTraffic();
+    await _clearTraffic(request);
   }
 
   void _keepRunning(_RunRequest request) {
@@ -489,9 +512,7 @@ class SetupAction extends _$SetupAction {
   Future<bool> restartCoreRunning() => _core.restartListener();
 
   @protected
-  void resetCoreTraffic() {
-    _core.resetTraffic();
-  }
+  FutureOr<void> resetCoreTraffic() => _core.resetTraffic();
 
   @visibleForTesting
   Future<void> updateConfig() async {
@@ -1089,11 +1110,17 @@ class SetupAction extends _$SetupAction {
       globalState.lastConfigCounts = realProfile.counts;
       await preloadInvoke?.call();
       await _syncZapretInfrastructure(realProfile, profile?.id);
+      if (system.isWindows) {
+        unawaited(ref.read(resourcesActionProvider.notifier).profileApplied(profile?.id));
+      }
       return _SetupTaskResult.completed;
     }
     // Go answers a config it rejects by running its built-in default, which
     // has no proxies, so until this push succeeds no applied config is known.
     _appliedInputs = null;
+    if (system.isWindows) {
+      unawaited(ref.read(resourcesActionProvider.notifier).profileApplied(null));
+    }
     _appliedHostCandidates = const {};
     _pushes++;
     if (system.isWindows) {
@@ -1178,6 +1205,9 @@ class SetupAction extends _$SetupAction {
               .resendPicksSince(setupParams.selectedMap);
         }
         await onUpdated?.call();
+        if (system.isWindows && accepted) {
+          unawaited(ref.read(resourcesActionProvider.notifier).profileApplied(profile?.id));
+        }
       },
       silence: true,
       tag: !silence ? LoadingTag.proxies : null,

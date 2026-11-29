@@ -21,6 +21,7 @@ class ProfilesAction extends _$ProfilesAction {
 
   Future<void> deleteProfile(int id) async {
     await ref.read(profilesProvider.notifier).del(id);
+    if (system.isWindows) ref.read(resourcesActionProvider.notifier).profileRemoved(id);
     await clearEffect(id);
     await forgetProxyChains(ref, id);
     final currentProfileId = ref.read(currentProfileIdProvider);
@@ -199,6 +200,9 @@ class ProfilesAction extends _$ProfilesAction {
 
   void putProfile(Profile profile) {
     if (ref.read(profilesProvider).getProfile(profile.id) == null) {
+      if (system.isWindows) {
+        ref.read(resourcesActionProvider.notifier).profileAdded(profile.id);
+      }
       ref.read(proxiesActionProvider.notifier).unfoldFirstGroupOnce(profile.id);
     }
     ref.read(profilesProvider.notifier).put(profile);

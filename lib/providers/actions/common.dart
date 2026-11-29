@@ -3,7 +3,7 @@ part of '../action.dart';
 @Riverpod(keepAlive: true)
 class CommonAction extends _$CommonAction {
   CoreController get _core => ref.read(coreHandlerProvider);
-  bool _isUpdatingTraffic = false;
+  Future<void>? _trafficUpdate;
   bool _trayOperationInProgress = false;
 
   @override
@@ -94,27 +94,48 @@ class CommonAction extends _$CommonAction {
     ref.read(profileHeadersActionProvider.notifier).forgetTakenMode();
   }
 
-  Future<void> updateTraffic() async {
-    if (_isUpdatingTraffic) {
-      return;
-    }
-    _isUpdatingTraffic = true;
+  Future<void> updateTraffic() {
+    return _trafficUpdate ??= _updateTraffic().whenComplete(() {
+      _trafficUpdate = null;
+    });
+  }
+
+  Future<void> _updateTraffic() async {
+    final history = system.isWindows && !ref.read(safeModeProvider)
+        ? ref.read(trafficHistoryProvider)
+        : null;
+    final generation = history?.generation;
+    if (history?.resetting == true) return;
     try {
       final onlyStatisticsProxy = ref.read(
         appSettingProvider.select((state) => state.onlyStatisticsProxy),
       );
-      final [traffic, totalTraffic] = await Future.wait([
+      final [traffic, totalTraffic, alternateTotal] = await Future.wait([
         _readTraffic(() => _core.getTraffic(onlyStatisticsProxy)),
         _readTraffic(() => _core.getTotalTraffic(onlyStatisticsProxy)),
+        if (system.isWindows)
+          _readTraffic(() => _core.getTotalTraffic(!onlyStatisticsProxy))
+        else
+          Future<Traffic?>.value(null),
       ]);
+      if (!ref.mounted || generation != history?.generation) return;
+      if (history != null) {
+        await history.record(
+          generation: generation!,
+          all: onlyStatisticsProxy ? alternateTotal : totalTraffic,
+          proxy: onlyStatisticsProxy ? totalTraffic : alternateTotal,
+        );
+        if (!ref.mounted || generation != history.generation) return;
+      }
       if (traffic != null) {
         ref.read(trafficsProvider.notifier).addTraffic(traffic);
       }
       if (totalTraffic != null) {
         ref.read(totalTrafficProvider.notifier).value = totalTraffic;
       }
-    } finally {
-      _isUpdatingTraffic = false;
+    } catch (error) {
+      commonPrint.log('Traffic sample: ${compactError(error)}',
+          logLevel: LogLevel.warning);
     }
   }
 
