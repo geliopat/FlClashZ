@@ -162,19 +162,7 @@ class AboutView extends ConsumerWidget {
                 url: 'https://github.com/$_coreRepository',
                 label: 'github.com/$_coreRepository',
               ),
-              for (final entry in installedZapretComponents.entries)
-                _buildLinkItem(
-                  glyph: AppGlyphs.link,
-                  title: '${entry.key}: ${entry.value}',
-                  url: _zapretComponentLinks[entry.key] ?? 'https://github.com/$repository',
-                  label: _zapretComponentLinks[entry.key] ?? 'github.com/$repository',
-                ),
-              _buildLinkItem(
-                glyph: AppGlyphs.link,
-                title: 'GPL-3.0',
-                url: 'https://www.gnu.org/licenses/gpl-3.0.html',
-                label: 'gnu.org/licenses/gpl-3.0.html',
-              ),
+
             ],
           ),
           generateSection(
@@ -227,6 +215,7 @@ class _AboutHero extends ConsumerWidget {
     final coreIdentity = ref.watch(runningCoreIdentityProvider).value;
     final coreRevision = runningCoreReleaseVersion(coreIdentity);
     final bundled = (coreIdentity?['version'] as String? ?? '').isEmpty;
+    final raised = context.raisedSurfaceLevel.colorOf(colorScheme);
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
       child: Column(
@@ -266,6 +255,27 @@ class _AboutHero extends ConsumerWidget {
                 color: colorScheme.primary,
                 foregroundColor: colorScheme.onPrimary,
               ),
+              _Pill(
+                label: 'GPL-3.0',
+                url: 'https://www.gnu.org/licenses/gpl-3.0.html',
+                color: raised,
+                foregroundColor: colorScheme.onSurfaceVariant,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
+            children: [
+              for (final entry in installedZapretComponents.entries)
+                _Pill(
+                  label: '${entry.key}: ${entry.value}',
+                  url: _zapretComponentLinks[entry.key],
+                  color: raised,
+                  foregroundColor: colorScheme.onSurfaceVariant,
+                ),
             ],
           ),
           const SizedBox(height: 16),

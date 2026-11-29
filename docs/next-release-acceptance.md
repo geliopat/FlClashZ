@@ -226,5 +226,5 @@ Complete the previous acceptance items first. The following supersede conflictin
 
 ## About page — final visual cleanup
 
-- [ ] Keep only FlClashZ client version and actual FlClashZ Core revision in the hero version list. Move upstream versions, Zapret component versions and GPL attribution to the existing More section; keep links and version information accessible. Do not duplicate the original repository links. Verify unavailable and bundled core states.
+- [ ] Keep FlClashZ client version, actual FlClashZ Core revision, GPL-3.0, Zapret2, Flowseal and Lua/BAT strategy versions in the hero. Move only the original FlClashX and Mihomo version labels to the existing More section; keep component and license links accessible without duplicate entries. Do not duplicate the original repository links. Verify unavailable and bundled core states.
 - [ ] One combined update approval starts the selected component installation flow; preserve signature/hash verification, cancellation before install, retry and busy/safe-mode blockers. Do not ask to approve the same client release twice.
