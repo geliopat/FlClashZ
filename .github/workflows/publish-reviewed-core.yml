@@ -70,9 +70,14 @@ jobs:
           (( size <= 300*1024*1024 ))
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/reviewed-core.zip"
           printf '%s  %s\n' "${digest#sha256:}" "$RUNNER_TEMP/reviewed-core.zip" | sha256sum --check --status
-          receipt_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/artifacts?per_page=100" | jq -er --arg name "develop-signed-acceptance-$attempt" '[.artifacts[] | select(.name == $name and .expired == false)] | select(length == 1) | .[0].id')
-          [[ "$receipt_id" =~ ^[1-9][0-9]*$ ]]
+          receipt=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/artifacts?per_page=100" | jq -ce --arg name "develop-signed-acceptance-$attempt" '[.artifacts[] | select(.name == $name and .expired == false)] | select(length == 1) | .[0]')
+          receipt_id=$(jq -er .id <<< "$receipt")
+          receipt_digest=$(jq -er .digest <<< "$receipt")
+          receipt_size=$(jq -er .size_in_bytes <<< "$receipt")
+          [[ "$receipt_id" =~ ^[1-9][0-9]*$ && "$receipt_digest" =~ ^sha256:[0-9a-f]{64}$ && "$receipt_size" =~ ^[1-9][0-9]*$ ]]
+          (( receipt_size <= 65536 ))
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$receipt_id/zip" > "$RUNNER_TEMP/signed-receipt.zip"
+          printf '%s  %s\n' "${receipt_digest#sha256:}" "$RUNNER_TEMP/signed-receipt.zip" | sha256sum --check --status
           python3 - <<'PY'
           import os, pathlib, zipfile
           root = pathlib.Path(os.environ["RUNNER_TEMP"])
@@ -83,6 +88,10 @@ jobs:
               (root / "signed-acceptance.json").write_bytes(z.read(entries[0]))
           PY
           jq -e --arg host "$HOST_SHA" --arg engine "$ENGINE_SHA" --arg version "$CORE_VERSION" --arg run "$SOURCE_RUN" --arg attempt "$attempt" '.host == $host and .engine == $engine and .version == $version and .run == $run and .attempt == $attempt and (.binary_hash | test("^[0-9a-f]{64}$")) and (.full_run | test("^[1-9][0-9]*$"))' "$RUNNER_TEMP/signed-acceptance.json" >/dev/null
+          full_run=$(jq -er .full_run "$RUNNER_TEMP/signed-acceptance.json")
+          full=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$full_run")
+          jq -e --arg sha "$HOST_SHA" '.head_sha == $sha and .head_branch == "develop" and .head_repository.full_name == "geliopat/FlClashZ" and .path == ".github/workflows/develop-ci.yml" and .status == "completed" and .conclusion == "success"' <<< "$full" >/dev/null
+          echo "FULL_ACCEPTANCE_RUN=$full_run" >> "$GITHUB_ENV"
           echo "SIGNED_ARTIFACT=$id" >> "$GITHUB_ENV"
           echo "SIGNED_ARTIFACT_DIGEST=$digest" >> "$GITHUB_ENV"
           mkdir "$RUNNER_TEMP/reviewed-core"

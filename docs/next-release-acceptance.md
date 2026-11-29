@@ -257,3 +257,5 @@ Complete the previous acceptance items first. The following supersede conflictin
 ### CI source review — exact signed candidate
 
 - Generalized the older Z3-only downloader/manifest acceptance fixtures to accept exact candidate version, host and engine identity from CI while preserving the old historical defaults. Both isolated-test-key and production-signed stages explicitly run the real Flutter downloader acceptance against their exact signed files before publication is eligible. These checks are not executed yet. Client release-description maintenance rejects conflicting validated-source as well as release-commit lines.
+
+- Publication also validates the immutable signed acceptance receipt archive digest and size, and rechecks its referenced full CI run against the same host SHA and successful conclusion. Registration-only entry points for Develop CI, Develop Signed Core and Publish Reviewed Core were added in the default branch by commit 13487aa; actual build, signing and publication remain restricted to develop. No workflow execution has been requested.
