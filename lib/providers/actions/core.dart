@@ -18,6 +18,8 @@ class CoreAction extends _$CoreAction {
   bool _geoRelaunchUsed = false;
   bool _supportsProfileGeoData = false;
   bool get supportsProfileGeoData => _supportsProfileGeoData;
+  bool _supportsSpeedTestCancel = false;
+  bool get supportsSpeedTestCancel => _supportsSpeedTestCancel;
   int _failedRestarts = 0;
   DateTime? _crashRestartedAt;
   bool _restartingAfterCrash = false;
@@ -105,6 +107,7 @@ class CoreAction extends _$CoreAction {
     // Advertise only when scope admission, original/profile update commands
     // and the active-only scheduler are all wired on the core side.
     _supportsProfileGeoData = capabilities.contains(profileGeoDataCapability);
+    _supportsSpeedTestCancel = capabilities.contains(speedTestCancelCapability);
   }
 
   // During initialization, connected allows the existing crash monitor to
@@ -115,6 +118,7 @@ class CoreAction extends _$CoreAction {
     }
     if (_exiting) return false;
     _supportsProfileGeoData = false;
+    _supportsSpeedTestCancel = false;
     await verifyRunningCore();
     if (_exiting) return false;
     ref.read(coreStatusProvider.notifier).value = CoreStatus.connected;

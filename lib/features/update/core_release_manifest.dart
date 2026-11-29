@@ -20,6 +20,7 @@ const requiredWindowsCoreCapabilities = <String>{
   'atomic-profile-apply-v1',
 };
 const profileGeoDataCapability = 'profile-geodata-v1';
+const speedTestCancelCapability = 'speed-test-cancel-v1';
 
 // Patch revisions are independent of the upstream Mihomo version. A signed
 // release claiming Z4 or later must not silently operate with a Z3 contract.
@@ -27,6 +28,8 @@ Set<String> requiredCapabilitiesForCoreRelease(CoreReleaseVersion? version) => {
   ...requiredWindowsCoreCapabilities,
   if (version != null && version.patchRevision >= BigInt.from(4))
     profileGeoDataCapability,
+  if (version != null && version.patchRevision >= BigInt.from(5))
+    speedTestCancelCapability,
 };
 
 const _product = 'FlClashZ-core';

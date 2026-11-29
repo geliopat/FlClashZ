@@ -181,15 +181,17 @@ class SpeedTestController extends Notifier<SpeedTestState> {
     _generation++;
     final id = _activeRequestId;
     state = SpeedTestState(running: state.running, results: state.results, busy: true);
-    if (id != null) unawaited(_cancelActive(id));
+    if (id != null && ref.read(coreStatusProvider) == CoreStatus.connected) {
+      unawaited(_cancelActive(id));
+    }
   }
 
   Future<void> _cancelActive(String id) async {
     try {
       await ref.read(coreHandlerProvider).cancelSpeedTest(id);
     } catch (_) {
-      // Older independent cores do not know this additive IPC method.
-      // The queue stays stopped; don't release its slot before it returns.
+      // Transport failure does not release the in-flight slot. The queue
+      // remains stopped until the outstanding measurement returns.
     }
   }
 
@@ -240,8 +242,10 @@ class SpeedTestController extends Notifier<SpeedTestState> {
         state = SpeedTestState(pending: {...pending}, running: name,
             results: {...results}, busy: true);
         ProxySpeedResult? result;
-        final id = generateRandomSecret(32);
-        _activeRequestId = id;
+        final supportsCancel = ref.read(coreActionProvider.notifier)
+            .supportsSpeedTestCancel;
+        final id = supportsCancel ? generateRandomSecret(32) : '';
+        _activeRequestId = supportsCancel ? id : null;
         try {
           result = await ref.read(coreHandlerProvider).speedTest(
             ProxySpeedRequest(

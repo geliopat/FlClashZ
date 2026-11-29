@@ -48,16 +48,19 @@ void main() {
     keys: [publicKey],
   );
 
-  test('Z4 signed releases require the profile geodata capability', () {
+  test('Z4 and Z5 signed releases require their additive capabilities', () {
     final z3 = CoreReleaseVersion.parse('v1.19.34-z.3');
     final z4 = CoreReleaseVersion.parse('v1.19.34-z.4');
+    final z5 = CoreReleaseVersion.parse('v1.19.34-z.5');
     final future = CoreReleaseVersion.parse('v1.20.0-z.5');
     expect(requiredCapabilitiesForCoreRelease(null), requiredWindowsCoreCapabilities);
     expect(requiredCapabilitiesForCoreRelease(z3), requiredWindowsCoreCapabilities);
     expect(requiredCapabilitiesForCoreRelease(z4),
         {...requiredWindowsCoreCapabilities, profileGeoDataCapability});
+    expect(requiredCapabilitiesForCoreRelease(z5),
+        {...requiredWindowsCoreCapabilities, profileGeoDataCapability, speedTestCancelCapability});
     expect(requiredCapabilitiesForCoreRelease(future),
-        {...requiredWindowsCoreCapabilities, profileGeoDataCapability});
+        {...requiredWindowsCoreCapabilities, profileGeoDataCapability, speedTestCancelCapability});
   });
 
   test('validates signed identity and exact binary bytes', () async {

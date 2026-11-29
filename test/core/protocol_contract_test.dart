@@ -130,6 +130,7 @@ class _RecordingCoreHandler extends CoreHandlerInterface {
       CoreMethod.getConnectionCount => 3,
       CoreMethod.getTunFailed => false,
       CoreMethod.getCoreCapabilities => requiredWindowsCoreCapabilities.toList(),
+      CoreMethod.cancelSpeedTest => true,
       CoreMethod.getCoreIdentity => {
         'version': 'v1.19.34-z.3',
         'engineRevision': 'd6f29e555e63906208d9b5cba098af802126ba24',
@@ -218,6 +219,13 @@ void main() {
     final proxy = snapshot.copyWith(type: 'Proxy');
     expect(proxy.updatingKey, isNot(snapshot.updatingKey));
     expect(proxy.sameIdentity(snapshot), isFalse);
+  });
+
+  test('speed cancellation carries only the matching request identity', () async {
+    final handler = _RecordingCoreHandler();
+    final controller = CoreController.scoped(handler);
+    expect(await controller.cancelSpeedTest('request-1'), isTrue);
+    expect(handler.calls[CoreMethod.cancelSpeedTest], 'request-1');
   });
 
   test('Dart and Go method names remain identical', () async {
