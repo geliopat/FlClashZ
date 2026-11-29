@@ -8,6 +8,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/widgets/sidebar_statistics.dart';
+import 'package:fl_clash/views/traffic_statistics.dart';
 import 'package:fl_clash/widgets/icon.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -158,8 +159,12 @@ class _Sidebar extends ConsumerWidget {
     required this.currentIndex,
     required this.viewMode,
     required this.onSelected,
+    required this.onTraffic,
+    required this.trafficSelected,
   });
 
+  final VoidCallback onTraffic;
+  final bool trafficSelected;
   final List<NavigationItem> items;
   final int currentIndex;
   final ViewMode viewMode;
@@ -180,6 +185,8 @@ class _Sidebar extends ConsumerWidget {
           SidebarDestination(glyph: item.glyph, label: item.label.label),
       ],
       footer: system.isWindows ? SidebarStatistics(
+        onTraffic: onTraffic,
+        trafficSelected: trafficSelected,
         onConnections: connectionsIndex < 0 ? null : () => onSelected(connectionsIndex),
         onResources: resourcesIndex < 0 ? null : () => onSelected(resourcesIndex),
         connectionsSelected: connectionsIndex >= 0 && currentIndex == connectionsIndex,
@@ -210,10 +217,17 @@ class _Sidebar extends ConsumerWidget {
   }
 }
 
-class AppSidebarContainer extends ConsumerWidget {
+class AppSidebarContainer extends ConsumerStatefulWidget {
   final Widget child;
 
   const AppSidebarContainer({super.key, required this.child});
+
+  @override
+  ConsumerState<AppSidebarContainer> createState() => _AppSidebarContainerState();
+}
+
+class _AppSidebarContainerState extends ConsumerState<AppSidebarContainer> {
+  bool _trafficOpen = false;
 
   void _updateSideBarWidth(
     BuildContext context,
@@ -247,14 +261,18 @@ class AppSidebarContainer extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final navigationState = ref.watch(navigationStateProvider);
     final navigationItems = navigationState.navigationItems;
     final viewMode = navigationState.viewMode;
-    final currentIndex = navigationState.currentIndex;
+    final currentIndex = _trafficOpen ? -1 : navigationState.currentIndex;
+    ref.listen(currentPageLabelProvider, (previous, next) {
+      if (previous != next && _trafficOpen) setState(() => _trafficOpen = false);
+    });
     final page = SurfaceLevel.page.colorOf(context.colorScheme);
     final chrome = context.colorScheme.chromeSurface;
     void onSelected(int index) {
+      if (_trafficOpen) setState(() => _trafficOpen = false);
       _handleToPage(ref, navigationItems[index].label);
     }
 
@@ -278,6 +296,8 @@ class AppSidebarContainer extends ConsumerWidget {
                   currentIndex: currentIndex,
                   viewMode: viewMode,
                   onSelected: onSelected,
+                  onTraffic: () => setState(() => _trafficOpen = true),
+                  trafficSelected: _trafficOpen,
                 ),
               ),
             ),
@@ -292,7 +312,9 @@ class AppSidebarContainer extends ConsumerWidget {
                     context: context,
                     removeLeft: hasSidebar && isLtr,
                     removeRight: hasSidebar && !isLtr,
-                    child: child,
+                    child: _trafficOpen
+                        ? TrafficStatisticsView(onBack: () => setState(() => _trafficOpen = false))
+                        : widget.child,
                   );
                 },
               ),

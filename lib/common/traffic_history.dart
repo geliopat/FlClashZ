@@ -13,6 +13,8 @@ import 'package:path/path.dart' as p;
 /// proxied traffic so changing the statistics preference cannot double-count.
 class RollingTrafficWindow {
   static const minutes = 24 * 60;
+  static const retentionMinutes = 30 * minutes;
+  int? _lastPrunedMinute;
   final _buckets = <int, List<int>>{};
   final _previous = List<int?>.filled(4, null);
 
@@ -26,7 +28,9 @@ class RollingTrafficWindow {
 
   void prune(DateTime at) {
     final now = minute(at);
-    _buckets.removeWhere((key, _) => key <= now - minutes || key > now);
+    if (_lastPrunedMinute == now) return;
+    _lastPrunedMinute = now;
+    _buckets.removeWhere((key, _) => key <= now - retentionMinutes || key > now);
   }
 
   void record(DateTime at, {Traffic? all, Traffic? proxy}) {
@@ -46,16 +50,43 @@ class RollingTrafficWindow {
     }
   }
 
-  Traffic total(DateTime at, {required bool onlyProxy}) {
+  Traffic total(DateTime at, {required bool onlyProxy, int days = 1}) {
+    if (days < 1 || days > 30) throw ArgumentError.value(days, 'days');
     prune(at);
     final offset = onlyProxy ? 2 : 0;
     var up = 0;
     var down = 0;
-    for (final bucket in _buckets.values) {
-      up += bucket[offset];
-      down += bucket[offset + 1];
+    final cutoff = minute(at) - days * minutes;
+    for (final entry in _buckets.entries) {
+      if (entry.key <= cutoff) continue;
+      up += entry.value[offset];
+      down += entry.value[offset + 1];
     }
     return Traffic(up: up, down: down);
+  }
+
+  /// Local calendar-day totals from the retained minute buckets. Days with
+  /// no recorded buckets are omitted, rather than invented as measurements.
+  Map<DateTime, ({Traffic all, Traffic proxy})> daily(DateTime at) {
+    prune(at);
+    final sums = <DateTime, List<int>>{};
+    for (final entry in _buckets.entries) {
+      final local = DateTime.fromMillisecondsSinceEpoch(entry.key * 60000);
+      final day = DateTime(local.year, local.month, local.day);
+      final sum = sums.putIfAbsent(day, () => List.filled(4, 0));
+      for (var i = 0; i < 4; i++) { sum[i] += entry.value[i]; }
+    }
+    return {
+      for (final day in sums.keys.toList()..sort((a, b) => b.compareTo(a)))
+        day: (all: Traffic(up: sums[day]![0], down: sums[day]![1]),
+          proxy: Traffic(up: sums[day]![2], down: sums[day]![3])),
+    };
+  }
+
+  void clear() {
+    _buckets.clear();
+    // Keep the latest cumulative baseline so the next poll cannot restore
+    // erased traffic or count an entire running session again.
   }
 
   Map<String, Object> toJson() => {
@@ -68,7 +99,7 @@ class RollingTrafficWindow {
     for (final entry in json.entries) {
       final key = int.tryParse(entry.key.toString());
       final value = entry.value;
-      if (key == null || key <= now - minutes || key > now ||
+      if (key == null || key <= now - retentionMinutes || key > now ||
           value is! List || value.length != 4 ||
           value.any((element) => element is! int || element < 0)) {
         continue;
@@ -134,6 +165,14 @@ class TrafficHistory {
       _lastSave = now;
       unawaited(flush());
     }
+  }
+
+  Future<void> clearHistory() async {
+    await load();
+    if (_disposed) return;
+    window.clear();
+    revision.value++;
+    await flush();
   }
 
   int beginReset() {

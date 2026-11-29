@@ -50,6 +50,31 @@ void main() {
         const Traffic(up: 510, down: 920));
   });
 
+  test('extended retention preserves 24h semantics and 7/30 day totals', () {
+    final history = RollingTrafficWindow()..resetBaseline();
+    history.record(start, all: const Traffic(up: 10, down: 20),
+        proxy: const Traffic(up: 4, down: 8));
+    final later = start.add(const Duration(days: 8));
+    history.record(later, all: const Traffic(up: 30, down: 60),
+        proxy: const Traffic(up: 10, down: 20));
+    expect(history.total(later, onlyProxy: false, days: 1), const Traffic(up: 20, down: 40));
+    expect(history.total(later, onlyProxy: false, days: 7), const Traffic(up: 20, down: 40));
+    expect(history.total(later, onlyProxy: false, days: 30), const Traffic(up: 30, down: 60));
+    final restored = RollingTrafficWindow()..restore(history.toJson(), later);
+    expect(restored.daily(later).length, 2);
+    expect(restored.total(later, onlyProxy: true, days: 30), const Traffic(up: 10, down: 20));
+    expect(restored.total(start.add(const Duration(days: 30)), onlyProxy: false, days: 30),
+        const Traffic(up: 20, down: 40));
+  });
+
+  test('clearing history retains the cumulative baseline', () {
+    final history = RollingTrafficWindow()..resetBaseline();
+    history.record(start, all: const Traffic(up: 100, down: 200));
+    history.clear();
+    history.record(start, all: const Traffic(up: 101, down: 203));
+    expect(history.total(start, onlyProxy: false), const Traffic(up: 1, down: 3));
+  });
+
   test('first sample after reconnect establishes a baseline', () {
     final history = RollingTrafficWindow();
     history.record(start, all: const Traffic(up: 500, down: 900));

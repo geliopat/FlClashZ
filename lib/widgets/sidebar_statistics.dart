@@ -68,13 +68,15 @@ _Sample _guiSample() {
 }
 
 class SidebarStatistics extends ConsumerStatefulWidget {
-  const SidebarStatistics({super.key, this.onConnections, this.onResources,
-    this.connectionsSelected = false, this.resourcesSelected = false});
+  const SidebarStatistics({super.key, this.onConnections, this.onResources, this.onTraffic,
+    this.connectionsSelected = false, this.resourcesSelected = false, this.trafficSelected = false});
 
   final VoidCallback? onConnections;
   final VoidCallback? onResources;
+  final VoidCallback? onTraffic;
   final bool connectionsSelected;
   final bool resourcesSelected;
+  final bool trafficSelected;
 
   @override
   ConsumerState<SidebarStatistics> createState() => _SidebarStatisticsState();
@@ -282,7 +284,7 @@ class _SidebarStatisticsState extends ConsumerState<SidebarStatistics> {
           _StatisticsSection(
             key: const ValueKey('sidebar-traffic'),
             title: l.traffic, glyph: AppGlyphs.speed, heading: heading,
-            selected: false,
+            onTap: widget.onTraffic, selected: widget.trafficSelected,
             children: [
           _trafficRow(l.forkSidebarSpeed, speed, style, rate: true),
           _trafficRow(l.forkSidebarSession, session, style),
