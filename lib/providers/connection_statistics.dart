@@ -18,6 +18,17 @@ class ConnectionStatisticsSample {
   final DateTime sampledAt;
 }
 
+/// A refresh requests a new sample without disposing the shared feed.
+final connectionStatisticsRefreshProvider =
+    NotifierProvider<ConnectionStatisticsRefresh, int>(ConnectionStatisticsRefresh.new);
+
+class ConnectionStatisticsRefresh extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void request() => state++;
+}
+
 /// One demand-driven UI connection feed per provider container. The core
 /// controller still owns coalescing and invalidation for explicit reads.
 final connectionStatisticsProvider =
@@ -100,6 +111,9 @@ final connectionStatisticsProvider =
       publish(null);
     }
   }
+
+  // Refreshes use the same generation guard and wait for an admitted read.
+  ref.listen(connectionStatisticsRefreshProvider, (_, _) => reconcile());
 
   // Keep one subscription alive across visibility changes rather than
   // replacing it with a completed Stream.value(null).

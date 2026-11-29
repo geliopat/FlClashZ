@@ -106,6 +106,44 @@ void main() {
     }
   });
 
+  testWidgets('explicit refresh retains the shared feed and waits for an active read',
+      (tester) async {
+    final core = _MockCore();
+    final old = Completer<List<TrackerInfo>>();
+    final fresh = Completer<List<TrackerInfo>>();
+    var reads = 0;
+    when(core.getConnections).thenAnswer((_) => ++reads == 1 ? old.future : fresh.future);
+    final controller = CoreController.scoped(core, snapshotMaxAge: Duration.zero);
+    final container = ProviderContainer(overrides: [
+      coreHandlerProvider.overrideWithValue(controller),
+      coreStatusProvider.overrideWithBuild((_, _) => CoreStatus.connected),
+    ]);
+    try {
+      final first = container.listen(connectionStatisticsProvider, (_, _) {});
+      final second = container.listen(connectionStatisticsProvider, (_, _) {});
+      await tester.pump();
+      expect(reads, 1);
+      controller.invalidateConnectionSnapshot();
+      container.read(connectionStatisticsRefreshProvider.notifier).request();
+      container.read(connectionStatisticsRefreshProvider.notifier).request();
+      await tester.pump();
+      expect(reads, 1);
+      old.complete([_connection('obsolete', 'tcp')]);
+      await tester.pump();
+      await tester.pump();
+      expect(reads, 2);
+      expect(first.read().asData?.value, isNull);
+      fresh.complete([_connection('fresh', 'udp')]);
+      await tester.pump();
+      expect(first.read().asData?.value?.snapshot.udp, 1);
+      expect(second.read().asData?.value?.snapshot.tcp, 0);
+      first.close();
+      second.close();
+    } finally {
+      container.dispose();
+    }
+  });
+
   testWidgets('a slow request does not overlap and an error recovers on next tick',
       (tester) async {
     final core = _MockCore();

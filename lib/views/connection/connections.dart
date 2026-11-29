@@ -138,7 +138,7 @@ class _ConnectionsViewState extends ConsumerState<ConnectionsView>
     if (widget.connectionsReader == null) {
       // Closing a connection invalidates the controller cache; ask the shared
       // feed to refresh so every consumer sees the same new sample.
-      ref.invalidate(connectionStatisticsProvider);
+      ref.read(connectionStatisticsRefreshProvider.notifier).request();
       return;
     }
     final trackerInfos = await _readConnections();
