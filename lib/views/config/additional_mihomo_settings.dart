@@ -27,12 +27,23 @@ class AdditionalMihomoSettingsView extends ConsumerWidget {
     'profile.store-fake-ip' => ru ? 'Сохранять Fake IP между перезапусками' : 'Retain fake IP mappings across restarts',
     'geosite-matcher' => ru ? 'Алгоритм сопоставления доменов' : 'Domain matching algorithm',
     'etag-support' => ru ? 'Проверять изменения удалённых ресурсов' : 'Check remote resource changes',
+    'inbound-tfo' => ru ? 'TCP Fast Open для входящих подключений' : 'TCP Fast Open for inbound connections',
+    'lan-allowed-ips' => ru ? 'Разрешённые адреса локальной сети' : 'Allowed LAN addresses',
+    'lan-disallowed-ips' => ru ? 'Запрещённые адреса локальной сети' : 'Blocked LAN addresses',
+    'bind-address' => ru ? 'Адрес прослушивания локальных портов' : 'Bind address for local listeners',
+    'experimental.quic-go-disable-gso' => ru ? 'Отключить QUIC GSO (требуется перезапуск ядра)' : 'Disable QUIC GSO (core restart required)',
+    'experimental.quic-go-disable-ecn' => ru ? 'Отключить QUIC ECN (требуется перезапуск ядра)' : 'Disable QUIC ECN (core restart required)',
+    'experimental.dialer-ip4p-convert' => ru ? 'Преобразовывать адреса IP4P' : 'Convert IP4P addresses',
+    'tun.inet6-address' => ru ? 'IPv6-адреса интерфейса TUN' : 'TUN IPv6 addresses',
+    'tun.loopback-address' => ru ? 'Адреса loopback для TUN' : 'TUN loopback addresses',
+    'tun.endpoint-independent-nat' => ru ? 'NAT UDP независимо от адреса назначения' : 'Endpoint-independent UDP NAT',
+    'tun.icmp-timeout' => ru ? 'Время ожидания ICMP' : 'ICMP timeout',
     _ => path,
   };
 
   bool _belongs(String path) => switch (section) {
     AdditionalMihomoSection.general =>
-        !path.startsWith('tun.'),
+        !path.startsWith('tun.') && path != 'geodata-mode',
     AdditionalMihomoSection.tun => path.startsWith('tun.'),
   };
 

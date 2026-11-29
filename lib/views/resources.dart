@@ -628,8 +628,7 @@ class ProfileResourcesSliver extends ConsumerWidget {
       SliverToBoxAdapter(child: generateSection(
         title: l10n.geoResources,
         items: [
-          ListItem(title: const Text('geodata-mode'),
-            subtitle: Text(geo.geodataMode ? 'true · DAT' : 'false · MMDB')),
+          _ProfileGeoModeItem(profileId: profileId, applied: geo.geodataMode),
           for (final item in geo.resources)
             _ProfileGeoResourceItem(profileId: profileId, item: item,
               key: ValueKey((profileId, item.resource, item.path))),
@@ -638,6 +637,55 @@ class ProfileResourcesSliver extends ConsumerWidget {
       if (data.providers.isNotEmpty)
         ExternalProvidersSliver(providers: data.providers, showUpdateAll: false),
     ]);
+  }
+}
+
+/// Configure the geodata format beside the actual profile resources only.
+class _ProfileGeoModeItem extends ConsumerWidget {
+  const _ProfileGeoModeItem({required this.profileId, required this.applied});
+  final int profileId;
+  final bool applied;
+
+  void _write(WidgetRef ref, bool? value) {
+    ref.read(profilesProvider.notifier).updateProfile(profileId, (profile) {
+      final settings = decodeAdditionalSettings(profile.overrides.additionalSettingsYaml);
+      if (value == null) { settings.remove('geodata-mode'); }
+      else { settings['geodata-mode'] = value; }
+      return profile.copyWith(overrides: profile.overrides.copyWith(
+        additionalSettingsYaml: settings.isEmpty ? '' : yaml.encode(settings)));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(profileProvider(profileId));
+    final source = ref.watch(yamlSectionSourcesProvider);
+    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    final ready = source?.profileId == profileId;
+    bool? local;
+    bool invalid = false;
+    try {
+      local = decodeAdditionalSettings(profile?.overrides.additionalSettingsYaml ?? '')['geodata-mode'] as bool?;
+    } catch (_) { invalid = true; }
+    final inherited = ready && additionalSourceOf(source!.explicit, 'geodata-mode').present;
+    final value = local ?? applied;
+    final row = ListItem<bool>.options(
+      title: Text(ru ? 'Формат геобаз' : 'Geodata format'),
+      subtitle: Text(value != applied
+        ? (ru ? 'geodata-mode · Ожидается применение' : 'geodata-mode · Pending apply')
+        : 'geodata-mode'),
+      options: const [false, true],
+      value: value,
+      textBuilder: (value) => value ? 'DAT' : 'MMDB',
+      onChanged: ready && !invalid && profile != null ? (next) => _write(ref, next) : null,
+    );
+    return ManagedSettingRegion(
+      locked: false, releasable: local != null && !invalid,
+      onTakeOver: () {}, onRelease: () => _write(ref, null),
+      child: inherited && local == null
+        ? TitleBadge(badge: const SettingLock(locked: true), child: row)
+        : row,
+    );
   }
 }
 
