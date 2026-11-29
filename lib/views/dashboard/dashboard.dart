@@ -156,17 +156,12 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
             return DashboardDensityScope(
               density: layout,
               scale: scale,
-              child: platform == SupportPlatform.Windows
-                  ? Column(children: [
-                      Expanded(child: _WideCards(platform: platform, arranged: arranged,
-                        columns: dashboardColumnsOf(room.width), gap: gap)),
-                      Padding(
-                        padding: EdgeInsets.only(bottom: 16 + context.bottomInset),
-                        child: const EngineControlsLayout(vpn: ProviderConnectButton(), zapret: ProviderZapretButton()),
-                      ),
-                    ])
-                  : _WideCards(platform: platform, arranged: arranged,
-                    columns: dashboardColumnsOf(room.width), gap: gap),
+              child: _WideCards(
+                platform: platform,
+                arranged: arranged,
+                columns: dashboardColumnsOf(room.width),
+                gap: gap,
+              ),
             );
           }
           return DashboardDensityScope(
@@ -400,8 +395,15 @@ class _AdaptiveCards extends ConsumerWidget {
         (providerMode && widgets.contains(DashboardWidget.currentOutbound))) {
       for (final group in ref.watch(currentGroupsStateProvider).value) {
         labels.add(group.name);
-        final selected = ref.watch(selectedProxyNameProvider(group.name));
-        if (selected != null) labels.add(selected);
+        final selected = group.type == GroupType.LoadBalance
+            ? group.name
+            : ref.watch(selectedProxyNameProvider(group.name));
+        if (selected != null && selected.isNotEmpty) {
+          final effective = ref.watch(
+            realSelectedProxyStateProvider(selected),
+          ).proxyName;
+          labels.add(effective);
+        }
       }
     }
     if (widgets.contains(DashboardWidget.zapret)) {
