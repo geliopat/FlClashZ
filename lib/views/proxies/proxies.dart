@@ -34,6 +34,39 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
   late final _tabView = ProxiesTabView(key: _proxiesTabKey);
   bool _isTab = false;
 
+  Future<void> _editGroupOrder(BuildContext context) async {
+    final id = ref.read(currentProfileIdProvider);
+    if (id == null) return;
+    final order = ref.read(currentGroupsStateProvider).value.map((g) => g.name).toList();
+    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    final result = await showDialog<List<String>>(context: context, builder: (ctx) =>
+      StatefulBuilder(builder: (ctx, update) => AlertDialog(
+        title: Text(ru ? 'Порядок групп' : 'Group order'),
+        content: SizedBox(width: 400, height: 320, child: ReorderableListView(
+          buildDefaultDragHandles: false,
+          onReorder: (from, to) => update(() {
+            if (to > from) to--;
+            order.insert(to, order.removeAt(from));
+          }),
+          children: [
+            for (final (index, name) in order.indexed)
+              ListTile(key: ValueKey(name), title: Text(name),
+                trailing: ReorderableDragStartListener(index: index,
+                  child: const GlyphIcon(AppGlyphs.dragHandle))),
+          ],
+        )),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, <String>[]),
+            child: Text(ru ? 'Порядок провайдера' : 'Provider order')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.appLocalizations.cancel)),
+          TextButton(onPressed: () => Navigator.pop(ctx, order), child: Text(ctx.appLocalizations.confirm)),
+        ],
+      )));
+    if (result != null && mounted && ref.read(currentProfileIdProvider) == id) {
+      ref.read(proxyGroupOrderProvider.notifier).save(id, result);
+    }
+  }
+
   List<CommonPopupMenuItem> _buildMenuItems(BuildContext context) {
     final appLocalizations = context.appLocalizations;
     final group = ref.watch(proxiesTabControllerStateProvider.select((s) => s.currentGroupName));
@@ -72,6 +105,10 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
           ),
         ),
       ],
+      if (system.isWindows && ref.watch(currentProfileIdProvider) != null)
+        CommonPopupMenuItem(glyph: AppGlyphs.dragHandle,
+          label: ru ? 'Порядок групп' : 'Group order',
+          onPressed: () => _editGroupOrder(context)),
       if (_isTab && !ref.watch(oneGroupProvider))
         CommonPopupMenuItem(
           glyph: AppGlyphs.locate,

@@ -28,6 +28,39 @@ List<Group> indexGroupMembers(List<Group> groups) {
   ];
 }
 
+/// Classify using explicit flags, never infer a country from a server name.
+List<Proxy> defaultProxyOrder(List<Proxy> proxies, List<Group> groups) {
+  final catalog = {for (final group in groups) group.name: group};
+  bool directOnly(String name, Set<String> active) {
+    if (name == 'DIRECT') return true;
+    final group = catalog[name];
+    if (group == null || group.all.isEmpty || !active.add(name)) return false;
+    final result = group.all.every((p) => directOnly(p.name, active));
+    active.remove(name);
+    return result;
+  }
+  final ranks = <String, int>{};
+  int rank(Proxy proxy) => ranks.putIfAbsent(proxy.name, () {
+    if (directOnly(proxy.name, {})) return 0;
+    final country = proxy.name.flagCountryCode;
+    final balance = catalog[proxy.name]?.type == GroupType.LoadBalance;
+    if (balance) return country == 'RU' ? 1 : country == null ? 3 : 2;
+    if (country == 'RU') return 4;
+    if (country != null) return 5;
+    return 6;
+  });
+  String name(Proxy proxy) => proxy.name.replaceAll(
+    RegExp(r'[\u{1F1E6}-\u{1F1FF}]{2}', unicode: true), '').trim().toLowerCase();
+  final indexed = proxies.indexed.toList();
+  indexed.sort((a, b) {
+    final order = rank(a.$2).compareTo(rank(b.$2));
+    if (order != 0) return order;
+    final alphabetical = name(a.$2).compareTo(name(b.$2));
+    return alphabetical != 0 ? alphabetical : a.$1.compareTo(b.$1);
+  });
+  return [for (final item in indexed) item.$2];
+}
+
 List<Group> computeSort({
   required List<Group> groups,
   required ProxiesSortType sortType,
@@ -63,7 +96,7 @@ List<Group> computeSort({
   return groups.map((group) {
     final proxies = group.all;
     final newProxies = switch (sortType) {
-      ProxiesSortType.none => proxies,
+      ProxiesSortType.none => defaultProxyOrder(proxies, groups),
       ProxiesSortType.delay => sortOfDelay(
         groups: groups,
         proxies: proxies,

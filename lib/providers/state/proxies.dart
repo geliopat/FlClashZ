@@ -16,7 +16,15 @@ GroupsState currentGroupsState(Ref ref) {
       (item) => item.hidden == false && !(globalOverride && isGlobal(item)),
     ),
   };
-  return GroupsState(value: shown.map(_withoutSelection).toList());
+  final id = ref.watch(currentProfileIdProvider);
+  final order = ref.watch(proxyGroupOrderProvider)[id];
+  final visible = shown.map(_withoutSelection).toList();
+  if (order == null || order.isEmpty) return GroupsState(value: visible);
+  final byName = {for (final group in visible) group.name: group};
+  return GroupsState(value: [
+    for (final name in order) if (byName.containsKey(name)) byName.remove(name)!,
+    ...byName.values,
+  ]);
 }
 
 Group _withoutSelection(Group group) {
@@ -304,4 +312,55 @@ String? selectedProxyName(Ref ref, String groupName) {
     proxiesStyleSettingProvider.select((state) => state.sortType),
   );
   return (isProxies: isProxies, sortNum: sortNum, sortType: sortType);
+}
+
+
+/// User order is scoped to the profile; empty means the original core order.
+final proxyGroupOrderProvider = NotifierProvider<ProxyGroupOrderController, Map<int, List<String>>>(
+  ProxyGroupOrderController.new,
+);
+
+class ProxyGroupOrderController extends Notifier<Map<int, List<String>>> {
+  int _revision = 0;
+  static const _key = 'proxyGroupOrder.v1';
+  Future<void> _writes = Future.value();
+  @override
+  Map<int, List<String>> build() {
+    unawaited(_load());
+    return const {};
+  }
+
+  Future<void> _load() async {
+    final revision = _revision;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = jsonDecode(prefs.getString(_key) ?? '{}');
+      if (!ref.mounted || revision != _revision || raw is! Map) return;
+      state = {
+        for (final entry in raw.entries)
+          if (int.tryParse(entry.key.toString()) case final int id)
+            if (entry.value is List)
+              id: List<String>.unmodifiable((entry.value as List).whereType<String>().toSet()),
+      };
+    } catch (_) {}
+  }
+
+  void save(int id, List<String> order) {
+    _revision++;
+    final next = Map<int, List<String>>.of(state);
+    if (order.isEmpty) {
+      next.remove(id);
+    } else {
+      next[id] = List<String>.unmodifiable(order.toSet());
+    }
+    state = next;
+    _writes = _writes.then((_) async {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_key, jsonEncode({
+          for (final entry in next.entries) entry.key.toString(): entry.value,
+        }));
+      } catch (_) {}
+    });
+  }
 }
