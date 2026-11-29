@@ -108,7 +108,13 @@ final class CoreReleaseUpdater {
       });
       return prepared;
     } catch (_) {
-      await prepared.dispose();
+      // Cleanup must not replace the original verification/cancellation
+      // error (e.g. an antivirus is temporarily holding the partial file).
+      try {
+        await prepared.dispose();
+      } on FileSystemException {
+        // The normal stale-download cleanup can retry on a later start.
+      }
       rethrow;
     }
   }
