@@ -208,3 +208,12 @@ Follow the permanent [obsolete-functionality and UI integration principles](core
 - All three approved medium-priority requirements must also be implemented and verified, including glow disabled, minimized/tray animation suspension and live material preview.
 - Remove temporary branch-only validation push trigger before merge.
 - Clean stable build, version, signed update manifest, installer/portable SHA256, verify actual release assets/updater.
+
+## 1.2.1 follow-up — approved dashboard design (after existing fixes)
+
+Complete the previous acceptance items first. The following supersede conflicting older UI requirements, not the existing release gates.
+
+- [ ] Remove duplicate profile/global settings without removing independent defaults or profile override semantics. The active profile's geodata-mode has one editor beside its resources; preserve previous stored overrides and the distinct geodata-loader setting.
+- [ ] Dashboard widgets share the preferred width of the widest widget's content, constrained by the available workspace. Use two columns when two preferred-width widgets plus spacing fit, otherwise one; center the layout, cap expansion to content, keep independent natural heights, and adapt to window resizing, font scaling, long translations, DPI and hidden IP settings. Preserve widget ordering, editing and existing visibility rules.
+- [ ] Replace the oversized proxy-group cards with one compact widget listing each visible group: selected outbound flag first, group name, effective selected server on the secondary line, optional IP only when allowed, and latency on the right. Use the actual selected outbound, no inferred flag or fabricated IP; for a balancer without a fixed selection show its own name. Preserve group selection and delay testing. Follow provider order and user reorder, retain ProviderMode and all existing routing/ownership semantics.
+- [ ] Regression coverage for both columns/one column, width cap, long names, IP privacy, DIRECT, nested groups and dynamic balancers; verify actual Windows UI before release.
