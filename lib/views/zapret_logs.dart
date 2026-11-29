@@ -85,6 +85,30 @@ bool sameZapretLogs(List<HelperZapretLog> a, List<HelperZapretLog> b) {
   return true;
 }
 
+/// The helper returns all retained rotated files (bounded to 8 MiB). Copy
+/// independently of the 10,000-row display cap and selected level/search.
+String fullJournalClipboardText(String archive, {required bool zapretOnly}) {
+  final output = StringBuffer();
+  for (final line in const LineSplitter().convert(archive)) {
+    if (line.isEmpty) continue;
+    try {
+      final decoded = jsonDecode(line);
+      final log = HelperZapretLog.fromJson(decoded);
+      final component = decoded is Map ? decoded['component']?.toString() ?? 'Zapret' : 'Zapret';
+      if (zapretOnly && component != 'Zapret') continue;
+      output.writeln('[${log.time.toLocal()}] [$component] [${log.level}] ${log.message}');
+    } catch (_) {
+      // Preserve an unparseable entry rather than silently deleting it.
+      // On component-specific pages do not disclose unrelated raw entries.
+      if (!zapretOnly) output.writeln(line);
+    }
+  }
+  return output.toString();
+}
+
+String _clipboardFromArchive(({String archive, bool zapretOnly}) request) =>
+    fullJournalClipboardText(request.archive, zapretOnly: request.zapretOnly);
+
 List<_JournalEntry> _parseArchive(String archive) {
   final events = Queue<_JournalEntry>();
   for (final line in const LineSplitter().convert(archive)) {
@@ -363,11 +387,20 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
         IconButtonData(glyph: AppGlyphs.copy,
           tooltip: Localizations.localeOf(context).languageCode == 'ru' ? 'Копировать весь журнал' : 'Copy entire log',
           onPressed: () async {
-            final entries = _tab == 0
-              ? <_JournalEntry>[for (final log in _logs) (log: log, component: 'Zapret')]
-              : (await _loadArchive()).entries;
-            await Clipboard.setData(ClipboardData(text: entries.map((entry) =>
-              '[${entry.log.time.toLocal()}] [${entry.component}] [${entry.log.level}] ${entry.log.message}').join('\n')));
+            try {
+              final archive = await helperClient.zapretLogArchive();
+              var text = await compute(_clipboardFromArchive, (archive: archive, zapretOnly: _tab == 0));
+              if (widget.crashOnly) {
+                text += await crashFileLogger.retainedText(maxBytes: 16 * 1024 * 1024);
+              }
+              if (!mounted) return;
+              await Clipboard.setData(ClipboardData(text: text));
+            } catch (_) {
+              if (mounted) dialogs.showNotifier(
+                Localizations.localeOf(context).languageCode == 'ru'
+                  ? 'Не удалось скопировать весь журнал' : 'Could not copy the entire log',
+                level: MessageLevel.error);
+            }
           }),
         IconButtonData(glyph: AppGlyphs.refresh, tooltip: l.update,
           onPressed: () {
