@@ -79,6 +79,46 @@ func TestForwardingTunnelsListenOnlyWhileRunning(t *testing.T) {
 	}
 }
 
+// Listener transitions must cancel the admitted measurement without
+// permanently disabling manual probes when the VPN is stopped.
+func TestListenerTransitionsCancelSpeedProbe(t *testing.T) {
+	cfg := &config.Config{
+		General: &config.General{Inbound: config.Inbound{BindAddress: "*"}},
+	}
+	withCurrentConfig(t, cfg)
+	stopAfter(t)
+
+	func() {
+		ctx, finish := speedCancels.begin("listener-start")
+		defer finish()
+		if !handleStartListener() {
+			t.Fatal("start listener failed")
+		}
+		if ctx.Err() == nil {
+			t.Fatal("starting listeners retained the previous speed measurement")
+		}
+	}()
+	func() {
+		ctx, finish := speedCancels.begin("listener-stop")
+		defer finish()
+		if ctx.Err() != nil {
+			t.Fatal("new measurement was incorrectly cancelled")
+		}
+		if !handleStopListener() {
+			t.Fatal("stop listener failed")
+		}
+		if ctx.Err() == nil {
+			t.Fatal("stopping listeners retained the previous speed measurement")
+		}
+	}()
+
+	manual, finishManual := speedCancels.begin("listener-stopped-manual")
+	defer finishManual()
+	if manual.Err() != nil {
+		t.Fatal("stopped listeners prevented a new manual measurement")
+	}
+}
+
 func mixedConfig(t *testing.T, port int) *config.Config {
 	t.Helper()
 	return parsedConfig(t, func(raw *config.RawConfig) { raw.MixedPort = port })
