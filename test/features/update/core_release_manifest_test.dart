@@ -182,6 +182,24 @@ void main() {
     expect(available('v1.19.34-z.4', running: {...identity, 'engineRevision': 'unknown'}), isTrue);
   });
 
+  test('bundled Z5 reports the adapter version even with the Z4 engine pin', () {
+    final identity = <String, dynamic>{
+      'version': '',
+      'bundledVersion': 'v1.19.34-z.5',
+      'engineRevision': '60e54c2047e0fc8cc08940189ded5b5842fa8d5b',
+    };
+    expect(runningCoreReleaseVersion(identity)?.value, 'v1.19.34-z.5');
+    expect(isNewCoreRelease(
+      offered: CoreReleaseVersion.parse('v1.19.34-z.5'),
+      bundledMihomo: 'v1.19.34', runningIdentity: identity), isFalse);
+    expect(isNewCoreRelease(
+      offered: CoreReleaseVersion.parse('v1.19.34-z.6'),
+      bundledMihomo: 'v1.19.34', runningIdentity: identity), isTrue);
+    expect(runningCoreReleaseVersion({...identity, 'bundledVersion': ''}), isNull);
+    expect(runningCoreReleaseVersion({...identity, 'version': 'v1.19.34-z.6'})?.value,
+      'v1.19.34-z.6');
+  });
+
   test('orders independent revisions numerically', () {
     final a = CoreReleaseVersion.parse('v1.19.34-z.9');
     final b = CoreReleaseVersion.parse('v1.19.34-z.10');

@@ -231,6 +231,9 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
     final appLocalizations = context.appLocalizations;
     final speedBusy = system.isWindows && ref.watch(speedTestProvider.select((state) => state.busy));
     final speedAvailable = system.isWindows && ref.watch(coreStatusProvider) == CoreStatus.connected;
+    final speedStopping = system.isWindows && ref.watch(speedTestProvider.select((state) => state.stopping));
+    final supportsActiveCancel = system.isWindows &&
+        ref.read(coreActionProvider.notifier).supportsSpeedTestCancel;
     final barActions = [
       if (!picker) ...[
         if (ref.watch(globalModeAllowedProvider))
@@ -257,9 +260,11 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
           IconButtonData(
             glyph: speedBusy ? AppGlyphs.stopCircle : AppGlyphs.speed,
             tooltip: speedBusy
-                ? (Localizations.localeOf(context).languageCode == 'ru' ? 'Остановить тесты скорости' : 'Stop speed tests')
+                ? (Localizations.localeOf(context).languageCode == 'ru'
+                    ? (speedStopping ? 'Остановка измерения' : supportsActiveCancel ? 'Остановить тесты скорости' : 'Остановить очередь тестов')
+                    : (speedStopping ? 'Stopping measurement' : supportsActiveCancel ? 'Stop speed tests' : 'Stop queued tests'))
                 : appLocalizations.forkSpeedTestAll,
-            onPressed: speedBusy ? () => ref.read(speedTestProvider.notifier).stop()
+            onPressed: speedBusy ? (speedStopping ? null : () => ref.read(speedTestProvider.notifier).stop())
                 : !speedAvailable ? null : () => ref.read(speedTestProvider.notifier).testAll(),
           ),
       ],

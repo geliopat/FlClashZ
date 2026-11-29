@@ -87,7 +87,9 @@ class CoreAction extends _$CoreAction {
     final selected = await coreReleaseSelection.selectedForLaunch();
     final capabilities = await _core.getCoreCapabilities();
     final identity = await _core.getCoreIdentity();
-    final missing = requiredCapabilitiesForCoreRelease(selected?.version).difference(capabilities);
+    final missing = requiredCapabilitiesForCoreRelease(
+      selected?.version ?? runningCoreReleaseVersion(identity),
+    ).difference(capabilities);
     if (missing.isNotEmpty || identity == null) {
       throw StateError('Incompatible core adapter: missing ${missing.join(', ')}');
     }

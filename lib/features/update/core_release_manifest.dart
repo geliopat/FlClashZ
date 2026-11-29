@@ -82,8 +82,11 @@ CoreReleaseVersion? runningCoreReleaseVersion(Map<String, dynamic>? identity) {
   if (identity == null) return null;
   final raw = identity['version'];
   if (raw is! String) return null;
-  final version = raw.isNotEmpty ? raw : bundledCoreReleaseBaselines[identity['engineRevision']];
-  if (version == null) return null;
+  // New bundled adapters report their own revision, which can change even
+  // with the same engine SHA. Only legacy identities may use the Z4 map.
+  final version = raw.isNotEmpty ? raw : identity.containsKey('bundledVersion')
+      ? identity['bundledVersion'] : bundledCoreReleaseBaselines[identity['engineRevision']];
+  if (version is! String || version.isEmpty) return null;
   try {
     return CoreReleaseVersion.parse(version);
   } on FormatException {

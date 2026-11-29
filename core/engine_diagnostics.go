@@ -25,12 +25,20 @@ type engineDiagnosticsSnapshot struct {
 // Build identity is set exactly once by the desktop entrypoint before IPC starts.
 var buildIdentity struct {
 	Version string `json:"version"`
+	BundledVersion string `json:"bundledVersion"`
 	EngineRevision string `json:"engineRevision"`
 	HostRevision string `json:"hostRevision"`
 }
 
 func SetBuildIdentity(version, engine, host string) {
 	buildIdentity.Version = version
+    buildIdentity.BundledVersion = ""
+    // A host-only release can share the engine SHA with its predecessor.
+    // Identify this compiled adapter's bundled baseline explicitly, and
+    // only for its reviewed engine pin. Standalone releases keep Version.
+    if version == "" && engine == "60e54c2047e0fc8cc08940189ded5b5842fa8d5b" {
+        buildIdentity.BundledVersion = "v1.19.34-z.5"
+    }
 	buildIdentity.EngineRevision = engine
 	buildIdentity.HostRevision = host
 }

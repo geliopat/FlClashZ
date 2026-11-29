@@ -145,11 +145,12 @@ Set<String> speedTestTargets(List<Group> groups) {
 
 class SpeedTestState {
   const SpeedTestState({this.pending = const {}, this.running,
-    this.results = const {}, this.busy = false});
+    this.results = const {}, this.busy = false, this.stopping = false});
   final Set<String> pending;
   final String? running;
   final Map<String, ProxySpeedResult> results;
   final bool busy;
+  final bool stopping;
 }
 
 final speedTestProvider = NotifierProvider<SpeedTestController, SpeedTestState>(
@@ -164,7 +165,7 @@ class SpeedTestController extends Notifier<SpeedTestState> {
   SpeedTestState build() {
     ref.listen(currentProfileIdProvider, (_, _) => _invalidate());
     ref.listen(coreStatusProvider, (_, status) {
-      if (status != CoreStatus.connected) stop();
+      if (status != CoreStatus.connected) _invalidate();
     });
     ref.listen(speedTestSettingsProvider, (_, _) => stop());
     return const SpeedTestState();
@@ -172,7 +173,7 @@ class SpeedTestController extends Notifier<SpeedTestState> {
 
   void _invalidate() {
     stop();
-    state = SpeedTestState(busy: state.busy);
+    state = SpeedTestState(busy: state.busy, stopping: state.stopping);
   }
 
   void stop() {
@@ -180,7 +181,8 @@ class SpeedTestController extends Notifier<SpeedTestState> {
     _stopping = true;
     _generation++;
     final id = _activeRequestId;
-    state = SpeedTestState(running: state.running, results: state.results, busy: true);
+    state = SpeedTestState(running: state.running, results: state.results,
+        busy: true, stopping: true);
     if (id != null && ref.read(coreStatusProvider) == CoreStatus.connected) {
       unawaited(_cancelActive(id));
     }
@@ -241,6 +243,9 @@ class SpeedTestController extends Notifier<SpeedTestState> {
         if (!ref.mounted || generation != _generation) break;
         state = SpeedTestState(pending: {...pending}, running: name,
             results: {...results}, busy: true);
+        // A synchronous listener can stop or invalidate on the running-state
+        // notification. Never dispatch a new request for a stopped generation.
+        if (!ref.mounted || generation != _generation) break;
         ProxySpeedResult? result;
         final supportsCancel = ref.read(coreActionProvider.notifier)
             .supportsSpeedTestCancel;
