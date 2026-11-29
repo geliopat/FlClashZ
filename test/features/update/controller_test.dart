@@ -269,6 +269,34 @@ void main() {
     expect(await files(), isEmpty);
   });
 
+  test('rechecks admission after verification before handing off installer', () async {
+    final verifying = Completer<void>();
+    final releaseHash = Completer<void>();
+    var hold = false;
+    final update = controller(hash: (path) async {
+      if (hold) {
+        verifying.complete();
+        await releaseHash.future;
+      }
+      return sha256OfFile(path);
+    });
+    addTearDown(update.dispose);
+    await update.download();
+    expect(update.value.phase, UpdatePhase.ready);
+    hold = true;
+    final installation = update.install();
+    try {
+      await verifying.future.timeout(const Duration(seconds: 5));
+      blocker = UpdateErrorKind.busy;
+    } finally {
+      releaseHash.complete();
+      await installation;
+    }
+    expect(platform.installCalls, 0);
+    expect(update.value.phase, UpdatePhase.ready);
+    expect(update.value.error?.kind, UpdateErrorKind.busy);
+  });
+
   test('a blocker keeps the download and explains itself', () async {
     final update = controller();
     await update.download();

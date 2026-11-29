@@ -12,17 +12,10 @@ class CommonAction extends _$CommonAction {
   bool _trayOperationInProgress = false;
   Future<bool>? _componentUpdate;
   bool _componentUpdateManual = false;
-  int _updateSourceGeneration = 0;
+
 
   @override
   void build() {
-    ref.listen(currentProfileProvider.select((profile) => (
-      profile?.headers.updateManifestUrl,
-      profile?.headers.preUpdateManifestUrl,
-      profile?.headers.coreUpdateManifestUrl,
-    )), (previous, next) {
-      if (previous != next) _updateSourceGeneration++;
-    });
     ref.listen(coreStatusProvider, (previous, next) {
       if (previous != next) _trafficCoreGeneration++;
     });
@@ -288,9 +281,17 @@ class CommonAction extends _$CommonAction {
       runningIdentity: identity, committed: journal.current?.version);
   }
 
+  (String?, String?, String?) _updateSources() {
+    final headers = ref.read(currentProfileProvider)?.headers;
+    return (headers?.updateManifestUrl, headers?.preUpdateManifestUrl,
+      headers?.coreUpdateManifestUrl);
+  }
+
   Future<bool> _checkComponentUpdates() async {
-    final sourceGeneration = _updateSourceGeneration;
-    bool current() => ref.mounted && sourceGeneration == _updateSourceGeneration &&
+    // Do not initialize the profile database just to construct CommonAction.
+    // Capture source identity when a real update check starts.
+    final sources = _updateSources();
+    bool current() => ref.mounted && sources == _updateSources() &&
         !ref.read(systemActionProvider.notifier).isExiting;
     final ru = Intl.getCurrentLocale().split(RegExp(r'[-_]')).first == 'ru';
     String tr(String russian, String english) => ru ? russian : english;
@@ -382,7 +383,8 @@ class CommonAction extends _$CommonAction {
     // A failed core update must not discard the independently approved client.
     if (coreOffer != null) await _installCoreOffer(updater, coreOffer, ru: ru, current: current);
     if (clientOffer != null && current()) {
-      await checkUpdateResultHandle(data: clientOffer, isUser: isUser, approved: true);
+      await checkUpdateResultHandle(data: clientOffer, isUser: isUser,
+        approved: true, isCurrent: current);
     }
     return true;
   }
@@ -484,12 +486,13 @@ class CommonAction extends _$CommonAction {
     Map<String, dynamic>? data,
     bool isUser = false,
     bool approved = false,
+    bool Function()? isCurrent,
   }) async {
     if (data != null) {
       final context = globalState.navigatorKey.currentContext!;
       final notes = _releaseSpan(context, data['body'] as String?);
       final platform = await _updatePlatform();
-      if (!context.mounted || !ref.mounted) return;
+      if (!context.mounted || !ref.mounted || isCurrent?.call() == false) return;
       final required = data['_required'] == true;
       final downloader = UpdateDownloader(root: _updateCacheRoot);
       await dialogs.showCommonDialog<void>(
@@ -518,7 +521,15 @@ class CommonAction extends _$CommonAction {
               repository: repository,
               pre: globalState.isPre,
               manifest: data['_isManifest'] == true,
-              installBlocker: _updateInstallBlocker,
+              installBlocker: () {
+                if (isCurrent?.call() == false) {
+                  dialogs.showNotifier(Intl.getCurrentLocale().startsWith('ru')
+                    ? 'Источник обновлений изменился. Повторите проверку.'
+                    : 'Update source changed. Check again.');
+                  return UpdateErrorKind.busy;
+                }
+                return _updateInstallBlocker();
+              },
             );
             app?.onPackageInstallStatus = controller.onInstallStatus;
             return controller;

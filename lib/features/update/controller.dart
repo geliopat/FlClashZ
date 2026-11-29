@@ -245,6 +245,13 @@ class UpdateController extends ValueNotifier<UpdateState> {
     try {
       await _verifyAgain(file);
       _ensureCurrent(run);
+      // Hashing and platform verification may take time. A profile/source,
+      // lifecycle or safe-mode change can revoke admission during that wait.
+      final lateBlocker = installBlocker();
+      if (lateBlocker != null) {
+        _readyAgain(run, UpdateException(lateBlocker));
+        return;
+      }
       final result = await platform.install(file);
       if (run == _run && !_disposed) {
         value = UpdateState(UpdatePhase.done, result: result);
