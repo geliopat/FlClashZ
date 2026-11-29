@@ -70,6 +70,19 @@ jobs:
           (( size <= 300*1024*1024 ))
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/reviewed-core.zip"
           printf '%s  %s\n' "${digest#sha256:}" "$RUNNER_TEMP/reviewed-core.zip" | sha256sum --check --status
+          receipt_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/artifacts?per_page=100" | jq -er --arg name "develop-signed-acceptance-$attempt" '[.artifacts[] | select(.name == $name and .expired == false)] | select(length == 1) | .[0].id')
+          [[ "$receipt_id" =~ ^[1-9][0-9]*$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$receipt_id/zip" > "$RUNNER_TEMP/signed-receipt.zip"
+          python3 - <<'PY'
+          import os, pathlib, zipfile
+          root = pathlib.Path(os.environ["RUNNER_TEMP"])
+          with zipfile.ZipFile(root / "signed-receipt.zip") as z:
+              entries = z.infolist()
+              if len(entries) != 1 or entries[0].filename != "signed-acceptance.json" or not 0 < entries[0].file_size <= 16384:
+                  raise SystemExit("Unexpected signed acceptance receipt")
+              (root / "signed-acceptance.json").write_bytes(z.read(entries[0]))
+          PY
+          jq -e --arg host "$HOST_SHA" --arg engine "$ENGINE_SHA" --arg version "$CORE_VERSION" --arg run "$SOURCE_RUN" --arg attempt "$attempt" '.host == $host and .engine == $engine and .version == $version and .run == $run and .attempt == $attempt and (.binary_hash | test("^[0-9a-f]{64}$")) and (.full_run | test("^[1-9][0-9]*$"))' "$RUNNER_TEMP/signed-acceptance.json" >/dev/null
           echo "SIGNED_ARTIFACT=$id" >> "$GITHUB_ENV"
           echo "SIGNED_ARTIFACT_DIGEST=$digest" >> "$GITHUB_ENV"
           mkdir "$RUNNER_TEMP/reviewed-core"
@@ -96,7 +109,6 @@ jobs:
       - name: Reverify exact signed binary without signing again
         id: verify
         env:
-          CORE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
           PIN: ${{ vars.FLCLASHZ_UPDATE_PUBLIC_KEY }}
         shell: bash
         run: |
@@ -110,12 +122,13 @@ jobs:
           f = root / "FlClashCore.exe"
           with f.open("rb") as stream:
               if hashlib.file_digest(stream,"sha256").hexdigest() != m["sha256"] or f.stat().st_size != m["size"]: raise SystemExit("Binary mismatch")
-          seed = base64.b64decode(os.environ["CORE_SIGNING_KEY"].strip(),validate=True)
-          if len(seed) != 32: raise SystemExit("Invalid signing seed")
-          pub = subprocess.run(["openssl","pkey","-inform","DER","-pubout","-outform","DER"],input=bytes.fromhex("302e020100300506032b657004220420")+seed,capture_output=True,check=True).stdout
-          if len(pub)!=44 or not pub.startswith(bytes.fromhex("302a300506032b6570032100")): raise SystemExit("Invalid public key")
-          key=base64.b64encode(pub[-32:]).decode()
+          receipt = json.loads((root.parent / "signed-acceptance.json").read_text())
+          key = receipt["public_key"]
+          key_bytes = base64.b64decode(key, validate=True)
+          if len(key_bytes) != 32 or base64.b64encode(key_bytes).decode() != key: raise SystemExit("Invalid public key")
+          if receipt["binary_hash"] != m["sha256"]: raise SystemExit("Signed acceptance hash mismatch")
           if os.environ["PIN"].strip() and os.environ["PIN"].strip()!=key: raise SystemExit("Public key mismatch")
+          pub = bytes.fromhex("302a300506032b6570032100") + key_bytes
           fields="schema product version mihomoVersion engineRevision hostRevision ipcRevision os arch name size sha256".split()
           msg=("flclashz-core-manifest-v1\n"+"\n".join(str(m[k]) for k in fields)+"\n").encode()
           with tempfile.TemporaryDirectory() as temp:

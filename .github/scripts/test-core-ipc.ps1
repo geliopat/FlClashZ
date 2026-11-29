@@ -69,31 +69,7 @@ try {
     $status = Invoke-Core 'getScopedGeoUpdateStatus' @{scope='profile'; 'profile-id'=1; type='MMDB'; 'request-id'='smoke-missing'}
     if ($null -ne $status) { throw 'Unknown request unexpectedly exists' }
   }
-  if ($Version -match '-z\.(\d+)
-  if ($started -ne $false) { throw 'Core started listeners without an accepted profile' }
-  $settings = Invoke-Core 'setEngineDiagnostics' @{closedFlowCapacity=8; chainDiagnostics=$true}
-  if ($settings.closedFlowCapacity -ne 8 -or !$settings.chainDiagnostics) { throw 'Native settings not applied' }
-  $snapshot = Invoke-Core 'getEngineDiagnostics'
-  if ($snapshot.settings.closedFlowCapacity -ne 8 -or $null -eq $snapshot.closed -or $null -eq $snapshot.chains) { throw 'Invalid native snapshot' }
-  $invalid = Invoke-Core 'setEngineDiagnostics' @{closedFlowCapacity=1025; chainDiagnostics=$false} -ExpectError
-  $snapshot = Invoke-Core 'getEngineDiagnostics'
-  if ($snapshot.settings.closedFlowCapacity -ne 8 -or !$snapshot.settings.chainDiagnostics) { throw 'Invalid request mutated diagnostic settings' }
-  $chain = Invoke-Core 'getChainHealth'
-  if (!$chain.available -or $null -eq $chain.owners -or $null -eq $chain.jobs) { throw 'Native chain contract unavailable' }
-  $unknown = Invoke-Core 'unknown-smoke-method' -ExpectError
-  if ($unknown.code -cne 'not_implemented') { throw 'Unexpected unknown method contract' }
-  $settings = Invoke-Core 'setEngineDiagnostics' @{closedFlowCapacity=0; chainDiagnostics=$false}
-  if ($settings.closedFlowCapacity -ne 0 -or $settings.chainDiagnostics) { throw 'Native diagnostics did not stop' }
-  Write-Host 'Real Windows named-pipe identity, capabilities, native settings, bounds and error contracts passed.'
-} finally {
-  $pipe.Dispose()
-  if ($process) {
-    if (!$process.WaitForExit(10000)) { $process.Kill($true); $process.WaitForExit(); throw 'Core failed to exit after pipe closure' }
-    if ($process.ExitCode -ne 0) { throw "Core exited with $($process.ExitCode)" }
-    $process.Dispose()
-  }
-}
- -and [bigint]$Matches[1] -ge 5) {
+  if ($Version -match '-z\.(\d+)$' -and [bigint]$Matches[1] -ge 5) {
     if ($capabilities -cnotcontains 'speed-test-cancel-v1') { throw 'Missing speed test cancellation capability' }
     $speedId = 'smoke-' + [Guid]::NewGuid().ToString('N')
     if ((Invoke-Core 'cancelSpeedTest' $speedId) -ne $true) { throw 'Cancellation RPC rejected valid ID' }

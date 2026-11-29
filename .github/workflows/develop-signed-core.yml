@@ -168,6 +168,7 @@ jobs:
     timeout-minutes: 15
     outputs:
       public_key: ${{ steps.sign.outputs.public_key }}
+      binary_hash: ${{ steps.sign.outputs.binary_hash }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -218,6 +219,7 @@ jobs:
                   raise SystemExit("Signed binary mismatch")
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               out.write("public_key=" + base64.b64encode(pub[-32:]).decode() + "\n")
+              out.write("binary_hash=" + m["sha256"] + "\n")
           PY
       - uses: actions/upload-artifact@v6
         with:
@@ -261,4 +263,21 @@ jobs:
     needs: [preflight, core, sign, signed-system, installer]
     runs-on: ubuntu-24.04
     steps:
+      - name: Record signed acceptance identity
+        env:
+          ENGINE: ${{ needs.preflight.outputs.engine }}
+          PUBLIC_KEY: ${{ needs.sign.outputs.public_key }}
+          BINARY_HASH: ${{ needs.sign.outputs.binary_hash }}
+          FULL_RUN: ${{ inputs.validation_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$BINARY_HASH" =~ ^[0-9a-f]{64}$ ]]
+          jq -n --arg host "$HOST_SHA" --arg engine "$ENGINE" --arg version "$CORE_VERSION" --arg key "$PUBLIC_KEY" --arg hash "$BINARY_HASH" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg full_run "$FULL_RUN" '{host:$host,engine:$engine,version:$version,public_key:$key,binary_hash:$hash,run:$run,attempt:$attempt,full_run:$full_run}' > "$RUNNER_TEMP/signed-acceptance.json"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: develop-signed-acceptance-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/signed-acceptance.json
+          if-no-files-found: error
+          retention-days: 7
       - run: echo 'Signed core and Windows packaging candidate checks passed; no release was published.' >> "$GITHUB_STEP_SUMMARY"
