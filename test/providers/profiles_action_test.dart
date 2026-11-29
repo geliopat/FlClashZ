@@ -28,6 +28,13 @@ import '../helpers/test_profiles.dart';
 
 class _MockCoreHandlerInterface extends Mock implements CoreHandlerInterface {}
 
+class _ExitAwareSystemAction extends SystemAction {
+  bool exiting = false;
+
+  @override
+  bool get exitRequested => exiting;
+}
+
 /// Answers each download from [answers] in order; an exception is thrown.
 class _ScriptedProfilesAction extends ProfilesAction {
   final List<Object> answers;
@@ -317,6 +324,7 @@ void main() {
       Profile profile,
       List<Object> answers, {
       void Function()? onWait,
+      _ExitAwareSystemAction? exit,
     }) {
       final setupAction = ApplyRecordingSetupAction();
       container = ProviderContainer(
@@ -327,6 +335,7 @@ void main() {
             () => _ScriptedProfilesAction(answers, onWait: onWait),
           ),
           setupActionProvider.overrideWith(() => setupAction),
+          if (exit != null) systemActionProvider.overrideWith(() => exit),
         ],
       );
       addTearDown(container.dispose);
@@ -392,6 +401,35 @@ void main() {
 
       expect(await action.autoUpdateProfiles(), {profile.id});
       expect(action.downloads, 2);
+    });
+
+    test('exit requested during backoff prevents further automatic fetches', () async {
+      final exit = _ExitAwareSystemAction();
+      final (action, _) = host(
+        subscription(),
+        [_unreachable(), 'ok'],
+        exit: exit,
+        onWait: () => exit.exiting = true,
+      );
+
+      expect(await action.autoUpdateProfiles(), isEmpty);
+      expect(action.downloads, 1);
+      await action.autoUpdateProfiles();
+      await action.refreshCurrentProfileAfterStart();
+      expect(action.downloads, 1);
+    });
+
+    test('exit already requested skips the startup subscription refresh', () async {
+      final exit = _ExitAwareSystemAction()..exiting = true;
+      final (action, _) = host(
+        subscription(age: const Duration(hours: 1)),
+        ['ok'],
+        exit: exit,
+      );
+
+      expect(await action.autoUpdateProfiles(), isEmpty);
+      await action.refreshCurrentProfileAfterStart();
+      expect(action.downloads, 0);
     });
 
     test('a profile deleted during the backoff is left alone', () async {

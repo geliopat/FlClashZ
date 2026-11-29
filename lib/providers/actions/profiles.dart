@@ -57,8 +57,12 @@ class ProfilesAction extends _$ProfilesAction {
 
   Future<Set<int>>? _autoUpdating;
 
+  bool get _backgroundRefreshAllowed =>
+      ref.mounted && !ref.read(systemActionProvider.notifier).exitRequested;
+
   /// A pass still under way is joined: its retries can outlast the timer.
   Future<Set<int>> autoUpdateProfiles() {
+    if (!_backgroundRefreshAllowed) return Future.value(<int>{});
     return _autoUpdating ??= _autoUpdateProfiles().whenComplete(
       () => _autoUpdating = null,
     );
@@ -69,6 +73,7 @@ class ProfilesAction extends _$ProfilesAction {
     for (final id in [
       for (final profile in ref.read(profilesProvider)) profile.id,
     ]) {
+      if (!_backgroundRefreshAllowed) break;
       final profile = ref.read(profilesProvider).getProfile(id);
       if (profile == null || !profile.autoUpdate) continue;
       if (profile.isAutoUpdateDue == false || profile.type != ProfileType.url) {
@@ -87,6 +92,7 @@ class ProfilesAction extends _$ProfilesAction {
   Future<void> refreshCurrentProfileAfterStart({
     Set<int> refreshed = const {},
   }) async {
+    if (!_backgroundRefreshAllowed) return;
     final profile = ref.read(currentProfileProvider);
     if (profile == null ||
         !profile.autoUpdate ||
@@ -110,6 +116,7 @@ class ProfilesAction extends _$ProfilesAction {
   Future<bool> _updateWithRetry(int id) async {
     final since = ref.read(profilesProvider).getProfile(id)?.lastUpdateDate;
     for (var attempt = 0; ; attempt++) {
+      if (!_backgroundRefreshAllowed) return false;
       final profile = ref.read(profilesProvider).getProfile(id);
       if (profile == null || !profile.autoUpdate) {
         return false;
@@ -122,7 +129,8 @@ class ProfilesAction extends _$ProfilesAction {
         return true;
       } catch (error) {
         commonPrint.log(compactError(error), logLevel: LogLevel.warning);
-        if (attempt >= updateRetryDelays.length ||
+        if (!_backgroundRefreshAllowed ||
+            attempt >= updateRetryDelays.length ||
             !isTransientNetworkError(error)) {
           return false;
         }
