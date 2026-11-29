@@ -288,3 +288,17 @@ jobs:
             throw "Full validation not accepted: $($results -join ', ')"
           }
           'Full candidate validation passed. This does not authorize publication or replace signed-core and installer acceptance.' >> $env:GITHUB_STEP_SUMMARY
+      - name: Record exact full acceptance identity
+        shell: pwsh
+        env:
+          ENGINE: ${{ needs.preflight.outputs.engine }}
+          VERSION: ${{ needs.preflight.outputs.version }}
+        run: |
+          @{ host=$env:GITHUB_SHA; engine=$env:ENGINE; version=$env:VERSION; scope='full'; run=$env:GITHUB_RUN_ID; attempt=$env:GITHUB_RUN_ATTEMPT } |
+            ConvertTo-Json -Compress | Set-Content -Encoding utf8NoBOM "$env:RUNNER_TEMP/full-acceptance.json"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: develop-full-acceptance-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/full-acceptance.json
+          if-no-files-found: error
+          retention-days: 14
