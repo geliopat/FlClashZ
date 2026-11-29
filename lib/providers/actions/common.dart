@@ -381,7 +381,8 @@ class CommonAction extends _$CommonAction {
     if (approved != true || !current()) return true;
     // The core goes first: the client installer may exit the application.
     // A failed core update must not discard the independently approved client.
-    if (coreOffer != null) await _installCoreOffer(updater, coreOffer, ru: ru, current: current);
+    if (coreOffer != null && await _installCoreOffer(updater, coreOffer,
+        ru: ru, current: current, hasClientUpdate: clientOffer != null)) return true;
     if (clientOffer != null && current()) {
       await checkUpdateResultHandle(data: clientOffer, isUser: isUser,
         approved: true, isCurrent: current);
@@ -389,30 +390,54 @@ class CommonAction extends _$CommonAction {
     return true;
   }
 
-  Future<void> _installCoreOffer(CoreReleaseUpdater updater, CoreReleaseOffer offer,
-      {required bool ru, required bool Function() current}) async {
+  /// True means an explicit cancellation: do not start the next component.
+  /// An independently failed core update does not discard an approved client.
+  Future<bool> _installCoreOffer(CoreReleaseUpdater updater, CoreReleaseOffer offer,
+      {required bool ru, required bool Function() current, required bool hasClientUpdate}) async {
+    if (!current()) return false;
+    final progress = CoreUpdateProgress();
     PreparedCoreRelease? prepared;
+    UpdateException? failure;
+    var ok = false;
+    Future<void>? shown;
     try {
-      if (!current() || !await _isNewCoreOffer(offer) || !current()) return;
-      await globalState.loadingRun(() async {
-        prepared = await updater.downloadOffer(offer);
-        if (!current() || !await _isNewCoreOffer(offer) || !current()) return false;
-        final manifest = await updater.stage(prepared!);
-        if (!current() || !await _isNewCoreOffer(offer) || !current()) return false;
-        final ok = await ref.read(coreActionProvider.notifier).activateCoreRelease(manifest);
-        if (ref.mounted) dialogs.showNotifier(ok
-          ? (ru ? 'Ядро обновлено: ${manifest.version.value}' : 'Core updated: ${manifest.version.value}')
-          : (ru ? 'Обновление ядра не применено' : 'Core update not applied'));
-        return ok;
-      }, title: ru ? 'Обновление ядра' : 'Core update', tag: null);
+      if (!await _isNewCoreOffer(offer) || !current()) return false;
+      shown = dialogs.showCommonDialog<void>(
+        dismissible: false,
+        child: CoreUpdateProgressDialog(progress: progress,
+          version: offer.manifest.version.value, russian: ru,
+          hasClientUpdate: hasClientUpdate),
+      ).then((_) {
+        // Even a forced route removal may not permit a late activation.
+        progress.cancel();
+      });
+      try {
+        prepared = await updater.downloadOffer(offer, cancelToken: progress.token,
+          onProgress: progress.received, onVerifying: progress.verifying);
+        if (progress.cancelled || !current() || !await _isNewCoreOffer(offer) || !current()) return progress.cancelled;
+        final manifest = await updater.stage(prepared);
+        if (progress.cancelled || !current() || !await _isNewCoreOffer(offer) || !current()) return progress.cancelled;
+        if (!progress.beginInstall()) return progress.cancelled;
+        ok = await ref.read(coreActionProvider.notifier).activateCoreRelease(manifest);
+      } catch (error) {
+        if (!progress.cancelled) {
+          commonPrint.log('Core update: ${compactError(error)}', logLevel: LogLevel.warning);
+          failure = error is UpdateException ? error
+              : UpdateException(UpdateErrorKind.installFailed, compactError(error));
+        }
+      } finally {
+        try { await prepared?.dispose(); }
+        catch (error) { commonPrint.log('Core update cleanup: ${compactError(error)}', logLevel: LogLevel.warning); }
+        progress.finish(success: ok, error: failure);
+        await shown;
+      }
+      return progress.cancelled;
     } catch (error) {
       commonPrint.log('Core update: ${compactError(error)}', logLevel: LogLevel.warning);
-      if (ref.mounted) await dialogs.showAlert(
-        title: ru ? 'Ошибка обновления ядра' : 'Core update failed',
-        message: TextSpan(text: compactError(error)));
+      if (ref.mounted) dialogs.showNotifier(compactError(error), level: MessageLevel.error);
+      return progress.cancelled;
     } finally {
-      try { await prepared?.dispose(); }
-      catch (error) { commonPrint.log('Core update cleanup: ${compactError(error)}', logLevel: LogLevel.warning); }
+      progress.dispose();
     }
   }
 

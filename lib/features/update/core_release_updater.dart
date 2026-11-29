@@ -83,6 +83,7 @@ final class CoreReleaseUpdater {
     CoreReleaseOffer offer, {
     CancelToken? cancelToken,
     UpdateProgress? onProgress,
+    void Function()? onVerifying,
   }) async {
     // Download the exact verified offer the user approved, not a second
     // potentially changed /latest manifest.
@@ -97,6 +98,7 @@ final class CoreReleaseUpdater {
     );
     final prepared = PreparedCoreRelease._(manifest, bytes, file, true);
     try {
+      onVerifying?.call();
       await manifest.verifyBinary(file);
       return prepared;
     } catch (_) {

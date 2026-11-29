@@ -97,6 +97,29 @@ void main() {
     await tester.pump();
   }
 
+  test('core cancellation cannot cross the activation boundary', () {
+    final cancelled = CoreUpdateProgress();
+    addTearDown(cancelled.dispose);
+    cancelled.received(50, 100);
+    expect(cancelled.value.received, 50);
+    cancelled.verifying();
+    cancelled.cancel();
+    expect(cancelled.token.isCancelled, isTrue);
+    expect(cancelled.beginInstall(), isFalse);
+    cancelled.finish(success: false);
+    expect(cancelled.value.phase, UpdatePhase.idle);
+
+    final installing = CoreUpdateProgress();
+    addTearDown(installing.dispose);
+    installing.verifying();
+    expect(installing.beginInstall(), isTrue);
+    installing.cancel();
+    expect(installing.cancelled, isFalse);
+    expect(installing.value.phase, UpdatePhase.installing);
+    installing.finish(success: true);
+    expect(installing.value.phase, UpdatePhase.done);
+  });
+
   testWidgets('an approved release starts downloading without a second click', (tester) async {
     await pump(tester, approved: true);
     expect(controller.calls, ['download']);

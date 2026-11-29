@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
+
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/features/update/asset.dart';
 import 'package:fl_clash/features/update/controller.dart';
@@ -138,6 +140,121 @@ class _UpdateDialogState extends State<UpdateDialog> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A core update cannot use the OS installer controller: Helper staging and
+/// transactional activation are separate from downloading the executable.
+/// Share the existing progress state and visual components instead.
+class CoreUpdateProgress extends ValueNotifier<UpdateState> {
+  CoreUpdateProgress() : super(const UpdateState(UpdatePhase.downloading));
+
+  final token = CancelToken();
+  bool get cancelled => token.isCancelled;
+  bool get canCancel => !cancelled &&
+      (value.phase == UpdatePhase.downloading || value.phase == UpdatePhase.verifying);
+
+  void cancel() {
+    if (!canCancel) return;
+    token.cancel('core update cancelled');
+    notifyListeners();
+  }
+
+  void received(int bytes, int? total) {
+    if (canCancel && value.phase == UpdatePhase.downloading) {
+      value = UpdateState(UpdatePhase.downloading, received: bytes, total: total);
+    }
+  }
+
+  void verifying() {
+    if (canCancel) value = const UpdateState(UpdatePhase.verifying);
+  }
+
+  /// No asynchronous gap between cancellation admission and the point of no
+  /// return. The lifecycle owner must finish activation or rollback.
+  bool beginInstall() {
+    if (!canCancel) return false;
+    value = const UpdateState(UpdatePhase.installing);
+    return true;
+  }
+
+  void finish({required bool success, UpdateException? error}) {
+    value = cancelled
+        ? const UpdateState(UpdatePhase.idle)
+        : success
+            ? const UpdateState(UpdatePhase.done)
+            : UpdateState(UpdatePhase.failed,
+                error: error ?? const UpdateException(UpdateErrorKind.installFailed));
+  }
+}
+
+class CoreUpdateProgressDialog extends StatelessWidget {
+  const CoreUpdateProgressDialog({super.key, required this.progress,
+    required this.version, required this.russian, required this.hasClientUpdate});
+
+  final CoreUpdateProgress progress;
+  final String version;
+  final bool russian;
+  final bool hasClientUpdate;
+
+  String tr(String ru, String en) => russian ? ru : en;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.appLocalizations;
+    return ValueListenableBuilder<UpdateState>(
+      valueListenable: progress,
+      builder: (context, state, _) {
+        final terminal = !state.isWorking;
+        final status = progress.cancelled
+            ? (terminal ? tr('Обновление отменено', 'Update cancelled')
+                : tr('Отмена и очистка файлов…', 'Cancelling and cleaning up…'))
+            : switch (state.phase) {
+                UpdatePhase.downloading => tr('Загрузка ядра', 'Downloading core'),
+                UpdatePhase.verifying => l10n.updateVerifying,
+                UpdatePhase.installing => tr('Активация ядра и проверка запуска', 'Activating core and checking startup'),
+                UpdatePhase.done => tr('Ядро обновлено', 'Core updated'),
+                UpdatePhase.failed => updateErrorText(l10n, state.error!.kind),
+                _ => '',
+              };
+        final total = state.total;
+        final fraction = state.phase == UpdatePhase.downloading && total != null && total > 0
+            ? (state.received / total).clamp(0.0, 1.0).toDouble() : null;
+        return PopScope(
+          canPop: terminal,
+          child: CommonDialog(
+            title: tr('Обновление ядра', 'Core update'),
+            stackActions: true,
+            actions: [
+              if (terminal)
+                TextButton(onPressed: () => Navigator.of(context).pop(),
+                  child: Text(hasClientUpdate && !progress.cancelled
+                      ? tr('Продолжить', 'Continue') : l10n.close))
+              else if (progress.canCancel)
+                TextButton(onPressed: progress.cancel, child: Text(l10n.cancel)),
+              if (!terminal && !progress.cancelled && state.phase == UpdatePhase.downloading)
+                _ProgressAction(progress: fraction,
+                  label: fraction == null ? state.received.traffic.show : '${(fraction * 100).floor()}%'),
+            ],
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                Text('FlClashZ Core $version', style: AppTextStyle.title2.of(context)),
+                Text(status),
+                if (state.error?.detail case final detail?) SelectableText(detail),
+                if (!terminal && (progress.cancelled || state.phase != UpdatePhase.downloading))
+                  const LinearProgressIndicator(minHeight: 4),
+                if (terminal && state.phase == UpdatePhase.failed)
+                  Text(tr('Для повторной попытки снова проверьте обновления.',
+                      'Check for updates again to retry.')),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
