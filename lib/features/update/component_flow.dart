@@ -1,3 +1,5 @@
+import 'dart:async';
+
 /// The two components are checked independently. A failed check must not
 /// suppress the other offer or be reported as "up to date".
 typedef ComponentCheck<T> = ({T? offer, Object? error});
@@ -27,4 +29,38 @@ Future<void> installApprovedComponents<C, K>({
     if (outcome == CoreUpdateOutcome.cancelled) return;
   }
   if (client != null && current()) await installClient(client);
+}
+
+/// Own a single check/confirmation/install sequence, including synchronous
+/// reentry from its first UI notification. A manual request joins an automatic
+/// request without opening a second dialog, but upgrades its feedback policy.
+final class ComponentUpdateGate {
+  Future<bool>? _pending;
+  bool _manual = false;
+
+  bool get manual => _manual;
+
+  Future<bool> run(Future<bool> Function() operation, {bool manual = false}) {
+    _manual = _manual || manual;
+    final existing = _pending;
+    if (existing != null) return existing;
+    final completion = Completer<bool>();
+    // Reserve the slot before invoking anything that can notify listeners.
+    _pending = completion.future;
+    unawaited(_complete(operation, completion));
+    return completion.future;
+  }
+
+  Future<void> _complete(
+    Future<bool> Function() operation, Completer<bool> completion,
+  ) async {
+    try {
+      completion.complete(await operation());
+    } catch (error, stack) {
+      completion.completeError(error, stack);
+    } finally {
+      _pending = null;
+      _manual = false;
+    }
+  }
 }

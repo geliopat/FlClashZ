@@ -4,6 +4,49 @@ import 'package:fl_clash/features/update/component_flow.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('manual check joins automatic check and upgrades feedback', () async {
+    final gate = ComponentUpdateGate();
+    final held = Completer<bool>();
+    var calls = 0;
+    Future<bool> check() {
+      calls++;
+      return held.future;
+    }
+    final automatic = gate.run(check);
+    expect(gate.manual, isFalse);
+    final manual = gate.run(check, manual: true);
+    expect(manual, same(automatic));
+    expect(gate.manual, isTrue);
+    expect(calls, 1);
+    held.complete(true);
+    expect(await automatic, isTrue);
+    expect(await manual, isTrue);
+    expect(gate.manual, isFalse);
+    expect(await gate.run(() async { calls++; return false; }), isFalse);
+    expect(calls, 2);
+  });
+
+  test('the gate owns synchronous reentry before the first await', () async {
+    final gate = ComponentUpdateGate();
+    late Future<bool> joined;
+    final first = gate.run(() {
+      joined = gate.run(() async => throw StateError('duplicate'), manual: true);
+      expect(gate.manual, isTrue);
+      return Future.value(true);
+    });
+    expect(joined, same(first));
+    expect(await first, isTrue);
+  });
+
+  test('failed operation releases the gate for a later retry', () async {
+    final gate = ComponentUpdateGate();
+    final failure = StateError('check failed');
+    await expectLater(gate.run(() async => throw failure, manual: true),
+      throwsA(same(failure)));
+    expect(gate.manual, isFalse);
+    expect(await gate.run(() async => true), isTrue);
+  });
+
   test('independent check distinguishes no offer from failure', () async {
     final error = StateError('unavailable');
     final results = await Future.wait([

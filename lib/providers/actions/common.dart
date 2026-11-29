@@ -10,8 +10,7 @@ class CommonAction extends _$CommonAction {
   int _trafficCoreGeneration = 0;
   int _trafficScopeGeneration = 0;
   bool _trayOperationInProgress = false;
-  Future<bool>? _componentUpdate;
-  bool _componentUpdateManual = false;
+  final _componentUpdates = ComponentUpdateGate();
 
   @override
   void build() {
@@ -250,15 +249,8 @@ class CommonAction extends _$CommonAction {
   );
 
   // Both manual and automatic checks share one in-flight operation.
-  Future<bool> checkComponentUpdates({bool isUser = false}) {
-    // A manual click during an automatic check joins the same operation
-    // but must still get manual feedback, including a previously hidden offer.
-    _componentUpdateManual = _componentUpdateManual || isUser;
-    return _componentUpdate ??= _checkComponentUpdates().whenComplete(() {
-      _componentUpdate = null;
-      _componentUpdateManual = false;
-    });
-  }
+  Future<bool> checkComponentUpdates({bool isUser = false}) =>
+      _componentUpdates.run(_checkComponentUpdates, manual: isUser);
 
   // Keep the old entry point compatible; it no longer opens a second check.
   Future<bool> checkCoreUpdate({bool isUser = false}) =>
@@ -332,20 +324,20 @@ class CommonAction extends _$CommonAction {
       }
       return true;
     }
-    if (_componentUpdateManual) {
+    if (_componentUpdates.manual) {
       await globalState.loadingRun(check,
         title: currentAppLocalizations.checkUpdate, tag: LoadingTag.checkUpdate);
     } else {
       await check();
     }
     if (!current()) {
-      if (ref.mounted && _componentUpdateManual && !ref.read(systemActionProvider.notifier).isExiting) {
+      if (ref.mounted && _componentUpdates.manual && !ref.read(systemActionProvider.notifier).isExiting) {
         dialogs.showNotifier(tr('Источник обновлений изменился. Повторите проверку.',
             'Update source changed. Check again.'));
       }
       return false;
     }
-    final isUser = _componentUpdateManual;
+    final isUser = _componentUpdates.manual;
     if (!isUser && client?['_required'] != true &&
         client?['tag_name'] == ref.read(appSettingProvider).hiddenUpdate) client = null;
     final clientOffer = client;

@@ -265,3 +265,5 @@ Complete the previous acceptance items first. The following supersede conflictin
 - Windows Zapret card is mandatory only outside ProviderMode. An editable provider-selected arrangement retains its ordinary add/remove semantics. Add source regressions for both cases and for a long compact group label at 150% text scale, with cached IP privacy and watcher cleanup. No runtime or UI execution yet.
 
 - Client manifest and core/binary downloads now share cancellable response-body consumption. Preserve each caller's size, error, redirect and trust policy; close stalled streams on deadline and cancellation. Add a regression for a manifest that delivers an initial byte but never completes. No execution yet.
+
+- Move the manual/automatic update reservation into a single testable gate. Reserve before any synchronous callbacks, promote manual feedback for joined requests, release after completion/failure. Added regression sources for joining, synchronous reentry and retry after failure. Test execution pending.
