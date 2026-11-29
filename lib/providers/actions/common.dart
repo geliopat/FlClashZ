@@ -252,10 +252,6 @@ class CommonAction extends _$CommonAction {
   Future<bool> checkComponentUpdates({bool isUser = false}) =>
       _componentUpdates.run(_checkComponentUpdates, manual: isUser);
 
-  // Keep the old entry point compatible; it no longer opens a second check.
-  Future<bool> checkCoreUpdate({bool isUser = false}) =>
-      checkComponentUpdates(isUser: isUser);
-
   Future<CoreReleaseOffer?> _findCoreUpdate(CoreReleaseUpdater updater, String? source) async {
     if (!_canUpdateCore) throw StateError('Core unavailable');
     final offer = await updater.check(url: source ?? defaultCoreManifestUrl);
