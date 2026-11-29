@@ -1,0 +1,223 @@
+name: Z3 core integration and full client tests (no publication)
+on:
+  push:
+    branches: [candidate/z3-final-adapter]
+    paths: ['.github/requests/z3-client-test.txt']
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Core integration now, full client acceptance before app release
+        type: choice
+        options:
+          - core
+          - full
+        default: core
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: z3-complete-client-audit
+  cancel-in-progress: true
+env:
+  ENGINE_SHA: 'd6f29e555e63906208d9b5cba098af802126ba24'
+  HOST_SHA: '03c93c9adf1d847be367f1ecd1f3381d6bb25183'
+  CORE_VERSION: 'v1.19.34-z.3'
+  GOWORK: 'off'
+  CGO_ENABLED: '0'
+  # Public fixture key for seed bytes 0..31. Never trust it in releases.
+  FLCLASHZ_UPDATE_PUBLIC_KEY: 'A6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg='
+jobs:
+  windows-client:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          submodules: true
+      - name: Resolve explicitly requested test scope
+        id: scope
+        shell: pwsh
+        env:
+          REQUESTED_SCOPE: ${{ inputs.scope }}
+        run: |
+          $scope = $env:REQUESTED_SCOPE
+          if ($env:GITHUB_EVENT_NAME -eq 'push') {
+            $request = (Get-Content .github/requests/z3-client-test.txt -Raw).Trim() -split '\s+'
+            if ($request.Count -ne 2 -or $request[1] -cnotmatch '^[0-9]+$') { throw 'Invalid test request' }
+            $scope = $request[0]
+          }
+          if ($scope -cnotin @('core', 'full')) { throw 'Invalid scope' }
+          "scope=$scope" >> $env:GITHUB_OUTPUT
+      - name: Verify client uses exact audited host source
+        shell: pwsh
+        run: |
+          git diff --exit-code $env:HOST_SHA HEAD -- core build_config.yaml
+          if ($LASTEXITCODE -ne 0) { throw 'Client differs from audited host' }
+          if ((git rev-parse HEAD:core/third_party/mihomo).Trim() -cne $env:ENGINE_SHA) { throw 'Gitlink mismatch' }
+          if ((git -C core/third_party/mihomo rev-parse HEAD).Trim() -cne $env:ENGINE_SHA) { throw 'Engine mismatch' }
+      # The root checkout's core and build_config.yaml were verified above.
+      # Avoid nesting a second Flutter project in the analysis/test root.
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.1'
+          cache: false
+      - name: Resolve native cache locations
+        shell: pwsh
+        run: |
+          "Z3_GO_BUILD_CACHE=$(go env GOCACHE)" >> $env:GITHUB_ENV
+          "Z3_GO_MODULE_CACHE=$(go env GOMODCACHE)" >> $env:GITHUB_ENV
+      - uses: actions/cache/restore@v4
+        id: go_cache
+        with:
+          path: |
+            ${{ env.Z3_GO_BUILD_CACHE }}
+            ${{ env.Z3_GO_MODULE_CACHE }}
+          key: z3-go-${{ runner.os }}-${{ runner.arch }}-1.27.1-${{ hashFiles('core/go.sum', 'core/third_party/mihomo/go.sum') }}
+          restore-keys: |
+            z3-go-${{ runner.os }}-${{ runner.arch }}-1.27.1-
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.6'
+          cache: true
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Resolve Cargo cache locations
+        shell: pwsh
+        run: |
+          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+          $rust = rustc -vV | Select-String '^commit-hash: ' | ForEach-Object { $_.Line.Split(' ')[1] }
+          if (-not $rust) { throw 'Rust toolchain identity unavailable' }
+          "Z3_CARGO_HOME=$cargoHome" >> $env:GITHUB_ENV
+          "Z3_RUST_REVISION=$rust" >> $env:GITHUB_ENV
+      - uses: actions/cache/restore@v4
+        id: rust_cache
+        with:
+          path: |
+            ${{ env.Z3_CARGO_HOME }}/registry/index
+            ${{ env.Z3_CARGO_HOME }}/registry/cache
+            ${{ env.Z3_CARGO_HOME }}/registry/src
+            ${{ env.Z3_CARGO_HOME }}/git/db
+            ${{ env.Z3_CARGO_HOME }}/git/checkouts
+            services/helper/target
+          key: z3-rust-${{ runner.os }}-${{ runner.arch }}-${{ env.Z3_RUST_REVISION }}-${{ hashFiles('services/helper/Cargo.lock', 'services/helper/Cargo.toml') }}
+          restore-keys: |
+            z3-rust-${{ runner.os }}-${{ runner.arch }}-${{ env.Z3_RUST_REVISION }}-
+      - name: Build exact reviewed candidate
+        working-directory: core
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'z3-candidate'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          $exe = Join-Path $dir 'FlClashCore.exe'
+          $env:GOOS = 'windows'; $env:GOARCH = 'amd64'; $env:GOAMD64 = 'v1'
+          $flags = "-w -s -X github.com/metacubex/mihomo/constant.Version=v1.19.34 -X main.releaseVersion=$env:CORE_VERSION -X main.engineRevision=$env:ENGINE_SHA -X main.hostRevision=$env:HOST_SHA"
+          go build -mod=readonly -trimpath -tags with_gvisor "-ldflags=$flags" -o $exe ./cmd/core
+          if ($LASTEXITCODE -ne 0) { throw 'Core build failed' }
+          $info = & $exe --core-info
+          if ($LASTEXITCODE -ne 0) { throw 'Core identity failed' }
+          $info | Set-Content -Encoding utf8NoBOM (Join-Path $dir 'core-info.json')
+          "FLCLASHZ_TEST_SIGNED_CORE_DIR=$dir" >> $env:GITHUB_ENV
+      - name: Verify live IPC on the exact binary to be staged
+        shell: pwsh
+        run: |
+          & .github/scripts/test-core-ipc.ps1 -Exe (Join-Path $env:FLCLASHZ_TEST_SIGNED_CORE_DIR 'FlClashCore.exe') -Version $env:CORE_VERSION -Engine $env:ENGINE_SHA -HostRevision $env:HOST_SHA
+      - name: Sign isolated fixture (public test key only)
+        shell: pwsh
+        run: |
+          $env:GO111MODULE = 'off'
+          $env:CORE_SIGNING_KEY = [Convert]::ToBase64String([byte[]](0..31))
+          $env:CORE_PUBLIC_KEY = $env:FLCLASHZ_UPDATE_PUBLIC_KEY
+          go run .github/scripts/sign-core-manifest.go -dir $env:FLCLASHZ_TEST_SIGNED_CORE_DIR -version $env:CORE_VERSION -engine $env:ENGINE_SHA -host $env:HOST_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'Fixture signing failed' }
+      - name: Full Go adapter suite
+        working-directory: core
+        shell: pwsh
+        run: |
+          go test -mod=readonly -count=1 -tags with_gvisor -timeout 15m ./...
+          if ($LASTEXITCODE -ne 0) { throw 'Adapter tests failed' }
+      # Save successful native compilation before unrelated Flutter failures.
+      - uses: actions/cache/save@v4
+        if: steps.go_cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ${{ env.Z3_GO_BUILD_CACHE }}
+            ${{ env.Z3_GO_MODULE_CACHE }}
+          key: ${{ steps.go_cache.outputs.cache-primary-key }}
+      - name: Full Rust Helper and Zapret tests
+        shell: pwsh
+        run: |
+          cargo test --locked --manifest-path services/helper/Cargo.toml --features windows-service
+          if ($LASTEXITCODE -ne 0) { throw 'Helper or Zapret tests failed' }
+      - name: Privileged staging, tamper rejection and live IPC
+        shell: pwsh
+        run: |
+          & .github/scripts/test-signed-core-system.ps1
+      - uses: actions/cache/save@v4
+        if: steps.rust_cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ${{ env.Z3_CARGO_HOME }}/registry/index
+            ${{ env.Z3_CARGO_HOME }}/registry/cache
+            ${{ env.Z3_CARGO_HOME }}/registry/src
+            ${{ env.Z3_CARGO_HOME }}/git/db
+            ${{ env.Z3_CARGO_HOME }}/git/checkouts
+            services/helper/target
+          key: ${{ steps.rust_cache.outputs.cache-primary-key }}
+      - name: Install Flutter dependencies
+        id: pub_get
+        run: flutter pub get
+      - name: Core integration Flutter suite
+        if: steps.scope.outputs.scope == 'core'
+        shell: pwsh
+        run: |
+          $tests = @(
+            'test/core',
+            'test/features/update/core_release_manifest_test.dart',
+            'test/features/update/download_test.dart',
+            'test/models/core_test.dart',
+            'test/models/provider_headers_test.dart',
+            'test/models/profile_settings_test.dart',
+            'test/providers/common_action_test.dart',
+            'test/providers/core_host_active_test.dart',
+            'test/providers/setup_action_test.dart',
+            'test/providers/setup_state_test.dart',
+            'test/providers/profile_settings_action_test.dart',
+            'test/providers/profile_headers_action_test.dart',
+            'test/providers/resources_action_test.dart',
+            'test/providers/proxies_action_test.dart',
+            'test/providers/outbound_ip_test.dart',
+            'test/providers/speed_test_test.dart',
+            'test/providers/system_action_test.dart',
+            'test/manager/core_manager_test.dart',
+            'test/setup_test.dart'
+          )
+          flutter test "--dart-define=FLCLASHZ_UPDATE_PUBLIC_KEY=$env:FLCLASHZ_UPDATE_PUBLIC_KEY" @tests
+          if ($LASTEXITCODE -ne 0) { throw 'Core integration tests failed' }
+      - name: Full Flutter test suite
+        if: steps.scope.outputs.scope == 'full'
+        shell: pwsh
+        run: |
+          flutter test "--dart-define=FLCLASHZ_UPDATE_PUBLIC_KEY=$env:FLCLASHZ_UPDATE_PUBLIC_KEY"
+          if ($LASTEXITCODE -ne 0) { throw 'Flutter tests failed' }
+      - name: Analyze all Dart sources
+        if: always() && steps.pub_get.outcome == 'success'
+        run: flutter analyze --no-fatal-infos
+      - name: Prepare audited unsigned binary only
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'audited-release-input'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          $exe = Join-Path $env:FLCLASHZ_TEST_SIGNED_CORE_DIR 'FlClashCore.exe'
+          $manifest = Get-Content (Join-Path $env:FLCLASHZ_TEST_SIGNED_CORE_DIR 'core-manifest.json') -Raw | ConvertFrom-Json
+          if ((Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant() -cne $manifest.sha256) { throw 'Tested bytes changed' }
+          Copy-Item $exe $dir
+          Copy-Item (Join-Path $env:FLCLASHZ_TEST_SIGNED_CORE_DIR 'core-info.json') $dir
+          "AUDITED_CORE_DIR=$dir" >> $env:GITHUB_ENV
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: z3-client-audit-only
+          path: ${{ env.AUDITED_CORE_DIR }}
+          if-no-files-found: error

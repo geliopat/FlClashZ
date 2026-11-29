@@ -194,6 +194,8 @@ struct ManagedCore {
     session_id: String,
     child: Child,
     #[cfg(windows)]
+    _verified_release: Option<VerifiedCore>,
+    #[cfg(windows)]
     _job: Option<CoreJob>,
 }
 
@@ -227,6 +229,7 @@ impl ManagedCore {
                         session_id,
                         child,
                         _job: None,
+                        _verified_release: None,
                     }),
                 });
             }
@@ -236,6 +239,8 @@ impl ManagedCore {
             child,
             #[cfg(windows)]
             _job: Some(job),
+            #[cfg(windows)]
+            _verified_release: None,
         })
     }
 
@@ -317,6 +322,8 @@ struct VerifiedCore {
     path: PathBuf,
     directory: PathBuf,
     _handle: File,
+    #[cfg(windows)]
+    _directories: Vec<File>,
 }
 
 impl VerifiedCore {
@@ -331,6 +338,21 @@ impl VerifiedCore {
             path,
             directory,
             _handle: handle,
+            #[cfg(windows)]
+            _directories: Vec::new(),
+        })
+    }
+
+    #[cfg(windows)]
+    fn open_release(hash: &str) -> Result<Self, Error> {
+        let verified = super::core_store::open_release(hash)?;
+        let directory = verified.path.parent()
+            .ok_or_else(|| Error::other("Missing core release directory"))?.to_path_buf();
+        Ok(Self {
+            path: verified.path,
+            directory,
+            _handle: verified.file,
+            _directories: verified.guards,
         })
     }
 
@@ -721,6 +743,16 @@ fn ensure_zapret_watchdog() {
                     intent.attempts, intent.strategy_id
                 ),
             );
+            #[cfg(feature = "windows-service")]
+            let recovery_id = {
+                let stamp = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap_or_default()
+                    .as_nanos();
+                let id = format!("helper-{}-{stamp}", std::process::id());
+                persist_watchdog_recovery(&id, "started", intent.attempts);
+                id
+            };
             let response = launch_zapret(
                 true,
                 intent.strategy_id.clone(),
@@ -728,6 +760,16 @@ fn ensure_zapret_watchdog() {
                 intent.debug,
                 &intent.infrastructure,
                 "watchdog",
+            );
+            #[cfg(feature = "windows-service")]
+            persist_watchdog_recovery(
+                &recovery_id,
+                if response.status() == StatusCode::OK {
+                    "succeeded"
+                } else {
+                    "failed"
+                },
+                intent.attempts,
             );
             if response.status() == StatusCode::OK {
                 zapret_log("info", "Watchdog: replacement process started".into());
@@ -1675,6 +1717,19 @@ fn launch_failure_response(error: &Error) -> warp::reply::Response {
 }
 
 fn start(start_params: StartParams) -> warp::reply::Response {
+    start_selected(start_params, None)
+}
+
+#[cfg(windows)]
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct ReleaseStartParams {
+    address: String,
+    session_id: String,
+    core_sha256: String,
+}
+
+fn start_selected(start_params: StartParams, release: Option<String>) -> warp::reply::Response {
     if !is_allowed_core_address(&start_params.address) {
         return error_response(
             "invalidRequest",
@@ -1693,12 +1748,20 @@ fn start(start_params: StartParams) -> warp::reply::Response {
     if let Err(error) = super::linux::ensure_owner_socket(&start_params.address) {
         return error_response("invalidRequest", error.to_string(), StatusCode::BAD_REQUEST);
     }
-    launch(start_params)
+    if release.is_none() {
+        launch(start_params)
+    } else {
+        launch_selected(start_params, release)
+    }
 }
 
 /// Releases the managed Core before anything else, so a request reaching this
 /// point must already be accepted: a rejected one has to leave it running.
 fn launch(start_params: StartParams) -> warp::reply::Response {
+    launch_selected(start_params, None)
+}
+
+fn launch_selected(start_params: StartParams, release: Option<String>) -> warp::reply::Response {
     let mut managed = lock_surviving_poison(&MANAGED_CORE);
     if SHUTTING_DOWN.load(Ordering::SeqCst) {
         return error_response(
@@ -1707,6 +1770,16 @@ fn launch(start_params: StartParams) -> warp::reply::Response {
             StatusCode::SERVICE_UNAVAILABLE,
         );
     }
+    // Validate an independent candidate before disturbing a working core.
+    #[cfg(windows)]
+    let selected = match release.as_deref().map(VerifiedCore::open_release).transpose() {
+        Ok(value) => value,
+        Err(error) => return error_response("coreReleaseVerificationFailed", error.to_string(), StatusCode::CONFLICT),
+    };
+    #[cfg(not(windows))]
+    let selected: Option<VerifiedCore> = if release.is_some() {
+        return error_response("invalidRequest", "Independent core releases require Windows", StatusCode::BAD_REQUEST);
+    } else { None };
     if let Err(error) = release_managed_core(&mut managed) {
         log_message(format!(
             "Helper could not release the managed Core: {error}"
@@ -1717,7 +1790,7 @@ fn launch(start_params: StartParams) -> warp::reply::Response {
             StatusCode::INTERNAL_SERVER_ERROR,
         );
     }
-    let core = match VerifiedCore::open() {
+    let core = match selected.map(Ok).unwrap_or_else(VerifiedCore::open) {
         Ok(core) => core,
         Err(error) => {
             return error_response(
@@ -1748,9 +1821,10 @@ fn launch(start_params: StartParams) -> warp::reply::Response {
                     reap_exited_core(&session_id);
                 });
             }
-            let core = match ManagedCore::adopt(start_params.session_id.clone(), child) {
+            #[allow(unused_mut)]
+            let mut owned = match ManagedCore::adopt(start_params.session_id.clone(), child) {
                 Ok(core) => core,
-                Err(failed) => {
+                Err(mut failed) => {
                     let error = &failed.error;
                     log_message(format!("Helper could not confine the Core: {error}"));
                     let response = error_response(
@@ -1758,11 +1832,21 @@ fn launch(start_params: StartParams) -> warp::reply::Response {
                         format!("Core confinement failed: {error}"),
                         StatusCode::INTERNAL_SERVER_ERROR,
                     );
+                    #[cfg(windows)]
+                    if release.is_some() {
+                        if let Some(unconfirmed) = failed.unconfirmed.as_mut() {
+                            unconfirmed._verified_release = Some(core);
+                        }
+                    }
                     *managed = failed.unconfirmed;
                     return response;
                 }
             };
-            *managed = Some(core);
+            #[cfg(windows)]
+            if release.is_some() {
+                owned._verified_release = Some(core);
+            }
+            *managed = Some(owned);
             json_response(
                 &StartResponse {
                     session_id: start_params.session_id,
@@ -1868,15 +1952,40 @@ fn zapret_log(level: &'static str, message: String) {
 }
 
 #[cfg(all(feature = "windows-service", target_os = "windows"))]
+fn persist_watchdog_recovery(id: &str, outcome: &str, attempt: u8) {
+    let timestamp_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as u64;
+    let value = serde_json::json!({
+        "timestampMs": timestamp_ms,
+        "level": if outcome == "failed" { "error" } else { "info" },
+        "component": "Zapret",
+        "message": format!("Watchdog recovery {attempt}/3: {outcome}"),
+        "recovery": {
+            "id": id,
+            "action": "watchdog",
+            "outcome": outcome,
+        },
+    });
+    persist_journal_value(&value);
+}
+
+#[cfg(all(feature = "windows-service", target_os = "windows"))]
 fn persist_service_event(entry: &ZapretLogEntry, component: &str) {
-    static JOURNAL_FAILED: AtomicBool = AtomicBool::new(false);
     let value = serde_json::json!({
         "timestampMs": entry.timestamp_ms,
         "level": entry.level,
         "component": component,
         "message": entry.message,
     });
-    if let Ok(bytes) = serde_json::to_vec(&value) {
+    persist_journal_value(&value);
+}
+
+#[cfg(all(feature = "windows-service", target_os = "windows"))]
+fn persist_journal_value(value: &serde_json::Value) {
+    static JOURNAL_FAILED: AtomicBool = AtomicBool::new(false);
+    if let Ok(bytes) = serde_json::to_vec(value) {
         match super::journal::append(&bytes) {
             Ok(()) => JOURNAL_FAILED.store(false, Ordering::Relaxed),
             Err(error) => {
@@ -2117,6 +2226,42 @@ async fn start_request(start_params: StartParams) -> Result<warp::reply::Respons
     )
 }
 
+#[cfg(windows)]
+async fn start_release_request(params: ReleaseStartParams) -> Result<warp::reply::Response, Infallible> {
+    Ok(tokio::task::spawn_blocking(move || {
+        start_selected(StartParams { address: params.address, session_id: params.session_id }, Some(params.core_sha256))
+    }).await.unwrap_or_else(|error| error_response("internalError", format!("Core release start task failed: {error}"), StatusCode::INTERNAL_SERVER_ERROR)))
+}
+
+#[cfg(windows)]
+static CORE_STAGE_LIMIT: Lazy<std::sync::Arc<tokio::sync::Semaphore>> =
+    Lazy::new(|| std::sync::Arc::new(tokio::sync::Semaphore::new(1)));
+
+#[cfg(windows)]
+#[derive(Debug)]
+struct CoreStageBusy;
+#[cfg(windows)]
+impl warp::reject::Reject for CoreStageBusy {}
+
+#[cfg(windows)]
+async fn acquire_core_stage() -> Result<tokio::sync::OwnedSemaphorePermit, Rejection> {
+    CORE_STAGE_LIMIT.clone().try_acquire_owned().map_err(|_| warp::reject::custom(CoreStageBusy))
+}
+
+#[cfg(windows)]
+async fn stage_core_request(permit: tokio::sync::OwnedSemaphorePermit, bytes: bytes::Bytes) -> Result<warp::reply::Response, Infallible> {
+    Ok(tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        if SHUTTING_DOWN.load(Ordering::SeqCst) {
+            return error_response("helperStopping", "Helper is stopping", StatusCode::SERVICE_UNAVAILABLE);
+        }
+        match super::core_store::stage(&bytes) {
+            Ok(hash) => warp::reply::json(&serde_json::json!({"coreSha256": hash})).into_response(),
+            Err(error) => error_response("coreReleaseVerificationFailed", error.to_string(), StatusCode::CONFLICT),
+        }
+    }).await.unwrap_or_else(|error| error_response("internalError", format!("Core stage task failed: {error}"), StatusCode::INTERNAL_SERVER_ERROR)))
+}
+
 async fn stop_request(stop_params: StopParams) -> Result<warp::reply::Response, Infallible> {
     Ok(
         match tokio::task::spawn_blocking(move || stop_core(stop_params)).await {
@@ -2207,6 +2352,10 @@ async fn handle_rejection(rejection: Rejection) -> Result<warp::reply::Response,
             "invalid request header",
             StatusCode::BAD_REQUEST,
         ));
+    }
+    #[cfg(windows)]
+    if rejection.find::<CoreStageBusy>().is_some() {
+        return Ok(error_response("coreStageBusy", "A core package is already being staged", StatusCode::CONFLICT));
     }
     if rejection.find::<warp::reject::MethodNotAllowed>().is_some() {
         return Ok(error_response(
@@ -2371,9 +2520,7 @@ pub(super) fn routes() -> impl Filter<Extract = (impl Reply,), Error = Infallibl
         .and(warp::header::<u64>("x-zapret-command"))
         .and_then(stop_zapret_request);
 
-    native_client
-        .and(
-            api_ping
+    let api = api_ping
                 .or(api_start)
                 .or(api_stop)
                 .or(api_logs)
@@ -2390,9 +2537,17 @@ pub(super) fn routes() -> impl Filter<Extract = (impl Reply,), Error = Infallibl
                 .or(api_zapret_watchdog)
                 .or(api_zapret_start)
                 .or(api_zapret_restart)
-                .or(api_zapret_stop),
-        )
-        .recover(handle_rejection)
+                .or(api_zapret_stop);
+    #[cfg(windows)]
+    let api = api
+        .or(warp::path("core").and(warp::path("stage")).and(warp::path::end())
+            .and(warp::post()).and(warp::any().and_then(acquire_core_stage))
+            .and(warp::body::content_length_limit(super::core_store::MAX_PACKAGE))
+            .and(warp::body::bytes()).and_then(stage_core_request))
+        .or(warp::path("core").and(warp::path("start")).and(warp::path::end())
+            .and(warp::post()).and(warp::body::content_length_limit(MAX_REQUEST_BODY_BYTES))
+            .and(warp::body::json()).and_then(start_release_request));
+    native_client.and(api).recover(handle_rejection)
 }
 
 pub(super) fn ensure_core_sha256_configured() -> anyhow::Result<()> {
@@ -2569,6 +2724,140 @@ mod tests {
     fn adopt_core(session_id: &str) {
         *lock_surviving_poison(&MANAGED_CORE) =
             Some(ManagedCore::adopt(session_id.to_string(), spawn_running_core()).unwrap());
+    }
+
+    // Executed separately as LocalSystem on an ephemeral Windows CI runner.
+    // The normal suite skips the privileged case rather than weakening ACLs.
+    #[cfg(windows)]
+    #[tokio::test]
+    async fn published_z3_system_stage_launch_and_loopback() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        use tokio::net::{windows::named_pipe::{NamedPipeServer, ServerOptions}, TcpListener, TcpStream};
+        use serde_json::{json, Value};
+        let Some(directory) = std::env::var_os("FLCLASHZ_SYSTEM_CORE_TEST_DIR") else { return; };
+        let directory = PathBuf::from(directory);
+        let manifest = std::fs::read(directory.join("core-manifest.json")).unwrap();
+        let binary = std::fs::read(directory.join("FlClashCore.exe")).unwrap();
+        let mut package = Vec::with_capacity(4 + manifest.len() + binary.len());
+        package.extend_from_slice(&(manifest.len() as u32).to_be_bytes());
+        package.extend_from_slice(&manifest);
+        package.extend_from_slice(&binary);
+        let verified = super::super::core_release::Manifest::verify(&manifest).unwrap();
+        verified.verify_reader(binary.as_slice()).unwrap();
+        let hash = verified.hash();
+        assert_eq!(super::super::core_store::stage(&package).unwrap(), hash);
+        assert_eq!(super::super::core_store::stage(&package).unwrap(), hash);
+        let last = package.len() - 1;
+        package[last] ^= 1;
+        assert!(super::super::core_store::stage(&package).is_err());
+        drop(package);
+        drop(binary);
+        let id = "fdce123456789abcdef0123456789abc";
+        let address = format!(r"\\.\pipe\FlClashCore_{id}");
+        let mut pipe = ServerOptions::new().first_pipe_instance(true).create(&address).unwrap();
+        let response = start_selected(StartParams {
+            address: address.clone(), session_id: id.to_owned(),
+        }, Some(hash.to_owned()));
+        assert_eq!(response.status(), StatusCode::OK);
+        struct Cleanup(String);
+        impl Drop for Cleanup {
+            fn drop(&mut self) {
+                let _ = stop_core(StopParams { session_id: self.0.clone() });
+            }
+        }
+        let _cleanup = Cleanup(id.to_owned());
+        tokio::time::timeout(Duration::from_secs(15), pipe.connect()).await.unwrap().unwrap();
+
+        async fn rpc(pipe: &mut NamedPipeServer, id: u32, method: &str, args: Value) -> Value {
+            tokio::time::timeout(Duration::from_secs(30), async {
+                let request_id = id.to_string();
+                let body = serde_json::to_vec(&json!({"id": request_id, "method": method, "arguments": args})).unwrap();
+                pipe.write_all(&(body.len() as u32).to_le_bytes()).await.unwrap();
+                pipe.write_all(&body).await.unwrap();
+                for _ in 0..100 {
+                    let size = pipe.read_u32_le().await.unwrap() as usize;
+                    assert!(size > 0 && size <= 8 * 1024 * 1024);
+                    let mut body = vec![0; size];
+                    pipe.read_exact(&mut body).await.unwrap();
+                    let value: Value = serde_json::from_slice(&body).unwrap();
+                    if value["method"] == "message" { continue; }
+                    assert_eq!(value["id"], request_id);
+                    assert!(value["error"].is_null(), "{method}: {value}");
+                    return value["result"].clone();
+                }
+                panic!("No response to {method}");
+            }).await.unwrap()
+        }
+        let identity = rpc(&mut pipe, 1, "getCoreIdentity", Value::Null).await;
+        // Compare the live identity with the already signature-verified package.
+        // The CI signer separately pins the expected version and both revisions.
+        let expected: Value = serde_json::from_slice(&manifest).unwrap();
+        for field in ["version", "hostRevision", "engineRevision"] {
+            assert!(expected[field].as_str().is_some_and(|s| !s.is_empty()));
+            assert_eq!(identity[field], expected[field], "live core identity mismatch: {field}");
+        }
+        let capabilities = rpc(&mut pipe, 2, "getCoreCapabilities", Value::Null).await;
+        assert!(capabilities.as_array().unwrap().contains(&json!("chain-health-v1")));
+        assert!(capabilities.as_array().unwrap().contains(&json!("atomic-profile-apply-v1")));
+        // An invalid slot must never interrupt the already running signed core.
+        let rejected = start_selected(StartParams { address, session_id: id.to_owned() },
+            Some("0".repeat(64)));
+        assert_eq!(rejected.status(), StatusCode::CONFLICT);
+        assert_eq!(rpc(&mut pipe, 3, "getCoreIdentity", Value::Null).await, identity);
+
+        let home = directory.join("runtime");
+        std::fs::create_dir_all(&home).unwrap();
+        let target = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let target_port = target.local_addr().unwrap().port();
+        let reservation = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let mixed_port = reservation.local_addr().unwrap().port();
+        drop(reservation);
+        std::fs::write(home.join("config.yaml"), format!(
+            "mixed-port: {mixed_port}\nallow-lan: false\nmode: rule\nlog-level: error\ngeo-auto-update: false\ndns:\n  enable: false\ntun:\n  enable: false\nrules:\n  - MATCH,DIRECT\n"
+        )).unwrap();
+        assert_eq!(rpc(&mut pipe, 4, "initClash", json!({"home-dir":home.to_str().unwrap(),"version":1})).await, true);
+        assert_eq!(rpc(&mut pipe, 9, "startListener", Value::Null).await, false);
+        assert_eq!(rpc(&mut pipe, 5, "setupConfig", json!({"selected-map":{},"test-url":"https://example.com","skip-cert-verify":false})).await, "");
+        assert_eq!(rpc(&mut pipe, 6, "startListener", Value::Null).await, true);
+        // The failed apply must not replace the live profile or listener.
+        let accepted_config = std::fs::read(home.join("config.yaml")).unwrap();
+        std::fs::write(home.join("config.yaml"), b"proxies: [").unwrap();
+        let rejected_profile = rpc(&mut pipe, 10, "setupConfig", json!({"selected-map":{},"test-url":"https://rejected.example","skip-cert-verify":true})).await;
+        assert!(rejected_profile.as_str().is_some_and(|error| !error.is_empty()));
+        std::fs::write(home.join("config.yaml"), accepted_config).unwrap();
+        let origin = tokio::spawn(async move {
+            for _ in 0..2 {
+            let (mut peer, _) = target.accept().await.unwrap();
+            let mut request = Vec::new();
+            while !request.ends_with(b"\r\n\r\n") {
+                assert!(request.len() < 16384);
+                request.push(peer.read_u8().await.unwrap());
+            }
+            assert!(String::from_utf8_lossy(&request).starts_with("GET /core-smoke "));
+            peer.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 7\r\nConnection: close\r\n\r\nz3-pass").await.unwrap();
+            }
+        });
+        async fn smoke_request(mixed_port: u16, target_port: u16) {
+        tokio::time::timeout(Duration::from_secs(15), async {
+            let mut client = TcpStream::connect(("127.0.0.1", mixed_port)).await.unwrap();
+            client.write_all(format!("GET http://127.0.0.1:{target_port}/core-smoke HTTP/1.1\r\nHost: 127.0.0.1:{target_port}\r\nConnection: close\r\n\r\n").as_bytes()).await.unwrap();
+            let mut reply = Vec::new();
+            client.read_to_end(&mut reply).await.unwrap();
+            assert!(String::from_utf8_lossy(&reply).contains("z3-pass"));
+        }).await.unwrap();
+        }
+        smoke_request(mixed_port, target_port).await;
+        assert_eq!(rpc(&mut pipe, 11, "clearDnsCache", Value::Null).await, true);
+        assert_eq!(rpc(&mut pipe, 12, "stopListener", Value::Null).await, true);
+        assert!(TcpStream::connect(("127.0.0.1", mixed_port)).await.is_err());
+        assert_eq!(rpc(&mut pipe, 13, "startListener", Value::Null).await, true);
+        smoke_request(mixed_port, target_port).await;
+        origin.await.unwrap();
+        assert_eq!(rpc(&mut pipe, 7, "stopListener", Value::Null).await, true);
+        assert_eq!(rpc(&mut pipe, 8, "shutdown", Value::Null).await, true);
+        drop(pipe);
+        assert_eq!(stop_core(StopParams { session_id: id.to_owned() }).status(), StatusCode::OK);
+        println!("SYSTEM protected slot, tamper rejection, managed launch, live IPC and loopback proxy passed.");
     }
 
     #[test]

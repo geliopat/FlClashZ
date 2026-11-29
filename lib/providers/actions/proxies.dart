@@ -85,22 +85,36 @@ class ProxiesAction extends _$ProxiesAction {
   var _settledChanges = 0;
 
   var _groupRefreshes = 0;
+  var _nativeGeneration = 0;
+
+  bool Function() _nativeRequestGuard() {
+    final generation = _nativeGeneration;
+    final profileId = ref.read(currentProfileIdProvider);
+    final pushes = ref.read(setupActionProvider.notifier).pushes;
+    return () => ref.mounted && (!system.isWindows ||
+        (generation == _nativeGeneration &&
+         profileId == ref.read(currentProfileIdProvider) &&
+         pushes == ref.read(setupActionProvider.notifier).pushes));
+  }
 
   @override
   void build() {
     ref.onDispose(() {
       _delayFlushTimer?.cancel();
       _autoDelayTimer?.cancel();
+      for (final job in _delayTestJobs) {
+        job.cancelled = true;
+        job.held.clear();
+      }
     });
     if (system.isWindows) {
-      _autoDelayTimer = Timer.periodic(const Duration(seconds: 5), (_) => unawaited(_autoDelayTick()));
-      ref.listen(autoDelayProvider, (_, _) => unawaited(_autoDelayTick()));
+      ref.listen(autoDelayProvider, (_, _) => _syncAutoDelayTimer());
+      ref.listen(safeModeProvider, (_, _) => _syncAutoDelayTimer());
       ref.listen(selectedMapProvider, (_, _) => unawaited(_autoDelayTick()));
-      ref.listen(initProvider, (_, initialized) {
-        if (initialized) unawaited(_autoDelayTick());
-      });
-      ref.listen(groupsProvider, (_, _) => unawaited(_autoDelayTick()));
+      ref.listen(initProvider, (_, _) => _syncAutoDelayTimer());
+      ref.listen(groupsProvider, (_, _) => _syncAutoDelayTimer());
       ref.listen(currentProfileIdProvider, (_, _) {
+        _nativeGeneration++;
         cancelDelayTests();
       });
       ref.listen(isStartProvider, (previous, running) {
@@ -110,13 +124,36 @@ class ProxiesAction extends _$ProxiesAction {
         }
       });
     }
-    ref.listen(coreStatusProvider, (_, next) {
+    ref.listen(coreStatusProvider, (previous, next) {
+      if (previous != next) _nativeGeneration++;
       if (next != CoreStatus.connected) {
         cancelDelayTests();
-      } else if (system.isWindows) {
-        unawaited(_autoDelayTick());
       }
+      if (system.isWindows) _syncAutoDelayTimer();
     });
+    if (system.isWindows) _syncAutoDelayTimer();
+  }
+
+  // A dormant or disconnected core does not need an application-lifetime
+  // polling timer. Re-arm and probe immediately when it becomes usable.
+  void _syncAutoDelayTimer() {
+    if (!ref.mounted) return;
+    final intervals = ref.read(autoDelayProvider);
+    final enabled = ref.read(initProvider) &&
+        ref.read(coreStatusProvider) == CoreStatus.connected &&
+        !ref.read(safeModeProvider) &&
+        ref.read(groupsProvider).isNotEmpty &&
+        (intervals.active > 0 || intervals.others > 0);
+    if (!enabled) {
+      _autoDelayTimer?.cancel();
+      _autoDelayTimer = null;
+      return;
+    }
+    _autoDelayTimer ??= Timer.periodic(
+      const Duration(seconds: 5),
+      (_) => unawaited(_autoDelayTick()),
+    );
+    unawaited(_autoDelayTick());
   }
 
   void cancelDelayTests() {
@@ -211,11 +248,13 @@ class ProxiesAction extends _$ProxiesAction {
     var asked = const <String, String>{};
     var settled = _settledChanges;
     final refresh = ++_groupRefreshes;
+    final currentNative = _nativeRequestGuard();
     final profileId = ref.read(currentProfileIdProvider);
     final pushes = ref.read(setupActionProvider.notifier).pushes;
     try {
       final groups = await retry<List<Group>>(
         task: () async {
+          if (!currentNative() || refresh != _groupRefreshes) return [];
           final sortType = ref.read(
             proxiesStyleSettingProvider.select((state) => state.sortType),
           );
@@ -243,11 +282,11 @@ class ProxiesAction extends _$ProxiesAction {
             return [];
           }
         },
-        retryIf: (res) => res.isEmpty,
+        retryIf: (res) => res.isEmpty && currentNative() && refresh == _groupRefreshes,
       );
       // A later refresh, or the apply that follows a profile switch, has the
       // groups to show.
-      if (refresh != _groupRefreshes ||
+      if (!currentNative() || refresh != _groupRefreshes ||
           profileId != ref.read(currentProfileIdProvider)) {
         return;
       }
@@ -367,6 +406,7 @@ class ProxiesAction extends _$ProxiesAction {
     String proxyName,
   ) async {
     final key = (profileId, groupName);
+    final currentNative = _nativeRequestGuard();
     final String? running;
     try {
       running = await _core.groupPick(groupName);
@@ -378,7 +418,7 @@ class ProxiesAction extends _$ProxiesAction {
       return;
     }
     // Gone from the new config, run already, or picked again since.
-    if (running == null ||
+    if (!currentNative() || running == null ||
         running == proxyName ||
         profileId != ref.read(currentProfileIdProvider) ||
         ref.read(selectedMapProvider)[groupName] != proxyName ||
@@ -491,7 +531,9 @@ class ProxiesAction extends _$ProxiesAction {
   Future<String> updateProvider(
     ExternalProvider provider, {
     bool showLoading = false,
+    bool acceptInitialCheck = false,
   }) async {
+    final currentNative = _nativeRequestGuard();
     final operation = showLoading
         ? ref
               .read(updatingKeysProvider.notifier)
@@ -501,20 +543,44 @@ class ProxiesAction extends _$ProxiesAction {
       final clashProvidersAction = ref.read(
         clashProvidersActionProvider.notifier,
       );
+      final scoped = system.isWindows &&
+          ref.read(coreActionProvider.notifier).supportsProfileGeoData;
+      if (scoped && (provider.scopeToken == null ||
+          ref.read(appliedProfileResourcesProvider).id == null ||
+          ref.read(appliedProfileResourcesProvider).id != ref.read(currentProfileIdProvider))) {
+        return 'Provider operation superseded by profile or core change';
+      }
       final ruleSet = await clashProvidersAction.remoteProviderOf(provider);
+      if (!currentNative()) return 'Provider operation superseded by profile or core change';
+      // HTTP providers from the fresh native batch are authoritative even
+      // before the UI snapshot arrives. Only an app-managed file download
+      // needs a second check because it can write before the guarded RPC.
+      if (scoped && ruleSet != null &&
+          !ref.read(providersProvider).any((item) => item.sameIdentity(provider))) {
+        return 'Provider operation superseded by profile or core change';
+      }
       if (ruleSet != null && !await clashProvidersAction.syncRemote(ruleSet)) {
+        return currentNative() ? '' : 'Provider operation superseded by profile or core change';
+      }
+      if (!currentNative()) return 'Provider operation superseded by profile or core change';
+      if (system.isWindows &&
+          ref.read(coreActionProvider.notifier).supportsProfileGeoData) {
+        final refreshed = await _core.updateScopedExternalProvider(provider, acceptInitialCheck: acceptInitialCheck);
+        if (!currentNative()) return 'Provider operation superseded by profile or core change';
+        ref.read(providersProvider.notifier).setProvider(refreshed);
         return '';
       }
       final message = await _core.updateExternalProvider(
         providerName: provider.name,
       );
+      if (!currentNative()) return 'Provider operation superseded by profile or core change';
       if (message.isNotEmpty) return message;
-      ref
-          .read(providersProvider.notifier)
-          .setProvider(await _core.getExternalProvider(provider.name));
+      final refreshed = await _core.getExternalProvider(provider.name);
+      if (!currentNative()) return 'Provider operation superseded by profile or core change';
+      ref.read(providersProvider.notifier).setProvider(refreshed);
       return '';
     } finally {
-      if (operation != null) {
+      if (operation != null && ref.mounted) {
         ref
             .read(updatingKeysProvider.notifier)
             .stop(provider.updatingKey, operation);
@@ -527,25 +593,34 @@ class ProxiesAction extends _$ProxiesAction {
     String data, {
     bool showLoading = false,
   }) async {
+    final currentNative = _nativeRequestGuard();
     final operation = showLoading
         ? ref
               .read(updatingKeysProvider.notifier)
               .start(provider.updatingKey, scope: UpdatingScope.core)
         : null;
     try {
+      if (system.isWindows &&
+          ref.read(coreActionProvider.notifier).supportsProfileGeoData) {
+        final refreshed = await _core.updateScopedExternalProvider(provider, data: data);
+        if (!currentNative()) return 'Provider operation superseded by profile or core change';
+        ref.read(providersProvider.notifier).setProvider(refreshed);
+        return '';
+      }
       final message = await _core.sideLoadExternalProvider(
         providerName: provider.name,
         path: provider.path ?? '',
         type: provider.type,
         data: data,
       );
+      if (!currentNative()) return 'Provider operation superseded by profile or core change';
       if (message.isNotEmpty) return message;
-      ref
-          .read(providersProvider.notifier)
-          .setProvider(await _core.getExternalProvider(provider.name));
+      final refreshed = await _core.getExternalProvider(provider.name);
+      if (!currentNative()) return 'Provider operation superseded by profile or core change';
+      ref.read(providersProvider.notifier).setProvider(refreshed);
       return '';
     } finally {
-      if (operation != null) {
+      if (operation != null && ref.mounted) {
         ref
             .read(updatingKeysProvider.notifier)
             .stop(provider.updatingKey, operation);
@@ -640,10 +715,7 @@ class ProxiesAction extends _$ProxiesAction {
       return;
     }
     try {
-      final resolved = _resolveDelayTestTargets([
-        for (final group in groups)
-          (proxies: group.all, testUrl: group.testUrl),
-      ]);
+      final resolved = _resolveDelayTestTargets(autoDelayBatches(groups));
       final urlsByNode = <String, Set<String>>{};
       for (final target in resolved) {
         if (!isAutoDelayProbeable(target.proxyName)) continue;
@@ -787,15 +859,19 @@ class ProxiesAction extends _$ProxiesAction {
       );
     } finally {
       _delayTestJobs.remove(job);
-      _flushDelayResults();
-      final abandoned = job.held.toList();
-      job.held.clear();
-      pending.apply(
-        finished: abandoned.where(job.startedOnDispatch.contains),
-        released: abandoned.where(
-          (key) => !job.startedOnDispatch.contains(key),
-        ),
-      );
+      if (ref.mounted) {
+        _flushDelayResults();
+        final abandoned = job.held.toList();
+        job.held.clear();
+        pending.apply(
+          finished: abandoned.where(job.startedOnDispatch.contains),
+          released: abandoned.where(
+            (key) => !job.startedOnDispatch.contains(key),
+          ),
+        );
+      } else {
+        job.held.clear();
+      }
     }
   }
 
@@ -814,7 +890,7 @@ class ProxiesAction extends _$ProxiesAction {
         target.proxyName,
         job.timeout,
       );
-      if (delay != null && !job.cancelled) {
+      if (delay != null && !job.cancelled && ref.mounted) {
         // Native Mihomo events update the UI, but must not postpone our timer.
         _lastDelayTest[target.key] = DateTime.now();
         setDelay(delay);
@@ -839,7 +915,7 @@ class ProxiesAction extends _$ProxiesAction {
       );
     } finally {
       final finished = target.displayKeys.where(job.held.remove).toList();
-      if (finished.isNotEmpty) {
+      if (finished.isNotEmpty && ref.mounted) {
         _bufferedFinishes.addAll(finished);
         _scheduleDelayFlush();
       }

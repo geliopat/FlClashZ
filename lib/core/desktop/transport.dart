@@ -232,7 +232,9 @@ final class IpcCoreTransport implements DesktopCoreTransport {
       case IpcEventKind.connected:
         _connect(event.pid);
       case IpcEventKind.message:
-        _frameController.add(event.payload);
+        if (_state == DesktopTransportState.connected) {
+          _frameController.add(event.payload);
+        }
       case IpcEventKind.disconnected:
         _disconnect(event.error);
       case IpcEventKind.failed:
@@ -241,6 +243,10 @@ final class IpcCoreTransport implements DesktopCoreTransport {
   }
 
   void _connect(int? pid) {
+    if (_connection != null) {
+      // Treat an unexpected replacement of a live peer as a disconnect first.
+      _disconnect('IPC peer replaced');
+    }
     commonPrint.log('IPC Connected${pid == null ? '' : ': $pid'}');
     final connection = TransportConnected(
       pid: pid,
@@ -288,6 +294,9 @@ final class IpcCoreTransport implements DesktopCoreTransport {
 
   @override
   Future<TransportConnected> waitUntilConnected(Duration timeout) {
+    if (_state == DesktopTransportState.closed) {
+      return Future.error(StateError('IPC transport is closed'));
+    }
     final connection = _connection;
     if (connection != null) {
       return Future.value(connection);
@@ -315,8 +324,8 @@ final class IpcCoreTransport implements DesktopCoreTransport {
 
   @override
   void send(List<int> frame) {
-    if (_state == DesktopTransportState.closed) {
-      throw StateError('IPC transport is closed');
+    if (_state != DesktopTransportState.connected) {
+      throw StateError('IPC transport is not connected');
     }
     final server = _server;
     if (server == null) {

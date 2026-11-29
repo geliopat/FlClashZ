@@ -13,6 +13,7 @@ _SetupParams _$SetupParamsFromJson(Map<String, dynamic> json) => _SetupParams(
   base: json['base'] == null
       ? null
       : SetupBase.fromJson(json['base'] as Map<String, dynamic>),
+  profileGeo: (json['profile-geo'] as Map?)?.cast<String, dynamic>(),
 );
 
 Map<String, dynamic> _$SetupParamsToJson(_SetupParams instance) =>
@@ -21,6 +22,7 @@ Map<String, dynamic> _$SetupParamsToJson(_SetupParams instance) =>
       'test-url': instance.testUrl,
       'skip-cert-verify': instance.skipCertVerify,
       'base': ?instance.base,
+      'profile-geo': ?instance.profileGeo,
     };
 
 _SetupBase _$SetupBaseFromJson(Map<String, dynamic> json) => _SetupBase(
@@ -50,6 +52,7 @@ _ProfileBase _$ProfileBaseFromJson(Map<String, dynamic> json) => _ProfileBase(
   present:
       (json['present'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [],
+  sourceSettings: json['source-settings'] as Map<String, dynamic>? ?? const {},
   globalOverride: json['global-override'] as bool? ?? false,
 );
 
@@ -62,6 +65,7 @@ Map<String, dynamic> _$ProfileBaseToJson(_ProfileBase instance) =>
       'proxy-groups': instance.proxyGroups,
       'rules': instance.rules,
       'present': instance.present,
+      'source-settings': instance.sourceSettings,
       'global-override': instance.globalOverride,
     };
 
@@ -280,10 +284,12 @@ const _$CoreEventTypeEnumMap = {
   CoreEventType.delay: 'delay',
   CoreEventType.request: 'request',
   CoreEventType.requestTraffic: 'requestTraffic',
+  CoreEventType.closedFlowChanged: 'closedFlowChanged',
   CoreEventType.dns: 'dns',
   CoreEventType.loaded: 'loaded',
   CoreEventType.crash: 'crash',
   CoreEventType.geoUpdate: 'geoUpdate',
+  CoreEventType.scopedGeoUpdate: 'scopedGeoUpdate',
   CoreEventType.routeChanged: 'routeChanged',
   CoreEventType.dialerLoop: 'dialerLoop',
   CoreEventType.tunFailed: 'tunFailed',
@@ -425,6 +431,7 @@ Map<String, dynamic> _$CoreMemoryStatsToJson(_CoreMemoryStats instance) =>
 
 _ExternalProvider _$ExternalProviderFromJson(Map<String, dynamic> json) =>
     _ExternalProvider(
+      scopeToken: json['scope-token'] as String?,
       name: json['name'] as String,
       type: json['type'] as String,
       path: json['path'] as String?,
@@ -438,6 +445,7 @@ _ExternalProvider _$ExternalProviderFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$ExternalProviderToJson(_ExternalProvider instance) =>
     <String, dynamic>{
+      'scope-token': instance.scopeToken,
       'name': instance.name,
       'type': instance.type,
       'path': instance.path,

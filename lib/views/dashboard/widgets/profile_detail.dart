@@ -10,6 +10,7 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/profiles/preview.dart';
 import 'package:fl_clash/views/profiles/profiles.dart';
 import 'package:fl_clash/views/proxies/providers.dart';
+import 'package:fl_clash/views/resources.dart' show ProfileResourcesSliver, scopedGeoUiProvider;
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -169,6 +170,7 @@ class _ProfileDetailSheetState extends ConsumerState<ProfileDetailSheet>
     final appLocalizations = context.appLocalizations;
     final subscriptionInfo = profile.subscriptionInfo;
     final simple = ref.watch(simpleModeProvider);
+    final scopedGeo = ref.watch(scopedGeoUiProvider);
     return CommonScaffold(
       title: profile.realLabel,
       iconActions: [
@@ -236,7 +238,9 @@ class _ProfileDetailSheetState extends ConsumerState<ProfileDetailSheet>
                     ),
                   ],
                 ),
-                if (providers.isNotEmpty && !simple)
+                if (scopedGeo)
+                  ProfileResourcesSliver(profileId: profile.id)
+                else if (providers.isNotEmpty && !simple)
                   ExternalProvidersSliver(providers: providers),
               ],
             ),

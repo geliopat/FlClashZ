@@ -49,12 +49,17 @@ void main() {
     core = _MockCore();
     container = ProviderContainer(
       overrides: [
+        appSettingProvider.overrideWithBuild((_, _) => AppSettingProps(
+          panelSetSettings: withYamlSources(const {}, const {}),
+        )),
         profilesProvider.overrideWith(() => TestProfiles([])),
         coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
       ],
     );
     globalState.container = container;
     addTearDown(container.dispose);
+    container.listen(appSettingProvider, (_, _) {});
+    container.listen(networkSettingProvider, (_, _) {});
     container.listen(currentProfileIdProvider, (_, _) {});
     container.listen(patchClashConfigProvider, (_, _) {});
     container.listen(profileSettingsActionProvider, (_, _) {});
@@ -90,6 +95,17 @@ void main() {
     },
   );
 
+  test('legacy migration preserves ambiguous edits and exposes subscription reference', () async {
+    container.read(appSettingProvider.notifier).update(
+      (state) => state.copyWith(panelSetSettings: const {}),
+    );
+    answer({'mixed-port': 7000}, ['mixed-port']);
+    await select(_profile(1));
+    expect(settings().mixedPort, const PatchClashConfig().mixedPort);
+    expect(container.read(appSettingProvider).ownedSettings, contains('clash.mixed-port'));
+    expect(container.read(yamlSettingReferencesProvider)?['clash.mixed-port'], 7000);
+  });
+
   test('a key no file names keeps what the user set', () async {
     container
         .read(patchClashConfigProvider.notifier)
@@ -121,6 +137,9 @@ void main() {
     answer({'socks-port': 7891}, ['socks-port']);
     await select(_profile(1));
     await select(_profile(2, type: ProfileType.custom));
+    // Real UI edits explicitly register local ownership, even if no
+    // subscription currently manages the setting.
+    container.read(managedSettingsActionProvider.notifier).takeOver('clash.socks-port');
     container
         .read(patchClashConfigProvider.notifier)
         .update((state) => state.copyWith(socksPort: 1234));

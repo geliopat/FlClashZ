@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/common/file_logger.dart';
-import 'package:fl_clash/core/desktop/helper_client.dart';
-import 'package:path/path.dart' as p;
+import 'package:fl_clash/common/log_export.dart';
+import 'package:file_picker/file_picker.dart';
+import 'dart:convert';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/l10n/l10n.dart';
@@ -55,9 +55,7 @@ class TestUrlItem extends ConsumerWidget {
       value: chosen,
       textBuilder: (value) => value == 'custom' ? l.custom : value,
       onChanged: (value) {
-        if (value == 'custom') return;
-        ref.read(appSettingProvider.notifier)
-            .update((state) => state.copyWith(testUrl: delayTestPresets[value]!));
+        ref.read(customDelayUrlProvider.notifier).choose(value);
       },
     );
   }
@@ -81,6 +79,7 @@ class CustomDelayUrlItem extends ConsumerWidget {
           ? null : l.urlTip(l.testUrl),
       onChanged: (value) {
         if (value != null && validTestEndpoint(value.trim())) {
+          ref.read(customDelayUrlProvider.notifier).remember(value.trim());
           ref.read(appSettingProvider.notifier)
               .update((state) => state.copyWith(testUrl: value.trim()));
         }
@@ -100,10 +99,11 @@ class SpeedTestUrlItem extends ConsumerWidget {
     return ListItem<SpeedTestService>.options(
       title: Text(l.forkSpeedTestUrl),
       subtitle: Text(l.forkDirectYandex),
-      options: SpeedTestService.values,
-      value: settings.service,
+      options: const [SpeedTestService.cloudflare, SpeedTestService.cachefly, SpeedTestService.custom],
+      value: vpnSpeedService(settings.service),
       textBuilder: (value) => switch (value) {
         SpeedTestService.cloudflare => 'Cloudflare',
+        SpeedTestService.cachefly => 'CacheFly (download)',
         SpeedTestService.yandex => 'Yandex Internetometer',
         SpeedTestService.custom => l.custom,
       },
@@ -322,6 +322,91 @@ class OpenLogsFolderItem extends StatelessWidget {
       leading: const GlyphIcon(AppGlyphs.openExternal),
       title: Text(context.appLocalizations.openLogsFolder),
       onTap: _open,
+    );
+  }
+}
+
+class ExportAllLogsItem extends ConsumerStatefulWidget {
+  const ExportAllLogsItem({super.key});
+
+  @override
+  ConsumerState<ExportAllLogsItem> createState() => _ExportAllLogsItemState();
+}
+
+class _ExportAllLogsItemState extends ConsumerState<ExportAllLogsItem> {
+  bool _busy = false;
+
+  Future<void> _export() async {
+    if (_busy) return;
+    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    final dns = jsonEncode([
+      for (final query in ref.read(dnsQueriesProvider).list)
+        {
+          'time': query.time.toString(),
+          'domain': query.domain,
+          'type': query.type,
+          'initiator': query.initiator?.label,
+          'resolver': query.resolverName,
+          'upstream': query.upstream,
+          'cached': query.cached,
+          'stages': query.stages,
+          'rcode': query.rcode,
+          'delay': query.delay,
+          'answers': query.answers,
+          'error': query.error,
+        },
+    ]);
+    setState(() => _busy = true);
+    Directory? temp;
+    try {
+      temp = await Directory.systemTemp.createTemp('flclashz-logs-');
+      final name = 'FlClashZ-logs-${DateTime.now().millisecondsSinceEpoch}.zip';
+      final archive = File('${temp.path}${Platform.pathSeparator}$name');
+      final incomplete = await exportAllLogs(archive, dnsSnapshot: dns);
+      if (!mounted) return;
+      // FilePicker 12 writes the supplied bytes itself. Do not overwrite the
+      // selected destination a second time.
+      final destination = await FilePicker.saveFile(
+        fileName: name,
+        initialDirectory: await appPath.downloadDirPath,
+        bytes: await archive.readAsBytes(),
+      );
+      if (destination == null || !mounted) return;
+      if (destination.scheme != 'file') throw StateError('Invalid archive destination');
+      if (!mounted) return;
+      if (incomplete.isNotEmpty) {
+        dialogs.showNotifier(
+          ru ? 'Архив сохранён частично: ${incomplete.join(', ')}'
+             : 'Partial archive saved: ${incomplete.join(', ')}',
+          level: MessageLevel.warning,
+        );
+      } else {
+        dialogs.showNotifier(context.appLocalizations.exportSuccess);
+      }
+    } catch (_) {
+      if (mounted) {
+        dialogs.showNotifier(context.appLocalizations.forkReportSaveFailed,
+            level: MessageLevel.error);
+      }
+    } finally {
+      if (temp != null) {
+        try { await temp.delete(recursive: true); } catch (_) {}
+      }
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    return ListItem(
+      leading: const GlyphIcon(AppGlyphs.export),
+      title: Text(ru ? 'Экспорт всех логов' : 'Export all logs'),
+      subtitle: Text(ru
+          ? 'ZIP: все сохранённые журналы и текущие DNS-запросы. Может содержать сетевые данные.'
+          : 'ZIP: retained logs and current DNS queries. May contain network data.'),
+      onTap: _busy ? null : _export,
+      trailing: _busy ? const CommonCircleLoading() : null,
     );
   }
 }
@@ -553,21 +638,17 @@ class GeneralView extends ConsumerWidget {
 
   List<Widget> _connectionItems() {
     return [
-      const TestUrlItem(),
-      const CustomDelayUrlItem(),
-      if (system.isWindows) ...const [
-        SpeedTestUrlItem(),
-        CustomSpeedUrlItem(upload: false),
-        CustomSpeedUrlItem(upload: true),
+      if (!system.isWindows) ...[
+        const TestUrlItem(),
+        const CustomDelayUrlItem(),
+        const DelayTestTimeoutItem(),
+        _clashToggle(
+          title: (l) => l.unifiedDelay,
+          managedKey: 'clash.unified-delay',
+          select: (state) => state.unifiedDelay,
+          update: (state, value) => state.copyWith(unifiedDelay: value),
+        ),
       ],
-      const DelayTestTimeoutItem(),
-      if (system.isWindows) ...const [AutoDelayIntervalItem(active: true), AutoDelayIntervalItem(active: false), ZapretProbeIntervalItem()],
-      _clashToggle(
-        title: (l) => l.unifiedDelay,
-        managedKey: 'clash.unified-delay',
-        select: (state) => state.unifiedDelay,
-        update: (state, value) => state.copyWith(unifiedDelay: value),
-      ),
       _clashToggle(
         title: (l) => l.tcpConcurrent,
         managedKey: 'clash.tcp-concurrent',
@@ -619,13 +700,13 @@ class GeneralView extends ConsumerWidget {
         select: (state) => state.ipv6,
         update: (state, value) => state.copyWith(ipv6: value),
       ),
-      const HostsItem(),
-      if (system.isWindows) const MihomoWatchdogItem(),
       if (system.isWindows)
         ListItem.open(
-          title: Text(AppLocalizations.of(context).forkSmartHosts),
+          title: const Text('Hosts'),
           widget: const SmartHostsView(),
-        ),
+        )
+      else
+        const HostsItem(),
       ConfigToggleItem(
         title: (l) => l.appendSystemDns,
         selector: networkSettingProvider.select(
@@ -745,54 +826,17 @@ class GeneralView extends ConsumerWidget {
                   ),
                 ),
                 ListItem(
+                  leading: const GlyphIcon(AppGlyphs.openExternal),
                   title: Text(AppLocalizations.of(context).forkOpenZapretLogs),
                   onTap: () async => system.openDirectory(await zapretFileLogger.directoryPath),
                 ),
-                ListItem(
-                  title: Text(AppLocalizations.of(context).forkCrashHistory),
-                  onTap: () async => system.openDirectory(await crashFileLogger.directoryPath),
-                ),
-              ListItem(
-                title: Text(AppLocalizations.of(context).forkExportTodayLogs),
-                onTap: () async {
-                  try {
-                    final temp = await appPath.shareDirPath;
-                    await Directory(temp).create(recursive: true);
-                    final archive = await zapretFileLogger.archiveToday(temp);
-                    if (!context.mounted) return;
-                    if (archive == null) {
-                      dialogs.showNotifier(AppLocalizations.of(context).forkNoTodayLogs);
-                    } else {
-                      final folder = await appPath.downloadDirPath;
-                      final name = p.basenameWithoutExtension(archive);
-                      var target = File(p.join(folder, '$name.zip'));
-                      for (var suffix = 2; await target.exists(); suffix++) {
-                        target = File(p.join(folder, '${name}_$suffix.zip'));
-                      }
-                      await File(archive).copy(target.path);
-                      if (context.mounted) dialogs.showNotifier('${AppLocalizations.of(context).forkArchiveSaved}: ${target.path}');
-                    }
-                  } catch (_) {
-                    if (context.mounted) dialogs.showNotifier(AppLocalizations.of(context).forkExportLogsFailed);
-                  }
-                },
-              ),
-              ListItem(
-                title: Text(context.appLocalizations.forkExportServiceJournal),
-                onTap: () async {
-                  try {
-                    final content = await helperClient.zapretLogArchive();
-                    final stamp = DateTime.now().millisecondsSinceEpoch;
-                    final file = File(p.join(await appPath.downloadDirPath, 'FlClashZ-service-$stamp.jsonl'));
-                    await file.writeAsString(content, flush: true);
-                    if (context.mounted) dialogs.showNotifier(file.path);
-                  } catch (_) {
-                    if (context.mounted) dialogs.showNotifier(context.appLocalizations.forkJournalUnavailable);
-                  }
-                },
-              ),
               ],
               footer: AppLocalizations.of(context).forkEngineDebugTip,
+            ),
+          if (system.isWindows)
+            generateSection(
+              title: appLocalizations.logs,
+              items: const [ExportAllLogsItem()],
             ),
           generateSection(
             title: AppLocalizations.of(context).forkResetSettings,

@@ -190,12 +190,23 @@ func TestRouteChangesSplitResetsFromMoves(t *testing.T) {
 
 func TestStartingTheListenersAdvancesTheEpoch(t *testing.T) {
 	recorder := recordRoutes(t)
-	withCurrentConfig(t, nil)
-	t.Cleanup(func() { isRunning.Store(false) })
+	cfg, err := config.Parse([]byte("mode: rule\nrules:\n  - MATCH,DIRECT\n"))
+	if err != nil {
+		t.Fatalf("parse accepted profile: %v", err)
+	}
+	withCurrentConfig(t, cfg)
+	previousRunning := isRunning.Load()
+	isRunning.Store(false)
+	t.Cleanup(func() {
+		handleStopListener()
+		isRunning.Store(previousRunning)
+	})
 	handleWatchRoute(true, 0)
 	before := routeState().CoreEpoch
 
-	handleStartListener()
+	if !handleStartListener() || !isRunning.Load() {
+		t.Fatal("listeners did not start with an accepted profile")
+	}
 
 	if got := routeState().CoreEpoch; got != before+1 {
 		t.Errorf("epoch = %d after the listeners came up, want %d", got, before+1)
@@ -573,5 +584,24 @@ func TestStopRouteWatchOutranksEarlierWatches(t *testing.T) {
 	handleWatchRoute(false, methodCallSeq.Add(1))
 	if !polling {
 		t.Error("a watch issued after the stop was ignored")
+	}
+}
+
+type cyclicExitProxy struct {
+	constant.Proxy
+	name string
+	next constant.Proxy
+}
+
+func (p *cyclicExitProxy) Name() string { return p.name }
+func (p *cyclicExitProxy) Type() constant.AdapterType { return constant.Selector }
+func (p *cyclicExitProxy) Unwrap(*constant.Metadata, bool) constant.Proxy { return p.next }
+
+func TestRoutePredictionRejectsCyclicUnwrap(t *testing.T) {
+	a := &cyclicExitProxy{name: "A"}
+	b := &cyclicExitProxy{name: "B", next: a}
+	a.next = b
+	if got := exitThrough(a, nil); got != "" {
+		t.Fatalf("cyclic route predicted %q", got)
 	}
 }

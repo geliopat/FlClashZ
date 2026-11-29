@@ -1,3 +1,5 @@
+import 'package:fl_clash/ui/material_appearance.dart';
+import 'package:fl_clash/ui/hover_glow.dart';
 import 'dart:math' as math;
 
 import 'package:fl_clash/ui/context.dart';
@@ -118,7 +120,9 @@ class _TonalButtonGroupState extends State<TonalButtonGroup>
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final row = Row(mainAxisSize: MainAxisSize.min, children: widget.children);
-    final mark = widget.children.length > 1 ? _mark ??= _HoverMark(this) : null;
+    final windows = Theme.of(context).platform == TargetPlatform.windows;
+    final mark = !windows && widget.children.length > 1
+        ? _mark ??= _HoverMark(this) : null;
     final buttons = TonalButtonTheme(
       grouped: true,
       size: widget.size,
@@ -126,6 +130,18 @@ class _TonalButtonGroupState extends State<TonalButtonGroup>
           ? row
           : _HoverMarkScope(mark: mark, child: mark.build(context, row)),
     );
+    final appearance = MaterialAppearanceTheme.of(context)
+        ?.pane(AppearanceSurface.button);
+    if (appearance != null) {
+      return ElasticPress(
+        child: LocalMaterialPane(
+          appearance: appearance,
+          color: context.raisedSurfaceLevel.colorOf(colorScheme),
+          shape: AppShape.full,
+          child: buttons,
+        ),
+      );
+    }
     if (GooSurface.of(context)) {
       return ElasticPress(child: GooPane(child: buttons));
     }
@@ -375,25 +391,33 @@ class TonalButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final glyph = this.glyph;
     final label = Text(this.label);
+    final color = context.raisedSurfaceLevel.colorOf(context.colorScheme);
+    final appearance = MaterialAppearanceTheme.of(context)
+        ?.pane(AppearanceSurface.button);
+    final content = TonalButtonTheme(
+      grouped: true,
+      size: size,
+      child: glyph == null
+          ? FilledButton(onPressed: onPressed, child: label)
+          : FilledButton.icon(
+              onPressed: onPressed,
+              icon: GlyphIcon(glyph, fill: 1),
+              label: label,
+            ),
+    );
     return ElasticPress(
       enabled: onPressed != null,
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: context.raisedSurfaceLevel.colorOf(context.colorScheme),
-          shape: AppShape.full,
-        ),
-        child: TonalButtonTheme(
-          grouped: true,
-          size: size,
-          child: glyph == null
-              ? FilledButton(onPressed: onPressed, child: label)
-              : FilledButton.icon(
-                  onPressed: onPressed,
-                  icon: GlyphIcon(glyph, fill: 1),
-                  label: label,
-                ),
-        ),
-      ),
+      child: appearance == null
+          ? DecoratedBox(
+              decoration: ShapeDecoration(color: color, shape: AppShape.full),
+              child: content,
+            )
+          : LocalMaterialPane(
+              appearance: appearance,
+              color: color,
+              shape: AppShape.full,
+              child: content,
+            ),
     );
   }
 }
@@ -424,14 +448,27 @@ class TonalButtonTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    final goo = !grouped && GooSurface.of(context);
-    final paned = glass && !grouped && !goo;
-    final fill = grouped || paned || goo
+    final appearance = grouped ? null : MaterialAppearanceTheme.of(context)?.pane(AppearanceSurface.button);
+    final goo = appearance == null && !grouped && GooSurface.of(context);
+    final paned = appearance == null && glass && !grouped && !goo;
+    final fill = grouped || paned || goo || appearance != null
         ? Colors.transparent
         : context.raisedSurfaceLevel.colorOf(colorScheme);
     final foreground = colorScheme.onSurface;
     final disabledForeground = foreground.withValues(alpha: 0.38);
     ButtonStyle? paneOf(bool Function(Set<WidgetState> states) tinted) {
+      if (appearance != null) {
+        return ButtonStyle(
+          backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
+          backgroundBuilder: (context, states, child) => LocalMaterialPane(
+            appearance: appearance,
+            color: tinted(states) ? colorScheme.primaryContainer
+                : context.raisedSurfaceLevel.colorOf(colorScheme),
+            shape: AppShape.full,
+            child: child ?? const SizedBox.shrink(),
+          ),
+        );
+      }
       if (!paned) {
         return null;
       }
@@ -452,9 +489,14 @@ class TonalButtonTheme extends StatelessWidget {
         overlayColor: const WidgetStatePropertyAll(Colors.transparent),
         backgroundColor: pane?.backgroundColor,
         backgroundBuilder: (context, states, child) {
+          final foreground = hoverGlowForeground(context,
+            child ?? const SizedBox.shrink(),
+            hovered: states.contains(WidgetState.hovered) &&
+                !states.contains(WidgetState.disabled),
+          );
           final content = behind == null
-              ? child!
-              : behind(context, states, child);
+              ? foreground
+              : behind(context, states, foreground);
           final mark = _HoverMarkScope.maybeOf(context);
           return mark == null
               ? ElasticHover(child: content)
@@ -495,14 +537,16 @@ class TonalButtonTheme extends StatelessWidget {
         data: FilledButtonThemeData(
           style: filledFeedback.merge(
             FilledButton.styleFrom(
-              backgroundColor: grouped ? fill : null,
+              backgroundColor: grouped || appearance != null ? fill : null,
               foregroundColor: grouped
                   ? foreground
+                  : appearance != null
+                  ? colorScheme.onPrimaryContainer
                   : paned
                   ? colorScheme.onPrimary
                   : null,
-              disabledBackgroundColor: grouped ? fill : null,
-              disabledForegroundColor: grouped ? disabledForeground : null,
+              disabledBackgroundColor: grouped || appearance != null ? fill : null,
+              disabledForegroundColor: grouped || appearance != null ? disabledForeground : null,
               minimumSize: Size.square(size.button),
               padding: const EdgeInsets.symmetric(horizontal: 14),
               shape: AppShape.full,

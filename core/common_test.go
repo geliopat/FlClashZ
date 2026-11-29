@@ -335,8 +335,10 @@ func TestExternalProvidersSkipsInlineProviders(t *testing.T) {
 
 	providers := externalProviders()
 
-	if _, exist := providers["inline"]; exist {
-		t.Error("a compatible provider was reported as externally updatable")
+	for _, p := range providers {
+		if p.Name() == "inline" || p.VehicleType() == cp.Compatible {
+			t.Error("a compatible provider was reported as externally updatable")
+		}
 	}
 	if len(providers) != 2 {
 		t.Errorf("externalProviders() = %d entries, want subscription and ruleset", len(providers))
@@ -381,8 +383,8 @@ func TestLookupExternalProviderRejectsInlineAndUnknownNames(t *testing.T) {
 	}
 }
 
-// externalProviders writes rule providers last, so one shadows a proxy provider
-// sharing its name. The lookup has to agree with the list the host was given.
+// In legacy mode, rule providers shadow same-named proxy providers.
+// The lookup must agree with the list supplied to the host.
 func TestLookupExternalProviderMatchesTheListedPrecedence(t *testing.T) {
 	const shared = "same-name"
 	ruleProvider := &fakeRuleProvider{name: shared, vehicle: cp.HTTP}
@@ -395,8 +397,9 @@ func TestLookupExternalProviderMatchesTheListedPrecedence(t *testing.T) {
 	if !exist {
 		t.Fatal("the shared name resolved to nothing")
 	}
-	if found != externalProviders()[shared] {
-		t.Error("lookupExternalProvider disagrees with the list externalProviders builds")
+	listed := externalProviders()
+	if len(listed) != 1 || listed[0] != found {
+		t.Errorf("legacy provider list disagrees with lookup: %v", listed)
 	}
 	if found != cp.Provider(ruleProvider) {
 		t.Error("the proxy provider shadowed the rule provider, reversing the listed precedence")

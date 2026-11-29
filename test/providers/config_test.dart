@@ -106,25 +106,6 @@ void main() {
     });
   });
 
-  group('DavSetting provider', () {
-    test('default is null', () {
-      expect(container.read(davSettingProvider), null);
-    });
-
-    test('can update WebDAV settings', () {
-      const davProps = DAVProps(
-        uri: 'https://dav.example.com',
-        user: 'user',
-        password: 'secret',
-      );
-
-      container.read(davSettingProvider.notifier).update((_) => davProps);
-
-      expect(container.read(davSettingProvider), davProps);
-      expect(container.read(configProvider).davProps?.password, 'secret');
-    });
-  });
-
   group('ExcludeSSIDs provider', () {
     test('reorders with final insertion index semantics', () {
       container
@@ -236,12 +217,18 @@ void main() {
     test('produces correct overrides', () {
       const config = Config(themeProps: ThemeProps(), currentProfileId: 7);
       final overrides = buildConfigOverrides(config);
-      expect(overrides.length, 11);
+      expect(overrides.length, 10);
 
       final overrideContainer = ProviderContainer(overrides: overrides);
       addTearDown(overrideContainer.dispose);
 
       expect(overrideContainer.read(currentProfileIdProvider), 7);
+      expect(overrideContainer.read(windowSettingProvider), config.windowProps);
+      expect(overrideContainer.read(vpnSettingProvider), config.vpnProps);
+      expect(overrideContainer.read(networkSettingProvider), config.networkProps);
+      expect(overrideContainer.read(themeSettingProvider), config.themeProps);
+      expect(overrideContainer.read(hotKeyActionsProvider), config.hotKeyActions);
+      expect(overrideContainer.read(proxiesStyleSettingProvider), config.proxiesStyleProps);
       expect(
         overrideContainer.read(patchClashConfigProvider),
         config.patchClashConfig,

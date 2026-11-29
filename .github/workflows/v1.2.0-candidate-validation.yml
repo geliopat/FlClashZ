@@ -1,0 +1,96 @@
+name: FlClashZ 1.2.0 public core and packaging validation (no publication)
+on:
+  push:
+    branches: [work/v1.1.5-post-z3]
+    paths: ['.github/workflows/v1.2.0-candidate-validation.yml']
+permissions:
+  contents: read
+concurrency:
+  group: flclashz-1-2-0-candidate
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: github.repository == 'geliopat/FlClashZ' && github.ref == 'refs/heads/work/v1.1.5-post-z3'
+    runs-on: ubuntu-24.04
+    outputs:
+      public_key: ${{ steps.key.outputs.public_key }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify reviewed code unchanged and client version
+        shell: bash
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor 7ee682698971623e8886427587c50061ff2fe338 HEAD
+          git diff --exit-code 7ee682698971623e8886427587c50061ff2fe338 HEAD -- . ':(exclude)pubspec.yaml' ':(exclude)CHANGELOG.md' ':(exclude).github/workflows/v1.2.0-candidate-validation.yml'
+          git show 7ee682698971623e8886427587c50061ff2fe338:pubspec.yaml | sed 's/^version: 1\.1\.5+/version: 1.2.0+/' | diff - pubspec.yaml
+          grep -q '^## v1\.2\.0 ' CHANGELOG.md
+          test "$(git rev-parse HEAD:core/third_party/mihomo)" = '60e54c2047e0fc8cc08940189ded5b5842fa8d5b'
+      - name: Resolve production public key
+        id: key
+        env:
+          PIN: ${{ vars.FLCLASHZ_UPDATE_PUBLIC_KEY }}
+          SEED: ${{ secrets.UPDATE_SIGNING_KEY }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64, os, subprocess
+          seed=base64.b64decode(os.environ["SEED"].strip(),validate=True)
+          if len(seed)!=32: raise SystemExit("Invalid signing seed")
+          pub=subprocess.run(["openssl","pkey","-inform","DER","-pubout","-outform","DER"],input=bytes.fromhex("302e020100300506032b657004220420")+seed,capture_output=True,check=True).stdout
+          if len(pub)!=44 or not pub.startswith(bytes.fromhex("302a300506032b6570032100")): raise SystemExit("Invalid public key")
+          key=base64.b64encode(pub[-32:]).decode()
+          if os.environ["PIN"].strip() and os.environ["PIN"].strip()!=key: raise SystemExit("Public key mismatch")
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f: f.write("public_key="+key+"\n")
+          PY
+  public-updater:
+    needs: preflight
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      FLCLASHZ_TEST_PUBLIC_Z4: '1'
+      FLCLASHZ_EXPECTED_CORE_SHA256: '7fc5ef5656120d177d0a42e7296a50dfecfcd661bdd7557d1fc6af8c0a82b352'
+      FLCLASHZ_UPDATE_PUBLIC_KEY: ${{ needs.preflight.outputs.public_key }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+          persist-credentials: false
+      - name: Verify engine checkout
+        shell: pwsh
+        run: |
+          if ((git -C core/third_party/mihomo rev-parse HEAD).Trim() -cne '60e54c2047e0fc8cc08940189ded5b5842fa8d5b') { throw 'Wrong engine revision' }
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.1'
+          cache: true
+          cache-dependency-path: |
+            core/go.sum
+            core/third_party/mihomo/go.sum
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.6'
+          cache: true
+      - run: flutter pub get
+      - name: Real public updater test
+        shell: pwsh
+        run: |
+          if (!$env:FLCLASHZ_UPDATE_PUBLIC_KEY) { throw 'Missing public key' }
+          flutter test --no-pub "--dart-define=FLCLASHZ_UPDATE_PUBLIC_KEY=$env:FLCLASHZ_UPDATE_PUBLIC_KEY" test/features/update/public_z4_release_test.dart
+          if ($LASTEXITCODE -ne 0) { throw 'Public updater acceptance failed' }
+  installer:
+    needs: preflight
+    uses: ./.github/workflows/zapret-windows-validation.yml
+    with:
+      candidate_ref: ${{ github.sha }}
+      update_public_key: ${{ needs.preflight.outputs.public_key }}
+      build_mode: full
+  acceptance:
+    needs: [public-updater, installer]
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo 'FlClashZ 1.2.0 candidate accepted; no client release published.' >> "$GITHUB_STEP_SUMMARY"

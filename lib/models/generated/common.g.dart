@@ -88,6 +88,8 @@ _TrackerInfo _$TrackerInfoFromJson(Map<String, dynamic> json) => _TrackerInfo(
   rulePayload: json['rulePayload'] as String,
   downloadSpeed: (json['downloadSpeed'] as num?)?.toInt(),
   uploadSpeed: (json['uploadSpeed'] as num?)?.toInt(),
+  closedAt: json['closedAt'] == null ? null : DateTime.parse(json['closedAt'] as String),
+  failure: json['failure'] == null ? null : RequestFailure.fromJson(json['failure'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$TrackerInfoToJson(_TrackerInfo instance) =>
@@ -102,6 +104,8 @@ Map<String, dynamic> _$TrackerInfoToJson(_TrackerInfo instance) =>
       'rulePayload': instance.rulePayload,
       'downloadSpeed': instance.downloadSpeed,
       'uploadSpeed': instance.uploadSpeed,
+      'closedAt': instance.closedAt?.toIso8601String(),
+      'failure': instance.failure?.toJson(),
     };
 
 _Log _$LogFromJson(Map<String, dynamic> json) => _Log(
@@ -135,6 +139,7 @@ _DnsQuery _$DnsQueryFromJson(Map<String, dynamic> json) => _DnsQuery(
   ),
   upstream: json['upstream'] as String? ?? '',
   cached: json['cached'] as bool? ?? false,
+  stages: (json['stages'] as List<dynamic>?)?.map((e) => e as String).toList() ?? const [],
   answers:
       (json['answers'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [],
@@ -150,6 +155,7 @@ Map<String, dynamic> _$DnsQueryToJson(_DnsQuery instance) => <String, dynamic>{
   'initiator': _$DnsQueryInitiatorEnumMap[instance.initiator],
   'upstream': instance.upstream,
   'cached': instance.cached,
+  'stages': instance.stages,
   'answers': instance.answers,
   'rcode': instance.rcode,
   'error': instance.error,
@@ -163,22 +169,6 @@ const _$DnsQueryInitiatorEnumMap = {
   DnsQueryInitiator.direct: 'direct',
   DnsQueryInitiator.proxy: 'proxy',
   DnsQueryInitiator.other: 'other',
-};
-
-_DAVProps _$DAVPropsFromJson(Map<String, dynamic> json) => _DAVProps(
-  uri: json['uri'] as String,
-  user: json['user'] as String,
-  password: json['password'] == null
-      ? ''
-      : _decodeDavPassword(json['password'] as String?),
-  fileName: json['fileName'] as String? ?? defaultDavFileName,
-);
-
-Map<String, dynamic> _$DAVPropsToJson(_DAVProps instance) => <String, dynamic>{
-  'uri': instance.uri,
-  'user': instance.user,
-  'password': _encodeDavPassword(instance.password),
-  'fileName': instance.fileName,
 };
 
 _Traffic _$TrafficFromJson(Map<String, dynamic> json) =>

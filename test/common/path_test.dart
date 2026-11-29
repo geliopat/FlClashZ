@@ -24,6 +24,27 @@ void main() {
     }
   });
 
+  test('home paths do not resolve the cache and a failed cache lookup can retry', () async {
+    final original = AppPath.cacheDirectory;
+    var calls = 0;
+    AppPath.cacheDirectory = () async {
+      calls++;
+      if (calls == 1) throw StateError('cache temporarily unavailable');
+      return root;
+    };
+    try {
+      await appPath.rebind();
+      expect(await appPath.homeDirPath, root.path);
+      expect(calls, 0);
+      await expectLater(appPath.cacheDir.future, throwsStateError);
+      expect((await appPath.cacheDir.future).path, root.path);
+      expect(calls, 2);
+    } finally {
+      AppPath.cacheDirectory = original;
+      await appPath.rebind();
+    }
+  });
+
   test('disclaimer consent is stored alongside settings', () async {
     expect(
       await appPath.disclaimerConsentPath,
@@ -75,7 +96,7 @@ void main() {
     );
   });
 
-  test('confines a provider path the profile tried to choose', () async {
+  test('Windows preserves explicit profile paths for native validation; other platforms confine them', () async {
     final proxiesDir = await appPath.getProviderDirPath(
       7,
       proxiesProviderDirectoryName,
@@ -114,16 +135,16 @@ void main() {
 
     expect(
       config['proxy-providers']['escape']['path'],
-      join(proxiesDir, 'proxy-providers/escape'.toMd5()),
+      Platform.isWindows ? '../../../../config.yaml' : join(proxiesDir, 'proxy-providers/escape'.toMd5()),
     );
     expect(
       config['proxy-providers']['urlless']['path'],
-      join(proxiesDir, 'proxy-providers/urlless'.toMd5()),
+      Platform.isWindows ? 'cache.db' : join(proxiesDir, 'proxy-providers/urlless'.toMd5()),
     );
     expect(config['proxy-providers']['literal']['path'], isNull);
     expect(
       config['rule-providers']['sneak']['path'],
-      join(rulesDir, 'rule-providers/sneak'.toMd5()),
+      Platform.isWindows ? '/etc/hosts' : join(rulesDir, 'rule-providers/sneak'.toMd5()),
     );
   });
 

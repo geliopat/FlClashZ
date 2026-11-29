@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:async';
 
 import 'package:drift/native.dart';
@@ -22,6 +23,7 @@ import 'package:riverpod/riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/test_profiles.dart';
+import '../helpers/app_paths.dart';
 
 class MockCoreHandlerInterface extends Mock implements CoreHandlerInterface {}
 
@@ -96,6 +98,16 @@ ExternalProvider _provider(String name, {int count = 1}) => ExternalProvider(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  late Directory logRoot;
+  setUpAll(() async {
+    logRoot = await Directory.systemTemp.createTemp('client-log-test-');
+    await useAppPaths(logRoot);
+    commonPrint.applicationLogSinkForTesting = (_) {};
+  });
+  tearDownAll(() async {
+    commonPrint.applicationLogSinkForTesting = null;
+    if (await logRoot.exists()) await logRoot.delete(recursive: true);
+  });
 
   late MockCoreHandlerInterface core;
 
@@ -1182,6 +1194,10 @@ void main() {
           .thenAnswer((_) async => const Delay(
             name: 'HK-02', url: _testUrl, value: 20,
           ));
+      when(() => core.asyncTestDelay(_testUrl, 'DIRECT', any()))
+          .thenAnswer((_) async => const Delay(
+            name: 'DIRECT', url: _testUrl, value: 5,
+          ));
       container.read(groupsProvider.notifier).update((_) => [
         _group('A', const [_proxy]),
         const Group(type: GroupType.Selector, name: 'B', hidden: false, testUrl: otherUrl,
@@ -1202,6 +1218,25 @@ void main() {
       expect(delays[otherUrl]?['HK-02'], 20);
       expect(container.read(pendingDelayTestsProvider), isEmpty);
       expect(container.read(delayTestingGroupsProvider), isEmpty);
+    });
+
+    test('global ping covers independent balancers and DIRECT without duplicates', () async {
+      final container = _delayContainer(buildContainer);
+      container.read(groupsProvider.notifier).update((_) => [
+        const Group(name: 'Balance', type: GroupType.LoadBalance, hidden: false,
+          all: [_proxy, Proxy(name: 'REJECT', type: 'Reject')]),
+        _group('Selector', const [_proxy]),
+      ]);
+      when(() => core.asyncTestDelay(_testUrl, any(), any())).thenAnswer(
+        (call) async => Delay(
+          name: call.positionalArguments[1] as String, url: _testUrl, value: 15,
+        ),
+      );
+      await actionOf(container).delayTestAllGroups();
+      verify(() => core.asyncTestDelay(_testUrl, 'Balance', any())).called(1);
+      verify(() => core.asyncTestDelay(_testUrl, 'HK-01', any())).called(1);
+      verify(() => core.asyncTestDelay(_testUrl, 'DIRECT', any())).called(1);
+      verifyNever(() => core.asyncTestDelay(_testUrl, 'REJECT', any()));
     });
 
     test('global test retries nodes hidden by the timeout filter', () async {
@@ -1456,6 +1491,44 @@ void main() {
   });
 
   group('updateProvider', () {
+    test('Windows discards provider replies from an obsolete config', () async {
+      if (!Platform.isWindows) return;
+      final started = Completer<void>();
+      final release = Completer<String>();
+      when(() => core.updateExternalProvider('geo')).thenAnswer((_) {
+        started.complete();
+        return release.future;
+      });
+      final container = buildContainer();
+      final original = _provider('geo', count: 7);
+      container.read(providersProvider.notifier).value = [original];
+      final pending = actionOf(container).updateProvider(original, showLoading: true);
+      await started.future;
+      _AppliedSetupAction.pushCount++;
+      release.complete('');
+      expect(await pending, isNotEmpty);
+      verifyNever(() => core.getExternalProvider('geo'));
+      expect(container.read(providersProvider), [original]);
+      expect(container.read(isUpdatingProvider('provider_geo')), isFalse);
+    });
+
+    test('Windows discards a provider list from a previous process', () async {
+      if (!Platform.isWindows) return;
+      final release = Completer<List<ExternalProvider>>();
+      when(core.getExternalProviders).thenAnswer((_) => release.future);
+      final container = buildContainer();
+      container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
+      final notifier = container.read(providersProvider.notifier);
+      final pending = notifier.syncProviders();
+      container.read(coreStatusProvider.notifier).value = CoreStatus.disconnected;
+      container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
+      final current = _provider('geo', count: 9);
+      notifier.value = [current];
+      release.complete([_provider('geo', count: 1)]);
+      await pending;
+      expect(container.read(providersProvider), [current]);
+    });
+
     test(
       'stores the refreshed provider and clears the updating flag',
       () async {

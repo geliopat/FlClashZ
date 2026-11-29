@@ -9,11 +9,13 @@ import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/common/desktop_channel.dart';
 import 'package:fl_clash/common/print.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/update/core_release_manifest.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:win32_registry/win32_registry.dart';
 
 import 'core_manifest.dart';
+import 'core_release_selection.dart';
 import 'launcher.dart';
 import 'model.dart';
 import 'process_probe.dart';
@@ -192,13 +194,19 @@ final class HelperClient {
   final Future<String> Function() _readCoreSha256;
   final String Function() _baseUrl;
   String? _coreSha256Cache;
+  final Future<CoreReleaseRef?> Function()? _selectedRelease;
+  final Future<bool> Function(String)? _rejectCommittedRelease;
 
   HelperClient({
     Dio? dio,
     String Function()? expectedHelperPath,
     Future<String> Function()? readCoreSha256,
     String? baseUrl,
-  }) : _dio = dio ?? _createDio(),
+    Future<CoreReleaseRef?> Function()? selectedRelease,
+    Future<bool> Function(String)? rejectCommittedRelease,
+  }) : _selectedRelease = selectedRelease,
+       _rejectCommittedRelease = rejectCommittedRelease,
+       _dio = dio ?? _createDio(),
        _baseUrl = baseUrl == null ? _defaultBaseUrl : (() => baseUrl),
        _expectedHelperPath = expectedHelperPath ?? _defaultHelperPath,
        _readCoreSha256 = readCoreSha256 ?? _readBundledCoreSha256;
@@ -322,14 +330,25 @@ final class HelperClient {
       return HelperReadiness.notReady;
     }
     final cancelToken = CancelToken();
-    final timeoutTimer = timeout == null
-        ? null
-        : Timer(
-            timeout,
-            () => cancelToken.cancel('helper ping deadline exceeded'),
-          );
+    final operation = _checkReadiness(cancelToken,
+      logFailure: logFailure, verifyHelperBinary: verifyHelperBinary);
+    if (timeout == null) return operation;
+    // Include manifest access and executable hashing in the deadline,
+    // not just the HTTP request. A late file read cannot initiate a ping.
+    return operation.timeout(timeout, onTimeout: () {
+      cancelToken.cancel('helper readiness deadline exceeded');
+      _logPingFailure('helper readiness deadline exceeded', logFailure);
+      return HelperReadiness.notReady;
+    });
+  }
+
+  Future<HelperReadiness> _checkReadiness(CancelToken cancelToken, {
+    required bool logFailure,
+    required bool verifyHelperBinary,
+  }) async {
     try {
       final coreSha256 = await _readCoreSha256Once();
+      if (cancelToken.isCancelled) return HelperReadiness.notReady;
       if (coreSha256.isEmpty) {
         _logPingFailure('Core manifest is missing or invalid', logFailure);
         return HelperReadiness.manifestMissing;
@@ -340,6 +359,7 @@ final class HelperClient {
         cancelToken: cancelToken,
         options: _options(ResponseType.plain, acceptAnyStatus: true),
       );
+      if (cancelToken.isCancelled) return HelperReadiness.notReady;
       final readiness = response.statusCode == HttpStatus.ok
           ? _readyFromOk(response, logFailure)
           : _notReadyFromPing(response, logFailure);
@@ -350,6 +370,7 @@ final class HelperClient {
           return HelperReadiness.notReady;
         }
         final bundledHash = await sha256.bind(File(_expectedHelperPath()).openRead()).first;
+        if (cancelToken.isCancelled) return HelperReadiness.notReady;
         if (bundledHash.toString() != runningHash) {
           _logPingFailure('Running Helper binary differs from bundled Helper', logFailure);
           return HelperReadiness.notReady;
@@ -357,10 +378,10 @@ final class HelperClient {
       }
       return readiness;
     } catch (error) {
-      _logPingFailure('helper ping failed: $error', logFailure);
+      if (!cancelToken.isCancelled) {
+        _logPingFailure('helper ping failed: $error', logFailure);
+      }
       return HelperReadiness.notReady;
-    } finally {
-      timeoutTimer?.cancel();
     }
   }
 
@@ -440,10 +461,21 @@ final class HelperClient {
     required String sessionId,
   }) async {
     _validateSessionId(sessionId);
+    return _startSelected(address: address, sessionId: sessionId, remainingFallbacks: 2);
+  }
+
+  Future<HelperStartResponse> _startSelected({
+    required String address,
+    required String sessionId,
+    required int remainingFallbacks,
+  }) async {
+    CoreReleaseRef? selected;
     try {
+      selected = await _selectedRelease?.call();
       final response = await _dio.post<Object?>(
-        '$baseUrl/start',
-        data: {'address': address, 'sessionId': sessionId},
+        '$baseUrl/${selected == null ? 'start' : 'core/start'}',
+        data: {'address': address, 'sessionId': sessionId,
+          if (selected != null) 'coreSha256': selected.hash},
         options: _options(ResponseType.json, receiveTimeout: startTimeout),
       );
       final data = _responseMap(response, operation: 'start');
@@ -462,13 +494,67 @@ final class HelperClient {
     } on HelperException {
       rethrow;
     } on DioException catch (error) {
-      throw _mapDioException(error, operation: 'start');
+      final failure = _mapDioException(error, operation: 'start');
+      // Helper validates independent slots before disturbing a running core.
+      // A failed *committed* slot can be abandoned; a candidate trial belongs
+      // exclusively to CoreAction and is never silently substituted here.
+      if (selected != null && remainingFallbacks > 0 &&
+          failure.code == 'coreReleaseVerificationFailed' &&
+          await (_rejectCommittedRelease?.call(selected.hash) ?? Future.value(false))) {
+        return _startSelected(address: address, sessionId: sessionId,
+          remainingFallbacks: remainingFallbacks - 1);
+      }
+      throw failure;
     } catch (error) {
       throw HelperException(
         code: 'transportError',
         message: 'Unable to start Core through Helper',
         details: error.toString(),
       );
+    }
+  }
+
+  Future<void> stageCoreRelease({
+    required CoreReleaseManifest manifest,
+    required List<int> manifestBytes,
+    required File binary,
+  }) async {
+    if (manifestBytes.isEmpty || manifestBytes.length > coreManifestMaxBytes) {
+      throw const FormatException('Invalid core manifest length');
+    }
+    // Recheck signed bytes before upload; the privileged service verifies
+    // independently and never receives a caller-supplied filesystem path.
+    final verified = await CoreReleaseManifest.verify(manifestBytes);
+    if (verified.hash != manifest.hash || verified.version.value != manifest.version.value) {
+      throw const FormatException('Core manifest changed');
+    }
+    await verified.verifyBinary(binary);
+    final prefix = ByteData(4)..setUint32(0, manifestBytes.length);
+    Stream<List<int>> body() async* {
+      yield prefix.buffer.asUint8List();
+      yield manifestBytes;
+      yield* binary.openRead();
+    }
+    try {
+      final response = await _dio.post<Object?>(
+        '$baseUrl/core/stage',
+        data: body(),
+        options: Options(
+          contentType: 'application/octet-stream',
+          headers: {HttpHeaders.contentLengthHeader: 4 + manifestBytes.length + manifest.size},
+          connectTimeout: const Duration(seconds: 3),
+          sendTimeout: const Duration(minutes: 2),
+          receiveTimeout: const Duration(minutes: 2),
+          followRedirects: false,
+          responseType: ResponseType.json,
+        ),
+      );
+      final result = _responseMap(response, operation: 'stage core release');
+      if (result['coreSha256'] != manifest.hash) {
+        throw const HelperException(code: 'invalidResponse', message: 'Helper staged a different core');
+      }
+    } on DioException catch (error) {
+      throw _mapDioException(error, operation: 'stage core release');
     }
   }
 
@@ -720,9 +806,19 @@ final class HelperClient {
   };
 
   Future<void> setZapretWatchdog(bool enabled) async {
-    await _dio.put<Object?>('$baseUrl/zapret/watchdog',
-      data: {'enabled': enabled}, options: _options(ResponseType.json,
-        receiveTimeout: const Duration(seconds: 5)).copyWith(headers: _zapretHeaders()));
+    try {
+      final response = await _dio.put<Object?>('$baseUrl/zapret/watchdog',
+        data: {'enabled': enabled}, options: _options(ResponseType.json,
+          receiveTimeout: const Duration(seconds: 5)).copyWith(headers: _zapretHeaders()));
+      // The Helper endpoint returns the exact acknowledged boolean.
+      if (response.statusCode != HttpStatus.ok ||
+          response.data is! bool || response.data != enabled) {
+        throw const HelperException(code: 'invalidResponse',
+          message: 'Helper did not confirm the requested Zapret watchdog state');
+      }
+    } on DioException catch (error) {
+      throw _mapZapretDioException(error, operation: 'watchdog');
+    }
   }
 
   Future<HelperZapretStatus> startZapret({required String strategyId, required String mode, bool debug = false, bool? watchdog, Map<String, List<String>>? infrastructure, String? reason}) =>
@@ -1115,4 +1211,9 @@ final class HelperCoreLease implements CoreProcessLease {
   }
 }
 
-final helperClient = HelperClient();
+final helperClient = HelperClient(
+  selectedRelease: Platform.isWindows && !safeModeBuild
+      ? coreReleaseSelection.selectedForLaunch : null,
+  rejectCommittedRelease: Platform.isWindows && !safeModeBuild
+      ? coreReleaseSelection.rejectCommitted : null,
+);

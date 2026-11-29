@@ -1,0 +1,223 @@
+name: Z4 signed candidate and Windows installer (no publication)
+on:
+  push:
+    branches: [work/v1.1.5-post-z3]
+    paths: ['.github/workflows/z4-signed-candidate.yml']
+permissions:
+  contents: read
+concurrency:
+  group: z4-signed-candidate
+  cancel-in-progress: false
+env:
+  HOST_SHA: 'c376f196cf9158a8f62de5e0f2405a010590e449'
+  ENGINE_SHA: '60e54c2047e0fc8cc08940189ded5b5842fa8d5b'
+  CORE_VERSION: 'v1.19.34-z.4'
+  GOWORK: 'off'
+  CGO_ENABLED: '0'
+jobs:
+  preflight:
+    if: github.repository == 'geliopat/FlClashZ' && github.ref == 'refs/heads/work/v1.1.5-post-z3'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact candidate and engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$HOST_SHA" HEAD
+          git diff --exit-code "$HOST_SHA" HEAD -- . ':(exclude).github/workflows/z4-signed-candidate.yml'
+          test "$(git rev-parse HEAD:core/third_party/mihomo)" = "$ENGINE_SHA"
+          grep -Eq '^version: 1\.1\.5\+' pubspec.yaml
+  core:
+    needs: preflight
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      FLCLASHZ_UPDATE_PUBLIC_KEY: 'A6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg='
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.HOST_SHA }}
+          submodules: true
+          persist-credentials: false
+      - name: Verify engine checkout
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD).Trim() -cne $env:HOST_SHA -or (git -C core/third_party/mihomo rev-parse HEAD).Trim() -cne $env:ENGINE_SHA) { throw 'Unexpected source revision' }
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.1'
+          cache: true
+          cache-dependency-path: |
+            core/go.sum
+            core/third_party/mihomo/go.sum
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build pinned candidate
+        working-directory: core
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'z4-candidate'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          $exe = Join-Path $dir 'FlClashCore.exe'
+          $env:GOOS = 'windows'; $env:GOARCH = 'amd64'; $env:GOAMD64 = 'v1'
+          $flags = "-w -s -X github.com/metacubex/mihomo/constant.Version=v1.19.34 -X main.releaseVersion=$env:CORE_VERSION -X main.engineRevision=$env:ENGINE_SHA -X main.hostRevision=$env:HOST_SHA"
+          go build -mod=readonly -trimpath -tags with_gvisor "-ldflags=$flags" -o $exe ./cmd/core
+          if ($LASTEXITCODE -ne 0) { throw 'Core build failed' }
+          $info = & $exe --core-info
+          if ($LASTEXITCODE -ne 0) { throw 'Core identity failed' }
+          $info | Set-Content -Encoding utf8NoBOM (Join-Path $dir 'core-info.json')
+          "FLCLASHZ_TEST_SIGNED_CORE_DIR=$dir" >> $env:GITHUB_ENV
+      - name: Test exact Z4 binary IPC
+        shell: pwsh
+        run: |
+          & .github/scripts/test-core-ipc.ps1 -Exe (Join-Path $env:FLCLASHZ_TEST_SIGNED_CORE_DIR 'FlClashCore.exe') -Version $env:CORE_VERSION -Engine $env:ENGINE_SHA -HostRevision $env:HOST_SHA
+      - name: Sign isolated test fixture
+        shell: pwsh
+        run: |
+          $env:GO111MODULE = 'off'
+          $env:CORE_SIGNING_KEY = [Convert]::ToBase64String([byte[]](0..31))
+          $env:CORE_PUBLIC_KEY = $env:FLCLASHZ_UPDATE_PUBLIC_KEY
+          go run .github/scripts/sign-core-manifest.go -dir $env:FLCLASHZ_TEST_SIGNED_CORE_DIR -version $env:CORE_VERSION -engine $env:ENGINE_SHA -host $env:HOST_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'Fixture signing failed' }
+      - name: Resolve Rust cache identity
+        shell: pwsh
+        run: |
+          $rust = rustc -vV | Select-String '^commit-hash: ' | ForEach-Object { $_.Line.Split(' ')[1] }
+          if (-not $rust) { throw 'Missing Rust compiler identity' }
+          $cargo = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+          "RUST_REVISION=$rust" >> $env:GITHUB_ENV
+          "RUST_CARGO_HOME=$cargo" >> $env:GITHUB_ENV
+      - uses: actions/cache/restore@v5
+        with:
+          path: |
+            ${{ env.RUST_CARGO_HOME }}/registry/index
+            ${{ env.RUST_CARGO_HOME }}/registry/cache
+            ${{ env.RUST_CARGO_HOME }}/registry/src
+            ${{ env.RUST_CARGO_HOME }}/git/db
+            ${{ env.RUST_CARGO_HOME }}/git/checkouts
+            services/helper/target
+          key: z4-rust-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_REVISION }}-${{ hashFiles('services/helper/Cargo.lock', 'services/helper/Cargo.toml') }}
+      - name: Verify fixture under LocalSystem
+        shell: pwsh
+        run: |
+          & .github/scripts/test-signed-core-system.ps1
+      - name: Prepare only verified unsigned bytes
+        shell: pwsh
+        run: |
+          $src = $env:FLCLASHZ_TEST_SIGNED_CORE_DIR
+          $manifest = Get-Content (Join-Path $src 'core-manifest.json') -Raw | ConvertFrom-Json
+          if ((Get-FileHash (Join-Path $src 'FlClashCore.exe') -Algorithm SHA256).Hash.ToLowerInvariant() -cne $manifest.sha256) { throw 'Tested binary changed' }
+          $dir = Join-Path $env:RUNNER_TEMP 'z4-unsigned'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Copy-Item (Join-Path $src 'FlClashCore.exe') $dir
+          Copy-Item (Join-Path $src 'core-info.json') $dir
+          "Z4_UNSIGNED=$dir" >> $env:GITHUB_ENV
+      - uses: actions/upload-artifact@v6
+        with:
+          name: z4-audited-unsigned
+          path: ${{ env.Z4_UNSIGNED }}
+          if-no-files-found: error
+          retention-days: 7
+  sign:
+    needs: core
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      public_key: ${{ steps.sign.outputs.public_key }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ef97fdeb8e86fdc5de3b52cfa178b398f8f6a1d5
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: z4-audited-unsigned
+          path: ${{ runner.temp }}/z4-sign
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.1'
+          cache: false
+      - name: Sign using pinned existing signer and verify independently
+        id: sign
+        env:
+          CORE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          CORE_PUBLIC_KEY: ${{ vars.FLCLASHZ_UPDATE_PUBLIC_KEY }}
+          GO111MODULE: 'off'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/z4-sign"
+          go run .github/scripts/sign-core-manifest.go -dir "$dir" -version "$CORE_VERSION" -engine "$ENGINE_SHA" -host "$HOST_SHA"
+          python3 - "$dir" <<'PY'
+          import base64, hashlib, json, os, pathlib, subprocess, sys, tempfile
+          root = pathlib.Path(sys.argv[1])
+          m = json.loads((root / "core-manifest.json").read_text())
+          fields = "schema product version mihomoVersion engineRevision hostRevision ipcRevision os arch name size sha256".split()
+          msg = ("flclashz-core-manifest-v1\n" + "\n".join(str(m[k]) for k in fields) + "\n").encode()
+          seed = base64.b64decode(os.environ["CORE_SIGNING_KEY"].strip(), validate=True)
+          pub = subprocess.run(["openssl", "pkey", "-inform", "DER", "-pubout", "-outform", "DER"], input=bytes.fromhex("302e020100300506032b657004220420") + seed, capture_output=True, check=True).stdout
+          if len(pub) != 44 or not pub.startswith(bytes.fromhex("302a300506032b6570032100")):
+              raise SystemExit("Invalid Ed25519 public key")
+          with tempfile.TemporaryDirectory() as temp:
+              t = pathlib.Path(temp)
+              (t / "pub").write_bytes(pub)
+              (t / "msg").write_bytes(msg)
+              (t / "sig").write_bytes(base64.b64decode(m["signature"], validate=True))
+              cmd = ["openssl", "pkeyutl", "-verify", "-pubin", "-keyform", "DER", "-inkey", str(t / "pub"), "-rawin", "-in", str(t / "msg"), "-sigfile", str(t / "sig")]
+              subprocess.run(cmd, check=True)
+              (t / "msg").write_bytes(msg + b"tampered")
+              if subprocess.run(cmd, capture_output=True).returncode == 0:
+                  raise SystemExit("Tampered message accepted")
+          f = root / "FlClashCore.exe"
+          with f.open("rb") as stream:
+              if hashlib.file_digest(stream, "sha256").hexdigest() != m["sha256"] or f.stat().st_size != m["size"]:
+                  raise SystemExit("Signed binary mismatch")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("public_key=" + base64.b64encode(pub[-32:]).decode() + "\n")
+          PY
+      - uses: actions/upload-artifact@v6
+        with:
+          name: z4-signed-candidate
+          path: |
+            ${{ runner.temp }}/z4-sign/FlClashCore.exe
+            ${{ runner.temp }}/z4-sign/core-manifest.json
+          if-no-files-found: error
+          retention-days: 7
+  signed-system:
+    needs: sign
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      FLCLASHZ_UPDATE_PUBLIC_KEY: ${{ needs.sign.outputs.public_key }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.HOST_SHA }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: z4-signed-candidate
+          path: ${{ runner.temp }}/z4-signed
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Verify real signed candidate under LocalSystem
+        shell: pwsh
+        env:
+          FLCLASHZ_TEST_SIGNED_CORE_DIR: ${{ runner.temp }}/z4-signed
+        run: |
+          if (!$env:FLCLASHZ_UPDATE_PUBLIC_KEY) { throw 'Missing public key' }
+          & .github/scripts/test-signed-core-system.ps1
+  installer:
+    needs: sign
+    uses: ./.github/workflows/zapret-windows-validation.yml
+    with:
+      candidate_ref: ${{ github.sha }}
+      update_public_key: ${{ needs.sign.outputs.public_key }}
+      build_mode: full
+  acceptance:
+    needs: [signed-system, installer]
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo 'Signed core and Windows packaging candidate checks passed; no release was published.' >> "$GITHUB_STEP_SUMMARY"

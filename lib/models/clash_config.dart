@@ -157,6 +157,7 @@ extension ProxyGroupExt on ProxyGroup {
       // The core refuses a round-robin group that sets one.
       if (type == GroupType.LoadBalance &&
           strategy != LoadBalanceStrategy.roundRobin &&
+          strategy != LoadBalanceStrategy.adaptiveBalance &&
           hashKey?.isNotEmpty == true)
         'hash-key': hashKey,
     };
@@ -1055,11 +1056,11 @@ extension SnifferOverrideExt on Sniffer {
     return json;
   }
 
-  Map<String, Object?> overrideJson(Set<SnifferOverrideKey> keys) =>
-      _overrideJson(_json, SnifferOverrideKey.values, keys);
+  Map<String, Object?> overrideJson(Set<SnifferOverrideKey> keys, {bool keepEmpty = false}) =>
+      _overrideJson(_json, SnifferOverrideKey.values, keys, keepEmpty: keepEmpty ? keys : const <SnifferOverrideKey>{});
 
-  String overrideYaml(Set<SnifferOverrideKey> keys) =>
-      yaml.encode(overrideJson(keys));
+  String overrideYaml(Set<SnifferOverrideKey> keys, {bool keepEmpty = false}) =>
+      yaml.encode(overrideJson(keys, keepEmpty: keepEmpty));
 
   ({Sniffer sniffer, Set<SnifferOverrideKey> keys}) applyOverrideYaml(
     String content,
@@ -1101,6 +1102,30 @@ Map<String, dynamic> mergeSnifferOverride(
     };
   }
   return merged;
+}
+
+/// Translate a legacy subscription at the generated-config boundary, not in
+/// the stored subscription. Modern sniff takes precedence in Z3.
+Map<String, dynamic> normalizeLegacySniffer(Map<String, dynamic> raw) {
+  if (!raw.containsKey('sniffing') && !raw.containsKey('port-whitelist')) {
+    return raw;
+  }
+  final sniff = raw[SnifferOverrideKey.sniffSection];
+  // Let native validation report malformed input rather than replacing it.
+  if (sniff != null && sniff is! Map) return raw;
+  final legacy = raw['sniffing'];
+  final ports = raw['port-whitelist'];
+  if ((sniff is! Map || sniff.isEmpty) &&
+      ((legacy != null && (legacy is! List || legacy.any((name) => name is! String))) ||
+       (ports != null && ports is! List))) {
+    return raw;
+  }
+  return {
+    for (final entry in raw.entries)
+      if (entry.key != 'sniffing' && entry.key != 'port-whitelist' &&
+          entry.key != SnifferOverrideKey.sniffSection) entry.key: entry.value,
+    SnifferOverrideKey.sniffSection: _rawSniff(raw),
+  };
 }
 
 /// mihomo reads the deprecated `sniffing` list only while `sniff` is empty, so
@@ -1234,8 +1259,8 @@ abstract class Dns with _$Dns {
     String fakeIpRange,
     @Default('') @JsonKey(name: 'fake-ip-range6') String fakeIpRange6,
     @Default([
-      'dns.msftnsci.com',
-      'www.msftnsci.com',
+      'dns.msftncsi.com',
+      'www.msftncsi.com',
       'www.msftconnecttest.com',
     ])
     @JsonKey(name: 'fake-ip-filter')
@@ -1338,7 +1363,7 @@ extension DnsOverrideExt on Dns {
     return json;
   }
 
-  /// [keepEmpty] writes emptied keys, but the core refuses an empty nameserver.
+  /// [keepEmpty] writes emptied keys, except required resolver lists.
   Map<String, Object?> overrideJson(
     Set<DnsOverrideKey> keys, {
     bool keepEmpty = false,
@@ -1347,12 +1372,12 @@ extension DnsOverrideExt on Dns {
     DnsOverrideKey.values,
     keys,
     keepEmpty: keepEmpty
-        ? keys.difference({DnsOverrideKey.nameserver})
+        ? keys.difference({DnsOverrideKey.nameserver, DnsOverrideKey.defaultNameserver})
         : const <DnsOverrideKey>{},
   );
 
-  String overrideYaml(Set<DnsOverrideKey> keys) =>
-      yaml.encode(overrideJson(keys));
+  String overrideYaml(Set<DnsOverrideKey> keys, {bool keepEmpty = false}) =>
+      yaml.encode(overrideJson(keys, keepEmpty: keepEmpty));
 
   ({Dns dns, Set<DnsOverrideKey> keys}) applyOverrideYaml(String content) {
     final json = _json;
@@ -1368,7 +1393,12 @@ extension DnsOverrideExt on Dns {
     for (final policy in _policyKeys) {
       json[policy.path] = _joinPolicyServers(json[policy.path]);
     }
-    return (dns: Dns.fromJson(json), keys: keys);
+    final dns = Dns.fromJson(json);
+    if (keys.contains(DnsOverrideKey.enhancedMode) &&
+        dns.enhancedMode == DnsMode.hosts) {
+      throw const FormatException('hosts is DNS metadata, not an enhanced-mode');
+    }
+    return (dns: dns, keys: keys);
   }
 }
 
@@ -1472,7 +1502,7 @@ const _policyKeys = [
 
 Map<String, Object> _splitPolicyServers(Map<String, String> policy) => {
   for (final entry in policy.entries)
-    entry.key: entry.value.splitByMultipleSeparators,
+    entry.key: entry.value.split(RegExp(r'[,\r\n]+')).map((s) => s.trim()).where((s) => s.isNotEmpty).toList(),
 };
 
 Object? _joinPolicyServers(Object? value) => switch (value) {
@@ -1530,11 +1560,14 @@ Set<NtpOverrideKey> _ntpOverrideKeysFromJson(List<Object?> json) => {
 };
 
 extension NtpOverrideExt on Ntp {
-  Map<String, Object?> overrideJson(Set<NtpOverrideKey> keys) =>
-      _overrideJson(toJson(), NtpOverrideKey.values, keys);
+  Map<String, Object?> overrideJson(Set<NtpOverrideKey> keys, {bool keepEmpty = false}) =>
+      _overrideJson(toJson(), NtpOverrideKey.values, keys,
+          keepEmpty: keepEmpty
+               ? const <NtpOverrideKey>{NtpOverrideKey.dialerProxy}
+               : const <NtpOverrideKey>{});
 
-  String overrideYaml(Set<NtpOverrideKey> keys) =>
-      yaml.encode(overrideJson(keys));
+  String overrideYaml(Set<NtpOverrideKey> keys, {bool keepEmpty = false}) =>
+      yaml.encode(overrideJson(keys, keepEmpty: keepEmpty));
 
   ({Ntp ntp, Set<NtpOverrideKey> keys}) applyOverrideYaml(String content) {
     final json = toJson();
@@ -1599,8 +1632,8 @@ Set<TunOverrideKey> _tunOverrideKeysFromJson(List<Object?> json) => {
 };
 
 extension TunOverrideExt on ProfileTun {
-  Map<String, Object?> overrideJson(Set<TunOverrideKey> keys) =>
-      _overrideJson(toJson(), TunOverrideKey.values, keys);
+  Map<String, Object?> overrideJson(Set<TunOverrideKey> keys, {bool keepEmpty = false}) =>
+      _overrideJson(toJson(), TunOverrideKey.values, keys, keepEmpty: keepEmpty ? keys : const <TunOverrideKey>{});
 }
 
 /// Network TUN values changed from their defaults become app-wide overrides.
@@ -1661,6 +1694,7 @@ abstract class ProfileOverrides with _$ProfileOverrides {
     @Default({})
     @JsonKey(name: 'proxy-providers')
     Map<String, ProxyProviderOptions> proxyProviders,
+    @Default('') @JsonKey(name: 'additional-settings-yaml') String additionalSettingsYaml,
   }) = _ProfileOverrides;
 
   factory ProfileOverrides.fromJson(Map<String, Object?> json) =>
@@ -2241,6 +2275,9 @@ extension PatchClashConfigExt on PatchClashConfig {
     unifiedDelay: defaultClashConfig.unifiedDelay,
     geoAutoUpdate: defaultClashConfig.geoAutoUpdate,
     geoUpdateInterval: defaultClashConfig.geoUpdateInterval,
-    geoXUrl: defaultClashConfig.geoXUrl,
+    // On Windows resource source changes require a complete profile build.
+    // A live patch cannot distinguish the previous applied subscription from
+    // a newly selected one.
+    geoXUrl: system.isWindows ? geoXUrl : defaultClashConfig.geoXUrl,
   );
 }

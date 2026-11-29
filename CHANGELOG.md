@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.2.0 (2026-11-29)
+
+**Features**
+
+- Independent signed Mihomo core updates, with compatibility checks and protected staging through the Windows Helper.
+- Profile-specific geographic resources (Mihomo Z4, Patch 23), with resource refresh alongside active subscription updates.
+- Profile-scoped settings and provider overrides, resource visibility and update controls.
+- Improved connection statistics, DNS diagnostics and component recovery.
+
+**Stability**
+
+- Atomic profile application and improved IPC lifecycle handling.
+- Coalesced connection snapshot requests with fresh sampling when visibility changes.
+- Verified Windows Helper, Zapret integration, startup registration and installer isolation from FlClashX.
+
 ## v0.5.8 (2026-11-18)
 
 **Features**

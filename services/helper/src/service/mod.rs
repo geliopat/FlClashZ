@@ -13,3 +13,9 @@ pub mod zapret_lists;
 
 #[cfg(all(feature = "windows-service", target_os = "windows"))]
 mod journal;
+
+#[cfg(any(windows, test))]
+mod core_release;
+
+#[cfg(windows)]
+mod core_store;

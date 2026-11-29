@@ -10,6 +10,8 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"reflect"
+	"runtime"
 	"slices"
 	"strings"
 
@@ -29,6 +31,12 @@ func handleGetProfileBase(path string) (*ProfileBase, error) {
 		return nil, err
 	}
 	digest := sha256.Sum256(buf)
+	// Keep the digest tied to the file on disk but inspect the plaintext
+	// for source ownership, exactly as the profile merge does.
+	buf, err = age.DecryptBytes(buf)
+	if err != nil {
+		return nil, fmt.Errorf("decrypt config error: %w", err)
+	}
 	raw, err := unmarshalRawConfig(buf)
 	if err != nil {
 		return nil, err
@@ -40,6 +48,7 @@ func handleGetProfileBase(path string) (*ProfileBase, error) {
 		ProxyGroups:    len(raw.ProxyGroup),
 		Rules:          len(raw.Rule),
 		Present:        presentKeys(buf),
+		SourceSettings: sourceSettings(buf),
 		GlobalOverride: globalOverride(raw.ProxyGroup),
 	}
 	for _, rule := range raw.Rule {
@@ -112,6 +121,32 @@ func handleBuildProfile(base *SetupBase) (string, error) {
 }
 
 var nestedPresentSections = []string{"tun"}
+
+// Only settings sections, never bulk proxies/rules or credentials unrelated to
+// these editors. Decode directly from the document: RawConfig omitempty and
+// DefaultRawConfig otherwise erase explicit zero/false and invent absent keys.
+func sourceSettings(buf []byte) map[string]any {
+	result := map[string]any{}
+	var document yaml.Node
+	if yaml.Unmarshal(buf, &document) != nil {
+		return result
+	}
+	root, err := documentMapping(&document)
+	if err != nil {
+		return result
+	}
+	for _, key := range []string{"dns", "tun", "sniffer", "ntp", "experimental", "profile", "inbound-tfo", "inbound-mptcp", "lan-allowed-ips", "lan-disallowed-ips", "bind-address", "geodata-mode", "geosite-matcher", "global-client-fingerprint", "etag-support", "geox-url"} {
+		node := mappingValue(root, key)
+		if node == nil {
+			continue
+		}
+		var value any
+		if node.Decode(&value) == nil {
+			result[key] = value
+		}
+	}
+	return result
+}
 
 func presentKeys(buf []byte) []string {
 	keys := []string{}
@@ -187,6 +222,10 @@ func isMatchRule(rule string) bool {
 }
 
 func loadConfigWithBase(base *SetupBase, configPath string) (*config.Config, error) {
+	return loadConfigWithBasePrepared(base, configPath, nil)
+}
+
+func loadConfigWithBasePrepared(base *SetupBase, configPath string, prepare func(*config.RawConfig) error) (*config.Config, error) {
 	document, err := mergeProfileBase(base)
 	if err != nil {
 		return nil, err
@@ -195,15 +234,20 @@ func loadConfigWithBase(base *SetupBase, configPath string) (*config.Config, err
 	if err := document.Decode(raw); err != nil {
 		return nil, err
 	}
+	if prepare != nil {
+		if err := prepare(raw); err != nil {
+			return nil, err
+		}
+	}
+	cfg, err := parseProfileConfig(raw)
+	if err != nil {
+		return nil, err
+	}
 	if err := writeConfigDocument(configPath, document); err != nil {
 		return nil, err
 	}
 	captureProfileExtras(raw)
-	cfg, err := config.ParseRawConfig(raw)
-	if err != nil {
-		return nil, err
-	}
-	return withPlatformLimits(cfg), nil
+	return cfg, nil
 }
 
 func mergeProfileBase(base *SetupBase) (*yaml.Node, error) {
@@ -214,12 +258,20 @@ func mergeProfileBase(base *SetupBase) (*yaml.Node, error) {
 	if buf, err = age.DecryptBytes(buf); err != nil {
 		return nil, fmt.Errorf("decrypt config error: %w", err)
 	}
-	retag := bytes.Contains(buf, []byte("short-id"))
+	retag := bytes.Contains(buf, []byte("short-id")) || strings.Contains(base.Overlay, "short-id")
 	var profileDocument, overlayDocument yaml.Node
 	if err := yaml.Unmarshal(buf, &profileDocument); err != nil {
 		return nil, err
 	}
 	if err := yaml.Unmarshal([]byte(base.Overlay), &overlayDocument); err != nil {
+		return nil, err
+	}
+	// Node-only decoding permits recursive aliases that a typed decode rejects.
+	// Reject them before traversing merge keys or expanding aliases.
+	if err := validateProfileAliases(&profileDocument); err != nil {
+		return nil, err
+	}
+	if err := validateProfileAliases(&overlayDocument); err != nil {
 		return nil, err
 	}
 	// Before the merge drops the sections an alias may still point into.
@@ -234,6 +286,9 @@ func mergeProfileBase(base *SetupBase) (*yaml.Node, error) {
 	root, err := documentMapping(&overlayDocument)
 	if err != nil {
 		return nil, err
+	}
+	if runtime.GOOS == "windows" {
+		preserveUnknownProfileKeys(profile, root)
 	}
 	for _, key := range profileBaseSections {
 		if value := mappingValue(profile, key); value != nil {
@@ -252,6 +307,71 @@ func mergeProfileBase(base *SetupBase) (*yaml.Node, error) {
 		setMappingValue(root, "rules", rules)
 	}
 	return &yaml.Node{Kind: yaml.DocumentNode, Content: []*yaml.Node{root}}, nil
+}
+
+// Unknown top-level metadata and extension fields must survive a Windows
+// subscription apply. A known RawConfig field omitted by the overlay is
+// deliberately not restored: that could undo app safety or a user removal.
+func preserveUnknownProfileKeys(profile, overlay *yaml.Node) {
+	typ := reflect.TypeFor[config.RawConfig]()
+	known := make(map[string]struct{}, typ.NumField())
+	for i := 0; i < typ.NumField(); i++ {
+		field := typ.Field(i)
+		for _, tag := range []string{"yaml", "json"} {
+			name, _, _ := strings.Cut(field.Tag.Get(tag), ",")
+			if name != "" && name != "-" {
+				known[name] = struct{}{}
+			}
+		}
+	}
+	for _, key := range mappingKeys(profile) {
+		if _, managed := known[key]; managed || mappingValue(overlay, key) != nil {
+			continue
+		}
+		if value := mappingValue(profile, key); value != nil {
+			setMappingValue(overlay, key, value)
+		}
+	}
+}
+
+// YAML alias targets are anchored nodes. Memoize only those targets, rather
+// than allocating a graph entry for every scalar in a large subscription.
+func validateProfileAliases(root *yaml.Node) error {
+	const (
+		visiting = 1
+		done = 2
+	)
+	states := map[*yaml.Node]uint8{}
+	var walk func(*yaml.Node) error
+	walk = func(node *yaml.Node) error {
+		if node == nil {
+			return errors.New("invalid YAML alias target")
+		}
+		if node.Anchor != "" {
+			switch states[node] {
+			case visiting:
+				return fmt.Errorf("line %d: recursive YAML alias", node.Line)
+			case done:
+				return nil
+			}
+			states[node] = visiting
+		}
+		if node.Kind == yaml.AliasNode {
+			if err := walk(node.Alias); err != nil {
+				return err
+			}
+		}
+		for _, child := range node.Content {
+			if err := walk(child); err != nil {
+				return err
+			}
+		}
+		if node.Anchor != "" {
+			states[node] = done
+		}
+		return nil
+	}
+	return walk(root)
 }
 
 func documentMapping(document *yaml.Node) (*yaml.Node, error) {

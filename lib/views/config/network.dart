@@ -4,10 +4,13 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/providers/config.dart';
+import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/views/config/override.dart';
 import 'package:fl_clash/views/config/tun.dart';
+import 'package:fl_clash/views/config/additional_mihomo_settings.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -282,9 +285,8 @@ class RouteAddressItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
-    return ManagedSetting(
-      settingKey: 'clash.tun.route-address',
-      child: ConfigListEditItem(
+    return ConfigListEditItem(
+        managedKey: 'clash.tun.route-address',
         title: (l) => l.routeAddress,
         itemMaxLength: TextInputLimits.cidr,
         itemValidator: validateCidr,
@@ -294,7 +296,6 @@ class RouteAddressItem extends ConsumerWidget {
         onChanged: _tunWriter(
           (state, value) => state.copyWith.tun(routeAddress: value),
         ),
-      ),
     );
   }
 }
@@ -342,6 +343,7 @@ class _NumberItem extends ConsumerWidget {
     final appLocalizations = context.appLocalizations;
     final label = title(appLocalizations);
     final value = ref.watch(patchClashConfigProvider.select(select));
+    final managedKey = this.managedKey;
     final item = ListItem.input(
       title: Text(label),
       subtitle: Text(
@@ -366,12 +368,14 @@ class _NumberItem extends ConsumerWidget {
         if (value == null) {
           return;
         }
+        if (managedKey != null) {
+          ref.read(managedSettingsActionProvider.notifier).takeOver(managedKey);
+        }
         ref
             .read(patchClashConfigProvider.notifier)
             .update((state) => update(state, int.parse(value.trim())));
       },
     );
-    final managedKey = this.managedKey;
     return managedKey == null
         ? item
         : ManagedSetting(settingKey: managedKey, child: item);
@@ -405,9 +409,8 @@ List<Widget> tunItems({required bool isMipsStack}) {
       ),
     const BypassPrivateRouteItem(),
     const RouteAddressItem(),
-    ManagedSetting(
-      settingKey: 'clash.tun.route-exclude-address',
-      child: ConfigListEditItem(
+    ConfigListEditItem(
+        managedKey: 'clash.tun.route-exclude-address',
         title: (l) => l.routeExcludeAddress,
         itemMaxLength: TextInputLimits.cidr,
         itemValidator: validateCidr,
@@ -417,7 +420,6 @@ List<Widget> tunItems({required bool isMipsStack}) {
         onChanged: _tunWriter(
           (state, value) => state.copyWith.tun(routeExcludeAddress: value),
         ),
-      ),
     ),
   ];
 }
@@ -450,9 +452,18 @@ class TunSection extends ConsumerWidget {
       );
     }
     final spec = appTunOverrideSpec(isLinux: isLinux, isWindows: isWindows);
-    final picked = ref.watch(
-      patchClashConfigProvider.select((state) => state.tunOverrideKeys),
-    );
+    final picked = spec.listedKeys(ref, watch: true);
+    final sourcePending = spec.sourcePending(ref, watch: true);
+    final sources = isWindows ? ref.watch(yamlSectionSourcesProvider) : null;
+    final activeId = isWindows ? ref.watch(currentProfileIdProvider) : null;
+    final rawTun = sources?.explicit['tun'];
+    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    String protectedCaption(String field, String effective) {
+      final raw = rawTun;
+      return raw is Map && raw.containsKey(field)
+          ? '$effective · ${ru ? 'Из подписки' : 'From subscription'}: ${inheritedOverrideValueLabel(raw[field], russian: ru)}'
+          : effective;
+    }
     final listed = [
       for (final key in spec.values)
         if (picked.contains(key)) key,
@@ -462,9 +473,26 @@ class TunSection extends ConsumerWidget {
       title: appLocalizations.tun,
       items: [
         const BypassPrivateRouteItem(key: ValueKey(#bypassPrivateRoute)),
+        if (isWindows) ...[
+          ListItem(key: const ValueKey('protected-auto-route'), title: const Text('auto-route'),
+            subtitle: Text(protectedCaption('auto-route', context.appLocalizations.enabled)), trailing: const GlyphIcon(AppGlyphs.lock, size: 16)),
+          ListItem(key: const ValueKey('protected-auto-detect-interface'), title: const Text('auto-detect-interface'),
+            subtitle: Text(protectedCaption('auto-detect-interface', context.appLocalizations.enabled)), trailing: const GlyphIcon(AppGlyphs.lock, size: 16)),
+          ListItem(key: const ValueKey('protected-dns-mode'), title: const Text('dns-mode'),
+            subtitle: Text(protectedCaption('dns-mode', 'hijack')), trailing: const GlyphIcon(AppGlyphs.lock, size: 16)),
+        ],
         for (final key in listed)
           OverrideEntry(key: ValueKey(key), spec: spec, overrideKey: key),
-        if (listed.length < spec.values.length)
+        if (activeId != null)
+          ListItem.open(
+            key: const ValueKey('additional-tun-settings'),
+            title: Text(ru ? 'Дополнительные параметры TUN' : 'Additional TUN settings'),
+            widget: AdditionalMihomoSettingsView(
+              profileId: activeId,
+              section: AdditionalMihomoSection.tun,
+            ),
+          ),
+        if (!sourcePending && listed.length < spec.values.length)
           FormRow(
             key: const ValueKey(#add),
             leading: EntryButton.add(onPressed: handleAdd),
@@ -476,6 +504,8 @@ class TunSection extends ConsumerWidget {
       footer: [
         appLocalizations.bypassPrivateRouteDesc,
         appLocalizations.tunOverrideDesc,
+        if (sourcePending) Localizations.localeOf(context).languageCode == 'ru'
+            ? 'Параметры подписки пока недоступны.' : 'Subscription settings are not available yet.',
         ?spec.footerOf(listed, appLocalizations),
       ].join('\n'),
     );

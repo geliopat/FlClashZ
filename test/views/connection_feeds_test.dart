@@ -1,11 +1,16 @@
+import 'dart:io';
+
 import 'package:fl_clash/core/controller.dart';
+import 'package:fl_clash/views/engine_diagnostics.dart';
 import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/core.dart';
+import 'package:fl_clash/providers/app.dart' show coreStatusProvider;
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/inherited.dart';
 import 'package:fl_clash/views/navigation.dart';
 import 'package:fl_clash/views/views.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,7 +39,8 @@ void main() {
     container = ProviderContainer(
       overrides: [
         profilesProvider.overrideWith(TestProfiles.new),
-        coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+        coreStatusProvider.overrideWithBuild((_, _) => CoreStatus.connected),
+        coreHandlerProvider.overrideWithValue(CoreController.scoped(core, snapshotMaxAge: Duration.zero)),
       ],
     );
     globalState.container = container;
@@ -47,18 +53,23 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
   }
 
-  testWidgets('switches between the two feeds from the title tabs and keeps '
-      'the choice', (tester) async {
+  testWidgets('switches feeds and resets to live when returning', (tester) async {
     tester.view.physicalSize = const Size(1400, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(
+    Future<void> show(bool active) => tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const TestApp(child: ConnectionFeedsView()),
+        child: TestApp(child: PageActivityScope(
+          isActive: active, child: const ConnectionFeedsView(),
+        )),
       ),
     );
+    container.read(appSettingProvider.notifier).update(
+      (state) => state.copyWith(requestFeed: RequestFeed.recent),
+    );
+    await show(true);
     await settle(tester);
 
     expect(find.byType(ConnectionsView), findsOneWidget);
@@ -69,7 +80,15 @@ void main() {
 
     expect(find.byType(RequestsView), findsOneWidget);
     expect(find.byType(ConnectionsView), findsNothing);
-    expect(container.read(appSettingProvider).requestFeed, RequestFeed.recent);
+    final recentState = tester.state(find.byType(RequestsView));
+    await show(false);
+    await settle(tester);
+    await show(true);
+    await settle(tester);
+    expect(find.byType(ConnectionsView), findsOneWidget);
+    await tester.tap(find.text('Recent requests'));
+    await tester.pumpAndSettle();
+    expect(tester.state(find.byType(RequestsView)), same(recentState));
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 2));
@@ -89,6 +108,7 @@ void main() {
       ),
     );
     await settle(tester);
+    expect(connectionReads, greaterThan(0));
     Future<void> select(String shown, String next) async {
       expect(find.text(shown), findsOneWidget);
       await tester.tap(find.text(next));
@@ -112,7 +132,37 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
-  test('navigation offers the two feeds as one connections page', () {
+  testWidgets('Windows exposes native closed history in connections', (tester) async {
+    tester.view.physicalSize = const Size(1400, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    container.read(coreStatusProvider.notifier).value = CoreStatus.disconnected;
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: ConnectionFeedsView()),
+      ),
+    );
+    await settle(tester);
+    if (Platform.isWindows) {
+      await tester.tap(find.text('Closed'));
+      await settle(tester);
+      final history = tester.widget<EngineDiagnosticsView>(
+        find.byType(EngineDiagnosticsView),
+      );
+      expect(history.section, EngineDiagnosticsSection.closed);
+      expect(find.text('Chain diagnostics'), findsNothing);
+      await tester.tap(find.text('Live connections'));
+      await settle(tester);
+      expect(find.byType(ConnectionsView), findsOneWidget);
+    } else {
+      expect(find.text('Closed'), findsNothing);
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  test('navigation offers the feeds as one connections page', () {
     final labels = navigation
         .getItems(hasProxies: true)
         .map((item) => item.label);

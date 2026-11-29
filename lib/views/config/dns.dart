@@ -132,13 +132,14 @@ class DnsView extends OverrideView<DnsOverrideKey, Dns> {
         ),
       );
 
-  DnsView.profile(int profileId, {super.key})
+  DnsView.profile(int profileId, {super.key, bool preserveEmpty = false})
     : super(
         spec: _ProfileDnsOverrideSpec(
           ProfileOverrideTarget(
             profileId,
             get: _profileDns,
             set: _setProfileDns,
+            preserveEmpty: preserveEmpty,
             issues: customProfileIssuesProvider(
               profileId,
             ).select((state) => state.dns),
@@ -159,8 +160,13 @@ class _DnsOverrideSpec extends OverrideSpec<DnsOverrideKey, Dns> {
   String title(AppLocalizations l) => 'DNS';
 
   @override
-  List<DnsOverrideKey> get values =>
-      keys == null ? DnsOverrideKey.values : [...?keys];
+  List<DnsOverrideKey> get values => [
+    for (final key in keys == null || system.isWindows ? DnsOverrideKey.values : keys!)
+      if (!system.isWindows || key != DnsOverrideKey.listenRoutingMark) key,
+  ];
+
+  @override
+  String get yamlSection => 'dns';
 
   @override
   NullStatusIllustration get illustration => NullStatusIllustration.dns;
@@ -333,7 +339,7 @@ class _ProfileDnsOverrideSpec extends _DnsOverrideSpec
 
   @override
   String overrideYaml(Dns model, Set<DnsOverrideKey> keys) =>
-      model.overrideYaml(keys);
+      model.overrideYaml(keys, keepEmpty: !target.emptyCancels);
 
   @override
   _DnsState applyOverrideYaml(Dns model, String content) {

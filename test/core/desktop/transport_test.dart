@@ -140,6 +140,8 @@ void main() {
 
     test('hands outgoing frames to the server', () async {
       await transport.open();
+      server.connect();
+      await pumpEventQueue();
 
       transport.send(utf8.encode('hello'));
 
@@ -159,6 +161,8 @@ void main() {
     test('propagates send failures', () async {
       server.sendError = StateError('send failed');
       await transport.open();
+      server.connect();
+      await pumpEventQueue();
 
       expect(
         () => transport.send(utf8.encode('hello')),
@@ -170,6 +174,38 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('refuses sends and ignores frames without a connected peer', () async {
+      await transport.open();
+      final frames = <Uint8List>[];
+      final subscription = transport.frames.listen(frames.add);
+      addTearDown(subscription.cancel);
+      expect(() => transport.send([1]), throwsStateError);
+      server.message([1]);
+      server.connect();
+      server.message([2]);
+      server.disconnect();
+      server.message([3]);
+      await pumpEventQueue();
+      expect(frames, [[2]]);
+      expect(() => transport.send([4]), throwsStateError);
+      expect(server.sent, isEmpty);
+    });
+
+    test('a replacement peer invalidates the previous generation first', () async {
+      await transport.open();
+      final events = <DesktopTransportEvent>[];
+      final subscription = transport.events.listen(events.add);
+      addTearDown(subscription.cancel);
+      server.connect(1);
+      server.connect(2);
+      await pumpEventQueue();
+      expect(events.map((e) => e.runtimeType), [
+        TransportConnected, TransportDisconnected, TransportConnected,
+      ]);
+      expect(events.whereType<TransportDisconnected>().single.generation, 1);
+      expect(events.whereType<TransportConnected>().last.generation, 2);
     });
 
     test('a failed bind fails open and the transport', () async {

@@ -91,6 +91,14 @@ mixin CoreInterface {
 
   Future<String> updateGeoData(String type);
 
+  Future<String> updateScopedGeoData(ScopedGeoRequest request);
+
+  Future<ScopedGeoStatus?> getScopedGeoUpdateStatus(ScopedGeoRequest request);
+
+  Future<ProfileGeoDataInfo?> getProfileGeoData();
+
+  Future<List<OriginalGeoResourceInfo>> getOriginalGeoData();
+
   Future<String> sideLoadExternalProvider({
     required String providerName,
     required String path,
@@ -99,6 +107,8 @@ mixin CoreInterface {
   });
 
   Future<String> updateExternalProvider(String providerName);
+
+  Future<ExternalProvider> updateScopedExternalProvider(ExternalProvider provider, {String? data, bool acceptInitialCheck = false});
 
   FutureOr<Traffic> getTraffic(bool onlyStatisticsProxy);
 
@@ -133,6 +143,20 @@ mixin CoreInterface {
   FutureOr<bool> clearDnsCache();
 }
 
+// Scoped resource commands may carry subscription URLs, credentials or
+// entire provider payloads. Do not copy them into diagnostic exports.
+Object? _safeInvocationArguments(CoreMethod method, Object? arguments) {
+  switch (method) {
+    case CoreMethod.updateScopedGeoData:
+    case CoreMethod.getScopedGeoUpdateStatus:
+    case CoreMethod.updateScopedExternalProvider:
+    case CoreMethod.sideLoadExternalProvider:
+      return '[resource arguments omitted]';
+    default:
+      return arguments;
+  }
+}
+
 abstract class CoreHandlerInterface with CoreInterface {
   Future<T?> _invokeMethod<T>({
     required CoreMethod method,
@@ -142,7 +166,7 @@ abstract class CoreHandlerInterface with CoreInterface {
     return await handleWatch(
       onStart: () {
         commonPrint.log(
-          'Invoke method ${method.name} ${DateTime.now()} $arguments',
+          'Invoke method ${method.name} ${DateTime.now()} ${_safeInvocationArguments(method, arguments)}',
         );
       },
       function: () async {
@@ -500,6 +524,41 @@ abstract class CoreHandlerInterface with CoreInterface {
   }
 
   @override
+  Future<String> updateScopedGeoData(ScopedGeoRequest request) => _invokeMessage(
+    method: CoreMethod.updateScopedGeoData, arguments: request.toJson(),
+    timeout: const Duration(seconds: 10),
+  );
+
+  @override
+  Future<ScopedGeoStatus?> getScopedGeoUpdateStatus(ScopedGeoRequest request) async {
+    final data = await _invokeMethod<Map<String, dynamic>>(
+      method: CoreMethod.getScopedGeoUpdateStatus,
+      arguments: request.toJson(),
+      timeout: const Duration(seconds: 5),
+    );
+    return data == null ? null : ScopedGeoStatus.fromJson(data);
+  }
+
+  @override
+  Future<ProfileGeoDataInfo?> getProfileGeoData() async {
+    final data = await _invokeMethod<Map<String, dynamic>>(method: CoreMethod.getProfileGeoData);
+    return data == null ? null : ProfileGeoDataInfo.fromJson(data);
+  }
+
+  @override
+  Future<List<OriginalGeoResourceInfo>> getOriginalGeoData() async {
+    final data = await _invokeMethod<List<dynamic>>(method: CoreMethod.getOriginalGeoData);
+    if (data == null) {
+      throw const CoreMethodException(
+        code: 'no_response', message: 'No original geodata metadata',
+      );
+    }
+    return data.map((item) => OriginalGeoResourceInfo.fromJson(
+      Map<String, dynamic>.from(item as Map),
+    )).toList();
+  }
+
+  @override
   Future<String> sideLoadExternalProvider({
     required String providerName,
     required String path,
@@ -523,6 +582,38 @@ abstract class CoreHandlerInterface with CoreInterface {
       method: CoreMethod.updateExternalProvider,
       arguments: providerName,
     );
+  }
+
+  @override
+  Future<ExternalProvider> updateScopedExternalProvider(ExternalProvider provider, {String? data, bool acceptInitialCheck = false}) async {
+    final token = provider.scopeToken;
+    if (token == null || token.isEmpty) {
+      throw StateError('Missing applied provider identity');
+    }
+    final result = await _invokeMethod<Map<String, dynamic>>(
+      method: CoreMethod.updateScopedExternalProvider,
+      arguments: {
+        'name': provider.name,
+        'type': provider.type,
+        'path': provider.path ?? '',
+        'scope-token': token,
+        'data': ?data,
+        if (acceptInitialCheck) 'accept-initial-check': true,
+      },
+    );
+    if (result == null) {
+      throw const CoreMethodException(
+        code: 'no_response', message: 'No scoped provider result',
+      );
+    }
+    final updated = ExternalProvider.fromJson(result);
+    if (updated.scopeToken != token || updated.name != provider.name ||
+        updated.type != provider.type || updated.path != provider.path) {
+      throw const CoreMethodException(
+        code: 'provider_replaced', message: 'Provider identity changed',
+      );
+    }
+    return updated;
   }
 
   @override
@@ -635,7 +726,11 @@ abstract class CoreHandlerInterface with CoreInterface {
 
   @override
   Future<bool> getTunFailed() async {
-    return await _invokeMethod<bool>(method: CoreMethod.getTunFailed) ?? false;
+    final failed = await _invokeMethod<bool>(method: CoreMethod.getTunFailed);
+    if (failed == null && system.isWindows) {
+      throw const CoreMethodException(code: 'empty_result', message: 'TUN status unavailable');
+    }
+    return failed ?? false;
   }
 
   @override

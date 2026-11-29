@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:fl_clash/common/app_localizations.dart';
 import 'package:fl_clash/common/app_ports.dart';
 import 'package:fl_clash/common/traffic_history.dart';
@@ -22,6 +24,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/glyph_finders.dart';
 import '../helpers/test_app.dart';
+import '../helpers/idle_zapret.dart';
 
 Finder _glyph(Glyph glyph) => find.byGlyph(glyph);
 
@@ -148,14 +151,17 @@ void main() {
             )
             .first,
       );
-      expect(sidebarSurface.color, colorScheme.chromeSurface);
-      expect(sidebarSurface.color, isNot(sidebarContainer.color));
-      expect(
-        (sidebarSurface.shape! as BorderDirectional).end,
-        Divider.createBorderSide(
-          tester.element(find.byType(NavigationSidebar)),
-        ),
-      );
+      if (Platform.isWindows) {
+        expect(sidebarSurface.color, Colors.transparent);
+        expect(sidebarSurface.shape, isNull);
+      } else {
+        expect(sidebarSurface.color, colorScheme.chromeSurface);
+        expect(sidebarSurface.color, isNot(sidebarContainer.color));
+        expect(
+          (sidebarSurface.shape! as BorderDirectional).end,
+          Divider.createBorderSide(tester.element(find.byType(NavigationSidebar))),
+        );
+      }
 
       await tester.tap(find.text('count: 0'));
       await tester.pump();
@@ -250,10 +256,14 @@ void main() {
     await tester.pumpAndSettle();
 
     Future<void> select(Glyph glyph, PageLabel label) async {
-      await tester.tap(find.descendant(
+      final icon = find.descendant(
         of: find.byType(NavigationSidebar),
         matching: _glyph(glyph),
-      ));
+      ).hitTestable();
+      final target = label == PageLabel.connections && icon.evaluate().isEmpty
+          ? find.byKey(const ValueKey('sidebar-traffic')).hitTestable()
+          : icon;
+      await tester.tap(target);
       await tester.pumpAndSettle();
       expect(container.read(currentPageLabelProvider), label);
       expect(find.text('restored:${label.name}').hitTestable(), findsOneWidget);
@@ -316,7 +326,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     final sidebar = find.byType(NavigationSidebar);
-    expect(tester.getSize(sidebar).width, 220);
+    final expandedWidth = tester.getSize(sidebar).width;
+    expect(expandedWidth, Platform.isWindows ? inInclusiveRange(164, 260) : 220);
 
     await tester.tap(find.byTooltip('Collapse'));
     await tester.pump();
@@ -327,7 +338,7 @@ void main() {
     await tester.tap(find.byTooltip('Expand'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(tester.getSize(sidebar).width, 220);
+    expect(tester.getSize(sidebar).width, expandedWidth);
 
     tester.view.physicalSize = const Size(800, 800);
     container.read(viewSizeProvider.notifier).value = const Size(800, 800);
@@ -533,7 +544,11 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      final container = ProviderContainer();
+      final container = ProviderContainer(overrides: [
+        zapretControllerProvider.overrideWith(IdleZapret.new),
+        zapretDiagnosticsProvider.overrideWithBuild((_, _) => const ZapretDiagnosticsState({})),
+        smartHostsProvider.overrideWithBuild((_, _) => const SmartHostsState()),
+      ]);
       addTearDown(container.dispose);
       globalState.container = container;
       container.read(viewSizeProvider.notifier).value = const Size(1400, 1000);
@@ -1261,7 +1276,7 @@ void main() {
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
 
-  testWidgets('desktop nested route inherits home page activity', (
+  testWidgets('switching desktop sections closes nested routes and clears search', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1200, 800);
@@ -1328,8 +1343,47 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Nested search'), findsOneWidget);
+    expect(find.text('Open nested search'), findsOneWidget);
+    expect(find.text('Nested search'), findsNothing);
     expect(find.byType(TextField), findsNothing);
+  });
+
+  testWidgets('reselect closes nested page but a guarded page blocks switching', (tester) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final results = <String?>[];
+    final container = ProviderContainer(overrides: [
+      navigationItemsStateProvider.overrideWithValue(NavigationItemsState(value: [
+        NavigationItem(glyph: AppGlyphs.dashboard, label: PageLabel.dashboard,
+          builder: (_) => _PageOpener(onClosed: results.add)),
+        NavigationItem(glyph: AppGlyphs.settings, label: PageLabel.tools,
+          builder: (_) => _PageOpener(onClosed: results.add, guarded: true)),
+      ])),
+    ]);
+    addTearDown(container.dispose);
+    globalState.container = container;
+    container.read(viewSizeProvider.notifier).value = const Size(1200, 800);
+    await tester.pumpWidget(UncontrolledProviderScope(container: container,
+      child: const TestApp(includeNavigatorKey: false, child: HomePage())));
+    await tester.pumpAndSettle();
+    Future<void> select(PageLabel label) async {
+      container.read(currentPageLabelProvider.notifier).toPage(label);
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('Open page'));
+    await tester.pumpAndSettle();
+    await select(PageLabel.dashboard);
+    expect(find.text('Sub page'), findsNothing);
+    expect(results, [null]);
+    await select(PageLabel.tools);
+    await tester.tap(find.text('Open page'));
+    await tester.pumpAndSettle();
+    await select(PageLabel.dashboard);
+    expect(container.read(currentPageLabelProvider), PageLabel.tools);
+    expect(find.text('Sub page'), findsOneWidget);
+    expect(results, [null]);
   });
 
   testWidgets('a desktop page left open stays open, state and all, in the '

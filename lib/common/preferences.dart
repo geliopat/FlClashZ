@@ -1,5 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+import 'package:path/path.dart' as p;
+import 'package:fl_clash/common/settings_recovery.dart';
+import 'package:fl_clash/common/preferences_store.dart';
 
 import 'package:fl_clash/common/boot_record.dart';
 import 'package:fl_clash/common/common.dart';
@@ -17,6 +21,28 @@ class Preferences {
 
   Future<bool> get isInit async => await _store.value != null;
 
+  @visibleForTesting
+  Future<File?> Function()? recoveryFileOverride;
+
+  Future<SettingsRecovery?> _recoveryFile() async {
+    final override = recoveryFileOverride;
+    final file = override != null ? await override() : Platform.isWindows
+        ? File(p.join(await appPath.homeDirPath, independentSettingsBackupName))
+        : null;
+    return file == null ? null : SettingsRecovery(file, _validateConfig);
+  }
+
+  Future<Map<String, Object?>?> _readRecoveryFile() async {
+    try {
+      final map = await (await _recoveryFile())?.read();
+      if (map != null) commonPrint.log('Recovered settings from independent backup', logLevel: LogLevel.warning);
+      return map;
+    } catch (_) {
+      commonPrint.log('Independent settings backup unavailable', logLevel: LogLevel.warning);
+      return null;
+    }
+  }
+
   Preferences._internal();
 
   static Future<SharedPreferences?> _open() async {
@@ -29,6 +55,8 @@ class Preferences {
 
   @visibleForTesting
   Future<void> rebind() async {
+    await _configWrite.catchError((_) => false);
+    recoveryFileOverride = () async => null;
     _store = ResolveOnce(_open);
     await _store.value;
   }
@@ -45,7 +73,10 @@ class Preferences {
 
   Future<void> setVersion(int version) async {
     final preferences = await _store.value;
-    await preferences?.setInt('version', version);
+    if (preferences == null || !await preferences.setInt('version', version)) {
+      await preferences?.reload();
+      throw StateError('Unable to commit data version');
+    }
   }
 
   Future<int> getUpgradeVersion() async {
@@ -55,7 +86,10 @@ class Preferences {
 
   Future<void> setUpgradeVersion(int version) async {
     final preferences = await _store.value;
-    await preferences?.setInt('upgradeVersion', version);
+    if (preferences == null || !await preferences.setInt('upgradeVersion', version)) {
+      await preferences?.reload();
+      throw StateError('Unable to commit upgrade version');
+    }
   }
 
   Future<bool> getLegacyImported() async {
@@ -65,7 +99,10 @@ class Preferences {
 
   Future<void> setLegacyImported() async {
     final preferences = await _store.value;
-    await preferences?.setBool('legacyImported', true);
+    if (preferences == null || !await preferences.setBool('legacyImported', true)) {
+      await preferences?.reload();
+      throw StateError('Unable to commit legacy import marker');
+    }
   }
 
   Future<bool> getPreChannelTipShown() async {
@@ -100,25 +137,37 @@ class Preferences {
   }
 
   Future<Map<String, Object?>?> getConfigMap() async {
+    Map<String, Object?>? primary;
     try {
       final preferences = await _store.value;
       final configString = preferences?.getString(configKey);
-      if (configString == null) return null;
+      if (configString == null) {
+        if (preferences?.containsKey(_lastGoodConfigKey) != true) return await _readRecoveryFile();
+        throw const FormatException('missing primary config');
+      }
       final decoded = json.decode(configString);
       if (decoded is! Map<String, Object?>) throw const FormatException('config');
+      primary = decoded;
+      _validateConfig(decoded);
       return decoded;
     } catch (_) {
       commonPrint.log('Invalid settings JSON; checking last known good copy', logLevel: LogLevel.warning);
       try {
         final store = await _store.value;
         final raw = store?.getString(_lastGoodConfigKey);
-        if (raw == null) return null;
+        if (raw == null) return await _readRecoveryFile() ?? primary;
         final map = jsonDecode(raw) as Map<String, Object?>;
-        Config.strictFromJson(map);
+        _validateConfig(map);
         commonPrint.log('Recovered last known good settings', logLevel: LogLevel.warning);
         return map;
       } catch (_) {
-        return null;
+        // Older partially valid maps must still reach the existing salvage
+        // decoder when neither a valid primary nor a backup is available.
+        if (primary != null) {
+          commonPrint.log('No valid settings backup; using legacy field recovery',
+              logLevel: LogLevel.warning);
+        }
+        return await _readRecoveryFile() ?? primary;
       }
     }
   }
@@ -139,27 +188,73 @@ class Preferences {
   }
 
   Future<void> clearClashConfig() async {
-    try {
-      final preferences = await _store.value;
-      await preferences?.remove(clashConfigKey);
-      return;
-    } catch (e) {
-      commonPrint.log(
-        'clearClashConfig error ${e.toString()}',
-        logLevel: LogLevel.warning,
-      );
-      return;
+    final store = await _store.value;
+    if (store == null || !await store.remove(clashConfigKey)) {
+      await store?.reload();
+      throw StateError('Unable to remove legacy clash configuration');
     }
+  }
+
+  static void _validateConfig(Map<String, Object?> map) {
+    // Config.strictFromJson still salvages the nested app/theme settings.
+    // Validate those explicitly before trusting a recovery copy.
+    if (map['appSettingProps'] != null) {
+      AppSettingProps.fromJson(Map<String, Object?>.from(map['appSettingProps'] as Map));
+    }
+    ThemeProps.fromJson(Map<String, Object?>.from(map['themeProps'] as Map));
+    Config.strictFromJson(map);
   }
 
   Future<bool> saveConfig(Config config) {
     final operation = _configWrite.catchError((_) => false).then((_) async {
       final store = await _store.value;
       if (store == null) return false;
-      final encoded = jsonEncode(config);
-      Config.strictFromJson(jsonDecode(encoded) as Map<String, Object?>);
-      if (!await store.setString(configKey, encoded)) return false;
-      return store.setString(_lastGoodConfigKey, encoded);
+      var next = jsonDecode(jsonEncode(config)) as Map<String, Object?>;
+      if (store.getInt('version') == 1) {
+        // Use only a structurally validated snapshot of the current schema.
+        // Legacy migration must not copy old ownership/credential aliases.
+        final previous = await getConfigMap();
+        if (previous != null && !previous.containsKey('proxiesStyle')) {
+          var valid = false;
+          try { _validateConfig(previous); valid = true; } catch (_) {}
+          if (valid) next = preserveUnknownSettings(previous, next);
+        }
+      }
+      _validateConfig(next);
+      final encoded = jsonEncode(next);
+      // Keep an independent copy of the prior valid state before touching
+      // the preferences file on first migration. Never write corrupt data.
+      final recovery = await _recoveryFile();
+      if (recovery != null && !await recovery.file.exists()) {
+        for (final previous in [store.getString(configKey), store.getString(_lastGoodConfigKey)]) {
+          if (previous == null) continue;
+          try { recovery.decode(previous); } catch (_) { continue; }
+          await recovery.save(previous);
+          break;
+        }
+      }
+      if (!await store.setString(configKey, encoded)) {
+        // SharedPreferences updates its own cache optimistically before its
+        // platform backend acknowledges the write.
+        await store.reload();
+        return false;
+      }
+      try {
+        if (!await store.setString(_lastGoodConfigKey, encoded)) {
+          await store.reload();
+          commonPrint.log('Settings backup write rejected', logLevel: LogLevel.warning);
+        }
+      } catch (_) {
+        // Primary commit already succeeded. Try the independent recovery
+        // file even if the preferences backend rejected its own copy.
+        commonPrint.log('Settings recovery key write failed', logLevel: LogLevel.warning);
+      }
+      try {
+        await recovery?.save(encoded);
+      } catch (_) {
+        commonPrint.log('Independent settings recovery write failed', logLevel: LogLevel.warning);
+      }
+      return true;
     });
     _configWrite = operation;
     return operation;
@@ -233,8 +328,31 @@ class Preferences {
   }
 
   Future<void> clearPreferences() async {
-    final sharedPreferencesIns = await _store.value;
-    await sharedPreferencesIns?.clear();
+    final operation = _configWrite.catchError((_) => false).then((_) async {
+      final store = await _store.value;
+      if (store == null) return false;
+      final recovery = await _recoveryFile();
+      // Remove the independent recovery copy before clearing the primary. If
+      // this fails, the old primary is still intact and reset is not confirmed.
+      final previous = await recovery?.takeForClear();
+      var committed = false;
+      try {
+        committed = await store.clear();
+        if (!committed) await store.reload();
+        return committed;
+      } finally {
+        if (!committed && previous != null) {
+          try {
+            await recovery!.restoreAfterFailedClear(previous);
+          } catch (_) {
+            commonPrint.log('Unable to restore independent settings backup after failed clear',
+                logLevel: LogLevel.warning);
+          }
+        }
+      }
+    });
+    _configWrite = operation;
+    if (!await operation) throw StateError('Unable to clear preferences');
   }
 }
 

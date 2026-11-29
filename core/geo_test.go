@@ -378,3 +378,24 @@ func TestGeoCheckDueUsesEachDatabaseAndLastCheck(t *testing.T) {
 		t.Fatal("failed request must retry")
 	}
 }
+
+func TestInvalidPendingGeoFileDoesNotReplaceActive(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "geoip.metadb")
+	if err := os.WriteFile(path, []byte("previous database"), 0o600); err != nil { t.Fatal(err) }
+	if err := os.WriteFile(pendingGeoPath(path), []byte("corrupt pending"), 0o600); err != nil { t.Fatal(err) }
+	installPendingGeoFile(path)
+	data, err := os.ReadFile(path)
+	if err != nil || string(data) != "previous database" { t.Fatalf("active database changed: %q %v", data, err) }
+	if fileExists(pendingGeoPath(path)) { t.Fatal("invalid pending still eligible for installation") }
+	rejected, err := filepath.Glob(pendingGeoPath(path)+".invalid-*")
+	if err != nil || len(rejected) != 1 { t.Fatalf("quarantine: %v %v", rejected, err) }
+}
+
+func TestScopedMaxMindBaselineRejectsCorruption(t *testing.T) {
+	if err := validateMaxMindBaseline([]byte("broken")); err == nil {
+		t.Fatal("corrupt baseline eligible for a conditional request")
+	}
+	if err := validateMaxMindBaseline(maxMindTestDatabase(t)); err != nil {
+		t.Fatalf("valid baseline rejected: %v", err)
+	}
+}

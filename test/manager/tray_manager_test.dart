@@ -14,6 +14,7 @@ import 'package:intl/intl.dart';
 import 'package:tray/tray.dart';
 
 import '../helpers/test_profiles.dart';
+import '../helpers/idle_zapret.dart';
 
 const _trayChannel = MethodChannel('tray');
 const _windowChannel = MethodChannel('window');
@@ -96,6 +97,9 @@ void main() {
   }) async {
     container = ProviderContainer(
       overrides: [
+        zapretControllerProvider.overrideWith(IdleZapret.new),
+        zapretDiagnosticsProvider.overrideWithBuild((_, _) => const ZapretDiagnosticsState({})),
+        smartHostsProvider.overrideWithBuild((_, _) => const SmartHostsState()),
         profilesProvider.overrideWith(TestProfiles.new),
         systemActionProvider.overrideWith(
           systemAction ?? _RecordingSystemAction.new,
@@ -234,6 +238,9 @@ void main() {
     addTearDown(() => AppLocalizations.load(const Locale('en')));
     container = ProviderContainer(
       overrides: [
+        zapretControllerProvider.overrideWith(IdleZapret.new),
+        zapretDiagnosticsProvider.overrideWithBuild((_, _) => const ZapretDiagnosticsState({})),
+        smartHostsProvider.overrideWithBuild((_, _) => const SmartHostsState()),
         profilesProvider.overrideWith(TestProfiles.new),
         systemActionProvider.overrideWith(_RecordingSystemAction.new),
       ],
@@ -254,6 +261,9 @@ void main() {
   ) async {
     container = ProviderContainer(
       overrides: [
+        zapretControllerProvider.overrideWith(IdleZapret.new),
+        zapretDiagnosticsProvider.overrideWithBuild((_, _) => const ZapretDiagnosticsState({})),
+        smartHostsProvider.overrideWithBuild((_, _) => const SmartHostsState()),
         profilesProvider.overrideWith(TestProfiles.new),
         systemActionProvider.overrideWith(_RecordingSystemAction.new),
       ],

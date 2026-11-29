@@ -36,11 +36,11 @@ const (
 
 func classOfMessage(message Message) messageClass {
 	switch message.Type {
-	case LoadedMessage, GeoUpdateMessage, RouteChangedMessage, TunFailedMessage:
+	case LoadedMessage, GeoUpdateMessage, ScopedGeoUpdateMessage, RouteChangedMessage, TunFailedMessage:
 		return stateMessageClass
 	case LogMessage, RequestMessage:
 		return bulkMessageClass
-	case DnsMessage, RequestTrafficMessage:
+	case DnsMessage, RequestTrafficMessage, ClosedFlowChangedMessage:
 		return yieldingBulkMessageClass
 	default:
 		return priorityMessageClass

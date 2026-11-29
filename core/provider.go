@@ -27,16 +27,22 @@ import (
 
 var errNotExternalProvider = errors.New("not external provider")
 
-func externalProviders() map[string]cp.Provider {
-	eps := make(map[string]cp.Provider)
-	for n, p := range providersSnapshot() {
+func externalProviders() []cp.Provider {
+	proxies, rules := providersSnapshot(), ruleProvidersSnapshot()
+	eps := make([]cp.Provider, 0, len(proxies)+len(rules))
+	for name, p := range proxies {
 		if p.VehicleType() != cp.Compatible {
-			eps[n] = p
+			// Retain the legacy name precedence only outside scoped mode.
+			if rule, exists := rules[name]; scopedProviderTokenLocked() == "" &&
+				exists && rule.VehicleType() != cp.Compatible {
+				continue
+			}
+			eps = append(eps, p)
 		}
 	}
-	for n, p := range ruleProvidersSnapshot() {
+	for _, p := range rules {
 		if p.VehicleType() != cp.Compatible {
-			eps[n] = p
+			eps = append(eps, p)
 		}
 	}
 	return eps
@@ -108,20 +114,28 @@ func sideUpdateExternalProvider(p cp.Provider, data []byte) error {
 }
 
 func handleGetExternalProviders() []ExternalProvider {
+	configMu.Lock()
+	defer configMu.Unlock()
 	providers := externalProviders()
 	eps := make([]ExternalProvider, 0, len(providers))
 	for _, p := range providers {
 		if externalProvider, err := toExternalProvider(p); err == nil {
+			externalProvider.ScopeToken = scopedProviderTokenLocked()
 			eps = append(eps, *externalProvider)
 		}
 	}
 	slices.SortFunc(eps, func(a, b ExternalProvider) int {
-		return cmp.Compare(a.Name, b.Name)
+		if order := cmp.Compare(a.Name, b.Name); order != 0 {
+			return order
+		}
+		return cmp.Compare(a.Type, b.Type)
 	})
 	return eps
 }
 
 func handleGetExternalProvider(name string) *ExternalProvider {
+	configMu.Lock()
+	defer configMu.Unlock()
 	p, exist := lookupExternalProvider(name)
 	if !exist {
 		return nil
@@ -130,6 +144,7 @@ func handleGetExternalProvider(name string) *ExternalProvider {
 	if err != nil {
 		return nil
 	}
+	externalProvider.ScopeToken = scopedProviderTokenLocked()
 	return externalProvider
 }
 
@@ -267,7 +282,13 @@ func requestMethodError(err error, details map[string]any) *MethodError {
 }
 
 func updateExternalProvider(name string, update func(cp.Provider) *MethodError) error {
+	configMu.Lock()
+	if processGeoScope.identity != nil {
+		configMu.Unlock()
+		return providerError("provider_replaced", name, errors.New("scoped provider operation requires an applied snapshot"))
+	}
 	p, exist := lookupExternalProvider(name)
+	configMu.Unlock()
 	if !exist {
 		return providerError("provider_not_found", name, errors.New("external provider does not exist"))
 	}
@@ -336,13 +357,34 @@ func providerPaths(homeDir string, profileId int64) (root string, target string)
 }
 
 func handleClearEffect(profileId int64) error {
+	configMu.Lock()
+	defer configMu.Unlock()
 	if !isInit.Load() {
 		return errNotInitialized
 	}
 	if profileId <= 0 {
 		return errors.New("invalid profile id")
 	}
-	providersRoot, providersPath := providerPaths(constant.Path.HomeDir(), profileId)
+	// Native providers can still be pulling data into this directory.
+	// Defer both caches until the process owning the profile has exited.
+	if processGeoScope.identity != nil && processGeoScope.identity.profileID == profileId {
+		return nil
+	}
+	home := constant.Path.HomeDir()
+	if err := removeProfileProviderCache(home, profileId); err != nil {
+		return err
+	}
+	if stagesMappedFile {
+		return cleanupDeletedGeoProfile(home, profileId, processGeoScope.identity)
+	}
+	return nil
+}
+
+func removeProfileProviderCache(home string, profileId int64) error {
+	providersRoot, providersPath := providerPaths(home, profileId)
+	if err := validateProviderCleanupPath(providersRoot, providersPath); err != nil {
+		return err
+	}
 	if err := os.RemoveAll(providersPath); err != nil {
 		return err
 	}

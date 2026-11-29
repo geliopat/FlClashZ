@@ -50,8 +50,19 @@ const (
 	getExternalProviderMethod      CoreMethod = "getExternalProvider"
 	getMemoryStatsMethod           CoreMethod = "getMemoryStats"
 	getCoreVersionMethod           CoreMethod = "getCoreVersion"
+	getCoreCapabilitiesMethod      CoreMethod = "getCoreCapabilities"
+	getCoreIdentityMethod          CoreMethod = "getCoreIdentity"
+	getEngineDiagnosticsMethod     CoreMethod = "getEngineDiagnostics"
+	getChainHealthMethod           CoreMethod = "getChainHealth"
+	setChainHealthMethod           CoreMethod = "setChainHealth"
+	setEngineDiagnosticsMethod     CoreMethod = "setEngineDiagnostics"
 	updateGeoDataMethod            CoreMethod = "updateGeoData"
+	updateScopedGeoDataMethod      CoreMethod = "updateScopedGeoData"
+	getScopedGeoUpdateStatusMethod CoreMethod = "getScopedGeoUpdateStatus"
+	getProfileGeoDataMethod        CoreMethod = "getProfileGeoData"
+	getOriginalGeoDataMethod       CoreMethod = "getOriginalGeoData"
 	updateExternalProviderMethod   CoreMethod = "updateExternalProvider"
+	updateScopedExternalProviderMethod CoreMethod = "updateScopedExternalProvider"
 	sideLoadExternalProviderMethod CoreMethod = "sideLoadExternalProvider"
 	startLogMethod                 CoreMethod = "startLog"
 	stopLogMethod                  CoreMethod = "stopLog"
@@ -81,8 +92,10 @@ const (
 	DelayMessage     MessageType = "delay"
 	RequestMessage   MessageType = "request"
 	DnsMessage       MessageType = "dns"
+	ClosedFlowChangedMessage MessageType = "closedFlowChanged"
 	LoadedMessage    MessageType = "loaded"
 	GeoUpdateMessage MessageType = "geoUpdate"
+	ScopedGeoUpdateMessage MessageType = "scopedGeoUpdate"
 	// Named after the Dart enum value, which is how CoreEvent.fromJson decodes it.
 	RouteChangedMessage   MessageType = "routeChanged"
 	DialerLoopMessage     MessageType = "dialerLoop"
@@ -110,6 +123,14 @@ type SetupParams struct {
 	TestURL        string            `json:"test-url"`
 	SkipCertVerify bool              `json:"skip-cert-verify"`
 	Base           *SetupBase        `json:"base,omitempty"`
+	ProfileGeo     *ProfileGeoSetup  `json:"profile-geo,omitempty"`
+}
+
+// Explicit source ownership is transmitted separately from the normalized
+// configuration, whose geox-url already includes inherited defaults.
+type ProfileGeoSetup struct {
+	ProfileID int64             `json:"profile-id"`
+	Sources   config.RawGeoXUrl `json:"sources"`
 }
 
 type SetupBase struct {
@@ -129,6 +150,8 @@ type ProfileBase struct {
 	// config fills every other one with a default the host must not take
 	// for the profile's word.
 	Present []string `json:"present"`
+	// Explicit source settings, separate from the normalized RawConfig defaults.
+	SourceSettings map[string]any `json:"source-settings"`
 	// The profile's own GLOBAL group carries `flclashx-override: true`.
 	GlobalOverride bool `json:"global-override"`
 }
@@ -248,6 +271,7 @@ type MemoryStats struct {
 }
 
 type ExternalProvider struct {
+	ScopeToken string `json:"scope-token,omitempty"`
 	Name             string                     `json:"name"`
 	Type             string                     `json:"type"`
 	VehicleType      string                     `json:"vehicle-type"`

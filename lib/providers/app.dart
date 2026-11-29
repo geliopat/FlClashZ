@@ -7,6 +7,8 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/core.dart';
+import 'package:fl_clash/providers/config.dart' show currentProfileIdProvider;
+import 'package:fl_clash/providers/action.dart';
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -37,6 +39,11 @@ class Logs extends _$Logs with AutoDisposeNotifierMixin {
       return;
     }
     this.value = state.append(value);
+  }
+
+  // Clear the GUI buffer only. FileLogger retention and on-disk history are untouched.
+  void clearVisible() {
+    value = FixedList<Log>(maxLogsLength);
   }
 
   Future<bool> exportLogs() async {
@@ -123,21 +130,39 @@ class RequestCount extends _$RequestCount with AutoDisposeNotifierMixin {
 
 @Riverpod(keepAlive: true)
 class Providers extends _$Providers with AutoDisposeNotifierMixin {
+  int _refresh = 0;
+
   @override
   List<ExternalProvider> build() {
+    if (system.isWindows) {
+      ref.listen(coreStatusProvider, (previous, next) {
+        if (previous != next) _refresh++;
+      });
+      ref.listen(currentProfileIdProvider, (previous, next) {
+        if (previous != next) _refresh++;
+      });
+    }
     return [];
   }
 
   void setProvider(ExternalProvider? provider) {
     if (provider == null) return;
-    final index = value.indexWhere((item) => item.name == provider.name);
+    final index = value.indexWhere((item) => item.sameIdentity(provider));
     if (index == -1) return;
     final newState = List<ExternalProvider>.from(value)..[index] = provider;
     value = newState;
   }
 
   Future<void> syncProviders() async {
-    value = await ref.read(coreHandlerProvider).getExternalProviders();
+    final refresh = ++_refresh;
+    final pushes = system.isWindows
+        ? ref.read(setupActionProvider.notifier).pushes : null;
+    final providers = await ref.read(coreHandlerProvider).getExternalProviders();
+    if (!ref.mounted || refresh != _refresh ||
+        (system.isWindows && pushes != ref.read(setupActionProvider.notifier).pushes)) {
+      return;
+    }
+    value = providers;
   }
 }
 
@@ -295,8 +320,41 @@ class CurrentPageLabel extends _$CurrentPageLabel
     return PageLabel.dashboard;
   }
 
+  final _sectionExit = <PageLabel, Future<bool>? Function()>{};
+  bool _leavingSection = false;
+
+  /// A desktop section owns its nested navigator. A null result means that
+  /// there is no open route and switching can happen synchronously.
+  void registerSectionExit(PageLabel label, Future<bool>? Function() callback) {
+    _sectionExit[label] = callback;
+  }
+
+  void unregisterSectionExit(PageLabel label, Future<bool>? Function() callback) {
+    if (_sectionExit[label] == callback) _sectionExit.remove(label);
+  }
+
   void toPage(PageLabel pageLabel) {
-    value = pageLabel;
+    if (_leavingSection) return;
+    final previous = state;
+    final closing = _sectionExit[previous]?.call();
+    if (closing == null) {
+      if (pageLabel != previous) value = pageLabel;
+      return;
+    }
+    _leavingSection = true;
+    unawaited(_finishSectionExit(previous, pageLabel, closing));
+  }
+
+  Future<void> _finishSectionExit(PageLabel previous, PageLabel next, Future<bool> closing) async {
+    try {
+      if (await closing && ref.mounted && state == previous && next != previous) {
+        value = next;
+      }
+    } catch (error) {
+      commonPrint.log('Section navigation blocked: $error', logLevel: LogLevel.warning);
+    } finally {
+      _leavingSection = false;
+    }
   }
 
   void toProfiles() {

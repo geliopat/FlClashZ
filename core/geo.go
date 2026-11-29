@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"math"
 	"os"
 	"path/filepath"
@@ -16,8 +17,10 @@ import (
 	"github.com/metacubex/chi"
 	"github.com/metacubex/chi/render"
 	"github.com/metacubex/http"
+	"github.com/metacubex/mihomo/common/utils"
 	"github.com/metacubex/mihomo/component/geodata"
 	"github.com/metacubex/mihomo/component/mmdb"
+	nativeResource "github.com/metacubex/mihomo/component/resource"
 	"github.com/metacubex/mihomo/component/updater"
 	"github.com/metacubex/mihomo/constant"
 	"github.com/metacubex/mihomo/hub/route"
@@ -31,6 +34,8 @@ type geoResource struct {
 	url     func() string
 	setUrl  func(string)
 	path    func() string
+	requireTunnel bool
+	validateBaseline func([]byte) error
 }
 
 var geoResources = map[string]geoResource{
@@ -42,28 +47,107 @@ var geoResources = map[string]geoResource{
 
 const geoDownloadTimeout = 90 * time.Second
 
-// mihomo's updaters read a download whole, however large, under mihomo's own
-// certificate policy; the core downloads the file within its size limit and
-// under the app's policy, and installs it as they would.
+// Use Mihomo's native ETag cache and HTTPVehicle hash calculation while
+// retaining the host's bounded download, TLS policy and validated installer.
 func (resource geoResource) run() error {
+	return resource.runContext(context.Background())
+}
+
+func (resource geoResource) runContext(ctx context.Context) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	if resource.install == nil {
 		return resource.update()
 	}
-	name := filepath.Base(resource.path())
-	data, err := downloadBytes(resource.url(), geoDownloadTimeout, skipCertVerify.Load())
-	if err == nil && len(data) == 0 {
-		err = fmt.Errorf("no data")
+	path := resource.path()
+	if path == "" {
+		return errors.New("geodata path unavailable")
 	}
+	name := filepath.Base(path)
+	current, err := readGeoBaseline(geoFileInUse(path))
 	if err != nil {
+		return fmt.Errorf("can't read %s: %w", name, err)
+	}
+	if len(current) != 0 && resource.validateBaseline != nil {
+		if err := resource.validateBaseline(current); err != nil {
+			// Corrupt local bytes must not grant a conditional 304 or an
+			// unchanged-content shortcut. Keep them until a valid replacement.
+			log.Warnln("[GEO] invalid baseline %s: %v", name, err)
+			current = nil
+		}
+	}
+	var oldHash utils.HashType
+	if len(current) != 0 {
+		oldHash = utils.MakeHash(current)
+	}
+	skipVerify := skipCertVerify.Load()
+	vehicle := nativeResource.NewHTTPVehicle(resource.url(), path, "", nil, geoDownloadTimeout, maxDownloadSize)
+	data, hash, err := vehicle.ReadWithRequest(ctx, oldHash,
+		func(ctx context.Context, url string, header http.Header) (*http.Response, error) {
+			return requestDownloadWithRouting(ctx, url, header, skipVerify, resource.requireTunnel)
+		})
+	if err != nil {
+		if errors.Is(err, nativeResource.ErrHTTPVehicleTooLarge) {
+			err = errDownloadTooLarge
+		}
 		return fmt.Errorf("can't download %s: %w", name, err)
 	}
-	if current, err := os.ReadFile(geoFileInUse(resource.path())); err == nil && bytes.Equal(current, data) {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	// A native 304 returns nil bytes and the previous valid hash. An empty
+	// 200 response is never a database. Compare actual bytes on full reads.
+	if data == nil && oldHash.IsValid() && oldHash.Equal(hash) {
 		return nil
+	}
+	if len(data) == 0 {
+		return fmt.Errorf("can't download %s: no data", name)
+	}
+	if bytes.Equal(current, data) {
+		return nil
+	}
+	if err := ctx.Err(); err != nil {
+		return err
 	}
 	if err := resource.install(data); err != nil {
 		return fmt.Errorf("can't install %s: %w", name, err)
 	}
 	return nil
+}
+
+// Only a bounded, non-empty local file is eligible for conditional GET.
+// A missing or oversized file must be fetched without its previous ETag.
+func readGeoBaseline(path string) ([]byte, error) {
+	file, err := os.Open(path)
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+	info, err := file.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if !info.Mode().IsRegular() {
+		return nil, errors.New("geodata path is not a regular file")
+	}
+	if maxDownloadSize <= 0 || maxDownloadSize == math.MaxInt64 {
+		return nil, errors.New("invalid geodata download limit")
+	}
+	if info.Size() > maxDownloadSize {
+		return nil, nil
+	}
+	data, err := io.ReadAll(io.LimitReader(file, maxDownloadSize+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(data)) > maxDownloadSize {
+		return nil, nil
+	}
+	return data, nil
 }
 
 func installMMDB(data []byte) error {
@@ -74,18 +158,25 @@ func installASN(data []byte) error {
 	return installMaxMind(data, constant.Path.ASN(), mmdb.ReloadASN)
 }
 
+func validateMaxMindBaseline(data []byte) error {
+	instance, err := maxminddb.FromBytes(data)
+	if err != nil { return err }
+	return instance.Close()
+}
+
+func validateMaxMindFile(staged string) error {
+	instance, err := maxminddb.Open(staged)
+	if err == nil {
+		err = instance.Close()
+	}
+	return err
+}
+
 func installMaxMind(data []byte, path string, reload func()) error {
-	validate := func(staged string) error {
-		instance, err := maxminddb.Open(staged)
-		if err == nil {
-			err = instance.Close()
-		}
-		return err
-	}
 	if stagesMappedFile {
-		return replaceGeoFile(pendingGeoPath(path), data, validate, func() {}, func() {})
+		return replaceGeoFile(pendingGeoPath(path), data, validateMaxMindFile, func() {}, func() {})
 	}
-	return replaceGeoFile(path, data, validate, func() {}, reload)
+	return replaceGeoFile(path, data, validateMaxMindFile, func() {}, reload)
 }
 
 // Windows renames over no mapped file, and closing the reader under a lookup takes the Core down.
@@ -104,13 +195,40 @@ func geoFileInUse(path string) string {
 
 func installPendingGeoFiles() {
 	for _, path := range []string{constant.Path.MMDB(), constant.Path.ASN()} {
-		pending := pendingGeoPath(path)
-		if !fileExists(pending) {
-			continue
+		installPendingGeoFile(path)
+	}
+}
+
+func installPendingGeoFile(path string) {
+	if path == "" {
+		return
+	}
+	pending := pendingGeoPath(path)
+	info, err := os.Lstat(pending)
+	if os.IsNotExist(err) {
+		return
+	}
+	if err != nil {
+		log.Warnln("[GEO] can't inspect pending %s: %v", filepath.Base(path), err)
+		return
+	}
+	if !info.Mode().IsRegular() || info.Size() <= 0 || info.Size() > maxDownloadSize {
+		err = errors.New("invalid pending geodata file")
+	} else {
+		err = validateMaxMindFile(pending)
+	}
+	if err != nil {
+		// Never promote unverified staged bytes over a working database.
+		// Quarantine the generated cache; retain it for troubleshooting.
+		rejected := fmt.Sprintf("%s.invalid-%d", pending, time.Now().UnixNano())
+		if moveErr := os.Rename(pending, rejected); moveErr != nil {
+			log.Warnln("[GEO] can't quarantine pending %s: %v", filepath.Base(path), moveErr)
 		}
-		if err := os.Rename(pending, path); err != nil {
-			log.Warnln("[GEO] can't install %s: %v", filepath.Base(path), err)
-		}
+		log.Warnln("[GEO] rejected pending %s: %v", filepath.Base(path), err)
+		return
+	}
+	if err := os.Rename(pending, path); err != nil {
+		log.Warnln("[GEO] can't install %s: %v", filepath.Base(path), err)
 	}
 }
 
@@ -210,6 +328,11 @@ func releaseGeoUpdate(geoType string) {
 }
 
 func handleUpdateGeoData(geoType string) error {
+	configMu.Lock()
+	defer configMu.Unlock()
+	if processGeoScope.identity != nil {
+		return &MethodError{Code: "geo_scope_required", Message: "Use the original or profile geodata update command"}
+	}
 	resource, exist := geoResources[geoType]
 	if !exist {
 		logError("updateGeoData: unknown geo resource %q", geoType)
@@ -353,8 +476,8 @@ func geoCheckDue(now, modified time.Time, last geoCheck, url string, interval ti
 }
 
 func runGeoUpdater(ctx context.Context, interval time.Duration) {
-	// Check each resource independently, including the alternate GeoIP format.
-	// Config reloads do not reset a successful check of unchanged content.
+	// Legacy mode retains its original behavior. Scoped mode checks only
+	// active private resources; originals have their own application scheduler.
 	timer := time.NewTimer(0)
 	defer timer.Stop()
 	for {
@@ -362,6 +485,10 @@ func runGeoUpdater(ctx context.Context, interval time.Duration) {
 		case <-ctx.Done():
 			return
 		case <-timer.C:
+			if runScopedGeoChecks(ctx, interval) {
+				timer.Reset(time.Minute)
+				continue
+			}
 			for _, name := range []string{"MMDB", "ASN", "GEOIP", "GEOSITE"} {
 				if ctx.Err() != nil {
 					return
@@ -405,6 +532,9 @@ func enabledGeoResources() []string {
 
 // A resource a manual update holds is left to it.
 func updateGeoResources() error {
+	if scoped, err := updateActivePrivateGeoResources(); scoped {
+		return err
+	}
 	var errs []error
 	for _, name := range enabledGeoResources() {
 		if !claimUpdateAs(geoUpdateScope+name, true) {

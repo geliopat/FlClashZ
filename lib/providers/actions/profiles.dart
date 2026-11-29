@@ -23,7 +23,19 @@ class ProfilesAction extends _$ProfilesAction {
     await ref.read(profilesProvider.notifier).del(id);
     ref.read(managedSettingsActionProvider.notifier)
         .disown(profileUpdateIntervalSetting(id));
-    if (system.isWindows) ref.read(resourcesActionProvider.notifier).profileRemoved(id);
+    if (system.isWindows) {
+      ref.read(resourcesActionProvider.notifier).profileRemoved(id);
+      // Persist intent before IPC. An active MMDB remains mapped until the
+      // old native process exits; an offline core will clean up on next init.
+      try {
+        final root = Directory(join(await appPath.profilesPath, 'geodata'));
+        await root.create(recursive: true);
+        await File(join(root.path, '.deleted-$id')).writeAsString('', flush: true);
+      } catch (error) {
+        commonPrint.log('profile geodata cleanup marker ($id): $error',
+            logLevel: LogLevel.warning);
+      }
+    }
     await clearEffect(id);
     await forgetProxyChains(ref, id);
     final currentProfileId = ref.read(currentProfileIdProvider);
@@ -361,6 +373,11 @@ class ProfilesAction extends _$ProfilesAction {
         return;
       }
       if (profile.id == ref.read(currentProfileIdProvider)) {
+        // Do this even if the new YAML is byte-identical; its resource
+        // sources may have newer remote contents.
+        if (system.isWindows) {
+          ref.read(resourcesActionProvider.notifier).subscriptionRefreshed(profile.id);
+        }
         ref
             .read(setupActionProvider.notifier)
             .applyProfileDebounce(silence: true);

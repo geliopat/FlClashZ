@@ -7,6 +7,10 @@ import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/window_material.dart';
+import 'package:fl_clash/providers/appearance.dart';
+import 'package:fl_clash/providers/material_appearance.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
+import 'package:fl_clash/ui/hover_glow.dart';
 import 'package:window/window.dart' show WindowEffect;
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
@@ -48,16 +52,21 @@ ThemeData watchAppTheme(WidgetRef ref, Brightness brightness) {
     themeSettingProvider.select((state) => state.fontFamily),
   );
   final baseScheme = ref.watch(genColorSchemeProvider(brightness));
+  final glowIntensity = ref.watch(glowIntensityProvider);
   final material = system.isWindows && !safeModeBuild
       ? ref.watch(windowMaterialProvider).value ?? WindowEffect.none
       : WindowEffect.none;
-  final alpha = material == WindowEffect.mica ? 0.20 : 0.32;
+  final appearance = system.isWindows && !safeModeBuild
+      ? ref.watch(materialAppearanceProvider) : defaultMaterialAppearance;
+  final alpha = windowOverlayOpacity(paneEffect(material.name), appearance);
+  Color overlay(Color base) => Color.lerp(base, baseScheme.primary,
+      appearance.windowTint * .15)!.withValues(alpha: alpha);
   final colorScheme = material == WindowEffect.none
       ? baseScheme
       : baseScheme.copyWith(
-          surface: baseScheme.surface.withValues(alpha: alpha),
+          surface: overlay(baseScheme.surface),
           surfaceContainer: brightness == Brightness.light
-              ? baseScheme.surfaceContainer.withValues(alpha: alpha)
+              ? overlay(baseScheme.surfaceContainer)
               : baseScheme.surfaceContainer,
         );
   final locales = [
@@ -68,6 +77,8 @@ ThemeData watchAppTheme(WidgetRef ref, Brightness brightness) {
     platform: defaultTargetPlatform,
     fontFamily: fontFamily,
     colorScheme: colorScheme,
+    glowIntensity: glowIntensity,
+    appearance: appearance,
     locales: locales.join(','),
   );
   if (_appThemes[brightness] case (
@@ -88,6 +99,8 @@ ThemeData watchAppTheme(WidgetRef ref, Brightness brightness) {
       fontFamily: fontFamily,
     ),
     extensions: [
+      HoverGlowTheme(glowIntensity),
+      if (system.isWindows && !safeModeBuild) MaterialAppearanceTheme(appearance),
       if (brightness == Brightness.dark)
         ElevatedColorScheme(baseScheme.elevated),
     ],
@@ -279,7 +292,7 @@ class _LiquidGlassSettingState extends ConsumerState<_LiquidGlassSetting> {
     dialogs.showNotifier(
       currentAppLocalizations.liquidGlassReduced,
       actionState: MessageActionState(
-        actionText: currentAppLocalizations.restore,
+        actionText: currentAppLocalizations.undo,
         action: () {
           if (!mounted) {
             return;

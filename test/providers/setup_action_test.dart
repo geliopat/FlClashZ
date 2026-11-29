@@ -1886,7 +1886,7 @@ void main() {
     });
 
     test(
-      'a profile that fails to build still pushes the empty config to core',
+      'a profile that fails to build does not replace Windows config',
       () async {
         final profile = Profile.normal(label: 'p');
         final core = _MockCoreHandlerInterface();
@@ -1922,7 +1922,12 @@ void main() {
             .applyProfile(force: true);
 
         expect(succeeded, isFalse);
-        expect(pushedConfig, isEmpty);
+        if (Platform.isWindows) {
+          expect(pushedConfig, isNull);
+          verifyNever(() => core.setupConfig(any()));
+        } else {
+          expect(pushedConfig, isEmpty);
+        }
         expect(scoped.read(currentProfileIdProvider), profile.id);
       },
     );
@@ -1936,7 +1941,16 @@ void main() {
           await configFile.delete();
         }
         final configAsDirectory = Directory(configPath);
-        await configAsDirectory.create(recursive: true);
+        final blockedHome = File('${tempDir.path}/blocked-profile-staging');
+        if (Platform.isWindows) {
+          // Windows delegates config.yaml writes to the native transaction.
+          // Fail the Dart staging directory instead of mocking a write
+          // that no longer occurs on this platform.
+          await blockedHome.writeAsString('not a directory');
+          await useAppPaths(Directory(blockedHome.path));
+        } else {
+          await configAsDirectory.create(recursive: true);
+        }
 
         final core = _MockCoreHandlerInterface();
         when(() => core.setupConfig(any())).thenAnswer((_) async => '');
@@ -1960,8 +1974,14 @@ void main() {
 
           expect(succeeded, isFalse);
           verifyNever(() => core.setupConfig(any()));
+          expect(scoped.read(setupActionProvider.notifier).pushes.isEven, isTrue);
         } finally {
-          await configAsDirectory.delete(recursive: true);
+          if (Platform.isWindows) {
+            await useAppPaths(tempDir);
+            await blockedHome.delete();
+          } else {
+            await configAsDirectory.delete(recursive: true);
+          }
         }
       },
     );
@@ -2260,7 +2280,7 @@ void main() {
       when(() => core.getProxies()).thenAnswer((_) async => coreProxies);
       when(() => core.setupConfig(any())).thenAnswer((_) async {
         if (rejecting) {
-          coreProxies = fallbackProxies;
+          if (!Platform.isWindows) coreProxies = fallbackProxies;
           return 'invalid hosts';
         }
         coreProxies = profileProxies;
@@ -2300,7 +2320,7 @@ void main() {
       rejecting = true;
       setHosts({'example.com': 'not-an-address'});
       expect(await setupAction.applyProfile(), isFalse);
-      expect(shownGroups(), isEmpty);
+      expect(shownGroups(), Platform.isWindows ? ['Proxy'] : isEmpty);
 
       rejecting = false;
       setHosts(originalHosts);
@@ -2373,7 +2393,11 @@ void main() {
       when(() => core.setupConfig(any())).thenAnswer((_) async => 'rejected');
       digest = 'third';
       expect(await setupAction.applyProfile(), isFalse);
-      expect(globalState.lastConfigCounts, (groups: 0, proxies: 0, rules: 0));
+      expect(globalState.lastConfigCounts, Platform.isWindows
+          ? (groups: 2, proxies: 3, rules: 6)
+          : (groups: 0, proxies: 0, rules: 0));
+      expect(globalState.lastConfigMd5, isNull);
+      expect(await setupAction.inputsApplied(), isFalse);
     });
 
     test(
@@ -2782,6 +2806,9 @@ void main() {
       ).save('const main = (config) => config;');
       final core = _MockCoreHandlerInterface();
       when(() => core.getConfig(any())).thenAnswer((_) async => {});
+      when(() => core.getProfileBase(any())).thenAnswer(
+        (_) async => const ProfileBase(config: {}, digest: 'd'),
+      );
       final scoped = ProviderContainer(
         overrides: [
           trafficHistoryProvider.overrideWith((ref) => TrafficHistory(persist: false)),
@@ -2840,6 +2867,42 @@ void main() {
       },
     );
 
+    test('Windows rejects a successful reply from a superseded core process', () async {
+      if (!Platform.isWindows) return;
+      final core = _MockCoreHandlerInterface();
+      final started = Completer<void>();
+      final answer = Completer<String>();
+      when(() => core.setupConfig(any())).thenAnswer((_) {
+        started.complete();
+        return answer.future;
+      });
+      final scoped = ProviderContainer(
+        overrides: [
+          trafficHistoryProvider.overrideWith((ref) => TrafficHistory(persist: false)),
+          zapretControllerProvider.overrideWith(_IdleZapret.new),
+          currentProfileProvider.overrideWithValue(null),
+          setupStateProvider.overrideWith((_, _) => nullProfileSetupState),
+          coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+          patchClashConfigProvider.overrideWithBuild((_, _) => _tunOff),
+          setupActionProvider.overrideWith(SetupAction.new),
+        ],
+      );
+      addTearDown(scoped.dispose);
+      final oldCounts = globalState.lastConfigCounts;
+      addTearDown(() => globalState.lastConfigCounts = oldCounts);
+      scoped.read(coreStatusProvider.notifier).value = CoreStatus.connected;
+      final action = scoped.read(setupActionProvider.notifier);
+      final applying = action.applyProfile(force: true);
+      await started.future;
+      scoped.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
+      scoped.read(coreStatusProvider.notifier).value = CoreStatus.connected;
+      answer.complete('');
+      expect(await applying, isFalse);
+      expect(globalState.lastConfigMd5, isNull);
+      expect(globalState.lastConfigCounts, isNull);
+      expect(await action.inputsApplied(), isFalse);
+    });
+
     test(
       'a listener handoff failure during initialize rolls back running',
       () async {
@@ -2896,7 +2959,8 @@ void main() {
 
         await messageAction.setRunning(true, initialize: true);
 
-        expect(messageAction.coreRunningCalls, [true, false]);
+        // Windows validates and commits the profile before listener start.
+        expect(messageAction.coreRunningCalls, Platform.isWindows ? [false] : [true, false]);
         expect(scoped.read(runTimeProvider), isNull);
         verify(() => core.setupConfig(any())).called(1);
       },

@@ -32,6 +32,58 @@ const _tuned = PatchClashConfig(
 );
 
 void main() {
+  test('profile geodata ownership contains only explicit canonical URLs', () {
+    final payload = profileGeoSetupPayload(42, {
+      'geo-ip': 'https://example.invalid/ip.dat',
+      'mmdb': '',
+      'geosite': 'https://example.invalid/site.dat',
+    });
+    expect(payload, {
+      'profile-id': 42,
+      'sources': {
+        'geoip': 'https://example.invalid/ip.dat',
+        'geosite': 'https://example.invalid/site.dat',
+      },
+    });
+    expect(profileGeoSetupPayload(7, null), {'profile-id': 7, 'sources': {}});
+    final params = SetupParams(selectedMap: {}, testUrl: '', profileGeo: payload);
+    expect(SetupParams.fromJson(params.toJson()), params);
+    expect(params.copyWith(base: const SetupBase(path: 'p', overlay: '{}')).profileGeo, payload);
+    expect(params.copyWith(profileGeo: null).toJson().containsKey('profile-geo'), isFalse);
+  });
+
+  test('Z3 legacy sniffer protocols appear in the typed inheritance editor', () {
+    final legacy = yamlSectionSourcesOf(1, {
+      'sniffer': {'sniffing': ['tls', 'HTTP'], 'port-whitelist': [443, '80-81']},
+    });
+    expect(legacy.sniffer['sniff.TLS'], {'ports': ['443', '80-81']});
+    expect(legacy.sniffer['sniff.HTTP'], {'ports': ['443', '80-81']});
+    final modern = yamlSectionSourcesOf(1, {
+      'sniffer': {
+        'sniffing': ['TLS'],
+        'port-whitelist': [443],
+        'sniff': {'http': {'ports': ['80']}},
+      },
+    });
+    expect(modern.sniffer['sniff.HTTP'], {'ports': ['80']});
+    expect(modern.sniffer.containsKey('sniff.TLS'), isFalse);
+  });
+
+  test('explicit resource URLs outrank previously owned values and use canonical keys', () {
+    final urls = {
+      ...defaultGeoXUrl, GeoResource.GEOIP: 'https://old.example/geo.dat',
+    };
+    final patch = PatchClashConfig(geoXUrl: urls);
+    final next = withProfileGeoUrls(patch, {
+      'geo-ip': 'https://subscription.example/geo.dat',
+      'geo-site': 'https://subscription.example/site.dat',
+    });
+    expect(next.geoXUrl[GeoResource.GEOIP], 'https://subscription.example/geo.dat');
+    expect(next.geoXUrl[GeoResource.GEOSITE], 'https://subscription.example/site.dat');
+    expect(next.geoXUrl[GeoResource.MMDB], patch.geoXUrl[GeoResource.MMDB]);
+    expect(profileGeoUrls({'geoip': 'https://legacy.example/geo.dat'})[GeoResource.GEOIP],
+      'https://legacy.example/geo.dat');
+  });
   test(
     'a profile naming nothing leaves the sticky keys and resets the rest',
     () {

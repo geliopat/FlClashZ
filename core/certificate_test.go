@@ -2,6 +2,7 @@ package core
 
 import (
 	"bytes"
+	"context"
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
@@ -17,11 +18,13 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/metacubex/mihomo/component/ca"
 	"github.com/metacubex/mihomo/config"
+	"github.com/metacubex/mihomo/listener/inner"
 )
 
 func withSkipCertVerify(t *testing.T, skip bool) {
@@ -201,6 +204,46 @@ func TestGeoUpdateWithTheCheckOffInstallsWhatTheCoreDownloaded(t *testing.T) {
 	}
 }
 
+func TestGeoUpdateRejectsAnUnsolicitedNotModified(t *testing.T) {
+	withSkipCertVerify(t, true)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusNotModified)
+	}))
+	t.Cleanup(server.Close)
+	resource, calls := uncheckedGeoResource(t, server.URL, nil)
+	if err := resource.run(); err == nil || len(calls.installed) != 0 {
+		t.Fatalf("unsolicited 304: %v, calls=%+v", err, calls)
+	}
+}
+
+func TestGeoUpdateRejectsOversizedBodyWithoutInstalling(t *testing.T) {
+	withSkipCertVerify(t, true)
+	previous := maxDownloadSize
+	maxDownloadSize = 4
+	t.Cleanup(func() { maxDownloadSize = previous })
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.(http.Flusher).Flush()
+		_, _ = w.Write([]byte("12345"))
+	}))
+	t.Cleanup(server.Close)
+	resource, calls := uncheckedGeoResource(t, server.URL, []byte("old"))
+	if err := resource.run(); !errors.Is(err, errDownloadTooLarge) || len(calls.installed) != 0 {
+		t.Fatalf("oversized download: %v, calls=%+v", err, calls)
+	}
+}
+
+func TestGeoUpdateRejectsEmptySuccessfulResponse(t *testing.T) {
+	withSkipCertVerify(t, true)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	t.Cleanup(server.Close)
+	resource, calls := uncheckedGeoResource(t, server.URL, []byte("old"))
+	if err := resource.run(); err == nil || len(calls.installed) != 0 {
+		t.Fatalf("empty database accepted: %v, calls=%+v", err, calls)
+	}
+}
+
 func TestGeoUpdateWithTheCheckOffSkipsAnUnchangedFile(t *testing.T) {
 	withSkipCertVerify(t, true)
 	resource, calls := uncheckedGeoResource(t, selfSignedServer(t, "same"), []byte("same"))
@@ -287,5 +330,34 @@ func TestADownloadPastTheSizeLimitIsRefused(t *testing.T) {
 	t.Cleanup(server.Close)
 	if buf, err := downloadBytes(server.URL, 5*time.Second, true); err != nil || string(buf) != "01234567" {
 		t.Errorf("a download at the limit = %q, %v, want it whole", buf, err)
+	}
+}
+
+func TestScopedGeoRequestsDoNotFallbackToDirect(t *testing.T) {
+	previous := inner.GetTunnel()
+	inner.New(nil)
+	t.Cleanup(func() { inner.New(previous) })
+	plain := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		t.Error("routed resource reached direct HTTP server")
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer plain.Close()
+	secure := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		t.Error("routed resource reached direct HTTPS server")
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer secure.Close()
+	for _, source := range []string{plain.URL, secure.URL} {
+		for _, skip := range []bool{false, true} {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			resp, err := requestDownloadWithRouting(ctx, source, nil, skip, true)
+			cancel()
+			if resp != nil {
+				resp.Body.Close()
+			}
+			if err == nil || !strings.Contains(err.Error(), "tunnel uninitialized") {
+				t.Fatalf("strict request %s skipVerify=%v: %v", source, skip, err)
+			}
+		}
 	}
 }

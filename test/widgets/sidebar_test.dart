@@ -8,9 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/test_app.dart';
 
-final _paneFinder = find
-    .byWidgetPredicate((widget) => widget is Material && widget.elevation > 0)
-    .first;
+final _paneFinder = find.byKey(const ValueKey('sidebar-overlay-surface'));
 
 const _destinations = [
   SidebarDestination(glyph: AppGlyphs.dashboard, label: 'Dashboard'),
@@ -38,14 +36,18 @@ Widget _sidebar({
   Size windowControls = Size.zero,
   bool pinLastDestination = false,
   Widget? footer,
+  Set<int> footerDestinations = const {},
+  double height = 400,
+  ThemeData? theme,
   EdgeInsets safePadding = EdgeInsets.zero,
 }) {
   return TestApp(
+    theme: theme ?? ThemeData(platform: TargetPlatform.android),
     child: Scaffold(
       body: Row(
         children: [
           SizedBox(
-            height: 400,
+            height: height,
             child: Builder(
               builder: (context) => MediaQuery(
                 data: MediaQuery.of(context).copyWith(padding: safePadding),
@@ -58,6 +60,7 @@ Widget _sidebar({
                   windowControls: windowControls,
                   pinLastDestination: pinLastDestination,
                   footer: footer,
+                  footerDestinations: footerDestinations,
                 ),
               ),
             ),
@@ -107,6 +110,14 @@ Finder _rowTooltip(String message) => find.byWidgetPredicate(
 );
 
 void main() {
+  testWidgets('expanded statistics replace the duplicate destination but compact keeps it', (tester) async {
+    await tester.pumpWidget(_sidebar(height: 550, footer: const Text('Traffic'), footerDestinations: {1}));
+    await tester.pumpAndSettle();
+    expect(find.text(_destinations[1].label), findsNothing);
+    await tester.pumpWidget(_sidebar(height: 550, expanded: false, footer: const Text('Traffic'), footerDestinations: {1}));
+    await tester.pumpAndSettle();
+    expect(_glyph(_destinations[1].glyph), findsOneWidget);
+  });
   testWidgets('statistics sidebar fits labels instead of a fixed width', (tester) async {
     await tester.pumpWidget(_sidebar(
       footer: const Text('Traffic'),
@@ -145,43 +156,43 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the selected row carries a centered indicator', (tester) async {
+  testWidgets('selection changes only text and glyph accent', (tester) async {
     await tester.pumpWidget(_sidebar(selectedIndex: 1));
-
-    final indicator = tester.getRect(_indicator(tester));
-    expect(indicator.width, 3);
-    expect(indicator.height, 16);
-    expect(
-      indicator.center.dy,
-      moreOrLessEquals(tester.getCenter(_glyph(AppGlyphs.proxies)).dy),
-    );
-    expect(tester.getSize(_sidebarFinder).width, 220);
-    expect(_labelOpacities(tester, 'Proxies'), [1]);
-    expect(
-      tester.getSemantics(find.text('Proxies')),
-      isSemantics(isSelected: true, isButton: true),
-    );
-  });
-
-  testWidgets('the indicator stretches toward the new row and settles on it', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_sidebar());
-    final start = tester.getRect(_indicator(tester));
+    final scheme = Theme.of(tester.element(_sidebarFinder)).colorScheme;
+    expect(_indicator(tester), findsNothing);
+    expect(tester.widget<Text>(find.text('Proxies')).style?.color, scheme.primary);
+    expect(tester.widget<Text>(find.text('Dashboard')).style?.color, scheme.onSurface);
+    final glyph = tester.widget<CustomPaint>(
+      find.descendant(of: _glyph(AppGlyphs.proxies), matching: find.byType(CustomPaint)),
+    ).painter! as GlyphPainter;
+    expect(glyph.color, scheme.primary);
+    final material = tester.widget<Material>(find.ancestor(
+      of: _glyph(AppGlyphs.proxies), matching: find.byType(Material),
+    ).first);
+    expect(material.color, Colors.transparent);
+    expect(tester.getSemantics(find.text('Proxies')),
+        isSemantics(isSelected: true, isButton: true));
 
     await tester.pumpWidget(_sidebar(selectedIndex: 2));
-    await tester.pump(const Duration(milliseconds: 160));
-    final middle = tester.getRect(_indicator(tester));
-    expect(middle.top, greaterThanOrEqualTo(start.top));
-    expect(middle.height, greaterThan(16));
-
     await tester.pumpAndSettle();
-    final end = tester.getRect(_indicator(tester));
-    expect(end.height, 16);
-    expect(
-      end.center.dy,
-      moreOrLessEquals(tester.getCenter(_glyph(AppGlyphs.profiles)).dy),
-    );
+    expect(_indicator(tester), findsNothing);
+    expect(tester.widget<Text>(find.text('Profiles')).style?.color, scheme.primary);
+  });
+
+  testWidgets('glyph glow appears only while hovering a row', (tester) async {
+    await tester.pumpWidget(_sidebar());
+    GlyphPainter painter() => tester.widget<CustomPaint>(
+      find.descendant(of: _glyph(AppGlyphs.proxies), matching: find.byType(CustomPaint)),
+    ).painter! as GlyphPainter;
+    expect(painter().shadows, isEmpty);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: tester.getCenter(_glyph(AppGlyphs.proxies)));
+    await tester.pump();
+    expect(painter().shadows, isNotEmpty);
+    await mouse.moveTo(const Offset(600, 300));
+    await tester.pump();
+    expect(painter().shadows, isEmpty);
   });
 
   testWidgets('only the selected row fills its icon', (tester) async {
@@ -315,6 +326,25 @@ void main() {
   });
 
   group('without room to widen', () {
+    testWidgets('Windows overlay dims the rest without a border or shadow', (tester) async {
+      final theme = ThemeData(platform: TargetPlatform.windows);
+      final scrim = find.byKey(const ValueKey('sidebar-panel-scrim'));
+      await tester.pumpWidget(_sidebar(expanded: false, theme: theme));
+      expect(scrim, findsNothing);
+      await tester.tap(find.byTooltip('Expand'));
+      await tester.pumpAndSettle();
+      final pane = tester.widget<Material>(_paneFinder);
+      expect(pane.color, panelSurfaceOf(theme.colorScheme));
+      expect(pane.elevation, 0);
+      expect(pane.shape, isNull);
+      expect(pane.shadowColor, Colors.transparent);
+      expect(tester.widget<ColoredBox>(scrim).color.a, closeTo(windowsPanelDim, .001));
+      await tester.tap(find.byTooltip('Collapse'));
+      await tester.pump(const Duration(milliseconds: 80));
+      await tester.pumpAndSettle();
+      expect(scrim, findsNothing);
+      expect(_paneFinder, findsNothing);
+    });
     Future<void> openOverlay(WidgetTester tester) async {
       await tester.tap(find.byTooltip('Expand'));
       await tester.pumpAndSettle();

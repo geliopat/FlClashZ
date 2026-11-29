@@ -48,6 +48,38 @@ void main() {
     await transport.close();
   });
 
+  for (final close in [false, true]) {
+    test('a decoding spill fails when the transport ${close ? 'closes' : 'disconnects'}', () async {
+      final transport = FakeDesktopCoreTransport.connected();
+      final decoding = Completer<CoreMethodResponse>();
+      final entered = Completer<void>();
+      final client = CoreRpcClient(transport, resolveSpill: (response, {method}) {
+        entered.complete();
+        return decoding.future;
+      });
+      final invocation = client.invoke<bool>(method: CoreMethod.getIsInit);
+      final request = await _sentRequest(transport);
+      final failure = expectLater(invocation, throwsA(
+        isA<CoreMethodException>().having((e) => e.code, 'code', 'transport_disconnected'),
+      ));
+      transport.addJson({'id': request['id'], 'file': 'pending.json'});
+      await entered.future;
+      expect(client.pendingCount, 1);
+      if (close) {
+        await client.close();
+      } else {
+        transport.disconnect(1);
+      }
+      await failure;
+      expect(client.pendingCount, 0);
+      decoding.complete(CoreMethodResponse(id: request['id'] as String, result: true));
+      await pumpEventQueue();
+      expect(client.pendingCount, 0);
+      await client.close();
+      await transport.close();
+    });
+  }
+
   test('correlates a response and ignores a late duplicate', () async {
     final transport = FakeDesktopCoreTransport.connected();
     final client = CoreRpcClient(transport);
@@ -271,6 +303,57 @@ void main() {
       await transport.close();
     },
   );
+
+  test('malformed correlated replies fail only their own request', () async {
+    final transport = FakeDesktopCoreTransport.connected();
+    final client = CoreRpcClient(transport);
+    addTearDown(transport.close);
+    addTearDown(client.close);
+    final invalid = client.invoke<bool>(method: CoreMethod.getIsInit);
+    final valid = client.invoke<bool>(method: CoreMethod.getIsInit);
+    final rejected = expectLater(invalid, throwsA(
+      isA<CoreMethodException>().having((e) => e.code, 'code', 'invalid_response'),
+    ));
+    await pumpEventQueue();
+    final requests = transport.sentMessages.map((s) => jsonDecode(s) as Map).toList();
+    transport.addJson({'id': requests[0]['id'], 'error': 'not an envelope'});
+    transport.addJson({'id': requests[1]['id'], 'result': true});
+    await rejected;
+    expect(await valid, isTrue);
+    expect(client.pendingCount, 0);
+  });
+
+  test('missing result and incompatible result type are protocol errors', () async {
+    final transport = FakeDesktopCoreTransport.connected();
+    final client = CoreRpcClient(transport);
+    addTearDown(transport.close);
+    addTearDown(client.close);
+    for (final fields in <Map<String, Object?>>[{}, {'result': 'true'}]) {
+      final invocation = client.invoke<bool>(method: CoreMethod.getIsInit);
+      final rejected = expectLater(invocation, throwsA(
+        isA<CoreMethodException>().having((e) => e.code, 'code', 'invalid_response'),
+      ));
+      await pumpEventQueue();
+      final request = jsonDecode(transport.sentMessages.last) as Map;
+      transport.addJson({'id': request['id'], ...fields});
+      await rejected;
+      expect(client.pendingCount, 0);
+    }
+  });
+
+  test('closing the transport streams rejects pending requests', () async {
+    final transport = FakeDesktopCoreTransport.connected();
+    final client = CoreRpcClient(transport);
+    addTearDown(client.close);
+    final invocation = client.invoke<bool>(method: CoreMethod.getIsInit);
+    final rejected = expectLater(invocation, throwsA(
+      isA<CoreMethodException>().having((e) => e.code, 'code', 'transport_disconnected'),
+    ));
+    await _sentRequest(transport);
+    await transport.close();
+    await rejected;
+    expect(client.pendingCount, 0);
+  });
 
   test('malformed data does not terminate response processing', () async {
     final transport = FakeDesktopCoreTransport.connected();

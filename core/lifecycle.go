@@ -29,9 +29,19 @@ var (
 func handleInitClash(params *InitParams) bool {
 	configMu.Lock()
 	defer configMu.Unlock()
+	// Scoped native caches belong to the process, not the init/shutdown
+	// session. Do not change their home or install mapped files a second time.
+	if processGeoScope.identity != nil && params.HomeDir != constant.Path.HomeDir() {
+		return false
+	}
 	sdkVersion.Store(int32(params.Version))
 	constant.SetHomeDir(params.HomeDir)
-	installPendingGeoFiles()
+	if !processGeoScope.started {
+		if runtime.GOOS == "windows" {
+			cleanupDeletedGeoProfiles(params.HomeDir)
+		}
+		installPendingGeoFiles()
+	}
 	initOwnership(params.HomeDir)
 	clearSpilledResponses()
 	isInit.Store(true)
@@ -50,6 +60,10 @@ func handleGetCoreVersion() string {
 func handleStartListener() bool {
 	configMu.Lock()
 	defer configMu.Unlock()
+	if runtime.GOOS == "windows" && currentConfig == nil {
+		return false
+	}
+	stopAllChainHealth()
 	isRunning.Store(true)
 	updateListeners(currentConfig)
 	resolver.ResetConnection()
@@ -62,14 +76,19 @@ func handleStartListener() bool {
 func handleStopListener() bool {
 	configMu.Lock()
 	defer configMu.Unlock()
+	stopAllChainHealth()
 	isRunning.Store(false)
+	stopNetworkLocked()
+	return true
+}
+
+// configMu is held. Both Stop and Shutdown must release early inbound
+// connections and active trackers before returning.
+func stopNetworkLocked() {
 	stopListeners()
-	// A closed listener only turns new connections away; those it already
-	// accepted would keep going through the proxy.
 	handleCloseConnections()
 	closeOpenInbound()
 	resolver.ResetConnection()
-	return true
 }
 
 func updateListeners(cfg *config.Config) {
@@ -141,18 +160,24 @@ func stopListeners() {
 }
 
 func handleShutdown() bool {
+	resetEngineDiagnostics()
 	handleStopLog()
 	stopRouteWatch()
 
-	configMu.Lock()
-	isRunning.Store(false)
-	stopListeners()
-	stopGeoUpdater()
-	stopDelayWatch()
-	executor.Shutdown()
-	currentConfig = nil
-	isInit.Store(false)
-	configMu.Unlock()
+	func() {
+		configMu.Lock()
+		defer configMu.Unlock()
+		// Cancel downloads before tearing down the transport they use.
+		stopGeoUpdater()
+		stopScopedGeoLocked()
+		stopAllChainHealth()
+		isRunning.Store(false)
+		stopNetworkLocked()
+		stopDelayWatch()
+		executor.Shutdown()
+		currentConfig = nil
+		isInit.Store(false)
+	}()
 
 	handleForceGC()
 	return true

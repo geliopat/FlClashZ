@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:fl_clash/common/boot_record.dart';
 import 'package:fl_clash/common/constant.dart';
@@ -106,8 +107,6 @@ void main() {
           base.copyWith.appSettingProps(requestFeed: value),
         for (final value in TabAnimation.values)
           base.copyWith.appSettingProps(tabAnimation: value),
-        for (final value in RestoreStrategy.values)
-          base.copyWith.appSettingProps(restoreStrategy: value),
         for (final value in EditorFontSize.values)
           base.copyWith.appSettingProps(editorFontSize: value),
         for (final value in AccessControlMode.values)
@@ -151,6 +150,94 @@ void main() {
       expect(await preferences.saveConfig(config), isTrue);
       await store.setString(configKey, 'broken');
       expect(Config.strictFromJson((await preferences.getConfigMap())!), config);
+    });
+
+    test('valid JSON with corrupt model fields restores last known good', () async {
+      const config = Config(themeProps: defaultThemeProps, currentProfileId: 42);
+      expect(await preferences.saveConfig(config), isTrue);
+      final invalid = Map<String, Object?>.from((await preferences.getConfigMap())!);
+      invalid['themeProps'] = 123;
+      await store.setString(configKey, jsonEncode(invalid));
+      expect(Config.strictFromJson((await preferences.getConfigMap())!), config);
+    });
+
+    test('a partially valid legacy map remains available for salvage', () async {
+      final raw = {'currentProfileId': 42, 'themeProps': 123};
+      await store.setString(configKey, jsonEncode(raw));
+      expect(await preferences.getConfigMap(), raw);
+    });
+
+    test('missing primary settings recover from an existing backup', () async {
+      const config = Config(themeProps: defaultThemeProps, currentProfileId: 42);
+      expect(await preferences.saveConfig(config), isTrue);
+      await store.remove(configKey);
+      expect(Config.strictFromJson((await preferences.getConfigMap())!), config);
+    });
+
+    test('independent recovery refuses a link without changing its target', () async {
+      if (Platform.isWindows) return; // Symlink creation can require elevation.
+      final folder = await Directory.systemTemp.createTemp('flclashz-settings-link-');
+      addTearDown(() => folder.delete(recursive: true));
+      final target = await File('${folder.path}/unrelated.json').writeAsString('untouched');
+      final link = await Link('${folder.path}/recovery.json').create(target.path);
+      preferences.recoveryFileOverride = () async => File(link.path);
+      try {
+        expect(await preferences.getConfigMap(), isNull);
+        expect(await preferences.saveConfig(const Config(themeProps: defaultThemeProps)), isTrue);
+        expect(await target.readAsString(), 'untouched');
+        expect(await link.exists(), isTrue);
+      } finally {
+        preferences.recoveryFileOverride = () async => null;
+      }
+    });
+
+    test('independent recovery survives loss of both preferences keys', () async {
+      final folder = await Directory.systemTemp.createTemp('flclashz-settings-');
+      final file = File('${folder.path}${Platform.pathSeparator}backup.json');
+      preferences.recoveryFileOverride = () async => file;
+      try {
+        const config = Config(themeProps: defaultThemeProps, currentProfileId: 42);
+        expect(await preferences.saveConfig(config), isTrue);
+        await store.setString(configKey, '{broken');
+        await store.setString('config.lastGood.v1', '{broken');
+        expect(Config.strictFromJson((await preferences.getConfigMap())!), config);
+        await preferences.clearPreferences();
+        expect(await file.exists(), isFalse);
+        expect(await preferences.getConfigMap(), isNull);
+      } finally {
+        preferences.recoveryFileOverride = () async => null;
+        await folder.delete(recursive: true);
+      }
+    });
+
+    test('compatible saves preserve unknown model fields and explicit removals', () async {
+      await preferences.setVersion(1);
+      final old = const Config(themeProps: defaultThemeProps).copyWith.patchClashConfig(
+        hosts: {'remove.example': '127.0.0.1'},
+      );
+      final raw = jsonDecode(jsonEncode(old)) as Map<String, Object?>;
+      raw['futureSetting'] = {'enabled': false, 'value': 0};
+      raw['dav'] = {'password': 'retired'};
+      raw['davProps'] = {'password': 'retired'};
+      (raw['appSettingProps'] as Map)['restoreStrategy'] = 'override';
+      (raw['appSettingProps'] as Map)['recoveryStrategy'] = 'compatible';
+      (raw['appSettingProps'] as Map)['futureOption'] = [];
+      (raw['patchClashConfig'] as Map)['future-tunable'] = 'keep';
+      await store.setString(configKey, jsonEncode(raw));
+      final next = old.copyWith.patchClashConfig(hosts: {});
+      expect(await preferences.saveConfig(next), isTrue);
+      final saved = (await preferences.getConfigMap())!;
+      expect(saved['futureSetting'], raw['futureSetting']);
+      expect(saved.containsKey('dav'), isFalse);
+      expect(saved.containsKey('davProps'), isFalse);
+      expect((saved['appSettingProps'] as Map).containsKey('restoreStrategy'), isFalse);
+      expect((saved['appSettingProps'] as Map).containsKey('recoveryStrategy'), isFalse);
+      expect((saved['appSettingProps'] as Map)['futureOption'], isEmpty);
+      expect((saved['patchClashConfig'] as Map)['future-tunable'], 'keep');
+      expect((saved['patchClashConfig'] as Map)['hosts'], isEmpty);
+      expect(Config.strictFromJson(saved), next);
+      expect(await preferences.saveConfig(next), isTrue);
+      expect(await preferences.getConfigMap(), saved);
     });
 
     test('getConfigMap returns null for malformed JSON', () async {
@@ -213,6 +300,28 @@ void main() {
 
     expect(await preferences.getVersion(), 0);
     expect(await preferences.getConfigMap(), isNull);
+  });
+
+  test('blocked independent backup prevents primary settings reset', () async {
+    final folder = await Directory.systemTemp.createTemp('flclashz-reset-');
+    final file = File('${folder.path}${Platform.pathSeparator}backup.json');
+    preferences.recoveryFileOverride = () async => file;
+    try {
+      const config = Config(themeProps: defaultThemeProps, currentProfileId: 42);
+      expect(await preferences.saveConfig(config), isTrue);
+      final saved = await file.rename('${file.path}.saved');
+      final obstruction = await Directory(file.path).create();
+      await expectLater(preferences.clearPreferences(), throwsA(isA<FileSystemException>()));
+      expect(Config.strictFromJson((await preferences.getConfigMap())!), config);
+      await obstruction.delete();
+      await saved.rename(file.path);
+      await preferences.clearPreferences();
+      expect(await file.exists(), isFalse);
+      expect(await preferences.getConfigMap(), isNull);
+    } finally {
+      preferences.recoveryFileOverride = () async => null;
+      await folder.delete(recursive: true);
+    }
   });
 
   test('isInit resolves true once shared preferences are available', () async {

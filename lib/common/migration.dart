@@ -114,7 +114,7 @@ class Migration {
   static const currentVersion = 1;
 
   /// One-off setting changes for upgrades, apart from [currentVersion], which
-  /// backups carry and an older app refuses when it is newer than its own.
+  /// identifies the local settings format.
   static const upgradeVersion = 4;
 
   static const Map<int, Config Function(Config config)> _upgrades = {
@@ -127,11 +127,19 @@ class Migration {
 
   Future<Config> run() async {
     final stored = await _store.getConfigMap();
-    final isFresh = stored == null && await _store.getVersion() == 0;
+    // An unreadable store is not a fresh installation. Let Bootstrap offer
+    // explicit recovery without importing profiles or writing markers.
+    if (!await _store.isAvailable) return Config.realFromJson(stored);
+    final oldVersion = await _store.getVersion();
+    if (oldVersion < 0 || oldVersion > currentVersion) {
+      throw StateError('Unsupported local data version $oldVersion (current $currentVersion).');
+    }
+    final isFresh = stored == null && oldVersion == 0;
     final imported = isFresh ? await _importLegacy?.call() : null;
     final configMap = stored ?? imported?.config;
     var config = await _migrate(
       configMap,
+      version: oldVersion,
       importedClashConfig: imported?.clashConfig,
     );
     if (_importLegacy != null) {
@@ -199,15 +207,11 @@ class Migration {
 
   Future<Config> _migrate(
     Map<String, Object?>? configMap, {
+    required int version,
     Map<String, Object?>? importedClashConfig,
   }) async {
-    var oldVersion = await _store.getVersion();
+    var oldVersion = version;
     Config? config;
-    if (oldVersion > currentVersion) {
-      throw StateError(
-        'Local data version $oldVersion is newer than $currentVersion.',
-      );
-    }
     if (oldVersion == currentVersion) {
       if (configMap != null && _isV0(configMap)) {
         try {
@@ -219,12 +223,8 @@ class Migration {
         config = Config.realFromJson(configMap);
       }
       if (config != null) {
-        final storedDavPassword = _getStoredDavPassword(configMap);
-        final hasPlainTextDavPassword =
-            storedDavPassword != null &&
-            storedDavPassword == config.davProps?.password;
-        if (hasPlainTextDavPassword && !await _store.saveConfig(config)) {
-          throw StateError('Failed to obfuscate the legacy WebDAV password');
+        if (_hasRetiredBackupSettings(configMap) && !await _store.saveConfig(config)) {
+          throw StateError('Failed to remove retired backup settings');
         }
         return config;
       }
@@ -255,14 +255,16 @@ class Migration {
     config = data.configMap == null
         ? Config.realFromJson(null)
         : Config.realFromJson(data.configMap);
+    // A genuinely empty installation has no legacy manual edits to recover.
+    // Preserve conservative migration for existing or imported settings.
+    if (oldVersion == 0 && data.configMap == null && !await _store.hasProfiles()) {
+      config = config.copyWith.appSettingProps(
+        panelSetSettings: withYamlSources(config.appSettingProps.panelSetSettings, const {}),
+      );
+    }
     await _store.restore(data);
     if (!await _store.saveConfig(config)) {
-      // An unopenable store is reported later by the corrupt-cache dialog,
-      // which offers a reset; failing here would hide that path.
-      if (await _store.isAvailable) {
-        throw StateError('Failed to save migrated preferences');
-      }
-      return config;
+      throw StateError('Failed to save migrated preferences');
     }
     if (shouldClearClashConfig) {
       await _store.clearClashConfig();
@@ -318,13 +320,12 @@ Config _unchanged(Config config) => config;
 bool _isV0(Map<String, Object?>? configMap) =>
     configMap?['proxiesStyle'] != null;
 
-String? _getStoredDavPassword(Map<String, Object?>? configMap) {
-  final dav = configMap?['davProps'] ?? configMap?['dav'];
-  if (dav is! Map) {
-    return null;
-  }
-  final password = dav['password'];
-  return password is String && password.isNotEmpty ? password : null;
+bool _hasRetiredBackupSettings(Map<String, Object?>? map) {
+  if (map == null) return false;
+  final app = map['appSettingProps'];
+  return map.containsKey('dav') || map.containsKey('davProps') ||
+      (app is Map && (app.containsKey('restoreStrategy') ||
+          app.containsKey('recoveryStrategy')));
 }
 
 final migration = Migration(

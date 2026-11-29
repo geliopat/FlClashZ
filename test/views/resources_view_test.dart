@@ -1,6 +1,10 @@
 import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/core/controller.dart';
+import 'package:fl_clash/core/interface.dart';
+import 'package:fl_clash/providers/action.dart';
+import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/app.dart';
@@ -15,12 +19,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' hide context;
+import 'package:mocktail/mocktail.dart';
 
 import '../helpers/app_paths.dart';
 import '../helpers/context_menu.dart';
 import '../helpers/glyph_finders.dart';
 import '../helpers/test_app.dart';
 import '../helpers/test_database_providers.dart';
+
+class _ScopedGeoCore extends Mock implements CoreHandlerInterface {}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -74,6 +81,76 @@ void main() {
     }
     fail('timed out waiting for $finder');
   }
+
+  testWidgets('scoped settings use original native paths and keep all four types', (tester) async {
+    const size = Size(1000, 1000);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final original = File(join(home.path, 'Country.mmdb'))
+      ..writeAsBytesSync(List.filled(12345, 0));
+    addTearDown(original.deleteSync);
+    final core = _ScopedGeoCore();
+    when(core.getOriginalGeoData).thenAnswer((_) async => [
+      OriginalGeoResourceInfo(resource: GeoResource.MMDB, path: original.path, pending: false),
+    ]);
+    final container = ProviderContainer(overrides: [
+      scopedGeoUiProvider.overrideWithValue(true),
+      coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+      iconSetsProvider.overrideWith(() => TestIconSets([])),
+      clashProvidersProvider.overrideWith(() => TestClashProviders([])),
+      scriptsProvider.overrideWith(() => TestScripts([])),
+    ]);
+    addTearDown(container.dispose);
+    globalState.container = container;
+    container.read(viewSizeProvider.notifier).update((_) => size);
+    container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
+    await tester.pumpWidget(UncontrolledProviderScope(container: container,
+      child: const TestApp(child: ResourcesView())));
+    await pumpUntilFound(tester, find.text(12345.traffic.show));
+    expect(find.text(currentAppLocalizations.forkOriginalGeoResources), findsOneWidget);
+    for (final type in GeoResource.values) {
+      expect(find.text(type.name), findsOneWidget);
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('profile resources use applied mode and private files only', (tester) async {
+    final core = _ScopedGeoCore();
+    final file = File(join(home.path, 'GeoIP.dat'));
+    when(core.getProfileGeoData).thenAnswer((_) async => ProfileGeoDataInfo(
+      profileId: 7, geodataMode: true, resources: [
+        ProfileGeoResourceInfo(resource: GeoResource.GEOIP, path: file.path,
+          url: 'https://profile.invalid/ip.dat', pending: false),
+      ],
+    ));
+    when(core.getExternalProviders).thenAnswer((_) async => []);
+    final container = ProviderContainer(overrides: [
+      scopedGeoUiProvider.overrideWithValue(true),
+      coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+      currentProfileIdProvider.overrideWithBuild((_, _) => 7),
+    ]);
+    addTearDown(container.dispose);
+    globalState.container = container;
+    container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
+    container.read(appliedProfileResourcesProvider.notifier).publish(7);
+    await tester.pumpWidget(UncontrolledProviderScope(container: container,
+      child: const TestApp(child: CustomScrollView(slivers: [
+        ProfileResourcesSliver(profileId: 7),
+      ]))));
+    await pumpUntilFound(tester, find.text('true · DAT'));
+    expect(find.text('GeoIP.dat'), findsOneWidget);
+    expect(find.text('https://profile.invalid/ip.dat'), findsOneWidget);
+    expect(find.text('GeoSite.dat'), findsNothing);
+    expect(find.text('geoip.metadb'), findsNothing);
+    expect(find.text('ASN.mmdb'), findsNothing);
+    container.read(appliedProfileResourcesProvider.notifier).publish(null);
+    await tester.pump();
+    await pumpUntilFound(tester, find.text(currentAppLocalizations.forkProfileResourcesUnavailable));
+    expect(find.text('GeoIP.dat'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets('a geo row opens its link editor without a per-row action', (
     tester,
