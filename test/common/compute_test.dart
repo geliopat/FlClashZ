@@ -283,6 +283,23 @@ void main() {
       .map((p) => p.name), ['DIRECT', 'Local', '🇷🇺 Balance', '🇷🇺 Z', '🇩🇪 A', 'A']);
   });
 
+  test('shared default order preserves ties and recomputes on a new group snapshot', () {
+    const a = Proxy(name: '🇷🇺 Alpha', type: 'Vless');
+    const b = Proxy(name: '🇷🇺 alpha', type: 'Vless');
+    const nested = Proxy(name: 'Local', type: 'Selector');
+    const direct = Proxy(name: 'DIRECT', type: 'Direct');
+    const first = Group(name: 'first', type: GroupType.Selector, all: [b, a, nested]);
+    const second = Group(name: 'second', type: GroupType.Selector, all: [a, b, nested]);
+    List<Group> sort(List<Group> groups) => computeSort(groups: groups,
+      sortType: ProxiesSortType.none, delayMap: {}, selectedMap: {}, defaultTestUrl: '');
+    final local = Group(name: 'Local', type: GroupType.Selector, all: [direct]);
+    final result = sort([first, second, local]);
+    expect(result[0].all.map((p) => p.name), ['Local', b.name, a.name]);
+    expect(result[1].all.map((p) => p.name), ['Local', a.name, b.name]);
+    final changed = sort([first, second, local.copyWith(all: [a])]);
+    expect(changed[0].all.map((p) => p.name), [b.name, a.name, 'Local']);
+  });
+
   group('computeSort', () {
     late List<Group> groups;
     late DelayMap delayMap;

@@ -29,36 +29,55 @@ List<Group> indexGroupMembers(List<Group> groups) {
 }
 
 /// Classify using explicit flags, never infer a country from a server name.
-List<Proxy> defaultProxyOrder(List<Proxy> proxies, List<Group> groups) {
-  final catalog = {for (final group in groups) group.name: group};
-  bool directOnly(String name, Set<String> active) {
+List<Proxy> defaultProxyOrder(List<Proxy> proxies, List<Group> groups) =>
+    _DefaultProxyOrder(groups).sort(proxies);
+
+/// One set of sort keys per snapshot, shared by all groups in that snapshot.
+/// No work is repeated inside the comparator, and no cache survives a sort.
+class _DefaultProxyOrder {
+  _DefaultProxyOrder(List<Group> groups)
+      : _catalog = {for (final group in groups) group.name: group};
+
+  final Map<String, Group> _catalog;
+  final _ranks = <String, int>{};
+  final _names = <String, String>{};
+  static final _flagPattern = RegExp(r'[\u{1F1E6}-\u{1F1FF}]{2}', unicode: true);
+
+  bool _directOnly(String name, Set<String> active) {
     if (name == 'DIRECT') return true;
-    final group = catalog[name];
+    final group = _catalog[name];
     if (group == null || group.all.isEmpty || !active.add(name)) return false;
-    final result = group.all.every((p) => directOnly(p.name, active));
+    final result = group.all.every((p) => _directOnly(p.name, active));
     active.remove(name);
     return result;
   }
-  final ranks = <String, int>{};
-  int rank(Proxy proxy) => ranks.putIfAbsent(proxy.name, () {
-    if (directOnly(proxy.name, {})) return 0;
-    final country = proxy.name.flagCountryCode;
-    final balance = catalog[proxy.name]?.type == GroupType.LoadBalance;
+
+  int _rank(String name) => _ranks.putIfAbsent(name, () {
+    if (_directOnly(name, {})) return 0;
+    final country = name.flagCountryCode;
+    final balance = _catalog[name]?.type == GroupType.LoadBalance;
     if (balance) return country == 'RU' ? 1 : country == null ? 3 : 2;
     if (country == 'RU') return 4;
     if (country != null) return 5;
     return 6;
   });
-  String name(Proxy proxy) => proxy.name.replaceAll(
-    RegExp(r'[\u{1F1E6}-\u{1F1FF}]{2}', unicode: true), '').trim().toLowerCase();
-  final indexed = proxies.indexed.toList();
-  indexed.sort((a, b) {
-    final order = rank(a.$2).compareTo(rank(b.$2));
-    if (order != 0) return order;
-    final alphabetical = name(a.$2).compareTo(name(b.$2));
-    return alphabetical != 0 ? alphabetical : a.$1.compareTo(b.$1);
-  });
-  return [for (final item in indexed) item.$2];
+
+  String _name(String name) => _names.putIfAbsent(name,
+      () => name.replaceAll(_flagPattern, '').trim().toLowerCase());
+
+  List<Proxy> sort(List<Proxy> proxies) {
+    final indexed = [
+      for (final (index, proxy) in proxies.indexed)
+        (index: index, proxy: proxy, rank: _rank(proxy.name), name: _name(proxy.name)),
+    ];
+    indexed.sort((a, b) {
+      final order = a.rank.compareTo(b.rank);
+      if (order != 0) return order;
+      final alphabetical = a.name.compareTo(b.name);
+      return alphabetical != 0 ? alphabetical : a.index.compareTo(b.index);
+    });
+    return [for (final item in indexed) item.proxy];
+  }
 }
 
 List<Group> computeSort({
@@ -68,6 +87,9 @@ List<Group> computeSort({
   required Map<String, String> selectedMap,
   required String defaultTestUrl,
 }) {
+  final defaultOrder = sortType == ProxiesSortType.none
+      ? _DefaultProxyOrder(groups)
+      : null;
   final resolver = sortType == ProxiesSortType.delay
       ? ProxySelectionResolver(groups, selectedMap)
       : null;
@@ -91,7 +113,7 @@ List<Group> computeSort({
   return groups.map((group) {
     final proxies = group.all;
     final newProxies = switch (sortType) {
-      ProxiesSortType.none => defaultProxyOrder(proxies, groups),
+      ProxiesSortType.none => defaultOrder!.sort(proxies),
       ProxiesSortType.delay => sortOfDelay(
         proxies: proxies,
         delayMap: delayMap,
@@ -129,7 +151,7 @@ List<Group> computeHideTimeout({
   };
   return groups.map((group) {
     final groupTestUrl = group.testUrl.takeFirstValid([defaultTestUrl]);
-    final groupWithNow = allGroups.getGroup(group.name) ?? group;
+    final groupWithNow = resolver.groupOf(group.name) ?? group;
     final selectedName = groupWithNow.getCurrentSelectedName(
       selectedMap[group.name] ?? '',
     );
@@ -137,7 +159,7 @@ List<Group> computeHideTimeout({
       // A group's delay is its pick's, and hiding it would take away the only
       // way to choose the group where the mode does not show it on its own.
       if (proxy.name == selectedName ||
-          allGroups.getGroup(proxy.name) != null) {
+          resolver.groupOf(proxy.name) != null) {
         return true;
       }
       final state = realStates.putIfAbsent(
@@ -164,6 +186,8 @@ class ProxySelectionResolver {
 
   final Map<String, Group> _catalog;
   final Map<String, String> _selectedMap;
+
+  Group? groupOf(String name) => _catalog[name];
 
   SelectedProxyState resolve(String proxyName) =>
       resolveState(SelectedProxyState(proxyName: proxyName));

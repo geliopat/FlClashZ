@@ -272,16 +272,14 @@ List<String> _groupFlagsOf(List<Group> groups, Group group) {
   return codes.toList();
 }
 
+// Share one group index among visible rows. Auto-dispose releases it when
+// the last consumer leaves, and changed input snapshots rebuild it.
+final _selectionResolverProvider = Provider.autoDispose<ProxySelectionResolver>((ref) =>
+    ProxySelectionResolver(ref.watch(groupsProvider), ref.watch(selectedMapProvider)));
+
 @riverpod
-SelectedProxyState realSelectedProxyState(Ref ref, String proxyName) {
-  final groups = ref.watch(groupsProvider);
-  final selectedMap = ref.watch(selectedMapProvider);
-  return computeRealSelectedProxyState(
-    proxyName,
-    groups: groups,
-    selectedMap: selectedMap,
-  );
-}
+SelectedProxyState realSelectedProxyState(Ref ref, String proxyName) =>
+    ref.watch(_selectionResolverProvider).resolve(proxyName);
 
 @riverpod
 String? proxyName(Ref ref, String groupName) {
