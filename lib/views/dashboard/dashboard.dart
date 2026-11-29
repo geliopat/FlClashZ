@@ -131,14 +131,14 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
         builder: (context, constraints) {
           final room = constraints.biggest / scale;
           final layout = DashboardDensity.of(room);
-          // The provider's few cards stay a column at any width: the grid
-          // would stretch each over a row sized for the standard cards.
+          // Windows shares one adaptive arrangement across window sizes.
+          // Other platforms keep their existing density-specific layouts.
           final adaptive = platform == SupportPlatform.Windows;
           final grid = layout.isDesktop && !providerMode;
-          _wide = grid;
+          _wide = adaptive ? !providerMode : grid;
           final arranged = editing
               ? (chosen ? null : _editedArrangement)
-              : grid && !chosen
+              : _wide && !chosen
               ? wideDashboardWidgetsOf(platform)
               : null;
           if (adaptive && !editing) {
@@ -381,6 +381,17 @@ class _AdaptiveCards extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scale = DashboardDensityScope.scaleOf(context);
+    // ProviderMode can list both legacy aliases for the same compact card.
+    // Render it once, in the position of the first alias; keep saved data.
+    var serverListSeen = false;
+    final cards = widgets.where((widget) {
+      if (providerMode && (widget == DashboardWidget.currentOutbound ||
+          widget == DashboardWidget.proxyGroups)) {
+        if (serverListSeen) return false;
+        serverListSeen = true;
+      }
+      return true;
+    }).toList();
     final labels = <String>[];
     if (widgets.contains(DashboardWidget.profiles)) {
       labels.add(ref.watch(currentProfileProvider.select((p) => p?.realLabel)) ?? '');
@@ -401,7 +412,7 @@ class _AdaptiveCards extends ConsumerWidget {
       if (strategy != null) labels.add(strategy);
     }
     double preferred = 300 * scale;
-    for (final widget in widgets) {
+    for (final widget in cards) {
       final base = switch (widget) {
         DashboardWidget.currentOutbound => providerMode ? 340.0 : 420.0,
         DashboardWidget.zapret => 400.0,
@@ -434,7 +445,7 @@ class _AdaptiveCards extends ConsumerWidget {
           if (providerMode) const Padding(
             padding: EdgeInsets.only(bottom: 12), child: ProviderHeader()),
           Wrap(spacing: gap, runSpacing: gap, children: [
-            for (final widget in widgets)
+            for (final widget in cards)
               SizedBox(width: size.width, child: RepaintBoundary(
                 key: cardKeyOf(widget), child: widget.card)),
           ]),

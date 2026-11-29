@@ -384,7 +384,9 @@ class _CompactGroupRow extends ConsumerWidget {
     final delay = name.isEmpty ? null : ref.watch(delayProvider(proxyName: name, testUrl: url));
     final phase = name.isEmpty ? null : ref.watch(delayTestPhaseProvider(proxyName: name, testUrl: url));
     final proxy = group.all.where((p) => p.name == target).firstOrNull ??
-      catalog.expand((g) => g.all).where((p) => p.name == name).firstOrNull;
+      catalog.expand((g) => g.all).where((p) => p.name == name).firstOrNull ??
+      (terminal?.type == GroupType.LoadBalance
+        ? Proxy(name: name, type: 'LoadBalance') : null);
     final canTest = proxy != null && phase == null &&
       ref.watch(coreStatusProvider) == CoreStatus.connected;
     return Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Row(
@@ -409,7 +411,7 @@ class _CompactGroupRow extends ConsumerWidget {
         Tooltip(message: context.appLocalizations.delayTest,
           child: InkWell(
             onTap: canTest ? () => ref.read(proxiesActionProvider.notifier)
-              .proxyDelayTest(proxy, url) : null,
+              .proxyDelayTest(proxy!, url) : null,
             child: ConstrainedBox(constraints: const BoxConstraints(minWidth: 52, minHeight: 32),
               child: Center(child: phase != null ? const CommonCircleLoading(size: 14)
                 : Text(delay == null || delay == 0 ? '—' : delay < 0 ? '×' : '$delay ms',

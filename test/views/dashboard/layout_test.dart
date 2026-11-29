@@ -127,6 +127,25 @@ void main() {
       .position
       .maxScrollExtent;
 
+  testWidgets('Windows adaptive dashboard keeps common widths and card order on resize', (tester) async {
+    seedGroups(2);
+    await pumpDashboard(tester, const Size(1320, 900), platform: SupportPlatform.Windows);
+    final wideStatus = rectOf(tester, CurrentOutboundCard);
+    final wideSpeed = rectOf(tester, NetworkSpeedCard);
+    expect(wideStatus.width, closeTo(wideSpeed.width, .01));
+    expect(wideStatus.top, closeTo(wideSpeed.top, .01));
+    expect(wideStatus.left, lessThan(wideSpeed.left));
+    expect(find.byType(CompactServerGroupsCard), findsOneWidget);
+    await pumpDashboard(tester, const Size(500, 900), platform: SupportPlatform.Windows);
+    final narrowStatus = rectOf(tester, CurrentOutboundCard);
+    final narrowSpeed = rectOf(tester, NetworkSpeedCard);
+    expect(narrowStatus.width, closeTo(narrowSpeed.width, .01));
+    expect(narrowStatus.left, closeTo(narrowSpeed.left, .01));
+    expect(narrowStatus.top, lessThan(narrowSpeed.top));
+    expect(tester.takeException(), isNull);
+    await teardown(tester);
+  });
+
   testWidgets('the desktop fills the window with four rows, the controls '
       'under the exit', (tester) async {
     await pumpDashboard(tester, const Size(1220, 824));
