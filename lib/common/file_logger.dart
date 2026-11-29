@@ -111,6 +111,24 @@ class FileLogger {
     return (files: files, pending: _pending.length);
   }
 
+  /// Read the retained journal, not just the bounded visible ring.
+  /// Refuse oversized snapshots rather than silently truncating clipboard data.
+  Future<String> retainedText({int maxBytes = 32 * 1024 * 1024}) async {
+    final snapshot = await retainedFiles();
+    if (snapshot.pending != 0) throw StateError('Pending log writes');
+    var bytes = 0;
+    final result = StringBuffer();
+    for (final file in snapshot.files) {
+      final size = await file.length();
+      if (size > maxBytes - bytes) throw StateError('Log too large for clipboard');
+      final data = await file.openRead(0, size).fold<List<int>>([], (all, chunk) => all..addAll(chunk));
+      bytes += data.length;
+      result.write(utf8.decode(data, allowMalformed: true));
+      if (data.isNotEmpty && data.last != 10) result.writeln();
+    }
+    return result.toString();
+  }
+
   /// How long [archiveToday] keeps an archive for the app still reading it.
   static const shareRetention = Duration(days: 1);
 

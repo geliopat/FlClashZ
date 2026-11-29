@@ -235,6 +235,21 @@ void main() {
     });
   });
 
+  test('default ordering uses flags and direct-only groups', () {
+    const direct = Proxy(name: 'DIRECT', type: 'Direct');
+    const nested = Proxy(name: 'Local', type: 'Selector');
+    const ru = Proxy(name: '🇷🇺 Z', type: 'Vless');
+    const foreign = Proxy(name: '🇩🇪 A', type: 'Vless');
+    const balance = Proxy(name: '🇷🇺 Balance', type: 'LoadBalance');
+    const unknown = Proxy(name: 'A', type: 'Vless');
+    const catalog = [
+      Group(name: 'Local', type: GroupType.Selector, all: [direct]),
+      Group(name: '🇷🇺 Balance', type: GroupType.LoadBalance, all: [ru]),
+    ];
+    expect(defaultProxyOrder([foreign, unknown, balance, ru, nested, direct], catalog)
+      .map((p) => p.name), ['DIRECT', 'Local', '🇷🇺 Balance', '🇷🇺 Z', '🇩🇪 A', 'A']);
+  });
+
   group('computeSort', () {
     late List<Group> groups;
     late DelayMap delayMap;
@@ -256,7 +271,7 @@ void main() {
       };
     });
 
-    test('ProxiesSortType.none preserves original order', () {
+    test('ProxiesSortType.none sorts unflagged names alphabetically', () {
       final result = computeSort(
         groups: groups,
         sortType: ProxiesSortType.none,
@@ -265,9 +280,9 @@ void main() {
         defaultTestUrl: 'http://test.com',
       );
       expect(result[0].all.map((p) => p.name).toList(), [
-        'proxy-c',
         'proxy-a',
         'proxy-b',
+        'proxy-c',
       ]);
     });
 

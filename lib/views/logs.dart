@@ -123,12 +123,22 @@ class _LogsViewState extends ConsumerState<LogsView>
           _listController.resumeAutoScrollToEnd(ref.read(logsProvider).list);
         },
       ),
+      IconButtonData(glyph: AppGlyphs.refresh, tooltip: context.appLocalizations.update,
+        onPressed: () => _listController.setLogs(ref.read(logsProvider).list)),
       IconButtonData(
         glyph: AppGlyphs.copy,
         tooltip: ru ? 'Копировать весь журнал' : 'Copy entire log',
-        onPressed: () async => Clipboard.setData(ClipboardData(
-          text: ref.read(logsProvider).list.reversed.map((log) => '[${log.dateTime}] [${log.logLevel.name.toUpperCase()}] ${log.payload}').join('\n'),
-        )),
+        onPressed: () async {
+          try {
+            final text = await fileLogger.retainedText();
+            if (!mounted) return;
+            await Clipboard.setData(ClipboardData(text: text.isEmpty
+              ? ref.read(logsProvider).list.map((log) => '[${log.dateTime}] [${log.logLevel.name.toUpperCase()}] ${log.payload}').join('\n')
+              : text));
+          } catch (_) {
+            if (mounted) dialogs.showNotifier(ru ? 'Не удалось скопировать весь журнал. Откройте папку логов.' : 'Could not copy the entire log. Open the log folder.', level: MessageLevel.error);
+          }
+        },
       ),
     ];
   }
