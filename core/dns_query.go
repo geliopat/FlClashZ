@@ -40,6 +40,9 @@ func newDnsQuery(record dnsQueryRecord) DnsQuery {
 		return query
 	}
 	query.Rcode = D.RcodeToString[record.Msg.Rcode]
+	if len(record.Msg.Answer) > 0 {
+		query.Answers = make([]string, 0, len(record.Msg.Answer))
+	}
 	for _, rr := range record.Msg.Answer {
 		query.Answers = append(query.Answers, dnsAnswerValue(rr))
 	}

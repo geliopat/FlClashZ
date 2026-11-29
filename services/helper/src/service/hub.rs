@@ -71,6 +71,7 @@ static RUNNING_HELPER_SHA256: Lazy<Result<String, Error>> = Lazy::new(|| {
 const PROTOCOL_VERSION: &str = "6";
 const EXPECTED_CORE_SHA256: &str = env!("CORE_SHA256");
 const LOG_CAPACITY: usize = 100;
+const MAX_CHILD_LOG_LINE_BYTES: usize = 64 * 1024;
 const MAX_REQUEST_BODY_BYTES: u64 = 4096;
 const MAX_ZAPRET_LIST_BODY_BYTES: u64 = 5 * 1024 * 1024;
 const CORE_EXIT_TIMEOUT: Duration = Duration::from_millis(1500);
@@ -1393,23 +1394,17 @@ fn launch_zapret(
 
     if let Some(stdout) = child.stdout.take() {
         thread::spawn(move || {
-            for line in io::BufReader::new(stdout).lines() {
-                match line {
-                    Ok(output) => zapret_log("debug", format!("[PID {pid}] {output}")),
-                    Err(_) => break,
-                }
-            }
+            read_child_logs(io::BufReader::new(stdout), |output| {
+                zapret_log("debug", format!("[PID {pid}] {output}"));
+            });
         });
     }
     if let Some(stderr) = child.stderr.take() {
         let log_strategy = strategy_id.clone();
         thread::spawn(move || {
-            for line in io::BufReader::new(stderr).lines() {
-                match line {
-                    Ok(output) => zapret_log("stderr", format!("[{log_strategy}, PID {pid}] {output}")),
-                    Err(_) => break,
-                }
-            }
+            read_child_logs(io::BufReader::new(stderr), |output| {
+                zapret_log("stderr", format!("[{log_strategy}, PID {pid}] {output}"));
+            });
         });
     }
 
@@ -1808,16 +1803,7 @@ fn launch_selected(start_params: StartParams, release: Option<String>) -> warp::
                 let reader = io::BufReader::new(stderr);
                 let session_id = start_params.session_id.clone();
                 thread::spawn(move || {
-                    for line in reader.lines() {
-                        match line {
-                            Ok(output) => {
-                                log_message(output);
-                            }
-                            Err(_) => {
-                                break;
-                            }
-                        }
-                    }
+                    read_child_logs(reader, log_message);
                     reap_exited_core(&session_id);
                 });
             }
@@ -1910,6 +1896,49 @@ fn stop_core(stop_params: StopParams) -> warp::reply::Response {
             }
         },
     }
+}
+
+/// Drain complete child output lines while retaining at most one bounded prefix.
+/// In particular, a child writing without newlines cannot grow Helper memory
+/// indefinitely. Continue draining the pipe so normal subsequent logs survive.
+fn read_child_logs(mut reader: impl BufRead, mut emit: impl FnMut(String)) {
+    let mut line = Vec::new();
+    let mut truncated = false;
+    loop {
+        let available = match reader.fill_buf() {
+            Ok(bytes) => bytes,
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+            Err(_) => break,
+        };
+        if available.is_empty() {
+            if !line.is_empty() || truncated {
+                emit_child_log_line(&line, truncated, &mut emit);
+            }
+            break;
+        }
+        let newline = available.iter().position(|&byte| byte == b'\n');
+        let end = newline.unwrap_or(available.len());
+        let retained = end.min(MAX_CHILD_LOG_LINE_BYTES - line.len());
+        line.extend_from_slice(&available[..retained]);
+        truncated |= retained < end;
+        reader.consume(end + usize::from(newline.is_some()));
+        if newline.is_some() {
+            if !truncated && line.last() == Some(&b'\r') {
+                line.pop();
+            }
+            emit_child_log_line(&line, truncated, &mut emit);
+            line.clear();
+            truncated = false;
+        }
+    }
+}
+
+fn emit_child_log_line(line: &[u8], truncated: bool, emit: &mut impl FnMut(String)) {
+    let mut message = String::from_utf8_lossy(line).into_owned();
+    if truncated {
+        message.push_str(" [truncated]");
+    }
+    emit(message);
 }
 
 pub(super) fn log_message(message: String) {
@@ -2031,8 +2060,8 @@ fn get_zapret_archive() -> warp::reply::Response {
 }
 
 fn get_zapret_logs() -> warp::reply::Response {
-    let logs = lock_surviving_poison(&ZAPRET_LOGS);
-    let snapshot: Vec<_> = logs.iter().cloned().collect();
+    let snapshot: Vec<_> = lock_surviving_poison(&ZAPRET_LOGS)
+        .iter().cloned().collect();
     json_response(&snapshot, StatusCode::OK)
 }
 
@@ -2146,12 +2175,9 @@ fn get_process_stats() -> warp::reply::Response {
 }
 
 fn get_logs() -> impl Reply {
-    let log_buffer = lock_surviving_poison(&LOGS);
-    let value = log_buffer
-        .iter()
-        .cloned()
-        .collect::<Vec<String>>()
-        .join("\n");
+    let snapshot = lock_surviving_poison(&LOGS)
+        .iter().cloned().collect::<Vec<String>>();
+    let value = snapshot.join("\n");
     warp::reply::with_header(
         warp::reply::with_header(value, "Content-Type", "text/plain; charset=utf-8"),
         "Cache-Control",
@@ -3551,6 +3577,28 @@ mod tests {
 
         assert!(mutex.lock().is_err());
         assert_eq!(*lock_surviving_poison(&mutex), 7);
+    }
+
+    #[test]
+    fn child_log_reader_bounds_long_lines_and_continues_after_them() {
+        let mut input = vec![b'x'; MAX_CHILD_LOG_LINE_BYTES * 3];
+        input.extend_from_slice(b"\nnormal\r\n\nlast");
+        let mut output = Vec::new();
+        read_child_logs(io::BufReader::with_capacity(127, input.as_slice()),
+            |line| output.push(line));
+        assert_eq!(output.len(), 4);
+        assert_eq!(output[0].len(), MAX_CHILD_LOG_LINE_BYTES + " [truncated]".len());
+        assert!(output[0].ends_with(" [truncated]"));
+        assert_eq!(&output[1..], &["normal", "", "last"]);
+    }
+
+    #[test]
+    fn child_log_reader_preserves_utf8_and_drains_invalid_bytes() {
+        let input = b"\xd0\x90\n\xff\nok\n";
+        let mut output = Vec::new();
+        read_child_logs(io::BufReader::with_capacity(1, input.as_slice()),
+            |line| output.push(line));
+        assert_eq!(output, vec!["А", "\u{fffd}", "ok"]);
     }
 
     #[test]
