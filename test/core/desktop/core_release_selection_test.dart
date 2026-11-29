@@ -22,6 +22,25 @@ void main() {
 
   tearDown(() async => directory.delete(recursive: true));
 
+  test('revoked admission writes no pending journal and never starts a trial', () async {
+    var admitted = false;
+    var checks = 0;
+    expect(await store.activate(manifest, bundledVersion: 'v1.19.34',
+      admit: () { checks++; return admitted; },
+      restart: () async { fail('Revoked approval must not restart'); },
+    ), isFalse);
+    expect(checks, 1);
+    expect(await file.exists(), isFalse);
+    expect(await store.selectedForLaunch(), isNull);
+    admitted = true;
+    expect(await store.activate(manifest, bundledVersion: 'v1.19.34',
+      admit: () { checks++; return admitted; },
+      restart: () async => true,
+    ), isTrue);
+    expect(checks, 2);
+    expect((await store.read()).current?.hash, manifest.hash);
+  });
+
   test('commits only after restart; explicit restore returns to bundled core', () async {
     expect(await store.activate(manifest, bundledVersion: 'v1.19.34', restart: () async {
       expect((await store.selectedForLaunch())?.hash, manifest.hash);

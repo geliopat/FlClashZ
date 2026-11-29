@@ -178,8 +178,10 @@ final class CoreReleaseSelectionStore {
     required String bundledVersion,
     required Future<bool> Function() restart,
     bool Function()? healthy,
+    bool Function()? admit,
   }) => _change(
     healthy: healthy,
+    admit: admit,
     target: CoreReleaseRef.fromManifest(manifest),
     bundledVersion: bundledVersion,
     restart: restart,
@@ -196,6 +198,7 @@ final class CoreReleaseSelectionStore {
     bool restore = false,
     required Future<bool> Function() restart,
     bool Function()? healthy,
+    bool Function()? admit,
   }) async {
     if (_busy) throw StateError('Core release activation already running');
     _busy = true;
@@ -215,6 +218,10 @@ final class CoreReleaseSelectionStore {
           throw StateError('Core release is not newer than the installed version');
         }
       }
+
+      // Admission belongs to the caller only before the transaction starts.
+      // Never reapply it during rollback: recovery must always be allowed.
+      if (admit?.call() == false) return false;
 
       // Pending retains the last known good selection; old and new EXEs are
       // independent immutable slots, not two partially replaced files.

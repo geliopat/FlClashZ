@@ -416,8 +416,11 @@ class CommonAction extends _$CommonAction {
         prepared = package;
         if (!await admitted()) return;
         final manifest = await updater.stage(package);
-        if (!await admitted() || !progress.beginInstall()) return;
-        ok = await ref.read(coreActionProvider.notifier).activateCoreRelease(manifest);
+        if (!await admitted()) return;
+        ok = await ref.read(coreActionProvider.notifier).activateCoreRelease(
+          manifest,
+          admit: () => current() && !closedEarly && progress.beginInstall() && current(),
+        );
       }
       try {
         await transfer();
@@ -503,10 +506,12 @@ class CommonAction extends _$CommonAction {
   }
 
   UpdateErrorKind? _updateInstallBlocker() {
-    if (ref.read(safeModeProvider)) {
+    if (!ref.mounted) return UpdateErrorKind.busy;
+    if (safeModeBuild || ref.read(safeModeProvider)) {
       return UpdateErrorKind.safeMode;
     }
-    if (ref.read(setupActionProvider.notifier).isChangingRun) {
+    if (ref.read(systemActionProvider.notifier).isExiting ||
+        ref.read(setupActionProvider.notifier).isChangingRun) {
       return UpdateErrorKind.busy;
     }
     return null;

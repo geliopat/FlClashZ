@@ -280,14 +280,16 @@ class CoreAction extends _$CoreAction {
   /// Keep download/staging outside this operation: a bad package cannot stop
   /// the working core. All configuration/listener recovery uses the existing
   /// restart worker, not an independent process launcher.
-  Future<bool> activateCoreRelease(CoreReleaseManifest manifest) =>
-      _changeCoreRelease(manifest: manifest);
+  Future<bool> activateCoreRelease(CoreReleaseManifest manifest, {
+    bool Function()? admit,
+  }) => _changeCoreRelease(manifest: manifest, admit: admit);
 
   Future<bool> restorePreviousCoreRelease() => _changeCoreRelease(restore: true);
 
   Future<bool> _changeCoreRelease({
     CoreReleaseManifest? manifest,
     bool restore = false,
+    bool Function()? admit,
   }) {
     if (_exiting) return Future.value(false);
     if (!system.isWindows || safeModeBuild || ref.read(safeModeProvider)) {
@@ -296,7 +298,7 @@ class CoreAction extends _$CoreAction {
     if (_coreReleaseOperation != null) {
       return Future.error(StateError('Core release update already running'));
     }
-    final operation = _runCoreReleaseChange(manifest: manifest, restore: restore);
+    final operation = _runCoreReleaseChange(manifest: manifest, restore: restore, admit: admit);
     _coreReleaseOperation = operation;
     return operation.whenComplete(() {
       if (identical(_coreReleaseOperation, operation)) {
@@ -309,6 +311,7 @@ class CoreAction extends _$CoreAction {
   Future<bool> _runCoreReleaseChange({
     required CoreReleaseManifest? manifest,
     required bool restore,
+    bool Function()? admit,
   }) async {
     // Wait out an earlier restart before the first trial selection is visible.
     await _restartOperation?.catchError((_) => false);
@@ -365,6 +368,8 @@ class CoreAction extends _$CoreAction {
               manifest!, bundledVersion: coreVersionDefine.isNotEmpty
                   ? coreVersionDefine : await _core.getCoreVersion(),
               restart: restart, healthy: healthy,
+              admit: () => ref.mounted && !_exiting && !safeModeBuild &&
+                  !ref.read(safeModeProvider) && (admit?.call() ?? true),
             );
       outcome = result ? RecoveryOutcome.succeeded : RecoveryOutcome.failed;
       return result;
