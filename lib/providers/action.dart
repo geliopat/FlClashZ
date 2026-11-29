@@ -10,6 +10,7 @@ import 'package:fl_clash/common/system_dns.dart';
 import 'package:fl_clash/common/traffic_history.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/core/desktop/core_release_selection.dart';
+import 'package:fl_clash/features/update/component_flow.dart';
 import 'package:fl_clash/features/update/core_release_manifest.dart';
 import 'package:fl_clash/features/update/core_release_updater.dart';
 import 'package:fl_clash/core/desktop/helper_client.dart';

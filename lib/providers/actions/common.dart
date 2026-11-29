@@ -13,7 +13,6 @@ class CommonAction extends _$CommonAction {
   Future<bool>? _componentUpdate;
   bool _componentUpdateManual = false;
 
-
   @override
   void build() {
     ref.listen(coreStatusProvider, (previous, next) {
@@ -183,11 +182,14 @@ class CommonAction extends _$CommonAction {
 
   /// The provider's update manifest for this channel, when its header names
   /// one; it then stands in for GitHub as the update source.
-  Future<Map<String, dynamic>?> checkForUpdate({bool reportFailure = false}) async {
+  Future<Map<String, dynamic>?> checkForUpdate({bool reportFailure = false}) {
     final headers = ref.read(currentProfileProvider)?.headers;
-    final manifestUrl = globalState.isPre
-        ? headers?.preUpdateManifestUrl
-        : headers?.updateManifestUrl;
+    return _checkClientSource(globalState.isPre ? headers?.preUpdateManifestUrl
+        : headers?.updateManifestUrl, reportFailure: reportFailure);
+  }
+
+  Future<Map<String, dynamic>?> _checkClientSource(String? manifestUrl,
+      {required bool reportFailure}) async {
     // Windows fork releases require our signed manifest. Do not fall back
     // to an unsigned GitHub release when the signing key is not configured.
     if (manifestUrl == null && !Platform.isWindows) {
@@ -262,19 +264,17 @@ class CommonAction extends _$CommonAction {
   Future<bool> checkCoreUpdate({bool isUser = false}) =>
       checkComponentUpdates(isUser: isUser);
 
-  Future<CoreReleaseOffer?> _findCoreUpdate(CoreReleaseUpdater updater) async {
+  Future<CoreReleaseOffer?> _findCoreUpdate(CoreReleaseUpdater updater, String? source) async {
     if (!_canUpdateCore) throw StateError('Core unavailable');
-    final source = ref.read(currentProfileProvider)?.headers.coreUpdateManifestUrl
-        ?? defaultCoreManifestUrl;
-    final offer = await updater.check(url: source);
+    final offer = await updater.check(url: source ?? defaultCoreManifestUrl);
     return await _isNewCoreOffer(offer) ? offer : null;
   }
 
   Future<bool> _isNewCoreOffer(CoreReleaseOffer offer) async {
-    if (!_canUpdateCore) return false;
+    if (!_canUpdateCore) throw StateError('Core unavailable');
     final journal = await coreReleaseSelection.read();
     final identity = await _core.getCoreIdentity();
-    if (!_canUpdateCore) return false;
+    if (!_canUpdateCore) throw StateError('Core unavailable');
     if (identity == null) throw StateError('Running core identity unavailable');
     return isNewCoreRelease(offered: offer.manifest.version,
       bundledMihomo: coreVersionDefine.isNotEmpty ? coreVersionDefine : bundledMihomoVersion,
@@ -300,9 +300,12 @@ class CommonAction extends _$CommonAction {
     CoreReleaseOffer? core;
     String? clientError, coreError;
     Future<void> clientCheck() async {
+      final result = await checkComponent(() => _checkClientSource(
+        globalState.isPre ? sources.$2 : sources.$1, reportFailure: true));
+      client = result.offer;
+      if (result.error != null) clientError = compactError(result.error!);
+      if (!current()) return;
       try {
-        client = await checkForUpdate(reportFailure: true);
-        if (!current()) return;
         if (client != null && (client!['body'] as String? ?? '').trim().isEmpty) {
           final notes = await fetchPublishedReleaseNotes(
             repository: repository, tag: client!['tag_name'] as String,
@@ -315,8 +318,9 @@ class CommonAction extends _$CommonAction {
     }
     Future<void> coreCheck() async {
       if (!system.isWindows) return;
-      try { core = await _findCoreUpdate(updater); }
-      catch (error) { coreError = compactError(error); }
+      final result = await checkComponent(() => _findCoreUpdate(updater, sources.$3));
+      core = result.offer;
+      if (result.error != null) coreError = compactError(result.error!);
     }
     String? coreNotes;
     Future<bool> check() async {
@@ -381,20 +385,18 @@ class CommonAction extends _$CommonAction {
     if (approved != true || !current()) return true;
     // The core goes first: the client installer may exit the application.
     // A failed core update must not discard the independently approved client.
-    if (coreOffer != null && await _installCoreOffer(updater, coreOffer,
-        ru: ru, current: current, hasClientUpdate: clientOffer != null)) return true;
-    if (clientOffer != null && current()) {
-      await checkUpdateResultHandle(data: clientOffer, isUser: isUser,
-        approved: true, isCurrent: current);
-    }
+    await installApprovedComponents(client: clientOffer, core: coreOffer,
+      current: current,
+      installCore: (offer) => _installCoreOffer(updater, offer, ru: ru,
+        current: current, hasClientUpdate: clientOffer != null),
+      installClient: (offer) => checkUpdateResultHandle(data: offer,
+        isUser: isUser, approved: true, isCurrent: current));
     return true;
   }
 
-  /// True means an explicit cancellation: do not start the next component.
-  /// An independently failed core update does not discard an approved client.
-  Future<bool> _installCoreOffer(CoreReleaseUpdater updater, CoreReleaseOffer offer,
+  Future<CoreUpdateOutcome> _installCoreOffer(CoreReleaseUpdater updater, CoreReleaseOffer offer,
       {required bool ru, required bool Function() current, required bool hasClientUpdate}) async {
-    if (!current()) return false;
+    if (!current()) return CoreUpdateOutcome.cancelled;
     final progress = CoreUpdateProgress();
     PreparedCoreRelease? prepared;
     UpdateException? failure;
@@ -402,7 +404,8 @@ class CommonAction extends _$CommonAction {
     Future<void>? shown;
     var closedEarly = false;
     try {
-      if (!await _isNewCoreOffer(offer) || !current()) return false;
+      if (!await _isNewCoreOffer(offer)) return CoreUpdateOutcome.unchanged;
+      if (!current()) return CoreUpdateOutcome.cancelled;
       shown = dialogs.showCommonDialog<void>(
         dismissible: false,
         child: CoreUpdateProgressDialog(progress: progress,
@@ -438,11 +441,14 @@ class CommonAction extends _$CommonAction {
         progress.finish(success: ok, error: failure);
         await shown;
       }
-      return progress.cancelled || closedEarly;
+      return progress.cancelled || closedEarly || !current()
+          ? CoreUpdateOutcome.cancelled
+          : ok ? CoreUpdateOutcome.applied : CoreUpdateOutcome.failed;
     } catch (error) {
       commonPrint.log('Core update: ${compactError(error)}', logLevel: LogLevel.warning);
       if (ref.mounted) dialogs.showNotifier(compactError(error), level: MessageLevel.error);
-      return progress.cancelled || closedEarly;
+      return progress.cancelled || closedEarly || !current()
+          ? CoreUpdateOutcome.cancelled : CoreUpdateOutcome.failed;
     } finally {
       progress.dispose();
     }
