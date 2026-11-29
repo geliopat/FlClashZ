@@ -19,8 +19,8 @@ class TitleBadge extends InheritedWidget {
     final badge = of(context);
     final caption = captionOf(context);
     final color = context.dependOnInheritedWidgetOfExactType<TitleBadge>()?.titleColor;
-    if (color != null && title is Text) {
-      title = Text(title.data ?? '', style: (title.style ?? const TextStyle()).copyWith(color: color),
+    if (color != null && title is Text && title.data != null) {
+      title = Text(title.data!, style: (title.style ?? const TextStyle()).copyWith(color: color),
         maxLines: title.maxLines, overflow: title.overflow);
     }
     final heading = badge == null ? title : Row(

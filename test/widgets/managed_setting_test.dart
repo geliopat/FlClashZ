@@ -40,7 +40,7 @@ void main() {
   });
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Windows setting shows updated subscription value under its title', (tester) async {
+  testWidgets('Windows setting describes the parameter without duplicating provider values', (tester) async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
     globalState.container = container;
@@ -57,11 +57,11 @@ void main() {
         child: const Scaffold(body: ManagedSetting(settingKey: 'clash.keep-alive-idle',
           child: app_ui.ListItem(title: Text('Keep-alive idle'), trailing: Text('15')))))),
     );
-    expect(find.text('From subscription: 60'), findsOneWidget);
+    expect(find.text('Idle time before TCP keepalive, seconds'), findsOneWidget);
     expect(find.text('15'), findsOneWidget);
     container.read(yamlSettingReferencesProvider.notifier).set({'clash.keep-alive-idle': 90});
     await tester.pump();
-    expect(find.text('From subscription: 90'), findsOneWidget);
+    expect(find.text('Idle time before TCP keepalive, seconds'), findsOneWidget);
     expect(find.text('15'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());

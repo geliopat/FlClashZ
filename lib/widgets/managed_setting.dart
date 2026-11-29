@@ -84,11 +84,8 @@ class ManagedSetting extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isYaml = isClashOwnershipKey(settingKey) && Theme.of(context).platform == TargetPlatform.windows;
-    final owned = ref.watch(settingOwnedProvider(settingKey));
-    final references = isYaml && showsLock ? ref.watch(yamlSettingReferencesProvider) : null;
-    final caption = isYaml && showsLock ? yamlSourceCaption(
-      references, settingKey, owned: owned,
-      russian: Localizations.localeOf(context).languageCode == 'ru',
+    final caption = isYaml && showsLock ? yamlSettingDescription(
+      settingKey, russian: Localizations.localeOf(context).languageCode == 'ru',
     ) : null;
     return ManagedSettingRegion(
       caption: caption,
@@ -105,6 +102,29 @@ class ManagedSetting extends ConsumerWidget {
       child: child,
     );
   }
+}
+
+/// Explain the option rather than repeating the provider value. A stable
+/// config key is the fallback when a translated explanation is unavailable.
+String yamlSettingDescription(String key, {required bool russian}) {
+  final path = key.startsWith('clash.') ? key.substring(6) : key;
+  return switch (path) {
+    'allow-lan' => russian ? 'Разрешить подключения из локальной сети' : 'Allow connections from the local network',
+    'ipv6' => russian ? 'Разрешить IPv6 в ядре' : 'Enable IPv6 in the core',
+    'tcp-concurrent' => russian ? 'Параллельно подключаться к адресам назначения' : 'Connect to destination addresses concurrently',
+    'unified-delay' => russian ? 'Унифицировать измерение задержки' : 'Use consistent latency measurement',
+    'disable-keep-alive' => russian ? 'Отключить TCP keepalive' : 'Disable TCP keepalive',
+    'keep-alive-idle' => russian ? 'Ожидание до первого TCP keepalive, секунды' : 'Idle time before TCP keepalive, seconds',
+    'keep-alive-interval' => russian ? 'Интервал TCP keepalive, секунды' : 'TCP keepalive interval, seconds',
+    'geodata-loader' => russian ? 'Способ загрузки географических баз в память' : 'How geographic databases are loaded into memory',
+    'find-process-mode' => russian ? 'Определение процессов сетевых соединений' : 'Identify processes behind network connections',
+    'tun.stack' => russian ? 'Сетевой стек обработки пакетов TUN' : 'Network stack used to process TUN packets',
+    'tun.mtu' => russian ? 'Максимальный размер пакета TUN' : 'Maximum TUN packet size',
+    'tun.route-exclude-address' => russian ? 'Адреса вне маршрутизации TUN' : 'Addresses excluded from TUN routing',
+    'tun.route-address' => russian ? 'Адреса, направляемые в TUN' : 'Addresses routed into TUN',
+    'log-level' => russian ? 'Подробность журнала ядра' : 'Core log verbosity',
+    _ => path,
+  };
 }
 
 /// The caption is deliberately separate from the effective setting value.
