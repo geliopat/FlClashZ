@@ -400,6 +400,22 @@ void main() {
       );
     }, timeout: const Timeout(Duration(seconds: 5)));
 
+    test('deadline closes an already started but stalled manifest response', () async {
+      final stopped = Completer<void>();
+      final stalled = StreamController<Uint8List>(
+        onCancel: () { if (!stopped.isCompleted) stopped.complete(); },
+      );
+      try {
+        stalled.add(Uint8List.fromList(utf8.encode('{')));
+        await expectLater(fetchWith({
+          _url: () => ResponseBody(stalled.stream, 200),
+        }, deadline: const Duration(milliseconds: 100)), _rejected('timed out'));
+        await stopped.future.timeout(const Duration(seconds: 2));
+      } finally {
+        await stalled.close();
+      }
+    }, timeout: const Timeout(Duration(seconds: 5)));
+
     test('a heavy redirect body is not read', () async {
       const next = 'https://mirror.example/real.json';
       final body = await _signed(_manifest('v0.5.1'));

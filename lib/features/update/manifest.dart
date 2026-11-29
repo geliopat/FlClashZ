@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:fl_clash/common/package.dart';
 import 'package:fl_clash/features/update/manifest_signature.dart';
+import 'package:fl_clash/features/update/response_stream.dart';
 
 const _maxRedirects = 5;
 const _maxManifestBytes = 256 * 1024;
@@ -153,7 +154,7 @@ Future<Object?> _followManifest(
     final status = response.statusCode ?? 0;
     if (status == HttpStatus.ok) {
       try {
-        return jsonDecode(utf8.decode(await _readCapped(body)));
+        return jsonDecode(utf8.decode(await _readCapped(body, cancelToken)));
       } on FormatException {
         throw const UpdateManifestException('not JSON');
       }
@@ -168,13 +169,13 @@ Future<Object?> _followManifest(
   throw const UpdateManifestException('too many redirects');
 }
 
-Future<List<int>> _readCapped(ResponseBody body) async {
+Future<List<int>> _readCapped(ResponseBody body, CancelToken cancelToken) async {
   final bytes = BytesBuilder(copy: false);
-  await for (final chunk in body.stream) {
+  await consumeUpdateResponse(body, cancelToken: cancelToken, onChunk: (chunk) {
     if (bytes.length + chunk.length > _maxManifestBytes) {
       throw const UpdateManifestException('too large');
     }
     bytes.add(chunk);
-  }
+  });
   return bytes.takeBytes();
 }

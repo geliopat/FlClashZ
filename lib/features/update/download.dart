@@ -9,6 +9,7 @@ import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:fl_clash/common/package.dart';
 import 'package:fl_clash/features/update/asset.dart';
+import 'package:fl_clash/features/update/response_stream.dart';
 import 'package:path/path.dart' as p;
 
 typedef UpdateProgress = void Function(int received, int? total);
@@ -243,53 +244,20 @@ class UpdateDownloader {
       throw UpdateException(UpdateErrorKind.tooLarge, '$length');
     }
     var received = 0;
-    final chunks = StreamIterator(body.stream);
-    void ensureNotCancelled() {
-      if (cancelToken?.isCancelled ?? false) {
-        throw DioException.requestCancelled(
-          requestOptions: RequestOptions(),
-          reason: cancelToken?.cancelError?.error,
-        );
-      }
-    }
-    var finished = false;
-    Future<void>? cancelling;
-    if (cancelToken != null) {
-      unawaited(cancelToken.whenCancel.then((_) async {
-        if (finished) return;
-        // Cancel a stalled read even when no next network chunk arrives.
-        // Share the same cancellation future with finally.
-        try {
-          await (cancelling ??= chunks.cancel());
-        } catch (_) {
-          // The read's own failure remains authoritative.
-        }
-      }));
-    }
     try {
-      while (true) {
-        ensureNotCancelled();
-        final hasChunk = await chunks.moveNext();
-        ensureNotCancelled();
-        if (!hasChunk) break;
-        final chunk = chunks.current;
+      await consumeUpdateResponse(body, cancelToken: cancelToken, onChunk: (chunk) async {
         received += chunk.length;
         if (received > limit) {
           throw UpdateException(UpdateErrorKind.tooLarge, '$received');
         }
         await onChunk(chunk);
         onProgress?.call(received, total ?? length);
-      }
+      });
     } on UpdateException {
       rethrow;
     } on Exception catch (error) {
-      if (_cancelled(error, cancelToken)) {
-        rethrow;
-      }
+      if (_cancelled(error, cancelToken)) rethrow;
       throw UpdateException(UpdateErrorKind.network, '$error');
-    } finally {
-      finished = true;
-      await (cancelling ??= chunks.cancel());
     }
     return received;
   }
