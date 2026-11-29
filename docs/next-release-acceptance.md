@@ -308,3 +308,5 @@ Complete the previous acceptance items first. The following supersede conflictin
 ### Legacy cleanup (explicitly approved)
 
 - Removed obsolete standalone CoreReleaseSection and its forwarding checkCoreUpdate method. Checked the known UI, settings, diagnostic, bootstrap, manager and update-test entry points at the reviewed develop revision; the live About action calls checkComponentUpdates and bootstrap calls autoCheckUpdate, which uses that same gate. No full-branch code-search result is claimed. Full Dart analysis must detect any residual references. Signed activation, recovery, version compatibility, and rollback paths are not obsolete and remain intact.
+
+- Final updater follow-up: retrieve each component's release notes in its own parallel check, and restrict rejected client-download cleanup to the rejected filesystem entry. Remove its parent only when empty so a cancelled or repeated attempt cannot erase another private partial directory through recursive slot cleanup. Added a cache-rejection regression source. This does not establish complete concurrent cache safety; full Dart analysis and test execution remain required. No workflows requested.

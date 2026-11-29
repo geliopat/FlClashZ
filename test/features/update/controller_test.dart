@@ -348,6 +348,25 @@ void main() {
     },
   );
 
+  test('rejecting a cached file preserves another attempt in the same slot', () async {
+    final first = controller();
+    await first.download();
+    first.dispose();
+    (await files()).single.writeAsBytesSync([1, 2, 3]);
+    final other = File(p.join(root.path, '0.5.1', '.partial-other', _name))
+      ..createSync(recursive: true)
+      ..writeAsBytesSync([4, 5, 6]);
+
+    final again = controller();
+    addTearDown(again.dispose);
+    await again.download();
+
+    expect(again.value.phase, UpdatePhase.ready);
+    expect(adapter.downloads, 2);
+    expect(other.readAsBytesSync(), [4, 5, 6]);
+    expect(File(p.join(root.path, '0.5.1', _name)).readAsBytesSync(), _payload);
+  });
+
   test(
     'a cancel while the download moves into place leaves it for a retry',
     () async {

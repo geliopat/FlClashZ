@@ -341,9 +341,26 @@ final class _Superseded implements Exception {
 }
 
 Future<void> _deleteDownload(File file) async {
+  // A cached file shares its version directory with other attempts. Remove
+  // only the rejected entry, never another run's private partial directory.
   try {
-    await file.parent.delete(recursive: true);
+    final type = await FileSystemEntity.type(file.path, followLinks: false);
+    switch (type) {
+      case FileSystemEntityType.notFound:
+        break;
+      case FileSystemEntityType.directory:
+        await Directory(file.path).delete(recursive: true);
+      case FileSystemEntityType.link:
+        await Link(file.path).delete();
+      default:
+        await file.delete();
+    }
   } on FileSystemException {
     return;
+  }
+  try {
+    await file.parent.delete();
+  } on FileSystemException {
+    // The parent is still in use, nonempty, or already gone.
   }
 }
