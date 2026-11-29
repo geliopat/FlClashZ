@@ -1,0 +1,27 @@
+name: Publish independently reviewed core and verify public updater
+on:
+  workflow_dispatch:
+    inputs:
+      signed_run:
+        description: Successful Develop signed core acceptance run ID for this exact HEAD
+        type: string
+        required: true
+      core_version:
+        description: Exact independently signed core version
+        type: string
+        required: true
+      notes_ref:
+        description: Exact reviewed release-notes commit SHA in geliopat/Clash.Meta
+        type: string
+        required: true
+
+# Registration only. Select the develop branch when dispatching.
+# Never build, sign or publish from the historical default branch.
+permissions: {}
+jobs:
+  wrong-branch:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          echo 'Select the develop branch before running this workflow.' >&2
+          exit 1
