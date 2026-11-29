@@ -39,15 +39,33 @@ class ThemeView extends StatelessWidget {
           const SizedBox(height: 16),
           const ManagedSettingsHint(keys: themePageKeys),
           if (system.isWindows && !safeModeBuild) ...const [
-            _WindowMaterialItem(),
-            _SurfaceAppearanceItem(AppearanceSurface.window),
-            _SurfaceAppearanceItem(AppearanceSurface.card),
-            _SurfaceAppearanceItem(AppearanceSurface.button),
-            SizedBox(height: 8),
-            _WindowMaterialPreview(),
-            SizedBox(height: 16),
-            _GlowIntensityItem(),
-            SizedBox(height: 16),
+            _AppearanceSettingsCard(
+              key: ValueKey('theme-window-material-card'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _WindowMaterialItem(),
+                  _SurfaceAppearanceItem(AppearanceSurface.window),
+                ],
+              ),
+            ),
+            _AppearanceSettingsCard(
+              key: ValueKey('theme-card-material-card'),
+              child: _SurfaceAppearanceItem(AppearanceSurface.card),
+            ),
+            _AppearanceSettingsCard(
+              key: ValueKey('theme-button-material-card'),
+              child: _SurfaceAppearanceItem(AppearanceSurface.button),
+            ),
+            _AppearanceSettingsCard(
+              key: ValueKey('theme-material-preview-card'),
+              child: _WindowMaterialPreview(),
+            ),
+            _AppearanceSettingsCard(
+              key: ValueKey('theme-glow-card'),
+              child: _GlowIntensityItem(),
+            ),
+            SizedBox(height: 10),
           ],
           const ManagedSetting(
             settingKey: 'view.app.theme',
@@ -92,6 +110,36 @@ class ThemeView extends StatelessWidget {
           const SizedBox(height: 16),
           const _TextScaleFactorItem(key: ValueKey('theme-text-scale')),
         ],
+      ),
+    );
+  }
+}
+
+/// A passive settings surface, rather than a disabled or nested button.
+/// The selected card material is shared with the rest of the application.
+class _AppearanceSettingsCard extends StatelessWidget {
+  const _AppearanceSettingsCard({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final level = context.raisedSurfaceLevel;
+    final appearance = MaterialAppearanceTheme.of(context)
+        ?.pane(AppearanceSurface.card) ?? defaultPaneAppearance;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: LocalMaterialPane(
+        appearance: appearance,
+        color: level.colorOf(context.colorScheme),
+        shape: AppShape.lg,
+        child: SurfaceScope(
+          level: level,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: child,
+          ),
+        ),
       ),
     );
   }

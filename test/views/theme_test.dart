@@ -10,6 +10,7 @@ import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/font_family.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/views/theme.dart';
 import 'package:fl_clash/views/theme_preview.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -62,6 +63,37 @@ void main() {
     await tester.ensureVisible(section(key));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('Windows appearance settings have separate material cards', (
+    tester,
+  ) async {
+    await pumpThemeView(tester);
+    const keys = [
+      'theme-window-material-card',
+      'theme-card-material-card',
+      'theme-button-material-card',
+      'theme-material-preview-card',
+      'theme-glow-card',
+    ];
+    if (!Platform.isWindows || safeModeBuild) {
+      expect(section(keys.first), findsNothing);
+      return;
+    }
+    for (final key in keys) {
+      await revealSection(tester, key);
+      expect(inSection(key, find.byType(LocalMaterialPane)), findsWidgets);
+    }
+    await revealSection(tester, keys.first);
+    final window = tester.getRect(section(keys.first));
+    expect(window.left, greaterThanOrEqualTo(0));
+    expect(window.right, lessThanOrEqualTo(1400));
+    await revealSection(tester, keys[1]);
+    expect(
+      inSection(keys[1], find.byTooltip('Reset')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   group('theme mode', () {
     testWidgets('defaults to following the system', (tester) async {
