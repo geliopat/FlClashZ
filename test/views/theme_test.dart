@@ -72,7 +72,6 @@ void main() {
       'theme-window-material-card',
       'theme-card-material-card',
       'theme-button-material-card',
-      'theme-material-preview-card',
       'theme-glow-card',
     ];
     if (!Platform.isWindows || safeModeBuild) {
@@ -297,7 +296,7 @@ void main() {
       await pumpThemeView(tester);
       final group = find.ancestor(
         of: find.text('Liquid Glass').first,
-        matching: find.byType(PreviewChoiceGroup<LiquidGlassMode>),
+        matching: find.byKey(const ValueKey('theme-choice-liquidGlass')),
       );
       Finder choice(String label) =>
           find.descendant(of: group, matching: find.text(label)).last;
@@ -324,7 +323,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(readTheme().pureBlack, isTrue);
 
-      await tester.tap(find.text('Standard').first);
+      await tester.tap(inSection('theme-choice-pureBlack', find.text('Standard')));
       await tester.pumpAndSettle();
       expect(readTheme().pureBlack, isFalse);
     });
@@ -361,32 +360,12 @@ void main() {
       expect(readSetting().tabAnimation, TabAnimation.fade);
     });
 
-    testWidgets('the preview switches to the destination tapped', (
-      tester,
-    ) async {
+    testWidgets('theme page contains no demonstration previews', (tester) async {
       await pumpThemeView(tester);
-      if (Platform.isWindows) {
-        // The phone preview is intentionally absent from Windows settings.
-        expect(find.byType(ThemeLivePreview), findsNothing);
-        // Exercise the preview component itself without changing that policy.
-        await tester.pumpWidget(UncontrolledProviderScope(
-          container: container,
-          child: const TestApp(child: Center(child: ThemeLivePreview())),
-        ));
-        await tester.pumpAndSettle();
-      }
-      Finder inPreview(Type type) => find.descendant(
-        of: find.byType(ThemeLivePreview),
-        matching: find.byType(type),
-      );
-      int selected() =>
-          tester.widget<MiniScreen>(inPreview(MiniScreen)).selected;
-
-      for (final destination in [2, 1]) {
-        await tester.tap(inPreview(GestureDetector).at(destination));
-        await tester.pumpAndSettle();
-        expect(selected(), destination);
-      }
+      expect(find.byType(ThemeLivePreview), findsNothing);
+      expect(find.byType(MiniScreen), findsNothing);
+      expect(find.byType(MiniScreenThumb), findsNothing);
+      expect(find.byKey(const ValueKey('theme-material-preview-card')), findsNothing);
     });
   });
 
@@ -416,7 +395,7 @@ void main() {
     }
 
     Future<void> openFonts(WidgetTester tester) async {
-      await tester.tap(inSection('theme-font-family', find.text('Aa')));
+      await tester.tap(section('theme-font-selection'));
       await tester.pumpAndSettle();
       await pumpSettled(tester);
     }
@@ -458,7 +437,7 @@ void main() {
       await pumpThemeView(tester);
       await revealSection(tester, 'theme-font-family');
 
-      await tester.tap(inSection('theme-font-family', find.text('Aa')));
+      await tester.tap(section('theme-font-selection'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       await tester.pump(const Duration(milliseconds: 16));
@@ -483,7 +462,7 @@ void main() {
       await pumpThemeView(tester);
       await revealSection(tester, 'theme-font-family');
 
-      await tester.tap(inSection('theme-font-family', find.text('Aa')));
+      await tester.tap(section('theme-font-selection'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
       expect(fontsIllustration, findsNothing);
@@ -498,7 +477,7 @@ void main() {
       expect(fontsIllustration, findsNothing);
     });
 
-    testWidgets('previews the chosen font on its card', (tester) async {
+    testWidgets('shows the chosen font name without a sample', (tester) async {
       container
           .read(themeSettingProvider.notifier)
           .update((state) => state.copyWith(fontFamily: 'Beta Serif'));
@@ -509,10 +488,7 @@ void main() {
         tester.widget<Text>(inSection('theme-font-family', find.text('Beta Serif'))).style?.fontFamily,
         'Beta Serif',
       );
-      expect(
-        tester.widget<Text>(inSection('theme-font-family', find.text('Aa'))).style?.fontFamily,
-        'Beta Serif',
-      );
+      expect(inSection('theme-font-family', find.text('Aa')), findsNothing);
     });
 
     testWidgets('gives each name its own font one per frame', (tester) async {
@@ -524,7 +500,7 @@ void main() {
       };
       await pumpThemeView(tester);
       await revealSection(tester, 'theme-font-family');
-      await tester.tap(inSection('theme-font-family', find.text('Aa')));
+      await tester.tap(section('theme-font-selection'));
       for (var i = 0; i < 20 && !loaded; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }

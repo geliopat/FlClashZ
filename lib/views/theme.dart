@@ -12,11 +12,9 @@ import 'package:fl_clash/providers/window_material.dart';
 import 'package:fl_clash/providers/appearance.dart';
 import 'package:fl_clash/providers/material_appearance.dart';
 import 'package:fl_clash/ui/hover_glow.dart';
-import 'package:fl_clash/ui/network_palette.dart';
 import 'package:window/window.dart' show WindowEffect;
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/font_family.dart';
-import 'package:fl_clash/views/theme_preview.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,7 +33,6 @@ class ThemeView extends StatelessWidget {
           bottom: 32 + context.bottomInset,
         ),
         children: [
-          if (!system.isWindows) const ThemeLivePreview(),
           const SizedBox(height: 16),
           const ManagedSettingsHint(keys: themePageKeys),
           if (system.isWindows && !safeModeBuild) ...const [
@@ -56,10 +53,6 @@ class ThemeView extends StatelessWidget {
             _AppearanceSettingsCard(
               key: ValueKey('theme-button-material-card'),
               child: _SurfaceAppearanceItem(AppearanceSurface.button),
-            ),
-            _AppearanceSettingsCard(
-              key: ValueKey('theme-material-preview-card'),
-              child: _WindowMaterialPreview(),
             ),
             _AppearanceSettingsCard(
               key: ValueKey('theme-glow-card'),
@@ -266,7 +259,7 @@ class _SurfaceAppearanceItem extends ConsumerWidget {
             (v) => window ? updateWindow(opacity: v) : updatePane((
               effect: pane.effect, opacity: v, blur: pane.blur, tint: pane.tint,
             ))),
-          control(ru ? 'Оттенок' : 'Tint',
+          control(ru ? 'Интенсивность акцентного цвета' : 'Accent color intensity',
             window ? settings.windowTint : pane.tint, 1,
             (v) => window ? updateWindow(tint: v) : updatePane((
               effect: pane.effect, opacity: pane.opacity, blur: pane.blur, tint: v,
@@ -277,131 +270,17 @@ class _SurfaceAppearanceItem extends ConsumerWidget {
                 effect: pane.effect, opacity: pane.opacity, blur: v, tint: pane.tint,
               ))),
         ],
+        if (native != MaterialEffect.none)
+          Text(
+            ru
+                ? 'Сила подмешивания акцентного цвета темы к фону материала.'
+                : 'Controls how strongly the theme accent color is blended into the material background.',
+            style: context.listCaptionStyle,
+          ),
         if (window)
           Text(ru ? 'Размытие системного материала задаёт Windows.'
               : 'Windows controls the native material blur.', style: context.listCaptionStyle),
       ]),
-    );
-  }
-}
-
-class _WindowMaterialPreview extends ConsumerWidget {
-  const _WindowMaterialPreview();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final actual = ref.watch(windowMaterialProvider);
-    final requested = ref.watch(windowMaterialPreferenceProvider);
-    final settings = ref.watch(materialAppearanceProvider);
-    final effect = actual.value ?? WindowEffect.none;
-    final ru = Localizations.localeOf(context).languageCode == 'ru';
-    String label(MaterialEffect effect) => switch (effect) {
-      MaterialEffect.mica => 'Mica',
-      MaterialEffect.micaAlt => 'Mica Alt',
-      MaterialEffect.acrylic => 'Acrylic',
-      _ => ru ? 'Без прозрачности' : 'Opaque',
-    };
-    final scheme = context.colorScheme;
-    final actualLabel = label(paneEffect(effect.name));
-    final requestedEffect = requested.value;
-    final fallback = !actual.isLoading && requestedEffect != null &&
-        requestedEffect != effect;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
-        children: [
-          Text('${ru ? 'Предпросмотр окна' : 'Window preview'} · $actualLabel',
-            style: context.listCaptionStyle),
-          if (actual.isLoading || requested.isLoading)
-            Text(ru ? 'Применение материала…' : 'Applying material…',
-              style: context.listCaptionStyle)
-          else if (fallback)
-            Text(ru ? 'Запрошенный материал недоступен, используется $actualLabel.'
-                : 'Requested material unavailable; using $actualLabel.',
-                style: context.listCaptionStyle),
-          CommonCard(
-            inert: true,
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 12,
-              children: [
-                Builder(builder: (context) {
-                  final background = PaneBackdropEstimate.maybeOf(context) ??
-                      estimatedBackdrop(context.colorScheme,
-                        SurfaceLevel.card.colorOf(context.colorScheme));
-                  final foreground = readableForeground(scheme.onSurface, background);
-                  return Text(ru ? 'Соединения' : 'Connections',
-                    style: AppTextStyle.headline.of(context).copyWith(color: foreground));
-                }),
-                Builder(builder: (context) => Wrap(
-                  spacing: 16, runSpacing: 8,
-                  children: [
-                    for (final (name, tone) in [
-                      ('TCP', NetworkTone.tcp), ('UDP', NetworkTone.udp),
-                      ('ICMP', NetworkTone.icmp), ('DIRECT', NetworkTone.direct),
-                      ('REJECT', NetworkTone.reject), ('PROXY', NetworkTone.proxy),
-                      ('RULE', NetworkTone.rule), ('↓ 12 MB/s', NetworkTone.download),
-                      ('↑ 2 MB/s', NetworkTone.upload), ('0 B/s', NetworkTone.inactive),
-                    ]) Text(name, style: TextStyle(color: tone.of(context))),
-                  ],
-                )),
-              ],
-            ),
-          ),
-          Wrap(
-            spacing: 8, runSpacing: 8,
-            children: [
-              TonalButton(label: ru ? 'Пример кнопки' : 'Example button', onPressed: () {}),
-              TonalButtonGroup(children: [
-                IconButton(onPressed: () {}, tooltip: ru ? 'Обновить' : 'Refresh',
-                  icon: const GlyphIcon(AppGlyphs.refresh)),
-                IconButton(onPressed: null, tooltip: ru ? 'Недоступно' : 'Disabled',
-                  icon: const GlyphIcon(AppGlyphs.refresh)),
-              ]),
-            ],
-          ),
-          Text(ru ? 'Сравнение локальных материалов' : 'Local material comparison',
-            style: context.listCaptionStyle),
-          LayoutBuilder(builder: (context, constraints) {
-            final width = constraints.maxWidth;
-            final columns = width >= 600 ? 4 : width >= 280 ? 2 : 1;
-            final sampleWidth = (width - 8 * (columns - 1)) / columns;
-            final pane = settings.card ?? defaultPaneAppearance;
-            return Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final material in MaterialEffect.values)
-                SizedBox(width: sampleWidth, child: LocalMaterialPane(
-                  appearance: (effect: material, opacity: pane.opacity,
-                    blur: pane.blur, tint: pane.tint),
-                  color: SurfaceLevel.card.colorOf(scheme),
-                  shape: AppShape.md,
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Builder(builder: (context) {
-                      final background = PaneBackdropEstimate.maybeOf(context)!;
-                      final foreground = readableForeground(scheme.onSurface, background);
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 6,
-                        children: [
-                          Text(label(material), style: TextStyle(color: foreground)),
-                          Text('TCP / UDP', style: TextStyle(color: NetworkTone.tcp.on(background))),
-                          Text('DIRECT', style: TextStyle(color: NetworkTone.direct.on(background))),
-                        ],
-                      );
-                    }),
-                  ),
-                )),
-            ]);
-          }),
-          Text(ru
-              ? 'Окно использует DWM. Локальные образцы — имитация Flutter; контраст рассчитан по цвету темы, не по пикселям рабочего стола.'
-              : 'The window uses DWM. Local samples are Flutter approximations; contrast is estimated from theme colors, not measured desktop pixels.',
-            style: context.listCaptionStyle),
-        ],
-      ),
     );
   }
 }
@@ -451,6 +330,41 @@ class _GlowIntensityItem extends ConsumerWidget {
   }
 }
 
+class _ThemeChoiceCard<T> extends StatelessWidget {
+  const _ThemeChoiceCard({
+    super.key,
+    required this.info,
+    required this.value,
+    required this.segments,
+    required this.onChanged,
+  });
+
+  final Info info;
+  final T value;
+  final List<(T, String)> segments;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return _AppearanceSettingsCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InfoHeader(info: info),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SegmentedControl<T>(
+              segments: segments,
+              value: value,
+              onChanged: onChanged,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ThemeModeItem extends ConsumerWidget {
   const _ThemeModeItem();
 
@@ -460,39 +374,14 @@ class _ThemeModeItem extends ConsumerWidget {
     final themeMode = ref.watch(
       themeSettingProvider.select((state) => state.themeMode),
     );
-    final floatingBar = ref.watch(_floatingBarProvider);
-    final liquidGlass = ref.watch(_liquidGlassProvider);
-    final light = MiniScreen(
-      colorScheme: ref.watch(genColorSchemeProvider(Brightness.light)),
-      floatingBar: floatingBar,
-      liquidGlass: liquidGlass,
-    );
-    final dark = MiniScreen(
-      colorScheme: ref.watch(genColorSchemeProvider(Brightness.dark)),
-      floatingBar: floatingBar,
-      liquidGlass: liquidGlass,
-    );
-    return PreviewChoiceGroup<ThemeMode>(
+    return _ThemeChoiceCard<ThemeMode>(
+      key: const ValueKey('theme-choice-themeMode'),
       info: Info(label: appLocalizations.themeMode, glyph: AppGlyphs.sun),
       value: themeMode,
-      choices: [
-        PreviewChoice(
-          value: ThemeMode.system,
-          label: appLocalizations.auto,
-          pictogram: MiniScreenThumb(
-            screen: MiniSplitScreen(light: light, dark: dark),
-          ),
-        ),
-        PreviewChoice(
-          value: ThemeMode.light,
-          label: appLocalizations.light,
-          pictogram: MiniScreenThumb(screen: light),
-        ),
-        PreviewChoice(
-          value: ThemeMode.dark,
-          label: appLocalizations.dark,
-          pictogram: MiniScreenThumb(screen: dark),
-        ),
+      segments: [
+        (ThemeMode.system, appLocalizations.auto),
+        (ThemeMode.light, appLocalizations.light),
+        (ThemeMode.dark, appLocalizations.dark),
       ],
       onChanged: (value) {
         ref
@@ -986,14 +875,6 @@ class _AddColorButton extends StatelessWidget {
   }
 }
 
-final _floatingBarProvider = appSettingProvider.select(
-  (state) => state.floatingNavigationBar,
-);
-
-final _liquidGlassProvider = themeSettingProvider.select(
-  (state) => state.liquidGlass != LiquidGlassMode.none,
-);
-
 class _PureBlackItem extends ConsumerWidget {
   const _PureBlackItem();
 
@@ -1003,34 +884,13 @@ class _PureBlackItem extends ConsumerWidget {
     final pureBlack = ref.watch(
       themeSettingProvider.select((state) => state.pureBlack),
     );
-    final floatingBar = ref.watch(_floatingBarProvider);
-    final liquidGlass = ref.watch(_liquidGlassProvider);
-    Widget preview(bool pureBlack) => MiniScreenThumb(
-      screen: MiniScreen(
-        colorScheme: ref.watch(
-          genColorSchemeProvider(Brightness.dark, pureBlack: pureBlack),
-        ),
-        floatingBar: floatingBar,
-        liquidGlass: liquidGlass,
-      ),
-    );
-    return PreviewChoiceGroup<bool>(
-      info: Info(
-        label: appLocalizations.pureBlackMode,
-        glyph: AppGlyphs.pureBlack,
-      ),
+    return _ThemeChoiceCard<bool>(
+      key: const ValueKey('theme-choice-pureBlack'),
+      info: Info(label: appLocalizations.pureBlackMode, glyph: AppGlyphs.pureBlack),
       value: pureBlack,
-      choices: [
-        PreviewChoice(
-          value: false,
-          label: appLocalizations.standard,
-          pictogram: preview(false),
-        ),
-        PreviewChoice(
-          value: true,
-          label: appLocalizations.pureBlack,
-          pictogram: preview(true),
-        ),
+      segments: [
+        (false, appLocalizations.standard),
+        (true, appLocalizations.pureBlack),
       ],
       onChanged: (value) {
         ref
@@ -1047,34 +907,16 @@ class _NavigationBarItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
-    final floatingBar = ref.watch(_floatingBarProvider);
-    final liquidGlass = ref.watch(_liquidGlassProvider);
-    final colorScheme = context.colorScheme;
-    return PreviewChoiceGroup<bool>(
-      info: Info(
-        label: appLocalizations.navigationBarStyle,
-        glyph: AppGlyphs.layers,
-      ),
+    final floatingBar = ref.watch(
+      appSettingProvider.select((state) => state.floatingNavigationBar),
+    );
+    return _ThemeChoiceCard<bool>(
+      key: const ValueKey('theme-choice-floatingNavigationBar'),
+      info: Info(label: appLocalizations.navigationBarStyle, glyph: AppGlyphs.layers),
       value: floatingBar,
-      choices: [
-        PreviewChoice(
-          value: true,
-          label: appLocalizations.floating,
-          pictogram: MiniScreenThumb(
-            screen: MiniScreen(
-              colorScheme: colorScheme,
-              floatingBar: true,
-              liquidGlass: liquidGlass,
-            ),
-          ),
-        ),
-        PreviewChoice(
-          value: false,
-          label: appLocalizations.docked,
-          pictogram: MiniScreenThumb(
-            screen: MiniScreen(colorScheme: colorScheme, floatingBar: false),
-          ),
-        ),
+      segments: [
+        (true, appLocalizations.floating),
+        (false, appLocalizations.docked),
       ],
       onChanged: (value) {
         ref
@@ -1094,34 +936,13 @@ class _TabAnimationItem extends ConsumerWidget {
     final tabAnimation = ref.watch(
       appSettingProvider.select((state) => state.tabAnimation),
     );
-    final floatingBar = ref.watch(_floatingBarProvider);
-    final liquidGlass = ref.watch(_liquidGlassProvider);
-    final colorScheme = context.colorScheme;
-    Widget switching(TabAnimation tabAnimation) => MiniScreenThumb(
-      screen: MiniScreen(
-        colorScheme: colorScheme,
-        floatingBar: floatingBar,
-        liquidGlass: liquidGlass,
-        selected: 1,
-        previous: 0,
-        progress: 0.55,
-        tabAnimation: tabAnimation,
-      ),
-    );
-    return PreviewChoiceGroup<TabAnimation>(
+    return _ThemeChoiceCard<TabAnimation>(
+      key: const ValueKey('theme-choice-tabAnimation'),
       info: Info(label: appLocalizations.tabAnimation, glyph: AppGlyphs.motion),
       value: tabAnimation,
-      choices: [
-        PreviewChoice(
-          value: TabAnimation.slide,
-          label: appLocalizations.slide,
-          pictogram: switching(TabAnimation.slide),
-        ),
-        PreviewChoice(
-          value: TabAnimation.fade,
-          label: appLocalizations.fade,
-          pictogram: switching(TabAnimation.fade),
-        ),
+      segments: [
+        (TabAnimation.slide, appLocalizations.slide),
+        (TabAnimation.fade, appLocalizations.fade),
       ],
       onChanged: (value) {
         ref
@@ -1141,39 +962,14 @@ class _LiquidGlassItem extends ConsumerWidget {
     final mode = ref.watch(
       themeSettingProvider.select((state) => state.liquidGlass),
     );
-    final colorScheme = context.colorScheme;
-    // Floating either way, as a docked bar stays a fill, over the list page,
-    // whose rows run on under the bar where glass shows them.
-    Widget preview(bool liquidGlass) => MiniScreenThumb(
-      screen: MiniScreen(
-        colorScheme: colorScheme,
-        floatingBar: true,
-        liquidGlass: liquidGlass,
-        selected: 1,
-      ),
-    );
-    return PreviewChoiceGroup<LiquidGlassMode>(
-      info: Info(
-        label: appLocalizations.liquidGlass,
-        glyph: AppGlyphs.liquidGlass,
-      ),
+    return _ThemeChoiceCard<LiquidGlassMode>(
+      key: const ValueKey('theme-choice-liquidGlass'),
+      info: Info(label: appLocalizations.liquidGlass, glyph: AppGlyphs.liquidGlass),
       value: mode,
-      choices: [
-        PreviewChoice(
-          value: LiquidGlassMode.none,
-          label: appLocalizations.none,
-          pictogram: preview(false),
-        ),
-        PreviewChoice(
-          value: LiquidGlassMode.standard,
-          label: appLocalizations.standard,
-          pictogram: preview(true),
-        ),
-        PreviewChoice(
-          value: LiquidGlassMode.ultra,
-          label: appLocalizations.ultra,
-          pictogram: preview(true),
-        ),
+      segments: [
+        (LiquidGlassMode.none, appLocalizations.none),
+        (LiquidGlassMode.standard, appLocalizations.standard),
+        (LiquidGlassMode.ultra, appLocalizations.ultra),
       ],
       onChanged: (value) {
         ref
@@ -1252,17 +1048,12 @@ class _FontFamilyItem extends ConsumerWidget {
     final fontFamily = ref.watch(
       themeSettingProvider.select((state) => state.fontFamily),
     );
-    final preview = Padding(
+    final selectedFont = Padding(
+      key: const ValueKey('theme-font-selection'),
       padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
       child: Row(
         spacing: 12,
         children: [
-          Text(
-            'Aa',
-            style: AppTextStyle.headline
-                .of(context)
-                .copyWith(fontFamily: fontFamily),
-          ),
           Expanded(
             child: Text(
               fontFamily ?? appLocalizations.defaultText,
@@ -1293,7 +1084,7 @@ class _FontFamilyItem extends ConsumerWidget {
         mouseCursor: clickableCursor,
         customBorder: AppShape.lg,
         onTap: onTap,
-        child: preview,
+        child: selectedFont,
       ),
     );
     return Column(
@@ -1396,62 +1187,17 @@ class _TextScaleFactorItemState extends ConsumerState<_TextScaleFactorItem> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 12,
-                      children: [
-                        Expanded(
-                          child: AnimatedSize(
-                            duration: const Duration(milliseconds: 200),
-                            curve: Curves.easeOutCubic,
-                            alignment: Alignment.topLeft,
-                            child: MediaQuery(
-                              data: MediaQuery.of(
-                                context,
-                              ).copyWith(textScaler: TextScaler.linear(scale)),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                spacing: 4,
-                                children: [
-                                  Text(
-                                    'Aa',
-                                    style: AppTextStyle.title3.of(context),
-                                  ),
-                                  Text(
-                                    appLocalizations.textScalePreview,
-                                    style: AppTextStyle.subheadline
-                                        .of(context)
-                                        .copyWith(
-                                          color: colorScheme.onSurfaceVariant,
-                                        ),
-                                  ),
-                                ],
-                              ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        percent,
+                        style: AppTextStyle.subheadline
+                            .of(context, emphasized: true)
+                            .copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              fontFeatures: const [FontFeature.tabularFigures()],
                             ),
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: ShapeDecoration(
-                            color: level.next.colorOf(colorScheme),
-                            shape: AppShape.full,
-                          ),
-                          child: Text(
-                            percent,
-                            style: AppTextStyle.subheadline
-                                .of(context, emphasized: true)
-                                .copyWith(
-                                  color: colorScheme.onSurfaceVariant,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                     const SizedBox(height: 8),
                     MediaQuery.withNoTextScaling(
@@ -1586,7 +1332,7 @@ class _CustomColorSheetState extends State<_CustomColorSheet> {
         children: [
           ValueListenableBuilder(
             valueListenable: _controller,
-            builder: (_, color, _) => _CustomColorPreview(
+            builder: (_, color, _) => HexColorField(
               color: color,
               onChanged: (color) => _controller.value = color,
             ),
@@ -1594,63 +1340,6 @@ class _CustomColorSheetState extends State<_CustomColorSheet> {
           const SizedBox(height: 16),
           Palette(controller: _controller),
         ],
-      ),
-    );
-  }
-}
-
-class _CustomColorPreview extends ConsumerWidget {
-  const _CustomColorPreview({required this.color, required this.onChanged});
-
-  static const Size _screenSize = Size(96, 128);
-  static const double _scale = 0.75;
-
-  final Color color;
-  final ValueChanged<Color> onChanged;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final floatingBar = ref.watch(_floatingBarProvider);
-    final liquidGlass = ref.watch(_liquidGlassProvider);
-    final level = context.raisedSurfaceLevel;
-    Widget screen(Brightness brightness) => ExcludeSemantics(
-      child: SizedBox.fromSize(
-        size: _screenSize * _scale,
-        child: ClipRSuperellipse(
-          borderRadius: AppRadius.md,
-          child: FittedBox(
-            child: SizedBox.fromSize(
-              size: _screenSize,
-              child: MiniScreen(
-                colorScheme: ref.watch(
-                  genColorSchemeProvider(brightness, color: color),
-                ),
-                floatingBar: floatingBar,
-                liquidGlass: liquidGlass,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: ShapeDecoration(
-        color: level.colorOf(context.colorScheme),
-        shape: AppShape.xl,
-      ),
-      child: SurfaceScope(
-        level: level,
-        child: Row(
-          spacing: 12,
-          children: [
-            screen(Brightness.light),
-            screen(Brightness.dark),
-            Expanded(
-              child: HexColorField(color: color, onChanged: onChanged),
-            ),
-          ],
-        ),
       ),
     );
   }
