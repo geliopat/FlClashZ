@@ -42,10 +42,15 @@ class SystemAction extends _$SystemAction {
     return _beginExit(needSave);
   }
 
+  // Keep a bounded grace period even if IPC or disk I/O never settles.
+  // An interrupted trial retains its last committed journal selection.
+  @protected
+  Duration get coreReleaseExitGrace => const Duration(minutes: 2);
+
   Future<void> _exitAfterCoreRelease(Future<bool> pending, bool needSave,
       Completer<void> completion) async {
     try {
-      try { await pending; } catch (error) {
+      try { await pending.timeout(coreReleaseExitGrace); } catch (error) {
         commonPrint.log('Core update before exit: ${compactError(error)}', logLevel: LogLevel.warning);
       }
       await _beginExit(needSave);

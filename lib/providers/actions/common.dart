@@ -407,6 +407,10 @@ class CommonAction extends _$CommonAction {
         // Even a forced route removal may not permit a late activation.
         closedEarly = progress.value.isWorking;
         progress.cancel();
+      }, onError: (Object error, StackTrace stack) {
+        closedEarly = true;
+        progress.cancel();
+        commonPrint.log('Core update dialog: ${compactError(error)}', logLevel: LogLevel.warning);
       });
       Future<bool> admitted() async => !progress.cancelled && current() &&
           await _isNewCoreOffer(offer) && !progress.cancelled && current();

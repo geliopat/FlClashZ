@@ -30,6 +30,10 @@ class TestSystemAction extends SystemAction {
   Future<bool>? get pendingCoreRelease => coreReleaseGate?.future;
   Object? cleanupError;
   Duration watchdog = const Duration(hours: 1);
+  Duration grace = const Duration(minutes: 2);
+
+  @override
+  Duration get coreReleaseExitGrace => grace;
   Error? relaunchError;
 
   @override
@@ -267,6 +271,19 @@ void main() {
         expect(action.cleanupNeedSave, [true]);
       });
     }
+
+    test('a stalled core transaction cannot prevent exit indefinitely', () async {
+      action.grace = const Duration(milliseconds: 10);
+      action.coreReleaseGate = Completer<bool>();
+      final operation = notifier().handleExit();
+      expect(notifier().exitRequested, isTrue);
+      expect(notifier().isExiting, isFalse);
+      await operation.timeout(const Duration(seconds: 2));
+      expect(action.calls, ['cleanup', 'window', 'core', 'exit']);
+      action.coreReleaseGate!.complete(false);
+      await Future<void>.delayed(Duration.zero);
+      expect(action.calls, ['cleanup', 'window', 'core', 'exit']);
+    });
 
     test('concurrent exit requests share one shutdown', () async {
       action.closeCoreGate = Completer<void>();

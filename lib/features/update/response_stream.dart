@@ -10,6 +10,12 @@ Future<void> consumeUpdateResponse(
   CancelToken? cancelToken,
   required FutureOr<void> Function(List<int>) onChunk,
 }) async {
+  // Headers can have arrived just before cancellation. Subscribe and close
+  // even in that case so the body releases its transport without reading data.
+  if (cancelToken?.cancelError case final error?) {
+    try { await body.stream.listen(null).cancel(); } catch (_) {}
+    throw error;
+  }
   final chunks = StreamIterator(body.stream);
   void ensureNotCancelled() {
     final error = cancelToken?.cancelError;
