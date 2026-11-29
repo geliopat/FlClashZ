@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:dio/dio.dart';
+import 'package:dio/dio.dart' show CancelToken;
+import 'package:flutter/foundation.dart' show ValueNotifier;
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/features/update/asset.dart';
@@ -162,7 +163,8 @@ class CoreUpdateProgress extends ValueNotifier<UpdateState> {
   }
 
   void received(int bytes, int? total) {
-    if (canCancel && value.phase == UpdatePhase.downloading) {
+    if (canCancel && value.phase == UpdatePhase.downloading &&
+        (value.received == 0 || bytes == total || bytes - value.received >= 128 * 1024)) {
       value = UpdateState(UpdatePhase.downloading, received: bytes, total: total);
     }
   }

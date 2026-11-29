@@ -206,6 +206,33 @@ void main() {
     expect(await leftovers(), isEmpty);
   });
 
+  test('cancelling a stalled body needs no second network chunk', () async {
+    final stopped = Completer<void>();
+    final chunks = StreamController<Uint8List>(
+      onCancel: () { if (!stopped.isCompleted) stopped.complete(); },
+    );
+    final first = Completer<void>();
+    final token = CancelToken();
+    final adapter = _FakeAdapter({
+      '$_base/$_name': () => ResponseBody(chunks.stream, 200),
+    });
+    final task = downloader(adapter).download(_asset(size: 100),
+      cancelToken: token, onProgress: (_, _) {
+        if (!first.isCompleted) first.complete();
+      });
+    final failed = expectLater(task, throwsA(isA<DioException>()));
+    try {
+      chunks.add(Uint8List(10));
+      await first.future.timeout(const Duration(seconds: 5));
+      token.cancel();
+      await failed.timeout(const Duration(seconds: 5));
+      await stopped.future.timeout(const Duration(seconds: 5));
+      expect(await leftovers(), isEmpty);
+    } finally {
+      await chunks.close();
+    }
+  });
+
   test('reads the checksum file and caps its size', () async {
     final hash = 'a' * 64;
     final adapter = _FakeAdapter({

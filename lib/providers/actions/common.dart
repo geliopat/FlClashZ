@@ -400,6 +400,7 @@ class CommonAction extends _$CommonAction {
     UpdateException? failure;
     var ok = false;
     Future<void>? shown;
+    var closedEarly = false;
     try {
       if (!await _isNewCoreOffer(offer) || !current()) return false;
       shown = dialogs.showCommonDialog<void>(
@@ -409,18 +410,22 @@ class CommonAction extends _$CommonAction {
           hasClientUpdate: hasClientUpdate),
       ).then((_) {
         // Even a forced route removal may not permit a late activation.
+        closedEarly = progress.value.isWorking;
         progress.cancel();
       });
-      try {
-        prepared = await updater.downloadOffer(offer, cancelToken: progress.token,
+      Future<bool> admitted() async => !progress.cancelled && current() &&
+          await _isNewCoreOffer(offer) && !progress.cancelled && current();
+      Future<void> transfer() async {
+        final package = await updater.downloadOffer(offer, cancelToken: progress.token,
           onProgress: progress.received, onVerifying: progress.verifying);
-        if (progress.cancelled || !current() || !await _isNewCoreOffer(offer) ||
-            progress.cancelled || !current()) return progress.cancelled;
-        final manifest = await updater.stage(prepared);
-        if (progress.cancelled || !current() || !await _isNewCoreOffer(offer) ||
-            progress.cancelled || !current()) return progress.cancelled;
-        if (!progress.beginInstall()) return progress.cancelled;
+        prepared = package;
+        if (!await admitted()) return;
+        final manifest = await updater.stage(package);
+        if (!await admitted() || !progress.beginInstall()) return;
         ok = await ref.read(coreActionProvider.notifier).activateCoreRelease(manifest);
+      }
+      try {
+        await transfer();
       } catch (error) {
         if (!progress.cancelled) {
           commonPrint.log('Core update: ${compactError(error)}', logLevel: LogLevel.warning);
@@ -433,11 +438,11 @@ class CommonAction extends _$CommonAction {
         progress.finish(success: ok, error: failure);
         await shown;
       }
-      return progress.cancelled;
+      return progress.cancelled || closedEarly;
     } catch (error) {
       commonPrint.log('Core update: ${compactError(error)}', logLevel: LogLevel.warning);
       if (ref.mounted) dialogs.showNotifier(compactError(error), level: MessageLevel.error);
-      return progress.cancelled;
+      return progress.cancelled || closedEarly;
     } finally {
       progress.dispose();
     }
