@@ -25,3 +25,24 @@ func TestCoreInfoContract(t *testing.T) {
 		t.Fatalf("unexpected core info: %+v", got)
 	}
 }
+
+func TestBundledCoreIdentityIsNotStandaloneRelease(t *testing.T) {
+	oldRelease, oldEngine := releaseVersion, engineRevision
+	defer func() { releaseVersion, engineRevision = oldRelease, oldEngine }()
+	for _, tc := range []struct {
+		version, engine, bundled string
+	}{
+		{"", "60e54c2047e0fc8cc08940189ded5b5842fa8d5b", "v1.19.34-z.5"},
+		{"", "unknown", ""},
+		{"v1.19.34-z.5", "60e54c2047e0fc8cc08940189ded5b5842fa8d5b", ""},
+	} {
+		releaseVersion, engineRevision = tc.version, tc.engine
+		var buf bytes.Buffer
+		if err := writeCoreInfo(&buf); err != nil { t.Fatal(err) }
+		var got coreInfo
+		if err := json.Unmarshal(buf.Bytes(), &got); err != nil { t.Fatal(err) }
+		if got.Version != tc.version || got.BundledVersion != tc.bundled {
+			t.Fatalf("unexpected identity for %+v: %+v", tc, got)
+		}
+	}
+}

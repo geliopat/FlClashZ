@@ -3,6 +3,7 @@
 package main
 
 import (
+	"core"
 	"encoding/json"
 	"io"
 	"runtime"
@@ -25,6 +26,7 @@ const IPCRevision = 1
 type coreInfo struct {
 	Product string `json:"product"`
 	Version string `json:"version"`
+	BundledVersion string `json:"bundledVersion,omitempty"`
 	MihomoVersion string `json:"mihomoVersion"`
 	EngineRevision string `json:"engineRevision"`
 	HostRevision string `json:"hostRevision"`
@@ -37,6 +39,7 @@ func writeCoreInfo(w io.Writer) error {
 	return json.NewEncoder(w).Encode(coreInfo{
 		Product: "FlClashZ-core",
 		Version: releaseVersion,
+		BundledVersion: core.BundledReleaseVersion(releaseVersion, engineRevision),
 		MihomoVersion: constant.Version,
 		EngineRevision: engineRevision,
 		HostRevision: hostRevision,

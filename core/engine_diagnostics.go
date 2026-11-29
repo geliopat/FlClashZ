@@ -30,15 +30,19 @@ var buildIdentity struct {
 	HostRevision string `json:"hostRevision"`
 }
 
+// BundledReleaseVersion is shared by the IPC and command-line identity.
+// An adapter-only release may retain the same engine pin as its predecessor.
+// An unknown engine is never assigned a reviewed bundled revision.
+func BundledReleaseVersion(version, engine string) string {
+	if version == "" && engine == "60e54c2047e0fc8cc08940189ded5b5842fa8d5b" {
+		return "v1.19.34-z.5"
+	}
+	return ""
+}
+
 func SetBuildIdentity(version, engine, host string) {
 	buildIdentity.Version = version
-    buildIdentity.BundledVersion = ""
-    // A host-only release can share the engine SHA with its predecessor.
-    // Identify this compiled adapter's bundled baseline explicitly, and
-    // only for its reviewed engine pin. Standalone releases keep Version.
-    if version == "" && engine == "60e54c2047e0fc8cc08940189ded5b5842fa8d5b" {
-        buildIdentity.BundledVersion = "v1.19.34-z.5"
-    }
+	buildIdentity.BundledVersion = BundledReleaseVersion(version, engine)
 	buildIdentity.EngineRevision = engine
 	buildIdentity.HostRevision = host
 }

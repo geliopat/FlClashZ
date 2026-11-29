@@ -212,9 +212,19 @@ class _AboutHero extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = context.colorScheme;
     final appLocalizations = context.appLocalizations;
-    final coreIdentity = ref.watch(runningCoreIdentityProvider).value;
+    final connected = ref.watch(coreStatusProvider) == CoreStatus.connected;
+    final identity = ref.watch(runningCoreIdentityProvider);
+    // AsyncValue may retain a previous value while a new core is connecting.
+    // Do not present that version as the current live adapter.
+    final coreIdentity = connected && !identity.isLoading ? identity.asData?.value : null;
     final coreRevision = runningCoreReleaseVersion(coreIdentity);
-    final bundled = (coreIdentity?['version'] as String? ?? '').isEmpty;
+    final bundled = coreIdentity?['version'] == '';
+    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    final coreStatus = coreIdentity == null
+        ? (ru ? ' · недоступно' : ' · unavailable')
+        : coreRevision == null
+            ? (ru ? ' · ревизия неизвестна' : ' · revision unknown')
+            : bundled ? (ru ? ' · встроенное' : ' · bundled') : '';
     final raised = context.raisedSurfaceLevel.colorOf(colorScheme);
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
@@ -250,7 +260,7 @@ class _AboutHero extends ConsumerWidget {
               _Pill(
                 label: 'FlClashZ Core'
                     '${coreRevision == null ? '' : ' ${coreRevision.value}'}'
-                    '${coreIdentity == null ? (Localizations.localeOf(context).languageCode == 'ru' ? ' · недоступно' : ' · unavailable') : bundled ? (Localizations.localeOf(context).languageCode == 'ru' ? ' · встроенное' : ' · bundled') : ''}',
+                    '$coreStatus',
                 url: 'https://github.com/geliopat/Clash.Meta/releases',
                 color: colorScheme.primary,
                 foregroundColor: colorScheme.onPrimary,
