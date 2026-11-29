@@ -172,7 +172,7 @@ class _Sidebar extends ConsumerWidget {
       appSettingProvider.select((state) => state.sidebarExpanded),
     );
     final version = ref.watch(versionProvider);
-    final trafficIndex = items.indexWhere((item) => item.label == PageLabel.connections);
+    final connectionsIndex = items.indexWhere((item) => item.label == PageLabel.connections);
     final resourcesIndex = items.indexWhere((item) => item.label == PageLabel.resources);
     return NavigationSidebar(
       destinations: [
@@ -180,12 +180,12 @@ class _Sidebar extends ConsumerWidget {
           SidebarDestination(glyph: item.glyph, label: item.label.label),
       ],
       footer: system.isWindows ? SidebarStatistics(
-        onTraffic: trafficIndex < 0 ? null : () => onSelected(trafficIndex),
+        onConnections: connectionsIndex < 0 ? null : () => onSelected(connectionsIndex),
         onResources: resourcesIndex < 0 ? null : () => onSelected(resourcesIndex),
-        trafficSelected: trafficIndex >= 0 && currentIndex == trafficIndex,
+        connectionsSelected: connectionsIndex >= 0 && currentIndex == connectionsIndex,
         resourcesSelected: resourcesIndex >= 0 && currentIndex == resourcesIndex,
       ) : null,
-      footerDestinations: system.isWindows ? {if (trafficIndex >= 0) trafficIndex,
+      footerDestinations: system.isWindows ? {if (connectionsIndex >= 0) connectionsIndex,
         if (resourcesIndex >= 0) resourcesIndex} : const {},
       pinLastDestination: system.isWindows && items.isNotEmpty &&
           items.last.label == PageLabel.tools,

@@ -1,6 +1,6 @@
 import 'package:fl_clash/ui/network_palette.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/hover_glow.dart';
-import 'package:fl_clash/ui/surface.dart';
 import 'package:fl_clash/ui/shape.dart';
 import 'package:fl_clash/ui/typography.dart';
 import 'dart:async';
@@ -68,12 +68,12 @@ _Sample _guiSample() {
 }
 
 class SidebarStatistics extends ConsumerStatefulWidget {
-  const SidebarStatistics({super.key, this.onTraffic, this.onResources,
-    this.trafficSelected = false, this.resourcesSelected = false});
+  const SidebarStatistics({super.key, this.onConnections, this.onResources,
+    this.connectionsSelected = false, this.resourcesSelected = false});
 
-  final VoidCallback? onTraffic;
+  final VoidCallback? onConnections;
   final VoidCallback? onResources;
-  final bool trafficSelected;
+  final bool connectionsSelected;
   final bool resourcesSelected;
 
   @override
@@ -233,8 +233,10 @@ class _SidebarStatisticsState extends ConsumerState<SidebarStatistics> {
   Widget build(BuildContext context) {
     final l = context.appLocalizations;
     final history = ref.watch(trafficHistoryProvider);
-    final style = AppTextStyle.footnote.of(context);
-    final heading = AppTextStyle.footnote.of(context, emphasized: true);
+    final scheme = Theme.of(context).colorScheme;
+    final style = AppTextStyle.footnote.of(context).copyWith(color: scheme.onSurface);
+    final heading = AppTextStyle.subheadline.of(context, emphasized: true)
+        .copyWith(color: scheme.onSurface);
     final connected = ref.watch(coreStatusProvider) == CoreStatus.connected;
     final counts = ref.watch(connectionStatisticsProvider.select((value) {
       final snapshot = value.asData?.value?.snapshot;
@@ -256,7 +258,7 @@ class _SidebarStatisticsState extends ConsumerState<SidebarStatistics> {
         children: [
           _StatisticsSection(
             key: const ValueKey('sidebar-resources'),
-            title: l.resources, heading: heading,
+            title: l.resources, glyph: AppGlyphs.resources, heading: heading,
             onTap: widget.onResources, selected: widget.resourcesSelected,
             children: [
               _line('CPU', _cpu == null ? '—' : '${_cpu!.toStringAsFixed(1)}%', style),
@@ -266,17 +268,22 @@ class _SidebarStatisticsState extends ConsumerState<SidebarStatistics> {
           ),
           const SizedBox(height: 12),
           _StatisticsSection(
-            key: const ValueKey('sidebar-traffic'),
-            title: l.traffic, heading: heading,
-            onTap: widget.onTraffic, selected: widget.trafficSelected,
+            key: const ValueKey('sidebar-connections'),
+            title: l.connections, glyph: AppGlyphs.connections, heading: heading,
+            onTap: widget.onConnections, selected: widget.connectionsSelected,
             children: [
-          Row(children: [
-            Expanded(child: Text('TCP ${connected ? counts.tcp ?? '—' : 0}',
-              style: style.copyWith(color: NetworkTone.tcp.of(context)))),
-            Expanded(child: Text('UDP ${connected ? counts.udp ?? '—' : 0}',
-              textAlign: TextAlign.end,
-              style: style.copyWith(color: NetworkTone.udp.of(context)))),
-          ]),
+              _line('TCP', '${connected ? counts.tcp ?? '—' : 0}',
+                style.copyWith(color: NetworkTone.tcp.of(context))),
+              _line('UDP', '${connected ? counts.udp ?? '—' : 0}',
+                style.copyWith(color: NetworkTone.udp.of(context))),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _StatisticsSection(
+            key: const ValueKey('sidebar-traffic'),
+            title: l.traffic, glyph: AppGlyphs.speed, heading: heading,
+            selected: false,
+            children: [
           _trafficRow(l.forkSidebarSpeed, speed, style, rate: true),
           _trafficRow(l.forkSidebarSession, session, style),
           ValueListenableBuilder<int>(
@@ -298,9 +305,10 @@ class _SidebarStatisticsState extends ConsumerState<SidebarStatistics> {
 }
 
 class _StatisticsSection extends StatefulWidget {
-  const _StatisticsSection({super.key, required this.title, required this.heading,
+  const _StatisticsSection({super.key, required this.title, required this.glyph, required this.heading,
     required this.children, this.onTap, required this.selected});
   final String title;
+  final Glyph glyph;
   final TextStyle? heading;
   final List<Widget> children;
   final VoidCallback? onTap;
@@ -320,8 +328,21 @@ class _StatisticsSectionState extends State<_StatisticsSection> {
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(widget.title, style: widget.heading?.copyWith(
-          color: widget.selected ? accent : null, shadows: shadows)),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 3),
+          child: Row(
+            children: [
+              GlyphIcon(widget.glyph, size: 16,
+                color: widget.selected ? accent : Theme.of(context).colorScheme.onSurfaceVariant),
+              const SizedBox(width: 8),
+              Expanded(child: Text(widget.title, maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: widget.heading?.copyWith(
+                  color: widget.selected ? accent : Theme.of(context).colorScheme.onSurface,
+                  shadows: shadows))),
+            ],
+          ),
+        ),
         ...widget.children,
       ],
     );
