@@ -50,7 +50,7 @@ jobs:
           $version = $env:REQUESTED_VERSION
           if ($env:GITHUB_EVENT_NAME -eq 'push') {
             $request = (Get-Content .github/requests/develop-ci.txt -Raw).Trim() -split '\s+'
-            if ($request.Count -ne 3 -or $request[0] -cnotmatch '^[0-9a-f]{40} { throw 'Invalid audit request' }
+            if ($request.Count -ne 3 -or $request[0] -cnotmatch '^[0-9a-f]{40}$') { throw 'Invalid audit request' }
             $reviewed = $request[0]
             $scope = $request[1]
             $version = $request[2]
@@ -62,7 +62,15 @@ jobs:
           if ($scope -cnotin @('full', 'core', 'helper', 'dart')) { throw 'Invalid validation scope' }
           if ((git rev-parse HEAD).Trim() -cne $env:GITHUB_SHA) { throw 'Unexpected source revision' }
           $engine = (git rev-parse HEAD:core/third_party/mihomo).Trim()
-          if ($engine -cnotmatch '^[0-9a-f]{40}
+          if ($engine -cnotmatch '^[0-9a-f]{40}$') { throw 'Invalid engine gitlink' }
+          if ($version -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-z\.[1-9][0-9]*$') { throw 'Invalid core candidate version' }
+          $upstream = $version.Split('-')[0]
+          if ((Get-Content build_config.yaml -Raw) -notmatch ('(?m)^core_version: ' + [regex]::Escape($upstream) + '\s*$')) { throw 'Candidate upstream version does not match build configuration' }
+          "scope=$scope" >> $env:GITHUB_OUTPUT
+          "engine=$engine" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "upstream=$upstream" >> $env:GITHUB_OUTPUT
+          "Validation scope: $scope; source: $env:GITHUB_SHA; engine: $engine" >> $env:GITHUB_STEP_SUMMARY
       - name: Parse PowerShell smoke script before compilation
         shell: pwsh
         run: |
