@@ -57,7 +57,18 @@ class PageTitleTabs extends StatelessWidget {
                     }),
                   ),
                   onPressed: () => onSelected(index),
-                  child: Text(labels[index], maxLines: 1),
+                  child: Container(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    decoration: BoxDecoration(
+                      border: Border(bottom: BorderSide(
+                        color: index == selectedIndex ? colors.primary : Colors.transparent,
+                        width: 2,
+                      )),
+                    ),
+                    child: Text(labels[index], maxLines: 1,
+                      style: TextStyle(color: index == selectedIndex
+                          ? colors.onSurface : colors.onSurfaceVariant)),
+                  ),
                 ),
               ),
           ],

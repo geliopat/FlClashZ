@@ -125,9 +125,9 @@ class _LogsViewState extends ConsumerState<LogsView>
       ),
       IconButtonData(
         glyph: AppGlyphs.copy,
-        tooltip: ru ? 'Копировать видимые записи' : 'Copy visible entries',
+        tooltip: ru ? 'Копировать весь журнал' : 'Copy entire log',
         onPressed: () async => Clipboard.setData(ClipboardData(
-          text: _visibleLogs(_listController.value).reversed.map((log) => '[${log.dateTime}] [${log.logLevel.name.toUpperCase()}] ${log.payload}').join('\n'),
+          text: ref.read(logsProvider).list.reversed.map((log) => '[${log.dateTime}] [${log.logLevel.name.toUpperCase()}] ${log.payload}').join('\n'),
         )),
       ),
     ];
@@ -172,6 +172,7 @@ class _LogsViewState extends ConsumerState<LogsView>
     final appLocalizations = context.appLocalizations;
     return CommonScaffold(
       iconActions: _buildActions(),
+      groupActions: true,
       onKeywordsUpdate: _listController.updateKeywords,
       searchState: AppBarSearchState(onSearch: _listController.search),
       title: '${appLocalizations.logs} Mihomo',

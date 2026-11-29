@@ -1,10 +1,10 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
-import 'package:fl_clash/pages/editor.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/config/override.dart';
 import 'package:fl_clash/widgets/widgets.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,6 +21,14 @@ class AdditionalMihomoSettingsView extends ConsumerWidget {
   });
   final int profileId;
   final AdditionalMihomoSection section;
+
+  String _description(String path, bool ru) => switch (path) {
+    'geodata-mode' => ru ? 'Использовать базы DAT вместо MMDB' : 'Use DAT databases instead of MMDB',
+    'profile.store-fake-ip' => ru ? 'Сохранять Fake IP между перезапусками' : 'Retain fake IP mappings across restarts',
+    'geosite-matcher' => ru ? 'Алгоритм сопоставления доменов' : 'Domain matching algorithm',
+    'etag-support' => ru ? 'Проверять изменения удалённых ресурсов' : 'Check remote resource changes',
+    _ => path,
+  };
 
   bool _belongs(String path) => switch (section) {
     AdditionalMihomoSection.general =>
@@ -43,48 +51,59 @@ class AdditionalMihomoSettingsView extends ConsumerWidget {
   }
 
   Future<void> _edit(BuildContext context, WidgetRef ref, String path, Object? value) async {
-    final initial = yaml.encode({path: value});
-    await BaseNavigator.push<void>(context, EditorPage(
-      title: path, content: initial, readOnly: false,
-      allowUnchangedSave: true,
-      onSave: (editorContext, _, content) async {
-        try {
-          final decoded = decodeAdditionalSettings(await content.readText());
-          if (!ref.context.mounted) return;
-          if (decoded.length != 1 || !decoded.containsKey(path)) {
-            throw const FormatException('Only the selected setting may be edited');
-          }
-          _save(ref, path, decoded[path]);
-        } catch (_) {
-          if (!editorContext.mounted) return;
-          final ru = Localizations.localeOf(editorContext).languageCode == 'ru';
-          dialogs.showNotifier(
-            ru ? 'Недопустимое значение параметра. Изменения не сохранены.'
-                : 'Invalid setting value. Changes were not saved.',
-            level: MessageLevel.error,
-          );
-        }
-      },
-      onPop: (editorContext, _, content) async {
-        try {
-          final decoded = decodeAdditionalSettings(await content.readText());
-          if (!ref.context.mounted || decoded.length != 1 || !decoded.containsKey(path)) {
-            throw const FormatException('Only the selected setting may be edited');
-          }
-          _save(ref, path, decoded[path]);
-          return true;
-        } catch (_) {
-          if (!editorContext.mounted) return false;
-          final ru = Localizations.localeOf(editorContext).languageCode == 'ru';
-          return await dialogs.showMessage(
-            message: TextSpan(text: ru
-              ? 'Недопустимое значение. Закрыть без сохранения?'
-              : 'Invalid value. Close without saving?'),
-            destructive: true,
-          ) == true;
-        }
-      },
-    ));
+    final kind = additionalMihomoKeys[path]!;
+    if (kind == MihomoValueKind.boolean) {
+      final selected = await showDialog<bool>(context: context, builder: (ctx) =>
+        SimpleDialog(title: Text(path), children: [
+          for (final option in [true, false])
+            SimpleDialogOption(onPressed: () => Navigator.pop(ctx, option),
+              child: Text(inheritedOverrideValueLabel(option,
+                russian: Localizations.localeOf(ctx).languageCode == 'ru'))),
+        ]));
+      if (selected != null && context.mounted) _save(ref, path, selected);
+      return;
+    }
+    if (path == 'geosite-matcher') {
+      final selected = await showDialog<String>(context: context, builder: (ctx) =>
+        SimpleDialog(title: Text(path), children: [
+          for (final option in ['succinct', 'mph'])
+            SimpleDialogOption(onPressed: () => Navigator.pop(ctx, option), child: Text(option)),
+        ]));
+      if (selected != null && context.mounted) _save(ref, path, selected);
+      return;
+    }
+    final controller = TextEditingController(text: value is List ? value.join('\n') : value?.toString() ?? '');
+    try {
+      final result = await showDialog<Object>(context: context, builder: (ctx) {
+        String? error;
+        return StatefulBuilder(builder: (ctx, setState) => AlertDialog(
+          title: Text(path),
+          content: SizedBox(width: 360, child: TextField(controller: controller,
+            autofocus: true, maxLines: kind == MihomoValueKind.strings ? 5 : 1,
+            decoration: InputDecoration(errorText: error))),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.appLocalizations.cancel)),
+            TextButton(onPressed: () {
+              try {
+                final raw = controller.text;
+                final parsed = switch (kind) {
+                  MihomoValueKind.integer => int.tryParse(raw.trim()),
+                  MihomoValueKind.strings => raw.split('\n').map((v) => v.trim()).where((v) => v.isNotEmpty).toList(),
+                  _ => raw.trim(),
+                };
+                Navigator.pop(ctx, validateAdditionalValue(path, parsed));
+              } catch (_) {
+                setState(() => error = Localizations.localeOf(ctx).languageCode == 'ru'
+                  ? 'Недопустимое значение' : 'Invalid value');
+              }
+            }, child: Text(ctx.appLocalizations.confirm)),
+          ],
+        ));
+      });
+      if (result != null && context.mounted) _save(ref, path, result);
+    } finally {
+      controller.dispose();
+    }
   }
 
   @override
@@ -124,31 +143,21 @@ class AdditionalMihomoSettingsView extends ConsumerWidget {
                 final source = additionalSourceOf(explicit, path);
                 final owned = local.containsKey(path);
                 final value = owned ? local[path] : source.value;
-                final caption = source.present
-                  ? '${ru ? 'Из подписки' : 'From subscription'}: ${label(source.value)}'
-                  : (ru ? 'Локальная настройка' : 'Local setting');
                 return ManagedSettingRegion(
                   locked: false, releasable: owned,
                   onTakeOver: () {}, onRelease: () => _save(ref, path, null, remove: true),
-                  caption: caption,
-                  child: ListItem(title: Text(path), subtitle: Text(
-                    additionalRequiresCoreRestart(path)
-                      ? '${label(value)} · ${ru ? 'Требуется перезапуск ядра' : 'Core restart required'}'
-                      : label(value),
+                  child: ListItem(
+                    title: Text(path, style: owned ? TextStyle(color: Theme.of(context).colorScheme.primary) : null),
+                    subtitle: Text(_description(path, ru)),
+                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                      if (source.present && !owned) const GlyphIcon(AppGlyphs.lock, size: 16),
+                      const SizedBox(width: 8),
+                      if (value is bool) IgnorePointer(child: Switch(value: value, onChanged: (_) {}))
+                      else ConstrainedBox(constraints: const BoxConstraints(maxWidth: 140),
+                        child: Text(label(value), maxLines: 2, overflow: TextOverflow.ellipsis)),
+                    ]),
+                    onTap: () => _edit(context, ref, path, value),
                   ),
-                    onTap: () async {
-                      if (!owned) {
-                        final agreed = await dialogs.showMessage(
-                          title: context.appLocalizations.managedByProvider,
-                          message: TextSpan(text: context.appLocalizations.managedByProviderTip),
-                          confirmText: context.appLocalizations.takeOver,
-                        );
-                        if (agreed != true || !context.mounted) return;
-                        // Opening or cancelling the editor must not replace
-                        // subscription ownership. Only a valid save does so.
-                      }
-                      if (context.mounted) await _edit(context, ref, path, value);
-                    }),
                 );
               }),
             if (sourcePending)

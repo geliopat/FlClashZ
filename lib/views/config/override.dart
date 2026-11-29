@@ -658,7 +658,7 @@ class _OverrideList<K extends OverrideKey, M> extends ConsumerWidget {
                 key: ValueKey(title),
                 child: generateAnimatedSection(
                   title: title,
-                  footer: spec.footerOf(keys, appLocalizations),
+                  footer: system.isWindows && spec.yamlSection != null ? null : spec.footerOf(keys, appLocalizations),
                   items: [
                     for (final key in keys)
                       OverrideEntry(
@@ -699,15 +699,15 @@ class OverrideEntry<K extends OverrideKey, M> extends ConsumerWidget {
     final owned = ref.watch(target.select((state) => state.keys.contains(overrideKey)));
     final inherited = source.containsKey(overrideKey.path);
     final ru = Localizations.localeOf(context).languageCode == 'ru';
-    final sourceLabel = ru ? 'Из подписки' : 'From subscription';
     final label = spec.label(overrideKey, context.appLocalizations);
     final value = source[overrideKey.path];
     final valueText = inheritedOverrideValueLabel(value, russian: ru);
     final protectedHijack = overrideKey == TunOverrideKey.dnsHijack && !owned;
-    final sourceText = '$sourceLabel: $valueText';
+    final description = spec.description(overrideKey)?.call(context.appLocalizations)
+        ?? '${spec.yamlSection ?? ''}.${overrideKey.path}';
     final inheritedText = protectedHijack
-        ? '$sourceText · ${ru ? 'Защита приложения' : 'App protection'}: any:53'
-        : sourceText;
+        ? '$description · ${ru ? 'Защита приложения' : 'App protection'}: any:53'
+        : description;
     void release() => target.update(ref, (state) => spec.withoutKeys(state, {overrideKey}));
     if (inherited && !owned) {
       // Inherited rows are never written into the stored override set by
@@ -715,7 +715,15 @@ class OverrideEntry<K extends OverrideKey, M> extends ConsumerWidget {
       return ListItem(
         title: Text(label),
         subtitle: Text(inheritedText, maxLines: 3, overflow: TextOverflow.ellipsis),
-        trailing: const GlyphIcon(AppGlyphs.lock, size: 16),
+        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+          const GlyphIcon(AppGlyphs.lock, size: 16),
+          const SizedBox(width: 8),
+          if (value is bool)
+            IgnorePointer(child: Switch(value: value, onChanged: (_) {}))
+          else
+            ConstrainedBox(constraints: const BoxConstraints(maxWidth: 160),
+              child: Text(valueText, maxLines: 2, overflow: TextOverflow.ellipsis)),
+        ]),
         onTap: () async {
           final agreed = await dialogs.showMessage(
             title: context.appLocalizations.managedByProvider,
@@ -750,7 +758,7 @@ class OverrideEntry<K extends OverrideKey, M> extends ConsumerWidget {
     return ManagedSettingRegion(
       locked: false, releasable: true,
       onTakeOver: () {}, onRelease: release,
-      caption: inherited ? '$sourceLabel: $valueText' : (ru ? 'Локальная настройка' : 'Local setting'),
+      caption: description,
       child: child,
     );
   }

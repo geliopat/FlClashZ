@@ -738,7 +738,6 @@ class GeneralView extends ConsumerWidget {
         select: (state) => state.openLogs,
         update: (state, value) => state.copyWith(openLogs: value),
       ),
-      if (system.isDesktop) const OpenLogsFolderItem(),
       if (system.isAndroid) const ShareLogsItem(),
     ];
   }

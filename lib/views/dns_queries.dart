@@ -282,14 +282,6 @@ List<RecordColumn<DnsQuery>> _dnsQueryColumns(
       sortKey: (query) => query.type,
     ),
     RecordColumn(
-      TableColumn('initiator', appLocalizations.initiatorShort, width: 72),
-      cell: (_, query) => switch (query.initiator) {
-        final initiator? => _DnsKeyword(initiator.label),
-        null => const RecordCellText(''),
-      },
-      sortKey: (query) => query.initiator?.label ?? '',
-    ),
-    RecordColumn(
       TableColumn('result', appLocalizations.result, flex: 1),
       cell: (_, query) => _DnsResult(query),
       sortKey: (query) => query.summary.toLowerCase(),
@@ -297,10 +289,10 @@ List<RecordColumn<DnsQuery>> _dnsQueryColumns(
     RecordColumn(
       TableColumn('resolver', appLocalizations.source, flex: 1.0),
       cell: (_, query) => RecordCellText(
-        query.resolverName.isEmpty ? appLocalizations.unknown : query.resolverName,
+        query.resolverName.isEmpty ? (query.initiator?.label ?? appLocalizations.unknown) : query.resolverName,
         muted: true,
       ),
-      sortKey: (query) => query.resolverName.toLowerCase(),
+      sortKey: (query) => (query.resolverName.isEmpty ? (query.initiator?.label ?? '') : query.resolverName).toLowerCase(),
     ),
     if (wide)
       RecordColumn(

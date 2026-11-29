@@ -37,12 +37,14 @@ class AdvancedConfigView extends ConsumerWidget {
       if (system.isWindows && activeId != null)
         ListItem.open(
           title: Text(appLocalizations.sniffer),
+          leading: const GlyphIcon(AppGlyphs.target),
           widget: SnifferView(activeId, preserveEmpty: true),
         ),
       if (system.isWindows && activeId != null) ...[
-        ListItem.open(title: const Text('NTP'), widget: NtpView(activeId, preserveEmpty: true)),
+        ListItem.open(title: const Text('NTP'), leading: const GlyphIcon(AppGlyphs.clock), widget: NtpView(activeId, preserveEmpty: true)),
         ListItem.open(title: Text(Localizations.localeOf(context).languageCode == 'ru'
             ? 'Дополнительные параметры Mihomo' : 'Additional Mihomo settings'),
+          leading: const GlyphIcon(AppGlyphs.sliders),
           widget: AdditionalMihomoSettingsView(profileId: activeId)),
       ],
       ListItem.open(

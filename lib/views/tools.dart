@@ -21,6 +21,7 @@ import 'config/network_tests.dart';
 import 'config/custom_resources.dart';
 import 'developer.dart';
 import 'diagnostics.dart';
+import 'resources.dart';
 import 'disclaimer.dart';
 import 'theme.dart';
 import 'zapret_settings.dart';
@@ -63,6 +64,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
           const _ThemeItem(),
           if (Platform.isWindows) const _ZapretItem(),
           if (Platform.isWindows) const _DiagnosticsItem(),
+          if (Platform.isWindows) const _ResourcesItem(),
           const _GeneralItem(),
           if (Platform.isWindows) const _NetworkTestsItem(),
         ],
@@ -79,6 +81,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         const _CustomResourcesItem(),
         if (Platform.isWindows) const _ZapretItem(),
           if (Platform.isWindows) const _DiagnosticsItem(),
+          if (Platform.isWindows) const _ResourcesItem(),
         const _GeneralItem(),
         if (Platform.isWindows) const _NetworkTestsItem(),
       ],
@@ -242,6 +245,16 @@ class _ZapretItem extends StatelessWidget {
       widget: const ZapretSettingsView(),
     );
   }
+}
+
+class _ResourcesItem extends StatelessWidget {
+  const _ResourcesItem();
+  @override
+  Widget build(BuildContext context) => ListItem.open(
+    leading: const GlyphIcon(AppGlyphs.resources),
+    title: Text(context.appLocalizations.resources),
+    widget: const ResourcesView(),
+  );
 }
 
 class _DiagnosticsItem extends StatelessWidget {
