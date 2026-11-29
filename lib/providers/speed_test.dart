@@ -160,7 +160,6 @@ final speedTestProvider = NotifierProvider<SpeedTestController, SpeedTestState>(
 class SpeedTestController extends Notifier<SpeedTestState> {
   int _generation = 0;
   String? _activeRequestId;
-  bool _stopping = false;
   @override
   SpeedTestState build() {
     ref.listen(currentProfileIdProvider, (_, _) => _invalidate());
@@ -168,6 +167,11 @@ class SpeedTestController extends Notifier<SpeedTestState> {
       if (status != CoreStatus.connected) _invalidate();
     });
     ref.listen(speedTestSettingsProvider, (_, _) => stop());
+    // The native core also cancels the in-flight transfer on listener
+    // transitions. Stop the remaining queue and discard the old route data.
+    ref.listen(isStartProvider, (previous, next) {
+      if (previous != next) _invalidate();
+    });
     return const SpeedTestState();
   }
 
@@ -177,8 +181,7 @@ class SpeedTestController extends Notifier<SpeedTestState> {
   }
 
   void stop() {
-    if (!state.busy || _stopping) return;
-    _stopping = true;
+    if (!state.busy || state.stopping) return;
     _generation++;
     final id = _activeRequestId;
     state = SpeedTestState(running: state.running, results: state.results,
@@ -234,7 +237,6 @@ class SpeedTestController extends Notifier<SpeedTestState> {
     }
     final settings = ref.read(speedTestSettingsProvider);
     final generation = ++_generation;
-    _stopping = false;
     final pending = {...targets};
     final results = {...state.results};
     state = SpeedTestState(pending: {...pending}, results: {...results}, busy: true);
@@ -278,7 +280,6 @@ class SpeedTestController extends Notifier<SpeedTestState> {
         state = SpeedTestState(pending: {...pending}, results: {...results}, busy: true);
       }
     } finally {
-      _stopping = false;
       if (ref.mounted) state = SpeedTestState(results: state.results);
     }
   }

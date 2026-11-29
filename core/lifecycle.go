@@ -63,6 +63,9 @@ func handleStartListener() bool {
 	if runtime.GOOS == "windows" && currentConfig == nil {
 		return false
 	}
+	// Resetting listeners and DNS invalidates an in-flight measurement.
+	// New probes remain available once the transition has completed.
+	speedCancels.stopCurrent()
 	stopAllChainHealth()
 	isRunning.Store(true)
 	updateListeners(currentConfig)
@@ -76,6 +79,7 @@ func handleStartListener() bool {
 func handleStopListener() bool {
 	configMu.Lock()
 	defer configMu.Unlock()
+	speedCancels.stopCurrent()
 	stopAllChainHealth()
 	isRunning.Store(false)
 	stopNetworkLocked()

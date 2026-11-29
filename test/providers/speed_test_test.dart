@@ -84,6 +84,30 @@ void main() {
       verify(() => core.speedTest(any())).called(1);
     });
   }
+  test('synchronous stop on running notification never dispatches IPC', () async {
+    final core = _SpeedCore();
+    when(() => core.speedTest(any())).thenAnswer((_) async =>
+      const ProxySpeedResult(download: 1));
+    final container = ProviderContainer(overrides: [
+      coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+      coreActionProvider.overrideWith(() => _SpeedCoreAction(true)),
+      speedTestSettingsProvider.overrideWith(_FixedSpeedSettings.new),
+      currentProfileIdProvider.overrideWithBuild((_, _) => null),
+    ]);
+    addTearDown(container.dispose);
+    container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
+    final controller = container.read(speedTestProvider.notifier);
+    final subscription = container.listen(speedTestProvider, (_, next) {
+      if (next.running != null && !next.stopping) controller.stop();
+    });
+    addTearDown(subscription.close);
+    await controller.testProxy(const Proxy(name: 'DIRECT', type: 'Direct'));
+    verifyNever(() => core.speedTest(any()));
+    expect(container.read(speedTestProvider).busy, isFalse);
+    expect(container.read(speedTestProvider).pending, isEmpty);
+    expect(container.read(speedTestProvider).results, isEmpty);
+  });
+
   test('speed options are transmitted to core without changing route name', () {
     const request = ProxySpeedRequest(proxyName: 'Balance', service: 'cachefly',
       streams: 8, seconds: 15, maxMB: 50, direction: 'download');
