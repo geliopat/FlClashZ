@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/flclashz_upstream_versions.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/update/core_release_manifest.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/zapret_components.dart';
 import 'package:fl_clash/state.dart';
@@ -222,6 +223,8 @@ class _AboutHero extends ConsumerWidget {
     final appLocalizations = context.appLocalizations;
     final coreVersion = ref.watch(coreVersionProvider).value;
     final coreIdentity = ref.watch(runningCoreIdentityProvider).value;
+    final coreRevision = runningCoreReleaseVersion(coreIdentity);
+    final bundled = (coreIdentity?['version'] as String? ?? '').isEmpty;
     final raised = context.raisedSurfaceLevel.colorOf(colorScheme);
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
@@ -269,9 +272,9 @@ class _AboutHero extends ConsumerWidget {
                 ),
               if (coreIdentity != null)
                 _Pill(
-                  label: (coreIdentity['version'] as String? ?? '').isNotEmpty
-                      ? 'FlClashZ Core ${coreIdentity['version']}'
-                      : 'FlClashZ Core · ${Localizations.localeOf(context).languageCode == 'ru' ? 'встроенное' : 'bundled'}',
+                  label: 'FlClashZ Core'
+                      '${coreRevision == null ? '' : ' ${coreRevision.value}'}'
+                      '${bundled ? (Localizations.localeOf(context).languageCode == 'ru' ? ' · встроенное' : ' · bundled') : ''}',
                   url: 'https://github.com/geliopat/Clash.Meta/releases',
                   color: raised,
                   foregroundColor: colorScheme.onSurfaceVariant,

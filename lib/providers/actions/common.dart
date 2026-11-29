@@ -282,12 +282,12 @@ class CommonAction extends _$CommonAction {
       final journal = await coreReleaseSelection.read();
       if (!_canUpdateCore) return false;
       final raw = coreVersionDefine.isNotEmpty ? coreVersionDefine : bundledMihomoVersion;
-      final bundled = raw.startsWith('v') ? raw : 'v$raw';
-      final minimum = CoreReleaseVersion.parse('$bundled-z.1');
+      final identity = await _core.getCoreIdentity();
+      if (!_canUpdateCore) return false;
+      if (identity == null) throw StateError('Running core identity unavailable');
       final version = offer.manifest.version;
-      if (version.compareTo(CoreReleaseVersion.parse(minimumIndependentCoreVersion)) < 0 ||
-          version.compareTo(minimum) < 0 ||
-          (journal.current != null && version.compareTo(journal.current!.version) <= 0)) {
+      if (!isNewCoreRelease(offered: version, bundledMihomo: raw,
+          runningIdentity: identity, committed: journal.current?.version)) {
         if (isUser) {
           await dialogs.showAlert(
             title: title,
@@ -305,6 +305,12 @@ class CommonAction extends _$CommonAction {
         confirmText: tr('Обновить', 'Update'),
       );
       if (approved != true || !_canUpdateCore) return true;
+      // The core may have restarted while the confirmation was open.
+      final current = await coreReleaseSelection.read();
+      final liveIdentity = await _core.getCoreIdentity();
+      if (!_canUpdateCore || liveIdentity == null ||
+          !isNewCoreRelease(offered: version, bundledMihomo: raw,
+            runningIdentity: liveIdentity, committed: current.current?.version)) return false;
       await globalState.loadingRun(() async {
         prepared = await updater.downloadOffer(offer);
         if (!_canUpdateCore) return false;

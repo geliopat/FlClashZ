@@ -159,6 +159,26 @@ void main() {
     }
   }, timeout: const Timeout(Duration(minutes: 4)));
 
+  test('bundled Z4 identity does not offer Z4 or older releases', () {
+    final identity = {
+      'version': '',
+      'engineRevision': '60e54c2047e0fc8cc08940189ded5b5842fa8d5b',
+      'hostRevision': '',
+    };
+    bool available(String version, {Map<String, dynamic>? running, String? committed}) =>
+      isNewCoreRelease(offered: CoreReleaseVersion.parse(version),
+        bundledMihomo: 'v1.19.34', runningIdentity: running ?? identity,
+        committed: committed == null ? null : CoreReleaseVersion.parse(committed));
+    expect(runningCoreReleaseVersion(identity)?.value, 'v1.19.34-z.4');
+    expect(available('v1.19.34-z.3'), isFalse);
+    expect(available('v1.19.34-z.4'), isFalse);
+    expect(available('v1.19.34-z.5'), isTrue);
+    expect(available('v1.20.0-z.1'), isTrue);
+    expect(available('v1.19.34-z.5', running: {...identity, 'version': 'v1.19.34-z.5'}), isFalse);
+    expect(available('v1.19.34-z.5', committed: 'v1.19.34-z.5'), isFalse);
+    expect(available('v1.19.34-z.4', running: {...identity, 'engineRevision': 'unknown'}), isTrue);
+  });
+
   test('orders independent revisions numerically', () {
     final a = CoreReleaseVersion.parse('v1.19.34-z.9');
     final b = CoreReleaseVersion.parse('v1.19.34-z.10');

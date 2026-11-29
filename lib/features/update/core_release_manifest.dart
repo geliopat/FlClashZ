@@ -68,6 +68,40 @@ final class CoreReleaseVersion implements Comparable<CoreReleaseVersion> {
   }
 }
 
+/// Bundled builds historically omit the independent release version, but
+/// embed the checked-out engine revision. Map only reviewed, exact revisions;
+/// never infer Z4 from the upstream Mihomo version alone.
+const bundledCoreReleaseBaselines = <String, String>{
+  '60e54c2047e0fc8cc08940189ded5b5842fa8d5b': 'v1.19.34-z.4',
+};
+
+CoreReleaseVersion? runningCoreReleaseVersion(Map<String, dynamic>? identity) {
+  if (identity == null) return null;
+  final raw = identity['version'];
+  if (raw is! String) return null;
+  final version = raw.isNotEmpty ? raw : bundledCoreReleaseBaselines[identity['engineRevision']];
+  if (version == null) return null;
+  try {
+    return CoreReleaseVersion.parse(version);
+  } on FormatException {
+    return null;
+  }
+}
+
+bool isNewCoreRelease({
+  required CoreReleaseVersion offered,
+  required String bundledMihomo,
+  required Map<String, dynamic>? runningIdentity,
+  CoreReleaseVersion? committed,
+}) {
+  final base = bundledMihomo.startsWith('v') ? bundledMihomo : 'v$bundledMihomo';
+  if (offered.compareTo(CoreReleaseVersion.parse(minimumIndependentCoreVersion)) < 0 ||
+      offered.compareTo(CoreReleaseVersion.parse('$base-z.1')) < 0) return false;
+  final running = runningCoreReleaseVersion(runningIdentity);
+  return (running == null || offered.compareTo(running) > 0) &&
+      (committed == null || offered.compareTo(committed) > 0);
+}
+
 /// Only created after verifying the signature and compatibility contract.
 /// File verification alone is NOT authorization to launch a privileged binary:
 /// the lifecycle owner and Helper must independently validate the staged file.
