@@ -187,6 +187,7 @@ mixin RoutedProbe<K, V>
         !_entryOf(target).isLoading) {
       return;
     }
+    _staleUnder.remove(target);
     state = RoutedProbeState(Map.of(state.entries)..remove(target));
   }
 
@@ -324,6 +325,7 @@ mixin RoutedProbe<K, V>
       } else if (_watchers.containsKey(target)) {
         entries[target] = ProbeEntry(phase: ProbePhase.failed, stamp: stamp);
       } else {
+        _staleUnder.remove(target);
         entries.remove(target);
       }
     } else {
@@ -342,9 +344,10 @@ mixin RoutedProbe<K, V>
         continue;
       }
       final stamp = _stampOf(answer, route);
-      if (!current.isFresh(stamp)) {
+      if (!current.isFresh(stamp) || (_inFlight[other] ?? 0) > run) {
         continue;
       }
+      _staleUnder.remove(other);
       _inFlight.remove(other);
       _due.remove(other);
       _landed.remove(other);
@@ -448,19 +451,19 @@ mixin RoutedProbe<K, V>
     if (!ref.mounted || !_route.live || !ref.read(appVisibleProvider)) {
       return;
     }
-    final stamps = <K, RouteStamp>{};
+    final candidates = <K, ProbeEntry<V>>{};
     for (final target in {..._unverified}) {
       final landed = _landed.containsKey(target);
       if (!landed && _settle != null) {
         continue;
       }
       _unverified.remove(target);
-      final stamp = (_landed[target] ?? state.entries[target])?.stamp;
-      if (stamp != null && !_inFlight.containsKey(target)) {
-        stamps[target] = stamp;
+      final entry = _landed[target] ?? state.entries[target];
+      if (entry != null && entry.stamp != null && !_inFlight.containsKey(target)) {
+        candidates[target] = entry;
       }
     }
-    if (stamps.isEmpty) {
+    if (candidates.isEmpty) {
       return;
     }
     _verifying = true;
@@ -468,7 +471,7 @@ mixin RoutedProbe<K, V>
     RouteCheck? check;
     try {
       check = await checkRoutes([
-        for (final stamp in stamps.values) stamp.hits,
+        for (final entry in candidates.values) entry.stamp!.hits,
       ]);
     } catch (error) {
       commonPrint.log(
@@ -483,14 +486,16 @@ mixin RoutedProbe<K, V>
     }
     final current = _route;
     final entries = Map<K, ProbeEntry<V>>.of(state.entries);
-    for (final (index, MapEntry(key: target, value: stamp))
-        in stamps.entries.indexed) {
+    for (final (index, MapEntry(key: target, value: candidate))
+        in candidates.entries.indexed) {
       final entry = _landed[target] ?? entries[target];
-      if (entry == null ||
-          entry.stamp != stamp ||
+      // An answer replaced after the check began may have an identical
+      // route stamp (e.g. an IP source change). Verify the actual entry.
+      if (entry == null || !identical(entry, candidate) ||
           _inFlight.containsKey(target)) {
         continue;
       }
+      final stamp = candidate.stamp!;
       _landed.remove(target);
       if (current.hasMovedSince(stamp)) {
         _invalidate(target, entries);
@@ -552,6 +557,7 @@ mixin RoutedProbe<K, V>
       _settleWithin(moveSettleDuration);
     } else {
       _inFlight.remove(target);
+      _staleUnder.remove(target);
       entries.remove(target);
     }
   }
@@ -566,6 +572,7 @@ mixin RoutedProbe<K, V>
         settle: false,
       );
     } else {
+      _staleUnder.remove(target);
       entries.remove(target);
     }
   }

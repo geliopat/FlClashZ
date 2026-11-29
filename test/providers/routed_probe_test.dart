@@ -75,6 +75,8 @@ class _Probe extends Notifier<RoutedProbeState<String, String>>
     );
   }
 
+  void changeSettings() => probeSettingsChanged();
+
   void answer(Map<String, ProbeAnswer<String>> answers) =>
       pending.removeAt(0).complete(answers);
 }
@@ -517,6 +519,56 @@ void main() {
       expect(probe.calls, ['a', 'a', 'b', 'a']);
     },
   );
+
+  test('an older auxiliary answer does not supersede a newer target probe', () async {
+    final container = build();
+    final probe = container.read(_probeProvider.notifier);
+    probe.watch('a');
+    await pumpEventQueue();
+    probe.watch('b');
+    await pumpEventQueue();
+    expect(probe.calls, ['a', 'b']);
+
+    probe.answer({'a': _ok('a.example:443'), 'b': _ok('b.example:443')});
+    await pumpEventQueue();
+    expect(container.read(_probeProvider).entryOf('b').phase, ProbePhase.probing);
+
+    probe.answer({'b': const ProbeAnswer(value: 'new', coreEpoch: 1, routeVersion: 1)});
+    await pumpEventQueue();
+    expect(container.read(_probeProvider).entryOf('b').value, 'new');
+  });
+
+  test('route check cannot settle a replacement entry with the same stamp', () async {
+    final container = build();
+    final probe = container.read(_probeProvider.notifier);
+    probe.watch('a');
+    await pumpEventQueue();
+    probe.answer({'a': _ok('a.example:443')});
+    await pumpEventQueue();
+
+    final check = Completer<RouteCheck?>();
+    probe.checkAnswer = () => check.future;
+    moveRoute(container, 2);
+    await pumpEventQueue();
+    expect(probe.checks, hasLength(1));
+
+    probe.changeSettings();
+    await pumpEventQueue();
+    expect(probe.calls, ['a', 'a']);
+    // Same route stamp as the previous answer, but different source/value.
+    probe.answer({'a': const ProbeAnswer(value: 'new', coreEpoch: 1,
+      routeVersion: 1, hits: [RouteHit(host: 'a.example:443', exit: 'a.example:443')])});
+    await pumpEventQueue();
+    probe.checkAnswer = null;
+    check.complete(const RouteCheck(coreEpoch: 1, routeVersion: 2, held: [false]));
+    await pumpEventQueue();
+
+    expect(probe.checks, hasLength(2));
+    expect(probe.calls, ['a', 'a']);
+    final entry = container.read(_probeProvider).entryOf('a');
+    expect(entry.value, 'new');
+    expect(entry.stamp?.routeVersion, 2);
+  });
 
   test('a fresh answer for another target stands in for its lookup', () async {
     final container = build();
