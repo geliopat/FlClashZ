@@ -1,5 +1,5 @@
 param(
-  [Parameter(Mandatory=$true)][ValidateSet('Stop','Release')][string]$Phase,
+  [Parameter(Mandatory=$true)][ValidateSet('Stop','Release','UnloadDriver')][string]$Phase,
   [Parameter(Mandatory=$true)][string]$InstallDir,
   [Parameter(Mandatory=$true)][string]$AppExe,
   [Parameter(Mandatory=$true)][string]$ServiceName,
@@ -9,7 +9,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $prefix = [IO.Path]::GetFullPath($InstallDir).TrimEnd('\') + '\'
 $comparison = [StringComparison]::OrdinalIgnoreCase
-$names = @($AppExe, ($ServiceName + '.exe'), 'FlClashCore.exe', 'winws.exe', 'winws2.exe')
+$names = @($AppExe, ($ServiceName + '.exe'), 'FlClashCore.exe', 'winws.exe', 'winws2.exe', 'winws2-split.exe')
 function InInstall([string]$Path) {
   return ($Path -and $Path.StartsWith($prefix, $comparison))
 }
@@ -50,6 +50,53 @@ function StopOwned([object]$Candidate) {
     }
   }
 }
+# SCM can report an NT path, a quoted DOS path, or a SystemRoot-relative path.
+function DriverImage([string]$Path) {
+  if (!$Path) { return $null }
+  $image = [Environment]::ExpandEnvironmentVariables($Path.Trim().Trim('"'))
+  if ($image.StartsWith('\??\') -or $image.StartsWith('\\?\')) {
+    $image = $image.Substring(4)
+  }
+  if ($image.StartsWith('\SystemRoot\', $comparison)) {
+    $image = Join-Path $env:SystemRoot $image.Substring(12)
+  }
+  try {
+    if (![IO.Path]::IsPathRooted($image)) { return $null }
+    return [IO.Path]::GetFullPath($image)
+  } catch { return $null }
+}
+function OwnedWinDivertDrivers {
+  $expected = Join-Path $prefix 'zapret\WinDivert64.sys'
+  foreach ($driver in Get-CimInstance Win32_SystemDriver) {
+    if ($driver.Name -match '^WinDivert[0-9.]*$' -and
+        [string]::Equals((DriverImage $driver.PathName), $expected, $comparison)) {
+      $driver
+    }
+  }
+}
+function UnloadOwnedWinDivert {
+  $drivers = @(OwnedWinDivertDrivers)
+  if (!$drivers.Count) { return }
+  # WinDivert uses global services; do not interfere with known foreign engines.
+  $foreignEngines = @(Get-CimInstance Win32_Process | Where-Object {
+    $_.Name -in @('winws.exe','winws2.exe','winws2-split.exe') -and !(InInstall $_.ExecutablePath)
+  })
+  if ($foreignEngines.Count) { throw 'Other Zapret engines are running; shared WinDivert will not be stopped' }
+  foreach ($driver in $drivers) {
+    $current = @(OwnedWinDivertDrivers | Where-Object Name -eq $driver.Name)
+    if (!$current.Count -or $current[0].State -eq 'Stopped') { continue }
+    Write-Host "Stopping owned WinDivert driver: $($driver.Name)"
+    if ($current[0].State -ne 'Stop Pending') {
+      & "$env:SystemRoot\System32\sc.exe" stop $driver.Name | Out-Host
+    }
+    if (!(WaitUntil {
+      $active = @(OwnedWinDivertDrivers | Where-Object {
+        $_.Name -eq $driver.Name -and $_.State -ne 'Stopped'
+      })
+      $active.Count -eq 0
+    } 15)) { throw "Owned WinDivert driver did not unload: $($driver.Name)" }
+  }
+}
 function AskAppToExit {
   if (!(Test-Path -LiteralPath $Endpoint)) { return $false }
   $client = $null
@@ -75,6 +122,11 @@ function AskAppToExit {
   finally { if ($client) { $client.Dispose() } }
 }
 try {
+  if ($Phase -eq 'UnloadDriver') {
+    if (@(OwnedProcesses).Count) { throw 'Owned processes still running' }
+    UnloadOwnedWinDivert
+    exit 0
+  }
   if ($Phase -eq 'Release') {
     if (!(Test-Path -LiteralPath $StateFile)) { exit 0 }
     $saved = Get-Content -LiteralPath $StateFile -Raw | ConvertFrom-Json

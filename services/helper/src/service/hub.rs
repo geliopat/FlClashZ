@@ -1150,6 +1150,27 @@ fn zapret_reason(reason: Option<&str>, restart: bool) -> &'static str {
     }
 }
 
+// The installer writes this marker only when the driver bytes are not yet
+// the ones shipped in the update. Mihomo and the Helper remain usable.
+#[cfg(windows)]
+fn check_pending_zapret_driver(bin_dir: &Path) -> Result<(), Error> {
+    let marker = bin_dir.join("driver-restart.sha256");
+    let expected = match fs::read_to_string(&marker) {
+        Ok(value) => value,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(error),
+    };
+    let mut driver = File::open(bin_dir.join("WinDivert64.sys"))?;
+    if !sha256_file(&mut driver)?.eq_ignore_ascii_case(expected.trim()) {
+        return Err(Error::other(
+            "WinDivert update pending. Restart Windows before starting Zapret.",
+        ));
+    }
+    // After Windows replaces the driver, allow ordinary component updates.
+    fs::remove_file(marker)?;
+    Ok(())
+}
+
 #[cfg(windows)]
 fn launch_zapret(
     restart: bool,
@@ -1208,6 +1229,13 @@ fn launch_zapret(
             )
         }
     };
+    if let Err(error) = check_pending_zapret_driver(&bin_dir) {
+        return error_response(
+            "zapretDriverRestartPending",
+            error.to_string(),
+            StatusCode::CONFLICT,
+        );
+    }
     let launch = match super::zapret::build_launch(&bin_dir, &strategy_id, mode) {
         Ok(launch) => launch,
         Err(error) if error.kind() == std::io::ErrorKind::InvalidInput => {
@@ -3020,6 +3048,31 @@ mod tests {
         assert_eq!(response.status(), StatusCode::BAD_REQUEST);
         let body: serde_json::Value = serde_json::from_slice(response.body()).unwrap();
         assert_eq!(body["code"], "invalidRequest");
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn pending_driver_update_blocks_zapret_until_expected_bytes_arrive() {
+        let path = std::env::temp_dir().join(format!(
+            "flclashz-pending-driver-{}",
+            std::process::id()
+        ));
+        fs::create_dir_all(&path).unwrap();
+        let marker = path.join("driver-restart.sha256");
+        let driver = path.join("WinDivert64.sys");
+        assert!(check_pending_zapret_driver(&path).is_ok());
+        fs::write(
+            &marker,
+            "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        )
+        .unwrap();
+        fs::write(&driver, b"old").unwrap();
+        assert!(check_pending_zapret_driver(&path).is_err());
+        assert!(marker.exists());
+        fs::write(&driver, b"test").unwrap();
+        assert!(check_pending_zapret_driver(&path).is_ok());
+        assert!(!marker.exists());
+        fs::remove_dir_all(path).unwrap();
     }
 
     #[test]

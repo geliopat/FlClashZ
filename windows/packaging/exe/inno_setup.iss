@@ -37,6 +37,9 @@ var
   PreviousVersion: String;
   HelperHeld: Boolean;
   UpdatePrepared: Boolean;
+  KeepWinDivert: Boolean;
+  ExpectedDriverHash: String;
+  DriverRestartPending: Boolean;
 
 procedure SHChangeNotify(wEventId: Integer; uFlags: Integer; dwItem1: Integer; dwItem2: Integer); external 'SHChangeNotify@shell32.dll stdcall';
 
@@ -141,7 +144,14 @@ begin
   Result := True;
 end;
 
+function ShouldInstallWinDivert(): Boolean;
+begin
+  Result := not KeepWinDivert;
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  DriverPath: String;
 begin
   Result := '';
   { Refuse a directory containing another client before changing any services. }
@@ -162,6 +172,27 @@ begin
   begin
     ReleaseUpdate;
     Result := CustomMessage('UpdateShutdownFailed');
+    Exit;
+  end;
+
+  { Attempt unloading even if the driver is unchanged. A loaded driver is
+    not a reason to abort setup; restartreplace handles deferred replacement. }
+  KeepWinDivert := False;
+  DriverRestartPending := False;
+  DriverPath := ExpandConstant('{app}\zapret\WinDivert64.sys');
+  ExtractTemporaryFile('WinDivert64.sys');
+  ExpectedDriverHash := GetSHA256OfFile(ExpandConstant('{tmp}\WinDivert64.sys'));
+  if FileExists(DriverPath) then
+  begin
+    if RunUpdateScript('UnloadDriver') <> 0 then
+      Log('WinDivert could not be unloaded; replacement may require a restart');
+    try
+      KeepWinDivert := CompareText(GetSHA256OfFile(DriverPath), ExpectedDriverHash) = 0;
+    except
+      KeepWinDivert := False;
+    end;
+    if KeepWinDivert then
+      Log('WinDivert64.sys matches bundled SHA-256; keeping existing driver');
   end;
 end;
 
@@ -209,10 +240,46 @@ begin
     Result := Result + MemoTasksInfo + NewLine;
 end;
 
+{ The Helper must not launch a new engine with an old driver while Windows
+  is waiting to process the queued file replacement. }
+procedure RecordDriverRestart;
+var
+  DriverPath, Marker: String;
+  Matches: Boolean;
+begin
+  DriverPath := ExpandConstant('{app}\zapret\WinDivert64.sys');
+  Marker := ExpandConstant('{app}\zapret\driver-restart.sha256');
+  Matches := False;
+  try
+    if FileExists(DriverPath) then
+      Matches := CompareText(GetSHA256OfFile(DriverPath), ExpectedDriverHash) = 0;
+  except
+    Matches := False;
+  end;
+  DriverRestartPending := not Matches;
+  if DriverRestartPending then
+  begin
+    if not SaveStringToFile(Marker, ExpectedDriverHash, False) then
+      RaiseException('Unable to record pending WinDivert replacement');
+    Log('WinDivert replacement pending until Windows restarts');
+  end
+  else if FileExists(Marker) then
+  begin
+    if not DeleteFile(Marker) then
+      RaiseException('Unable to clear WinDivert restart marker');
+  end;
+end;
+
+function NeedRestart(): Boolean;
+begin
+  Result := DriverRestartPending;
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
   begin
+    RecordDriverRestart;
     SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, 0, 0);
     ReleaseUpdate;
     ReleaseHelper;
@@ -311,7 +378,12 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "{{UPDATE_SCRIPT}}"; Flags: dontcopy
-Source: "{{SOURCE_DIR}}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{{SOURCE_DIR}}\zapret\WinDivert64.sys"; Flags: dontcopy
+Source: "{{SOURCE_DIR}}\zapret\WinDivert64.sys"; DestDir: "{app}\zapret"; Flags: ignoreversion restartreplace uninsrestartdelete; Check: ShouldInstallWinDivert
+Source: "{{SOURCE_DIR}}\*"; DestDir: "{app}"; Excludes: "\zapret\WinDivert64.sys"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[UninstallDelete]
+Type: files; Name: "{app}\zapret\driver-restart.sha256"
 
 [Registry]
 Root: HKLM; Subkey: "Software\Classes\flclashz"; ValueType: string; ValueName: ""; ValueData: "URL:FlClashZ"
