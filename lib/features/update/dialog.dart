@@ -50,12 +50,8 @@ class _UpdateDialogState extends State<UpdateDialog> {
     }
   }
 
-  Future<void> _downloadApproved() async {
-    await _controller.download();
-    if (mounted && widget.approved && _controller.value.phase == UpdatePhase.ready) {
-      await _controller.install();
-    }
-  }
+  Future<void> _downloadApproved() =>
+      _controller.download(installWhenReady: widget.approved);
 
   @override
   void dispose() {

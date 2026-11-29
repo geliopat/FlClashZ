@@ -93,7 +93,7 @@ class UpdateController extends ValueNotifier<UpdateState> {
 
   bool get canDownload => platform.target.downloads;
 
-  Future<void> download() async {
+  Future<void> download({bool installWhenReady = false}) async {
     if (value.isWorking || _disposed) {
       return;
     }
@@ -171,8 +171,12 @@ class UpdateController extends ValueNotifier<UpdateState> {
     }
     // A failure enables Retry. Publish it only after the rejected download
     // has been cleaned up, and never overwrite a newer or cancelled run.
-    if (failure != null && run == _run && !_disposed) {
+    if (run != _run || _disposed) return;
+    if (failure != null) {
       value = UpdateState(UpdatePhase.failed, error: failure);
+    } else if (installWhenReady && value.phase == UpdatePhase.ready) {
+      // Only the run that produced this verified file may auto-install it.
+      await install();
     }
   }
 
@@ -239,7 +243,9 @@ class UpdateController extends ValueNotifier<UpdateState> {
 
   Future<void> install() async {
     final file = _file;
-    if (file == null || value.phase != UpdatePhase.ready || _disposed) {
+    final expected = _expected;
+    if (file == null || expected == null ||
+        value.phase != UpdatePhase.ready || _disposed) {
       return;
     }
     final blocker = installBlocker();
@@ -250,7 +256,8 @@ class UpdateController extends ValueNotifier<UpdateState> {
     final run = ++_run;
     value = const UpdateState(UpdatePhase.installing);
     try {
-      await _verifyAgain(file);
+      _ensureCurrent(run);
+      await _verifyAgain(file, expected, run);
       _ensureCurrent(run);
       // Hashing and platform verification may take time. A profile/source,
       // lifecycle or safe-mode change can revoke admission during that wait.
@@ -259,11 +266,13 @@ class UpdateController extends ValueNotifier<UpdateState> {
         _readyAgain(run, UpdateException(lateBlocker));
         return;
       }
+      _ensureCurrent(run);
       final result = await platform.install(file);
       if (run == _run && !_disposed) {
         value = UpdateState(UpdatePhase.done, result: result);
       }
     } on UpdateException catch (error) {
+      if (run != _run || _disposed) return;
       if (error.kind == UpdateErrorKind.checksumMismatch ||
           error.kind == UpdateErrorKind.identityMismatch) {
         await _discard();
@@ -297,10 +306,16 @@ class UpdateController extends ValueNotifier<UpdateState> {
   }
 
   /// Re-checks the download, user-writable while the dialog waited.
-  Future<void> _verifyAgain(File file) async {
+  Future<void> _verifyAgain(File file, String expected, int run) async {
     final name = file.uri.pathSegments.last;
-    if (await FileSystemEntity.isLink(file.path) ||
-        await hash(file.path) != _expected) {
+    final linked = await FileSystemEntity.isLink(file.path);
+    _ensureCurrent(run);
+    if (linked) {
+      throw UpdateException(UpdateErrorKind.checksumMismatch, name);
+    }
+    final actual = await hash(file.path);
+    _ensureCurrent(run);
+    if (actual != expected) {
       throw UpdateException(UpdateErrorKind.checksumMismatch, name);
     }
     try {

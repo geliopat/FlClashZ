@@ -347,6 +347,75 @@ void main() {
     expect(cached.readAsBytesSync(), _payload);
   });
 
+  test('approved download installs only its own successful run', () async {
+    final update = controller();
+    addTearDown(update.dispose);
+    platform.installs.add(UpdateInstallResult.exiting);
+    await update.download(installWhenReady: true);
+    expect(update.value.phase, UpdatePhase.done);
+    expect(platform.installCalls, 1);
+  });
+
+  test('cancelled approved download cannot install a newer manual download', () async {
+    final entered = Completer<void>();
+    final resume = Completer<void>();
+    var calls = 0;
+    final update = controller(hash: (path) async {
+      if (calls++ == 0) {
+        entered.complete();
+        await resume.future;
+      }
+      return sha256OfFile(path);
+    });
+    addTearDown(update.dispose);
+    final old = update.download(installWhenReady: true);
+    try {
+      await entered.future.timeout(const Duration(seconds: 5));
+      update.cancel();
+      await update.download();
+      expect(update.value.phase, UpdatePhase.ready);
+    } finally {
+      resume.complete();
+      await old;
+    }
+    expect(update.value.phase, UpdatePhase.ready);
+    expect(platform.installCalls, 0);
+    expect((await files()).single.readAsBytesSync(), _payload);
+  });
+
+  test('superseded installer verification cannot discard a newer file', () async {
+    final entered = Completer<void>();
+    final resume = Completer<void>();
+    var calls = 0;
+    final update = controller(hash: (path) async {
+      if (++calls == 2) {
+        entered.complete();
+        await resume.future;
+        return 'c' * 64;
+      }
+      return sha256OfFile(path);
+    });
+    addTearDown(update.dispose);
+    await update.download();
+    final old = update.install();
+    try {
+      await entered.future.timeout(const Duration(seconds: 5));
+      update.cancel();
+      await update.download();
+      expect(update.value.phase, UpdatePhase.ready);
+    } finally {
+      resume.complete();
+      await old;
+    }
+    expect(update.value.phase, UpdatePhase.ready);
+    expect(platform.installCalls, 0);
+    expect((await files()).single.readAsBytesSync(), _payload);
+    platform.installs.add(UpdateInstallResult.exiting);
+    await update.install();
+    expect(platform.installCalls, 1);
+    expect(update.value.phase, UpdatePhase.done);
+  });
+
   test('a blocker keeps the download and explains itself', () async {
     final update = controller();
     await update.download();

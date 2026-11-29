@@ -37,7 +37,8 @@ class _Scripted extends UpdateController {
       );
 
   @override
-  Future<void> download() async => calls.add('download');
+  Future<void> download({bool installWhenReady = false}) async =>
+      calls.add(installWhenReady ? 'download-approved' : 'download');
 
   @override
   Future<void> install() async => calls.add('install');
@@ -122,7 +123,7 @@ void main() {
 
   testWidgets('an approved release starts downloading without a second click', (tester) async {
     await pump(tester, approved: true);
-    expect(controller.calls, ['download']);
+    expect(controller.calls, ['download-approved']);
   });
 
   testWidgets('offers download, the release page and closing', (tester) async {
