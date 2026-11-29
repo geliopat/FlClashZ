@@ -1093,8 +1093,13 @@ class CommonScaffoldState extends State<CommonScaffold>
                 ),
         ),
         resizeToAvoidBottomInset: widget.resizeToAvoidBottomInset,
+        // The Windows desktop workspace already paints the shared window
+        // surface once. Explicit page-color requests must not composite it
+        // a second time (Dashboard uses such a request).
         backgroundColor: backdrop == null
-            ? widget.backgroundColor ?? (maskTitle ? Colors.transparent : null)
+            ? (maskTitle && (widget.backgroundColor == null ||
+                  widget.backgroundColor == SurfaceLevel.page.colorOf(context.colorScheme))
+                ? Colors.transparent : widget.backgroundColor)
             : Colors.transparent,
       );
       return AppBarInsetScope(

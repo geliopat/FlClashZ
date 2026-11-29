@@ -206,9 +206,9 @@ class _SurfaceAppearanceItem extends ConsumerWidget {
       card: surface == AppearanceSurface.card ? value : settings.card,
       button: surface == AppearanceSurface.button ? value : settings.button,
     );
-    MaterialAppearance updateWindow({double? opacity, double? tint, bool reset = false}) => (
+    MaterialAppearance updateWindow({double? opacity, bool reset = false}) => (
       windowOpacity: reset ? null : opacity ?? settings.windowOpacity,
-      windowTint: reset ? 0.0 : tint ?? settings.windowTint,
+      windowTint: 0.0,
       card: settings.card, button: settings.button,
     );
     Future<void> save(MaterialAppearance value) async {
@@ -254,23 +254,25 @@ class _SurfaceAppearanceItem extends ConsumerWidget {
             )))),
           ),
         if (native != MaterialEffect.none) ...[
-          control(ru ? 'Непрозрачность' : 'Opacity',
+          control(window ? (ru ? 'Непрозрачность слоя окна' : 'Window overlay opacity')
+            : (ru ? 'Непрозрачность' : 'Opacity'),
             window ? windowOverlayOpacity(native, settings) : pane.opacity, 1,
             (v) => window ? updateWindow(opacity: v) : updatePane((
               effect: pane.effect, opacity: v, blur: pane.blur, tint: pane.tint,
             ))),
-          control(ru ? 'Интенсивность акцентного цвета' : 'Accent color intensity',
-            window ? settings.windowTint : pane.tint, 1,
-            (v) => window ? updateWindow(tint: v) : updatePane((
-              effect: pane.effect, opacity: pane.opacity, blur: pane.blur, tint: v,
-            ))),
+          if (!window)
+            control(ru ? 'Интенсивность акцентного цвета' : 'Accent color intensity',
+              pane.tint, 1,
+              (v) => updatePane((
+                effect: pane.effect, opacity: pane.opacity, blur: pane.blur, tint: v,
+              ))),
           if (!window && native == MaterialEffect.acrylic)
             control(ru ? 'Размытие' : 'Blur', pane.blur, 24,
               (v) => updatePane((
                 effect: pane.effect, opacity: pane.opacity, blur: v, tint: pane.tint,
               ))),
         ],
-        if (native != MaterialEffect.none)
+        if (!window && native != MaterialEffect.none)
           Text(
             ru
                 ? 'Сила подмешивания акцентного цвета темы к фону материала.'
@@ -278,8 +280,8 @@ class _SurfaceAppearanceItem extends ConsumerWidget {
             style: context.listCaptionStyle,
           ),
         if (window)
-          Text(ru ? 'Размытие системного материала задаёт Windows.'
-              : 'Windows controls the native material blur.', style: context.listCaptionStyle),
+          Text(ru ? 'При 0% виден только системный материал. Его цвет, размытие и резервный фон задаёт Windows.'
+              : 'At 0%, only the native material is visible. Windows controls its color, blur and fallback background.', style: context.listCaptionStyle),
       ]),
     );
   }

@@ -59,8 +59,9 @@ ThemeData watchAppTheme(WidgetRef ref, Brightness brightness) {
   final appearance = system.isWindows && !safeModeBuild
       ? ref.watch(materialAppearanceProvider) : defaultMaterialAppearance;
   final alpha = windowOverlayOpacity(paneEffect(material.name), appearance);
-  Color overlay(Color base) => Color.lerp(base, baseScheme.primary,
-      appearance.windowTint * .15)!.withValues(alpha: alpha);
+  // Native material and the theme define the window; the accent is only
+  // applied to local cards/buttons. Keep the legacy preference readable.
+  Color overlay(Color base) => base.withValues(alpha: alpha);
   final colorScheme = material == WindowEffect.none
       ? baseScheme
       : baseScheme.copyWith(

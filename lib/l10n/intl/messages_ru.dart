@@ -880,7 +880,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "cut": MessageLookupByLibrary.simpleMessage("Вырезать"),
     "dark": MessageLookupByLibrary.simpleMessage("Тёмная"),
-    "dashboard": MessageLookupByLibrary.simpleMessage("Панель"),
+    "dashboard": MessageLookupByLibrary.simpleMessage("Главная"),
     "dashboardAddableSection": MessageLookupByLibrary.simpleMessage(
       "Можно добавить",
     ),
@@ -1012,7 +1012,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "duration": MessageLookupByLibrary.simpleMessage("Длительность"),
     "edit": MessageLookupByLibrary.simpleMessage("Редактировать"),
-    "editDashboard": MessageLookupByLibrary.simpleMessage("Изменить панель"),
+    "editDashboard": MessageLookupByLibrary.simpleMessage("Настроить главную"),
     "editGlobalRules": MessageLookupByLibrary.simpleMessage(
       "Редактировать глобальные правила",
     ),
@@ -2088,7 +2088,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Доступ ограничен",
     ),
     "serviceShownOnDashboard": MessageLookupByLibrary.simpleMessage(
-      "Показан на панели",
+      "Показан на главной",
     ),
     "serviceStatus": MessageLookupByLibrary.simpleMessage("Состояние сервисов"),
     "serviceUnavailable": MessageLookupByLibrary.simpleMessage("Недоступен"),
