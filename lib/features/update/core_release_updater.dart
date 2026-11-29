@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'dart:convert';
+import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:fl_clash/core/desktop/helper_client.dart';
@@ -116,5 +118,33 @@ final class CoreReleaseUpdater {
       binary: package.binary,
     );
     return package.manifest;
+  }
+}
+
+
+/// Notes are presentation only; the signed manifest remains the sole
+/// authority for the downloadable binary. Fetch the exact approved tag.
+Future<String?> fetchPublishedReleaseNotes({
+  required String repository,
+  required String tag,
+  required UpdateDownloader downloader,
+}) async {
+  if (!RegExp(r'^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$').hasMatch(repository) ||
+      !RegExp(r'^[A-Za-z0-9_.-]{1,128}$').hasMatch(tag)) return null;
+  final cancel = CancelToken();
+  final timer = Timer(const Duration(seconds: 10), () => cancel.cancel('notes deadline'));
+  try {
+    final bytes = await downloader.fetchBytes(
+      Uri.https('api.github.com', '/repos/$repository/releases/tags/$tag'),
+      limit: 512 * 1024, hosts: const {'api.github.com'}, cancelToken: cancel);
+    final json = jsonDecode(utf8.decode(bytes));
+    if (json is! Map || json['tag_name'] != tag || json['draft'] != false) return null;
+    final body = json['body'];
+    if (body is! String || body.trim().isEmpty) return null;
+    return body.length > 16000 ? '${body.substring(0, 16000)}\n…' : body;
+  } catch (_) {
+    return null;
+  } finally {
+    timer.cancel();
   }
 }

@@ -9,7 +9,6 @@ import 'package:fl_clash/providers/zapret_components.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
-import 'package:fl_clash/views/core_release_section.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -75,16 +74,7 @@ class AboutView extends ConsumerWidget {
 
   Future<void> _checkUpdate(BuildContext context, WidgetRef ref) async {
     if (ref.read(loadingProvider(LoadingTag.checkUpdate))) return;
-    final commonAction = ref.read(commonActionProvider.notifier);
-    final result = await globalState.loadingRun(
-      () async => (release: await commonAction.checkForUpdate()),
-      title: context.appLocalizations.checkUpdate,
-      tag: LoadingTag.checkUpdate,
-    );
-    if (result == null) return;
-    unawaited(
-      commonAction.checkUpdateResultHandle(data: result.release, isUser: true),
-    );
+    await ref.read(commonActionProvider.notifier).checkComponentUpdates(isUser: true);
   }
 
   Widget _buildLinkItem({
@@ -144,7 +134,6 @@ class AboutView extends ConsumerWidget {
                 : null,
           ),
           const SizedBox(height: 8),
-          if (system.isWindows) const CoreReleaseSection(),
           generateSection(
             title: appLocalizations.more,
             items: [

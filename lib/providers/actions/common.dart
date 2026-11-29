@@ -10,7 +10,7 @@ class CommonAction extends _$CommonAction {
   int _trafficCoreGeneration = 0;
   int _trafficScopeGeneration = 0;
   bool _trayOperationInProgress = false;
-  Future<bool>? _coreUpdate;
+  Future<bool>? _componentUpdate;
 
   @override
   void build() {
@@ -181,7 +181,7 @@ class CommonAction extends _$CommonAction {
 
   /// The provider's update manifest for this channel, when its header names
   /// one; it then stands in for GitHub as the update source.
-  Future<Map<String, dynamic>?> checkForUpdate() async {
+  Future<Map<String, dynamic>?> checkForUpdate({bool reportFailure = false}) async {
     final headers = ref.read(currentProfileProvider)?.headers;
     final manifestUrl = globalState.isPre
         ? headers?.preUpdateManifestUrl
@@ -212,6 +212,7 @@ class CommonAction extends _$CommonAction {
         'update manifest failed: ${compactError(error)}',
         logLevel: LogLevel.warning,
       );
+      if (reportFailure) rethrow;
       return null;
     }
   }
@@ -228,27 +229,7 @@ class CommonAction extends _$CommonAction {
 
   Future<bool> autoCheckUpdate() async {
     if (!ref.read(appSettingProvider).autoCheckUpdate) return false;
-    var offered = false;
-    try {
-      final res = await checkForUpdate();
-      if (ref.mounted && res != null &&
-          (res['_required'] == true ||
-              res['tag_name'] != ref.read(appSettingProvider).hiddenUpdate)) {
-        await checkUpdateResultHandle(data: res);
-        offered = true;
-      }
-    } catch (error) {
-      commonPrint.log(
-        'checkForUpdate failed: ${compactError(error)}',
-        logLevel: LogLevel.warning,
-      );
-    }
-    if (!ref.mounted || ref.read(systemActionProvider.notifier).isExiting) {
-      return offered;
-    }
-    // Same automatic update entry point and preference, no separate timer.
-    final coreOffered = await checkCoreUpdate();
-    return offered || coreOffered;
+    return checkComponentUpdates();
   }
 
   bool get _canUpdateCore => ref.mounted && system.isWindows &&
@@ -257,89 +238,156 @@ class CommonAction extends _$CommonAction {
       ref.read(coreStatusProvider) == CoreStatus.connected &&
       !ref.read(systemActionProvider.notifier).isExiting;
 
-  Future<bool> checkCoreUpdate({bool isUser = false}) {
-    if (!_canUpdateCore) return Future.value(false);
-    return _coreUpdate ??= _checkCoreUpdate(isUser: isUser).whenComplete(() {
-      _coreUpdate = null;
-    });
+  CoreReleaseUpdater _coreUpdater() => CoreReleaseUpdater(
+    downloader: UpdateDownloader(
+      root: () async => Directory(join(await appPath.homeDirPath, 'core-update-downloads')),
+    ),
+    helper: helperClient,
+  );
+
+  // Both manual and automatic checks share one in-flight operation.
+  Future<bool> checkComponentUpdates({bool isUser = false}) =>
+      _componentUpdate ??= _checkComponentUpdates(isUser: isUser).whenComplete(() {
+        _componentUpdate = null;
+      });
+
+  // Keep the old entry point compatible; it no longer opens a second check.
+  Future<bool> checkCoreUpdate({bool isUser = false}) =>
+      checkComponentUpdates(isUser: isUser);
+
+  Future<CoreReleaseOffer?> _findCoreUpdate(CoreReleaseUpdater updater) async {
+    if (!_canUpdateCore) throw StateError('Core unavailable');
+    final source = ref.read(currentProfileProvider)?.headers.coreUpdateManifestUrl
+        ?? defaultCoreManifestUrl;
+    final offer = await updater.check(url: source);
+    return await _isNewCoreOffer(offer) ? offer : null;
   }
 
-  Future<bool> _checkCoreUpdate({required bool isUser}) async {
+  Future<bool> _isNewCoreOffer(CoreReleaseOffer offer) async {
+    if (!_canUpdateCore) return false;
+    final journal = await coreReleaseSelection.read();
+    final identity = await _core.getCoreIdentity();
+    if (!_canUpdateCore) return false;
+    if (identity == null) throw StateError('Running core identity unavailable');
+    return isNewCoreRelease(offered: offer.manifest.version,
+      bundledMihomo: coreVersionDefine.isNotEmpty ? coreVersionDefine : bundledMihomoVersion,
+      runningIdentity: identity, committed: journal.current?.version);
+  }
+
+  Future<bool> _checkComponentUpdates({required bool isUser}) async {
     final ru = Intl.getCurrentLocale().split(RegExp(r'[-_]')).first == 'ru';
     String tr(String russian, String english) => ru ? russian : english;
-    final title = tr('Обновление ядра', 'Core update');
-    final updater = CoreReleaseUpdater(
-      downloader: UpdateDownloader(
-        root: () async => Directory(join(await appPath.homeDirPath, 'core-update-downloads')),
-      ),
-      helper: helperClient,
+    final updater = _coreUpdater();
+    Map<String, dynamic>? client;
+    CoreReleaseOffer? core;
+    String? clientError, coreError;
+    Future<void> clientCheck() async {
+      try {
+        client = await checkForUpdate(reportFailure: true);
+        if (!ref.mounted) return;
+        if (!isUser && client?['_required'] != true &&
+            client?['tag_name'] == ref.read(appSettingProvider).hiddenUpdate) client = null;
+        if (client != null && (client!['body'] as String? ?? '').trim().isEmpty) {
+          final notes = await fetchPublishedReleaseNotes(
+            repository: repository, tag: client!['tag_name'] as String,
+            downloader: UpdateDownloader(root: _updateCacheRoot));
+          client = {...client!, 'body': notes};
+        }
+      } catch (error) {
+        clientError = compactError(error);
+      }
+    }
+    Future<void> coreCheck() async {
+      if (!system.isWindows) return;
+      try { core = await _findCoreUpdate(updater); }
+      catch (error) { coreError = compactError(error); }
+    }
+    String? coreNotes;
+    Future<bool> check() async {
+      await Future.wait([clientCheck(), coreCheck()]);
+      if (core != null) {
+        coreNotes = await fetchPublishedReleaseNotes(
+          repository: 'geliopat/Clash.Meta', tag: 'flclashz-core-${core!.manifest.version.value}',
+          downloader: updater.downloader);
+      }
+      return true;
+    }
+    if (isUser) {
+      await globalState.loadingRun(check,
+        title: currentAppLocalizations.checkUpdate, tag: LoadingTag.checkUpdate);
+    } else {
+      await check();
+    }
+    if (!ref.mounted || ref.read(systemActionProvider.notifier).isExiting) return false;
+    final clientOffer = client;
+    final coreOffer = core;
+    final unavailable = tr('Описание релиза недоступно.', 'Release notes unavailable.');
+    final errors = [
+      if (clientError != null) tr('Не удалось проверить клиент: $clientError', 'Client check failed: $clientError'),
+      if (coreError != null) tr('Не удалось проверить ядро: $coreError', 'Core check failed: $coreError'),
+    ];
+    if (clientOffer == null && coreOffer == null) {
+      if (isUser) await dialogs.showAlert(title: currentAppLocalizations.checkUpdate,
+        message: TextSpan(text: errors.isEmpty
+          ? tr('Установлены актуальные версии.', 'All components are up to date.')
+          : errors.join('\n')));
+      return false;
+    }
+    // A single confirmation presents each available component separately.
+    final approved = await dialogs.showMessage(
+      title: tr('Обновления FlClashZ', 'FlClashZ updates'),
+      message: TextSpan(children: [
+        if (clientOffer != null) ...[
+          TextSpan(text: 'FlClashZ ${clientOffer['tag_name']}\n',
+            style: const TextStyle(fontWeight: FontWeight.w600)),
+          TextSpan(text: '${clientOffer['body'] ?? unavailable}\n\n'),
+        ],
+        if (coreOffer != null) ...[
+          TextSpan(text: 'FlClashZ Core ${coreOffer.manifest.version.value}\n',
+            style: const TextStyle(fontWeight: FontWeight.w600)),
+          TextSpan(text: '${coreNotes ?? unavailable}\n\n'),
+        ],
+        if (errors.isNotEmpty) TextSpan(text: errors.join('\n')),
+      ]),
+      confirmText: tr('Обновить', 'Update'),
+      cancelable: clientOffer?['_required'] != true,
+      dismissible: clientOffer?['_required'] != true,
     );
+    if (approved != true || !ref.mounted) return true;
+    // The core goes first: the client installer may exit the application.
+    // A failed core update must not discard the independently approved client.
+    if (coreOffer != null) await _installCoreOffer(updater, coreOffer, ru: ru);
+    if (clientOffer != null && ref.mounted &&
+        !ref.read(systemActionProvider.notifier).isExiting) {
+      await checkUpdateResultHandle(data: clientOffer, isUser: isUser);
+    }
+    return true;
+  }
+
+  Future<void> _installCoreOffer(CoreReleaseUpdater updater, CoreReleaseOffer offer,
+      {required bool ru}) async {
     PreparedCoreRelease? prepared;
     try {
-      final source = ref.read(currentProfileProvider)?.headers.coreUpdateManifestUrl
-          ?? defaultCoreManifestUrl;
-      final offer = await updater.check(url: source);
-      final journal = await coreReleaseSelection.read();
-      if (!_canUpdateCore) return false;
-      final raw = coreVersionDefine.isNotEmpty ? coreVersionDefine : bundledMihomoVersion;
-      final identity = await _core.getCoreIdentity();
-      if (!_canUpdateCore) return false;
-      if (identity == null) throw StateError('Running core identity unavailable');
-      final version = offer.manifest.version;
-      if (!isNewCoreRelease(offered: version, bundledMihomo: raw,
-          runningIdentity: identity, committed: journal.current?.version)) {
-        if (isUser) {
-          await dialogs.showAlert(
-            title: title,
-            message: TextSpan(text: tr('Обновлений ядра нет', 'No core updates')),
-          );
-        }
-        return false;
-      }
-      final approved = await dialogs.showMessage(
-        title: title,
-        message: TextSpan(text: tr(
-          'Доступна версия ${version.value}. Установить и перезапустить ядро?',
-          'Version ${version.value} is available. Install and restart the core?',
-        )),
-        confirmText: tr('Обновить', 'Update'),
-      );
-      if (approved != true || !_canUpdateCore) return true;
-      // The core may have restarted while the confirmation was open.
-      final current = await coreReleaseSelection.read();
-      final liveIdentity = await _core.getCoreIdentity();
-      if (!_canUpdateCore || liveIdentity == null ||
-          !isNewCoreRelease(offered: version, bundledMihomo: raw,
-            runningIdentity: liveIdentity, committed: current.current?.version)) return false;
+      if (!await _isNewCoreOffer(offer)) return;
       await globalState.loadingRun(() async {
         prepared = await updater.downloadOffer(offer);
-        if (!_canUpdateCore) return false;
+        if (!await _isNewCoreOffer(offer)) return false;
         final manifest = await updater.stage(prepared!);
-        if (!_canUpdateCore) return false;
+        if (!await _isNewCoreOffer(offer)) return false;
         final ok = await ref.read(coreActionProvider.notifier).activateCoreRelease(manifest);
-        if (ref.mounted) {
-          dialogs.showNotifier(ok
-              ? tr('Ядро обновлено: ${version.value}', 'Core updated: ${version.value}')
-              : tr('Обновление ядра не применено', 'Core update not applied'));
-        }
+        if (ref.mounted) dialogs.showNotifier(ok
+          ? (ru ? 'Ядро обновлено: ${manifest.version.value}' : 'Core updated: ${manifest.version.value}')
+          : (ru ? 'Обновление ядра не применено' : 'Core update not applied'));
         return ok;
-      }, title: title, tag: null);
-      return true;
+      }, title: ru ? 'Обновление ядра' : 'Core update', tag: null);
     } catch (error) {
       commonPrint.log('Core update: ${compactError(error)}', logLevel: LogLevel.warning);
-      if (isUser && ref.mounted) {
-        await dialogs.showAlert(title: title, message: TextSpan(text: tr(
-          'Ошибка обновления ядра: ${compactError(error)}',
-          'Core update failed: ${compactError(error)}',
-        )));
-      }
-      return false;
+      if (ref.mounted) await dialogs.showAlert(
+        title: ru ? 'Ошибка обновления ядра' : 'Core update failed',
+        message: TextSpan(text: compactError(error)));
     } finally {
-      try {
-        await prepared?.dispose();
-      } catch (error) {
-        commonPrint.log('Core update cleanup: ${compactError(error)}', logLevel: LogLevel.warning);
-      }
+      try { await prepared?.dispose(); }
+      catch (error) { commonPrint.log('Core update cleanup: ${compactError(error)}', logLevel: LogLevel.warning); }
     }
   }
 
