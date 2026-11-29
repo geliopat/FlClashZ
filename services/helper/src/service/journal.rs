@@ -72,7 +72,7 @@ pub(super) fn read() -> io::Result<String> {
     let dir = DIRECTORY
         .get()
         .ok_or_else(|| io::Error::other("Journal unavailable"))?;
-    let _guard = IO_LOCK.lock().unwrap_or_else(|error| error.into_inner());
+    let guard = IO_LOCK.lock().unwrap_or_else(|error| error.into_inner());
     let mut bytes = Vec::new();
     for index in (0..FILE_COUNT).rev() {
         match File::open(file_path(dir, index)) {
@@ -89,7 +89,12 @@ pub(super) fn read() -> io::Result<String> {
             Err(error) => return Err(error),
         }
     }
-    Ok(String::from_utf8_lossy(&bytes).into_owned())
+    // The snapshot is complete; decoding cannot affect the archive on disk.
+    drop(guard);
+    Ok(match String::from_utf8(bytes) {
+        Ok(content) => content,
+        Err(error) => String::from_utf8_lossy(error.as_bytes()).into_owned(),
+    })
 }
 
 #[cfg(test)]

@@ -532,6 +532,7 @@ struct ManagedZapret {
     strategy_id: String,
     engine: String,
     mode: super::zapret::ZapretLaunchMode,
+    debug: bool,
     infrastructure: super::zapret::ZapretInfrastructure,
     args: Vec<String>,
 }
@@ -1244,6 +1245,7 @@ fn launch_zapret(
                 let same_strategy = managed.as_ref().is_some_and(|active| {
                     active.strategy_id == strategy_id
                         && active.mode == mode
+                        && active.debug == debug
                         && &active.infrastructure == infrastructure
                 });
                 if same_strategy {
@@ -1434,6 +1436,7 @@ fn launch_zapret(
         strategy_id: strategy_id.clone(),
         engine: engine.clone(),
         mode,
+        debug,
         infrastructure: infrastructure.clone(),
         args: args.clone(),
     });
@@ -2646,13 +2649,15 @@ impl ShutdownDrain {
 
 pub(super) fn release_managed_core_on_shutdown() {
     SHUTTING_DOWN.store(true, Ordering::SeqCst);
-    let mut managed = lock_surviving_poison(&MANAGED_CORE);
-    if let Err(error) = release_managed_core(&mut managed) {
-        log_message(format!(
-            "Helper could not stop the managed Core on shutdown: {error}"
-        ));
+    {
+        let mut managed = lock_surviving_poison(&MANAGED_CORE);
+        if let Err(error) = release_managed_core(&mut managed) {
+            log_message(format!(
+                "Helper could not stop the managed Core on shutdown: {error}"
+            ));
+        }
     }
-    #[cfg(windows)]
+    #[cfg(windows)
     {
         let _operation = lock_surviving_poison(&ZAPRET_OPERATION);
         *lock_surviving_poison(&ZAPRET_INTENT) = None;
