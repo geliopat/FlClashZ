@@ -214,16 +214,21 @@ final class CoreReleaseManifest {
 
   /// Use only on a private staging file; the privileged verifier repeats this
   /// check before execution. Do not treat the result as a persistent file lease.
-  Future<void> verifyBinary(File file) async {
+  Future<void> verifyBinary(File file, {void Function()? checkCancelled}) async {
+    checkCancelled?.call();
     if (await file.length() != size) {
       throw const FormatException('Core binary size mismatch');
     }
     var read = 0;
     final digest = await sha256.bind(file.openRead().map((chunk) {
+      // Stop reading a large executable as soon as its owner cancels.
+      // This does not weaken the size or digest checks on successful reads.
+      checkCancelled?.call();
       read += chunk.length;
       if (read > size) throw const FormatException('Core binary too large');
       return chunk;
     })).first;
+    checkCancelled?.call();
     if (read != size || digest.toString() != hash) {
       throw const FormatException('Core binary hash mismatch');
     }

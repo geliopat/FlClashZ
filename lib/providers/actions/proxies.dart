@@ -744,9 +744,7 @@ class ProxiesAction extends _$ProxiesAction {
     List<_DelayTestBatch> batches,
   ) {
     final groups = ref.read(groupsProvider);
-    final selectedMap = ref.read(
-      currentProfileProvider.select((state) => state?.selectedMap ?? {}),
-    );
+    final selectedMap = ref.read(selectedMapProvider);
     final seen = <String>{};
     final targets = <_DelayTestTarget>[];
     for (final batch in batches) {

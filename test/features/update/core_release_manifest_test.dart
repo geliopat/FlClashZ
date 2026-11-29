@@ -77,6 +77,26 @@ void main() {
     }
   });
 
+  test('cancelled verification stops before accepting a valid executable', () async {
+    final verified = await verify();
+    final directory = await Directory.systemTemp.createTemp('core_verify_cancel_');
+    try {
+      final file = File('${directory.path}/FlClashCore.exe');
+      await file.writeAsBytes(binary);
+      var checks = 0;
+      final cancelled = StateError('cancelled');
+      await expectLater(verified.verifyBinary(file, checkCancelled: () {
+        if (++checks == 2) throw cancelled;
+      }), throwsA(same(cancelled)));
+      expect(checks, 2);
+      // Cancellation never changes the file or makes verification optional.
+      await verified.verifyBinary(file);
+      expect(await file.readAsBytes(), binary);
+    } finally {
+      await directory.delete(recursive: true);
+    }
+  });
+
   test('rejects changed signed provenance and incompatible IPC', () async {
     manifest['hostRevision'] = List.filled(40, 'c').join();
     await expectLater(verify(), throwsFormatException);

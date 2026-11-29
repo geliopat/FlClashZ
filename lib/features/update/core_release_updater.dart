@@ -103,9 +103,9 @@ final class CoreReleaseUpdater {
     final prepared = PreparedCoreRelease._(manifest, bytes, file, true);
     try {
       onVerifying?.call();
-      if (cancelToken?.isCancelled == true) throw cancelToken!.cancelError!;
-      await manifest.verifyBinary(file);
-      if (cancelToken?.isCancelled == true) throw cancelToken!.cancelError!;
+      await manifest.verifyBinary(file, checkCancelled: () {
+        if (cancelToken?.isCancelled == true) throw cancelToken!.cancelError!;
+      });
       return prepared;
     } catch (_) {
       await prepared.dispose();

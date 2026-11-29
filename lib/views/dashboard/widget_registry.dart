@@ -138,12 +138,14 @@ List<DashboardWidget> windowsDashboardCards(
 ) {
   final seen = <DashboardWidget>{};
   var groupsSeen = false;
-  return [
-    for (final widget in widgets)
-      if (seen.add(widget))
-        if (!providerMode || !isCompactGroupAlias(widget))
-          widget
-        else if (!groupsSeen)
-          (() { groupsSeen = true; return widget; })(),
-  ];
+  final result = <DashboardWidget>[];
+  for (final widget in widgets) {
+    if (!seen.add(widget)) continue;
+    if (providerMode && isCompactGroupAlias(widget)) {
+      if (groupsSeen) continue;
+      groupsSeen = true;
+    }
+    result.add(widget);
+  }
+  return result;
 }

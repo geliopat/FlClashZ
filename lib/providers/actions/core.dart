@@ -313,6 +313,11 @@ class CoreAction extends _$CoreAction {
     // Wait out an earlier restart before the first trial selection is visible.
     await _restartOperation?.catchError((_) => false);
     if (_exiting) return false;
+    // The mode may have changed while waiting for the previous restart.
+    // Do not admit a new privileged trial in safe mode.
+    if (safeModeBuild || ref.read(safeModeProvider)) {
+      throw StateError('Independent core updates require normal Windows mode');
+    }
     final setup = ref.read(setupActionProvider.notifier);
     final running = setup.requestedRunning ?? ref.read(isStartProvider);
     final id = recoveryJournal.begin('Mihomo', restore ? 'core-rollback' : 'core-update');
