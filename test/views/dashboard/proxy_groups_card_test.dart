@@ -86,6 +86,7 @@ void main() {
     double? width,
     double height = 420,
     double textScale = 1,
+    bool active = true,
     Widget card = const ProxyGroupsCard(),
   }) async {
     container.read(viewSizeProvider.notifier).value = size;
@@ -109,7 +110,7 @@ void main() {
                 child: DashboardDensityScope(
                   density: density,
                   scale: textScale,
-                  child: card,
+                  child: PageActivityScope(isActive: active, child: card),
                 ),
               ),
             ),
@@ -187,6 +188,31 @@ void main() {
     expect(find.text('203.0.113.9'), findsNothing);
     expect(ips.watched, isEmpty);
     expect(ips.requests, ['Node']);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('compact group IP subscriptions stop on a hidden page and resume on return', (tester) async {
+    container.listen(runTimeProvider, (_, _) {});
+    container.read(runTimeProvider.notifier).value = 1;
+    container.read(appSettingProvider.notifier).update(
+      (state) => state.copyWith(hideIp: false),
+    );
+    container.read(groupsProvider.notifier).value = [
+      _group('Root', ['Node'], now: 'Node'),
+    ];
+    Future<void> show(bool active) => pumpCard(tester,
+      density: DashboardDensity.mobile, active: active,
+      card: const CompactServerGroupsCard());
+    await show(true);
+    final ips = container.read(outboundIpProbeProvider.notifier) as _CompactIps;
+    expect(ips.watched, {'Node'});
+    expect(find.text('203.0.113.9'), findsOneWidget);
+    await show(false);
+    expect(ips.watched, isEmpty);
+    expect(find.text('203.0.113.9'), findsNothing);
+    await show(true);
+    expect(ips.watched, {'Node'});
+    expect(ips.requests, ['Node', 'Node']);
     expect(tester.takeException(), isNull);
   });
 

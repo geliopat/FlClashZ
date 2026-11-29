@@ -343,6 +343,8 @@ class CompactServerGroupsCard extends ConsumerWidget {
     final hideIp = ref.watch(appSettingProvider.select((s) => s.hideIp));
     final connected = ref.watch(coreStatusProvider) == CoreStatus.connected;
     final running = ref.watch(isStartProvider);
+    final active = PageActivityScope.isActiveOf(context) &&
+        TickerMode.valuesOf(context).enabled;
     return DashboardCard(
       semanticLabel: context.appLocalizations.proxyGroup,
       child: Column(mainAxisSize: MainAxisSize.min,
@@ -357,7 +359,7 @@ class CompactServerGroupsCard extends ConsumerWidget {
             child: Text(context.appLocalizations.proxyGroupsAfterStart)),
           for (final group in groups)
             _CompactGroupRow(key: ValueKey(group.name), group: group,
-              showIp: !hideIp && running && connected),
+              showIp: active && !hideIp && running && connected),
         ],
       ),
     );

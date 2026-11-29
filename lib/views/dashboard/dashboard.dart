@@ -380,7 +380,7 @@ class _AdaptiveCards extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scale = DashboardDensityScope.scaleOf(context);
     final cards = widgets;
-    final labels = <String>[];
+    final labels = <String>{};
     if (widgets.contains(DashboardWidget.profiles)) {
       labels.add(ref.watch(currentProfileProvider.select((p) => p?.realLabel)) ?? '');
     }
@@ -417,6 +417,8 @@ class _AdaptiveCards extends ConsumerWidget {
       textScaler: MediaQuery.textScalerOf(context), maxLines: 1);
     try {
       for (final label in labels) {
+        if (preferred >= 640 * scale) break;
+        if (label.isEmpty) continue;
         painter.text = TextSpan(text: label, style: const TextStyle(fontSize: 14));
         painter.layout();
         preferred = math.max(preferred, painter.width + 130 * scale);
