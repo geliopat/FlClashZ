@@ -538,6 +538,24 @@ void main() {
     expect(container.read(_probeProvider).entryOf('b').value, 'new');
   });
 
+  test('late auxiliary result preserves an already settled fresh answer', () async {
+    final container = build();
+    final probe = container.read(_probeProvider.notifier);
+    probe.watch('b');
+    await pumpEventQueue();
+    probe.answer({'b': const ProbeAnswer(value: 'current', coreEpoch: 1,
+      routeVersion: 1, hits: [RouteHit(host: 'b.example:443', exit: 'b.example:443')])});
+    await pumpEventQueue();
+
+    probe.watch('a');
+    await pumpEventQueue();
+    probe.answer({'a': _ok('a.example:443'), 'b': _ok('b.example:443')});
+    await pumpEventQueue();
+    expect(probe.calls, ['b', 'a']);
+    expect(container.read(_probeProvider).entryOf('b').value, 'current');
+    expect(container.read(_probeProvider).entryOf('b').phase, ProbePhase.fresh);
+  });
+
   test('route check cannot settle a replacement entry with the same stamp', () async {
     final container = build();
     final probe = container.read(_probeProvider.notifier);

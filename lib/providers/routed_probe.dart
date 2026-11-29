@@ -344,7 +344,14 @@ mixin RoutedProbe<K, V>
         continue;
       }
       final stamp = _stampOf(answer, route);
-      if (!current.isFresh(stamp) || (_inFlight[other] ?? 0) > run) {
+      final existing = entries[other];
+      final activeRun = _inFlight[other];
+      // Do not cancel an explicit refresh or overwrite a settled fresh
+      // answer with an auxiliary result whose ordering is unknown.
+      if (!current.isFresh(stamp) || (activeRun ?? 0) > run ||
+          _due[other]?.forced == true ||
+          (activeRun == null && existing?.phase == ProbePhase.fresh &&
+              existing?.stamp != null && current.isFresh(existing!.stamp!))) {
         continue;
       }
       _staleUnder.remove(other);
