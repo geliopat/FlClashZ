@@ -50,12 +50,24 @@ final class CoreReleaseUpdater {
     if (uri == null || !isAllowedUpdateUri(uri, hosts: _hosts(uri))) {
       throw const UpdateException(UpdateErrorKind.untrustedHost, 'Core manifest URL');
     }
-    final bytes = await downloader.fetchBytes(
-      uri, limit: coreManifestMaxBytes, hosts: _hosts(uri),
-      cancelToken: cancelToken,
-    );
-    final manifest = await CoreReleaseManifest.verify(bytes);
-    return CoreReleaseOffer._(manifest, bytes);
+    // Bound the whole manifest retrieval, including slow bodies and redirects.
+    // Do not cancel a caller-owned token when this check alone times out.
+    final token = CancelToken();
+    if (cancelToken != null) {
+      unawaited(cancelToken.whenCancel.then((error) => token.cancel(error)));
+    }
+    final deadline = Timer(const Duration(seconds: 20),
+        () => token.cancel('core manifest deadline'));
+    try {
+      final bytes = await downloader.fetchBytes(
+        uri, limit: coreManifestMaxBytes, hosts: _hosts(uri),
+        cancelToken: token,
+      );
+      final manifest = await CoreReleaseManifest.verify(bytes);
+      return CoreReleaseOffer._(manifest, bytes);
+    } finally {
+      deadline.cancel();
+    }
   }
 
   Future<PreparedCoreRelease> download({

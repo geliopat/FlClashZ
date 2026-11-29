@@ -11,9 +11,18 @@ class CommonAction extends _$CommonAction {
   int _trafficScopeGeneration = 0;
   bool _trayOperationInProgress = false;
   Future<bool>? _componentUpdate;
+  bool _componentUpdateManual = false;
+  int _updateSourceGeneration = 0;
 
   @override
   void build() {
+    ref.listen(currentProfileProvider.select((profile) => (
+      profile?.headers.updateManifestUrl,
+      profile?.headers.preUpdateManifestUrl,
+      profile?.headers.coreUpdateManifestUrl,
+    )), (previous, next) {
+      if (previous != next) _updateSourceGeneration++;
+    });
     ref.listen(coreStatusProvider, (previous, next) {
       if (previous != next) _trafficCoreGeneration++;
     });
@@ -246,10 +255,15 @@ class CommonAction extends _$CommonAction {
   );
 
   // Both manual and automatic checks share one in-flight operation.
-  Future<bool> checkComponentUpdates({bool isUser = false}) =>
-      _componentUpdate ??= _checkComponentUpdates(isUser: isUser).whenComplete(() {
-        _componentUpdate = null;
-      });
+  Future<bool> checkComponentUpdates({bool isUser = false}) {
+    // A manual click during an automatic check joins the same operation
+    // but must still get manual feedback, including a previously hidden offer.
+    _componentUpdateManual = _componentUpdateManual || isUser;
+    return _componentUpdate ??= _checkComponentUpdates().whenComplete(() {
+      _componentUpdate = null;
+      _componentUpdateManual = false;
+    });
+  }
 
   // Keep the old entry point compatible; it no longer opens a second check.
   Future<bool> checkCoreUpdate({bool isUser = false}) =>
@@ -274,7 +288,10 @@ class CommonAction extends _$CommonAction {
       runningIdentity: identity, committed: journal.current?.version);
   }
 
-  Future<bool> _checkComponentUpdates({required bool isUser}) async {
+  Future<bool> _checkComponentUpdates() async {
+    final sourceGeneration = _updateSourceGeneration;
+    bool current() => ref.mounted && sourceGeneration == _updateSourceGeneration &&
+        !ref.read(systemActionProvider.notifier).isExiting;
     final ru = Intl.getCurrentLocale().split(RegExp(r'[-_]')).first == 'ru';
     String tr(String russian, String english) => ru ? russian : english;
     final updater = _coreUpdater();
@@ -284,9 +301,7 @@ class CommonAction extends _$CommonAction {
     Future<void> clientCheck() async {
       try {
         client = await checkForUpdate(reportFailure: true);
-        if (!ref.mounted) return;
-        if (!isUser && client?['_required'] != true &&
-            client?['tag_name'] == ref.read(appSettingProvider).hiddenUpdate) client = null;
+        if (!current()) return;
         if (client != null && (client!['body'] as String? ?? '').trim().isEmpty) {
           final notes = await fetchPublishedReleaseNotes(
             repository: repository, tag: client!['tag_name'] as String,
@@ -305,20 +320,29 @@ class CommonAction extends _$CommonAction {
     String? coreNotes;
     Future<bool> check() async {
       await Future.wait([clientCheck(), coreCheck()]);
-      if (core != null) {
+      if (current() && core != null) {
         coreNotes = await fetchPublishedReleaseNotes(
           repository: 'geliopat/Clash.Meta', tag: 'flclashz-core-${core!.manifest.version.value}',
           downloader: updater.downloader);
       }
       return true;
     }
-    if (isUser) {
+    if (_componentUpdateManual) {
       await globalState.loadingRun(check,
         title: currentAppLocalizations.checkUpdate, tag: LoadingTag.checkUpdate);
     } else {
       await check();
     }
-    if (!ref.mounted || ref.read(systemActionProvider.notifier).isExiting) return false;
+    if (!current()) {
+      if (ref.mounted && _componentUpdateManual && !ref.read(systemActionProvider.notifier).isExiting) {
+        dialogs.showNotifier(tr('Источник обновлений изменился. Повторите проверку.',
+            'Update source changed. Check again.'));
+      }
+      return false;
+    }
+    final isUser = _componentUpdateManual;
+    if (!isUser && client?['_required'] != true &&
+        client?['tag_name'] == ref.read(appSettingProvider).hiddenUpdate) client = null;
     final clientOffer = client;
     final coreOffer = core;
     final unavailable = tr('Описание релиза недоступно.', 'Release notes unavailable.');
@@ -353,27 +377,26 @@ class CommonAction extends _$CommonAction {
       cancelable: clientOffer?['_required'] != true,
       dismissible: clientOffer?['_required'] != true,
     );
-    if (approved != true || !ref.mounted) return true;
+    if (approved != true || !current()) return true;
     // The core goes first: the client installer may exit the application.
     // A failed core update must not discard the independently approved client.
-    if (coreOffer != null) await _installCoreOffer(updater, coreOffer, ru: ru);
-    if (clientOffer != null && ref.mounted &&
-        !ref.read(systemActionProvider.notifier).isExiting) {
+    if (coreOffer != null) await _installCoreOffer(updater, coreOffer, ru: ru, current: current);
+    if (clientOffer != null && current()) {
       await checkUpdateResultHandle(data: clientOffer, isUser: isUser, approved: true);
     }
     return true;
   }
 
   Future<void> _installCoreOffer(CoreReleaseUpdater updater, CoreReleaseOffer offer,
-      {required bool ru}) async {
+      {required bool ru, required bool Function() current}) async {
     PreparedCoreRelease? prepared;
     try {
-      if (!await _isNewCoreOffer(offer)) return;
+      if (!current() || !await _isNewCoreOffer(offer) || !current()) return;
       await globalState.loadingRun(() async {
         prepared = await updater.downloadOffer(offer);
-        if (!await _isNewCoreOffer(offer)) return false;
+        if (!current() || !await _isNewCoreOffer(offer) || !current()) return false;
         final manifest = await updater.stage(prepared!);
-        if (!await _isNewCoreOffer(offer)) return false;
+        if (!current() || !await _isNewCoreOffer(offer) || !current()) return false;
         final ok = await ref.read(coreActionProvider.notifier).activateCoreRelease(manifest);
         if (ref.mounted) dialogs.showNotifier(ok
           ? (ru ? 'Ядро обновлено: ${manifest.version.value}' : 'Core updated: ${manifest.version.value}')
