@@ -26,6 +26,7 @@ const (
 
 type ProxySpeedRequest struct {
 	ProxyName string `json:"proxy-name"`
+	RequestID string `json:"request-id,omitempty"`
 	Service string `json:"service"`
 	DownloadURL string `json:"download-url"`
 	Streams int `json:"streams"`
@@ -47,6 +48,52 @@ type ProxySpeedResult struct {
 // One measurement at a time across the core, including independent UI calls.
 var speedTestLock sync.Mutex
 
+// Cancellation is scoped to a single request; a delayed stop must never
+// cancel the next measurement. Remember a bounded set of early stops because
+// IPC dispatch runs handlers concurrently.
+type speedCancellation struct {
+    mu sync.Mutex
+    id string
+    cancel context.CancelFunc
+    stopped map[string]struct{}
+    order []string
+}
+
+var speedCancels speedCancellation
+
+func (s *speedCancellation) begin(id string) (context.Context, func()) {
+    s.mu.Lock()
+    defer s.mu.Unlock()
+    ctx, cancel := context.WithCancel(context.Background())
+    if _, stopped := s.stopped[id]; id != "" && stopped { cancel() }
+    s.id, s.cancel = id, cancel
+    return ctx, func() {
+        s.mu.Lock()
+        defer s.mu.Unlock()
+        cancel()
+        s.id, s.cancel = "", nil
+    }
+}
+
+func (s *speedCancellation) stop(id string) bool {
+    if id == "" || len(id) > 128 { return false }
+    s.mu.Lock()
+    defer s.mu.Unlock()
+    if s.id == id && s.cancel != nil { s.cancel(); return true }
+    if s.stopped == nil { s.stopped = make(map[string]struct{}) }
+    if _, exists := s.stopped[id]; !exists {
+        s.stopped[id] = struct{}{}
+        s.order = append(s.order, id)
+        if len(s.order) > 256 {
+            delete(s.stopped, s.order[0])
+            s.order = s.order[1:]
+        }
+    }
+    return true
+}
+
+func cancelSpeedTest(id string) bool { return speedCancels.stop(id) }
+
 func handleSpeedTest(params *ProxySpeedRequest) *ProxySpeedResult {
 	failed := func(err string) *ProxySpeedResult {
 		return &ProxySpeedResult{DownloadError: err, UploadError: err}
@@ -55,6 +102,10 @@ func handleSpeedTest(params *ProxySpeedRequest) *ProxySpeedResult {
 		return failed("busy")
 	}
 	defer speedTestLock.Unlock()
+    if len(params.RequestID) > 128 { return failed("invalid-request-id") }
+    ctx, finish := speedCancels.begin(params.RequestID)
+    defer finish()
+    if ctx.Err() != nil { return failed("cancelled") }
 	proxy, direct, err := resolveSpeedRoute(lookupProxy(params.ProxyName))
 	if err != nil { return failed(err.Error()) }
 	dialer := &probeDialer{proxy: proxy}
@@ -102,10 +153,11 @@ func handleSpeedTest(params *ProxySpeedRequest) *ProxySpeedResult {
 		down = fmt.Sprintf("https://speed.cloudflare.com/__down?bytes=%d", speedDownloadBytes)
 		up = "https://speed.cloudflare.com/__up"
 	case "yandex":
-		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		down, up, err = yandexSpeedURLs(ctx, client)
+		discoveryCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+		down, up, err = yandexSpeedURLs(discoveryCtx, client)
 		cancel()
 		if err != nil {
+			if ctx.Err() != nil { return failed("cancelled") }
 			return failed("discovery")
 		}
 		multipart = true
@@ -123,16 +175,18 @@ func handleSpeedTest(params *ProxySpeedRequest) *ProxySpeedResult {
 	result := &ProxySpeedResult{}
 	if options.direction != "upload" {
 		if !validSpeedURL(down) { result.DownloadError = "invalid-url" } else {
-			result.Download, result.DownloadBytes, result.DownloadError = measureSpeedPhase(client, service, down, false, false, options)
+			result.Download, result.DownloadBytes, result.DownloadError = measureSpeedPhaseContext(ctx, client, service, down, false, false, options)
 		}
 	}
+	if ctx.Err() != nil { return failed("cancelled") }
 	if options.direction != "download" {
 		if service == "cachefly" { result.UploadError = "unsupported" } else if !validSpeedURL(up) {
 			result.UploadError = "invalid-url"
 		} else {
-			result.Upload, result.UploadBytes, result.UploadError = measureSpeedPhase(client, service, up, true, multipart, options)
+			result.Upload, result.UploadBytes, result.UploadError = measureSpeedPhaseContext(ctx, client, service, up, true, multipart, options)
 		}
 	}
+	if ctx.Err() != nil { return failed("cancelled") }
 	return result
 }
 

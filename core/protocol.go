@@ -35,6 +35,7 @@ const (
 	resetTrafficMethod     CoreMethod = "resetTraffic"
 	asyncTestDelayMethod   CoreMethod = "asyncTestDelay"
 	speedTestMethod        CoreMethod = "speedTest"
+	cancelSpeedTestMethod  CoreMethod = "cancelSpeedTest"
 
 	outboundIpMethod               CoreMethod = "outboundIp"
 	serviceCheckMethod             CoreMethod = "serviceCheck"

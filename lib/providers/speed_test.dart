@@ -158,27 +158,39 @@ final speedTestProvider = NotifierProvider<SpeedTestController, SpeedTestState>(
 
 class SpeedTestController extends Notifier<SpeedTestState> {
   int _generation = 0;
+  String? _activeRequestId;
+  bool _stopping = false;
   @override
   SpeedTestState build() {
     ref.listen(currentProfileIdProvider, (_, _) => _invalidate());
     ref.listen(coreStatusProvider, (_, status) {
-      if (status != CoreStatus.connected) _invalidate();
+      if (status != CoreStatus.connected) stop();
     });
     ref.listen(speedTestSettingsProvider, (_, _) => stop());
     return const SpeedTestState();
   }
 
   void _invalidate() {
-    _generation++;
+    stop();
     state = SpeedTestState(busy: state.busy);
   }
 
-  // Stop queued probes; Z4 has no active speed-test cancellation RPC.
-  // Keep the in-flight slot occupied until it actually returns.
   void stop() {
-    if (!state.busy) return;
+    if (!state.busy || _stopping) return;
+    _stopping = true;
     _generation++;
+    final id = _activeRequestId;
     state = SpeedTestState(running: state.running, results: state.results, busy: true);
+    if (id != null) unawaited(_cancelActive(id));
+  }
+
+  Future<void> _cancelActive(String id) async {
+    try {
+      await ref.read(coreHandlerProvider).cancelSpeedTest(id);
+    } catch (_) {
+      // Older independent cores do not know this additive IPC method.
+      // The queue stays stopped; don't release its slot before it returns.
+    }
   }
 
   Future<void> testAll() => _run(speedTestTargets(ref.read(groupsProvider)));
@@ -218,6 +230,7 @@ class SpeedTestController extends Notifier<SpeedTestState> {
     }
     final settings = ref.read(speedTestSettingsProvider);
     final generation = ++_generation;
+    _stopping = false;
     final pending = {...targets};
     final results = {...state.results};
     state = SpeedTestState(pending: {...pending}, results: {...results}, busy: true);
@@ -227,10 +240,13 @@ class SpeedTestController extends Notifier<SpeedTestState> {
         state = SpeedTestState(pending: {...pending}, running: name,
             results: {...results}, busy: true);
         ProxySpeedResult? result;
+        final id = generateRandomSecret(32);
+        _activeRequestId = id;
         try {
           result = await ref.read(coreHandlerProvider).speedTest(
             ProxySpeedRequest(
               proxyName: name,
+              requestId: id,
               service: name == 'DIRECT' ? 'yandex' : vpnSpeedService(settings.service).name,
               downloadUrl: settings.downloadUrl,
               uploadUrl: settings.uploadUrl,
@@ -242,6 +258,8 @@ class SpeedTestController extends Notifier<SpeedTestState> {
           );
         } catch (_) {
           result = null;
+        } finally {
+          _activeRequestId = null;
         }
         if (!ref.mounted || generation != _generation) break;
         pending.remove(name);
@@ -251,6 +269,7 @@ class SpeedTestController extends Notifier<SpeedTestState> {
         state = SpeedTestState(pending: {...pending}, results: {...results}, busy: true);
       }
     } finally {
+      _stopping = false;
       if (ref.mounted) state = SpeedTestState(results: state.results);
     }
   }

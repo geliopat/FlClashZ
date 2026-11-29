@@ -74,7 +74,11 @@ func speedDownloadEndpoint(service, endpoint string, size int64) (string,int64) 
 }
 
 func measureSpeedPhase(client *http.Client, service, endpoint string, upload, multipart bool, options speedOptions) (*float64,int64,string) {
-	ctx,cancel := context.WithTimeout(context.Background(),time.Duration(options.seconds)*time.Second)
+    return measureSpeedPhaseContext(context.Background(), client, service, endpoint, upload, multipart, options)
+}
+
+func measureSpeedPhaseContext(parent context.Context, client *http.Client, service, endpoint string, upload, multipart bool, options speedOptions) (*float64,int64,string) {
+	ctx,cancel := context.WithTimeout(parent,time.Duration(options.seconds)*time.Second)
 	defer cancel()
 	remaining := options.maxBytes
 	var measured int64
@@ -120,6 +124,7 @@ func measureSpeedPhase(client *http.Client, service, endpoint string, upload, mu
 			if s.last.After(last) { last=s.last }
 			total += s.bytes
 		}
+		if parent.Err() != nil { return nil, measured, "cancelled" }
 		if failed {
 			// A mixed wave is not a valid aggregate throughput sample. Never
 			// report the surviving streams as the whole requested group.
@@ -150,6 +155,7 @@ func measureSpeedPhase(client *http.Client, service, endpoint string, upload, mu
 		default: size=99999999
 		}
 	}
+	if parent.Err() != nil { return nil, measured, "cancelled" }
 	if measured < 65536 || elapsed <= 0 { return nil,measured,failure }
 	rate:=float64(measured)*8/elapsed.Seconds()/1e6
 	return &rate,measured,""

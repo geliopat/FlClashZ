@@ -375,6 +375,8 @@ class CoreController {
     return _interface.asyncTestDelay(url, proxyName, timeout);
   }
 
+  Future<bool> cancelSpeedTest(String requestId) => _interface.cancelSpeedTest(requestId);
+
   Future<ProxySpeedResult?> speedTest(ProxySpeedRequest request) =>
       _interface.speedTest(request);
 

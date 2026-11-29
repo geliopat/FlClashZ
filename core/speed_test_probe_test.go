@@ -167,3 +167,27 @@ func TestSpeedPhaseRetryCannotExceedTrafficBudget(t *testing.T) {
         t.Fatalf("budget: rate=%v bytes=%d error=%q calls=%d", rate, n, err, calls.Load())
     }
 }
+
+func TestSpeedCancellationIsScopedAndHandlesEarlyStop(t *testing.T) {
+    var s speedCancellation
+    s.stop("early")
+    early, finish := s.begin("early")
+    if early.Err() == nil { t.Fatal("early cancellation lost") }
+    finish()
+    next, finishNext := s.begin("next")
+    defer finishNext()
+    s.stop("early")
+    if next.Err() != nil { t.Fatal("old stop cancelled new measurement") }
+    s.stop("next")
+    if next.Err() == nil { t.Fatal("active measurement not cancelled") }
+}
+
+func TestSpeedPhaseAlreadyCancelled(t *testing.T) {
+    ctx, cancel := context.WithCancel(context.Background())
+    cancel()
+    rate, n, reason := measureSpeedPhaseContext(ctx, &http.Client{}, "custom",
+        "http://127.0.0.1:1", false, false, speedOptions{1, 25, 1000000, "download"})
+    if rate != nil || n != 0 || reason != "cancelled" {
+        t.Fatalf("unexpected cancelled result: %v %d %s", rate, n, reason)
+    }
+}

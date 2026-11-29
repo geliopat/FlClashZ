@@ -4,6 +4,7 @@ class ProxySpeedRequest {
   const ProxySpeedRequest({
     required this.proxyName,
     required this.service,
+    this.requestId = '',
     this.downloadUrl = '',
     this.uploadUrl = '',
     this.streams = 4,
@@ -13,12 +14,14 @@ class ProxySpeedRequest {
   });
   final String proxyName;
   final String service;
+  final String requestId;
   final String downloadUrl;
   final String uploadUrl;
   final int streams, seconds, maxMB;
   final String direction;
   Map<String, Object?> toJson() => {
     'proxy-name': proxyName,
+    if (requestId.isNotEmpty) 'request-id': requestId,
     'service': service,
     'download-url': downloadUrl,
     'upload-url': uploadUrl,

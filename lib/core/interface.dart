@@ -61,6 +61,8 @@ mixin CoreInterface {
 
   Future<ProxySpeedResult?> speedTest(ProxySpeedRequest request);
 
+  Future<bool> cancelSpeedTest(String requestId);
+
   Future<OutboundIpResult?> outboundIp(OutboundIpParams params);
 
   Future<List<ServiceCheckItem>> serviceCheck(ServiceCheckParams params);
@@ -751,6 +753,11 @@ abstract class CoreHandlerInterface with CoreInterface {
     );
     return data == null ? null : Delay.fromJson(data);
   }
+
+  @override
+  Future<bool> cancelSpeedTest(String requestId) async =>
+      await _invokeMethod<bool>(method: CoreMethod.cancelSpeedTest,
+        arguments: requestId, timeout: const Duration(seconds: 3)) ?? false;
 
   @override
   Future<ProxySpeedResult?> speedTest(ProxySpeedRequest request) async {

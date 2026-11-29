@@ -30,6 +30,7 @@ enum CoreMethod {
   resetTraffic,
   asyncTestDelay,
   speedTest,
+  cancelSpeedTest,
   outboundIp,
   serviceCheck,
   zapretCdnCheck,

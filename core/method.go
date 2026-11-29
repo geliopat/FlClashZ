@@ -213,6 +213,7 @@ var methodHandlers = map[CoreMethod]methodHandler{
 	changeProxyMethod:         withArguments(handleChangeProxy),
 	asyncTestDelayMethod:      withArguments(handleTestDelay),
 	speedTestMethod:           withArguments(handleSpeedTest),
+	cancelSpeedTestMethod:     withArguments(cancelSpeedTest),
 	watchRouteMethod:          watchRouteHandler,
 	checkRoutesMethod:         withArguments(handleCheckRoutes),
 	getTunFailedMethod:        withoutArguments(handleGetTunFailed),
