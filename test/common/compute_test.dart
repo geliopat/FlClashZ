@@ -136,6 +136,19 @@ void main() {
       expect(delay.delay, 42);
     });
 
+    test('cyclic selections are unresolved instead of recursively overflowing', () {
+      const groups = [
+        Group(name: 'A', type: GroupType.Selector, now: 'B',
+          all: [Proxy(name: 'B', type: 'Selector')]),
+        Group(name: 'B', type: GroupType.Selector, now: 'A',
+          all: [Proxy(name: 'A', type: 'Selector')]),
+      ];
+      expect(computeRealSelectedProxyState('A', groups: groups,
+        selectedMap: {}).proxyName, isEmpty);
+      expect(computeRealSelectedProxyState('B', groups: groups,
+        selectedMap: {}).proxyName, isEmpty);
+    });
+
     test('Selector group prefers selectedMap value over realNow', () {
       final groups = [
         const Group(

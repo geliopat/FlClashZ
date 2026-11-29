@@ -6,6 +6,7 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/widgets/card.dart';
 import 'package:fl_clash/views/dashboard/widgets/proxy_groups.dart';
+import 'package:fl_clash/views/dashboard/widgets/server_location.dart';
 import 'package:fl_clash/views/proxies/proxies.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -97,6 +98,42 @@ void main() {
 
   Finder inSheet(Finder finder) =>
       find.descendant(of: find.byType(ProxiesView), matching: finder);
+
+  testWidgets('compact groups show nested leaf, DIRECT and balancer keys without stale IP', (tester) async {
+    container.read(appSettingProvider.notifier).update(
+      (state) => state.copyWith(hideIp: true),
+    );
+    container.read(groupsProvider.notifier).value = [
+      _group('Root', ['Nested'], now: 'Nested'),
+      _group('Nested', ['Node'], now: 'Node'),
+      _group('Local', ['DIRECT'], now: 'DIRECT'),
+      const Group(name: 'Pool', type: GroupType.LoadBalance,
+        hidden: false, now: 'Never a fixed leaf', testUrl: _testUrl,
+        all: [Proxy(name: 'Never a fixed leaf', type: 'ss')]),
+      _group('CycleA', ['CycleB'], now: 'CycleB'),
+      _group('CycleB', ['CycleA'], now: 'CycleA'),
+    ];
+    container.read(delayDataSourceProvider.notifier).value = {
+      _testUrl: {'Node': 48, 'DIRECT': 12, 'Pool': 87, 'Never a fixed leaf': 1},
+    };
+    await pumpCard(tester, density: DashboardDensity.mobile, width: 310,
+      card: const CompactServerGroupsCard());
+    expect(name('Node'), findsNWidgets(2));
+    expect(name('DIRECT'), findsOneWidget);
+    expect(name('Pool'), findsNWidgets(2));
+    expect(name('Never a fixed leaf'), findsNothing);
+    expect(find.text('48 ms'), findsNWidgets(2));
+    expect(find.text('12 ms'), findsOneWidget);
+    expect(find.text('87 ms'), findsOneWidget);
+    expect(find.text('1 ms'), findsNothing);
+    expect(find.text('—'), findsWidgets);
+    expect(tester.takeException(), isNull);
+    container.read(coreStatusProvider.notifier).value = CoreStatus.disconnected;
+    await tester.pump();
+    expect(name('Node'), findsNothing);
+    expect(find.text('87 ms'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('without groups both cards say why', (tester) async {
     await pumpCard(tester);

@@ -171,28 +171,25 @@ SelectedProxyState getRealSelectedProxyState(
   required Map<String, String> selectedMap,
 }) {
   if (state.proxyName.isEmpty) return state;
-  final group = groups.getGroup(state.proxyName);
-  final newState = state.copyWith(group: true);
-  if (group == null) return newState;
-  // A balancer has no single selected node. The Core implements a dedicated
-  // balancer probe, and the UI must read the result under the same key.
-  if (group.type == GroupType.LoadBalance) {
-    return newState.copyWith(testUrl: group.testUrl ?? newState.testUrl);
+  var resolved = state.copyWith(group: true);
+  final catalog = {for (final group in groups) group.name: group};
+  final visited = <String>{};
+  while (resolved.proxyName.isNotEmpty) {
+    final group = catalog[resolved.proxyName];
+    if (group == null) return resolved;
+    // A malformed or transient cyclic group must not overflow the UI
+    // stack or dispatch a probe to an arbitrary member.
+    if (!visited.add(group.name)) return resolved.copyWith(proxyName: '');
+    resolved = resolved.copyWith(testUrl: group.testUrl ?? resolved.testUrl);
+    // A balancer has no fixed leaf; preserve its own native probe key.
+    if (group.type == GroupType.LoadBalance) return resolved;
+    final selected = group.getCurrentSelectedName(
+      selectedMap[group.name] ?? '',
+    );
+    if (selected.isEmpty) return resolved;
+    resolved = resolved.copyWith(proxyName: selected);
   }
-  final currentSelectedName = group.getCurrentSelectedName(
-    selectedMap[newState.proxyName] ?? '',
-  );
-  if (currentSelectedName.isEmpty) {
-    return newState.copyWith(testUrl: group.testUrl ?? newState.testUrl);
-  }
-  return getRealSelectedProxyState(
-    newState.copyWith(
-      proxyName: currentSelectedName,
-      testUrl: group.testUrl ?? newState.testUrl,
-    ),
-    groups: groups,
-    selectedMap: selectedMap,
-  );
+  return resolved;
 }
 
 SelectedProxyState computeRealSelectedProxyState(

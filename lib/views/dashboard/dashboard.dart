@@ -395,15 +395,10 @@ class _AdaptiveCards extends ConsumerWidget {
         (providerMode && widgets.contains(DashboardWidget.currentOutbound))) {
       for (final group in ref.watch(currentGroupsStateProvider).value) {
         labels.add(group.name);
-        final selected = group.type == GroupType.LoadBalance
-            ? group.name
-            : ref.watch(selectedProxyNameProvider(group.name));
-        if (selected != null && selected.isNotEmpty) {
-          final effective = ref.watch(
-            realSelectedProxyStateProvider(selected),
-          ).proxyName;
-          labels.add(effective);
-        }
+        final effective = ref.watch(
+          realSelectedProxyStateProvider(group.name),
+        ).proxyName;
+        if (effective.isNotEmpty) labels.add(effective);
       }
     }
     if (widgets.contains(DashboardWidget.zapret)) {

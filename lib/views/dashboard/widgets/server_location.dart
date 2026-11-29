@@ -371,24 +371,19 @@ class _CompactGroupRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selected = ref.watch(selectedProxyNameProvider(group.name)) ?? '';
-    final target = group.type == GroupType.LoadBalance ? group.name : selected;
-    final leaf = target.isEmpty ? null : ref.watch(realSelectedProxyStateProvider(target));
-    final name = leaf?.proxyName ?? target;
-    final catalog = ref.watch(groupsProvider);
-    final terminal = catalog.getGroup(name);
-    final balancer = terminal?.type == GroupType.LoadBalance;
-    final fixed = name.isNotEmpty && terminal == null;
+    // Resolve from the group itself, so the visible label, delay key and
+    // manual action use the same nested selection and health-check URL.
+    final leaf = ref.watch(realSelectedProxyStateProvider(group.name));
+    final name = leaf.proxyName;
+    final terminal = ref.watch(groupsProvider.select((catalog) => catalog.getGroup(name)?.type));
+    final connected = ref.watch(coreStatusProvider) == CoreStatus.connected;
+    final balancer = terminal == GroupType.LoadBalance;
+    final fixed = connected && name.isNotEmpty && terminal == null;
+    final resolved = connected && (fixed || balancer);
     final flag = fixed ? name.flagCountryCode : null;
-    final url = leaf?.testUrl ?? group.testUrl;
-    final delay = name.isEmpty ? null : ref.watch(delayProvider(proxyName: name, testUrl: url));
-    final phase = name.isEmpty ? null : ref.watch(delayTestPhaseProvider(proxyName: name, testUrl: url));
-    final proxy = group.all.where((p) => p.name == target).firstOrNull ??
-      catalog.expand((g) => g.all).where((p) => p.name == name).firstOrNull ??
-      (terminal?.type == GroupType.LoadBalance
-        ? Proxy(name: name, type: 'LoadBalance') : null);
-    final canTest = proxy != null && phase == null &&
-      ref.watch(coreStatusProvider) == CoreStatus.connected;
+    final delay = !resolved ? null : ref.watch(delayProvider(proxyName: group.name, testUrl: group.testUrl));
+    final phase = !resolved ? null : ref.watch(delayTestPhaseProvider(proxyName: group.name, testUrl: group.testUrl));
+    final canTest = resolved && phase == null;
     return Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Row(
       spacing: 8,
       children: [
@@ -401,17 +396,17 @@ class _CompactGroupRow extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min, children: [
                 EmojiText(group.name, maxLines: 2, overflow: TextOverflow.ellipsis,
                   style: AppTextStyle.subheadline.of(context, emphasized: true)),
-                EmojiText(name.isEmpty ? '—' : name.withoutLeadingFlag,
+                EmojiText(!resolved ? '—' : balancer ? name : name.withoutLeadingFlag,
                   maxLines: 2, overflow: TextOverflow.ellipsis,
                   style: DashboardText.label(context)),
-                if (showIp && fixed && !balancer) _CompactGroupIp(target: name),
+                if (showIp && fixed) _CompactGroupIp(target: name),
               ])),
           ]),
         )),
         Tooltip(message: context.appLocalizations.delayTest,
           child: InkWell(
             onTap: canTest ? () => ref.read(proxiesActionProvider.notifier)
-              .proxyDelayTest(proxy!, url) : null,
+              .proxyDelayTest(Proxy(name: group.name, type: group.type.value), group.testUrl) : null,
             child: ConstrainedBox(constraints: const BoxConstraints(minWidth: 52, minHeight: 32),
               child: Center(child: phase != null ? const CommonCircleLoading(size: 14)
                 : Text(delay == null || delay == 0 ? '—' : delay < 0 ? '×' : '$delay ms',
