@@ -55,6 +55,7 @@ void main() {
     WidgetTester tester, {
     UpdateInstallKind kind = UpdateInstallKind.macos,
     bool reminder = false,
+    bool approved = false,
   }) async {
     controller = _Scripted(kind);
     releasePageOpens = 0;
@@ -73,6 +74,7 @@ void main() {
                   child: UpdateDialog(
                     createController: () => controller,
                     version: 'v0.5.2',
+                    approved: approved,
                     notes: const TextSpan(text: 'Release notes'),
                     onOpenReleasePage: () => releasePageOpens++,
                     onHide: reminder ? () => hides++ : null,
@@ -94,6 +96,11 @@ void main() {
     controller.value = state;
     await tester.pump();
   }
+
+  testWidgets('an approved release starts downloading without a second click', (tester) async {
+    await pump(tester, approved: true);
+    expect(controller.calls, ['download']);
+  });
 
   testWidgets('offers download, the release page and closing', (tester) async {
     final l10n = await pump(tester);

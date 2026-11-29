@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/features/update/asset.dart';
 import 'package:fl_clash/features/update/controller.dart';
@@ -11,6 +13,7 @@ class UpdateDialog extends StatefulWidget {
   final UpdateController Function() createController;
   final String version;
   final InlineSpan notes;
+  final bool approved;
 
   /// Offered in place of a plain close on a reminder the app raised itself:
   /// later automatic checks skip this release, not the ones after it.
@@ -24,6 +27,7 @@ class UpdateDialog extends StatefulWidget {
     required this.notes,
     required this.onOpenReleasePage,
     this.onHide,
+    this.approved = false,
   });
 
   @override
@@ -32,6 +36,23 @@ class UpdateDialog extends StatefulWidget {
 
 class _UpdateDialogState extends State<UpdateDialog> {
   late final UpdateController _controller = widget.createController();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.approved) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _controller.canDownload) unawaited(_downloadApproved());
+      });
+    }
+  }
+
+  Future<void> _downloadApproved() async {
+    await _controller.download();
+    if (mounted && widget.approved && _controller.value.phase == UpdatePhase.ready) {
+      await _controller.install();
+    }
+  }
 
   @override
   void dispose() {
@@ -57,7 +78,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
         else
           close,
         if (_controller.canDownload)
-          _action(l10n.goDownload, _controller.download),
+          _action(l10n.goDownload, _downloadApproved),
       ],
       UpdatePhase.downloading => [
         _action(l10n.cancel, _controller.cancel),
@@ -82,7 +103,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
       ],
       UpdatePhase.installing => const [],
       UpdatePhase.done => [close],
-      UpdatePhase.failed => [close, _action(l10n.retry, _controller.download)],
+      UpdatePhase.failed => [close, _action(l10n.retry, _downloadApproved)],
     };
   }
 
@@ -94,7 +115,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
       builder: (context, state, _) => PopScope(
         canPop: state.phase != UpdatePhase.installing,
         child: CommonDialog(
-          title: l10n.discoverNewVersion,
+          title: widget.approved ? l10n.updateInstall : l10n.discoverNewVersion,
           stackActions: true,
           actions: _actions(l10n, state),
           child: Column(

@@ -359,7 +359,7 @@ class CommonAction extends _$CommonAction {
     if (coreOffer != null) await _installCoreOffer(updater, coreOffer, ru: ru);
     if (clientOffer != null && ref.mounted &&
         !ref.read(systemActionProvider.notifier).isExiting) {
-      await checkUpdateResultHandle(data: clientOffer, isUser: isUser);
+      await checkUpdateResultHandle(data: clientOffer, isUser: isUser, approved: true);
     }
     return true;
   }
@@ -460,6 +460,7 @@ class CommonAction extends _$CommonAction {
   Future<void> checkUpdateResultHandle({
     Map<String, dynamic>? data,
     bool isUser = false,
+    bool approved = false,
   }) async {
     if (data != null) {
       final context = globalState.navigatorKey.currentContext!;
@@ -473,10 +474,11 @@ class CommonAction extends _$CommonAction {
         dismissible: !required,
         child: UpdateDialog(
           version: data['tag_name'] as String,
+          approved: approved,
           notes: notes,
           onOpenReleasePage: () =>
               unawaited(launchUrl(releasePageOf(data, repository: repository))),
-          onHide: isUser || required
+          onHide: approved || isUser || required
               ? null
               : () => ref
                     .read(appSettingProvider.notifier)

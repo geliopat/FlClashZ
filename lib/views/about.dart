@@ -98,6 +98,7 @@ class AboutView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
     final isLoading = ref.watch(loadingProvider(LoadingTag.checkUpdate));
+    final coreVersion = ref.watch(coreVersionProvider).value;
     return CommonScaffold(
       isLoading: isLoading,
       title: appLocalizations.about,
@@ -145,7 +146,7 @@ class AboutView extends ConsumerWidget {
               ),
               _buildLinkItem(
                 glyph: AppGlyphs.link,
-                title: 'FlClashX',
+                title: 'FlClashX v$flClashXVersion',
                 url: 'https://github.com/$_flClashXRepository',
                 label: 'github.com/$_flClashXRepository',
               ),
@@ -157,9 +158,22 @@ class AboutView extends ConsumerWidget {
               ),
               _buildLinkItem(
                 glyph: AppGlyphs.cpu,
-                title: appLocalizations.core,
+                title: coreVersion == null ? 'Mihomo' : 'Mihomo $coreVersion',
                 url: 'https://github.com/$_coreRepository',
                 label: 'github.com/$_coreRepository',
+              ),
+              for (final entry in installedZapretComponents.entries)
+                _buildLinkItem(
+                  glyph: AppGlyphs.link,
+                  title: '${entry.key}: ${entry.value}',
+                  url: _zapretComponentLinks[entry.key] ?? 'https://github.com/$repository',
+                  label: _zapretComponentLinks[entry.key] ?? 'github.com/$repository',
+                ),
+              _buildLinkItem(
+                glyph: AppGlyphs.link,
+                title: 'GPL-3.0',
+                url: 'https://www.gnu.org/licenses/gpl-3.0.html',
+                label: 'gnu.org/licenses/gpl-3.0.html',
               ),
             ],
           ),
@@ -210,11 +224,9 @@ class _AboutHero extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = context.colorScheme;
     final appLocalizations = context.appLocalizations;
-    final coreVersion = ref.watch(coreVersionProvider).value;
     final coreIdentity = ref.watch(runningCoreIdentityProvider).value;
     final coreRevision = runningCoreReleaseVersion(coreIdentity);
     final bundled = (coreIdentity?['version'] as String? ?? '').isEmpty;
-    final raised = context.raisedSurfaceLevel.colorOf(colorScheme);
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
       child: Column(
@@ -247,48 +259,13 @@ class _AboutHero extends ConsumerWidget {
                 foregroundColor: colorScheme.onPrimary,
               ),
               _Pill(
-                label: 'FlClashX v$flClashXVersion',
-                url: 'https://github.com/$_flClashXRepository',
-                color: raised,
-                foregroundColor: colorScheme.onSurfaceVariant,
+                label: 'FlClashZ Core'
+                    '${coreRevision == null ? '' : ' ${coreRevision.value}'}'
+                    '${coreIdentity == null ? (Localizations.localeOf(context).languageCode == 'ru' ? ' · недоступно' : ' · unavailable') : bundled ? (Localizations.localeOf(context).languageCode == 'ru' ? ' · встроенное' : ' · bundled') : ''}',
+                url: 'https://github.com/geliopat/Clash.Meta/releases',
+                color: colorScheme.primary,
+                foregroundColor: colorScheme.onPrimary,
               ),
-              if (coreVersion != null)
-                _Pill(
-                  label: 'Mihomo: $coreVersion',
-                  url: 'https://github.com/$_coreRepository',
-                  color: colorScheme.secondaryContainer,
-                  foregroundColor: colorScheme.onSecondaryContainer,
-                ),
-              if (coreIdentity != null)
-                _Pill(
-                  label: 'FlClashZ Core'
-                      '${coreRevision == null ? '' : ' ${coreRevision.value}'}'
-                      '${bundled ? (Localizations.localeOf(context).languageCode == 'ru' ? ' · встроенное' : ' · bundled') : ''}',
-                  url: 'https://github.com/geliopat/Clash.Meta/releases',
-                  color: raised,
-                  foregroundColor: colorScheme.onSurfaceVariant,
-                ),
-              _Pill(
-                label: 'GPL-3.0',
-                url: 'https://www.gnu.org/licenses/gpl-3.0.html',
-                color: raised,
-                foregroundColor: colorScheme.onSurfaceVariant,
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            alignment: WrapAlignment.center,
-            children: [
-              for (final entry in installedZapretComponents.entries)
-                _Pill(
-                  label: '${entry.key}: ${entry.value}',
-                  url: _zapretComponentLinks[entry.key],
-                  color: raised,
-                  foregroundColor: colorScheme.onSurfaceVariant,
-                ),
             ],
           ),
           const SizedBox(height: 16),
