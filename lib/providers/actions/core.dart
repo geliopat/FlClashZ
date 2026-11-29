@@ -158,10 +158,21 @@ class CoreAction extends _$CoreAction {
       _coreReleaseCrashed = true;
       return;
     }
-    if (system.isWindows && !ref.read(mihomoWatchdogProvider)) {
-      final id = recoveryJournal.begin('Mihomo', 'watchdog');
-      recoveryJournal.record(id, 'Mihomo', 'watchdog', RecoveryOutcome.skipped);
-      return;
+    if (system.isWindows) {
+      // The first crash may arrive before the preference has been loaded.
+      final watchdog = ref.read(mihomoWatchdogProvider.notifier);
+      await watchdog.enabledForRecovery();
+      if (_exiting) return;
+      if (_coreReleaseOperation != null) {
+        _coreReleaseCrashed = true;
+        return;
+      }
+      if (ref.read(systemActionProvider.notifier).exitRequested) return;
+      if (!ref.read(mihomoWatchdogProvider)) {
+        final id = recoveryJournal.begin('Mihomo', 'watchdog');
+        recoveryJournal.record(id, 'Mihomo', 'watchdog', RecoveryOutcome.skipped);
+        return;
+      }
     }
     final restartedAt = _crashRestartedAt;
     final restartFailed =

@@ -12,11 +12,18 @@ class MihomoWatchdog extends Notifier<bool> {
   int _revision = 0;
   bool? _confirmed;
   Future<void> _writes = Future.value();
+  Future<void> _initialRead = Future.value();
+
+  /// Recovery must not use the optimistic UI default before preferences load.
+  Future<bool> enabledForRecovery() async {
+    await _initialRead;
+    return ref.mounted && state;
+  }
 
   @override
   bool build() {
     final revision = _revision;
-    scheduleMicrotask(() async {
+    _initialRead = Future<void>.microtask(() async {
       try {
         final prefs = await SharedPreferences.getInstance();
         if (ref.mounted && revision == _revision) {
