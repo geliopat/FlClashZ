@@ -182,7 +182,10 @@ jobs:
           for file in dist/FlClashZ-windows-*; do
             (cd dist && sha256sum "$(basename "$file")" > "$(basename "$file").sha256")
           done
-          dart run -DFLCLASHZ_UPDATE_PUBLIC_KEY="$FLCLASHZ_UPDATE_PUBLIC_KEY" tool/sign_update_manifest.dart --version "$TAG" \
+          # The manifest signer is pure Dart; do not invoke application build hooks.
+          vm="$FLUTTER_ROOT/bin/cache/dart-sdk/bin/dartvm"
+          if [[ -x "$vm" ]]; then signer=("$vm"); else signer=("$FLUTTER_ROOT/bin/cache/dart-sdk/bin/dart" --disable-dart-dev); fi
+          "${signer[@]}" --packages=.dart_tool/package_config.json -DFLCLASHZ_UPDATE_PUBLIC_KEY="$FLCLASHZ_UPDATE_PUBLIC_KEY" tool/sign_update_manifest.dart --version "$TAG" \
             --base-url "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG" \
             --out dist/manifest.json dist
           test -s dist/manifest.json

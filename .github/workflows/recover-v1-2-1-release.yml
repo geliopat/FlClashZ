@@ -1,0 +1,168 @@
+name: Recover validated FlClashZ v1.2.1 publication
+on:
+  push:
+    branches: [develop]
+    paths: [".github/workflows/recover-v1-2-1-release.yml"]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: flclashz-versioned-release
+  cancel-in-progress: false
+env:
+  TAG: v1.2.1
+  SOURCE_RUN: "46498183036"
+  CANDIDATE_SHA: 372258187d0887d51c3f24a87a80f48318690b1a
+  RELEASE_SHA: b142bd5043ef5380640e42741f5ab5b37912cb75
+  FLCLASHZ_UPDATE_PUBLIC_KEY: "+TapdmU2HmgjH7pUORc89ZJXUlhFQGHwuXEYIhg5wjk="
+jobs:
+  publish:
+    if: github.repository == 'geliopat/FlClashZ' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: b142bd5043ef5380640e42741f5ab5b37912cb75
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify the exact successful Windows build and recover its original artifacts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          test "$(git rev-parse HEAD^)" = "$CANDIDATE_SHA"
+          test "$(git log -1 --format=%s)" = "release: FlClashZ $TAG"
+          grep -Eq '^version: 1\.2\.1\+[0-9]+$' pubspec.yaml
+          test "$(git ls-remote origin refs/heads/release/v1.2.1 | cut -f1)" = "$RELEASE_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = v1.2.0
+          test -z "$(git ls-remote origin refs/tags/v1.2.1)"
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN")
+          jq -e --arg sha "$CANDIDATE_SHA" --arg repo "$GITHUB_REPOSITORY" '.head_sha == $sha and .head_branch == "develop" and .head_repository.full_name == $repo and .path == ".github/workflows/flclashz-release.yml" and .event == "workflow_dispatch" and .status == "completed" and .conclusion == "failure" and .run_attempt == 1' <<< "$run" >/dev/null
+          jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/attempts/1/jobs?per_page=100")
+          jq -e '.total_count == 3 and ([.jobs[] | select(.conclusion == "success") | .name] | sort == ["prepare","validate / Test and build Windows Release"]) and ([.jobs[] | select(.name == "publish" and .conclusion == "failure") | .steps[] | select(.conclusion == "failure") | .name] == ["Sign upstream-compatible update manifest and checksums"])' <<< "$jobs" >/dev/null
+          jq -e '[.jobs[] | select(.name == "validate / Test and build Windows Release") | .steps[] | select(.conclusion == "success") | .name] | (index("Smoke test portable archive") != null and index("Verify install, startup, uninstall and FlClashX isolation") != null and index("Upload portable ZIP") != null and index("Upload full installer") != null)' <<< "$jobs" >/dev/null
+          artifacts=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/artifacts?per_page=100")
+          mkdir -p dist
+          recover() {
+            local id="$1" name="$2" digest="$3" file="$4" archive="$RUNNER_TEMP/$1.zip"
+            jq -e --argjson id "$id" --arg name "$name" --arg digest "sha256:$digest" '[.artifacts[] | select(.id == $id and .name == $name and .digest == $digest and .expired == false and .size_in_bytes > 0 and .size_in_bytes < 314572800)] | length == 1' <<< "$artifacts" >/dev/null
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$archive"
+            printf '%s  %s\n' "$digest" "$archive" | sha256sum --check --status
+            python3 - "$archive" "$file" <<'PY'
+          import pathlib, stat, sys, zipfile
+          archive, name = sys.argv[1:]
+          with zipfile.ZipFile(archive) as z:
+              entries = z.infolist()
+              if len(entries) != 1 or entries[0].filename != name:
+                  raise SystemExit("Unexpected artifact contents")
+              e = entries[0]
+              if e.is_dir() or stat.S_ISLNK(e.external_attr >> 16) or not 0 < e.file_size <= 300*1024*1024:
+                  raise SystemExit("Invalid artifact member")
+              with (pathlib.Path("dist") / name).open("xb") as out:
+                  out.write(z.read(e))
+          PY
+          }
+          recover 15418931507 FlClashZ-Windows-x64-portable a810f1a21166e58a4d635407c4f816412c9bf30cc81b122619a34b283c7efdd0 FlClashZ-windows-amd64.zip
+          recover 15418696586 FlClashZ-Windows-x64-installer c1450e735d5bd56c755ca7ac69cc8a851059b569fd79cd190a16f78ca8df7a63 FlClashZ-windows-amd64-setup.exe
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.6'
+          cache: false
+          pub-cache: false
+      - name: Install signer dependencies
+        run: flutter pub get
+      - name: Sign upstream-compatible update manifest and checksums
+        shell: bash
+        env:
+          FLCLASHX_UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          FLCLASHZ_UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$FLCLASHZ_UPDATE_SIGNING_KEY" || { echo '::error::Configure repository secret UPDATE_SIGNING_KEY before publication'; exit 1; }
+          test -n "$FLCLASHZ_UPDATE_PUBLIC_KEY"
+          test -s dist/FlClashZ-windows-amd64.zip
+          test -s dist/FlClashZ-windows-amd64-setup.exe
+          for file in dist/FlClashZ-windows-*; do
+            (cd dist && sha256sum "$(basename "$file")" > "$(basename "$file").sha256")
+          done
+          # The manifest signer is pure Dart; do not invoke application build hooks.
+          vm="$FLUTTER_ROOT/bin/cache/dart-sdk/bin/dartvm"
+          if [[ -x "$vm" ]]; then signer=("$vm"); else signer=("$FLUTTER_ROOT/bin/cache/dart-sdk/bin/dart" --disable-dart-dev); fi
+          "${signer[@]}" --packages=.dart_tool/package_config.json -DFLCLASHZ_UPDATE_PUBLIC_KEY="$FLCLASHZ_UPDATE_PUBLIC_KEY" tool/sign_update_manifest.dart --version "$TAG" \
+            --base-url "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG" \
+            --out dist/manifest.json dist
+          test -s dist/manifest.json
+          python3 - <<'PY'
+          import base64, json, os, pathlib, hashlib, subprocess, tempfile
+          root = pathlib.Path("dist")
+          m = json.loads((root / "manifest.json").read_text())
+          names = {"FlClashZ-windows-amd64.zip", "FlClashZ-windows-amd64-setup.exe"}
+          assert m["version"] == os.environ["TAG"] and len(m["assets"]) == 2 and {a["name"] for a in m["assets"]} == names
+          for a in m["assets"]:
+              assert a["url"] == f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/{os.environ['TAG']}/{a['name']}"
+              assert hashlib.sha256((root / a["name"]).read_bytes()).hexdigest() == a["sha256"]
+          msg = ("flclashx-update-manifest-v1\n" + m["version"] + "\n" + "".join(a["name"] + " " + a["sha256"].lower() + "\n" for a in sorted(m["assets"], key=lambda a: a["name"]))).encode()
+          pub = bytes.fromhex("302a300506032b6570032100") + base64.b64decode(os.environ["FLCLASHZ_UPDATE_PUBLIC_KEY"], validate=True)
+          with tempfile.TemporaryDirectory() as t:
+              p = pathlib.Path(t)
+              (p / "pub").write_bytes(pub)
+              (p / "msg").write_bytes(msg)
+              (p / "sig").write_bytes(base64.b64decode(m["signature"], validate=True))
+              subprocess.run(["openssl", "pkeyutl", "-verify", "-pubin", "-keyform", "DER", "-inkey", str(p / "pub"), "-rawin", "-in", str(p / "msg"), "-sigfile", str(p / "sig")], check=True)
+          PY
+      - name: Publish a new version as latest without deleting any older version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: b142bd5043ef5380640e42741f5ab5b37912cb75
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release already exists; refusing to replace it."
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "::error::Version tag already exists; refusing to replace it."
+            exit 1
+          fi
+          test -s "docs/release-notes/$TAG.md" || { echo "::error::Missing reviewed release notes for $TAG"; exit 1; }
+          notes_file="$RUNNER_TEMP/release-notes.md"
+          cat "docs/release-notes/$TAG.md" > "$notes_file"
+          printf '\n\nValidated source: %s\nRelease commit: %s\n' "$CANDIDATE_SHA" "$SHA" >> "$notes_file"
+          gh release create "$TAG" dist/* --target "$SHA" --title "FlClashZ $TAG" --notes-file "$notes_file" --draft
+          gh release edit "$TAG" --draft=false --latest
+      - name: Verify versioned and latest release manifest
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          base="https://github.com/$GITHUB_REPOSITORY/releases"
+          curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 "$base/download/$TAG/manifest.json" -o "$RUNNER_TEMP/version-manifest.json"
+          curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 "$base/latest/download/manifest.json" -o "$RUNNER_TEMP/latest-manifest.json"
+          cmp dist/manifest.json "$RUNNER_TEMP/version-manifest.json"
+          cmp dist/manifest.json "$RUNNER_TEMP/latest-manifest.json"
+          gh release view "$TAG" --json assets,tagName,isDraft,isPrerelease > "$RUNNER_TEMP/release.json"
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          temp = pathlib.Path(os.environ["RUNNER_TEMP"])
+          manifest = json.loads((temp / "latest-manifest.json").read_text())
+          release = json.loads((temp / "release.json").read_text())
+          tag = os.environ["TAG"]
+          names = {"FlClashZ-windows-amd64.zip", "FlClashZ-windows-amd64-setup.exe"}
+          assert manifest["version"] == release["tagName"] == tag
+          assert not release["isDraft"] and not release["isPrerelease"]
+          assert manifest["signature"]
+          assert {a["name"] for a in manifest["assets"]} == names
+          assert {a["name"] for a in release["assets"]} >= names | {n + ".sha256" for n in names} | {"manifest.json"}
+          for asset in manifest["assets"]:
+              name = asset["name"]
+              assert asset["url"] == "https://github.com/" + os.environ["GITHUB_REPOSITORY"] + "/releases/download/" + tag + "/" + name
+              assert hashlib.sha256((pathlib.Path("dist") / name).read_bytes()).hexdigest() == asset["sha256"]
+          PY
