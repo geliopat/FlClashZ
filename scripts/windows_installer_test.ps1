@@ -57,7 +57,10 @@ try {
     Assert ($command -eq ('"' + (Join-Path $target 'FlClashZ.exe') + '" "%1"')) "Wrong handler: $scheme"
   }
   CheckForeign
-  $liveApp = & "$PSScriptRoot/windows_smoke_test.ps1" -Bundle $target -RequireExistingConsent -KeepRunning
+  $smokeOutput = @(& "$PSScriptRoot/windows_smoke_test.ps1" -Bundle $target -RequireExistingConsent -KeepRunning)
+  # Retain the process for cleanup even if the smoke output contract regresses.
+  $liveApp = $smokeOutput | Where-Object { $_ -is [System.Diagnostics.Process] } | Select-Object -First 1
+  Assert ($smokeOutput.Count -eq 1 -and $smokeOutput[0] -is [System.Diagnostics.Process]) '-KeepRunning must return exactly one Process object'
   Assert ($null -ne $liveApp -and !$liveApp.HasExited) 'App must be running before upgrade'
   $ownProbeDir = Join-Path $target 'upgrade-probe'
   New-Item -ItemType Directory -Path $ownProbeDir -Force | Out-Null
@@ -128,7 +131,7 @@ try {
 } finally {
   if ($driverLock) { $driverLock.Dispose() }
   foreach ($probe in @($liveApp, $ownCore, $foreignCore)) {
-    if ($probe) {
+    if ($probe -is [System.Diagnostics.Process]) {
       $probe.Refresh()
       if (!$probe.HasExited) { Stop-Process -Id $probe.Id -Force -ErrorAction SilentlyContinue }
       $probe.Dispose()

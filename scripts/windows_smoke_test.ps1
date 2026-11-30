@@ -19,13 +19,14 @@ if ($env:FLCLASHZ_PACKAGED_CORE_MANIFEST) {
     $data = Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json
     $data.sha256 = ('0' * 64)
     [IO.File]::WriteAllText($tampered, ($data | ConvertTo-Json -Compress))
-    & $helper --verify-core-release-manifest $tampered
+    # Keep native diagnostics out of the success stream used by -KeepRunning.
+    & $helper --verify-core-release-manifest $tampered | Out-Host
     if ($LASTEXITCODE -eq 0) { throw 'Packaged Helper accepted a modified core manifest' }
   } finally {
     Remove-Item -LiteralPath $tampered -Force -ErrorAction SilentlyContinue
   }
   # Leave the successful official verification as the last native exit code.
-  & $helper --verify-core-release-manifest $manifest
+  & $helper --verify-core-release-manifest $manifest | Out-Host
   if ($LASTEXITCODE -ne 0) { throw 'Packaged Helper cannot authenticate the official core manifest' }
   Write-Host 'Packaged Helper verified the official core manifest and rejected tampering.'
 }
