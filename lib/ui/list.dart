@@ -72,7 +72,7 @@ final class _OptionsAction<T> extends _ListItemAction {
   final List<T> options;
   final T value;
   final String Function(T value) textBuilder;
-  final ValueChanged<T> onChanged;
+  final ValueChanged<T>? onChanged;
 
   const _OptionsAction({
     required this.options,
@@ -164,7 +164,7 @@ class ListItem<T> extends StatelessWidget {
     required List<T> options,
     required T value,
     required String Function(T value) textBuilder,
-    required ValueChanged<T> onChanged,
+    required ValueChanged<T>? onChanged,
     this.horizontalTitleGap,
     this.color,
     this.minTileHeight,
@@ -337,6 +337,15 @@ class ListItem<T> extends StatelessWidget {
 
       case final _OptionsAction options:
         final optionsDelegate = options as _OptionsAction<T>;
+        final onChanged = optionsDelegate.onChanged;
+        final label = optionsDelegate.textBuilder(optionsDelegate.value);
+        if (onChanged == null) {
+          return _buildListTile(
+            context,
+            position: position,
+            trailing: _OptionsValueButton(label: label, onPressed: null),
+          );
+        }
         PopupOpen? openMenu;
         return _buildListTile(
           context,
@@ -348,7 +357,7 @@ class ListItem<T> extends StatelessWidget {
             targetBuilder: (open) {
               openMenu = open;
               return _OptionsValueButton(
-                label: optionsDelegate.textBuilder(optionsDelegate.value),
+                label: label,
                 onPressed: open,
               );
             },
@@ -358,7 +367,7 @@ class ListItem<T> extends StatelessWidget {
                   CommonPopupMenuItem(
                     label: optionsDelegate.textBuilder(option),
                     checked: option == optionsDelegate.value,
-                    onPressed: () => optionsDelegate.onChanged(option),
+                    onPressed: () => onChanged(option),
                   ),
               ],
             ),
@@ -426,7 +435,7 @@ class _OptionsValueButton extends StatelessWidget {
   const _OptionsValueButton({required this.label, required this.onPressed});
 
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {

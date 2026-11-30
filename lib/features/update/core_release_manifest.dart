@@ -102,7 +102,9 @@ bool isNewCoreRelease({
 }) {
   final base = bundledMihomo.startsWith('v') ? bundledMihomo : 'v$bundledMihomo';
   if (offered.compareTo(CoreReleaseVersion.parse(minimumIndependentCoreVersion)) < 0 ||
-      offered.compareTo(CoreReleaseVersion.parse('$base-z.1')) < 0) return false;
+      offered.compareTo(CoreReleaseVersion.parse('$base-z.1')) < 0) {
+    return false;
+  }
   final running = runningCoreReleaseVersion(runningIdentity);
   return (running == null || offered.compareTo(running) > 0) &&
       (committed == null || offered.compareTo(committed) > 0);

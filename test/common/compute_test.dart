@@ -292,7 +292,7 @@ void main() {
     const second = Group(name: 'second', type: GroupType.Selector, all: [a, b, nested]);
     List<Group> sort(List<Group> groups) => computeSort(groups: groups,
       sortType: ProxiesSortType.none, delayMap: {}, selectedMap: {}, defaultTestUrl: '');
-    final local = Group(name: 'Local', type: GroupType.Selector, all: [direct]);
+    const local = Group(name: 'Local', type: GroupType.Selector, all: [direct]);
     final result = sort([first, second, local]);
     expect(result[0].all.map((p) => p.name), ['Local', b.name, a.name]);
     expect(result[1].all.map((p) => p.name), ['Local', a.name, b.name]);

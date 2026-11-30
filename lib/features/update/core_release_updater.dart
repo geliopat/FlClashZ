@@ -156,7 +156,9 @@ Future<String?> fetchPublishedReleaseNotes({
   required UpdateDownloader downloader,
 }) async {
   if (!RegExp(r'^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$').hasMatch(repository) ||
-      !RegExp(r'^[A-Za-z0-9_.-]{1,128}$').hasMatch(tag)) return null;
+      !RegExp(r'^[A-Za-z0-9_.-]{1,128}$').hasMatch(tag)) {
+    return null;
+  }
   final cancel = CancelToken();
   final timer = Timer(const Duration(seconds: 10), () => cancel.cancel('notes deadline'));
   try {

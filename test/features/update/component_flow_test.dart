@@ -72,7 +72,7 @@ void main() {
             installCore: (value) async { calls.add(value); return outcome; },
             installClient: (value) async { calls.add(value); });
           expect(calls, [
-            if (core != null) core,
+            ?core,
             if (client != null && (core == null || outcome != CoreUpdateOutcome.cancelled)) client,
           ]);
         });

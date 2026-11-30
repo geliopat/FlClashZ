@@ -278,6 +278,31 @@ void main() {
     expect(changes, [null]);
   });
 
+  testWidgets('ListItem.options with no callback displays a disabled value', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      TestApp(
+        overrides: [_viewSizeOverride],
+        child: Scaffold(
+          body: ListItem<bool>.options(
+            title: const Text('Geodata format'),
+            options: const [false, true],
+            value: true,
+            textBuilder: (value) => value ? 'DAT' : 'MMDB',
+            onChanged: null,
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.widget<TextButton>(find.byType(TextButton)).onPressed, isNull);
+    await tester.tap(find.text('Geodata format'));
+    await tester.tap(find.text('DAT'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CommonPopupMenu), findsNothing);
+  });
+
   testWidgets('InputDialog validates, submits, and resets values', (
     tester,
   ) async {

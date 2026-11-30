@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart' show CancelToken;
-import 'package:flutter/foundation.dart' show ValueNotifier;
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/features/update/asset.dart';

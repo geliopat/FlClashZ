@@ -649,8 +649,11 @@ class _ProfileGeoModeItem extends ConsumerWidget {
   void _write(WidgetRef ref, bool? value) {
     ref.read(profilesProvider.notifier).updateProfile(profileId, (profile) {
       final settings = decodeAdditionalSettings(profile.overrides.additionalSettingsYaml);
-      if (value == null) { settings.remove('geodata-mode'); }
-      else { settings['geodata-mode'] = value; }
+      if (value == null) {
+        settings.remove('geodata-mode');
+      } else {
+        settings['geodata-mode'] = value;
+      }
       return profile.copyWith(overrides: profile.overrides.copyWith(
         additionalSettingsYaml: settings.isEmpty ? '' : yaml.encode(settings)));
     });
@@ -666,8 +669,11 @@ class _ProfileGeoModeItem extends ConsumerWidget {
     bool invalid = false;
     try {
       local = decodeAdditionalSettings(profile?.overrides.additionalSettingsYaml ?? '')['geodata-mode'] as bool?;
-    } catch (_) { invalid = true; }
+    } catch (_) {
+      invalid = true;
+    }
     final inherited = ready && additionalSourceOf(source!.explicit, 'geodata-mode').present;
+    final editable = ready && !invalid && profile != null;
     final value = local ?? applied;
     final row = ListItem<bool>.options(
       title: Text(ru ? 'Формат геобаз' : 'Geodata format'),
@@ -677,10 +683,10 @@ class _ProfileGeoModeItem extends ConsumerWidget {
       options: const [false, true],
       value: value,
       textBuilder: (value) => value ? 'DAT' : 'MMDB',
-      onChanged: ready && !invalid && profile != null ? (next) => _write(ref, next) : null,
+      onChanged: editable ? (next) => _write(ref, next) : null,
     );
     return ManagedSettingRegion(
-      locked: false, releasable: local != null && !invalid,
+      locked: false, releasable: editable && local != null,
       onTakeOver: () {}, onRelease: () => _write(ref, null),
       child: inherited && local == null
         ? TitleBadge(badge: const SettingLock(locked: true), child: row)

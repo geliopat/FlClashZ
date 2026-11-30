@@ -336,7 +336,9 @@ class CommonAction extends _$CommonAction {
     }
     final isUser = _componentUpdates.manual;
     if (!isUser && client?['_required'] != true &&
-        client?['tag_name'] == ref.read(appSettingProvider).hiddenUpdate) client = null;
+        client?['tag_name'] == ref.read(appSettingProvider).hiddenUpdate) {
+      client = null;
+    }
     final clientOffer = client;
     final coreOffer = core;
     final unavailable = tr('Описание релиза недоступно.', 'Release notes unavailable.');
@@ -345,10 +347,12 @@ class CommonAction extends _$CommonAction {
       if (coreError != null) tr('Не удалось проверить ядро: $coreError', 'Core check failed: $coreError'),
     ];
     if (clientOffer == null && coreOffer == null) {
-      if (isUser) await dialogs.showAlert(title: currentAppLocalizations.checkUpdate,
-        message: TextSpan(text: errors.isEmpty
-          ? tr('Установлены актуальные версии.', 'All components are up to date.')
-          : errors.join('\n')));
+      if (isUser) {
+        await dialogs.showAlert(title: currentAppLocalizations.checkUpdate,
+          message: TextSpan(text: errors.isEmpty
+            ? tr('Установлены актуальные версии.', 'All components are up to date.')
+            : errors.join('\n')));
+      }
       return false;
     }
     // A single confirmation presents each available component separately.

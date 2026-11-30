@@ -396,10 +396,12 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
               if (!mounted) return;
               await Clipboard.setData(ClipboardData(text: text));
             } catch (_) {
-              if (mounted) dialogs.showNotifier(
-                Localizations.localeOf(context).languageCode == 'ru'
-                  ? 'Не удалось скопировать весь журнал' : 'Could not copy the entire log',
-                level: MessageLevel.error);
+              if (context.mounted) {
+                dialogs.showNotifier(
+                  Localizations.localeOf(context).languageCode == 'ru'
+                    ? 'Не удалось скопировать весь журнал' : 'Could not copy the entire log',
+                  level: MessageLevel.error);
+              }
             }
           }),
         IconButtonData(glyph: AppGlyphs.refresh, tooltip: l.update,
