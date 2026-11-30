@@ -521,6 +521,7 @@ void main() {
       expect(trafficUpdates(), system.isWindows ? 4 : 1);
 
       await setup.setRunning(false);
+      await tester.pump(Duration.zero);
     });
 
     testWidgets('the macOS menu bar title keeps traffic coming while hidden', (

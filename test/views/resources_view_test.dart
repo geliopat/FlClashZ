@@ -26,6 +26,7 @@ import '../helpers/context_menu.dart';
 import '../helpers/glyph_finders.dart';
 import '../helpers/test_app.dart';
 import '../helpers/test_database_providers.dart';
+import '../helpers/test_profiles.dart';
 
 class _ScopedGeoCore extends Mock implements CoreHandlerInterface {}
 
@@ -130,6 +131,7 @@ void main() {
       scopedGeoUiProvider.overrideWithValue(true),
       coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
       currentProfileIdProvider.overrideWithBuild((_, _) => 7),
+      profilesProvider.overrideWith(TestProfiles.new),
     ]);
     addTearDown(container.dispose);
     globalState.container = container;
@@ -139,7 +141,8 @@ void main() {
       child: const TestApp(child: CustomScrollView(slivers: [
         ProfileResourcesSliver(profileId: 7),
       ]))));
-    await pumpUntilFound(tester, find.text('true · DAT'));
+    await pumpUntilFound(tester, find.text('DAT'));
+    expect(find.text('geodata-mode'), findsOneWidget);
     expect(find.text('GeoIP.dat'), findsOneWidget);
     expect(find.text('https://profile.invalid/ip.dat'), findsOneWidget);
     expect(find.text('GeoSite.dat'), findsNothing);

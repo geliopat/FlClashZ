@@ -18,6 +18,11 @@ import '../../helpers/glyph_finders.dart';
 import '../../helpers/test_app.dart';
 import '../../helpers/test_profiles.dart';
 
+class _IdleZapret extends ZapretController {
+  @override
+  ZapretState build() => const ZapretState();
+}
+
 const _everyCard = [
   DashboardWidget.currentOutbound,
   DashboardWidget.networkSpeed,
@@ -84,7 +89,10 @@ void main() {
 
   setUp(() {
     container = ProviderContainer(
-      overrides: [profilesProvider.overrideWith(TestProfiles.new)],
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        zapretControllerProvider.overrideWith(_IdleZapret.new),
+      ],
     );
     globalState.container = container;
     container.listen(groupsProvider, (_, _) {});

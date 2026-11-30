@@ -76,7 +76,7 @@ void main() {
     expect(find.text('Zashboard'), findsOneWidget);
     expect(find.text('127.0.0.1:9091'), findsOneWidget);
     expect(find.byGlyph(AppGlyphs.zashboard), findsOneWidget);
-    final resources = tester.getTopLeft(find.text('Resources'));
+    final resources = tester.getTopLeft(find.text('Resources').first);
     final dashboard = tester.getTopLeft(find.text('Zashboard'));
     final logs = tester.getTopLeft(find.text(PageLabel.logs.label));
     expect(dashboard.dy, greaterThan(resources.dy));

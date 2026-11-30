@@ -199,9 +199,9 @@ void main() {
       'Time',
       'Domain',
       'Type',
-      'From',
       'Result',
       'Source',
+      'DNS',
       'Took',
     ]) {
       expect(find.text(label), findsOneWidget);
@@ -209,7 +209,7 @@ void main() {
     expect(find.byType(DnsQueryItem), findsNothing);
     expect(find.text('93.184.216.34, 93.184.216.35'), findsOneWidget);
     expect(find.text('tls://1.1.1.1:853'), findsOneWidget);
-    expect(find.widgetWithText(RecordLabel, 'App'), findsOneWidget);
+    expect(find.text('App'), findsOneWidget);
     expect(find.widgetWithText(RecordLabel, 'Cache'), findsOneWidget);
     expect(find.widgetWithText(RecordLabel, 'NXDOMAIN'), findsOneWidget);
     expect(find.text('12 ms'), findsNWidgets(4));

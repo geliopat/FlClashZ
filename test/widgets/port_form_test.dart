@@ -192,7 +192,7 @@ void main() {
                 .first,
           )
           .opacity,
-      0.5,
+      0.85,
     );
 
     await tester.tap(find.text('Reset'));

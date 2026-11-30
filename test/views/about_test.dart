@@ -6,6 +6,7 @@ import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/list.dart';
 import 'package:fl_clash/views/about.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,7 +60,7 @@ void main() {
     await pump(tester);
 
     expect(find.text('FlClashZ v1.2.3'), findsOneWidget);
-    expect(find.text('Mihomo: v1.19.32'), findsOneWidget);
+    expect(find.text('Mihomo v1.19.32'), findsOneWidget);
     expect(find.text('GPL-3.0'), findsOneWidget);
     expect(find.text('Check for updates'), findsOneWidget);
   });
@@ -69,8 +70,6 @@ void main() {
 
     final links = <String, String>{
       'FlClashZ v1.2.3': 'https://github.com/geliopat/FlClashZ',
-      'FlClashX v$flClashXVersion': 'https://github.com/pluralplay/FlClashX',
-      'Mihomo: v1.19.32': 'https://github.com/MetaCubeX/mihomo',
       'GPL-3.0': 'https://www.gnu.org/licenses/gpl-3.0.html',
       'Zapret2: ${installedZapretComponents['Zapret2']}':
           'https://github.com/bol-van/zapret2',
@@ -88,6 +87,18 @@ void main() {
       final ink = find.descendant(of: tooltip, matching: find.byType(InkWell));
       expect(ink, findsOneWidget);
       expect(tester.widget<InkWell>(ink).onTap, isNotNull);
+    }
+    for (final (title, address) in [
+      ('FlClashX v$flClashXVersion', 'github.com/pluralplay/FlClashX'),
+      ('Mihomo v1.19.32', 'github.com/MetaCubeX/mihomo'),
+    ]) {
+      final row = find.ancestor(
+        of: find.text(title),
+        matching: find.byType(DecorationListItem),
+      );
+      expect(row, findsOneWidget);
+      expect(find.descendant(of: row, matching: find.text(address)), findsOneWidget);
+      expect(tester.widget<DecorationListItem>(row).onPressed, isNotNull);
     }
   });
 
@@ -112,6 +123,6 @@ void main() {
     await pump(tester);
 
     expect(find.text('FlClashZ v1.2.3'), findsOneWidget);
-    expect(find.text('Mihomo: ${coreVersionDefine.isNotEmpty ? coreVersionDefine : bundledMihomoVersion}'), findsOneWidget);
+    expect(find.text('Mihomo ${coreVersionDefine.isNotEmpty ? coreVersionDefine : bundledMihomoVersion}'), findsOneWidget);
   });
 }

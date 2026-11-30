@@ -708,7 +708,10 @@ void main() {
 
     expect(find.byType(ProviderHeader), findsOneWidget);
     expect(find.text('Proxeyed'), findsOneWidget);
-    expect(find.byType(ServerLocationCard), findsOneWidget);
+    expect(
+      find.byType(system.isWindows ? CompactServerGroupsCard : ServerLocationCard),
+      findsOneWidget,
+    );
     expect(find.byType(CurrentOutboundCard), findsNothing);
     expect(find.byType(ProviderConnectButton), findsOneWidget);
     expect(find.byTooltip('Edit dashboard'), findsOneWidget);

@@ -245,7 +245,7 @@ void main() {
       await pumpItem(tester, desktopSection(isWindows: true));
       final l = currentAppLocalizations;
       expect(find.text(l.strictRoute), findsOneWidget);
-      expect(find.textContaining(l.strictRouteDesc), findsOneWidget);
+      expect(find.textContaining('\n${l.strictRouteDesc}'), findsOneWidget);
 
       await tester.tap(find.byTooltip(l.remove));
       await tester.pumpAndSettle();

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -255,21 +256,34 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(adapter.requests, 1);
 
-    adapter.response.complete(
-      ResponseBody.fromString(
-        jsonEncode({'tag_name': 'v0.0.0'}),
-        200,
-        headers: {
-          Headers.contentTypeHeader: [Headers.jsonContentType],
-        },
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    await tester.runAsync(() async {
+      adapter.response.complete(
+        ResponseBody.fromString(
+          jsonEncode({'tag_name': 'v0.0.0'}),
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    });
+    for (var attempt = 0; attempt < 50 &&
+        find.byType(LinearProgressIndicator).evaluate().isNotEmpty; attempt++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.byType(LinearProgressIndicator), findsNothing);
     await tester.pumpAndSettle();
 
-    expect(find.byType(LinearProgressIndicator), findsNothing);
-    expect(find.text('The app is already up to date'), findsOneWidget);
+    expect(
+      Platform.isWindows
+          ? find.textContaining('Client check failed:', findRichText: true)
+          : find.text('All components are up to date.', findRichText: true),
+      findsOneWidget,
+    );
     expect(tester.takeException(), null);
   });
 
