@@ -2657,7 +2657,7 @@ pub(super) fn release_managed_core_on_shutdown() {
             ));
         }
     }
-    #[cfg(windows)
+    #[cfg(windows)]
     {
         let _operation = lock_surviving_poison(&ZAPRET_OPERATION);
         *lock_surviving_poison(&ZAPRET_INTENT) = None;
