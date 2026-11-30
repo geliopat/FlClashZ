@@ -14,8 +14,6 @@ foreach ($name in @('FlClashZ.exe', 'FlClashCore.exe', 'FlClashZHelperService.ex
 if ($env:FLCLASHZ_PACKAGED_CORE_MANIFEST) {
   $manifest = (Resolve-Path -LiteralPath $env:FLCLASHZ_PACKAGED_CORE_MANIFEST).Path
   $helper = Join-Path $Bundle 'FlClashZHelperService.exe'
-  & $helper --verify-core-release-manifest $manifest
-  if ($LASTEXITCODE -ne 0) { throw 'Packaged Helper cannot authenticate the official core manifest' }
   $tampered = Join-Path $env:RUNNER_TEMP ("flclashz-tampered-" + [guid]::NewGuid() + ".json")
   try {
     $data = Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json
@@ -23,10 +21,13 @@ if ($env:FLCLASHZ_PACKAGED_CORE_MANIFEST) {
     [IO.File]::WriteAllText($tampered, ($data | ConvertTo-Json -Compress))
     & $helper --verify-core-release-manifest $tampered
     if ($LASTEXITCODE -eq 0) { throw 'Packaged Helper accepted a modified core manifest' }
-    Write-Host 'Packaged Helper verified the official core manifest and rejected tampering.'
   } finally {
     Remove-Item -LiteralPath $tampered -Force -ErrorAction SilentlyContinue
   }
+  # Leave the successful official verification as the last native exit code.
+  & $helper --verify-core-release-manifest $manifest
+  if ($LASTEXITCODE -ne 0) { throw 'Packaged Helper cannot authenticate the official core manifest' }
+  Write-Host 'Packaged Helper verified the official core manifest and rejected tampering.'
 }
 # The Windows path provider derives the app data subdirectory from these
 # version resource values. Reject an accidental upstream identity.
