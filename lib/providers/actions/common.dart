@@ -361,12 +361,12 @@ class CommonAction extends _$CommonAction {
       message: TextSpan(children: [
         if (clientOffer != null) ...[
           TextSpan(text: 'FlClashZ ${clientOffer['tag_name']}\n',
-            style: const TextStyle(fontWeight: FontWeight.w600)),
+            style: AppTextStyle.inlineEmphasis),
           TextSpan(text: '${clientOffer['body'] ?? unavailable}\n\n'),
         ],
         if (coreOffer != null) ...[
           TextSpan(text: 'FlClashZ Core ${coreOffer.manifest.version.value}\n',
-            style: const TextStyle(fontWeight: FontWeight.w600)),
+            style: AppTextStyle.inlineEmphasis),
           TextSpan(text: '${coreNotes ?? unavailable}\n\n'),
         ],
         if (errors.isNotEmpty) TextSpan(text: errors.join('\n')),

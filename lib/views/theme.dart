@@ -130,7 +130,7 @@ class _AppearanceSettingsCard extends StatelessWidget {
           level: level,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
-            child: child,
+            child: Material(type: MaterialType.transparency, child: child),
           ),
         ),
       ),

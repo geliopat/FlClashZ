@@ -30,6 +30,8 @@ enum AppTextStyle {
   final FontWeight weight;
   final FontWeight emphasizedWeight;
 
+  static const inlineEmphasis = TextStyle(fontWeight: FontWeight.w600);
+
   TextStyle of(BuildContext context, {bool emphasized = false}) =>
       _apply(_slotOf(Theme.of(context).textTheme)!, emphasized: emphasized);
 

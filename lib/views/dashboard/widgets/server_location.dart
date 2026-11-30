@@ -390,6 +390,7 @@ class _CompactGroupRow extends ConsumerWidget {
       spacing: 8,
       children: [
         Expanded(child: InkWell(
+          mouseCursor: clickableCursor,
           onTap: () => showProxiesSheet(context, groupName: group.name),
           child: Row(spacing: 8, children: [
             CountryBadge(countryCode: flag, size: 24, active: true,
@@ -407,6 +408,7 @@ class _CompactGroupRow extends ConsumerWidget {
         )),
         Tooltip(message: context.appLocalizations.delayTest,
           child: InkWell(
+            mouseCursor: canTest ? clickableCursor : null,
             onTap: canTest ? () => ref.read(proxiesActionProvider.notifier)
               .proxyDelayTest(Proxy(name: group.name, type: group.type.value), group.testUrl) : null,
             child: ConstrainedBox(constraints: const BoxConstraints(minWidth: 52, minHeight: 32),

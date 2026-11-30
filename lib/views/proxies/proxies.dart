@@ -44,6 +44,8 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
         title: Text(ru ? 'Порядок групп' : 'Group order'),
         content: SizedBox(width: 400, height: 320, child: ReorderableListView(
           buildDefaultDragHandles: false,
+          proxyDecorator: (child, index, animation) =>
+              commonProxyDecorator(child, index, animation),
           onReorderItem: (from, to) => update(() {
             order.insert(to, order.removeAt(from));
           }),

@@ -33,7 +33,7 @@ class _TrafficStatisticsViewState extends ConsumerState<TrafficStatisticsView> {
   Widget _section(String title, Widget child) => Padding(
     padding: const EdgeInsets.only(bottom: 16),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+      Text(title, style: AppTextStyle.inlineEmphasis),
       const SizedBox(height: 8),
       CommonCard(inert: true, padding: const EdgeInsets.all(12), child: child),
     ]),
@@ -130,7 +130,7 @@ class _TrafficStatisticsViewState extends ConsumerState<TrafficStatisticsView> {
                 _row(context, l.forkSidebarSession, session),
                 Text(onlyProxy ? (ru ? 'Сессия: только PROXY' : 'Session: PROXY only')
                   : (ru ? 'Сессия: весь трафик ядра' : 'Session: all core traffic')),
-                if (!history.loaded) const CircularProgressIndicator()
+                if (!history.loaded) const CommonCircleLoading(size: 24)
                 else for (final days in [1, 7, 30]) ...[
                   const SizedBox(height: 12),
                   Align(alignment: Alignment.centerLeft, child: Text(days == 1 ? l.forkSidebar24Hours
@@ -169,7 +169,7 @@ class _TrafficStatisticsViewState extends ConsumerState<TrafficStatisticsView> {
                   Text(ru
                     ? 'Накопленные данные по событиям ядра. Пропущенные события и трафик до начала сбора не учитываются.'
                     : 'Recorded core events only. Missed events and earlier traffic are not reconstructed.'),
-                  if (!history.loaded) const CircularProgressIndicator()
+                  if (!history.loaded) const CommonCircleLoading(size: 24)
                   else ...[
                     if (categoryTotals.isEmpty)
                       Text(ru ? 'Нет сохранённых данных' : 'No recorded data'),

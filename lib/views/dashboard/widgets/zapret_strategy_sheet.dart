@@ -11,12 +11,12 @@ import 'package:material_ui/material_ui.dart';
 Future<void> showZapretStrategiesSheet(BuildContext context) {
   return showSheet<void>(
     context: context,
-    builder: (_) => const ZapretStrategySheet(),
+    builder: (_) => const _ZapretStrategySheet(),
   );
 }
 
-class ZapretStrategySheet extends ConsumerWidget {
-  const ZapretStrategySheet({super.key});
+class _ZapretStrategySheet extends ConsumerWidget {
+  const _ZapretStrategySheet();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

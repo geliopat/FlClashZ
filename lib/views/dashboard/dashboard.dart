@@ -415,11 +415,12 @@ class _AdaptiveCards extends ConsumerWidget {
     }
     final painter = TextPainter(textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context), maxLines: 1);
+    final labelStyle = AppTextStyle.custom(context, size: 14, leading: 18);
     try {
       for (final label in labels) {
         if (preferred >= 640 * scale) break;
         if (label.isEmpty) continue;
-        painter.text = TextSpan(text: label, style: const TextStyle(fontSize: 14));
+        painter.text = TextSpan(text: label, style: labelStyle);
         painter.layout();
         preferred = math.max(preferred, painter.width + 130 * scale);
       }
