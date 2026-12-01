@@ -12,6 +12,8 @@
 
 [Installer (EXE)](https://github.com/geliopat/FlClashZ/releases/latest/download/FlClashZ-windows-amd64-setup.exe) · [Portable (ZIP)](https://github.com/geliopat/FlClashZ/releases/latest/download/FlClashZ-windows-amd64.zip) · [Clash.Meta core](https://github.com/geliopat/Clash.Meta/releases/latest)
 
+[Subscription headers](docs/headers.md) · [Zapret management](docs/flclashz-zapret-headers.md) · [Source synchronization](docs/upstream-sync.md)
+
 </div>
 
 FlClashZ is an independent fork of FlClashX for Windows 10/11 x64, with Remnawave support, proxy routing and integrated Zapret2/Flowseal management.
@@ -70,10 +72,6 @@ flclashz-special: providermode
 Send these headers in the HTTP response, not inside YAML. The `flclashz-` prefix takes precedence over compatible legacy `flclashx-*` headers. Settings apply to the selected subscription according to setting ownership rules.
 
 To import a subscription into the installed client, use `flclashz://install-config?url=<URL-encoded subscription URL>`. The YAML fields `serverDescription`, `server-description` and `groupDescription` are also supported when supplied by the panel.
-
-## Documentation
-
-[Subscription headers](docs/headers.md) · [Zapret management](docs/flclashz-zapret-headers.md) · [Source synchronization](docs/upstream-sync.md)
 
 ## Upstream projects
 
