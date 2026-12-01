@@ -6,7 +6,7 @@
 
 **Windows proxy client with a custom Mihomo-based core and Zapret2**
 
-[Русский](README.md) · **English** · [中文](README_ZH.md)
+[Русский](README.md) · **English**
 
 [![Release](https://img.shields.io/github/v/release/geliopat/FlClashZ?style=flat-square)](https://github.com/geliopat/FlClashZ/releases) ![Downloads](https://img.shields.io/github/downloads/geliopat/FlClashZ/total?style=flat-square) [![License](https://img.shields.io/github/license/geliopat/FlClashZ?style=flat-square)](LICENSE)
 
