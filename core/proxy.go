@@ -81,9 +81,14 @@ func proxyGroupNames(
 }
 
 func handleGetProxies() ProxiesData {
+	// The native proxy map and the declaration order must come from the
+	// same applied profile. Marshal the views outside the configuration lock.
+	configMu.Lock()
 	proxies := allProxies()
+	groupOrder := profileGroupOrder()
+	configMu.Unlock()
 
-	names := proxyGroupNames(profileProxyNames(), func(name string) (constant.AdapterType, bool) {
+	names := proxyGroupNames(groupOrder, func(name string) (constant.AdapterType, bool) {
 		p, ok := proxies[name]
 		if !ok || p == nil {
 			return 0, false

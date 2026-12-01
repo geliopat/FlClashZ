@@ -222,32 +222,33 @@ func isMatchRule(rule string) bool {
 }
 
 func loadConfigWithBase(base *SetupBase, configPath string) (*config.Config, error) {
-	return loadConfigWithBasePrepared(base, configPath, nil)
+	profile, err := loadConfigWithBasePrepared(base, configPath, nil)
+	return profile.config, err
 }
 
-func loadConfigWithBasePrepared(base *SetupBase, configPath string, prepare func(*config.RawConfig) error) (*config.Config, error) {
+func loadConfigWithBasePrepared(base *SetupBase, configPath string, prepare func(*config.RawConfig) error) (preparedProfile, error) {
 	document, err := mergeProfileBase(base)
 	if err != nil {
-		return nil, err
+		return preparedProfile{}, err
 	}
 	raw := config.DefaultRawConfig()
 	if err := document.Decode(raw); err != nil {
-		return nil, err
+		return preparedProfile{}, err
 	}
 	if prepare != nil {
 		if err := prepare(raw); err != nil {
-			return nil, err
+			return preparedProfile{}, err
 		}
 	}
-	cfg, err := parseProfileConfig(raw)
+	profile, err := parseProfileConfig(raw)
 	if err != nil {
-		return nil, err
+		return preparedProfile{}, err
 	}
 	if err := writeConfigDocument(configPath, document); err != nil {
-		return nil, err
+		return preparedProfile{}, err
 	}
 	captureProfileExtras(raw)
-	return cfg, nil
+	return profile, nil
 }
 
 func mergeProfileBase(base *SetupBase) (*yaml.Node, error) {
@@ -339,7 +340,7 @@ func preserveUnknownProfileKeys(profile, overlay *yaml.Node) {
 func validateProfileAliases(root *yaml.Node) error {
 	const (
 		visiting = 1
-		done = 2
+		done     = 2
 	)
 	states := map[*yaml.Node]uint8{}
 	var walk func(*yaml.Node) error

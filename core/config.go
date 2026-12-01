@@ -149,41 +149,48 @@ func handleDecryptConfig(params DecryptConfigParams) (string, error) {
 // policy answers by killing the process rather than with EPERM.
 var systemTimeWritable = runtime.GOOS != "android"
 
-func loadConfig(path string) (*config.Config, error) {
-	return loadConfigPrepared(path, nil)
+type preparedProfile struct {
+	config *config.Config
+	order  profileProxyOrder
 }
 
-func loadConfigPrepared(path string, prepare func(*config.RawConfig) error) (*config.Config, error) {
+func loadConfig(path string) (*config.Config, error) {
+	profile, err := loadConfigPrepared(path, nil)
+	return profile.config, err
+}
+
+func loadConfigPrepared(path string, prepare func(*config.RawConfig) error) (preparedProfile, error) {
 	buf, err := os.ReadFile(path)
 	if err != nil {
-		return nil, err
+		return preparedProfile{}, err
 	}
 	raw, err := unmarshalRawConfig(buf)
 	if err != nil {
-		return nil, err
+		return preparedProfile{}, err
 	}
 	if prepare != nil {
 		if err := prepare(raw); err != nil {
-			return nil, err
+			return preparedProfile{}, err
 		}
 	}
-	cfg, err := parseProfileConfig(raw)
+	profile, err := parseProfileConfig(raw)
 	if err != nil {
-		return nil, err
+		return preparedProfile{}, err
 	}
 	captureProfileExtras(raw)
-	return cfg, nil
+	return profile, nil
 }
 
-// Both profile loading paths prepare the same native config before publishing
-// any profile metadata. The merged profile must also be persisted first.
-func parseProfileConfig(raw *config.RawConfig) (*config.Config, error) {
+// Both loading paths capture the final declaration order before Mihomo
+// resolves dependencies. The order becomes visible when the profile applies.
+func parseProfileConfig(raw *config.RawConfig) (preparedProfile, error) {
+	order := captureProxyOrder(raw)
 	injectTestURL(raw)
 	cfg, err := config.ParseRawConfig(raw)
 	if err != nil {
-		return nil, err
+		return preparedProfile{}, err
 	}
-	return withPlatformLimits(cfg), nil
+	return preparedProfile{config: withPlatformLimits(cfg), order: order}, nil
 }
 
 func withPlatformLimits(cfg *config.Config) *config.Config {
@@ -199,10 +206,11 @@ func runningConfigPath() string {
 }
 
 func loadSetupConfig(params *SetupParams) (*config.Config, error) {
-	return loadSetupConfigPrepared(params, nil)
+	profile, err := loadSetupConfigPrepared(params, nil)
+	return profile.config, err
 }
 
-func loadSetupConfigPrepared(params *SetupParams, prepare func(*config.RawConfig) error) (*config.Config, error) {
+func loadSetupConfigPrepared(params *SetupParams, prepare func(*config.RawConfig) error) (preparedProfile, error) {
 	path := runningConfigPath()
 	if params.Base != nil {
 		return loadConfigWithBasePrepared(params.Base, path, prepare)
@@ -213,13 +221,13 @@ func loadSetupConfigPrepared(params *SetupParams, prepare func(*config.RawConfig
 // Profile-scoped probe settings share the configuration transaction. Keep the
 // original pointer, including nil (the built-in default), for exact rollback.
 type profileProbeSettings struct {
-	url *string
+	url                         *string
 	skipCertificateVerification bool
 }
 
 func applyProfileProbeSettings(params *SetupParams) profileProbeSettings {
 	previous := profileProbeSettings{
-		url: testURL.Load(),
+		url:                         testURL.Load(),
 		skipCertificateVerification: skipCertVerify.Load(),
 	}
 	setTestURL(params.TestURL)
@@ -256,7 +264,8 @@ func applyConfigWithInitialization(params *SetupParams, requireInit bool) error 
 			return processGeoScope.prepare(params.ProfileGeo, raw, configureProcessGeoScope)
 		}
 	}
-	cfg, err := loadSetupConfigPrepared(params, prepare)
+	profile, err := loadSetupConfigPrepared(params, prepare)
+	cfg := profile.config
 	if err != nil {
 		if runtime.GOOS == "windows" {
 			// A rejected profile must never replace the last applied routes
@@ -291,6 +300,9 @@ func applyConfigWithInitialization(params *SetupParams, requireInit bool) error 
 	stopAllChainHealth()
 	currentConfig = cfg
 	hub.ApplyConfig(mihomoConfig(cfg))
+	if err == nil {
+		publishProxyOrder(profile.order)
+	}
 	providerApplyRevision++
 	afterApply(cfg)
 	patchSelectGroup(cfg.Proxies, params.SelectedMap)
@@ -382,7 +394,9 @@ func updateConfig(params *UpdateParams) error {
 		}
 	}
 	syncGeoUpdater(params.GeoAutoUpdate, params.GeoUpdateInterval)
-	if routeChange == routeReset { stopAllChainHealth() }
+	if routeChange == routeReset {
+		stopAllChainHealth()
+	}
 	if routeChange != routeUnchanged {
 		changeRoute(routeChange)
 	}

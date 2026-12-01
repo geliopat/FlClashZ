@@ -7,39 +7,65 @@ import (
 	"github.com/metacubex/mihomo/config"
 )
 
-// What the core keeps of a profile beyond what mihomo parses out of it:
-// the order its proxies came in, what it says about them, and the dialer
-// chains that would loop. Only call after successful parsing (and any
-// required persistence); URL defaults are injected before parsing.
+// Only report descriptions and looping dialers after successful parsing
+// and any required persistence.
 func captureProfileExtras(raw *config.RawConfig) {
 	captureDescriptions(raw)
-	captureProxyOrder(raw)
 	for _, name := range dialerLoopsOf(raw) {
 		reportDialerLoop(name)
 	}
 }
 
-var proxyOrder struct {
-	sync.RWMutex
-	names []string
+type profileProxyOrder struct {
+	proxies []string
+	groups  []string
 }
 
-func captureProxyOrder(raw *config.RawConfig) {
-	names := make([]string, 0, len(raw.Proxy)+len(raw.ProxyGroup))
-	for _, item := range append(append([]map[string]any{}, raw.Proxy...), raw.ProxyGroup...) {
+var proxyOrder struct {
+	sync.RWMutex
+	profileProxyOrder
+}
+
+// ParseRawConfig topologically sorts ProxyGroup in place. Copy the declared
+// names before parsing, keeping the proxy and group lists independent.
+func captureProxyOrder(raw *config.RawConfig) profileProxyOrder {
+	return profileProxyOrder{
+		proxies: declaredNames(raw.Proxy),
+		groups:  declaredNames(raw.ProxyGroup),
+	}
+}
+
+func declaredNames(items []map[string]any) []string {
+	names := make([]string, 0, len(items))
+	for _, item := range items {
 		if name, ok := item["name"].(string); ok && name != "" {
 			names = append(names, name)
 		}
 	}
+	return names
+}
+
+func publishProxyOrder(order profileProxyOrder) {
 	proxyOrder.Lock()
-	proxyOrder.names = names
+	proxyOrder.profileProxyOrder = order
 	proxyOrder.Unlock()
 }
 
 func profileProxyNames() []string {
 	proxyOrder.RLock()
 	defer proxyOrder.RUnlock()
-	return proxyOrder.names
+	if proxyOrder.proxies == nil && proxyOrder.groups == nil {
+		return nil
+	}
+	names := make([]string, 0, len(proxyOrder.proxies)+len(proxyOrder.groups))
+	names = append(names, proxyOrder.proxies...)
+	return append(names, proxyOrder.groups...)
+}
+
+func profileGroupOrder() []string {
+	proxyOrder.RLock()
+	defer proxyOrder.RUnlock()
+	return proxyOrder.groups
 }
 
 // Blanks take the host's test URL, as mihomo would its own default: a selector
