@@ -48,6 +48,37 @@ void main() {
       (width: 400.0, columns: 2));
   });
 
+  testWidgets('adaptive columns do not reserve height for neighboring cards', (tester) async {
+    const heights = [180.0, 40.0, 60.0, 50.0];
+    final keys = List.generate(4, (_) => GlobalKey());
+    Widget frame(int columns) => MaterialApp(
+      home: Center(
+        child: AdaptiveDashboardColumns(
+          width: 150,
+          columns: columns,
+          gap: 12,
+          children: [
+            for (var i = 0; i < heights.length; i++)
+              SizedBox(key: keys[i], height: heights[i]),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpWidget(frame(2));
+    Rect rect(int i) => tester.getRect(find.byKey(keys[i]));
+    expect(rect(0).top, rect(1).top);
+    expect(rect(2).top, rect(0).bottom + 12);
+    expect(rect(3).top, rect(1).bottom + 12);
+    expect(rect(3).top, lessThan(rect(2).top));
+    final elements = [for (final key in keys) key.currentContext];
+    await tester.pumpWidget(frame(1));
+    for (var i = 0; i < heights.length; i++) {
+      expect(keys[i].currentContext, same(elements[i]));
+      if (i > 0) expect(rect(i).top, rect(i - 1).bottom + 12);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   test('Windows normalizes duplicate cards and preserves first provider alias', () {
     const saved = [
       DashboardWidget.networkSpeed,

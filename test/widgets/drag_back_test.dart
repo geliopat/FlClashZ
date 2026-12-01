@@ -111,7 +111,7 @@ void main() {
   });
 
   testWidgets(
-    'a slow mouse drag across a text field selects instead of dragging back',
+    'mouse drags select text and never drag a blank page back',
     (tester) async {
       final controller = TextEditingController(text: 'select these words');
       addTearDown(controller.dispose);
@@ -155,6 +155,9 @@ void main() {
         const Offset(600, 0),
         kind: PointerDeviceKind.mouse,
       );
+      await tester.pumpAndSettle();
+      expect(find.text('blank'), findsOneWidget);
+      await _dragRight(tester, find.text('blank'), 600);
       await tester.pumpAndSettle();
       expect(find.text('blank'), findsNothing);
       expect(find.text('open'), findsOneWidget);

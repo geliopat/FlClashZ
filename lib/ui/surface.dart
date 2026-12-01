@@ -17,12 +17,13 @@ Color panelScrimOf(BuildContext context) {
 Color panelSurfaceOf(ColorScheme scheme) =>
     SurfaceLevel.page.colorOf(scheme).withValues(alpha: 1);
 
-/// Floating menus use an opaque, slightly raised theme surface on Windows.
-/// Unlike a modal panel, a menu does not need to dim the entire workspace.
+/// Windows menus use the same theme surface as the workspace, opaque enough
+/// to conceal underlying controls. Other platforms keep the floating level.
 Color popupSurfaceOf(BuildContext context) {
   final theme = Theme.of(context);
-  final fill = SurfaceLevel.floatingOf(theme.colorScheme).colorOf(theme.colorScheme);
-  return theme.platform == TargetPlatform.windows ? fill.withValues(alpha: 1) : fill;
+  return theme.platform == TargetPlatform.windows
+      ? panelSurfaceOf(theme.colorScheme)
+      : SurfaceLevel.floatingOf(theme.colorScheme).colorOf(theme.colorScheme);
 }
 
 /// `.agents/surfaces.md` explains the levels and why dark mode never steps
@@ -191,14 +192,16 @@ extension AppSurfaceThemeExt on ThemeData {
         surfaceTintColor: platform == TargetPlatform.windows ? Colors.transparent : null,
       ),
       popupMenuTheme: popupMenuTheme.copyWith(
-        color: platform == TargetPlatform.windows ? floating.withValues(alpha: 1) : floating,
+        color: platform == TargetPlatform.windows ? panelSurfaceOf(colorScheme) : floating,
         elevation: platform == TargetPlatform.windows ? 0 : null,
         shadowColor: platform == TargetPlatform.windows ? Colors.transparent : null,
         surfaceTintColor: platform == TargetPlatform.windows ? Colors.transparent : null,
       ),
       menuTheme: MenuThemeData(
         style: (menuTheme.style ?? const MenuStyle()).copyWith(
-          backgroundColor: WidgetStatePropertyAll(floating),
+          backgroundColor: WidgetStatePropertyAll(
+            platform == TargetPlatform.windows ? panelSurfaceOf(colorScheme) : floating,
+          ),
         ),
       ),
       navigationBarTheme: navigationBarTheme.copyWith(

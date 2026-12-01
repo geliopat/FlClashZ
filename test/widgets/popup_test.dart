@@ -5,6 +5,7 @@ import 'package:fl_clash/ui/liquid_glass.dart';
 import 'package:fl_clash/ui/navigation_dock.dart';
 import 'package:fl_clash/ui/popup.dart';
 import 'package:fl_clash/ui/surface.dart';
+import 'package:fl_clash/ui/view_scope.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind, kPressTimeout;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +17,48 @@ import '../helpers/test_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('Windows popup permits a drag only on the underlying toolbar drag area', (tester) async {
+    var drags = 0;
+    late BuildContext page;
+    const target = ValueKey('window-drag-area');
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(platform: TargetPlatform.windows),
+      builder: (_, child) => WindowDragRegions(child: child!),
+      home: Scaffold(
+        body: Builder(builder: (context) {
+          page = context;
+          return Column(children: [
+            WindowDragArea(
+              onDragStart: () => drags++,
+              child: const SizedBox(key: target, height: 48, width: 250),
+            ),
+            const SizedBox(height: 180),
+          ]);
+        }),
+      ),
+    ));
+    Navigator.of(page).push(CommonPopupRoute<void>(
+      barrierLabel: 'Dismiss',
+      placement: PopupPlacement.belowPoint,
+      anchorOf: () => const Offset(300, 180) & Size.zero,
+      builder: (_) => const CommonPopupMenu(
+        items: [CommonPopupMenuItem(label: 'Open menu')],
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.dragFrom(const Offset(10, 100), const Offset(80, 0),
+        kind: PointerDeviceKind.mouse);
+    expect(drags, 0);
+    await tester.dragFrom(tester.getCenter(find.byKey(target)), const Offset(80, 0),
+        kind: PointerDeviceKind.mouse);
+    expect(drags, 1);
+    expect(find.text('Open menu'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 100));
+    await tester.pumpAndSettle();
+    expect(find.text('Open menu'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 
   final surfaces = find.byType(PopupMenuCard);
 

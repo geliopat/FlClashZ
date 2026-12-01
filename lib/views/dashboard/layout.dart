@@ -85,3 +85,44 @@ class AdaptiveDashboardScope extends InheritedWidget {
   @override
   bool updateShouldNotify(AdaptiveDashboardScope oldWidget) => false;
 }
+
+/// Assign cards in their saved order, alternating columns at wide widths.
+/// Each column advances by its own natural card heights, rather than the
+/// tallest card in a shared Wrap run. A narrow window retains one column.
+class AdaptiveDashboardColumns extends StatelessWidget {
+  const AdaptiveDashboardColumns({
+    super.key,
+    required this.width,
+    required this.columns,
+    required this.gap,
+    required this.children,
+  }) : assert(columns == 1 || columns == 2);
+
+  final double width;
+  final int columns;
+  final double gap;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: gap,
+      children: [
+        for (var column = 0; column < columns; column++)
+          SizedBox(
+            width: width,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: gap,
+              children: [
+                for (var index = column; index < children.length; index += columns)
+                  SizedBox(width: width, child: children[index]),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}

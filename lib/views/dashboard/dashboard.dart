@@ -437,11 +437,15 @@ class _AdaptiveCards extends ConsumerWidget {
         children: [
           if (providerMode) const Padding(
             padding: EdgeInsets.only(bottom: 12), child: ProviderHeader()),
-          Wrap(spacing: gap, runSpacing: gap, children: [
-            for (final widget in cards)
-              SizedBox(width: size.width, child: RepaintBoundary(
-                key: cardKeyOf(widget), child: widget.card)),
-          ]),
+          AdaptiveDashboardColumns(
+            width: size.width,
+            columns: size.columns,
+            gap: gap,
+            children: [
+              for (final widget in cards)
+                RepaintBoundary(key: cardKeyOf(widget), child: widget.card),
+            ],
+          ),
         ],
       )));
     });

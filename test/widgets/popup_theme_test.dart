@@ -12,6 +12,7 @@ ThemeData _theme(Brightness brightness) {
     brightness: brightness,
   );
   return ThemeData(
+    platform: TargetPlatform.macOS,
     colorScheme: colorScheme,
     extensions: [
       if (brightness == Brightness.dark)
@@ -55,6 +56,22 @@ Future<ValueNotifier<ThemeMode>> _pumpPage(
 }
 
 void main() {
+  testWidgets('Windows menus match the workspace color in both themes', (tester) async {
+    for (final brightness in Brightness.values) {
+      final scheme = ColorScheme.fromSeed(seedColor: Colors.blue, brightness: brightness);
+      late Color fill;
+      await tester.pumpWidget(MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.windows, colorScheme: scheme),
+        home: Builder(builder: (context) {
+          fill = popupSurfaceOf(context);
+          return const SizedBox.shrink();
+        }),
+      ));
+      expect(fill, panelSurfaceOf(scheme));
+      expect(fill.a, 1);
+    }
+  });
+
   late PopupOpen open;
   final popupBox = CommonPopupBox(
     targetBuilder: (value) {

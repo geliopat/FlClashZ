@@ -215,7 +215,8 @@ class _DragBackDetectorState extends State<_DragBackDetector> {
   }
 
   void _handlePointerDown(PointerDownEvent event) {
-    if (widget.route._canDragBack) {
+    // Mouse selection and ordinary left-button movement are not touch navigation.
+    if (event.kind != PointerDeviceKind.mouse && widget.route._canDragBack) {
       _recognizer
         ..towardEnd = _toLogical(1)
         ..addPointer(event);

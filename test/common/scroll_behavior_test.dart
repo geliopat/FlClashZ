@@ -55,11 +55,11 @@ Future<Widget> _buildScrollbar(
 
 void main() {
   group('BaseScrollBehavior', () {
-    test('scrolls by dragging with a mouse too, as on an Android TV', () {
+    test('retains touch and trackpad scrolling without left-button mouse scrolling', () {
       final devices = const BaseScrollBehavior().dragDevices;
       expect(devices, contains(PointerDeviceKind.touch));
       expect(devices, contains(PointerDeviceKind.trackpad));
-      expect(devices, contains(PointerDeviceKind.mouse));
+      expect(devices, isNot(contains(PointerDeviceKind.mouse)));
     });
 
     testWidgets('leaves horizontal scrollables unwrapped', (tester) async {

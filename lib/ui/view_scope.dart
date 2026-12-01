@@ -82,3 +82,93 @@ class IntegratedWindowHeaderScope extends InheritedWidget {
       onDragStart != oldWidget.onDragStart ||
       onDoubleTap != oldWidget.onDoubleTap;
 }
+
+/// The window owns the drag areas, including those covered by a popup's
+/// dismiss layer. Registration is scoped to the actual underlying route.
+class WindowDragRegions extends StatefulWidget {
+  const WindowDragRegions({super.key, required this.child});
+
+  final Widget child;
+
+  static bool startAt(BuildContext context, Offset point, Route<dynamic>? route) {
+    if (route == null) return false;
+    final state = context.findAncestorStateOfType<_WindowDragRegionsState>();
+    if (state == null) return false;
+    for (final area in state.areas.toList()) {
+      if (area.startAt(point, route)) return true;
+    }
+    return false;
+  }
+
+  @override
+  State<WindowDragRegions> createState() => _WindowDragRegionsState();
+}
+
+class _WindowDragRegionsState extends State<WindowDragRegions> {
+  final areas = <_WindowDragAreaState>{};
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// Only previously draggable toolbar regions are exposed to popup drags.
+/// Menu entries, buttons and unrelated page content remain excluded.
+class WindowDragArea extends StatefulWidget {
+  const WindowDragArea({
+    super.key,
+    required this.child,
+    this.onDragStart,
+    this.onDoubleTap,
+  });
+
+  final Widget child;
+  final VoidCallback? onDragStart;
+  final VoidCallback? onDoubleTap;
+
+  @override
+  State<WindowDragArea> createState() => _WindowDragAreaState();
+}
+
+class _WindowDragAreaState extends State<WindowDragArea> {
+  _WindowDragRegionsState? _owner;
+  Route<dynamic>? _route;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final owner = context.findAncestorStateOfType<_WindowDragRegionsState>();
+    if (!identical(owner, _owner)) {
+      _owner?.areas.remove(this);
+      _owner = owner;
+      _owner?.areas.add(this);
+    }
+    _route = ModalRoute.of(context);
+  }
+
+  bool startAt(Offset point, Route<dynamic> route) {
+    if (!mounted || !identical(route, _route) || widget.onDragStart == null) {
+      return false;
+    }
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize ||
+        !(Offset.zero & box.size).contains(box.globalToLocal(point))) {
+      return false;
+    }
+    widget.onDragStart!();
+    return true;
+  }
+
+  @override
+  void dispose() {
+    _owner?.areas.remove(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.translucent,
+    onPanStart: (_) => widget.onDragStart?.call(),
+    onDoubleTap: widget.onDoubleTap,
+    child: widget.child,
+  );
+}

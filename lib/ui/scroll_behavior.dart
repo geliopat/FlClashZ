@@ -25,7 +25,6 @@ class BaseScrollBehavior extends MaterialScrollBehavior {
     PointerDeviceKind.stylus,
     PointerDeviceKind.invertedStylus,
     PointerDeviceKind.trackpad,
-    PointerDeviceKind.mouse,
     PointerDeviceKind.unknown,
   };
 

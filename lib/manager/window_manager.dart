@@ -290,8 +290,9 @@ class WindowHeaderLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Overlay.wrap(
-      child: Stack(
+    return WindowDragRegions(
+      child: Overlay.wrap(
+        child: Stack(
         children: [
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -339,6 +340,7 @@ class WindowHeaderLayout extends StatelessWidget {
               ),
             ),
         ],
+        ),
       ),
     );
   }

@@ -14,6 +14,7 @@ import 'package:fl_clash/ui/outer_shadow.dart';
 import 'package:fl_clash/ui/shape.dart';
 import 'package:fl_clash/ui/surface.dart';
 import 'package:fl_clash/ui/typography.dart';
+import 'package:fl_clash/ui/view_scope.dart';
 import 'package:flutter/foundation.dart' show ValueListenable, listEquals;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart' show SpringSimulation;
@@ -257,12 +258,28 @@ class CommonPopupRoute<T> extends PopupRoute<T> {
     return modal ? super.buildModalBarrier() : const SizedBox.shrink();
   }
 
-  Widget _buildDismissLayer() {
+  Route<dynamic>? _previousRoute;
+
+  @override
+  void didChangePrevious(Route<dynamic>? previousRoute) {
+    super.didChangePrevious(previousRoute);
+    _previousRoute = previousRoute;
+  }
+
+  Widget _buildDismissLayer(BuildContext context) {
     if (modal) {
+      final windows = Theme.of(context).platform == TargetPlatform.windows;
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
         onTap: _handleDismiss,
+        dragStartBehavior: DragStartBehavior.down,
+        onPanStart: !windows ? null : (details) {
+          if (details.kind != PointerDeviceKind.mouse) return;
+          // The popup stays modal for clicks, but a drag that began on an
+          // explicitly registered toolbar drag area still moves the window.
+          WindowDragRegions.startAt(context, details.globalPosition, _previousRoute);
+        },
       );
     }
     return Listener(
@@ -318,7 +335,7 @@ class CommonPopupRoute<T> extends PopupRoute<T> {
     final glass = !windows && LiquidGlassScope.of(context);
     return Stack(
       children: [
-        Positioned.fill(child: _buildDismissLayer()),
+        Positioned.fill(child: _buildDismissLayer(context)),
         _PopupAnchorTracker(
           anchorOf: anchorOf,
           builder: (anchor, safeInsets, child) => CustomSingleChildLayout(
