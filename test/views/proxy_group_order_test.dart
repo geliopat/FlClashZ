@@ -114,7 +114,13 @@ void main() {
       await gesture.moveBy(const Offset(0, 20));
       await tester.pump();
       await gesture.moveBy(Offset(0, rowSize.height * 3));
-      await tester.pump(const Duration(milliseconds: 300));
+      // In a narrow dialog the final row can be outside the viewport.
+      // The edge auto-scroller schedules successive short animations;
+      // one large fake-clock pump cannot complete all those animations.
+      // Hold the pointer at the edge across frames, as during a real drag.
+      for (var frame = 0; frame < 60; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
 
       final dragProxy = find.byType(ProxyDecoratorProvider);
       final surface = find.descendant(

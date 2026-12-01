@@ -9,6 +9,38 @@ import 'package:path/path.dart' as p;
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('save copies the archive and replaces an existing export', () async {
+    final root = await Directory.systemTemp.createTemp('save-log-test-');
+    addTearDown(() => root.delete(recursive: true));
+    final archive = File(p.join(root.path, 'source.zip'));
+    final bytes = List<int>.generate(2 * 1024 * 1024, (i) => i % 251);
+    await archive.writeAsBytes(bytes);
+    final destination = await File(p.join(root.path, 'saved.zip'))
+        .writeAsString('old');
+    await saveLogArchive(archive, destination);
+    expect(await destination.readAsBytes(), orderedEquals(bytes));
+    expect(await archive.length(), bytes.length);
+    expect(await root.list().map((entry) => p.basename(entry.path)).toList(),
+        unorderedEquals(['source.zip', 'saved.zip']));
+  });
+
+  test('failed save preserves existing export and rejects directories', () async {
+    final root = await Directory.systemTemp.createTemp('save-log-fail-test-');
+    addTearDown(() => root.delete(recursive: true));
+    final destination = await File(p.join(root.path, 'saved.zip'))
+        .writeAsString('keep');
+    final missing = File(p.join(root.path, 'missing.zip'));
+    await expectLater(saveLogArchive(missing, destination),
+        throwsA(isA<FileSystemException>()));
+    expect(await destination.readAsString(), 'keep');
+    final archive = await File(p.join(root.path, 'source.zip')).writeAsString('zip');
+    await expectLater(saveLogArchive(archive, File(root.path)),
+        throwsA(isA<FileSystemException>()));
+    expect(await destination.readAsString(), 'keep');
+    expect(await root.list().map((entry) => p.basename(entry.path)).toList(),
+        unorderedEquals(['source.zip', 'saved.zip']));
+  });
+
   test('combined archive includes all retained categories and DNS', () async {
     final root = await Directory.systemTemp.createTemp('all-log-test-');
     addTearDown(() => root.delete(recursive: true));

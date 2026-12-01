@@ -35,10 +35,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 150));
     expect(refreshes, 3);
 
+    recovery.onWindowEvent(WindowEvent.minimize);
+    recovery.onWindowEvent(WindowEvent.maximize);
+    recovery.onWindowEvent(WindowEvent.maximize);
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(refreshes, 4);
+
     recovery.onWindowEvent(WindowEvent.backdropChanged);
     recovery.dispose();
     await tester.pump(const Duration(seconds: 1));
-    expect(refreshes, 3);
+    expect(refreshes, 4);
   });
 
   test('Windows exposes exactly opaque, Mica, Mica Alt and Acrylic', () {

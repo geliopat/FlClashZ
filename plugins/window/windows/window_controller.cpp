@@ -347,11 +347,15 @@ std::optional<LRESULT> WindowController::HandleWindowMessage(
   } else if (message == WM_SIZE) {
     if (!is_fullscreen_) {
       if (wparam == SIZE_MAXIMIZED) {
-        emit_event_("maximize");
-        last_state_ = WindowState::kMaximized;
+        if (last_state_ != WindowState::kMaximized) {
+          last_state_ = WindowState::kMaximized;
+          emit_event_("maximize");
+        }
       } else if (wparam == SIZE_MINIMIZED) {
-        emit_event_("minimize");
-        last_state_ = WindowState::kMinimized;
+        if (last_state_ != WindowState::kMinimized) {
+          last_state_ = WindowState::kMinimized;
+          emit_event_("minimize");
+        }
         return 0;
       } else if (wparam == SIZE_RESTORED) {
         if (last_state_ == WindowState::kMaximized) {

@@ -162,6 +162,9 @@ class _WindowContainerState extends ConsumerState<WindowManager>
 
   @override
   void onWindowMaximize() {
+    // Windows restores a previously maximized window with SIZE_MAXIMIZED,
+    // not SIZE_RESTORED. Resume its UI in that case as well.
+    if (mounted && _minimized) setState(() => _minimized = false);
     _invalidateWindowGeometryCapture();
     super.onWindowMaximize();
     if (system.isWindows) {

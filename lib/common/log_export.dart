@@ -28,6 +28,36 @@ Future<List<String>> exportAllLogs(File archive, {required String dnsSnapshot}) 
       'recovery': recoveryJournal.retainedFiles,
     }, nativeArchive: helperClient.zapretLogArchive, dnsSnapshot: dnsSnapshot);
 
+/// Copy the completed archive on disk, without materializing its bytes.
+/// Stage beside the selected destination so a failed copy cannot truncate
+/// an existing export; only the completed file is renamed into place.
+Future<void> saveLogArchive(File archive, File destination) async {
+  final sourceLength = await archive.length();
+  final targetType = await FileSystemEntity.type(
+    destination.path,
+    followLinks: false,
+  );
+  if (targetType != FileSystemEntityType.notFound &&
+      targetType != FileSystemEntityType.file) {
+    throw FileSystemException('Invalid log archive destination', destination.path);
+  }
+  final scratch = await destination.parent.createTemp('.flclashz-log-save-');
+  try {
+    final staged = await archive.copy(p.join(scratch.path, 'archive.zip'));
+    if (await staged.length() != sourceLength) {
+      throw FileSystemException('Incomplete log archive copy', destination.path);
+    }
+    await staged.rename(destination.path);
+  } finally {
+    try {
+      await scratch.delete(recursive: true);
+    } on FileSystemException {
+      // The completed export must not be reported as failed solely because
+      // deleting its now-empty private staging directory failed.
+    }
+  }
+}
+
 @visibleForTesting
 Future<List<String>> buildLogArchive(
   File archive, {

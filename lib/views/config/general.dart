@@ -2,7 +2,8 @@ import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/log_export.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
+import 'package:file_selector_windows/file_selector_windows.dart';
 import 'dart:convert';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
@@ -364,15 +365,19 @@ class _ExportAllLogsItemState extends ConsumerState<ExportAllLogsItem> {
       final archive = File('${temp.path}${Platform.pathSeparator}$name');
       final incomplete = await exportAllLogs(archive, dnsSnapshot: dns);
       if (!mounted) return;
-      // FilePicker 12 writes the supplied bytes itself. Do not overwrite the
-      // selected destination a second time.
-      final destination = await FilePicker.saveFile(
-        fileName: name,
-        initialDirectory: await appPath.downloadDirPath,
-        bytes: await archive.readAsBytes(),
+      // FilePicker 12 requires all bytes up front. The already-installed
+      // Windows file selector can return just the chosen destination.
+      final destination = await FileSelectorWindows().getSaveLocation(
+        acceptedTypeGroups: const [
+          XTypeGroup(label: 'ZIP', extensions: ['zip']),
+        ],
+        options: SaveDialogOptions(
+          suggestedName: name,
+          initialDirectory: await appPath.downloadDirPath,
+        ),
       );
       if (destination == null || !mounted) return;
-      if (destination.scheme != 'file') throw StateError('Invalid archive destination');
+      await saveLogArchive(archive, File(destination.path));
       if (!mounted) return;
       if (incomplete.isNotEmpty) {
         dialogs.showNotifier(

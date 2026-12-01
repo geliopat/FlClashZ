@@ -81,6 +81,11 @@ class WindowMaterialRecovery with WindowListener {
       case WindowEvent.restore:
         _minimized = false;
         _schedule();
+      case WindowEvent.maximize:
+        if (_minimized) {
+          _minimized = false;
+          _schedule();
+        }
       case WindowEvent.show:
         _hidden = false;
         _schedule();

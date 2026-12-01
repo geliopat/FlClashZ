@@ -234,6 +234,23 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('maximized restore resumes Windows window tickers', (
+    tester,
+  ) async {
+    final listener = await pumpWindowManager(tester);
+    final scope = find.descendant(
+      of: find.byType(WindowManager),
+      matching: find.byType(TickerMode),
+    );
+    listener.onWindowMaximize();
+    listener.onWindowMinimize();
+    await tester.pump();
+    expect(tester.widget<TickerMode>(scope).enabled, isFalse);
+    listener.onWindowMaximize();
+    await tester.pumpAndSettle();
+    expect(tester.widget<TickerMode>(scope).enabled, isTrue);
+  }, skip: !Platform.isWindows);
+
   testWidgets('an activate request shows the window through the port', (
     tester,
   ) async {
