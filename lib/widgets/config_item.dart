@@ -4,6 +4,9 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/managed_settings.dart';
 import 'package:fl_clash/providers/action.dart';
+import 'package:fl_clash/providers/state.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/popup.dart';
 import 'package:fl_clash/ui/list.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
@@ -197,6 +200,8 @@ class ConfigOptionsItem<T> extends _ConfigItem<T> {
     AppLocalizations appLocalizations,
     T value,
   ) {
+    final key = managedKey;
+    final canRelease = key != null && ref.watch(settingReleasableProvider(key));
     return ListItem<T>.options(
       leading: leading,
       title: Text(title(appLocalizations)),
@@ -205,6 +210,20 @@ class ConfigOptionsItem<T> extends _ConfigItem<T> {
       value: value,
       textBuilder: textBuilder,
       onChanged: (value) => write(ref, value),
+      additionalItems: [
+        if (key != null && canRelease)
+          CommonPopupMenuItem(
+            label: appLocalizations.returnToProvider,
+            glyph: AppGlyphs.lock,
+            section: const CommonPopupMenuSection(),
+            onPressed: () {
+              if (ref.context.mounted &&
+                  ref.read(settingReleasableProvider(key))) {
+                ref.read(managedSettingsActionProvider.notifier).release(key);
+              }
+            },
+          ),
+      ],
     );
   }
 }

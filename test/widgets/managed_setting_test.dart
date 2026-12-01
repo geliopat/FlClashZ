@@ -281,6 +281,54 @@ void main() {
     expect(setting().ownedSettings, isEmpty);
   });
 
+
+  testManagedWidgets('proxy options restore the provider directly from the layout menu', (
+    tester,
+  ) async {
+    const styled = Profile(
+      id: 5,
+      label: 'Provider',
+      type: ProfileType.url,
+      autoUpdateDuration: Duration.zero,
+      providerHeaders: {'flclashz-view': 'proxies.type:list;proxies.layout:tight'},
+    );
+    container = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(() => TestProfiles([styled])),
+        currentProfileIdProvider.overrideWithBuild((_, _) => styled.id),
+        noCore(),
+      ],
+    );
+    activeContainer = container;
+    globalState.container = container;
+    container.listen(profileHeadersActionProvider, (_, _) {});
+    container.read(appSettingProvider.notifier).update((state) =>
+        state.copyWith(ownedSettings: {'view.proxies.layout'}));
+    container.read(proxiesStyleSettingProvider.notifier).update((state) =>
+        state.copyWith(layout: ProxiesLayout.standard));
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const TestApp(child: ProxiesSetting()),
+    ));
+    await tester.pumpAndSettle();
+
+    final layout = find.widgetWithText(ListTile, 'Layout');
+    expect(layout, findsOneWidget);
+    expect(container.read(settingReleasableProvider('view.proxies.layout')), isTrue);
+    final value = find.descendant(
+      of: layout,
+      matching: find.text('Standard'),
+    );
+    expect(value, findsOneWidget);
+    await tester.tap(value);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hand back to provider'));
+    await tester.pumpAndSettle();
+    expect(container.read(proxiesStyleSettingProvider).layout, ProxiesLayout.tight);
+    expect(container.read(settingLockedProvider('view.proxies.layout')), isTrue);
+    expect(setting().ownedSettings, isEmpty);
+  });
+
   testManagedWidgets('one row in diagnostics hands every setting back', (
     tester,
   ) async {

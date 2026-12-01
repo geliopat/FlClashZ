@@ -73,12 +73,14 @@ final class _OptionsAction<T> extends _ListItemAction {
   final T value;
   final String Function(T value) textBuilder;
   final ValueChanged<T>? onChanged;
+  final List<CommonPopupMenuItem> additionalItems;
 
   const _OptionsAction({
     required this.options,
     required this.textBuilder,
     required this.value,
     required this.onChanged,
+    this.additionalItems = const [],
   });
 }
 
@@ -165,6 +167,7 @@ class ListItem<T> extends StatelessWidget {
     required T value,
     required String Function(T value) textBuilder,
     required ValueChanged<T>? onChanged,
+    List<CommonPopupMenuItem> additionalItems = const [],
     this.horizontalTitleGap,
     this.color,
     this.minTileHeight,
@@ -175,6 +178,7 @@ class ListItem<T> extends StatelessWidget {
          value: value,
          textBuilder: textBuilder,
          onChanged: onChanged,
+         additionalItems: additionalItems,
        ),
        trailing = null,
        onTap = null;
@@ -369,6 +373,7 @@ class ListItem<T> extends StatelessWidget {
                     checked: option == optionsDelegate.value,
                     onPressed: () => onChanged(option),
                   ),
+                ...optionsDelegate.additionalItems,
               ],
             ),
           ),
