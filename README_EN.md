@@ -13,7 +13,7 @@
 
 [![Download installer](https://img.shields.io/badge/Download_installer-EXE-0078D4?style=for-the-badge)](https://github.com/geliopat/FlClashZ/releases/latest/download/FlClashZ-windows-amd64-setup.exe) [![Download portable](https://img.shields.io/badge/Download_portable-ZIP-475569?style=for-the-badge)](https://github.com/geliopat/FlClashZ/releases/latest/download/FlClashZ-windows-amd64.zip)
 
-[![v1.0.1 validated](https://img.shields.io/badge/v1.0.1-Windows%20validated-brightgreen?style=flat-square)](https://github.com/geliopat/FlClashZ/actions/runs/45790180974)
+[![Core release](https://img.shields.io/github/v/release/geliopat/Clash.Meta?style=flat-square&label=Core)](https://github.com/geliopat/Clash.Meta/releases/latest)
 
 [Subscription headers](docs/headers.md) · [Zapret configuration](docs/flclashz-zapret-headers.md) · [Synchronization](docs/upstream-sync.md)
 
@@ -21,13 +21,19 @@
 
 </div>
 
-FlClashZ is an independent fork of [FlClashX](https://github.com/pluralplay/FlClashX), combining a Mihomo-based proxy client with integrated Zapret2/Flowseal management. Its release target is Windows x64, with support for Remnawave subscriptions. It is not an official client of the upstream projects.
+FlClashZ is an independent fork of [FlClashX](https://github.com/pluralplay/FlClashX), combining a proxy client with its own Mihomo-based [Clash.Meta core](https://github.com/geliopat/Clash.Meta) and integrated Zapret2/Flowseal management. Its release target is Windows x64, with support for Remnawave subscriptions. It is not an official client of the upstream projects.
 
 [Download](#download) · [Features](#features) · [Provider integration](#provider-integration) · [Updates](#updates) · [Build](#build-from-source)
 
+## О проекте / About
+
+Клиент Windows x64 с независимым подписанным ядром на базе Mihomo, поддержкой Remnawave и интеграцией Zapret2/Flowseal.
+
+Windows x64 proxy client with an independently signed Mihomo-based core, Remnawave support and Zapret2/Flowseal integration.
+
 ## Download
 
-Stable release [1.0.1](https://github.com/geliopat/FlClashZ/releases/tag/v1.0.1) is published. Both packages passed build, startup, installation, running-app upgrade and FlClashX isolation checks.
+Current stable releases as of December 1, 2026: client [1.2.1](https://github.com/geliopat/FlClashZ/releases/tag/v1.2.1) and independent core [Z6](https://github.com/geliopat/Clash.Meta/releases/tag/flclashz-core-v1.19.34-z.6). The client is available as an installer and portable package; the core is updated separately through a compatible client. Future versions: [client releases](https://github.com/geliopat/FlClashZ/releases) · [core releases](https://github.com/geliopat/Clash.Meta/releases).
 
 | Edition | Format | Download |
 | --- | --- | --- |
@@ -50,6 +56,13 @@ Mihomo handles proxy routing and DNS. Zapret follows the selected mode and the s
 
 Windows interface: customizable dashboard, themes, glass cards and acrylic tray menu; separate Mihomo and Zapret controls, dedicated application data, Helper service and import protocols. The disclaimer acceptance is stored with application settings.
 
+### What's new in 1.2.1
+
+- Adaptive dashboard, compact proxy groups, dedicated traffic statistics with history, and per-profile group ordering.
+- Unified client and core update checks with separate versions and one installation confirmation; cancellation of core downloads before activation.
+- Active speed-test cancellation with a compatible core (Z5 or newer); copying saved Mihomo, Zapret and Helper logs.
+- Settings, window design, stability and error-handling improvements. See the [1.2.1 release notes](https://github.com/geliopat/FlClashZ/releases/tag/v1.2.1).
+
 ## Provider integration
 
 Remnawave subscription headers, HWID and YAML fields `serverDescription`, `server-description` and `groupDescription` are supported when provided by the panel. The primary custom header prefix is `flclashz-`; inherited `flclashx-*` headers remain compatible, with the new names taking precedence.
@@ -71,7 +84,11 @@ flclashz://install-config?url=<URL-encoded subscription URL>
 
 ## Updates
 
-Stable releases use tags such as `v1.0.1`. The default stable update source is the signed [latest manifest](https://github.com/geliopat/FlClashZ/releases/latest/download/manifest.json). It includes the version, asset URLs, SHA-256 hashes and an Ed25519 signature. Version-specific manifests are available under `releases/download/v<version>/manifest.json`.
+The independent core has its own revisions (`Z5`, `Z6`, etc.) and a signed [core-manifest.json](https://github.com/geliopat/Clash.Meta/releases/latest/download/core-manifest.json). Current revision Z6 (`flclashz-core-v1.19.34-z.6`) integrates Mihomo Alpha `faf5a5e0` with Z5 changes, retaining IPC revision 1 and compatibility with the 1.2.1 client adapter. The core build, IPC smoke test and selected Go tests passed; the Z6 release did not include a full client/installer build or manual Windows acceptance. [Build](https://github.com/geliopat/Clash.Meta/actions/runs/46614370276) · [Signing and publication](https://github.com/geliopat/FlClashZ/actions/runs/46614761112).
+
+Future client release policy: publish a `-dev` prerelease first, then obtain project-owner acceptance; publish a stable release only after separate approval. Version numbers reflect the scope of changes. This is the release policy, not a claim that dev builds are automatically promoted.
+
+Stable releases use tags such as `v1.2.1`. The default stable update source is the signed [latest manifest](https://github.com/geliopat/FlClashZ/releases/latest/download/manifest.json). It includes the version, asset URLs, SHA-256 hashes and an Ed25519 signature. Version-specific manifests are available under `releases/download/v<version>/manifest.json`.
 
 The installer is designed to stop the running application before replacing files and preserve settings. Windows CI checks portable startup, installation, upgrade while running and FlClashX isolation before release publication.
 
@@ -79,6 +96,8 @@ The installer is designed to stop the running application before replacing files
 > When upgrading from 1.0.0, install 1.0.1 or a newer version manually over the existing installation: the old build had no embedded manifest verification key. The key is included from 1.0.1 onward. In-app updates are independent of upstream source synchronization.
 
 ## Components
+
+The current primary component is [Clash.Meta / FlClashZ Core](https://github.com/geliopat/Clash.Meta), with Z6 as the current release. The table below records historical component versions in client 1.0.1, not the current release composition.
 
 | Component | Version in 1.0.1 | Source |
 | --- | --- | --- |
@@ -90,7 +109,7 @@ The installer is designed to stop the running application before replacing files
 
 ## Development and synchronization
 
-**Manual synchronization only.** `main` is a clean FlClashX mirror; `fix/zapret2-stability` is the FlClashZ development branch. Mihomo is integrated exclusively through FlClashX, including its core patches and dependencies.
+**Manual upstream client synchronization only.** `main` is the FlClashX mirror; `fix/zapret2-stability` is the default branch and `develop` is used for development and validation. The core is developed and released independently in [geliopat/Clash.Meta](https://github.com/geliopat/Clash.Meta); a compatible core update does not require a new client release.
 
 [Manual synchronization](https://github.com/geliopat/FlClashZ/actions/workflows/flclashz-upstream-sync.yml) prepares an isolated `sync/flclashz-*` candidate, checks pinned Zapret2 and Flowseal releases, merges strategies from our fork with a three-way merge and records conflicts. Unchanged components do not trigger a build. Merging and releasing require a separate maintainer decision.
 
@@ -118,6 +137,7 @@ Fork maintained by [geliopat](https://github.com/geliopat). Upstream authors and
 
 - [FlClashX](https://github.com/pluralplay/FlClashX) — upstream client, pluralplay.
 - [FlClash](https://github.com/chen08209/FlClash) — original client, chen08209.
+- [Clash.Meta / FlClashZ Core](https://github.com/geliopat/Clash.Meta)
 - [Mihomo](https://github.com/MetaCubeX/mihomo)
 - [Zapret2](https://github.com/bol-van/zapret2)
 - [Flowseal](https://github.com/Flowseal/zapret-discord-youtube)
