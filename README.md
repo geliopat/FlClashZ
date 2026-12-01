@@ -12,6 +12,8 @@
 
 [Установщик (EXE)](https://github.com/geliopat/FlClashZ/releases/latest/download/FlClashZ-windows-amd64-setup.exe) · [Portable (ZIP)](https://github.com/geliopat/FlClashZ/releases/latest/download/FlClashZ-windows-amd64.zip) · [Ядро Clash.Meta](https://github.com/geliopat/Clash.Meta/releases/latest)
 
+[Заголовки подписок](docs/headers.md) · [Управление Zapret](docs/flclashz-zapret-headers.md) · [Синхронизация исходников](docs/upstream-sync.md)
+
 </div>
 
 FlClashZ — независимый форк FlClashX для Windows 10/11 x64 с поддержкой Remnawave, прокси-маршрутизацией и встроенным управлением Zapret2/Flowseal.
@@ -70,10 +72,6 @@ flclashz-special: providermode
 Заголовки передаются в HTTP-ответе, а не внутри YAML. Префикс `flclashz-` имеет приоритет над совместимыми унаследованными `flclashx-*`. Настройки применяются к выбранной подписке с учётом правил владения настройками.
 
 Для импорта подписки в установленный клиент используйте `flclashz://install-config?url=<URL-кодированная ссылка>`. Дополнительно поддерживаются поля YAML `serverDescription`, `server-description`, `groupDescription`, если панель их передаёт.
-
-## Документация
-
-[Заголовки подписок](docs/headers.md) · [Управление Zapret](docs/flclashz-zapret-headers.md) · [Синхронизация исходников](docs/upstream-sync.md)
 
 ## Исходные проекты
 
