@@ -31,6 +31,14 @@ double getItemHeight(
       measure.textHeight(AppTextStyle.footnote) +
       8 +
       4;
+  // The Windows standard card has one name/speed line and one detail/delay
+  // line. Do not reserve a third row for an unmeasured speed.
+  if (system.isWindows && proxyCardType == ProxyCardType.standard) {
+    return 16 +
+        measure.textHeight(AppTextStyle.subheadline) +
+        measure.textHeight(AppTextStyle.footnote) +
+        8 + 4;
+  }
   final speedHeight = showProxySpeedMetrics(layout, isWindows: system.isWindows)
       ? measure.textHeight(AppTextStyle.caption2) + 10 : 0.0;
   return speedHeight + (switch (proxyCardType) {

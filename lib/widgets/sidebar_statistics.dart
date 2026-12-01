@@ -343,6 +343,16 @@ class _StatisticsSectionState extends State<_StatisticsSection> {
                 style: widget.heading?.copyWith(
                   color: widget.selected ? accent : Theme.of(context).colorScheme.onSurface,
                   shadows: shadows))),
+              if (widget.onTap != null) ...[
+                const SizedBox(width: 4),
+                GlyphIcon(
+                  AppGlyphs.chevronForward,
+                  size: 12,
+                  color: widget.selected
+                      ? accent
+                      : Theme.of(context).colorScheme.onSurface,
+                ),
+              ],
             ],
           ),
         ),

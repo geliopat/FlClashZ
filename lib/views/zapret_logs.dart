@@ -288,12 +288,6 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
     final l = AppLocalizations.of(context);
     return generateSection(
       items: [
-        if (_tab == 0)
-          ListItem(
-            leading: const GlyphIcon(AppGlyphs.clearAll),
-            title: Text(Localizations.localeOf(context).languageCode == 'ru' ? 'Очистить отображаемый журнал' : 'Clear displayed log'),
-            onTap: _clearing ? null : _clearLive,
-          ),
         if (widget.embedded) ...[
           if (widget.crashOnly)
             ListItem(
@@ -384,6 +378,15 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
       ),
       groupActions: true,
       iconActions: [
+        if (_tab == 0)
+          IconButtonData(
+            glyph: AppGlyphs.clearAll,
+            tooltip: Localizations.localeOf(context).languageCode == 'ru'
+                ? 'Очистить отображаемый журнал'
+                : 'Clear displayed log',
+            onPressed: _clearing ? null : _clearLive,
+            isLoading: _clearing,
+          ),
         IconButtonData(glyph: AppGlyphs.copy,
           tooltip: Localizations.localeOf(context).languageCode == 'ru' ? 'Копировать весь журнал' : 'Copy entire log',
           onPressed: () async {

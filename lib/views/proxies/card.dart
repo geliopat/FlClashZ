@@ -5,6 +5,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/chain_health.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/network_palette.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -62,7 +63,9 @@ class ProxyCard extends ConsumerWidget {
   Measure get measure => globalState.measure;
 
   Widget _buildProxyNameText(BuildContext context) {
-    if (type == ProxyCardType.compact || type == ProxyCardType.oneline) {
+    if (type == ProxyCardType.compact ||
+        type == ProxyCardType.oneline ||
+        (system.isWindows && type == ProxyCardType.standard)) {
       return SizedBox(
         height: measure.textHeight(AppTextStyle.subheadline) * 1,
         child: EmojiText(
@@ -163,10 +166,15 @@ class ProxyCard extends ConsumerWidget {
     final measure = globalState.measure;
     final isLoose = type == ProxyCardType.loose;
     final isOneline = type == ProxyCardType.oneline;
+    final windowsStandard = system.isWindows && type == ProxyCardType.standard;
     final showSpeed = showProxySpeedMetrics(
       ref.watch(proxiesStyleSettingProvider.select((state) => state.layout)),
       isWindows: system.isWindows,
     ) && (speedTestableProxy(proxy) || ref.watch(groupsProvider.select((groups) => groups.getGroup(proxy.name) != null)));
+    final hasMeasuredSpeed = windowsStandard && showSpeed &&
+        ref.watch(speedTestProvider.select(
+          (state) => state.results.containsKey(proxy.name),
+        ));
     final delayText = _DelayText(
       proxy: proxy,
       testUrl: testUrl,
@@ -224,7 +232,7 @@ class ProxyCard extends ConsumerWidget {
         );
         final badge = pinned
             ? SelectionBadge.preferred(inUse: inUse)
-            : inUse
+            : inUse && !windowsStandard
             ? const SelectionBadge()
             : null;
         return ContextMenuRegion(
@@ -242,10 +250,34 @@ class ProxyCard extends ConsumerWidget {
             key: key,
             onPressed: () => _handleSelect(ref),
             isSelected: inUse,
+            tintsSelection: windowsStandard,
             child: Container(
               alignment: Alignment.centerLeft,
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: isOneline
+              child: windowsStandard
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          spacing: 4,
+                          children: [
+                            Expanded(flex: 3, child: proxyNameText),
+                            if (hasMeasuredSpeed)
+                              Flexible(
+                                flex: 2,
+                                child: _ProxySpeedText(
+                                  proxyName: proxy.name,
+                                  measuredOnly: true,
+                                ),
+                              ),
+                            ?badge,
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        details,
+                      ],
+                    )
+                  : isOneline
                   ? Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -480,21 +512,29 @@ class _DelayTextState extends ConsumerState<_DelayText> {
 }
 
 class _ProxySpeedText extends ConsumerWidget {
-  const _ProxySpeedText({required this.proxyName});
+  const _ProxySpeedText({
+    required this.proxyName,
+    this.measuredOnly = false,
+  });
   final String proxyName;
+  final bool measuredOnly;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final result = ref.watch(speedTestProvider.select((state) => state.results[proxyName]));
-    final pending = ref.watch(speedTestProvider.select((state) => state.pending.contains(proxyName)));
-    final running = ref.watch(speedTestProvider.select((state) => state.running == proxyName));
+    if (measuredOnly && result == null) return const SizedBox.shrink();
+    final pending = !measuredOnly &&
+        ref.watch(speedTestProvider.select((state) => state.pending.contains(proxyName)));
+    final running = pending &&
+        ref.watch(speedTestProvider.select((state) => state.running == proxyName));
     final l = context.appLocalizations;
     final style = AppTextStyle.caption2.of(context).copyWith(
       color: context.colorScheme.onSurfaceVariant,
     );
     String format(double? value) => value == null ? '—'
         : '${value.toStringAsFixed(value >= 100 ? 0 : 1)} ${l.forkSpeedMbps}';
-    Widget metric(String arrow, String label, double? value, String error) =>
+    Widget metric(String arrow, String label, double? value, String error,
+        NetworkTone tone) =>
         Expanded(
           child: Tooltip(
             message: error.isEmpty ? label : '$label: ${l.forkSpeedFailed} ($error)',
@@ -503,7 +543,14 @@ class _ProxySpeedText extends ConsumerWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text('$arrow ${format(value)}', style: style, maxLines: 1),
+                child: Text(
+                  '$arrow ${format(value)}',
+                  style: measuredOnly
+                      ? style.copyWith(color: (value == null
+                            ? NetworkTone.inactive : tone).of(context))
+                      : style,
+                  maxLines: 1,
+                ),
               ),
             ),
           ),
@@ -519,8 +566,8 @@ class _ProxySpeedText extends ConsumerWidget {
                   maxLines: 1, overflow: TextOverflow.ellipsis)),
             ])
           : Row(spacing: 6, children: [
-              metric('↓', l.download, result?.download, result?.downloadError ?? ''),
-              metric('↑', l.upload, result?.upload, result?.uploadError ?? ''),
+              metric('↓', l.download, result?.download, result?.downloadError ?? '', NetworkTone.download),
+              metric('↑', l.upload, result?.upload, result?.uploadError ?? '', NetworkTone.upload),
             ]),
     );
   }

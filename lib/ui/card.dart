@@ -121,6 +121,7 @@ class CommonCard extends StatelessWidget {
     this.statesController,
     this.inert = false,
     this.fillsSelection = false,
+    this.tintsSelection = false,
     this.frosts = true,
     required this.child,
   }) : isSelected = isSelected ?? false;
@@ -136,6 +137,8 @@ class CommonCard extends StatelessWidget {
   /// A selected card keeps its fill unless [fillsSelection]; callers mark it.
   final bool isSelected;
   final bool fillsSelection;
+  /// Tint the normal surface instead of replacing its material or foreground.
+  final bool tintsSelection;
   final bool isError;
   final void Function()? onPressed;
   final Widget child;
@@ -167,7 +170,14 @@ class CommonCard extends StatelessWidget {
     if (_filled) {
       return colorScheme.primary;
     }
-    return level.colorOf(colorScheme);
+    final surface = level.colorOf(colorScheme);
+    return isSelected && tintsSelection
+        ? Color.lerp(
+            surface,
+            colorScheme.primary.withValues(alpha: surface.a),
+            .14,
+          )!
+        : surface;
   }
 
   Color _buildForegroundColor(BuildContext context) {
