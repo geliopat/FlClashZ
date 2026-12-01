@@ -341,3 +341,17 @@ Complete the previous acceptance items first. The following supersede conflictin
 - [ ] Verify the fixes in a new full Develop CI run for `v1.19.34-z.5` and record the exact SHA and acceptance receipt.
 - [x] Review the full Dart logs for [run 46449014153](https://github.com/geliopat/FlClashZ/actions/runs/46449014153) at `d70524ebeda0cf6950290f5c9cb8151f797bc044`. Preflight, Core, Helper and Dart analysis passed. The full Flutter suite reported 5592 passed, 44 failed and 16 skipped. No acceptance receipt was produced.
 - [x] Address the full-suite findings in the appearance card's ink boundary, shared typography, loading indicators, pointer cursors and reorder decoration. Align the widget test fixtures with the approved About, Dashboard, DNS, GeoData and managed settings behavior, including deterministic provider and update-check lifecycles. Windows acceptance remains open.
+
+## FlClashZ 1.3.0-dev / Windows
+
+The starting source revision is `38837349`. The latest published Stable version is `1.2.1`. The next minor version covers the opt-in Dev update channel and the move to Flowseal 2. A Stable build requires separate approval of the tested Dev commit.
+
+- [ ] **PARTIAL** — Compare FlClashX 0.5.9 with FlClashZ. Verify HTTP/2 subscription downloads, refresh of changed Rule Providers, theme color persistence and restart on Windows.
+- [ ] **PARTIAL** — Preserve the `v1.19.34-z.5` baseline. The pinned Patch 23 Mihomo revision is `60e54c2047e0fc8cc08940189ded5b5842fa8d5b`. Verify the original IPC and the bundled adapter on the candidate SHA.
+- [ ] **NOT DONE** — Package Flowseal 2 as the only DPI component. Verify the pinned upstream profile catalog, Helper lifecycle, clean installation, upgrade, removal of retired engines and real services on Windows.
+- [ ] **BLOCKED** — Publish through the separate signed Dev channel after Windows acceptance and verification of Authenticode credentials and expected signer. Production Ed25519 manifest signing is evidenced by the prior Stable release. Check channel selection, version precedence, SHA-256, installation and retries before publication.
+- [ ] **PARTIAL** — Verify the dashboard, header, menu, window drag behavior, clear actions and standard server cards in the Windows build.
+- [ ] **PARTIAL** — Check settings layout, effective provider values, ownership and restart persistence across DNS, TUN, Network, General, Rules, profiles and additional settings. Windows applies `tun.dns-mode: hijack` in the existing adapter path. Verify editable `tun.dns-hijack` separately.
+- [ ] **PARTIAL** — Restore provider group order from the applied YAML. Capture proxy and group names separately before parsing and publish the snapshot after apply. Go regressions cover dependency order, `hidden`, `include-all`, YAML inheritance, base/overlay, rejected refresh, group additions and removals, and reloading the saved configuration. Windows execution pending.
+- [ ] **PARTIAL** — Keep the group-order drag preview on a row-sized themed surface inside the dialog. Flutter regressions cover a light wide window, a dark narrow window with translucent surface, saving and reloading custom order, and restoring provider order. Windows execution and interactive checks pending.
+- [ ] **NOT DONE** — Record Windows analyze, Dart and Rust suites, installer and upgrade smoke, signature and release-manifest checks on the final Dev SHA. Attach the Dev release only after the release gates pass.

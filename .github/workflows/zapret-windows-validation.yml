@@ -228,6 +228,10 @@ jobs:
         timeout-minutes: 5
         run: flutter test test/providers/proxies_action_test.dart --plain-name "delayTest"
 
+      - name: Run provider group order and drag regressions
+        timeout-minutes: 5
+        run: flutter test test/views/proxy_group_order_test.dart
+
       - name: Run speed test target and card layout regressions
         timeout-minutes: 5
         run: flutter test test/providers/speed_test_test.dart test/providers/network_probe_settings_test.dart test/common/service_probe_test.dart test/providers/outbound_ip_test.dart test/widgets/proxy_card_oneline_test.dart
