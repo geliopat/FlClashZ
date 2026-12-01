@@ -471,12 +471,61 @@ mixin OverrideQuickEdit<K extends OverrideKey, M> on OverrideSpec<K, M> {
 void showOverrideAddSheet<K extends OverrideKey, M>(
   BuildContext context,
   WidgetRef ref,
-  OverrideSpec<K, M> spec,
-) {
+  OverrideSpec<K, M> spec, {
+  Set<K> alreadyDisplayed = const {},
+  Map<String, String> additionalEntries = const {},
+  ValueChanged<String>? onAdditionalSelected,
+}) {
   final appLocalizations = context.appLocalizations;
   if (spec.sourcePending(ref, watch: false)) return;
-  final added = spec.listedKeys(ref, watch: false);
+  final added = {...spec.listedKeys(ref, watch: false), ...alreadyDisplayed};
   final remaining = spec.values.where((key) => !added.contains(key));
+  void pickKey(K key) {
+    if (!context.mounted || alreadyDisplayed.contains(key) ||
+        spec.listedKeys(ref, watch: false).contains(key)) return;
+    spec.target.update(
+      ref,
+      (state) => (
+        model: spec.fieldOf(key).reset(state.model, spec.defaults),
+        keys: {...state.keys, key},
+      ),
+    );
+  }
+  if (additionalEntries.isNotEmpty && onAdditionalSelected != null) {
+    // Keep the existing selection sheet and its pick/remove interaction.
+    // The string keys belong to the existing profile-scoped additional store.
+    showSheet<void>(
+      context: context,
+      builder: (_) => SelectionSheet<Object>(
+        title: spec.target.addEntry(appLocalizations),
+        sections: [
+          for (final (label, keys) in spec.sectionsOf(appLocalizations, remaining))
+            SelectionSection<Object>(
+              label: label,
+              items: keys,
+              subtitleBuilder: (context, key) =>
+                  spec.description(key as K)?.call(context.appLocalizations),
+            ),
+          SelectionSection<Object>(
+            items: additionalEntries.keys.toList(),
+            subtitleBuilder: (_, key) => additionalEntries[key],
+          ),
+        ],
+        labelBuilder: (key) => key is K ? spec.label(key, appLocalizations) : key.toString(),
+        selectedOf: (_) => null,
+        removeOnSelect: true,
+        onSelected: (key) {
+          if (!context.mounted) return;
+          if (key is K) {
+            pickKey(key);
+          } else if (key is String) {
+            onAdditionalSelected(key);
+          }
+        },
+      ),
+    );
+    return;
+  }
   showSheet<void>(
     context: context,
     builder: (_) => SelectionSheet<K>(
@@ -496,19 +545,7 @@ void showOverrideAddSheet<K extends OverrideKey, M>(
       labelBuilder: (key) => spec.label(key, appLocalizations),
       selectedOf: (_) => null,
       removeOnSelect: true,
-      onSelected: (key) {
-        if (!context.mounted) {
-          return;
-        }
-        if (spec.listedKeys(ref, watch: false).contains(key)) return;
-        spec.target.update(
-          ref,
-          (state) => (
-            model: spec.fieldOf(key).reset(state.model, spec.defaults),
-            keys: {...state.keys, key},
-          ),
-        );
-      },
+      onSelected: pickKey,
     ),
   );
 }
@@ -703,29 +740,24 @@ class OverrideEntry<K extends OverrideKey, M> extends ConsumerWidget {
     final ru = Localizations.localeOf(context).languageCode == 'ru';
     final label = spec.label(overrideKey, context.appLocalizations);
     final value = source[overrideKey.path];
-    final valueText = inheritedOverrideValueLabel(value, russian: ru);
     final protectedHijack = overrideKey == TunOverrideKey.dnsHijack && !owned;
+    final effective = protectedHijack ? defaultDnsHijack : value;
+    final valueText = inheritedOverrideValueLabel(effective, russian: ru);
     final description = spec.description(overrideKey)?.call(context.appLocalizations)
         ?? '${spec.yamlSection ?? ''}.${overrideKey.path}';
     final inheritedText = protectedHijack
-        ? '$description · ${ru ? 'Защита приложения' : 'App protection'}: any:53'
+        ? '$description · ${ru ? 'Из подписки' : 'From subscription'}: ${inheritedOverrideValueLabel(value, russian: ru)}'
         : description;
     void release() => target.update(ref, (state) => spec.withoutKeys(state, {overrideKey}));
     if (inherited && !owned) {
       // Inherited rows are never written into the stored override set by
       // rendering. Taking ownership seeds the existing typed editor.
-      return ListItem(
+      return TitleBadge(
+        badge: const SettingLock(locked: true),
+        child: ListItem(
         title: Text(label),
         subtitle: Text(inheritedText, maxLines: 3, overflow: TextOverflow.ellipsis),
-        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-          const GlyphIcon(AppGlyphs.lock, size: 16),
-          const SizedBox(width: 8),
-          if (value is bool)
-            IgnorePointer(child: Switch(value: value, onChanged: (_) {}))
-          else
-            ConstrainedBox(constraints: const BoxConstraints(maxWidth: 160),
-              child: Text(valueText, maxLines: 2, overflow: TextOverflow.ellipsis)),
-        ]),
+        trailing: SettingValue(value: effective, label: valueText),
         onTap: () async {
           final agreed = await dialogs.showMessage(
             title: context.appLocalizations.managedByProvider,
@@ -736,7 +768,8 @@ class OverrideEntry<K extends OverrideKey, M> extends ConsumerWidget {
           final latest = spec.source(ref, watch: false);
           if (!latest.containsKey(overrideKey.path)) return;
           try {
-            final model = spec.inheritedModel(overrideKey, latest[overrideKey.path]);
+            final model = spec.inheritedModel(overrideKey,
+                protectedHijack ? defaultDnsHijack : latest[overrideKey.path]);
             target.update(ref, (state) => state.keys.contains(overrideKey) ? state : (
               model: field.reset(state.model, model),
               keys: {...state.keys, overrideKey},
@@ -747,6 +780,7 @@ class OverrideEntry<K extends OverrideKey, M> extends ConsumerWidget {
                 : 'This value is not supported by the editor. The source YAML is unchanged.'));
           }
         },
+        ),
       );
     }
     final child = field.build(

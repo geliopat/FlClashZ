@@ -456,43 +456,76 @@ class TunSection extends ConsumerWidget {
     final sourcePending = spec.sourcePending(ref, watch: true);
     final sources = isWindows ? ref.watch(yamlSectionSourcesProvider) : null;
     final activeId = isWindows ? ref.watch(currentProfileIdProvider) : null;
-    final rawTun = sources?.explicit['tun'];
+    final rawTun = sources?.profileId == activeId ? sources?.explicit['tun'] : null;
+    final additional = activeId == null ? null : AdditionalMihomoEditor(
+      profileId: activeId, section: AdditionalMihomoSection.tun);
+    final additionalState = additional?.snapshot(ref, watch: true);
     final ru = Localizations.localeOf(context).languageCode == 'ru';
-    String protectedCaption(String field, String effective) {
+    Widget protectedRow(String field, Object effective) {
       final raw = rawTun;
-      return raw is Map && raw.containsKey(field)
-          ? '$effective · ${ru ? 'Из подписки' : 'From subscription'}: ${inheritedOverrideValueLabel(raw[field], russian: ru)}'
-          : effective;
+      final description = ru ? 'Защищено приложением' : 'Managed by the application';
+      final source = raw is Map && raw.containsKey(field)
+          ? '$description · ${ru ? 'Из подписки' : 'From subscription'}: ${inheritedOverrideValueLabel(raw[field], russian: ru)}'
+          : description;
+      return TitleBadge(
+        key: ValueKey('protected-$field'),
+        badge: const SettingLock(locked: true),
+        child: ListItem(
+          title: Text(field),
+          subtitle: Text(source),
+          trailing: SettingValue(value: effective,
+            label: inheritedOverrideValueLabel(effective, russian: ru)),
+        ),
+      );
     }
     final listed = [
       for (final key in spec.values)
         if (picked.contains(key)) key,
     ];
-    void handleAdd() => showOverrideAddSheet(context, ref, spec);
+    final defaultHijackVisible = isWindows && !picked.contains(TunOverrideKey.dnsHijack);
+    final extraEntries = {
+      if (additional != null && additionalState != null)
+        for (final path in additionalState.absent)
+          path: additional.description(path, ru),
+    };
+    void handleAdd() => showOverrideAddSheet(context, ref, spec,
+      alreadyDisplayed: {if (defaultHijackVisible) TunOverrideKey.dnsHijack},
+      additionalEntries: extraEntries,
+      onAdditionalSelected: additional == null ? null :
+          (path) => additional.addDefault(context, ref, path),
+    );
     return generateAnimatedSection(
       title: appLocalizations.tun,
       items: [
         const BypassPrivateRouteItem(key: ValueKey(#bypassPrivateRoute)),
         if (isWindows) ...[
-          ListItem(key: const ValueKey('protected-auto-route'), title: const Text('auto-route'),
-            subtitle: Text(protectedCaption('auto-route', context.appLocalizations.enabled)), trailing: const GlyphIcon(AppGlyphs.lock, size: 16)),
-          ListItem(key: const ValueKey('protected-auto-detect-interface'), title: const Text('auto-detect-interface'),
-            subtitle: Text(protectedCaption('auto-detect-interface', context.appLocalizations.enabled)), trailing: const GlyphIcon(AppGlyphs.lock, size: 16)),
-          ListItem(key: const ValueKey('protected-dns-mode'), title: const Text('dns-mode'),
-            subtitle: Text(protectedCaption('dns-mode', 'hijack')), trailing: const GlyphIcon(AppGlyphs.lock, size: 16)),
+          protectedRow('auto-route', true),
+          protectedRow('auto-detect-interface', true),
+          protectedRow('dns-mode', 'hijack'),
+          if (defaultHijackVisible)
+            ConfigListEditItem(
+              key: const ValueKey('default-dns-hijack'),
+              title: (l) => l.dnsHijacking,
+              subtitle: (l) => defaultDnsHijack.join(', '),
+              selector: patchClashConfigProvider.select((state) => defaultDnsHijack),
+              itemMaxLength: TextInputLimits.dnsListen,
+              onChanged: (ref, value) {
+                if (value.isEmpty) return;
+                ref.read(patchClashConfigProvider.notifier).update((state) =>
+                  state.copyWith(
+                    tunOverride: state.tunOverride.copyWith(dnsHijack: value),
+                    tunOverrideKeys: {...state.tunOverrideKeys, TunOverrideKey.dnsHijack},
+                  ));
+              },
+            ),
         ],
         for (final key in listed)
           OverrideEntry(key: ValueKey(key), spec: spec, overrideKey: key),
-        if (activeId != null)
-          ListItem.open(
-            key: const ValueKey('additional-tun-settings'),
-            title: Text(ru ? 'Дополнительные параметры TUN' : 'Additional TUN settings'),
-            widget: AdditionalMihomoSettingsView(
-              profileId: activeId,
-              section: AdditionalMihomoSection.tun,
-            ),
-          ),
-        if (!sourcePending && listed.length < spec.values.length)
+        if (additional != null && additionalState != null)
+          ...additional.rows(context, ref, additionalState),
+        if (!sourcePending &&
+            (listed.length + (defaultHijackVisible ? 1 : 0) < spec.values.length ||
+                extraEntries.isNotEmpty))
           FormRow(
             key: const ValueKey(#add),
             leading: EntryButton.add(onPressed: handleAdd),
@@ -507,6 +540,9 @@ class TunSection extends ConsumerWidget {
         if (sourcePending) Localizations.localeOf(context).languageCode == 'ru'
             ? 'Параметры подписки пока недоступны.' : 'Subscription settings are not available yet.',
         ?spec.footerOf(listed, appLocalizations),
+        if (additionalState != null && additionalState.listed.isNotEmpty)
+          ru ? 'Параметры с префиксом tun. сохраняются в выбранном профиле.'
+             : 'Settings prefixed with tun. are stored in the selected profile.',
       ].join('\n'),
     );
   }

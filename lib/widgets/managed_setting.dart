@@ -300,3 +300,30 @@ class _LockedSettingState extends State<_LockedSetting> {
     );
   }
 }
+
+/// Show the effective value separately from its source and description.
+/// A read-only boolean is a real disabled switch, never a fake enabled control.
+class SettingValue extends StatelessWidget {
+  const SettingValue({super.key, required this.value, required this.label});
+
+  final Object? value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    if (value is bool) {
+      return CommonSwitch(value: value as bool, onChanged: null,
+        semanticLabel: label);
+    }
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: (MediaQuery.sizeOf(context).width * .28).clamp(72.0, 180.0).toDouble(),
+      ),
+      child: Tooltip(
+        message: label,
+        child: Text(label, style: context.listTitleStyle,
+          textAlign: TextAlign.end, maxLines: 2, overflow: TextOverflow.ellipsis),
+      ),
+    );
+  }
+}

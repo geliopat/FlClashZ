@@ -14,15 +14,31 @@ import 'package:material_ui/material_ui.dart';
 enum AdditionalMihomoSection { general, tun }
 
 class AdditionalMihomoSettingsView extends ConsumerWidget {
-  const AdditionalMihomoSettingsView({
-    super.key,
-    required this.profileId,
-    this.section = AdditionalMihomoSection.general,
-  });
+  const AdditionalMihomoSettingsView({super.key, required this.profileId});
+  final int profileId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      AdditionalMihomoEditor(profileId: profileId,
+        section: AdditionalMihomoSection.general).buildPage(context, ref);
+}
+
+typedef AdditionalMihomoSnapshot = ({
+  bool sourcePending,
+  bool invalid,
+  Map<String, Object> local,
+  Map<String, dynamic> explicit,
+  Map<String, dynamic> defaults,
+  List<String> listed,
+  List<String> absent,
+});
+
+class AdditionalMihomoEditor {
+  const AdditionalMihomoEditor({required this.profileId, required this.section});
   final int profileId;
   final AdditionalMihomoSection section;
 
-  String _description(String path, bool ru) => switch (path) {
+  String description(String path, bool ru) => switch (path) {
     'geodata-mode' => ru ? 'Использовать базы DAT вместо MMDB' : 'Use DAT databases instead of MMDB',
     'profile.store-fake-ip' => ru ? 'Сохранять Fake IP между перезапусками' : 'Retain fake IP mappings across restarts',
     'geosite-matcher' => ru ? 'Алгоритм сопоставления доменов' : 'Domain matching algorithm',
@@ -117,86 +133,114 @@ class AdditionalMihomoSettingsView extends ConsumerWidget {
     }
   }
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final ru = Localizations.localeOf(context).languageCode == 'ru';
-    final profile = ref.watch(profileProvider(profileId));
-    final sources = ref.watch(yamlSectionSourcesProvider);
+  AdditionalMihomoSnapshot snapshot(WidgetRef ref, {required bool watch}) {
+    final profile = watch ? ref.watch(profileProvider(profileId)) : ref.read(profileProvider(profileId));
+    final sources = watch ? ref.watch(yamlSectionSourcesProvider) : ref.read(yamlSectionSourcesProvider);
     final sameSource = sources?.profileId == profileId;
-    final sourcePending = profile != null && profile.type != ProfileType.custom &&
-        profile.extendType != ExtendType.script && !sameSource;
+    final sourcePending = profile == null || (profile.type != ProfileType.custom &&
+        profile.extendType != ExtendType.script && !sameSource);
     final explicit = sameSource ? sources!.explicit : const <String, dynamic>{};
     final defaults = sameSource ? sources!.defaults : const <String, dynamic>{};
     Map<String, Object> local;
     try {
       local = decodeAdditionalSettings(profile?.overrides.additionalSettingsYaml ?? '');
     } catch (_) {
-      return BaseScaffold(title: 'Mihomo', body: Center(child: Text(ru
-          ? 'Сохранённые переопределения не прочитаны. Данные сохранены.'
-          : 'Saved overrides could not be read. Data has been retained.')));
+      return (sourcePending: sourcePending, invalid: true, local: const {},
+        explicit: explicit, defaults: defaults, listed: const [], absent: const []);
     }
     final available = additionalMihomoKeys.keys.where(_belongs).toList();
     final listed = available.where((path) =>
       local.containsKey(path) || additionalSourceOf(explicit, path).present).toList();
-    final absent = available.where((path) => !listed.contains(path)).toList();
-    String label(Object? value) => inheritedOverrideValueLabel(value, russian: ru);
+    return (sourcePending: sourcePending, invalid: false, local: local,
+      explicit: explicit, defaults: defaults, listed: listed,
+      absent: sourcePending ? const [] : available.where((path) => !listed.contains(path)).toList());
+  }
+
+  Object _initial(AdditionalMihomoSnapshot state, String path) {
+    final fallback = additionalSourceOf(state.defaults, path);
+    return validateAdditionalValue(path,
+        fallback.value ?? additionalDefault(additionalMihomoKeys[path]!));
+  }
+
+  /// Use the same add-then-edit behavior as the existing typed TUN picker.
+  /// Read current ownership again rather than trusting a stale open sheet.
+  void addDefault(BuildContext context, WidgetRef ref, String path) {
+    if (!context.mounted || ref.read(currentProfileIdProvider) != profileId) return;
+    final state = snapshot(ref, watch: false);
+    if (state.invalid || !state.absent.contains(path)) return;
+    try {
+      _save(ref, path, _initial(state, path));
+    } catch (error) {
+      dialogs.showNotifier(compactError(error), level: MessageLevel.error);
+    }
+  }
+
+  List<Widget> rows(BuildContext context, WidgetRef ref, AdditionalMihomoSnapshot state) {
+    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    if (state.invalid) {
+      return [ListItem(title: Text(ru
+          ? 'Сохранённые переопределения не прочитаны. Данные сохранены.'
+          : 'Saved overrides could not be read. Data has been retained.'))];
+    }
+    return [
+      for (final path in state.listed)
+        Builder(key: ValueKey(path), builder: (context) {
+          final source = additionalSourceOf(state.explicit, path);
+          final owned = state.local.containsKey(path);
+          final value = owned ? state.local[path] : source.value;
+          final label = inheritedOverrideValueLabel(value, russian: ru);
+          final row = ListItem(
+            title: Text(path),
+            subtitle: Text(description(path, ru)),
+            trailing: SettingValue(value: value, label: label),
+            onTap: () => _edit(context, ref, path, value),
+          );
+          if (source.present && !owned) {
+            return TitleBadge(badge: const SettingLock(locked: true), child: row);
+          }
+          return ManagedSettingRegion(
+            locked: false, releasable: owned,
+            onTakeOver: () {}, onRelease: () => _save(ref, path, null, remove: true),
+            child: row,
+          );
+        }),
+    ];
+  }
+
+  Widget buildPage(BuildContext context, WidgetRef ref) {
+    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    final state = snapshot(ref, watch: true);
     return BaseScaffold(
-      title: switch (section) {
-        AdditionalMihomoSection.general => ru ? 'Дополнительные параметры Mihomo' : 'Additional Mihomo settings',
-        AdditionalMihomoSection.tun => ru ? 'Дополнительные параметры TUN' : 'Additional TUN settings',
-      },
+      title: ru ? 'Дополнительные параметры Mihomo' : 'Additional Mihomo settings',
       body: ListView(
         padding: EdgeInsets.fromLTRB(16, context.sectionsTopPadding, 16, 16 + context.bottomInset),
         children: [
           generateSection(items: [
-            for (final path in listed)
-              Builder(builder: (context) {
-                final source = additionalSourceOf(explicit, path);
-                final owned = local.containsKey(path);
-                final value = owned ? local[path] : source.value;
-                return ManagedSettingRegion(
-                  locked: false, releasable: owned,
-                  onTakeOver: () {}, onRelease: () => _save(ref, path, null, remove: true),
-                  child: ListItem(
-                    title: Text(path, style: owned ? TextStyle(color: Theme.of(context).colorScheme.primary) : null),
-                    subtitle: Text(_description(path, ru)),
-                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                      if (source.present && !owned) const GlyphIcon(AppGlyphs.lock, size: 16),
-                      const SizedBox(width: 8),
-                      if (value is bool) IgnorePointer(child: Switch(value: value, onChanged: (_) {}))
-                      else ConstrainedBox(constraints: const BoxConstraints(maxWidth: 140),
-                        child: Text(label(value), maxLines: 2, overflow: TextOverflow.ellipsis)),
-                    ]),
-                    onTap: () => _edit(context, ref, path, value),
-                  ),
-                );
-              }),
-            if (sourcePending)
+            ...rows(context, ref, state),
+            if (state.sourcePending)
               ListItem(title: Text(ru ? 'Параметры подписки пока недоступны' : 'Subscription settings are not available yet')),
-            if (!sourcePending && absent.isNotEmpty)
+            if (!state.invalid && state.absent.isNotEmpty)
               ListItem(title: Text(ru ? 'Добавить параметр' : 'Add parameter'),
                 onTap: () async {
                   final selected = await showDialog<String>(context: context, builder: (ctx) => SimpleDialog(
                     title: Text(ru ? 'Добавить параметр' : 'Add parameter'),
-                    children: [for (final path in absent)
+                    children: [for (final path in state.absent)
                       SimpleDialogOption(onPressed: () => Navigator.of(ctx).pop(path), child: Text(path))],
                   ));
                   if (selected == null || !context.mounted) return;
-                  final latest = ref.read(yamlSectionSourcesProvider);
-                  if (latest?.profileId == profileId && additionalSourceOf(latest!.explicit, selected).present) return;
-                  final current = ref.read(profileProvider(profileId));
-                  if (current == null || decodeAdditionalSettings(current.overrides.additionalSettingsYaml).containsKey(selected)) return;
-                  final fallback = additionalSourceOf(defaults, selected);
-                  final initial = fallback.value ?? additionalDefault(additionalMihomoKeys[selected]!);
-                  // Do not add a local override until the editor saves it.
-                  if (context.mounted) await _edit(context, ref, selected, initial);
+                  final latest = snapshot(ref, watch: false);
+                  if (latest.invalid || !latest.absent.contains(selected)) return;
+                  try {
+                    await _edit(context, ref, selected, _initial(latest, selected));
+                  } catch (error) {
+                    if (context.mounted) dialogs.showNotifier(compactError(error), level: MessageLevel.error);
+                  }
                 }),
           ]),
-          if (section == AdditionalMihomoSection.general)
-            Padding(padding: const EdgeInsets.all(8), child: Text(ru
-              ? 'QUIC GSO/ECN: изменение или смена профиля не сбрасывает уже установленные параметры процесса Z3. Для гарантированного применения перезапусти ядро (не только VPN).'
-              : 'QUIC GSO/ECN: changing or switching profiles does not reset existing Z3 process options. Restart the core process, not only the VPN, to apply them reliably.',
-              style: context.listCaptionStyle)),
+          Padding(padding: const EdgeInsets.all(8), child: Text(ru
+            ? 'QUIC GSO/ECN: изменение или смена профиля не сбрасывает уже установленные параметры процесса Z3. Для гарантированного применения перезапусти ядро (не только VPN).'
+            : 'QUIC GSO/ECN: changing or switching profiles does not reset existing Z3 process options. Restart the core process, not only the VPN, to apply them reliably.',
+            style: context.listCaptionStyle)),
           Padding(padding: const EdgeInsets.all(8), child: Text(ru
             ? 'Параметры сохраняются только в выбранном профиле. Управляемые приложением, платформенные и секретные поля здесь не изменяются.'
             : 'Settings are stored only for this profile. App-managed, platform-specific and sensitive fields are not edited here.',

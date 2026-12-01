@@ -110,6 +110,23 @@ void main() {
     },
   );
 
+  test('Windows protects dns-mode independently of the editable interception list', () async {
+    if (!Platform.isWindows) return;
+    final raw = {'tun': {'dns-mode': 'disabled', 'dns-hijack': ['192.0.2.1:53']}};
+    for (final value in [<String>[], ['tcp://any:53']]) {
+      final tun = await _tunOf(
+        rawConfig: raw,
+        overrides: ProfileOverrides(
+          tun: ProfileTun(dnsHijack: value),
+          tunOverrideKeys: {TunOverrideKey.dnsHijack},
+        ),
+      );
+      expect(tun['dns-mode'], 'hijack');
+      expect(tun['dns-hijack'], value.isEmpty ? defaultDnsHijack : value);
+      expect((raw['tun'] as Map)['dns-mode'], 'disabled');
+    }
+  });
+
   test('Windows combines all route families before explicit overrides', () async {
     if (!Platform.isWindows) return;
     final raw = <String, dynamic>{

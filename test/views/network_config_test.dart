@@ -6,6 +6,9 @@ import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/switch.dart';
+import 'package:fl_clash/ui/title_badge.dart';
+import 'package:fl_clash/widgets/managed_setting.dart';
+import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/views/config/network.dart';
 import 'package:fl_clash/views/config/tun.dart';
 import 'package:material_ui/material_ui.dart';
@@ -236,6 +239,45 @@ void main() {
       expect(config.tunOverrideKeys, {TunOverrideKey.mtu});
       expect(config.tunOverride.mtu, defaultTunMtu);
       expect(find.text('MTU'), findsOneWidget);
+    });
+
+    testWidgets('Windows keeps protected mode and editable interception visible', (tester) async {
+      await pumpItem(tester, desktopSection(isWindows: true));
+      final mode = find.byKey(const ValueKey('protected-dns-mode'));
+      expect(find.descendant(of: mode, matching: find.text('hijack')), findsOneWidget);
+      expect(find.descendant(of: mode, matching: find.byType(TitleBadge)), findsOneWidget);
+      final autoRoute = find.byKey(const ValueKey('protected-auto-route'));
+      final toggle = tester.widget<CommonSwitch>(find.descendant(
+        of: autoRoute, matching: find.byType(CommonSwitch),
+      ));
+      expect(toggle.value, isTrue);
+      expect(toggle.onChanged, isNull);
+      await tester.tap(find.text('dns-mode'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CommonSwitch), findsWidgets);
+      expect(find.text(currentAppLocalizations.dnsHijacking), findsOneWidget);
+      expect(find.text('any:53'), findsOneWidget);
+      expect(find.byKey(const ValueKey('additional-tun-settings')), findsNothing);
+      expect(container.read(patchClashConfigProvider).tunOverrideKeys, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the existing TUN picker includes profile-scoped additional fields', (tester) async {
+      container.read(profilesProvider.notifier).put(const Profile(id: 1, type: ProfileType.custom));
+      container.read(appSettingProvider.notifier).update((state) => state.copyWith(currentProfileId: 1));
+      await pumpItem(tester, desktopSection(isWindows: true));
+      expect(find.byKey(const ValueKey('additional-tun-settings')), findsNothing);
+      await tester.tap(find.text(currentAppLocalizations.addOverrideEntry));
+      await tester.pumpAndSettle();
+      expect(find.text('MTU'), findsOneWidget);
+      expect(find.text('tun.endpoint-independent-nat'), findsOneWidget);
+      await tester.tap(find.text('tun.endpoint-independent-nat'));
+      await tester.pumpAndSettle();
+      final saved = container.read(profilesProvider).getProfile(1)!;
+      expect(decodeAdditionalSettings(saved.overrides.additionalSettingsYaml),
+          {'tun.endpoint-independent-nat': false});
+      expect(container.read(patchClashConfigProvider).tunOverrideKeys, isEmpty);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('a listed override leaves the section with its button', (
