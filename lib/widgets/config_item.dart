@@ -168,6 +168,16 @@ class ConfigToggleItem extends _ConfigItem<bool> {
     AppLocalizations appLocalizations,
     bool value,
   ) {
+    final key = managedKey;
+    if (Theme.of(context).platform == TargetPlatform.windows &&
+        key != null && ref.watch(settingLockedProvider(key))) {
+      // The ManagedSetting wrapper still accepts the explicit takeover action.
+      return ListItem(
+        leading: leading,
+        title: Text(title(appLocalizations)),
+        trailing: SettingValue(value: value, label: title(appLocalizations)),
+      );
+    }
     return ListItem.toggle(
       leading: leading,
       title: Text(title(appLocalizations)),

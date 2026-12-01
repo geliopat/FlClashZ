@@ -313,7 +313,7 @@ class SettingValue extends StatelessWidget {
   Widget build(BuildContext context) {
     if (value is bool) {
       return CommonSwitch(value: value as bool, onChanged: null,
-        semanticLabel: label);
+        semanticLabel: label, readOnlyState: true);
     }
     return ConstrainedBox(
       constraints: BoxConstraints(

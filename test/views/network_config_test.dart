@@ -7,8 +7,6 @@ import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/switch.dart';
 import 'package:fl_clash/ui/title_badge.dart';
-import 'package:fl_clash/widgets/managed_setting.dart';
-import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/views/config/network.dart';
 import 'package:fl_clash/views/config/tun.dart';
 import 'package:material_ui/material_ui.dart';
@@ -245,13 +243,14 @@ void main() {
       await pumpItem(tester, desktopSection(isWindows: true));
       final mode = find.byKey(const ValueKey('protected-dns-mode'));
       expect(find.descendant(of: mode, matching: find.text('hijack')), findsOneWidget);
-      expect(find.descendant(of: mode, matching: find.byType(TitleBadge)), findsOneWidget);
+      expect(tester.widget<TitleBadge>(mode).badge, isNotNull);
       final autoRoute = find.byKey(const ValueKey('protected-auto-route'));
       final toggle = tester.widget<CommonSwitch>(find.descendant(
         of: autoRoute, matching: find.byType(CommonSwitch),
       ));
       expect(toggle.value, isTrue);
       expect(toggle.onChanged, isNull);
+      expect(toggle.readOnlyState, isTrue);
       await tester.tap(find.text('dns-mode'));
       await tester.pumpAndSettle();
       expect(find.byType(CommonSwitch), findsWidgets);
@@ -263,8 +262,13 @@ void main() {
     });
 
     testWidgets('the existing TUN picker includes profile-scoped additional fields', (tester) async {
-      container.read(profilesProvider.notifier).put(const Profile(id: 1, type: ProfileType.custom));
-      container.read(appSettingProvider.notifier).update((state) => state.copyWith(currentProfileId: 1));
+      container.read(profilesProvider.notifier).put(const Profile(
+        id: 1, type: ProfileType.custom, autoUpdateDuration: Duration.zero,
+      ));
+      // Keep the auto-disposed current-profile provider alive before mounting.
+      final active = container.listen(currentProfileIdProvider, (_, _) {});
+      addTearDown(active.close);
+      container.read(currentProfileIdProvider.notifier).value = 1;
       await pumpItem(tester, desktopSection(isWindows: true));
       expect(find.byKey(const ValueKey('additional-tun-settings')), findsNothing);
       await tester.tap(find.text(currentAppLocalizations.addOverrideEntry));

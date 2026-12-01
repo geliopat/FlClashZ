@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fl_clash/ui/context.dart';
+import 'package:fl_clash/ui/color.dart';
 import 'package:fl_clash/ui/cursor.dart';
 import 'package:fl_clash/ui/liquid_glass.dart';
 import 'package:fl_clash/ui/shape.dart';
@@ -18,11 +19,15 @@ class CommonSwitch extends StatefulWidget {
     required this.value,
     required this.onChanged,
     this.semanticLabel,
+    this.readOnlyState = false,
   });
 
   final bool value;
   final ValueChanged<bool>? onChanged;
   final String? semanticLabel;
+
+  /// Read-only settings retain a clear on/off appearance without accepting input.
+  final bool readOnlyState;
 
   static const trackWidth = 52.0;
   static const trackHeight = 32.0;
@@ -193,7 +198,10 @@ class _CommonSwitchState extends State<CommonSwitch>
       width: CommonSwitch.trackWidth,
       height: CommonSwitch.trackHeight,
     );
-    final trackColor = enabled
+    final readOnly = !enabled && widget.readOnlyState;
+    final trackColor = readOnly
+        ? Color.lerp(colorScheme.surfaceContainerHighest, colorScheme.success, on)
+        : enabled
         ? Color.lerp(
             colorScheme.surfaceContainerHighest,
             colorScheme.primary,
@@ -204,7 +212,7 @@ class _CommonSwitchState extends State<CommonSwitch>
             colorScheme.onSurface.withValues(alpha: 0.12),
             on,
           );
-    final thumbColor = enabled
+    final thumbColor = (enabled || readOnly)
         ? Color.lerp(colorScheme.outline, colorScheme.onPrimary, on)!
         : Color.lerp(
             colorScheme.onSurface.withValues(alpha: 0.38),
