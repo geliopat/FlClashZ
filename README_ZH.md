@@ -12,6 +12,8 @@
 
 [安装版 (EXE)](https://github.com/geliopat/FlClashZ/releases/latest/download/FlClashZ-windows-amd64-setup.exe) · [便携版 (ZIP)](https://github.com/geliopat/FlClashZ/releases/latest/download/FlClashZ-windows-amd64.zip) · [Clash.Meta 内核](https://github.com/geliopat/Clash.Meta/releases/latest)
 
+[订阅响应头](docs/headers.md) · [Zapret 管理](docs/flclashz-zapret-headers.md) · [源码同步](docs/upstream-sync.md)
+
 </div>
 
 FlClashZ 是 FlClashX 的独立分支，面向 Windows 10/11 x64，支持 Remnawave、代理路由和 Zapret2/Flowseal 管理。
@@ -70,10 +72,6 @@ flclashz-special: providermode
 响应头通过 HTTP 响应传递，而非 YAML。`flclashz-` 优先于兼容的旧版 `flclashx-*` 响应头，设置按所选订阅及设置所有权规则应用。
 
 使用 `flclashz://install-config?url=<URL-encoded subscription URL>` 导入订阅。支持面板提供的 YAML 字段 `serverDescription`、`server-description` 和 `groupDescription`。
-
-## 文档
-
-[订阅响应头](docs/headers.md) · [Zapret 管理](docs/flclashz-zapret-headers.md) · [源码同步](docs/upstream-sync.md)
 
 ## 上游项目
 
