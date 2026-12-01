@@ -1,0 +1,136 @@
+name: Z6 independent core signing and publication
+on:
+  push:
+    branches: [ci/z6-core-release]
+    paths: ['.github/workflows/z6-core-release.yml']
+permissions:
+  contents: read
+concurrency:
+  group: flclashz-independent-core-signing
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'geliopat/FlClashZ' && github.ref == 'refs/heads/ci/z6-core-release'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CORE_REPO: geliopat/Clash.Meta
+      SOURCE_RUN: '46614370276'
+      SOURCE_SHA: '483715a27552130cc2276e36f205615648a750f4'
+      ENGINE_SHA: 'fa3e0d5147d6f218d9a5920c6514d69d8da7e4ca'
+      HOST_SHA: 'b142bd5043ef5380640e42741f5ab5b37912cb75'
+      CORE_VERSION: v1.19.34-z.6
+      TAG: flclashz-core-v1.19.34-z.6
+      OLD_TAG: flclashz-core-v1.19.34-z.5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: b142bd5043ef5380640e42741f5ab5b37912cb75
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.1'
+          cache: false
+      - name: Retrieve exact successful core-only build
+        env:
+          GH_TOKEN: ${{ secrets.CORE_RELEASE_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN"
+          for i in $(seq 1 100); do
+            run=$(gh api "repos/$CORE_REPO/actions/runs/$SOURCE_RUN")
+            jq -e --arg sha "$SOURCE_SHA" '.head_sha == $sha and .head_branch == "candidate/z6" and .head_repository.full_name == "geliopat/Clash.Meta" and .path == ".github/workflows/z6-core-smoke.yml" and .event == "push"' <<< "$run" >/dev/null
+            if jq -e '.status == "completed"' <<< "$run" >/dev/null; then break; fi
+            sleep 10
+          done
+          jq -e '.status == "completed" and .conclusion == "success" and .run_attempt == 1' <<< "$run" >/dev/null
+          gh api "repos/$CORE_REPO/actions/runs/$SOURCE_RUN/attempts/1/jobs?per_page=100" | jq -e '.total_count == 1 and .jobs[0].name == "core" and .jobs[0].conclusion == "success" and ([.jobs[0].steps[] | select(.conclusion == "success") | .name] | index("Run existing IPC smoke test") != null and index("Build only the Windows core") != null and index("Test changed core packages") != null)' >/dev/null
+          artifact=$(gh api "repos/$CORE_REPO/actions/runs/$SOURCE_RUN/artifacts?per_page=100" | jq -ce '[.artifacts[] | select(.name == "z6-core-unsigned" and .expired == false)] | select(length == 1) | .[0]')
+          id=$(jq -er .id <<< "$artifact")
+          digest=$(jq -er .digest <<< "$artifact")
+          [[ "$id" =~ ^[1-9][0-9]*$ && "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          jq -e '.size_in_bytes > 0 and .size_in_bytes <= 300*1024*1024' <<< "$artifact" >/dev/null
+          gh api "repos/$CORE_REPO/actions/artifacts/$id/zip" > "$RUNNER_TEMP/z6.zip"
+          printf '%s  %s\n' "$(cut -d: -f2 <<< "$digest")" "$RUNNER_TEMP/z6.zip" | sha256sum --check --status
+          python3 - <<'PY'
+          import os, pathlib, stat, zipfile
+          root = pathlib.Path(os.environ["RUNNER_TEMP"])
+          dest = root / "z6-signed"
+          dest.mkdir()
+          limits = {"FlClashCore.exe": 256*1024*1024, "core-info.json": 16384, "host-dependency-diff.txt": 4*1024*1024}
+          with zipfile.ZipFile(root / "z6.zip") as z:
+              entries = z.infolist()
+              names = [e.filename for e in entries]
+              assert len(names) == len(set(names)) and {"FlClashCore.exe", "core-info.json"} <= set(names) <= set(limits)
+              for e in entries:
+                  assert not e.is_dir() and not stat.S_ISLNK(e.external_attr >> 16)
+                  assert 0 <= e.file_size <= limits[e.filename]
+                  if e.filename != "host-dependency-diff.txt":
+                      assert e.file_size > 0
+                  with z.open(e) as src, (dest / e.filename).open("xb") as out:
+                      remaining = e.file_size
+                      while remaining:
+                          chunk = src.read(min(remaining, 1024*1024))
+                          assert chunk
+                          out.write(chunk)
+                          remaining -= len(chunk)
+                      assert not src.read(1)
+          PY
+          test "$(gh api "repos/$CORE_REPO/commits/$ENGINE_SHA" --jq .sha)" = "$ENGINE_SHA"
+          test "$(gh api "repos/$CORE_REPO/releases/latest" --jq .tag_name)" = "$OLD_TAG"
+          gh release download "$OLD_TAG" --repo "$CORE_REPO" --pattern core-manifest.json --dir "$RUNNER_TEMP/z5"
+          echo "ARTIFACT_ID=$id" >> "$GITHUB_ENV"
+          echo "ARTIFACT_DIGEST=$digest" >> "$GITHUB_ENV"
+      - name: Sign with existing trusted signer and verify against Z5 trust root
+        env:
+          CORE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          CORE_PUBLIC_KEY: ${{ vars.FLCLASHZ_UPDATE_PUBLIC_KEY }}
+          GO111MODULE: 'off'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/z6-signed"
+          go run .github/scripts/sign-core-manifest.go -dir "$dir" -version "$CORE_VERSION" -engine "$ENGINE_SHA" -host "$HOST_SHA"
+          python3 - <<'PY'
+          import base64, hashlib, json, os, pathlib, subprocess, tempfile
+          root = pathlib.Path(os.environ["RUNNER_TEMP"])
+          seed = base64.b64decode(os.environ["CORE_SIGNING_KEY"].strip(), validate=True)
+          assert len(seed) == 32
+          pub = subprocess.run(["openssl", "pkey", "-inform", "DER", "-pubout", "-outform", "DER"], input=bytes.fromhex("302e020100300506032b657004220420") + seed, capture_output=True, check=True).stdout
+          assert len(pub) == 44 and pub.startswith(bytes.fromhex("302a300506032b6570032100"))
+          fields = "schema product version mihomoVersion engineRevision hostRevision ipcRevision os arch name size sha256".split()
+          with tempfile.TemporaryDirectory() as temp:
+              p = pathlib.Path(temp)
+              (p / "pub").write_bytes(pub)
+              for file in [root / "z5/core-manifest.json", root / "z6-signed/core-manifest.json"]:
+                  m = json.loads(file.read_text())
+                  (p / "msg").write_bytes(("flclashz-core-manifest-v1\n" + "\n".join(str(m[k]) for k in fields) + "\n").encode())
+                  (p / "sig").write_bytes(base64.b64decode(m["signature"], validate=True))
+                  subprocess.run(["openssl", "pkeyutl", "-verify", "-pubin", "-keyform", "DER", "-inkey", str(p / "pub"), "-rawin", "-in", str(p / "msg"), "-sigfile", str(p / "sig")], check=True)
+          m = json.loads((root / "z6-signed/core-manifest.json").read_text())
+          f = root / "z6-signed/FlClashCore.exe"
+          assert m["version"] == os.environ["CORE_VERSION"] and m["engineRevision"] == os.environ["ENGINE_SHA"] and m["hostRevision"] == os.environ["HOST_SHA"]
+          with f.open("rb") as stream:
+              assert hashlib.file_digest(stream, "sha256").hexdigest() == m["sha256"] and f.stat().st_size == m["size"]
+          PY
+      - name: Publish only the verified signed core
+        env:
+          GH_TOKEN: ${{ secrets.CORE_RELEASE_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$CORE_REPO/releases/latest" --jq .tag_name)" = "$OLD_TAG"
+          gh api --paginate "repos/$CORE_REPO/releases?per_page=100" --jq '.[].tag_name' > "$RUNNER_TEMP/tags"
+          if grep -Fxq "$TAG" "$RUNNER_TEMP/tags"; then echo 'Release already exists; refusing overwrite'; exit 1; fi
+          cd "$RUNNER_TEMP/z6-signed"
+          printf '# %s\n\nMihomo Alpha faf5a5e0 integrated with Z5 custom core. Existing FlClashZ v1.2.1 adapter, IPC revision 1. Windows amd64 standalone core only. Core build, IPC smoke test and selected Go tests passed; no full client/installer build or manual Windows acceptance.\n\nEngine: %s\n\nHost: %s\n\nBuild: https://github.com/geliopat/Clash.Meta/actions/runs/%s\n\nArtifact: %s (%s)\n' "$TAG" "$ENGINE_SHA" "$HOST_SHA" "$SOURCE_RUN" "$ARTIFACT_ID" "$ARTIFACT_DIGEST" > "$RUNNER_TEMP/z6-notes.md"
+          gh release create "$TAG" FlClashCore.exe core-manifest.json --repo "$CORE_REPO" --target "$ENGINE_SHA" --draft --title "FlClashZ core $CORE_VERSION" --notes-file "$RUNNER_TEMP/z6-notes.md"
+          gh release download "$TAG" --repo "$CORE_REPO" --pattern FlClashCore.exe --pattern core-manifest.json --dir "$RUNNER_TEMP/check-upload"
+          cmp FlClashCore.exe "$RUNNER_TEMP/check-upload/FlClashCore.exe"
+          cmp core-manifest.json "$RUNNER_TEMP/check-upload/core-manifest.json"
+          test "$(gh api "repos/$CORE_REPO/releases/latest" --jq .tag_name)" = "$OLD_TAG"
+          gh release edit "$TAG" --repo "$CORE_REPO" --draft=false --latest
+          test "$(gh api "repos/$CORE_REPO/releases/latest" --jq .tag_name)" = "$TAG"
+          curl --fail --silent --show-error --location --retry 3 "https://github.com/$CORE_REPO/releases/latest/download/core-manifest.json" -o "$RUNNER_TEMP/public-manifest.json"
+          cmp core-manifest.json "$RUNNER_TEMP/public-manifest.json"
