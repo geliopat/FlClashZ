@@ -6,7 +6,7 @@
 
 **Прокси-клиент для Windows с собственным ядром на базе Mihomo и Zapret2**
 
-**Русский** · [English](README_EN.md) · [中文](README_ZH.md)
+**Русский** · [English](README_EN.md)
 
 [![Release](https://img.shields.io/github/v/release/geliopat/FlClashZ?style=flat-square)](https://github.com/geliopat/FlClashZ/releases) ![Downloads](https://img.shields.io/github/downloads/geliopat/FlClashZ/total?style=flat-square) [![License](https://img.shields.io/github/license/geliopat/FlClashZ?style=flat-square)](LICENSE)
 
