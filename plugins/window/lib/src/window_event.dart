@@ -9,6 +9,7 @@ enum WindowEvent {
   minimize('minimize'),
   restore('restore'),
   geometryChanged('geometry-changed'),
+  backdropChanged('backdrop-changed'),
   enterFullScreen('enter-full-screen'),
   leaveFullScreen('leave-full-screen'),
   shouldTerminate('should-terminate'),

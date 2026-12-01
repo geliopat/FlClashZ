@@ -215,8 +215,10 @@ bool WindowStyle::Apply(HWND hwnd) const {
 
   // Windows fills an extended frame opaque, which would cover an accent effect.
   MARGINS margins{};
-  if (effect == Effect::kMica || effect == Effect::kMicaAlt ||
-      (effect == Effect::kAcrylic && WindowsBuildNumber() >= kSystemBackdropBuild)) {
+  const bool uses_system_backdrop =
+      effect == Effect::kMica || effect == Effect::kMicaAlt ||
+      (effect == Effect::kAcrylic && WindowsBuildNumber() >= kSystemBackdropBuild);
+  if (uses_system_backdrop) {
     margins = {-1, -1, -1, -1};
   } else if (ExtendsTopFrame(*this)) {
     RECT frame{};
@@ -224,7 +226,7 @@ bool WindowStyle::Apply(HWND hwnd) const {
                                ::GetDpiForWindow(hwnd));
     margins.cyTopHeight = -frame.top;
   }
-  ::DwmExtendFrameIntoClientArea(hwnd, &margins);
+  const HRESULT frame_result = ::DwmExtendFrameIntoClientArea(hwnd, &margins);
 
   if (rounded_corners.has_value()) {
     const int corner_preference =
@@ -238,7 +240,7 @@ bool WindowStyle::Apply(HWND hwnd) const {
         hwnd, DWMWA_SYSTEMBACKDROP_TYPE, &backdrop_type, sizeof(backdrop_type));
   } else if (IsWindows11OrGreater()) {
     const BOOL mica = effect == Effect::kMica ? TRUE : FALSE;
-    ::DwmSetWindowAttribute(hwnd, DWMWA_MICA_EFFECT, &mica, sizeof(mica));
+    backdrop_result = ::DwmSetWindowAttribute(hwnd, DWMWA_MICA_EFFECT, &mica, sizeof(mica));
   }
 
   // The system backdrops pick their light or dark material from this
@@ -262,18 +264,29 @@ bool WindowStyle::Apply(HWND hwnd) const {
                             : (style_bits | WS_SYSMENU);
   ::SetWindowLongPtrW(hwnd, GWL_STYLE, style_bits);
 
+  bool accent_applied = false;
   if (const auto set_composition_attribute =
           GetSetWindowCompositionAttribute();
       set_composition_attribute != nullptr) {
     AccentPolicy policy{accent_state, 2, static_cast<int>(accent_color), 0};
     WindowCompositionAttributeData data{19, &policy, sizeof(policy)};
-    set_composition_attribute(hwnd, &data);
+    accent_applied = set_composition_attribute(hwnd, &data) != FALSE;
   }
 
   ::SetWindowPos(hwnd, nullptr, 0, 0, 0, 0,
                  SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_NOMOVE | SWP_NOSIZE |
                      SWP_NOACTIVATE | SWP_FRAMECHANGED);
-  return effect != Effect::kMicaAlt || SUCCEEDED(backdrop_result);
+  const bool backdrop_applied = !uses_system_backdrop ||
+      (SUCCEEDED(frame_result) && SUCCEEDED(backdrop_result));
+  const bool accent_ok = accent_state == kAccentDisabled || accent_applied;
+  if (!backdrop_applied || !accent_ok) {
+    const std::string message = "FlClashZ window effect failed: frame HRESULT=" +
+        std::to_string(frame_result) + ", backdrop HRESULT=" +
+        std::to_string(backdrop_result) + ", accent applied=" +
+        std::to_string(accent_applied) + "\n";
+    ::OutputDebugStringA(message.c_str());
+  }
+  return backdrop_applied && accent_ok;
 }
 
 int WindowStyle::TopBorderHeight(HWND hwnd) const {

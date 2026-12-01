@@ -75,6 +75,8 @@ class DesktopWindow {
         listener.onWindowRestore();
       case WindowEvent.geometryChanged:
         listener.onWindowGeometryChanged();
+      case WindowEvent.backdropChanged:
+        listener.onWindowBackdropChanged();
       case WindowEvent.enterFullScreen:
         listener.onWindowEnterFullScreen();
       case WindowEvent.leaveFullScreen:

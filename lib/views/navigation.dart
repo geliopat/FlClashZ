@@ -56,7 +56,12 @@ class Navigation implements NavigationPort {
         label: PageLabel.dns,
         builder: (_) =>
             const DnsQueriesView(key: GlobalObjectKey(PageLabel.dns)),
-        modes: simple ? [] : [NavigationItemMode.moreFull],
+        modes: simple
+            ? []
+            : [
+                if (Platform.isWindows) NavigationItemMode.desktop,
+                NavigationItemMode.moreFull,
+              ],
       ),
       NavigationItem(
         glyph: AppGlyphs.resources,

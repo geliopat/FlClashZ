@@ -21,6 +21,8 @@ abstract mixin class WindowListener {
 
   void onWindowGeometryChanged() {}
 
+  void onWindowBackdropChanged() {}
+
   void onWindowEnterFullScreen() {}
 
   void onWindowLeaveFullScreen() {}

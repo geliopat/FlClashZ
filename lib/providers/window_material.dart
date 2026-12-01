@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show Brightness, Color;
 
+import 'package:fl_clash/common/print.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -42,6 +45,66 @@ Future<void> saveWindowMaterial(WidgetRef ref, WindowEffect effect) async {
   if (ref.context.mounted) ref.invalidate(windowMaterialPreferenceProvider);
 }
 
+/// Coalesce related native notifications without persisting an effective
+/// fallback as the user's chosen material. Retry on the next visible transition.
+class WindowMaterialRecovery with WindowListener {
+  WindowMaterialRecovery(this.onRefresh);
+
+  final void Function() onRefresh;
+  Timer? _timer;
+  bool _disposed = false;
+  bool _hidden = false;
+  bool _minimized = false;
+
+  void _cancel() {
+    _timer?.cancel();
+    _timer = null;
+  }
+
+  void _schedule() {
+    _cancel();
+    if (_hidden || _minimized) return;
+    _timer = Timer(const Duration(milliseconds: 150), () {
+      _timer = null;
+      if (!_disposed) onRefresh();
+    });
+  }
+
+  @override
+  void onWindowEvent(WindowEvent event) {
+    if (_disposed) return;
+    switch (event) {
+      case WindowEvent.focus:
+        // A minimized maximized window may report maximize rather than restore.
+        _minimized = false;
+        _schedule();
+      case WindowEvent.restore:
+        _minimized = false;
+        _schedule();
+      case WindowEvent.show:
+        _hidden = false;
+        _schedule();
+      case WindowEvent.backdropChanged:
+        _schedule();
+      case WindowEvent.hide:
+        _hidden = true;
+        _cancel();
+      case WindowEvent.minimize:
+        _minimized = true;
+        _cancel();
+      case WindowEvent.blur:
+        _cancel();
+      default:
+        break;
+    }
+  }
+
+  void dispose() {
+    _disposed = true;
+    _cancel();
+  }
+}
+
 /// Only expose a translucent Flutter surface after the native plugin accepts
 /// the requested effect. A missing plugin or an unsupported OS stays opaque.
 final windowMaterialProvider = FutureProvider<WindowEffect>((ref) async {
@@ -49,11 +112,27 @@ final windowMaterialProvider = FutureProvider<WindowEffect>((ref) async {
   final brightness = ref.watch(currentBrightnessProvider);
   final requested = await ref.watch(windowMaterialPreferenceProvider.future);
   if (!ref.mounted) return WindowEffect.none;
+  if (requested != WindowEffect.none) {
+    final recovery = WindowMaterialRecovery(() {
+      if (ref.mounted) ref.invalidateSelf();
+    });
+    desktopWindow.addListener(recovery);
+    ref.onDispose(() {
+      desktopWindow.removeListener(recovery);
+      recovery.dispose();
+    });
+  }
   try {
     await desktopWindow.ensureInitialized();
     final supported = await desktopWindow.isEffectSupported(requested);
     if (!ref.mounted) return WindowEffect.none;
     final effect = supported ? requested : WindowEffect.none;
+    if (!supported) {
+      commonPrint.log(
+        'Window material ${requested.name} is not supported',
+        logLevel: LogLevel.warning,
+      );
+    }
     await desktopWindow.setEffect(
       effect,
       brightness: brightness,
@@ -64,11 +143,20 @@ final windowMaterialProvider = FutureProvider<WindowEffect>((ref) async {
           : null,
     );
     return effect;
-  } catch (_) {
+  } catch (error) {
     if (ref.mounted) {
+      commonPrint.log(
+        'Window material ${requested.name} apply failed: ${compactError(error)}',
+        logLevel: LogLevel.warning,
+      );
       try {
         await desktopWindow.setEffect(WindowEffect.none, brightness: brightness);
-      } catch (_) {}
+      } catch (fallbackError) {
+        commonPrint.log(
+          'Window material fallback failed: ${compactError(fallbackError)}',
+          logLevel: LogLevel.warning,
+        );
+      }
     }
     return WindowEffect.none;
   }

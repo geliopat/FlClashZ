@@ -415,6 +415,14 @@ std::optional<LRESULT> WindowController::HandleWindowMessage(
     if (is_prevent_close_) {
       return -1;
     }
+  } else if (message == WM_DWMCOMPOSITIONCHANGED ||
+             message == WM_DWMCOLORIZATIONCOLORCHANGED ||
+             message == WM_DISPLAYCHANGE || message == WM_THEMECHANGED ||
+             message == WM_SETTINGCHANGE) {
+    if (hwnd == hwnd_ && style_ != nullptr) {
+      emit_event_("backdrop-changed");
+    }
+    // Leave normal system/runner handling intact.
   } else if (message == WM_SHOWWINDOW) {
     emit_event_(wparam == TRUE ? "show" : "hide");
   } else if (message != WM_NULL && message == GetActivateMessage()) {

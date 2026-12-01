@@ -15,6 +15,9 @@ class _RecordingListener with WindowListener {
   void onWindowGeometryChanged() => log.add('geometryChanged');
 
   @override
+  void onWindowBackdropChanged() => log.add('backdropChanged');
+
+  @override
   void onWindowShouldTerminate() => log.add('shouldTerminate');
 
   @override
@@ -83,6 +86,7 @@ void main() {
 
       await emit('close');
       await emit('geometry-changed');
+      await emit('backdrop-changed');
       await emit('should-terminate');
       await emit('activate');
 
@@ -91,6 +95,8 @@ void main() {
         'close',
         'event:geometryChanged',
         'geometryChanged',
+        'event:backdropChanged',
+        'backdropChanged',
         'event:shouldTerminate',
         'shouldTerminate',
         'event:activate',
