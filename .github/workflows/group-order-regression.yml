@@ -68,6 +68,10 @@ on:
       - 'test/common/file_test.dart'
       - 'test/common/preferences_test.dart'
       - 'test/common/preferences_store_test.dart'
+      - 'lib/common/migration.dart'
+      - 'test/common/migration_test.dart'
+      - 'lib/common/migration.dart'
+      - 'test/common/migration_test.dart'
       - 'lib/common/file.dart'
       - 'lib/common/preferences.dart'
       - 'lib/common/preferences_store.dart'
@@ -399,7 +403,7 @@ jobs:
         run: flutter test --timeout 2m test/views/dashboard/layout_test.dart test/views/dashboard/proxy_groups_card_test.dart
   settings-recovery-regressions:
     if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[settings-recovery]') }}
-    name: Settings recovery and atomic persistence regressions
+    name: Settings persistence, migration and recovery regressions
     runs-on: windows-2022
     timeout-minutes: 15
     steps:
@@ -431,11 +435,12 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
-      - name: Verify atomic file replacement and settings recovery
+      - name: Verify atomic file replacement, settings recovery and migrations
         run: |
           flutter test --timeout 2m test/common/file_test.dart
           flutter test --timeout 2m test/common/preferences_store_test.dart
           flutter test --timeout 2m test/common/preferences_test.dart
+          flutter test --timeout 2m test/common/migration_test.dart
   windows:
     if: ${{ github.event_name != 'push' || (!contains(github.event.head_commit.message, '[flowseal2]') && !contains(github.event.head_commit.message, '[startup]') && !contains(github.event.head_commit.message, '[settings-ownership]') && !contains(github.event.head_commit.message, '[component-updates]') && !contains(github.event.head_commit.message, '[about-page]') && !contains(github.event.head_commit.message, '[dashboard-groups]') && !contains(github.event.head_commit.message, '[settings-recovery]')) }}
     runs-on: windows-2022
