@@ -231,31 +231,30 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
             style: style,
             onPressed: onPressed,
             child: Stack(
-            alignment: Alignment.center,
-            children: [
-              ExcludeSemantics(
-                child: Opacity(
-                  opacity: 0,
-                  child: Text(
-                    authorized
-                        ? appLocalizations.tapToAuthorize
-                        : appLocalizations.authorized,
+              alignment: Alignment.center,
+              children: [
+                ExcludeSemantics(
+                  child: Opacity(
+                    opacity: 0,
+                    child: Text(
+                      authorized
+                          ? appLocalizations.tapToAuthorize
+                          : appLocalizations.authorized,
+                    ),
                   ),
                 ),
-              ),
-              Text(
-                authorized
-                    ? appLocalizations.authorized
-                    : appLocalizations.tapToAuthorize,
-              ),
-            ],
+                Text(
+                  authorized
+                      ? appLocalizations.authorized
+                      : appLocalizations.tapToAuthorize,
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ),
     );
   }
-
   Widget _buildPrerequisiteItem({
     required String title,
     required Widget action,
