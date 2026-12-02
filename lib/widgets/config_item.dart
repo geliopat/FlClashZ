@@ -211,7 +211,9 @@ class ConfigOptionsItem<T> extends _ConfigItem<T> {
     T value,
   ) {
     final key = managedKey;
-    final canRelease = key != null && ref.watch(settingReleasableProvider(key));
+    final canRelease = key != null &&
+        (ref.watch(settingReleasableProvider(key)) ||
+            (isClashOwnershipKey(key) && ref.watch(settingOwnedProvider(key))));
     return ListItem<T>.options(
       leading: leading,
       title: Text(title(appLocalizations)),
