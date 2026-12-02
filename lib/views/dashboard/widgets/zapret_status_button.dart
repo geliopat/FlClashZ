@@ -2,6 +2,8 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/desktop/helper_client.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/button.dart';
+import 'package:fl_clash/ui/shape.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'engine_controls.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -49,9 +51,12 @@ class ZapretStatusButton extends ConsumerWidget {
           )
         : ZapretMark(running: state.running);
     final iconOnly = state.running || ViewScope.isMobileOf(context);
-    const style = ElasticPress.buttonStyle;
+    final style = buttonMaterialStyleOf(context, ElasticPress.buttonStyle);
     final tooltip = state.error ?? 'Zapret';
-    final button = FadeScaleBox(
+    final button = ButtonMaterialSurface(
+      color: context.colorScheme.primary,
+      shape: iconOnly ? AppShape.circle : AppShape.full,
+      child: FadeScaleBox(
         alignment: Alignment.centerRight,
         child: iconOnly
             ? IconButton.filled(
@@ -74,6 +79,7 @@ class ZapretStatusButton extends ConsumerWidget {
                         ? 'Zapret включён'
                         : 'Zapret выключен'),
               ),
+      ),
     );
     return iconOnly ? button : Tooltip(message: tooltip, child: button);
   }
