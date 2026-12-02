@@ -6,7 +6,9 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/button.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/shape.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -112,7 +114,6 @@ class _CoreStatusButtonState extends ConsumerState<CoreStatusButton> {
     final coreStatus = _holdTimer != null || _requesting ? CoreStatus.connecting : _status;
     final appLocalizations = context.appLocalizations;
     final canRestart = !_requesting && !zapretBusy && initialized;
-    const style = ElasticPress.buttonStyle;
     // The Windows caption can live above the page's ViewScope. Keep the
     // original desktop button rather than requiring a page scope there.
     final mobile = InheritedModel.inheritFrom<ViewScope>(context,
@@ -120,7 +121,11 @@ class _CoreStatusButtonState extends ConsumerState<CoreStatusButton> {
     final iconOnly = coreStatus == CoreStatus.connected || mobile;
     final icon = CorePulse(status: coreStatus);
     final tooltip = restartAll ? AppLocalizations.of(context).forkRestartAll : appLocalizations.coreStatus;
-    final button = FadeScaleBox(
+    final style = buttonMaterialStyleOf(context, ElasticPress.buttonStyle);
+    final button = ButtonMaterialSurface(
+      color: context.colorScheme.primary,
+      shape: iconOnly ? AppShape.circle : AppShape.full,
+      child: FadeScaleBox(
         alignment: Alignment.centerRight,
         child: iconOnly
             ? IconButton.filled(
@@ -146,6 +151,7 @@ class _CoreStatusButtonState extends ConsumerState<CoreStatusButton> {
                   CoreStatus.disconnected => appLocalizations.disconnected,
                 }),
               ),
+      ),
     );
     return iconOnly ? button : Tooltip(message: tooltip, child: button);
   }
