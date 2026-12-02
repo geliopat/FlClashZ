@@ -132,6 +132,23 @@ class AdditionalMihomoEditor {
     }
   }
 
+  Future<void> _takeOver(BuildContext context, WidgetRef ref, String path) async {
+    final agreed = await dialogs.showMessage(
+      title: context.appLocalizations.managedByProvider,
+      message: TextSpan(text: context.appLocalizations.managedByProviderTip),
+      confirmText: context.appLocalizations.takeOver,
+    );
+    if (agreed != true || !context.mounted) return;
+    if (ref.read(currentProfileIdProvider) != profileId) return;
+    final latest = snapshot(ref, watch: false);
+    if (latest.invalid || latest.sourcePending || latest.local.containsKey(path)) {
+      return;
+    }
+    final source = additionalSourceOf(latest.explicit, path);
+    if (!source.present) return;
+    await _edit(context, ref, path, source.value);
+  }
+
   AdditionalMihomoSnapshot snapshot(WidgetRef ref, {required bool watch}) {
     final profile = watch ? ref.watch(profileProvider(profileId)) : ref.read(profileProvider(profileId));
     final sources = watch ? ref.watch(yamlSectionSourcesProvider) : ref.read(yamlSectionSourcesProvider);
@@ -192,7 +209,9 @@ class AdditionalMihomoEditor {
             title: Text(path),
             subtitle: Text(description(path, ru)),
             trailing: SettingValue(value: value, label: label),
-            onTap: () => _edit(context, ref, path, value),
+            onTap: source.present && !owned
+                ? () => _takeOver(context, ref, path)
+                : () => _edit(context, ref, path, value),
           );
           if (source.present && !owned) {
             return TitleBadge(badge: const SettingLock(locked: true), child: row);
