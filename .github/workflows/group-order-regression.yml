@@ -611,7 +611,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   card-material:
     if: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[material-appearance]')) || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
-    name: Card material propagation regressions
+    name: Windows card, button and menu material regressions
     runs-on: windows-2022
     timeout-minutes: 20
     steps:
