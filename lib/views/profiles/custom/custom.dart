@@ -8,7 +8,9 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/button.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/shape.dart';
 import 'package:fl_clash/views/config/dns.dart';
 import 'package:fl_clash/views/config/ntp.dart';
 import 'package:fl_clash/views/config/sniffer.dart';
@@ -294,9 +296,18 @@ class _CustomProfileViewState extends ConsumerState<CustomProfileView> {
           isLoading: _importing,
           actions: [
             CommonPopupBox(
-              targetBuilder: (open) => FilledButton(
-                onPressed: _loaded && !_importing ? open : null,
-                child: Text(appLocalizations.import),
+              targetBuilder: (open) => ButtonMaterialSurface(
+                color: context.colorScheme.primary,
+                shape: AppShape.full,
+                child: FilledButton(
+                  style: buttonMaterialStyleOf(
+                    context,
+                    const ButtonStyle(),
+                    surfaceColor: context.colorScheme.primary,
+                  ),
+                  onPressed: _loaded && !_importing ? open : null,
+                  child: Text(appLocalizations.import),
+                ),
               ),
               popupBuilder: (_) => CommonPopupMenu(
                 items: [
