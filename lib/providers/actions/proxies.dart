@@ -532,8 +532,9 @@ class ProxiesAction extends _$ProxiesAction {
     ExternalProvider provider, {
     bool showLoading = false,
     bool acceptInitialCheck = false,
+    bool Function()? isCurrent,
   }) async {
-    final currentNative = _nativeRequestGuard();
+    final currentNative = isCurrent ?? _nativeRequestGuard();
     final operation = showLoading
         ? ref
               .read(updatingKeysProvider.notifier)
@@ -588,6 +589,55 @@ class ProxiesAction extends _$ProxiesAction {
     }
   }
 
+  static const ruleRefreshMinAge = Duration(minutes: 5);
+
+  /// Rechecks remote rule sets after a subscription update. The Core keeps
+  /// each provider's ETag, so unchanged sets return 304 without being replaced.
+  Future<void> refreshRuleProviders() async {
+    final currentNative = _nativeRequestGuard();
+    final List<ExternalProvider> providers;
+    try {
+      providers = await _core.getExternalProviders();
+    } catch (error) {
+      commonPrint.log(
+        'rule providers refresh failed: ${compactError(error)}',
+        logLevel: coreFailureLogLevel(error),
+      );
+      return;
+    }
+    if (!currentNative()) return;
+    final now = DateTime.now();
+    await Future.wait([
+      for (final provider in providers)
+        if (provider.type == 'Rule' &&
+            provider.vehicleType == 'HTTP' &&
+            now.difference(provider.updateAt) >= ruleRefreshMinAge)
+          _refreshRuleProvider(provider, currentNative),
+    ]);
+  }
+
+  Future<void> _refreshRuleProvider(
+    ExternalProvider provider,
+    bool Function() currentNative,
+  ) async {
+    if (!currentNative()) return;
+    try {
+      final message = await updateProvider(provider, isCurrent: currentNative);
+      if (!currentNative()) return;
+      if (message.isNotEmpty) {
+        commonPrint.log(
+          'rule provider ${provider.name}: $message',
+          logLevel: LogLevel.warning,
+        );
+      }
+    } catch (error) {
+      if (!currentNative()) return;
+      commonPrint.log(
+        'rule provider ${provider.name}: ${compactError(error)}',
+        logLevel: coreFailureLogLevel(error),
+      );
+    }
+  }
   Future<String> sideLoadExternalProvider(
     ExternalProvider provider,
     String data, {
