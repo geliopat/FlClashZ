@@ -3,6 +3,7 @@ import 'package:fl_clash/ui/dialog.dart';
 import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/segmented_control.dart';
+import 'package:fl_clash/views/dashboard/widgets/card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fl_clash/widgets/record.dart';
 import 'package:material_ui/material_ui.dart';
@@ -342,6 +343,47 @@ void main() {
     expect(find.byType(LocalMaterialPane), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'clickable dashboard blocks use button material and passive blocks stay unchanged',
+    (tester) async {
+      final appearance = decodeMaterialAppearance({
+        'button': {'effect': 'micaAlt', 'opacity': .35},
+      });
+      var taps = 0;
+
+      Widget app({required bool interactive}) => MaterialApp(
+        theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
+        home: Scaffold(
+          body: Center(
+            child: DashboardBlock(
+              radius: 16,
+              color: const Color(0xFF404040),
+              onTap: interactive ? () => taps++ : null,
+              child: const Text('Block'),
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(app(interactive: true));
+      final paneFinder = find.ancestor(
+        of: find.text('Block'),
+        matching: find.byType(LocalMaterialPane),
+      );
+      expect(paneFinder, findsOneWidget);
+      expect(
+        tester.widget<LocalMaterialPane>(paneFinder).appearance,
+        appearance.button,
+      );
+      await tester.tap(find.text('Block'));
+      expect(taps, 1);
+
+      await tester.pumpWidget(app(interactive: false));
+      expect(find.byType(LocalMaterialPane), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('dialog actions use button material and preserve state semantics', (tester) async {
     var taps = 0;

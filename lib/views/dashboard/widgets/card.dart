@@ -1,3 +1,4 @@
+import 'package:fl_clash/ui/button.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/hover_glow.dart';
 import 'dart:math' as math;
@@ -542,11 +543,17 @@ class DashboardBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shape = AppShape.all(radius);
+    final background = color ?? DashboardColors.of(context).tone;
     final content = Padding(padding: padding, child: child);
     final windows = Theme.of(context).platform == TargetPlatform.windows;
-    return Container(
+    final appearance = onTap == null
+        ? null
+        : MaterialAppearanceTheme.of(context)?.pane(AppearanceSurface.button);
+    final usesMaterial = appearance != null &&
+        appearance.effect != MaterialEffect.none;
+    final surface = Container(
       decoration: ShapeDecoration(
-        color: color ?? DashboardColors.of(context).tone,
+        color: usesMaterial ? Colors.transparent : background,
         shape: shape,
       ),
       child: onTap == null
@@ -569,6 +576,14 @@ class DashboardBlock extends StatelessWidget {
                 ),
               ),
             ),
+    );
+    if (onTap == null) {
+      return surface;
+    }
+    return ButtonMaterialSurface(
+      color: background,
+      shape: shape,
+      child: surface,
     );
   }
 }

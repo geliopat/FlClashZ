@@ -1,12 +1,23 @@
 import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
+import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/disclaimer.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/test_app.dart';
 
 void main() {
+  late ProviderContainer container;
+
+  setUp(() {
+    container = ProviderContainer();
+    globalState.container = container;
+  });
+
+  tearDown(() => container.dispose());
+
   testWidgets('disclaimer intro uses the configured card material', (
     tester,
   ) async {
@@ -15,9 +26,12 @@ void main() {
     });
 
     await tester.pumpWidget(
-      TestApp(
-        theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
-        child: const DisclaimerView(),
+      UncontrolledProviderScope(
+        container: container,
+        child: TestApp(
+          theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
+          child: const DisclaimerView(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
