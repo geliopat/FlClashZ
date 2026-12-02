@@ -212,6 +212,21 @@ void main() {
     ).toList();
     expect(panes, hasLength(2));
     expect(panes.every((pane) => pane.appearance == appearance.button), isTrue);
+    final filled = tester.widget<FilledButton>(find.byType(FilledButton));
+    final filledStyle = filled.style!;
+    expect(
+      filledStyle.backgroundColor?.resolve({}),
+      Colors.transparent,
+    );
+    final scheme = Theme.of(tester.element(find.byType(FilledButton))).colorScheme;
+    final fill = paneColor(scheme.primary, scheme, appearance.button!);
+    final background = estimatedBackdrop(scheme, fill);
+    final foreground = filledStyle.foregroundColor?.resolve({});
+    expect(foreground, isNotNull);
+    expect(
+      foregroundContrast(foreground!, background),
+      greaterThanOrEqualTo(4.5),
+    );
     await tester.tap(find.byTooltip('Status'));
     await tester.tap(find.text('Restart'));
     expect(taps, 2);
