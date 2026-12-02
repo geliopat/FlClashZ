@@ -28,12 +28,14 @@ void main() {
         ..['davProps'] = {'password': 'secret'}
         ..['currentProfileId'] = 42;
       (configMap['appSettingProps'] as Map)['restoreStrategy'] = 'override';
+      (configMap['themeProps'] as Map)['liquidGlass'] = 'standard';
       final store = _FakeMigrationStore(configMap: configMap, version: 1);
       final config = await Migration(store: store).run();
       expect(config.currentProfileId, 42);
       final saved = jsonDecode(jsonEncode(store.savedConfig)) as Map;
       expect(saved.containsKey('davProps'), isFalse);
       expect((saved['appSettingProps'] as Map).containsKey('restoreStrategy'), isFalse);
+      expect((saved['themeProps'] as Map).containsKey('liquidGlass'), isFalse);
       expect(store.events, ['getConfigMap', 'isAvailable', 'getVersion', 'saveConfig']);
     });
 
@@ -340,7 +342,7 @@ void main() {
               'schemeVariant': 'tonalSpot',
               'themeMode': 'dark',
               'pureBlack': true,
-              'liquidGlass': true,
+              'liquidGlass': 'standard',
               'systemFontFamily': 'Beta Serif',
             };
 
@@ -359,7 +361,7 @@ void main() {
         expect(theme.colorStyle, ColorStyle.vivid);
         expect(theme.themeMode, ThemeMode.dark);
         expect(theme.pureBlack, isTrue);
-        expect(theme.liquidGlass, LiquidGlassMode.ultra);
+        expect((store.savedConfig!.toJson()['themeProps'] as Map).containsKey('liquidGlass'), isFalse);
         expect(theme.fontFamily, 'Beta Serif');
         expect(store.savedConfig, config);
         expect(store.version, Migration.currentVersion);
@@ -383,24 +385,6 @@ void main() {
 
         expect(kept.themeProps.primaryColor, 0xFF123456);
         expect(later.events, ['getConfigMap', 'isAvailable', 'getVersion']);
-      });
-
-      test('keeps standard glass on the ultra tier it became, once', () async {
-        Future<LiquidGlassMode> upgrade(String mode, int from) async {
-          final configMap = _createConfigMap();
-          (configMap['themeProps']! as Map<String, Object?>)['liquidGlass'] =
-              mode;
-          final store = _FakeMigrationStore(
-            configMap: configMap,
-            version: Migration.currentVersion,
-            upgradeVersion: from,
-          );
-          return (await Migration(store: store).run()).themeProps.liquidGlass;
-        }
-
-        expect(await upgrade('standard', 1), LiquidGlassMode.ultra);
-        expect(await upgrade('none', 1), LiquidGlassMode.none);
-        expect(await upgrade('standard', 2), LiquidGlassMode.standard);
       });
 
       test('moves presets picked before to the current system colors, '
