@@ -54,7 +54,7 @@ jobs:
           git show "$development:tool/flclashz_sync_versions.py" > "$RUNNER_TEMP/sync_versions.py"
           git show "$development:tool/flclashz_sync_components.py" > "$RUNNER_TEMP/sync_components.py"
 
-          git fetch --no-tags https://github.com/pluralplay/FlClashX.git refs/heads/main:refs/remotes/upstream/main
+          git fetch --no-tags https://github.com/flclashx/FlClashX.git refs/heads/main:refs/remotes/upstream/main
           git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
           upstream=$(git rev-parse refs/remotes/upstream/main)
           mirror=$(git rev-parse refs/remotes/origin/main)
