@@ -107,8 +107,11 @@ void main() {
         of: first,
         matching: find.byType(ReorderableDragStartListener),
       );
+      // Capture the handle before starting the drag: once the row is lifted,
+      // its original handle may be reparented into the drag overlay.
+      final handleCenter = tester.getCenter(handle);
       final gesture = await tester.startGesture(
-        tester.getCenter(handle),
+        handleCenter,
         kind: PointerDeviceKind.mouse,
       );
       await gesture.moveBy(const Offset(0, 20));
@@ -122,7 +125,7 @@ void main() {
       // several row heights can put it outside the scrollable, where edge
       // auto-scroll no longer models a real pointer hovering at the edge.
       await gesture.moveTo(
-        Offset(tester.getCenter(handle).dx, viewport.bottom - 8),
+        Offset(handleCenter.dx, viewport.bottom - 8),
       );
       // The edge auto-scroller schedules successive short animations; hold
       // the pointer there across frames, as during a real drag.
