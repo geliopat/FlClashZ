@@ -83,27 +83,43 @@ class CardSheet extends StatelessWidget {
     super.key,
     required this.color,
     this.radius = BorderRadius.zero,
+    this.materialSurface,
     required this.child,
   });
 
   final Color color;
   final BorderRadius radius;
+  final AppearanceSurface? materialSurface;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final clip = radius == BorderRadius.zero ? Clip.none : Clip.antiAlias;
+    final shape = RoundedSuperellipseBorder(borderRadius: radius);
+    final appearance = materialSurface == null
+        ? null
+        : MaterialAppearanceTheme.of(context)?.pane(materialSurface!);
+    final themedChild = Theme(
+      data: Theme.of(context).copyWith(scaffoldBackgroundColor: Colors.transparent),
+      child: child,
+    );
+    final materialActive = appearance != null &&
+        appearance.effect != MaterialEffect.none;
     return Material(
-      color: color.withValues(alpha: 1),
-      shape: RoundedSuperellipseBorder(borderRadius: radius),
+      color: materialActive ? Colors.transparent : color.withValues(alpha: 1),
+      shape: shape,
       clipBehavior: clip,
       elevation: 0,
       shadowColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
-      child: Theme(
-        data: Theme.of(context).copyWith(scaffoldBackgroundColor: Colors.transparent),
-        child: child,
-      ),
+      child: materialActive
+          ? LocalMaterialPane(
+              appearance: appearance,
+              color: color,
+              shape: shape,
+              child: themedChild,
+            )
+          : themedChild,
     );
   }
 }
