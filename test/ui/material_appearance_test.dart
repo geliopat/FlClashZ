@@ -1,4 +1,5 @@
 import 'package:fl_clash/ui/button.dart';
+import 'package:fl_clash/ui/dialog.dart';
 import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/segmented_control.dart';
@@ -260,6 +261,81 @@ void main() {
     await tester.tap(find.byTooltip('Status'));
     await tester.tap(find.text('Restart'));
     await tester.tap(find.text('Disabled'));
+    expect(taps, 2);
+
+    await tester.pumpWidget(app(defaultMaterialAppearance));
+    expect(find.byType(LocalMaterialPane), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dialog actions use button material and preserve state semantics', (tester) async {
+    var taps = 0;
+    Widget app(MaterialAppearance settings) => MaterialApp(
+      theme: ThemeData(extensions: [MaterialAppearanceTheme(settings)]),
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 360,
+            child: AlertActions(actions: [
+              TextButton(
+                onPressed: null,
+                child: const Text('Disabled action'),
+              ),
+              TextButton(
+                onPressed: () => taps++,
+                child: const Text('Cancel action'),
+              ),
+              TextButton(
+                onPressed: () => taps++,
+                child: const Text('Confirm action'),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+
+    final appearance = decodeMaterialAppearance({
+      'button': {'effect': 'mica', 'opacity': .45},
+    });
+    await tester.pumpWidget(app(appearance));
+    await tester.pumpAndSettle();
+
+    final panes = tester.widgetList<LocalMaterialPane>(
+      find.byType(LocalMaterialPane),
+    ).toList();
+    expect(panes, hasLength(3));
+    expect(panes[0].appearance, appearance.button);
+    expect(panes[1].appearance, appearance.button);
+    expect(panes[2].appearance, appearance.button);
+    expect(panes[0].color, panes[1].color);
+    final scheme = Theme.of(tester.element(find.text('Confirm action'))).colorScheme;
+    expect(panes[2].color, scheme.primary);
+
+    final confirmStyle = TextButtonTheme.of(
+      tester.element(find.text('Confirm action')),
+    ).style!;
+    final confirmForeground = confirmStyle.foregroundColor!.resolve({});
+    final confirmBackground = estimatedBackdrop(
+      scheme,
+      paneColor(panes[2].color, scheme, appearance.button!),
+    );
+    expect(
+      foregroundContrast(confirmForeground, confirmBackground),
+      greaterThanOrEqualTo(4.5),
+    );
+
+    final disabledStyle = TextButtonTheme.of(
+      tester.element(find.text('Disabled action')),
+    ).style!;
+    expect(
+      disabledStyle.foregroundColor!.resolve({WidgetState.disabled}),
+      scheme.onSurface.withValues(alpha: .38),
+    );
+
+    await tester.tap(find.text('Disabled action'));
+    await tester.tap(find.text('Cancel action'));
+    await tester.tap(find.text('Confirm action'));
     expect(taps, 2);
 
     await tester.pumpWidget(app(defaultMaterialAppearance));
