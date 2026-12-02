@@ -279,12 +279,23 @@ class _ConsentBar extends StatelessWidget {
   });
 
   Widget _buildExitButton(BuildContext context) {
+    final color = context.raisedSurfaceLevel.colorOf(context.colorScheme);
+    final style = buttonMaterialStyleOf(
+      context,
+      OutlinedButtonTheme.of(context).style ?? const ButtonStyle(),
+      surfaceColor: color,
+    );
     return ElasticButton(
-      child: OutlinedButton(
-        onPressed: () {
-          Navigator.of(context).pop(false);
-        },
-        child: Text(context.appLocalizations.exit),
+      child: ButtonMaterialSurface(
+        color: color,
+        shape: AppShape.full,
+        child: OutlinedButton(
+          style: style,
+          onPressed: () {
+            Navigator.of(context).pop(false);
+          },
+          child: Text(context.appLocalizations.exit),
+        ),
       ),
     );
   }
