@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:fl_clash/common/constant.dart';
+import 'package:flutter/gestures.dart';
 import 'package:fl_clash/common/system_fonts.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
@@ -145,12 +146,15 @@ void main() {
     expect(previewAppearance('theme-preview-menu'), initial.menu);
 
     final restart = find.text('Restart core');
-    await tester.sendMouseMoveTo(restart);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: tester.getCenter(restart));
+    await mouse.moveTo(tester.getCenter(restart));
     await tester.pump();
     expect(tester.widget<Text>(restart).style?.shadows, isNotEmpty);
-    await tester.sendMouseMoveTo(find.text('Material preview'));
+    await mouse.moveTo(tester.getCenter(find.text('Material preview')));
     await tester.pump();
     expect(tester.widget<Text>(restart).style?.shadows, isEmpty);
+    await mouse.removePointer();
     expect(tester.takeException(), isNull);
   });
 

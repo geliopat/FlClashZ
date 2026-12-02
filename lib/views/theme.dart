@@ -15,6 +15,7 @@ import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/hover_glow.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
+import 'package:fl_clash/ui/network_palette.dart';
 import 'package:fl_clash/views/font_family.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
