@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 /// Visual material requested by the Flutter scene, independent of native DWM.
 enum MaterialEffect { none, mica, micaAlt, acrylic }
 
-enum AppearanceSurface { window, card, button }
+enum AppearanceSurface { window, card, button, menu }
 
 typedef PaneAppearance = ({
   MaterialEffect effect,
@@ -19,6 +19,7 @@ typedef MaterialAppearance = ({
   double windowTint,
   PaneAppearance? card,
   PaneAppearance? button,
+  PaneAppearance? menu,
 });
 
 const MaterialAppearance defaultMaterialAppearance = (
@@ -26,6 +27,7 @@ const MaterialAppearance defaultMaterialAppearance = (
   windowTint: 0.0,
   card: null,
   button: null,
+  menu: null,
 );
 
 const PaneAppearance defaultPaneAppearance = (
@@ -62,6 +64,7 @@ MaterialAppearance decodeMaterialAppearance(Map<String, Object?> raw) => (
   windowTint: appearanceNumber(raw['windowTint'], 0, 1),
   card: decodePane(raw['card']),
   button: decodePane(raw['button']),
+  menu: decodePane(raw['menu']),
 );
 
 Map<String, Object?> encodeMaterialAppearance(MaterialAppearance value) {
@@ -72,6 +75,7 @@ Map<String, Object?> encodeMaterialAppearance(MaterialAppearance value) {
     'windowOpacity': value.windowOpacity,
     'windowTint': value.windowTint,
     'card': pane(value.card), 'button': pane(value.button),
+    'menu': pane(value.menu),
   };
 }
 
@@ -100,6 +104,7 @@ class MaterialAppearanceTheme extends ThemeExtension<MaterialAppearanceTheme> {
     AppearanceSurface.window => null,
     AppearanceSurface.card => settings.card,
     AppearanceSurface.button => settings.button,
+    AppearanceSurface.menu => settings.menu,
   };
 
   @override
