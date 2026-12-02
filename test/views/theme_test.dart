@@ -315,27 +315,16 @@ void main() {
     });
   });
 
-  group('liquid glass', () {
-    testWidgets('is off until a tier is chosen, and switches back', (
+  group('removed materials', () {
+    testWidgets('does not expose the removed Liquid Glass setting', (
       tester,
     ) async {
       await pumpThemeView(tester);
-      final group = find.ancestor(
-        of: find.text('Liquid Glass').first,
-        matching: find.byKey(const ValueKey('theme-choice-liquidGlass')),
+      expect(find.text('Liquid Glass'), findsNothing);
+      expect(
+        find.byKey(const ValueKey('theme-choice-liquidGlass')),
+        findsNothing,
       );
-      Finder choice(String label) =>
-          find.descendant(of: group, matching: find.text(label)).last;
-
-      expect(readTheme().liquidGlass, LiquidGlassMode.none);
-
-      await tester.tap(choice('Standard'));
-      await tester.pumpAndSettle();
-      expect(readTheme().liquidGlass, LiquidGlassMode.standard);
-
-      await tester.tap(choice('None'));
-      await tester.pumpAndSettle();
-      expect(readTheme().liquidGlass, LiquidGlassMode.none);
     });
   });
 

@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/config.dart';
@@ -182,11 +181,6 @@ class _ThemeLivePreviewState extends ConsumerState<ThemeLivePreview>
     final tabAnimation = ref.watch(
       appSettingProvider.select((state) => state.tabAnimation),
     );
-    final liquidGlass = ref.watch(
-      themeSettingProvider.select(
-        (state) => state.liquidGlass != LiquidGlassMode.none,
-      ),
-    );
     final corner = AppCorner.fit(_phoneWidth);
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -208,12 +202,11 @@ class _ThemeLivePreviewState extends ConsumerState<ThemeLivePreview>
               builder: (_, colorScheme, _) => AnimatedSwitcher(
                 duration: _duration,
                 child: AnimatedBuilder(
-                  key: ValueKey((floatingBar, liquidGlass)),
+                  key: ValueKey(floatingBar),
                   animation: _slideCurve,
                   builder: (_, _) => MiniScreen(
                     colorScheme: colorScheme,
                     floatingBar: floatingBar,
-                    liquidGlass: liquidGlass,
                     selected: _selected,
                     previous: _previous,
                     progress: _previous == null ? 1 : _slideCurve.value,
@@ -241,7 +234,6 @@ class MiniScreen extends StatelessWidget {
     super.key,
     required this.colorScheme,
     required this.floatingBar,
-    this.liquidGlass = false,
     this.selected = 0,
     this.previous,
     this.progress = 1,
@@ -253,10 +245,6 @@ class MiniScreen extends StatelessWidget {
 
   final ColorScheme colorScheme;
   final bool floatingBar;
-
-  /// Draws a floating bar as glass; a docked one stays a fill, as the app's
-  /// does.
-  final bool liquidGlass;
 
   final int selected;
   final int? previous;
@@ -271,7 +259,6 @@ class MiniScreen extends StatelessWidget {
         painter: _MiniScreenPainter(
           colorScheme: colorScheme,
           floatingBar: floatingBar,
-          liquidGlass: liquidGlass,
           selected: selected,
           previous: previous,
           progress: progress,
@@ -377,7 +364,6 @@ class _MiniScreenPainter extends CustomPainter {
   const _MiniScreenPainter({
     required this.colorScheme,
     required this.floatingBar,
-    required this.liquidGlass,
     required this.selected,
     required this.previous,
     required this.progress,
@@ -386,13 +372,10 @@ class _MiniScreenPainter extends CustomPainter {
 
   final ColorScheme colorScheme;
   final bool floatingBar;
-  final bool liquidGlass;
   final int selected;
   final int? previous;
   final double progress;
   final TabAnimation tabAnimation;
-
-  bool get _glass => floatingBar && liquidGlass;
 
   static _MiniPage _pageOf(int index) =>
       _MiniPage.values[index % _MiniPage.values.length];
@@ -420,9 +403,7 @@ class _MiniScreenPainter extends CustomPainter {
       blurRadius: unit,
       offset: Offset(0, unit * 0.3),
     );
-    if (_glass) {
-      _paintGlassBar(canvas, geometry, shadow);
-    } else if (floatingBar) {
+    if (floatingBar) {
       _fill(canvas, geometry.bar, dock, AppShape.full, shadows: [shadow]);
     } else {
       canvas.drawRect(geometry.bar, Paint()..color = dock);
@@ -462,58 +443,6 @@ class _MiniScreenPainter extends CustomPainter {
     canvas.restore();
   }
 
-  /// The page frosted under a tint, ringed with light and casting its shadow
-  /// only outside, after what [LiquidGlass] does at full size.
-  void _paintGlassBar(Canvas canvas, _MiniGeometry geometry, BoxShadow shadow) {
-    final bar = geometry.bar;
-    final unit = geometry.unit;
-    final path = AppShape.full.getOuterPath(bar);
-    final style = LiquidGlassStyle.pill(colorScheme);
-    final blur = unit * 0.4;
-    canvas
-      ..save()
-      ..clipPath(
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRect(bar.inflate(unit * 3))
-          ..addPath(path, Offset.zero),
-      );
-    AppShape.full.paintInterior(
-      canvas,
-      bar.shift(shadow.offset),
-      shadow.toPaint(),
-    );
-    canvas
-      ..restore()
-      ..save()
-      ..clipPath(path)
-      ..saveLayer(
-        bar,
-        Paint()..imageFilter = ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-      );
-    _paintPages(canvas, geometry);
-    final rimWidth = unit * 0.15;
-    canvas
-      ..restore()
-      ..drawPath(path, Paint()..color = style.tint)
-      ..drawPath(
-        AppShape.full.getOuterPath(bar.deflate(rimWidth / 2)),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = rimWidth
-          ..shader = LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Colors.white.withValues(alpha: style.rim),
-              Colors.white.withValues(alpha: style.rim * 0.15),
-              Colors.white.withValues(alpha: style.rim * 0.5),
-            ],
-          ).createShader(bar),
-      )
-      ..restore();
-  }
-
   void _paintPage(
     Canvas canvas,
     _MiniGeometry geometry,
@@ -550,10 +479,7 @@ class _MiniScreenPainter extends CustomPainter {
 
   void _paintDestinations(Canvas canvas, Rect bar, double unit) {
     final cell = bar.width / MiniScreen.destinationCount;
-    final dark = colorScheme.brightness == Brightness.dark;
-    final indicator = _glass
-        ? colorScheme.onSurface.withValues(alpha: dark ? 0.14 : 0.08)
-        : SurfaceLevel.floatingOf(colorScheme).next.colorOf(colorScheme);
+    final indicator = SurfaceLevel.floatingOf(colorScheme).next.colorOf(colorScheme);
     for (var i = 0; i < MiniScreen.destinationCount; i++) {
       final center = Offset(bar.left + cell * i + cell / 2, bar.center.dy);
       final icon = center.translate(0, -unit * 0.4);
@@ -602,7 +528,6 @@ class _MiniScreenPainter extends CustomPainter {
   bool shouldRepaint(_MiniScreenPainter oldDelegate) {
     return oldDelegate.colorScheme != colorScheme ||
         oldDelegate.floatingBar != floatingBar ||
-        oldDelegate.liquidGlass != liquidGlass ||
         oldDelegate.selected != selected ||
         oldDelegate.previous != previous ||
         oldDelegate.progress != progress ||
