@@ -1,6 +1,7 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/connection_statistics.dart';
+import 'package:fl_clash/ui/button.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
@@ -90,30 +91,34 @@ class _Stat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Semantics(
-        button: true,
-        label: feed.label,
-        child: FocusRing(
-          shape: shape,
-          child: InkWell(
-            mouseCursor: clickableCursor,
-            customBorder: shape,
-            hoverColor: DashboardColors.of(context).tone,
-            onTap: () => openDashboardFeed(context, feed),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: 2,
-                children: [
-                  count,
-                  Text(
-                    feed.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: DashboardText.label(context),
-                  ),
-                ],
+      child: ButtonMaterialSurface(
+        color: DashboardColors.of(context).tone,
+        shape: shape,
+        child: Semantics(
+          button: true,
+          label: feed.label,
+          child: FocusRing(
+            shape: shape,
+            child: InkWell(
+              mouseCursor: clickableCursor,
+              customBorder: shape,
+              hoverColor: DashboardColors.of(context).tone,
+              onTap: () => openDashboardFeed(context, feed),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 2,
+                  children: [
+                    count,
+                    Text(
+                      feed.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DashboardText.label(context),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

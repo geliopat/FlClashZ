@@ -13,6 +13,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/views/dashboard/provider_mode.dart';
 import 'package:fl_clash/views/dashboard/wide.dart';
 import 'package:fl_clash/views/dashboard/widgets/widgets.dart';
@@ -179,6 +180,7 @@ void main() {
     WidgetTester tester, {
     Widget? child,
     Size size = const Size(450, 900),
+    ThemeData? theme,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -188,6 +190,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: TestApp(
+          theme: theme,
           locale: const Locale('en'),
           child: child ?? const Scaffold(body: _ProviderPieces()),
         ),
@@ -229,6 +232,53 @@ void main() {
         ? find.byKey(const ValueKey('engine-toggle-VPN'))
         : find.byType(FilledButton).last;
     expect(tester.getSize(button).width, 450 - 32);
+    expect(tester.takeException(), isNull);
+  });
+
+  testDashboardWidgets('server delay actions use independent button material', (
+    tester,
+  ) async {
+    setUp_(
+      profiles: [
+        _profile(
+          headers: const {
+            'flclashx-servicename': 'Proxeyed',
+            'support-url': 'https://help.example.com',
+          },
+        ),
+      ],
+      groups: [
+        _group('Auto', [
+          '🇳🇱 Amsterdam',
+          '🇩🇪 Berlin',
+        ], now: '🇳🇱 Amsterdam'),
+      ],
+    );
+    final appearance = decodeMaterialAppearance({
+      'button': {'effect': 'micaAlt', 'opacity': .35},
+    });
+    await pump(
+      tester,
+      theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
+    );
+
+    final delay = find.byKey(
+      ValueKey(
+        Platform.isWindows
+            ? 'compact-group-delay-Auto'
+            : 'server-location-delay',
+      ),
+    );
+    expect(delay, findsOneWidget);
+    final paneFinder = find.ancestor(
+      of: delay,
+      matching: find.byType(LocalMaterialPane),
+    );
+    expect(paneFinder, findsOneWidget);
+    expect(
+      tester.widget<LocalMaterialPane>(paneFinder).appearance,
+      appearance.button,
+    );
     expect(tester.takeException(), isNull);
   });
 

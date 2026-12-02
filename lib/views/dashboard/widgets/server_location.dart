@@ -4,6 +4,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/button.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -181,16 +182,19 @@ class _ServerLocationCardState extends ConsumerState<ServerLocationCard>
                 child: FocusRing(
                   shape: AppShape.xs,
                   standsOff: true,
-                  child: InkWell(
-                    key: const ValueKey('server-location-delay'),
-                    customBorder: AppShape.xs,
-                    mouseCursor: canTest ? clickableCursor : SystemMouseCursors.basic,
-                    // Keep this region independent of the surrounding card's
-                    // picker even while a test is queued or the core is down.
-                    onTap: () {
-                      if (canTest) _testDelay(proxy, testUrl);
-                    },
-                    child: SizedBox(
+                  child: ButtonMaterialSurface(
+                    color: DashboardColors.of(context).tone,
+                    shape: AppShape.xs,
+                    child: InkWell(
+                      key: const ValueKey('server-location-delay'),
+                      customBorder: AppShape.xs,
+                      mouseCursor: canTest ? clickableCursor : SystemMouseCursors.basic,
+                      // Keep this region independent of the surrounding card's
+                      // picker even while a test is queued or the core is down.
+                      onTap: () {
+                        if (canTest) _testDelay(proxy, testUrl);
+                      },
+                      child: SizedBox(
                       width: 52,
                       height: 44,
                       child: Column(
@@ -407,15 +411,21 @@ class _CompactGroupRow extends ConsumerWidget {
           ]),
         )),
         Tooltip(message: context.appLocalizations.delayTest,
-          child: InkWell(
-            mouseCursor: canTest ? clickableCursor : null,
-            onTap: canTest ? () => ref.read(proxiesActionProvider.notifier)
-              .proxyDelayTest(Proxy(name: group.name, type: group.type.value), group.testUrl) : null,
-            child: ConstrainedBox(constraints: const BoxConstraints(minWidth: 52, minHeight: 32),
-              child: Center(child: phase != null ? const CommonCircleLoading(size: 14)
-                : Text(delay == null || delay == 0 ? '—' : delay < 0 ? '×' : '$delay ms',
-                    style: DashboardText.figure(context, AppTextStyle.caption1,
-                      color: context.colorScheme.delayColor(delay) ?? context.colorScheme.onSurfaceVariant)))),
+          child: ButtonMaterialSurface(
+            color: DashboardColors.of(context).tone,
+            shape: AppShape.xs,
+            child: InkWell(
+              key: ValueKey('compact-group-delay-${group.name}'),
+              customBorder: AppShape.xs,
+              mouseCursor: canTest ? clickableCursor : null,
+              onTap: canTest ? () => ref.read(proxiesActionProvider.notifier)
+                .proxyDelayTest(Proxy(name: group.name, type: group.type.value), group.testUrl) : null,
+              child: ConstrainedBox(constraints: const BoxConstraints(minWidth: 52, minHeight: 32),
+                child: Center(child: phase != null ? const CommonCircleLoading(size: 14)
+                  : Text(delay == null || delay == 0 ? '—' : delay < 0 ? '×' : '$delay ms',
+                      style: DashboardText.figure(context, AppTextStyle.caption1,
+                        color: context.colorScheme.delayColor(delay) ?? context.colorScheme.onSurfaceVariant)))),
+            ),
           )),
       ],
     ));

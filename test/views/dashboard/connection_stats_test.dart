@@ -5,6 +5,7 @@ import 'package:fl_clash/features/connection/tracker_info_list.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/views/connection/connections.dart';
 import 'package:fl_clash/views/connection/requests.dart';
 import 'package:fl_clash/views/dashboard/widgets/connection_stats.dart';
@@ -69,6 +70,7 @@ void main() {
     WidgetTester tester, {
     Size size = _mobileSize,
     Locale? locale,
+    ThemeData? theme,
   }) async {
     container.read(viewSizeProvider.notifier).value = size;
     tester.view.physicalSize = size;
@@ -80,6 +82,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: TestApp(
+          theme: theme,
           locale: locale,
           child: Scaffold(
             body: ListView(children: const [ConnectionStatsCard()]),
@@ -133,6 +136,27 @@ void main() {
 
     expect(find.text('99,999'), findsOneWidget);
     expect(find.text('123K'), findsOneWidget);
+
+    await teardownCard(tester);
+  });
+
+  testWidgets('stats actions use independent button material', (tester) async {
+    final appearance = decodeMaterialAppearance({
+      'button': {'effect': 'micaAlt', 'opacity': .35},
+    });
+    await pumpCard(
+      tester,
+      theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
+    );
+
+    final panes = find.descendant(
+      of: find.byType(ConnectionStatsCard),
+      matching: find.byType(LocalMaterialPane),
+    );
+    expect(panes, findsNWidgets(3));
+    for (final pane in tester.widgetList<LocalMaterialPane>(panes)) {
+      expect(pane.appearance, appearance.button);
+    }
 
     await teardownCard(tester);
   });
