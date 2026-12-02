@@ -243,9 +243,12 @@ void main() {
 
     testWidgets('Windows keeps protected mode and editable interception visible', (tester) async {
       await pumpItem(tester, desktopSection(isWindows: true));
-      final mode = find.byKey(const ValueKey('protected-dns-mode'));
-      expect(find.descendant(of: mode, matching: find.text('hijack')), findsOneWidget);
-      expect(tester.widget<TitleBadge>(mode).badge, isNotNull);
+      final modeTitle = find.ancestor(
+        of: find.text('dns-mode'),
+        matching: find.byType(TitleBadge),
+      ).first;
+      expect(tester.widget<TitleBadge>(modeTitle).badge, isA<SettingLock>());
+      expect(find.text('hijack'), findsOneWidget);
       final autoRoute = find.byKey(const ValueKey('protected-auto-route'));
       final toggle = tester.widget<CommonSwitch>(find.descendant(
         of: autoRoute, matching: find.byType(CommonSwitch),
@@ -300,9 +303,11 @@ void main() {
         expect(state.tunOverrideKeys, contains(TunOverrideKey.dnsHijack));
         expect(state.tunOverride.dnsHijack, ['127.0.0.1:53']);
 
-        final mode = find.byKey(const ValueKey('protected-dns-mode'));
-        final modeBadge = tester.widget<TitleBadge>(mode);
-        expect(modeBadge.badge, isA<SettingLock>());
+        final modeTitle = find.ancestor(
+          of: find.text('dns-mode'),
+          matching: find.byType(TitleBadge),
+        ).first;
+        expect(tester.widget<TitleBadge>(modeTitle).badge, isA<SettingLock>());
         expect(find.text('hijack'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
