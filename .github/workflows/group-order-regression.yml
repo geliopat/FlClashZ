@@ -12,6 +12,7 @@ on:
       - 'lib/manager/window_manager.dart'
       - 'lib/views/proxies/proxies.dart'
       - 'lib/views/proxies/card.dart'
+      - 'lib/views/proxies/list.dart'
       - 'lib/widgets/sidebar_statistics.dart'
       - 'lib/providers/window_material.dart'
       - 'lib/common/system.dart'
@@ -146,6 +147,7 @@ on:
       - 'lib/manager/window_manager.dart'
       - 'lib/views/proxies/proxies.dart'
       - 'lib/views/proxies/card.dart'
+      - 'lib/views/proxies/list.dart'
       - 'lib/widgets/sidebar_statistics.dart'
       - 'lib/providers/window_material.dart'
       - 'lib/ui/card.dart'
@@ -685,6 +687,9 @@ jobs:
 
       - name: Verify hotkey intro uses independent card material
         run: flutter test --timeout 2m --plain-name "intro uses independent card material" test/views/hotkey_view_test.dart
+
+      - name: Verify proxy group headers use the shared card material
+        run: flutter test --timeout 2m --plain-name "proxy group headers use the shared card material" test/views/proxy_group_order_test.dart
 
       - name: Verify live material preview surfaces and hover intensity
         run: flutter test --timeout 2m --plain-name "material preview follows all four surfaces and hover intensity" test/views/theme_test.dart
