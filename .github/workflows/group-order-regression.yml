@@ -21,6 +21,8 @@ on:
       - 'lib/providers/material_appearance.dart'
       - 'lib/pages/scan.dart'
       - 'plugins/window/**'
+      - 'plugins/setup/setup_hooks/lib/src/core_builder.dart'
+      - 'plugins/setup/setup_hooks/test/core_builder_test.dart'
       - 'test/providers/window_material_test.dart'
       - 'test/manager/window_manager_test.dart'
       - 'test/views/proxy_group_order_test.dart'
@@ -68,6 +70,8 @@ on:
       - 'lib/providers/material_appearance.dart'
       - 'lib/pages/scan.dart'
       - 'plugins/window/**'
+      - 'plugins/setup/setup_hooks/lib/src/core_builder.dart'
+      - 'plugins/setup/setup_hooks/test/core_builder_test.dart'
       - 'test/providers/window_material_test.dart'
       - 'lib/ui/popup.dart'
       - 'test/widgets/popup_test.dart'
@@ -179,6 +183,8 @@ jobs:
     name: Windows autostart regressions
     runs-on: windows-2022
     timeout-minutes: 20
+    env:
+      FLCLASHZ_SKIP_CORE_BUILD: '1'
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -196,17 +202,23 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
+      - name: Verify client-only CI skips Core native assets
+        working-directory: plugins/setup/setup_hooks
+        run: |
+          dart pub get
+          dart test --reporter expanded --plain-name "skips Core native assets only for explicitly flagged CI client tests" test/core_builder_test.dart
+
       - name: Verify Helper startup waits for the existing Windows service
-        run: flutter test --dart-define=build_assets=false --timeout 2m --plain-name "waits for an existing Helper to publish its endpoint before reinstalling" test/common/system_test.dart
+        run: flutter test --timeout 2m --plain-name "waits for an existing Helper to publish its endpoint before reinstalling" test/common/system_test.dart
 
       - name: Verify missing Helper is installed without a boot wait
-        run: flutter test --dart-define=build_assets=false --timeout 2m --plain-name "installs immediately when no existing Helper service is active" test/common/system_test.dart
+        run: flutter test --timeout 2m --plain-name "installs immediately when no existing Helper service is active" test/common/system_test.dart
 
       - name: Verify SCM startup-state detection
-        run: flutter test --dart-define=build_assets=false --timeout 2m --plain-name "recognizes a Helper that is starting or running in SCM" test/common/system_test.dart
+        run: flutter test --timeout 2m --plain-name "recognizes a Helper that is starting or running in SCM" test/common/system_test.dart
 
       - name: Verify transient window material recovery
-        run: flutter test --dart-define=build_assets=false --timeout 2m test/providers/window_material_test.dart
+        run: flutter test --timeout 2m test/providers/window_material_test.dart
 
   windows:
     if: ${{ github.event_name != 'push' || (!contains(github.event.head_commit.message, '[flowseal2]') && !contains(github.event.head_commit.message, '[startup]')) }}
