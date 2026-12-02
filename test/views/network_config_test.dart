@@ -267,17 +267,32 @@ void main() {
     testWidgets(
       'Windows dns-hijack writes a local override while dns-mode stays protected',
       (tester) async {
-        await pumpItem(tester, desktopSection(isWindows: true));
+        late WidgetRef activeRef;
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: TestApp(
+              child: Consumer(
+                builder: (context, ref, _) {
+                  activeRef = ref;
+                  return Scaffold(
+                    body: ListView(
+                      children: [desktopSection(isWindows: true)],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
         final hijack = find.byKey(const ValueKey('default-dns-hijack'));
         final itemFinder = find.descendant(
           of: hijack,
           matching: find.byType(ConfigListEditItem),
         );
         final item = tester.widget<ConfigListEditItem>(itemFinder);
-        item.onChanged(
-          tester.element(itemFinder) as WidgetRef,
-          const ['127.0.0.1:53'],
-        );
+        item.onChanged(activeRef, const ['127.0.0.1:53']);
         await tester.pump();
 
         final state = container.read(patchClashConfigProvider);
