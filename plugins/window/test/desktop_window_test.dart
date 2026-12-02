@@ -166,6 +166,17 @@ void main() {
     });
   });
 
+  test('window effect contract exposes only retained materials', () {
+    expect(WindowEffect.values, [
+      WindowEffect.none,
+      WindowEffect.transparent,
+      WindowEffect.blur,
+      WindowEffect.acrylic,
+      WindowEffect.mica,
+      WindowEffect.micaAlt,
+    ]);
+  });
+
   test('bounds carry only the fields that were given', () async {
     await desktopWindow.setPosition(const Offset(10, 20));
     await desktopWindow.setSize(const Size(300, 400));

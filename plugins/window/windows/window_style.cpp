@@ -119,7 +119,6 @@ std::optional<Effect> ParseEffect(const std::string& value) {
   if (value == "acrylic") return Effect::kAcrylic;
   if (value == "mica") return Effect::kMica;
   if (value == "micaAlt") return Effect::kMicaAlt;
-  if (value == "glass") return Effect::kGlass;
   return std::nullopt;
 }
 
@@ -149,8 +148,6 @@ bool IsEffectSupported(Effect effect) {
       return WindowsBuildNumber() >= 22000;
     case Effect::kMicaAlt:
       return WindowsBuildNumber() >= kSystemBackdropBuild;
-    case Effect::kGlass:
-      return false;
   }
   return false;
 }
@@ -187,7 +184,6 @@ bool WindowStyle::Apply(HWND hwnd) const {
 
   switch (effect) {
     case Effect::kNone:
-    case Effect::kGlass:
       break;
     case Effect::kTransparent:
       accent_state = kAccentEnableTransparentGradient;

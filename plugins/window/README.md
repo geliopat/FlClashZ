@@ -103,7 +103,7 @@ and decoration state.
 
 ### Effects
 
-`effect` is one of `none`, `transparent`, `blur`, `acrylic`, `mica`, `glass`. Linux
+`effect` is one of `none`, `transparent`, `blur`, `acrylic`, `mica`, `micaAlt`. Linux
 supports only `none`: no desktop-neutral blur protocol exists for GTK 3, and a
 transparent window without blur is not a useful effect.
 
@@ -114,7 +114,7 @@ transparent window without blur is not a useful effect.
 | `blur` | `ACCENT_ENABLE_BLURBEHIND` | `NSVisualEffectView` `.sidebar`, behind-window blending, follows the window's active state |
 | `acrylic` | `ACCENT_ENABLE_ACRYLICBLURBEHIND` (Windows 10 1803+) | `NSVisualEffectView` `.fullScreenUI` |
 | `mica` | `DWMSBT_MAINWINDOW` on Windows 11 22H2+, `DWMWA_MICA_EFFECT` on 21H2 | unsupported |
-| `glass` | unsupported | `NSGlassEffectView` in the variant AppKit gives a split view's sidebar, on macOS 26+ while sidebars there are glass; opaque window |
+| `micaAlt` | `DWMSBT_TABBEDWINDOW` on Windows 11 22H2+ | unsupported |
 
 The accent effects leave the DWM frame margins at zero: Windows fills a frame
 extended into the client area with an opaque material that covers them. `mica`
@@ -155,15 +155,6 @@ below it before the view controller, so Flutter never receives clicks. `none`
 and `transparent` mask the material out with an empty `maskImage` and leave
 the view inactive instead of swapping view controllers.
 
-`glass` cannot lie beneath the Flutter view for the same reason, so it holds
-the Flutter view as its `contentView`, the way a split view's sidebar glass
-holds the sidebar, and every other effect moves the Flutter view back into the
-effect view and drops the glass. Its variant is not public: the plugin reads
-it, with the adaptive appearance, off the sidebar of a split view it lays out
-offscreen once, so the glass follows each release's own sidebar (flush with
-the window in macOS 27, floating in 26). A split view without sidebar glass,
-as in an app that opts out of the new design, makes `glass` unsupported.
-
 ## Lifecycle
 
 The engine reports `AppLifecycleState` from its own view of the window. Where
@@ -194,12 +185,11 @@ through `WindowPluginForwardVisibility` (see Runner hooks).
 
 ## Unused contract surface
 
-The application drives only `none`, `glass` and `blur` on macOS and `none`,
-`mica`, `acrylic` and `blur` on Windows, always passes
-`windowButtonVisibility: true`, and calls `setRoundedCorners` for Windows
-alone. `transparent`, the macOS `acrylic`, hidden caption buttons and the
-macOS `setRoundedCorners` no-op stay in the contract so every platform answers
-the same table; they have no application caller today.
+The application currently requests only `none`, `mica`, `micaAlt` and `acrylic`
+on Windows; it does not request a native macOS window effect. `transparent`,
+`blur`, the macOS `acrylic` path, hidden caption buttons and the macOS
+`setRoundedCorners` no-op remain in the plugin contract for platform parity;
+they have no application caller today.
 
 ## Runner hooks
 

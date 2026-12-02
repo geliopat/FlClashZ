@@ -20,7 +20,6 @@ enum class Effect {
   kBlur,
   kAcrylic,
   kMica,
-  kGlass,
   kMicaAlt,
 };
 
