@@ -610,7 +610,7 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
-      - name: Verify configured material reaches shared card surfaces
+      - name: Verify configured material reaches shared card and button surfaces
         run: flutter test --timeout 2m test/ui/material_appearance_test.dart test/widgets/core_status_button_test.dart
 
   windows:
