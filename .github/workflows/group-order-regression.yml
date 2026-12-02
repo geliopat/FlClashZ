@@ -86,3 +86,5 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m --plain-name "inherited additional Mihomo settings ask before local takeover" test/widgets/managed_setting_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m --plain-name "inherited geodata mode asks before local takeover" test/widgets/managed_setting_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
