@@ -55,6 +55,10 @@ class ThemeView extends StatelessWidget {
               child: _SurfaceAppearanceItem(AppearanceSurface.button),
             ),
             _AppearanceSettingsCard(
+              key: ValueKey('theme-menu-material-card'),
+              child: _SurfaceAppearanceItem(AppearanceSurface.menu),
+            ),
+            _AppearanceSettingsCard(
               key: ValueKey('theme-glow-card'),
               child: _GlowIntensityItem(),
             ),
@@ -184,7 +188,12 @@ class _SurfaceAppearanceItem extends ConsumerWidget {
     final controller = ref.read(materialAppearanceProvider.notifier);
     final window = surface == AppearanceSurface.window;
     final ru = Localizations.localeOf(context).languageCode == 'ru';
-    final stored = surface == AppearanceSurface.card ? settings.card : settings.button;
+    final stored = switch (surface) {
+      AppearanceSurface.window => null,
+      AppearanceSurface.card => settings.card,
+      AppearanceSurface.button => settings.button,
+      AppearanceSurface.menu => settings.menu,
+    };
     final pane = stored ?? defaultPaneAppearance;
     final native = window
         ? paneEffect(ref.watch(windowMaterialPreferenceProvider).value?.name)
@@ -200,11 +209,14 @@ class _SurfaceAppearanceItem extends ConsumerWidget {
       windowTint: settings.windowTint,
       card: surface == AppearanceSurface.card ? value : settings.card,
       button: surface == AppearanceSurface.button ? value : settings.button,
+      menu: surface == AppearanceSurface.menu ? value : settings.menu,
     );
     MaterialAppearance updateWindow({double? opacity, bool reset = false}) => (
       windowOpacity: reset ? null : opacity ?? settings.windowOpacity,
       windowTint: 0.0,
-      card: settings.card, button: settings.button,
+      card: settings.card,
+      button: settings.button,
+      menu: settings.menu,
     );
     Future<void> save(MaterialAppearance value) async {
       try {
@@ -229,6 +241,7 @@ class _SurfaceAppearanceItem extends ConsumerWidget {
       AppearanceSurface.window => ru ? 'Параметры окна' : 'Window parameters',
       AppearanceSurface.card => ru ? 'Материал карточек' : 'Card material',
       AppearanceSurface.button => ru ? 'Материал кнопок' : 'Button material',
+      AppearanceSurface.menu => ru ? 'Материал меню' : 'Menu material',
     };
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
