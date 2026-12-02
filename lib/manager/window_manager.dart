@@ -356,7 +356,6 @@ class WindowEngineActions extends StatelessWidget {
     return Material(
       type: MaterialType.transparency,
       child: TonalButtonTheme(
-        glass: LiquidGlassScope.of(context),
         child: const CoreStatusButton(),
       ),
     );
