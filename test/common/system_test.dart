@@ -471,19 +471,19 @@ void main() {
     test('recognizes a Helper that is starting or running in SCM', () {
       expect(
         Windows.helperServiceMayBeStarting(
-          'SERVICE_NAME: FlClashZHelperService\\n        STATE              : 2  START_PENDING',
+          'SERVICE_NAME: FlClashZHelperService\n        STATE              : 2  START_PENDING',
         ),
         isTrue,
       );
       expect(
         Windows.helperServiceMayBeStarting(
-          'SERVICE_NAME: FlClashZHelperService\\n        STATE              : 4  RUNNING',
+          'SERVICE_NAME: FlClashZHelperService\n        STATE              : 4  RUNNING',
         ),
         isTrue,
       );
       expect(
         Windows.helperServiceMayBeStarting(
-          'SERVICE_NAME: FlClashZHelperService\\n        STATE              : 1  STOPPED',
+          'SERVICE_NAME: FlClashZHelperService\n        STATE              : 1  STOPPED',
         ),
         isFalse,
       );
