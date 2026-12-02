@@ -336,7 +336,6 @@ void main() {
         const ViewRequest(
           floatingNavigationBar: false,
           tabAnimation: TabAnimation.fade,
-          liquidGlass: LiquidGlassMode.ultra,
         ),
       );
       expect(

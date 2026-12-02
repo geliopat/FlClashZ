@@ -10,6 +10,7 @@ on:
       - 'lib/common/download_adapter.dart'
       - 'lib/common/request.dart'
       - 'lib/common/network_error.dart'
+      - 'lib/models/provider_headers.dart'
       - 'lib/providers/actions/profiles.dart'
       - 'lib/providers/actions/proxies.dart'
       - 'lib/providers/actions/setup.dart'
@@ -17,6 +18,7 @@ on:
       - 'lib/views/proxies/card.dart'
       - 'test/common/download_adapter_test.dart'
       - 'test/common/request_test.dart'
+      - 'test/models/provider_headers_test.dart'
       - 'test/helpers/h2_server.dart'
       - 'test/providers/proxies_action_test.dart'
       - 'test/providers/setup_action_test.dart'
@@ -88,3 +90,6 @@ jobs:
 
       - name: Only the in-use proxy is selected
         run: flutter test --timeout 2m --plain-name "only the card of the proxy in use is outlined" test/widgets/proxies_tab_test.dart
+
+      - name: Retired app.glass header is ignored
+        run: flutter test --timeout 2m --plain-name "reads the app keys only under their prefix" test/models/provider_headers_test.dart

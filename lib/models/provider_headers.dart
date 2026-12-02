@@ -325,8 +325,8 @@ String _decodeAnnouncement(String raw) {
 /// proxies page: `type` list|tab, `sort` none|delay|name, `layout`
 /// loose|standard|tight, `icon` filled|plain|hidden, `card`
 /// loose|standard|compact|oneline, `hidetimeout` true|false. `app.*` keys
-/// shape the app: `navbar` floating|docked, `tabs` slide|fade, `glass`
-/// none|standard|ultra, `color` RRGGBB|AARRGGBB, `style`
+/// shape the app: `navbar` floating|docked, `tabs` slide|fade,
+/// `color` RRGGBB|AARRGGBB, `style`
 /// vivid|tinted|soft|monochrome, `black` true|false, `theme` auto|light|dark.
 class ViewRequest {
   const ViewRequest({
@@ -339,7 +339,6 @@ class ViewRequest {
     this.themeMode,
     this.floatingNavigationBar,
     this.tabAnimation,
-    this.liquidGlass,
     this.color,
     this.colorStyle,
     this.pureBlack,
@@ -354,7 +353,6 @@ class ViewRequest {
   final ThemeMode? themeMode;
   final bool? floatingNavigationBar;
   final TabAnimation? tabAnimation;
-  final LiquidGlassMode? liquidGlass;
   final int? color;
   final ColorStyle? colorStyle;
   final bool? pureBlack;
@@ -397,7 +395,6 @@ class ViewRequest {
     ThemeMode? themeMode;
     bool? floatingNavigationBar;
     TabAnimation? tabAnimation;
-    LiquidGlassMode? liquidGlass;
     int? color;
     ColorStyle? colorStyle;
     bool? pureBlack;
@@ -438,8 +435,6 @@ class ViewRequest {
           };
         case (true, 'tabs'):
           tabAnimation = named(TabAnimation.values, value) ?? tabAnimation;
-        case (true, 'glass'):
-          liquidGlass = named(LiquidGlassMode.values, value) ?? liquidGlass;
         case (true, 'color'):
           color = colorOf(value) ?? color;
         case (true, 'style'):
@@ -458,7 +453,6 @@ class ViewRequest {
       themeMode: themeMode,
       floatingNavigationBar: floatingNavigationBar,
       tabAnimation: tabAnimation,
-      liquidGlass: liquidGlass,
       color: color,
       colorStyle: colorStyle,
       pureBlack: pureBlack,
@@ -476,7 +470,6 @@ class ViewRequest {
     themeMode,
     floatingNavigationBar,
     tabAnimation,
-    liquidGlass,
     color,
     colorStyle,
     pureBlack,
@@ -486,7 +479,6 @@ class ViewRequest {
 
   bool get touchesTheme =>
       themeMode != null ||
-      liquidGlass != null ||
       color != null ||
       colorStyle != null ||
       pureBlack != null;
