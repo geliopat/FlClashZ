@@ -75,7 +75,7 @@ final _markFade = SpringDescription.withDurationAndBounce(
   duration: const Duration(milliseconds: 380),
 );
 
-/// Buttons sharing one filled pill, which answers a press on any of them as a
+/// Buttons sharing one filled card, which answers a press on any of them as a
 /// single button does and marks the one under a pointer.
 class TonalButtonGroup extends StatefulWidget {
   const TonalButtonGroup({
@@ -392,10 +392,9 @@ class TonalButton extends StatelessWidget {
   }
 }
 
-/// Fills every button below and, as iOS does, leaves a press to the swell of
-/// [ElasticPress]; inside a [TonalButtonGroup] the group is filled. With
-/// [glass] the fills are panes of [LiquidGlass], a filled button's tinted;
-/// under a [GooSurface] an icon button stands on a pane of it.
+/// Fills every button below and leaves a press to the swell of [ElasticPress];
+/// inside a [TonalButtonGroup] the shared card is filled. Native material
+/// appearance is used only when explicitly configured for the surface.
 class TonalButtonTheme extends StatelessWidget {
   const TonalButtonTheme({
     super.key,

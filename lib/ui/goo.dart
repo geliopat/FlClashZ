@@ -14,10 +14,8 @@ const double _restBlend = 8;
 const double _pressBlend = 8;
 const double _neckStep = 0.5;
 
-/// Draws the [GooPane]s below, pills in rows, as one surface that flows
-/// together where two neighbors in a row come close, as iOS 27 draws controls
-/// whose glass shares a container. `TonalButtonTheme` and `TonalButtonGroup`
-/// below put their buttons on panes.
+/// Draws the [GooPane]s below as one shared card surface, joining adjacent
+/// rounded controls while preserving their press and hover geometry.
 class GooSurface extends StatelessWidget {
   const GooSurface({
     super.key,
@@ -28,7 +26,7 @@ class GooSurface extends StatelessWidget {
 
   final Color color;
 
-  /// Cast only outside the surface, as one under glass would show through.
+  /// Cast the shared card shadow outside the surface.
   final List<BoxShadow> shadows;
   final Widget child;
 
@@ -120,7 +118,7 @@ class _GooSurfaceBox extends SingleChildRenderObjectWidget {
 
   @override
   _RenderGooSurface createRenderObject(BuildContext context) =>
-      _RenderGooSurface(glass: glass, color: color, shadows: shadows);
+      _RenderGooSurface(color: color, shadows: shadows);
 
   @override
   void updateRenderObject(
@@ -128,7 +126,6 @@ class _GooSurfaceBox extends SingleChildRenderObjectWidget {
     _RenderGooSurface renderObject,
   ) {
     renderObject
-      ..glass = glass
       ..color = color
       ..shadows = shadows;
   }
@@ -144,7 +141,6 @@ class _RenderGooSurface extends RenderProxyBox {
        _shadows = shadows;
 
   final _panes = <_RenderGooPane>{};
-  Offset? _touch;
   ({List<Rect> pills, List<double> blends, Path path})? _outline;
 
   Color _color;
@@ -163,20 +159,6 @@ class _RenderGooSurface extends RenderProxyBox {
     }
     _shadows = value;
     markNeedsPaint();
-  }
-
-  @override
-
-  @override
-  void handleEvent(PointerEvent event, BoxHitTestEntry entry) {
-    if (event is PointerDownEvent || event is PointerMoveEvent) {
-      _touch = event.localPosition;
-    }
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
   }
 
   @override
@@ -291,7 +273,7 @@ RSuperellipse _pillOf(Rect rect) => RSuperellipse.fromRectAndRadius(
   Radius.circular(rect.shortestSide / 2),
 );
 
-/// The outline of [pills], as gooGeometry in shaders/liquid_glass.frag blends
+/// The outline of [pills], with adjacent controls blended into one card.
 /// their distances.
 @visibleForTesting
 Path gooOutline(List<Rect> pills, List<double> blends) {
