@@ -9,6 +9,7 @@ $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $oldUninstall = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\D915C0D1-2F5B-4676-97D5-6D55F3EF45A4_is1'
 $ownKey = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\A1E719DB-1597-4C0E-AC89-05BBED14D43D_is1'
 $service = 'FlClashXHelperService'
+$ownService = 'FlClashZHelperService'
 $created = @()
 $uninstaller = $null
 $liveApp = $null
@@ -18,6 +19,32 @@ $driverLock = $null
 $deferredFixture = $false
 function Assert([bool]$condition, [string]$message) {
   if (!$condition) { throw $message }
+}
+function GetOwnHelperService {
+  Get-CimInstance -ClassName Win32_Service -Filter "Name='$ownService'" -ErrorAction SilentlyContinue
+}
+function WaitForOwnHelperService([string]$stage) {
+  $deadline = [DateTime]::UtcNow.AddSeconds(35)
+  do {
+    $record = GetOwnHelperService
+    if ($null -ne $record -and $record.State -eq 'Running') {
+      $expectedPath = Join-Path $target 'FlClashZHelperService.exe'
+      Assert ($record.StartMode -eq 'Auto') "Helper service is not configured for automatic startup after $stage: $($record.StartMode)"
+      Assert ($record.PathName.IndexOf($expectedPath, [StringComparison]::OrdinalIgnoreCase) -ge 0) "Helper service points outside the installed bundle after $stage: $($record.PathName)"
+      return
+    }
+    Start-Sleep -Milliseconds 500
+  } while ([DateTime]::UtcNow -lt $deadline)
+  $state = if ($null -eq $record) { 'missing' } else { $record.State }
+  throw "Helper service did not reach Running during $stage (state: $state)"
+}
+function WaitForOwnHelperServiceRemoval {
+  $deadline = [DateTime]::UtcNow.AddSeconds(15)
+  do {
+    if ($null -eq (GetOwnHelperService)) { return }
+    Start-Sleep -Milliseconds 500
+  } while ([DateTime]::UtcNow -lt $deadline)
+  throw 'FlClashZ Helper service survived uninstall'
 }
 function CheckForeign {
   Assert ((Get-Content -LiteralPath (Join-Path $foreign 'FlClashX.exe') -Raw) -eq 'foreign') 'Foreign executable changed'
@@ -30,6 +57,7 @@ try {
   Assert (!(Test-Path $oldKey)) 'X protocol already exists'
   Assert (!(Test-Path $oldUninstall)) 'X uninstall entry already exists'
   Assert ($null -eq (Get-Service -Name $service -ErrorAction SilentlyContinue)) 'X service already exists'
+  Assert ($null -eq (GetOwnHelperService)) 'FlClashZ Helper service already exists'
   New-Item -ItemType Directory -Path $foreign -Force | Out-Null
   [IO.File]::WriteAllText((Join-Path $foreign 'FlClashX.exe'), 'foreign')
   New-Item -Path "$oldKey\shell\open\command" -Force | Out-Null
@@ -62,6 +90,7 @@ try {
   $liveApp = $smokeOutput | Where-Object { $_ -is [System.Diagnostics.Process] } | Select-Object -First 1
   Assert ($smokeOutput.Count -eq 1 -and $smokeOutput[0] -is [System.Diagnostics.Process]) '-KeepRunning must return exactly one Process object'
   Assert ($null -ne $liveApp -and !$liveApp.HasExited) 'App must be running before upgrade'
+  WaitForOwnHelperService 'fresh install'
 
   # Simulate files and user lists left by a pre-Flowseal-2 installation.
   $zapretLists = Join-Path $target 'zapret\lists'
@@ -111,6 +140,7 @@ try {
   Assert ($ownCore.HasExited) 'Owned orphan Core survived upgrade'
   Assert (!$foreignCore.HasExited) 'Foreign Core was terminated by upgrade'
   CheckForeign
+  WaitForOwnHelperService 'upgrade'
   & "$PSScriptRoot/windows_smoke_test.ps1" -Bundle $target -RequireExistingConsent
   Remove-Item -LiteralPath $ownProbeDir -Recurse -Force
   $process = Start-Process -FilePath $uninstaller -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART') -Wait -PassThru
@@ -120,6 +150,7 @@ try {
   Assert (!(Test-Path (Join-Path $target 'FlClashZ.exe'))) 'FlClashZ executable survived'
   Assert (!(Test-Path 'HKLM:\Software\Classes\flclashz')) 'FlClashZ handler survived'
   Assert (!(Test-Path 'HKLM:\Software\Classes\clashz')) 'ClashZ handler survived'
+  WaitForOwnHelperServiceRemoval
   CheckForeign
   Write-Host 'Installer and uninstaller passed; FlClashX sentinels preserved.'
 
@@ -153,6 +184,10 @@ try {
   }
 } finally {
   if ($driverLock) { $driverLock.Dispose() }
+  if ($null -ne (GetOwnHelperService)) {
+    & sc.exe stop $ownService | Out-Null
+    & sc.exe delete $ownService | Out-Null
+  }
   foreach ($probe in @($liveApp, $ownCore, $foreignCore)) {
     if ($probe -is [System.Diagnostics.Process]) {
       $probe.Refresh()

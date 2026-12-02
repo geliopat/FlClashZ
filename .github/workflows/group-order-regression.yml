@@ -168,6 +168,7 @@ jobs:
           if (!$installer.Contains('onlyifdoesntexist') -or !$installer.Contains('\zapret\lists\*')) { throw 'Installer does not preserve existing lists on upgrade' }
           $upgradeTest = Get-Content -LiteralPath 'scripts/windows_installer_test.ps1' -Raw
           if (!$upgradeTest.Contains('User-managed list was overwritten during upgrade') -or !$upgradeTest.Contains('Retired engine survived upgrade')) { throw 'Installer upgrade regression assertions are missing' }
+          if (!$upgradeTest.Contains('Helper service did not reach Running') -or !$upgradeTest.Contains('Helper service survived uninstall') -or !$upgradeTest.Contains('FlClashZHelperService')) { throw 'Helper service install/upgrade/uninstall assertions are missing' }
           Write-Host 'Flowseal 2 package, profile catalog, retired-engine cleanup and user-list preservation checks passed.'
 
   windows:
