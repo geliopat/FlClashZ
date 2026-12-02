@@ -49,6 +49,48 @@ class MoreActionButton extends StatelessWidget {
   }
 }
 
+/// Applies the configured button material without changing a button's
+/// semantic fill or interaction. The button itself supplies a transparent
+/// background only while a local material is active.
+class ButtonMaterialSurface extends StatelessWidget {
+  const ButtonMaterialSurface({
+    super.key,
+    required this.color,
+    required this.shape,
+    required this.child,
+  });
+
+  final Color color;
+  final OutlinedBorder shape;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final appearance = MaterialAppearanceTheme.of(context)
+        ?.pane(AppearanceSurface.button);
+    if (appearance == null || appearance.effect == MaterialEffect.none) {
+      return child;
+    }
+    return LocalMaterialPane(
+      appearance: appearance,
+      color: color,
+      shape: shape,
+      child: child,
+    );
+  }
+}
+
+ButtonStyle buttonMaterialStyleOf(BuildContext context, ButtonStyle style) {
+  final appearance = MaterialAppearanceTheme.of(context)
+      ?.pane(AppearanceSurface.button);
+  if (appearance == null || appearance.effect == MaterialEffect.none) {
+    return style;
+  }
+  return style.copyWith(
+    backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
+  );
+}
+
 enum TonalButtonSize {
   bar(button: 44, icon: 24),
   docked(button: BottomInsetScope.dockedSearchHeight, icon: 24),
