@@ -204,13 +204,15 @@ void main() {
       final cards = inSection(sectionKey, find.byType(CardSurface));
       expect(cards, findsWidgets);
       for (final card in cards.evaluate()) {
-        final pane = find.descendant(
+        final panes = find.descendant(
           of: find.byWidget(card),
           matching: find.byType(LocalMaterialPane),
         );
-        expect(pane, findsOneWidget);
+        expect(panes, findsWidgets);
+        // A card can contain nested button panes; the first pane is the
+        // CardSurface itself and must use the independent card setting.
         expect(
-          tester.widget<LocalMaterialPane>(pane).appearance,
+          tester.widget<LocalMaterialPane>(panes.first).appearance,
           initial.card,
         );
       }
