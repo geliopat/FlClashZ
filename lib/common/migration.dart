@@ -119,7 +119,8 @@ class Migration {
 
   static const Map<int, Config Function(Config config)> _upgrades = {
     1: _resetThemeColors,
-    2: _keepGlassLook,
+    // Keep the historical slot, but never migrate the removed Liquid Glass setting.
+    2: _unchanged,
     3: _followSystemColors,
     // Its setting is gone, but a stored upgradeVersion still counts it.
     4: _unchanged,
@@ -282,16 +283,6 @@ Config _resetThemeColors(Config config) => config.copyWith(
   ),
 );
 
-// The standard glass became the ultra tier when a lighter standard joined it.
-Config _keepGlassLook(Config config) =>
-    config.themeProps.liquidGlass == LiquidGlassMode.standard
-    ? config.copyWith(
-        themeProps: config.themeProps.copyWith(
-          liquidGlass: LiquidGlassMode.ultra,
-        ),
-      )
-    : config;
-
 const _formerSystemColors = {
   0xFFAF52DE: 0xFFCB30E0,
   0xFFFF3B30: 0xFFFF383C,
@@ -323,9 +314,11 @@ bool _isV0(Map<String, Object?>? configMap) =>
 bool _hasRetiredBackupSettings(Map<String, Object?>? map) {
   if (map == null) return false;
   final app = map['appSettingProps'];
+  final theme = map['themeProps'];
   return map.containsKey('dav') || map.containsKey('davProps') ||
       (app is Map && (app.containsKey('restoreStrategy') ||
-          app.containsKey('recoveryStrategy')));
+          app.containsKey('recoveryStrategy'))) ||
+      (theme is Map && theme.containsKey('liquidGlass'));
 }
 
 final migration = Migration(
