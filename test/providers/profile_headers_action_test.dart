@@ -661,7 +661,8 @@ void main() {
     },
   );
 
-  test('the view header also sets the bar, the tabs and the glass', () async {
+  test('the view header sets the bar and tabs and ignores the retired glass key', () async {
+    final themeBefore = container.read(themeSettingProvider);
     await select(
       _profile(1, view: 'app.navbar:docked;app.tabs:fade;app.glass:standard'),
     );
@@ -669,18 +670,12 @@ void main() {
     final app = container.read(appSettingProvider);
     expect(app.floatingNavigationBar, isFalse);
     expect(app.tabAnimation, TabAnimation.fade);
-    expect(
-      container.read(themeSettingProvider).liquidGlass,
-      LiquidGlassMode.standard,
-    );
+    expect(container.read(themeSettingProvider), themeBefore);
 
     await select(_profile(2, view: 'proxies.type:tab'));
     expect(container.read(appSettingProvider).floatingNavigationBar, isTrue);
     expect(container.read(appSettingProvider).tabAnimation, TabAnimation.fade);
-    expect(
-      container.read(themeSettingProvider).liquidGlass,
-      LiquidGlassMode.none,
-    );
+    expect(container.read(themeSettingProvider), themeBefore);
   });
 
   test(

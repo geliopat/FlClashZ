@@ -824,7 +824,6 @@ enum RuleProviderFormat { yaml, text, mrs }
 
 enum TabAnimation { slide, fade }
 
-enum LiquidGlassMode { none, standard, ultra }
 
 enum Language { yaml, javaScript, json }
 

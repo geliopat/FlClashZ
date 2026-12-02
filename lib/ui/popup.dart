@@ -22,8 +22,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
-import 'goo.dart';
-import 'liquid_glass.dart';
 import 'navigation_dock.dart' show ElasticPress, ElasticPressHandle;
 import 'text.dart';
 
@@ -59,11 +57,20 @@ const _itemArrowPadding = EdgeInsets.only(
 
 const _dividerHeight = _cardInset * 2 + 1;
 
-const _maxContentBlur = 8.0;
-
-const _overshootPerLongestSide = 0.1;
-
 const _openDuration = Duration(milliseconds: 450);
+
+/// Shared shadow recipe for popup cards.
+List<BoxShadow> menuShadows(ColorScheme colorScheme, [double depth = 1]) {
+  final strength = colorScheme.brightness == Brightness.dark ? 1.5 : 1.0;
+  return [
+    BoxShadow(
+      color: colorScheme.shadow.withValues(alpha: 0.118 * strength * depth),
+      blurRadius: 29,
+      offset: const Offset(0, 8),
+    ),
+  ];
+}
+
 
 const _dismissDuration = Duration(milliseconds: 500);
 
@@ -80,19 +87,13 @@ final _openSeconds = _secondsOf(_openDuration);
 
 final _dismissSeconds = _secondsOf(_dismissDuration);
 
-// iOS 27 returns a menu into its button as one drop of glass: the platter
-// dips away, then shrinks into the button, which re-forms out of a droplet
-// and rises past its place. iOS lays a menu over its button; one here opens
-// beside it, so it dips half as far, or the two would part.
+// A popup grows from its anchor into an ordinary card surface and returns
+// to the anchor when dismissed.
 final _droplet = SpringSimulation(dropletSpring, 0, 1, 0);
-const _dropletBlend = 28.0;
 const _dropletContentOut = 0.1;
 const _dropletGlyphIn = 0.47;
 const _dropletGlyphCurve = Cubic(0.25, 0.1, 0.25, 1);
 
-// Inside the button by then, the platter stops swelling it and the glass eases
-// back to the button's, so the last frame is the button itself.
-const _dropletAbsorbed = Interval(0.6, 0.9, curve: Curves.easeInOut);
 
 // As measured on iOS 27 (.agents/architecture.md, Popup Motion): one spring
 // opens the menu, a later one squares off its capsule corners.
@@ -110,12 +111,8 @@ final _corners = SpringSimulation(
 );
 const _cornersDelay = 0.07;
 const _cornersReachPerWidth = 0.48;
-const _openContentBlur = 4.0;
-const _openBlurBump = 1.9;
-const _unseenBlur = 0.1;
 const _platterInControl = 0.41;
 const _dropletShare = 0.25;
-const _rimDepth = 8.0;
 const _glyphUnderAt = 0.25;
 
 const _dwellDuration = Duration(milliseconds: 400);
@@ -193,8 +190,7 @@ class CommonPopupRoute<T> extends PopupRoute<T> {
 
   final _unfolded = ValueNotifier<bool>(false);
 
-  /// Whether the platter shows rather than the cards, which on glass stand
-  /// bare meanwhile so that one pane, the platter's, bends what lies behind.
+  /// Whether the shared popup card is morphing over the menu levels.
   final _platter = ValueNotifier<bool>(true);
 
   final _pin = _PopupPin();
@@ -332,7 +328,6 @@ class CommonPopupRoute<T> extends PopupRoute<T> {
   ) {
     final colorScheme = context.colorScheme;
     final windows = Theme.of(context).platform == TargetPlatform.windows;
-    final glass = !windows && LiquidGlassScope.of(context);
     return Stack(
       children: [
         Positioned.fill(child: _buildDismissLayer(context)),
@@ -355,16 +350,6 @@ class CommonPopupRoute<T> extends PopupRoute<T> {
               sourceImage: sourceImage,
               surfaceColor: popupSurfaceOf(context),
               shadows: windows ? const [] : menuShadows(colorScheme),
-              glass: glass
-                  ? (
-                      from: LiquidGlassStyle.regular(colorScheme),
-                      to: LiquidGlassStyle.menu(colorScheme),
-                      rim: LiquidGlassRim.menu(colorScheme),
-                      coarse:
-                          LiquidGlassScope.qualityOf(context) ==
-                          LiquidGlassQuality.standard,
-                    )
-                  : null,
               child: child,
             ),
           ),
@@ -384,13 +369,6 @@ class CommonPopupRoute<T> extends PopupRoute<T> {
 class _PopupUnfoldNotification extends Notification {
   const _PopupUnfoldNotification();
 }
-
-typedef _PlatterGlass = ({
-  LiquidGlassStyle from,
-  LiquidGlassStyle to,
-  LiquidGlassRim rim,
-  bool coarse,
-});
 
 /// The press that opened a popup on its control's pointer down. Its events
 /// keep reaching the control, which hands them on for the menu to follow.
@@ -441,7 +419,6 @@ class _PopupMorph extends SingleChildRenderObjectWidget {
     required this.sourceImage,
     required this.surfaceColor,
     required this.shadows,
-    required this.glass,
     super.child,
   });
 
@@ -454,10 +431,6 @@ class _PopupMorph extends SingleChildRenderObjectWidget {
   final Color surfaceColor;
   final List<BoxShadow> shadows;
 
-  /// The platter's glass as it leaves the anchor and as it lands on the card,
-  /// or null for a [surfaceColor] fill.
-  final _PlatterGlass? glass;
-
   @override
   _RenderPopupMorph createRenderObject(BuildContext context) {
     return _RenderPopupMorph(
@@ -469,7 +442,6 @@ class _PopupMorph extends SingleChildRenderObjectWidget {
       sourceImage: sourceImage,
       surfaceColor: surfaceColor,
       shadows: shadows,
-      glass: glass,
     );
   }
 
@@ -486,8 +458,7 @@ class _PopupMorph extends SingleChildRenderObjectWidget {
       ..sourceColor = sourceColor
       ..sourceImage = sourceImage
       ..surfaceColor = surfaceColor
-      ..shadows = shadows
-      ..glass = glass;
+      ..shadows = shadows;
   }
 }
 
@@ -500,10 +471,7 @@ typedef _Opening = ({
   double progress,
 });
 
-/// Grows the popup out of its anchor the way iOS 27 menus leave their button,
-/// and returns it into its control, as one drop of glass with it, the content
-/// blurring out first; with no control to return into, the popup shrinks
-/// toward its anchor as it fades.
+/// Grows the popup from its anchor into a card and returns it when dismissed.
 class _RenderPopupMorph extends RenderProxyBox {
   _RenderPopupMorph({
     required Rect anchor,
@@ -514,17 +482,13 @@ class _RenderPopupMorph extends RenderProxyBox {
     required ValueListenable<ui.Image?>? sourceImage,
     required Color surfaceColor,
     required List<BoxShadow> shadows,
-    required _PlatterGlass? glass,
   }) : _anchor = anchor,
        _animation = animation,
        _platter = platter,
        _sourceColor = sourceColor,
        _sourceImage = sourceImage,
        _surfaceColor = surfaceColor,
-       _shadows = shadows,
-       _glass = glass;
-
-  late final _pane = LiquidGlassPane(markNeedsPaint);
+       _shadows = shadows;
 
   _PopupSurface surface;
 
@@ -635,16 +599,6 @@ class _RenderPopupMorph extends RenderProxyBox {
     markNeedsPaint();
   }
 
-  _PlatterGlass? _glass;
-
-  set glass(_PlatterGlass? value) {
-    if (value == _glass) {
-      return;
-    }
-    _glass = value;
-    markNeedsPaint();
-  }
-
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
@@ -667,7 +621,6 @@ class _RenderPopupMorph extends RenderProxyBox {
 
   @override
   void dispose() {
-    _pane.dispose();
     super.dispose();
   }
 
@@ -711,8 +664,7 @@ class _RenderPopupMorph extends RenderProxyBox {
       needsCompositing,
       offset,
       transform,
-      (context, offset) => LiquidGlassFade.push(
-        context,
+      (context, offset) => context.pushOpacity(
         offset,
         Color.getAlphaFromOpacity(1 - shrink),
         (context, offset) => _paintFrame(context, offset, frame),
@@ -751,7 +703,7 @@ class _RenderPopupMorph extends RenderProxyBox {
     if (_sourceImage != null) {
       final extent = anchor.size * lerpDouble(1, _dropletShare, progress)!;
       final inner = card.deflate(
-        anchor.longestSide * _dropletShare / 2 + _dropletBlend + _rimDepth,
+        anchor.longestSide * _dropletShare / 2,
       );
       final sunk = Offset.lerp(anchor.center, card.center, _dropletShare)!;
       final target = inner.isEmpty
@@ -777,11 +729,9 @@ class _RenderPopupMorph extends RenderProxyBox {
   void _paintFrame(PaintingContext context, Offset offset, _MorphFrame? frame) {
     final child = this.child!;
     if (frame == null || size.isEmpty) {
-      _pane.clear();
       context.paintChild(child, offset);
       return;
     }
-    final anchor = _localAnchor;
     final bounds = Offset.zero & size;
     final (:platter, :radius, :droplet, :progress) = _openingOf(
       frame.time,
@@ -789,17 +739,14 @@ class _RenderPopupMorph extends RenderProxyBox {
     );
     final sourceImage = _sourceImage;
     final image = sourceImage?.value;
-    // The source control stays visible until its snapshot exists, so the
-    // platter would only cover it.
+    // Keep the source control visible until its snapshot is ready.
     if (sourceImage != null && image == null) {
       return;
     }
     final content = _contentTransform(platter, platter.width / size.width);
-    // The card paints the same surface and shadow as the platter, so once a
-    // sub menu leaves the root's bounds, the platter steps aside instead of
-    // clipping the levels until the springs settle.
+    // The card itself carries the transition; nested menu levels remain
+    // independent cards when the root card has moved out of their bounds.
     if (!frame.platter) {
-      _pane.clear();
       context.pushTransform(
         needsCompositing,
         offset,
@@ -808,70 +755,15 @@ class _RenderPopupMorph extends RenderProxyBox {
       );
       return;
     }
-    final glass = _glass;
     final settled = progress.clamp(0.0, 1.0);
     final clip = AppShape.all(radius).getOuterPath(platter);
-    final depth = droplet == null
-        ? _rimDepth
-        : gooPairDepth(platter, radius, droplet, _dropletBlend);
-    final merged = depth >= 0;
-    final outline = merged
-        ? clip
-        : gooPairOutline(
-            platter,
-            radius,
-            droplet!,
-            _dropletBlend,
-            coarse: glass?.coarse ?? false,
-          );
-    final rim = merged
-        ? glass?.rim.scale(settled * math.min(1.0, depth / _rimDepth))
-        : null;
-    final path = outline.shift(offset);
-    if (glass != null) {
-      final shape = outline.getBounds();
-      // Frosted as the card and shadowed after, so one capture serves the morph.
-      _pane.paint(
-        context,
-        (merged ? platter : shape).shift(offset),
-        shape: merged
-            ? LiquidGlassCorners.circular(radius)
-            : LiquidGlassGoo(
-                outline.shift(-shape.topLeft),
-                [platter.shift(-shape.topLeft), droplet!.shift(-shape.topLeft)],
-                const [_dropletBlend],
-                firstRadius: math.max(radius, 1e-3),
-              ),
-        style: LiquidGlassStyle.lerp(
-          glass.from,
-          glass.to,
-          settled,
-        ).copyWith(blur: glass.to.blur),
-        hold: bounds
-            .expandToInclude(anchor)
-            .inflate(size.longestSide * _overshootPerLongestSide)
-            .shift(offset),
-        rim: rim,
-      );
-    }
+    final path = clip.shift(offset);
     _paintShadows(context.canvas, path, platter.shift(offset), radius, settled);
-    final Color fill;
-    if (glass == null) {
-      fill = Color.lerp(_sourceColor, _surfaceColor, settled)!;
-    } else {
-      fill = _sourceColor.withValues(alpha: _sourceColor.a * (1 - settled));
-    }
+    final fill = Color.lerp(_sourceColor, _surfaceColor, settled)!;
     context.canvas.drawPath(path, Paint()..color = fill);
-    rim?.paintLine(context.canvas, platter.shift(offset), radius);
     if (image != null && droplet != null) {
       final under = math.min(1.0, settled / _glyphUnderAt);
-      _paintSource(
-        context.canvas,
-        image,
-        droplet.shift(offset),
-        1 - under,
-        blur: _openContentBlur * under,
-      );
+      _paintSource(context.canvas, image, droplet.shift(offset), 1 - under);
     }
     if (settled > 0) {
       context.pushClipPath(
@@ -879,19 +771,8 @@ class _RenderPopupMorph extends RenderProxyBox {
         offset,
         bounds,
         clip,
-        (context, offset) => _paintContent(
-          context,
-          offset,
-          settled,
-          math.sqrt(
-            math.pow(_openContentBlur * (1 - settled), 2) +
-                math.pow(
-                  _openBlurBump * riseAndFall(frame.time, 0.069, 2.1),
-                  2,
-                ),
-          ),
-          content,
-        ),
+        (context, offset) =>
+            _paintContent(context, offset, settled, content),
       );
     }
   }
@@ -911,7 +792,6 @@ class _RenderPopupMorph extends RenderProxyBox {
     final bounds = Offset.zero & size;
     final card = _closingSurface ?? bounds;
     if (card.isEmpty) {
-      _pane.clear();
       return;
     }
     final opening = start == null ? null : _openingOf(start.time, card);
@@ -924,8 +804,7 @@ class _RenderPopupMorph extends RenderProxyBox {
           width: anchor.width * _dropletShare,
           height: anchor.height * _dropletShare,
         );
-    // The springs still ring a little when the route ends; ease that out so
-    // the control takes over exactly where the droplet lands.
+    // Ease the spring's final ring so the card meets the source control cleanly.
     final ringing =
         1 - Curves.easeIn.transform(((time - 0.4) / 0.1).clamp(0.0, 1.0));
     final progress = 1 + (_droplet.x(time) - 1) * ringing;
@@ -963,19 +842,6 @@ class _RenderPopupMorph extends RenderProxyBox {
       width: lerpDouble(fromDroplet.width, anchor.width, progress)!,
       height: lerpDouble(fromDroplet.height, anchor.height, progress)!,
     );
-    final absorbed = _dropletAbsorbed.transform(
-      (time / _dismissSeconds).clamp(0.0, 1.0),
-    );
-    final blend = _dropletBlend * math.min(1.0, time / 0.05) * (1 - absorbed);
-    final glass = _glass;
-    final outline = gooPairOutline(
-      platter,
-      platterRadius,
-      droplet,
-      blend,
-      coarse: glass?.coarse ?? false,
-    );
-    final shape = outline.getBounds();
     final reveal =
         (opening?.progress.clamp(0.0, 1.0) ?? 1) *
         (1 -
@@ -983,46 +849,16 @@ class _RenderPopupMorph extends RenderProxyBox {
               (time / _dropletContentOut).clamp(0.0, 1.0),
             ));
     final remaining = (1 - progress).clamp(0.0, 1.0);
+    final outline = AppShape.all(platterRadius).getOuterPath(platter);
     final path = outline.shift(offset);
-    if (glass != null) {
-      _pane.paint(
-        context,
-        shape.shift(offset),
-        shape: LiquidGlassGoo(
-          outline.shift(-shape.topLeft),
-          [platter.shift(-shape.topLeft), droplet.shift(-shape.topLeft)],
-          [blend],
-          firstRadius: math.max(platterRadius, 1e-3),
-        ),
-        style: LiquidGlassStyle.lerp(
-          glass.from,
-          glass.to,
-          remaining,
-        ).copyWith(blur: lerpDouble(glass.to.blur, glass.from.blur, absorbed)),
-        hold: bounds
-            .expandToInclude(from)
-            .expandToInclude(anchor.inflate(anchor.longestSide))
-            .inflate(size.longestSide * _overshootPerLongestSide)
-            .shift(offset),
-        holdFrost: absorbed > 0 ? glass.from.blur : null,
-      );
-    }
-    // Returning cards keep their own shadow as they fade into the platter's,
-    // which fills under them from the start so the page does not show
-    // through; on glass they stand bare and the platter holds throughout.
     _paintShadows(
       context.canvas,
       path,
       platter.shift(offset),
       platterRadius,
-      remaining * (glass == null ? 1 - reveal : 1.0),
+      remaining * (1 - reveal),
     );
-    final Color fill;
-    if (glass == null) {
-      fill = Color.lerp(_surfaceColor, _sourceColor, progress)!;
-    } else {
-      fill = _sourceColor.withValues(alpha: _sourceColor.a * (1 - remaining));
-    }
+    final fill = Color.lerp(_surfaceColor, _sourceColor, progress)!;
     context.canvas.drawPath(path, Paint()..color = fill);
     _paintSource(
       context.canvas,
@@ -1039,7 +875,6 @@ class _RenderPopupMorph extends RenderProxyBox {
         context,
         offset,
         reveal,
-        _maxContentBlur * (1 - reveal),
         _contentTransform(
           platter,
           math.min(platter.width / card.width, platter.height / card.height),
@@ -1085,9 +920,8 @@ class _RenderPopupMorph extends RenderProxyBox {
     Canvas canvas,
     ui.Image image,
     Rect rect,
-    double opacity, {
-    double blur = 0,
-  }) {
+    double opacity,
+  ) {
     if (Color.getAlphaFromOpacity(opacity) == 0) {
       return;
     }
@@ -1097,10 +931,7 @@ class _RenderPopupMorph extends RenderProxyBox {
       rect,
       Paint()
         ..color = Color.fromRGBO(0, 0, 0, opacity)
-        ..filterQuality = FilterQuality.medium
-        ..imageFilter = blur > 0
-            ? ImageFilter.blur(sigmaX: blur, sigmaY: blur)
-            : null,
+        ..filterQuality = FilterQuality.medium,
     );
   }
 
@@ -1108,7 +939,6 @@ class _RenderPopupMorph extends RenderProxyBox {
     PaintingContext context,
     Offset offset,
     double reveal,
-    double blur,
     Matrix4 transform,
   ) {
     void paintChild(PaintingContext context, Offset offset) =>
@@ -1118,26 +948,13 @@ class _RenderPopupMorph extends RenderProxyBox {
           transform,
           (context, offset) => context.paintChild(child!, offset),
         );
-    void paintBlurred(PaintingContext context, Offset offset) {
-      if (blur < _unseenBlur) {
-        paintChild(context, offset);
-        return;
-      }
-      context.pushLayer(
-        ImageFilterLayer(
-          imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-        ),
-        paintChild,
-        offset,
-      );
-    }
 
     final alpha = Color.getAlphaFromOpacity(reveal);
     if (alpha == 255) {
-      paintBlurred(context, offset);
-      return;
+      paintChild(context, offset);
+    } else {
+      context.pushOpacity(offset, alpha, paintChild);
     }
-    context.pushOpacity(offset, alpha, paintBlurred);
   }
 
   Matrix4 _contentTransform(Rect rect, double scale, {Rect? content}) {
@@ -1396,9 +1213,6 @@ class _CommonPopupBoxState extends State<CommonPopupBox> {
     if (resolved != null && resolved.a > 0) {
       return resolved;
     }
-    if (LiquidGlassScope.of(context)) {
-      return Colors.transparent;
-    }
     final colorScheme = context.colorScheme;
     return SurfaceLevel.floatingOf(colorScheme).colorOf(colorScheme);
   }
@@ -1415,9 +1229,7 @@ class _CommonPopupBoxState extends State<CommonPopupBox> {
       return;
     }
     final pixelRatio = MediaQuery.devicePixelRatioOf(context);
-    snapshot.value = LiquidGlass.withoutPanes(
-      () => boundary.toImageSync(pixelRatio: pixelRatio),
-    );
+    snapshot.value = boundary.toImageSync(pixelRatio: pixelRatio);
     _sourceHidden.value = true;
   }
 
@@ -1852,7 +1664,6 @@ class _CommonPopupMenuState extends State<CommonPopupMenu>
   static const _levelShadowStep = 1 / 3;
   static const _minShadow = 1 / 6;
   static const _widthSpan = 0.3;
-  static const _glassSpan = _Span(0, 0.35);
   static final _arrowTurns = const _Span(
     0,
     1,
@@ -2441,8 +2252,8 @@ class _CommonPopupMenuState extends State<CommonPopupMenu>
           if (section.title case final title?)
             _buildSectionTitle(context, title),
         ],
-        // The item a sub menu stands on hides under its header, which draws
-        // it again; on glass the two would show through each other.
+        // The sub-menu header draws its anchor item again, so hide the original
+        // row while it is covered.
         Opacity(
           key: index == checked ? _checkedKey : null,
           opacity: index == covered ? 0 : 1,
@@ -2499,10 +2310,6 @@ class _CommonPopupMenuState extends State<CommonPopupMenu>
     final step = receding ? null : level.step;
     final colorScheme = context.colorScheme;
     final windows = Theme.of(context).platform == TargetPlatform.windows;
-    final glass = !windows && LiquidGlassScope.of(context)
-        ? LiquidGlassStyle.menu(colorScheme)
-        : null;
-    final rim = glass == null ? null : LiquidGlassRim.menu(colorScheme);
     final fill = popupSurfaceOf(context);
     // A card behind a sub menu takes a tap as one outside that sub menu.
     return GestureDetector(
@@ -2526,9 +2333,9 @@ class _CommonPopupMenuState extends State<CommonPopupMenu>
                   : step == null
                   ? 1.0
                   : settled;
-              final bare = _platter?.value ?? false;
+              final platter = _platter?.value ?? false;
               return Opacity(
-                opacity: receding && bare ? 0 : 1,
+                opacity: receding && platter ? 0 : 1,
                 child: Transform(
                   transform: Matrix4.diagonal3Values(scale, scale, 1),
                   alignment: Alignment.topRight,
@@ -2547,13 +2354,6 @@ class _CommonPopupMenuState extends State<CommonPopupMenu>
                     dim: colorScheme.surface.withValues(
                       alpha: math.min(0.4, _levelFadeStep * distance),
                     ),
-                    glass: step == null
-                        ? glass
-                        : glass?.scale(_glassSpan.transform(unfold)),
-                    rim: step == null
-                        ? rim
-                        : rim?.scale(_glassSpan.transform(unfold)),
-                    bare: bare,
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
                         minWidth: lerpDouble(
@@ -2751,6 +2551,7 @@ class _RowPressRecognizer extends OneSequenceGestureRecognizer {
 /// A menu card, which a sub menu grows out of the item that opens it: its
 /// surface and clip move from that item at [grow] 0 to its own bounds at 1,
 /// over content laid out at full height.
+/// A popup menu's ordinary card surface, growing from its source item.
 @visibleForTesting
 class PopupMenuCard extends SingleChildRenderObjectWidget {
   const PopupMenuCard({
@@ -2760,29 +2561,14 @@ class PopupMenuCard extends SingleChildRenderObjectWidget {
     required this.shadows,
     required this.fill,
     required this.dim,
-    required this.glass,
-    this.rim,
-    required this.bare,
     super.child,
   });
 
   final double grow;
-
-  /// The top and height of the item a sub menu grows out of, which spans the
-  /// card's current width since the content is laid out to it.
   final ({double top, double height})? origin;
-
   final List<BoxShadow> shadows;
   final Color fill;
-
-  /// Laid over the content, as a card recedes under the one above it.
   final Color dim;
-
-  final LiquidGlassStyle? glass;
-  final LiquidGlassRim? rim;
-
-  /// Leaves the glass out while the popup's platter bends the backdrop.
-  final bool bare;
 
   @override
   RenderObject createRenderObject(BuildContext context) {
@@ -2792,9 +2578,6 @@ class PopupMenuCard extends SingleChildRenderObjectWidget {
       shadows: shadows,
       fill: fill,
       dim: dim,
-      glass: glass,
-      rim: rim,
-      bare: bare,
     );
   }
 
@@ -2805,10 +2588,7 @@ class PopupMenuCard extends SingleChildRenderObjectWidget {
       ..origin = origin
       ..shadows = shadows
       ..fill = fill
-      ..dim = dim
-      ..glass = glass
-      ..rim = rim
-      ..bare = bare;
+      ..dim = dim;
   }
 }
 
@@ -2819,105 +2599,53 @@ class _RenderPopupMenuCard extends RenderProxyBox {
     required List<BoxShadow> shadows,
     required Color fill,
     required Color dim,
-    required LiquidGlassStyle? glass,
-    required LiquidGlassRim? rim,
-    required bool bare,
   }) : _grow = grow,
        _origin = origin,
        _shadows = shadows,
        _fill = fill,
-       _dim = dim,
-       _glass = glass,
-       _rim = rim,
-       _bare = bare;
+       _dim = dim;
 
-  late final _pane = LiquidGlassPane(markNeedsPaint);
   final _clip = LayerHandle<ClipPathLayer>();
 
   double _grow;
   set grow(double value) {
-    if (value == _grow) {
-      return;
-    }
+    if (value == _grow) return;
     _grow = value;
     markNeedsPaint();
   }
 
   ({double top, double height})? _origin;
   set origin(({double top, double height})? value) {
-    if (value == _origin) {
-      return;
-    }
+    if (value == _origin) return;
     _origin = value;
     markNeedsPaint();
   }
 
   List<BoxShadow> _shadows;
   set shadows(List<BoxShadow> value) {
-    if (listEquals(value, _shadows)) {
-      return;
-    }
+    if (listEquals(value, _shadows)) return;
     _shadows = value;
     markNeedsPaint();
   }
 
   Color _fill;
   set fill(Color value) {
-    if (value == _fill) {
-      return;
-    }
+    if (value == _fill) return;
     _fill = value;
     markNeedsPaint();
   }
 
   Color _dim;
   set dim(Color value) {
-    if (value == _dim) {
-      return;
-    }
+    if (value == _dim) return;
     _dim = value;
     markNeedsPaint();
   }
 
-  LiquidGlassStyle? _glass;
-  set glass(LiquidGlassStyle? value) {
-    if (value == _glass) {
-      return;
-    }
-    if ((value == null) != (_glass == null)) {
-      markNeedsCompositingBitsUpdate();
-    }
-    _glass = value;
-    markNeedsPaint();
-  }
-
-  LiquidGlassRim? _rim;
-  set rim(LiquidGlassRim? value) {
-    if (value == _rim) {
-      return;
-    }
-    _rim = value;
-    markNeedsPaint();
-  }
-
-  bool _bare;
-  set bare(bool value) {
-    if (value == _bare) {
-      return;
-    }
-    _bare = value;
-    markNeedsPaint();
-  }
-
-  @override
-  bool get alwaysNeedsCompositing => _glass != null;
-
   Rect get _rect {
     final bounds = Offset.zero & size;
     final origin = _origin;
-    if (origin == null) {
-      return bounds;
-    }
+    if (origin == null) return bounds;
     final item = Rect.fromLTRB(
       _cardInset,
       origin.top,
@@ -2933,9 +2661,7 @@ class _RenderPopupMenuCard extends RenderProxyBox {
 
   @override
   bool hitTest(BoxHitTestResult result, {required Offset position}) {
-    if (!_rect.contains(position)) {
-      return false;
-    }
+    if (!_rect.contains(position)) return false;
     return super.hitTest(result, position: position);
   }
 
@@ -2944,7 +2670,6 @@ class _RenderPopupMenuCard extends RenderProxyBox {
 
   @override
   void dispose() {
-    _pane.dispose();
     _clip.layer = null;
     super.dispose();
   }
@@ -2954,42 +2679,24 @@ class _RenderPopupMenuCard extends RenderProxyBox {
     final child = this.child;
     final rect = _rect;
     if (child == null || rect.isEmpty) {
-      _pane.clear();
       _clip.layer = null;
       return;
     }
     final radius = _radius;
     final shape = AppShape.all(radius).getOuterPath(rect);
-    final glass = _glass;
-    if (glass == null) {
-      final canvas = context.canvas;
-      final surface = shape.shift(offset);
-      final corners = AppRadius.all(radius);
-      if (_fill.a == 1) {
-        paintSurfaceShadows(canvas, rect.shift(offset), corners, _shadows);
-      } else {
-        for (final shadow in _shadows) {
-          canvas.drawRSuperellipse(
-            corners.toRSuperellipse(rect.shift(offset + shadow.offset)),
-            shadow.toPaint(),
-          );
-        }
-      }
-      canvas.drawPath(surface, Paint()..color = _fill);
-    } else if (_bare) {
-      _pane.clear();
+    final canvas = context.canvas;
+    final corners = AppRadius.all(radius);
+    if (_fill.a == 1) {
+      paintSurfaceShadows(canvas, rect.shift(offset), corners, _shadows);
     } else {
-      _pane.paint(
-        context,
-        rect.shift(offset),
-        shape: LiquidGlassCorners.circular(radius),
-        style: glass,
-        shadows: _shadows,
-        hold: (Offset.zero & size).shift(offset),
-        rim: _rim,
-      );
-      _rim?.paintLine(context.canvas, rect.shift(offset), radius);
+      for (final shadow in _shadows) {
+        canvas.drawRSuperellipse(
+          corners.toRSuperellipse(rect.shift(offset + shadow.offset)),
+          shadow.toPaint(),
+        );
+      }
     }
+    canvas.drawPath(shape.shift(offset), Paint()..color = _fill);
     _clip.layer = context.pushClipPath(
       needsCompositing,
       offset,

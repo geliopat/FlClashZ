@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/ui/liquid_glass.dart';
 import 'package:fl_clash/ui/navigation_dock.dart';
 import 'package:fl_clash/ui/popup.dart';
 import 'package:fl_clash/ui/surface.dart';
@@ -2184,13 +2183,12 @@ void main() {
     expect(scrollable.position.pixels, 100);
   });
 
-  testWidgets('on glass a card stands bare while the platter carries it', (
+  testWidgets('a popup morph keeps its ordinary card surface', (
     tester,
   ) async {
     late PopupOpen open;
     await tester.pumpWidget(
       MaterialApp(
-        builder: (_, child) => LiquidGlassScope(enabled: true, child: child!),
         home: Scaffold(
           body: Center(
             child: CommonPopupBox(
@@ -2206,19 +2204,18 @@ void main() {
         ),
       ),
     );
-    bool bare() => cardOf(tester, surfaces).bare;
 
     open();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    expect(bare(), isTrue);
+    expect(cardOf(tester, surfaces).fill, isNot(Colors.transparent));
+    expect(cardOf(tester, surfaces).shadows, isNotEmpty);
 
     await tester.pumpAndSettle();
-    expect(bare(), isFalse);
-
+    expect(cardOf(tester, surfaces).fill, isNot(Colors.transparent));
     await tester.tapAt(Offset.zero);
-    await tester.pump();
-    expect(bare(), isTrue);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a menu returns its open sub menu alone into the button', (

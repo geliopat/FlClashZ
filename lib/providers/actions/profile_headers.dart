@@ -164,13 +164,6 @@ class ProfileHeadersAction extends _$ProfileHeadersAction {
               state.themeMode,
               _Codec.of(ThemeMode.values),
             ),
-            liquidGlass: pick(
-              'theme.glass',
-              'view.app.glass',
-              view?.liquidGlass,
-              state.liquidGlass,
-              _Codec.of(LiquidGlassMode.values),
-            ),
             primaryColor: pick<int?>(
               'theme.color',
               'view.app.color',
@@ -502,7 +495,6 @@ Set<String> _backupFieldsOf(String key) => switch (key) {
   'view.proxies.card' => {'proxies.card'},
   'view.proxies.hidetimeout' => {'proxies.hidetimeout'},
   'view.app.theme' => {'theme.mode'},
-  'view.app.glass' => {'theme.glass'},
   'view.app.color' => {'theme.color', 'theme.style', 'theme.swatches'},
   'view.app.black' => {'theme.black'},
   'view.app.navbar' => {'app.navbar'},

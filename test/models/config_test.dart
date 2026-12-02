@@ -721,22 +721,10 @@ void main() {
       expect(const ThemeProps().toJson(), isNot(contains('schemeVariant')));
     });
 
-    test('reads the old liquid glass switch as the standard tier', () {
-      LiquidGlassMode modeOf(Object? value) =>
-          ThemeProps.fromJson({'liquidGlass': value}).liquidGlass;
+    test('ignores a legacy material setting key', () {
+      final restored = ThemeProps.fromJson({'liquidGlass': 'standard'});
 
-      expect(modeOf(null), LiquidGlassMode.none);
-      expect(modeOf(true), LiquidGlassMode.standard);
-      expect(modeOf(false), LiquidGlassMode.none);
-      for (final mode in LiquidGlassMode.values) {
-        expect(
-          roundTrip(
-            ThemeProps(liquidGlass: mode).toJson,
-            ThemeProps.fromJson,
-          ).liquidGlass,
-          mode,
-        );
-      }
+      expect(restored.toJson(), isNot(contains('liquidGlass')));
     });
   });
 
