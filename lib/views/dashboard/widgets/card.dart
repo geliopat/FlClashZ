@@ -83,7 +83,7 @@ class DashboardCard extends StatelessWidget {
       child: SurfaceScope(
         level: SurfaceLevel.card,
         child: appearance == null
-            ? FrostedSurface(
+            ? CardSurface(
                 clipBehavior: clipBehavior,
                 color: DashboardColors.of(context).card,
                 radius: AppRadius.all(radius),

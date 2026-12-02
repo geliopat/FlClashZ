@@ -23,7 +23,7 @@ export 'focus.dart';
 export 'font.dart';
 export 'foot_bar.dart';
 export 'form_sheet.dart';
-export 'frosted_surface.dart';
+export 'card_surface.dart';
 export 'goo.dart';
 export 'inherited.dart';
 export 'input.dart';

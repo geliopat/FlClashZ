@@ -1,0 +1,91 @@
+import 'package:fl_clash/ui/context.dart';
+import 'package:fl_clash/ui/outer_shadow.dart';
+import 'package:fl_clash/ui/shape.dart';
+import 'package:fl_clash/ui/surface.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// An opaque card surface with the app's shared shape, fill and outer shadow.
+class CardSurface extends StatelessWidget {
+  const CardSurface({
+    super.key,
+    required this.color,
+    required this.radius,
+    this.shadows = const [],
+    this.clipBehavior = Clip.none,
+    required this.child,
+  });
+
+  final Color color;
+  final BorderRadius radius;
+  final List<BoxShadow> shadows;
+  final Clip clipBehavior;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final opaque = color.a == 1;
+    final surface = Container(
+      clipBehavior: clipBehavior,
+      decoration: ShapeDecoration(
+        color: color,
+        shape: RoundedSuperellipseBorder(borderRadius: radius),
+        shadows: shadows.isEmpty || opaque ? null : shadows,
+      ),
+      child: child,
+    );
+    if (shadows.isEmpty || !opaque) {
+      return surface;
+    }
+    return CustomPaint(
+      painter: SurfaceShadowPainter(corners: radius, shadows: shadows),
+      child: surface,
+    );
+  }
+}
+
+/// A page or modal surface presented as an opaque card.
+class CardSheet extends StatelessWidget {
+  const CardSheet({
+    super.key,
+    required this.color,
+    this.radius = BorderRadius.zero,
+    required this.child,
+  });
+
+  final Color color;
+  final BorderRadius radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final clip = radius == BorderRadius.zero ? Clip.none : Clip.antiAlias;
+    return Material(
+      color: color.withValues(alpha: 1),
+      shape: RoundedSuperellipseBorder(borderRadius: radius),
+      clipBehavior: clip,
+      elevation: 0,
+      shadowColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      child: Theme(
+        data: Theme.of(context).copyWith(scaffoldBackgroundColor: Colors.transparent),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Rows in a section share one opaque card, rather than a translucent pane.
+class CardGroup extends StatelessWidget {
+  const CardGroup({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return CardSurface(
+      color: context.raisedSurfaceLevel.colorOf(context.colorScheme),
+      radius: AppRadius.all(AppCorner.xl),
+      child: child,
+    );
+  }
+}

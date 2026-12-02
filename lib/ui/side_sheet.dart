@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:fl_clash/ui/color.dart';
 import 'package:fl_clash/ui/drag_back.dart';
-import 'package:fl_clash/ui/frosted_surface.dart';
+import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/sheet_navigator.dart';
 import 'package:fl_clash/ui/surface.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,7 +45,7 @@ class _SideSheetState extends State<SideSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return FrostedSheet(
+    return CardSheet(
       key: _childKey,
       color:
           widget.backgroundColor ??

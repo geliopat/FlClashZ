@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:fl_clash/ui/dialog.dart';
-import 'package:fl_clash/ui/frosted_surface.dart';
+import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/inherited.dart';
 import 'package:fl_clash/ui/sheet.dart';
 import 'package:fl_clash/ui/sheet_navigator.dart';
@@ -103,7 +103,7 @@ class _FormSheet extends StatelessWidget {
               ),
               child: SizedBox(
                 width: double.infinity,
-                child: FrostedSheet(
+                child: CardSheet(
                   color:
                       backgroundColor ??
                       SurfaceLevel.page.colorOf(theme.colorScheme),

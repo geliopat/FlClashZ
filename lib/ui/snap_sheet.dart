@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fl_clash/ui/context.dart';
-import 'package:fl_clash/ui/frosted_surface.dart';
+import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/liquid_glass.dart';
 import 'package:fl_clash/ui/scroll_behavior.dart';
 import 'package:fl_clash/ui/shape.dart';
@@ -839,7 +839,7 @@ class _SnapSheetState extends State<_SnapSheet>
         onVerticalDragEnd: (details) =>
             _model.dragEnd(-(details.primaryVelocity ?? 0)),
         onVerticalDragCancel: () => _model.dragEnd(0),
-        child: FrostedSheet(
+        child: CardSheet(
           color: sheetColor,
           radius: AppRadius.top(AppCorner.xxl),
           child: Theme(
