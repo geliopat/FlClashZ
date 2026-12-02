@@ -80,7 +80,9 @@ void main() {
     ));
     expect(find.byType(LocalMaterialPane), findsNothing);
     expect(
-      tester.widget<Material>(find.byType(Material).first).color,
+      tester.widget<Material>(
+        find.ancestor(of: find.text('Ordinary sheet'), matching: find.byType(Material)).first,
+      ).color,
       Colors.black,
     );
   });
