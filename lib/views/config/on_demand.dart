@@ -4,7 +4,9 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/button.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/shape.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -204,23 +206,31 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
     required VoidCallback onPressed,
   }) {
     final appLocalizations = context.appLocalizations;
+    final colorScheme = context.colorScheme;
+    final buttonColor = authorized
+        ? colorScheme.primary
+        : colorScheme.errorContainer;
+    final style = buttonMaterialStyleOf(
+      context,
+      FilledButton.styleFrom(
+        backgroundColor: authorized ? null : colorScheme.errorContainer,
+        foregroundColor: authorized ? null : colorScheme.onErrorContainer,
+        padding: const EdgeInsets.symmetric(
+          horizontal: _authorizeButtonPadding,
+        ),
+        minimumSize: const Size(_minAuthorizeButtonWidth, 40),
+      ),
+      surfaceColor: buttonColor,
+    );
     return CommonMinFilledButtonTheme(
       child: ElasticButton(
-        child: FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: authorized
-                ? null
-                : context.colorScheme.errorContainer,
-            foregroundColor: authorized
-                ? null
-                : context.colorScheme.onErrorContainer,
-            padding: const EdgeInsets.symmetric(
-              horizontal: _authorizeButtonPadding,
-            ),
-            minimumSize: const Size(_minAuthorizeButtonWidth, 40),
-          ),
-          onPressed: onPressed,
-          child: Stack(
+        child: ButtonMaterialSurface(
+          color: buttonColor,
+          shape: AppShape.full,
+          child: FilledButton(
+            style: style,
+            onPressed: onPressed,
+            child: Stack(
             alignment: Alignment.center,
             children: [
               ExcludeSemantics(
@@ -242,6 +252,7 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
           ),
         ),
       ),
+    ),
     );
   }
 
