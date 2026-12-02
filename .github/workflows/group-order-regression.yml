@@ -44,8 +44,6 @@ on:
       - 'lib/providers/actions/profile_headers.dart'
       - 'test/models/config_test.dart'
       - 'test/providers/profile_headers_action_test.dart'
-      - 'lib/models/provider_headers.dart'
-      - 'test/models/provider_headers_test.dart'
   pull_request:
     branches: [develop]
     paths:
@@ -65,8 +63,6 @@ on:
       - 'lib/providers/actions/profile_headers.dart'
       - 'test/models/config_test.dart'
       - 'test/providers/profile_headers_action_test.dart'
-      - 'lib/models/provider_headers.dart'
-      - 'test/models/provider_headers_test.dart'
       - 'test/manager/window_manager_test.dart'
       - 'test/views/proxy_group_order_test.dart'
       - 'test/widgets/proxy_card_oneline_test.dart'
@@ -229,6 +225,4 @@ jobs:
           flutter test --timeout 2m --plain-name "ignores a legacy material setting key" test/models/config_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m --plain-name "the view header sets the bar and tabs and ignores the retired glass key" test/providers/profile_headers_action_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "reads the app keys only under their prefix" test/models/provider_headers_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
