@@ -6,6 +6,7 @@ import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/widgets/card.dart';
 import 'package:fl_clash/views/dashboard/widgets/proxy_groups.dart';
@@ -101,6 +102,7 @@ void main() {
     double height = 420,
     double textScale = 1,
     bool active = true,
+    ThemeData? theme,
     Widget card = const ProxyGroupsCard(),
   }) async {
     container.read(viewSizeProvider.notifier).value = size;
@@ -115,6 +117,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: TestApp(
+          theme: theme,
           child: Scaffold(
             body: Align(
               alignment: Alignment.topLeft,
@@ -193,6 +196,36 @@ void main() {
     final flags = tester.widgetList<CountryFlag>(find.byType(CountryFlag)).toList();
     expect(flags, hasLength(1));
     expect(flags.single.countryCode, 'HK');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('compact group actions use independent button material', (tester) async {
+    container.read(groupsProvider.notifier).value = [
+      _group('Auto', ['HK-01'], now: 'HK-01'),
+    ];
+    final appearance = decodeMaterialAppearance({
+      'button': {'effect': 'micaAlt', 'opacity': .35},
+    });
+    await pumpCard(
+      tester,
+      density: DashboardDensity.mobile,
+      card: const CompactServerGroupsCard(),
+      theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
+    );
+
+    for (final key in [
+      const ValueKey('compact-group-select-Auto'),
+      const ValueKey('compact-group-delay-Auto'),
+    ]) {
+      final action = find.byKey(key);
+      expect(action, findsOneWidget);
+      final pane = find.ancestor(
+        of: action,
+        matching: find.byType(LocalMaterialPane),
+      );
+      expect(pane, findsOneWidget);
+      expect(tester.widget<LocalMaterialPane>(pane).appearance, appearance.button);
+    }
     expect(tester.takeException(), isNull);
   });
 

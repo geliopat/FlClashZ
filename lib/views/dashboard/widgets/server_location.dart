@@ -400,23 +400,34 @@ class _CompactGroupRow extends ConsumerWidget {
     return Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Row(
       spacing: 8,
       children: [
-        Expanded(child: InkWell(
-          mouseCursor: clickableCursor,
-          onTap: () => showProxiesSheet(context, groupName: group.name),
-          child: Row(spacing: 8, children: [
-            CountryBadge(countryCode: flag, size: 24, active: true,
-              checking: false, onRefresh: null),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min, children: [
-                EmojiText(group.name, maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.subheadline.of(context, emphasized: true)),
-                EmojiText(!resolved ? '—' : balancer ? name : name.withoutLeadingFlag,
-                  maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: DashboardText.label(context)),
-                if (showIp && fixed) _CompactGroupIp(target: name),
-              ])),
-          ]),
-        )),
+        Expanded(
+          child: FocusRing(
+            shape: AppShape.xs,
+            child: ButtonMaterialSurface(
+              color: DashboardColors.of(context).tone,
+              shape: AppShape.xs,
+              child: InkWell(
+                key: ValueKey('compact-group-select-${group.name}'),
+                mouseCursor: clickableCursor,
+                customBorder: AppShape.xs,
+                onTap: () => showProxiesSheet(context, groupName: group.name),
+                child: Row(spacing: 8, children: [
+                  CountryBadge(countryCode: flag, size: 24, active: true,
+                    checking: false, onRefresh: null),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min, children: [
+                      EmojiText(group.name, maxLines: 2, overflow: TextOverflow.ellipsis,
+                        style: AppTextStyle.subheadline.of(context, emphasized: true)),
+                      EmojiText(!resolved ? '—' : balancer ? name : name.withoutLeadingFlag,
+                        maxLines: 2, overflow: TextOverflow.ellipsis,
+                        style: DashboardText.label(context)),
+                      if (showIp && fixed) _CompactGroupIp(target: name),
+                    ])),
+                ]),
+              ),
+            ),
+          ),
+        ),
         Tooltip(message: context.appLocalizations.delayTest,
           child: ButtonMaterialSurface(
             color: DashboardColors.of(context).tone,

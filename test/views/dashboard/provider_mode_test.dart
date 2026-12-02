@@ -262,13 +262,7 @@ void main() {
       theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
     );
 
-    final delay = find.byKey(
-      ValueKey(
-        Platform.isWindows
-            ? 'compact-group-delay-Auto'
-            : 'server-location-delay',
-      ),
-    );
+    final delay = find.byKey(const ValueKey('server-location-delay'));
     expect(delay, findsOneWidget);
     final paneFinder = find.ancestor(
       of: delay,
