@@ -17,7 +17,6 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -163,8 +162,7 @@ class ThemeManager extends ConsumerWidget {
       child: AppViewScope(
         child: _AppMediaQuery(
           textScaler: TextScaler.linear(textScaleFactor),
-          child: _LiquidGlassSetting(
-            child: LayoutBuilder(
+          child: LayoutBuilder(
               builder: (_, constraints) {
                 ref
                     .read(themeActionProvider.notifier)
@@ -173,8 +171,6 @@ class ThemeManager extends ConsumerWidget {
                     );
                 return _PanelBackdrop(child: _buildSystemUi(child));
               },
-            ),
-          ),
         ),
       ),
     );
@@ -219,111 +215,6 @@ class AppViewScope extends ConsumerWidget {
         isMobileView: isMobile,
       ),
       child: child,
-    );
-  }
-}
-
-class _LiquidGlassSetting extends ConsumerStatefulWidget {
-  const _LiquidGlassSetting({required this.child});
-
-  final Widget child;
-
-  @override
-  ConsumerState<_LiquidGlassSetting> createState() =>
-      _LiquidGlassSettingState();
-}
-
-/// Draws no more glass than the GPU keeps up with: each sustained overload
-/// lowers the stored setting a level and takes it from the subscription, so
-/// a panel cannot raise it again, unless the user restores it.
-class _LiquidGlassSettingState extends ConsumerState<_LiquidGlassSetting> {
-  static const _settingKey = 'view.app.glass';
-  static var _toldReduced = false;
-
-  final _load = FrameLoadWatch();
-  var _kept = false;
-
-  @override
-  void initState() {
-    super.initState();
-    SchedulerBinding.instance.addTimingsCallback(_onTimings);
-    ref.listenManual(
-      themeSettingProvider.select((state) => state.liquidGlass),
-      (_, _) => _load.reset(),
-    );
-  }
-
-  @override
-  void dispose() {
-    SchedulerBinding.instance.removeTimingsCallback(_onTimings);
-    super.dispose();
-  }
-
-  void _setGlass(LiquidGlassMode mode) {
-    ref
-        .read(themeSettingProvider.notifier)
-        .update((state) => state.copyWith(liquidGlass: mode));
-  }
-
-  bool get _backdropMoves =>
-      ref.read(panelBackdropImageProvider).value?.animated == true &&
-      !ref.read(backdropFrozenProvider);
-
-  void _onTimings(List<FrameTiming> timings) {
-    final current = ref.read(themeSettingProvider).liquidGlass;
-    final backdropMoves = _backdropMoves;
-    if (!backdropMoves && (_kept || current == LiquidGlassMode.none)) {
-      return;
-    }
-    if (!_load.overloadedAfter(timings.map((t) => t.rasterDuration))) {
-      return;
-    }
-    // An animated backdrop is the cheapest thing to give up, so it goes first.
-    if (backdropMoves) {
-      ref.read(backdropFrozenProvider.notifier).value = true;
-      return;
-    }
-    final wasOwned = ref.read(settingOwnedProvider(_settingKey));
-    _setGlass(LiquidGlassMode.values[current.index - 1]);
-    ref.read(managedSettingsActionProvider.notifier).takeOver(_settingKey);
-    if (_toldReduced) {
-      return;
-    }
-    _toldReduced = true;
-    dialogs.showNotifier(
-      currentAppLocalizations.liquidGlassReduced,
-      actionState: MessageActionState(
-        actionText: currentAppLocalizations.undo,
-        action: () {
-          if (!mounted) {
-            return;
-          }
-          _kept = true;
-          _setGlass(current);
-          if (!wasOwned) {
-            ref
-                .read(managedSettingsActionProvider.notifier)
-                .disown(_settingKey);
-          }
-        },
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final mode = ref.watch(
-      themeSettingProvider.select((state) => state.liquidGlass),
-    );
-    return LiquidGlassScope(
-      enabled: mode != LiquidGlassMode.none,
-      quality: mode == LiquidGlassMode.ultra
-          ? LiquidGlassQuality.ultra
-          : LiquidGlassQuality.standard,
-      child: LiquidGlassHost(
-        enabled: mode != LiquidGlassMode.none,
-        child: widget.child,
-      ),
     );
   }
 }

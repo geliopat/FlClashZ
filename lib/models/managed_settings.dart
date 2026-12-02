@@ -219,7 +219,6 @@ const themePageKeys = {
   'view.app.theme',
   'view.app.navbar',
   'view.app.tabs',
-  'view.app.glass',
   'view.app.color',
   'view.app.black',
   vibrationSetting,
@@ -250,7 +249,6 @@ Set<String> managedViewKeysOf(ViewRequest? view) {
     if (view.themeMode != null) 'view.app.theme',
     if (view.floatingNavigationBar != null) 'view.app.navbar',
     if (view.tabAnimation != null) 'view.app.tabs',
-    if (view.liquidGlass != null) 'view.app.glass',
     if (view.color != null || view.colorStyle != null) 'view.app.color',
     if (view.pureBlack != null) 'view.app.black',
   };

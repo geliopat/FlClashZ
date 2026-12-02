@@ -85,11 +85,6 @@ class ThemeView extends StatelessWidget {
             child: _TabAnimationItem(),
           ),
           const SizedBox(height: 16),
-          const ManagedSetting(
-            settingKey: 'view.app.glass',
-            child: _LiquidGlassItem(),
-          ),
-          const SizedBox(height: 16),
           if (system.isAndroid) ...const [
             ManagedSetting(
               settingKey: vibrationSetting,
@@ -156,7 +151,7 @@ class _WindowMaterialItem extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: ListItem<WindowEffect>.options(
-        leading: const GlyphIcon(AppGlyphs.liquidGlass),
+        leading: const GlyphIcon(AppGlyphs.layers),
         title: Text(ru ? 'Материал окна' : 'Window material'),
         subtitle: actual.hasValue && actual.value != selected
             ? Text(ru ? 'Эффект недоступен: непрозрачный фон' :
@@ -961,33 +956,6 @@ class _TabAnimationItem extends ConsumerWidget {
         ref
             .read(appSettingProvider.notifier)
             .update((state) => state.copyWith(tabAnimation: value));
-      },
-    );
-  }
-}
-
-class _LiquidGlassItem extends ConsumerWidget {
-  const _LiquidGlassItem();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final appLocalizations = context.appLocalizations;
-    final mode = ref.watch(
-      themeSettingProvider.select((state) => state.liquidGlass),
-    );
-    return _ThemeChoiceCard<LiquidGlassMode>(
-      key: const ValueKey('theme-choice-liquidGlass'),
-      info: Info(label: appLocalizations.liquidGlass, glyph: AppGlyphs.liquidGlass),
-      value: mode,
-      segments: [
-        (LiquidGlassMode.none, appLocalizations.none),
-        (LiquidGlassMode.standard, appLocalizations.standard),
-        (LiquidGlassMode.ultra, appLocalizations.ultra),
-      ],
-      onChanged: (value) {
-        ref
-            .read(themeSettingProvider.notifier)
-            .update((state) => state.copyWith(liquidGlass: value));
       },
     );
   }
