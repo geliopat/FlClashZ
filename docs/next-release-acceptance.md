@@ -54,7 +54,7 @@ Complete the previous acceptance items first. The following supersede conflictin
 
 ## Unified component updates
 
-- [ ] One check button and one automatic schedule for client and core. Check independently, show separate exact-version GitHub release notes at confirmation; do not update unchanged components or offer bundled core again. Report partial check failures distinctly from up-to-date. When both need updating, activate the core first, then preserve existing signed client download/install flow. Never exit the app before the core operation finishes.
+- [x] One check button and one automatic startup check for client and core. The About action and bootstrap schedule share `checkComponentUpdates`; client and signed-core offers are checked independently, exact-tag release notes are shown separately, unchanged/bundled core offers are filtered, and partial check failures are reported distinctly from up-to-date. A single approval activates/stages the core first through the authenticated Helper, then hands off to the existing signed client installer; the app cannot exit for the client installer before core activation/rollback completes. Manual and automatic checks share one in-flight gate.
 - [ ] Maintain reviewed per-version release notes in both repositories; publish the matching notes as GitHub release descriptions, preserve provenance and validation links, and verify exact-tag retrieval. Release notes are presentation only and do not authorize binaries.
 - [ ] Cover client-only, core-only, both, no updates, check failure, cancelled approval, core activation failure, and concurrent manual/automatic checks before release.
 
