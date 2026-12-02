@@ -10,6 +10,7 @@ import 'package:fl_clash/views/config/general.dart';
 import 'package:fl_clash/views/proxies/setting.dart';
 import 'package:fl_clash/views/theme.dart';
 import 'package:fl_clash/widgets/managed_setting.dart';
+import 'package:fl_clash/widgets/config_item.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -328,6 +329,63 @@ void main() {
     expect(container.read(settingLockedProvider('view.proxies.layout')), isTrue);
     expect(setting().ownedSettings, isEmpty);
   });
+
+  testManagedWidgets(
+    'an options menu can hand back an owned Clash key absent from current YAML',
+    (tester) async {
+      const unprovided = Profile(
+        id: 8,
+        label: 'Provider',
+        type: ProfileType.url,
+        autoUpdateDuration: Duration.zero,
+      );
+      container = ProviderContainer(
+        overrides: [
+          profilesProvider.overrideWith(() => TestProfiles([unprovided])),
+          currentProfileIdProvider.overrideWithBuild((_, _) => unprovided.id),
+          noCore(),
+        ],
+      );
+      activeContainer = container;
+      globalState.container = container;
+      container.listen(profileHeadersActionProvider, (_, _) {});
+      container.read(appSettingProvider.notifier).update(
+        (state) => state.copyWith(ownedSettings: {'clash.log-level'}),
+      );
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: TestApp(
+            child: Scaffold(
+              body: ConfigOptionsItem<LogLevel>(
+                title: (_) => 'Log level',
+                managedKey: 'clash.log-level',
+                selector: patchClashConfigProvider.select(
+                  (state) => state.logLevel,
+                ),
+                onChanged: (ref, value) => ref
+                    .read(patchClashConfigProvider.notifier)
+                    .update((state) => state.copyWith(logLevel: value)),
+                options: LogLevel.values,
+                textBuilder: (value) => value.name,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(container.read(settingReleasableProvider('clash.log-level')), isFalse);
+      final current = container.read(patchClashConfigProvider).logLevel.name;
+      await tester.tap(find.text(current));
+      await tester.pumpAndSettle();
+      expect(find.text('Hand back to provider'), findsOneWidget);
+      await tester.tap(find.text('Hand back to provider'));
+      await tester.pumpAndSettle();
+      expect(container.read(appSettingProvider).ownedSettings, isEmpty);
+    },
+  );
 
   testManagedWidgets('one row in diagnostics hands every setting back', (
     tester,
