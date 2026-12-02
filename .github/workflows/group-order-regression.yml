@@ -224,9 +224,9 @@ jobs:
       - name: Verify transient window material recovery
         run: flutter test --timeout 2m test/providers/window_material_test.dart
 
-  profile-refresh-regression:
-    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[profile-refresh]') }}
-    name: Profile refresh ownership regression
+  settings-ownership-regressions:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[settings-ownership]') }}
+    name: Focused settings ownership regressions
     runs-on: windows-2022
     timeout-minutes: 15
     steps:
@@ -260,9 +260,11 @@ jobs:
 
       - name: Verify subscription refresh preserves the latest local profile overrides
         run: flutter test --timeout 2m --plain-name "refresh preserves latest local ProfileOverrides when invoked with stale profile" test/providers/profiles_action_test.dart
+      - name: Verify the existing TUN picker includes profile-scoped additional fields
+        run: flutter test --timeout 2m --plain-name "the existing TUN picker includes profile-scoped additional fields" test/views/network_config_test.dart
 
   windows:
-    if: ${{ github.event_name != 'push' || (!contains(github.event.head_commit.message, '[flowseal2]') && !contains(github.event.head_commit.message, '[startup]') && !contains(github.event.head_commit.message, '[profile-refresh]')) }}
+    if: ${{ github.event_name != 'push' || (!contains(github.event.head_commit.message, '[flowseal2]') && !contains(github.event.head_commit.message, '[startup]') && !contains(github.event.head_commit.message, '[settings-ownership]')) }}
     runs-on: windows-2022
     timeout-minutes: 20
     steps:
