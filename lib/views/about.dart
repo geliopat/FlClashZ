@@ -38,9 +38,8 @@ const _upstreamRepository = 'chen08209/FlClash';
 const _coreRepository = 'MetaCubeX/mihomo';
 const _flClashXRepository = 'pluralplay/FlClashX';
 const _zapretComponentLinks = <String, String>{
-  'Zapret2': 'https://github.com/bol-van/zapret2',
-  'Flowseal': 'https://github.com/Flowseal/zapret-discord-youtube',
-  'Стратегии Lua/BAT': 'https://github.com/geliopat/zapret2-gui',
+  'Flowseal 2': 'https://github.com/Flowseal/zapret-discord-youtube',
+  'Дополнительные Lua/kinlay0': 'https://github.com/geliopat/zapret2-gui',
 };
 
 /// The running core's version when it answers, else the one this build was
