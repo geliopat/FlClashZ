@@ -113,11 +113,19 @@ void main() {
       );
       await gesture.moveBy(const Offset(0, 20));
       await tester.pump();
-      await gesture.moveBy(Offset(0, rowSize.height * 3));
-      // In a narrow dialog the final row can be outside the viewport.
-      // The edge auto-scroller schedules successive short animations;
-      // one large fake-clock pump cannot complete all those animations.
-      // Hold the pointer at the edge across frames, as during a real drag.
+      final scrollable = find.descendant(
+        of: find.byType(ReorderableListView),
+        matching: find.byType(Scrollable),
+      ).first;
+      final viewport = tester.getRect(scrollable);
+      // Keep the pointer inside the actual list viewport's bottom edge. Moving
+      // several row heights can put it outside the scrollable, where edge
+      // auto-scroll no longer models a real pointer hovering at the edge.
+      await gesture.moveTo(
+        Offset(tester.getCenter(handle).dx, viewport.bottom - 8),
+      );
+      // The edge auto-scroller schedules successive short animations; hold
+      // the pointer there across frames, as during a real drag.
       for (var frame = 0; frame < 60; frame++) {
         await tester.pump(const Duration(milliseconds: 16));
       }
