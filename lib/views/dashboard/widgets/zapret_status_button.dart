@@ -51,7 +51,14 @@ class ZapretStatusButton extends ConsumerWidget {
           )
         : ZapretMark(running: state.running);
     final iconOnly = state.running || ViewScope.isMobileOf(context);
-    final buttonColor = context.colorScheme.primary;
+    final colorScheme = context.colorScheme;
+    final enabled = !busy && !safeMode && initialized;
+    final buttonColor = enabled
+        ? colorScheme.primary
+        : Color.alphaBlend(
+            colorScheme.onSurface.withValues(alpha: .12),
+            colorScheme.surface,
+          );
     final style = buttonMaterialStyleOf(
       context,
       ElasticPress.buttonStyle,
