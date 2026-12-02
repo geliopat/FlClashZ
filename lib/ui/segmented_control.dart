@@ -1,4 +1,5 @@
 import 'package:fl_clash/ui/context.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/shape.dart';
 import 'package:fl_clash/ui/surface.dart';
 import 'package:fl_clash/ui/typography.dart';
@@ -24,11 +25,16 @@ class SegmentedControl<T> extends StatelessWidget {
     final colorScheme = context.colorScheme;
     final count = segments.length;
     final index = segments.indexWhere((segment) => segment.$1 == value);
-    return Container(
+    final background = context.raisedSurfaceLevel.colorOf(colorScheme);
+    final appearance = MaterialAppearanceTheme.of(context)
+        ?.pane(AppearanceSurface.button);
+    final usesMaterial = appearance != null &&
+        appearance.effect != MaterialEffect.none;
+    final control = Container(
       height: _height,
       padding: const EdgeInsets.all(_inset),
       decoration: ShapeDecoration(
-        color: context.raisedSurfaceLevel.colorOf(colorScheme),
+        color: usesMaterial ? Colors.transparent : background,
         shape: AppShape.full,
       ),
       child: Stack(
@@ -104,6 +110,13 @@ class SegmentedControl<T> extends StatelessWidget {
           ),
         ],
       ),
+    );
+    if (!usesMaterial) return control;
+    return LocalMaterialPane(
+      appearance: appearance,
+      color: background,
+      shape: AppShape.full,
+      child: control,
     );
   }
 }
