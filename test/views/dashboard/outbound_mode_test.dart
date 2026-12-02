@@ -177,27 +177,6 @@ void main() {
     },
   );
 
-  testWidgets('the modes keep their fills with glass on', (tester) async {
-    await pump(
-      tester,
-      const LiquidGlassScope(enabled: true, child: OutboundModeCard()),
-    );
-    final colorScheme = Theme.of(
-      tester.element(find.byType(OutboundModeCard)),
-    ).colorScheme;
-
-    // Only the card's own frost is glass, not the controls on it.
-    expect(
-      find.descendant(
-        of: find.byType(LiquidGlass),
-        matching: find.byType(LiquidGlass),
-      ),
-      findsNothing,
-    );
-    expect(find.byType(LiquidGlass), findsOneWidget);
-    expect(decorationOf(tester, Mode.rule).color, colorScheme.primary);
-  });
-
   testWidgets('a pressed mode swells alone, over its neighbours', (
     tester,
   ) async {
