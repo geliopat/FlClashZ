@@ -251,6 +251,10 @@ void main() {
         ).readAsStringSync(),
         'proxies: []',
       );
+      expect(
+        File(join(source.path, 'profiles', 'old-1.yaml')).readAsStringSync(),
+        'proxies: []',
+      );
     });
 
     test('a profile id that is a path reaches no file outside', () async {
