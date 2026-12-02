@@ -41,7 +41,7 @@ class CardSurface extends StatelessWidget {
       );
     } else {
       final pane = LocalMaterialPane(
-        appearance: appearance,
+        appearance: appearance!,
         color: color,
         shape: shape,
         child: child,
