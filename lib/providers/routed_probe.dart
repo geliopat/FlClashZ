@@ -101,6 +101,10 @@ mixin RoutedProbe<K, V>
   @protected
   bool isFailure(V value) => false;
 
+  /// Service health may need to stay current while the window is hidden.
+  @protected
+  bool get pollWhileHidden => false;
+
   @protected
   Duration get settleDuration => probeSettleDuration;
 
@@ -128,7 +132,7 @@ mixin RoutedProbe<K, V>
     _route = ref.read(routeTrackerProvider);
     ref.listen(routeTrackerProvider, _onRoute);
     ref.listen(appVisibleProvider, (_, visible) {
-      if (!visible) {
+      if (!visible || pollWhileHidden) {
         return;
       }
       if (_due.isNotEmpty) {
@@ -148,7 +152,9 @@ mixin RoutedProbe<K, V>
       return;
     }
     if (_watchers.length == 1) {
-      ref.read(routeTrackerProvider.notifier).attach();
+      ref.read(routeTrackerProvider.notifier).attach(
+        keepAliveWhenHidden: pollWhileHidden,
+      );
     }
     if (_entryOf(target).phase != ProbePhase.fresh &&
         !_landed.containsKey(target)) {
@@ -172,7 +178,9 @@ mixin RoutedProbe<K, V>
       scheduleMicrotask(() => _forget(target));
     }
     if (_watchers.isEmpty && ref.mounted) {
-      ref.read(routeTrackerProvider.notifier).detach();
+      ref.read(routeTrackerProvider.notifier).detach(
+        keepAliveWhenHidden: pollWhileHidden,
+      );
     }
   }
 
@@ -242,7 +250,9 @@ mixin RoutedProbe<K, V>
 
   void _launch() {
     _scheduled = false;
-    if (!ref.mounted || !_route.live || !ref.read(appVisibleProvider)) {
+    if (!ref.mounted ||
+        !_route.live ||
+        (!pollWhileHidden && !ref.read(appVisibleProvider))) {
       return;
     }
     final route = _route;
@@ -455,7 +465,9 @@ mixin RoutedProbe<K, V>
       _reverify = true;
       return;
     }
-    if (!ref.mounted || !_route.live || !ref.read(appVisibleProvider)) {
+    if (!ref.mounted ||
+        !_route.live ||
+        (!pollWhileHidden && !ref.read(appVisibleProvider))) {
       return;
     }
     final candidates = <K, ProbeEntry<V>>{};
