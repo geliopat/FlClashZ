@@ -1,8 +1,7 @@
 //! Built-in Windows Zapret strategy catalog and launch argument builders.
 //!
 //! Strategy definitions and argument assembly are ported from
-//! geliopat/zapret2-gui at 8dd17fcbcca405a50f497a6e2346ca263901d775. Keep Flowseal/winws profiles
-//! separate from Lua/winws2 profiles: these engines do not share a CLI.
+//! geliopat/zapret2-gui at 8dd17fcbcca405a50f497a6e2346ca263901d775. Flowseal 2 batch profiles are parsed into arguments; every packaged profile uses the same winws2 engine.
 
 use serde::{Deserialize, Serialize};
 use std::io::{Error, ErrorKind};
@@ -39,50 +38,216 @@ struct AutoLists {
     auto_path: String,
 }
 
-const FLOWSEAL: &[ZapretStrategy] = &[
+const FLOWSEAL2: &[ZapretStrategy] = &[
     ZapretStrategy {
         id: "flowseal-alt",
-        name: "Flowseal ALT (Fakedsplit) — Рекомендован для РФ",
+        name: "Flowseal 2 ALT — основной профиль",
         filename: "general (ALT).bat",
-        description:
-            "Основной рабочий режим для всех провайдеров РФ (Ростелеком, МТС, Дом.ру, Билайн, ТСПУ)",
-        engine: "winws",
-        category: "flowseal",
+        description: "Основной рабочий профиль Flowseal 2 из каталога 2.0.0-rc2.",
+        engine: "winws2",
+        category: "flowseal2",
     },
     ZapretStrategy {
         id: "flowseal-alt11",
-        name: "Flowseal ALT11 (Усиленный 4K)",
+        name: "Flowseal 2 ALT11 — усиленный 4K",
         filename: "general (ALT11).bat",
-        description: "YouTube 4K 60FPS (seqovl=681, repeats=11) + Discord Голос",
-        engine: "winws",
-        category: "flowseal",
+        description: "Усиленный профиль Flowseal 2 для YouTube 4K и Discord.",
+        engine: "winws2",
+        category: "flowseal2",
     },
     ZapretStrategy {
         id: "flowseal-general",
-        name: "Flowseal General (Multisplit)",
+        name: "Flowseal 2 General",
         filename: "general.bat",
-        description: "YouTube + Discord + Сайты (мягкий режим без поддельных пакетов)",
-        engine: "winws",
-        category: "flowseal",
+        description: "Общий профиль Flowseal 2 с базовыми правилами сайтов и сервисов.",
+        engine: "winws2",
+        category: "flowseal2",
     },
     ZapretStrategy {
         id: "flowseal-fake-tls-auto",
-        name: "Flowseal FAKE TLS AUTO (Игровой)",
+        name: "Flowseal 2 FAKE TLS AUTO",
         filename: "general (FAKE TLS AUTO).bat",
-        description: "Discord Голос + Минимальный пинг в онлайн-играх",
-        engine: "winws",
-        category: "flowseal",
+        description: "Автоматический Fake TLS профиль Flowseal 2.",
+        engine: "winws2",
+        category: "flowseal2",
     },
     ZapretStrategy {
         id: "flowseal-simple-fake",
-        name: "Flowseal Simple Fake",
+        name: "Flowseal 2 SIMPLE FAKE",
         filename: "general (SIMPLE FAKE).bat",
-        description: "Простой режим для мобильных раздач и Wi-Fi роутеров",
-        engine: "winws",
-        category: "flowseal",
+        description: "Упрощённый Fake профиль Flowseal 2.",
+        engine: "winws2",
+        category: "flowseal2",
+    },
+    ZapretStrategy {
+        id: "flowseal-alt2",
+        name: "Flowseal 2 ALT2",
+        filename: "general (ALT2).bat",
+        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        engine: "winws2",
+        category: "flowseal2",
+    },
+    ZapretStrategy {
+        id: "flowseal-alt3",
+        name: "Flowseal 2 ALT3",
+        filename: "general (ALT3).bat",
+        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        engine: "winws2",
+        category: "flowseal2",
+    },
+    ZapretStrategy {
+        id: "flowseal-alt4",
+        name: "Flowseal 2 ALT4",
+        filename: "general (ALT4).bat",
+        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        engine: "winws2",
+        category: "flowseal2",
+    },
+    ZapretStrategy {
+        id: "flowseal-alt5",
+        name: "Flowseal 2 ALT5",
+        filename: "general (ALT5).bat",
+        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        engine: "winws2",
+        category: "flowseal2",
+    },
+    ZapretStrategy {
+        id: "flowseal-alt6",
+        name: "Flowseal 2 ALT6",
+        filename: "general (ALT6).bat",
+        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        engine: "winws2",
+        category: "flowseal2",
+    },
+    ZapretStrategy {
+        id: "flowseal-alt7",
+        name: "Flowseal 2 ALT7",
+        filename: "general (ALT7).bat",
+        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        engine: "winws2",
+        category: "flowseal2",
+    },
+    ZapretStrategy {
+        id: "flowseal-alt8",
+        name: "Flowseal 2 ALT8",
+        filename: "general (ALT8).bat",
+        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        engine: "winws2",
+        category: "flowseal2",
+    },
+    ZapretStrategy {
+        id: "flowseal-alt9",
+        name: "Flowseal 2 ALT9",
+        filename: "general (ALT9).bat",
+        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        engine: "winws2",
+        category: "flowseal2",
+    },
+    ZapretStrategy {
+        id: "flowseal-alt10",
+        name: "Flowseal 2 ALT10",
+        filename: "general (ALT10).bat",
+        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        engine: "winws2",
+        category: "flowseal2",
+    },
+    ZapretStrategy {
+        id: "flowseal-alt12",
+        name: "Flowseal 2 ALT12",
+        filename: "general (ALT12).bat",
+        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        engine: "winws2",
+        category: "flowseal2",
+    },
+    ZapretStrategy {
+        id: "flowseal-alt13",
+        name: "Flowseal 2 ALT13",
+        filename: "general (ALT13).bat",
+        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        engine: "winws2",
+        category: "flowseal2",
+    },
+    ZapretStrategy {
+        id: "flowseal-alt14",
+        name: "Flowseal 2 ALT14",
+        filename: "general (ALT14).bat",
+        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        engine: "winws2",
+        category: "flowseal2",
+    },
+    ZapretStrategy {
+        id: "flowseal-exp",
+        name: "Flowseal 2 EXP",
+        filename: "general (EXP).bat",
+        description: "Экспериментальный профиль Flowseal 2.0.0-rc2.",
+        engine: "winws2",
+        category: "flowseal2",
+    },
+    ZapretStrategy {
+        id: "flowseal-fake-tls-auto-alt",
+        name: "Flowseal 2 FAKE TLS AUTO ALT",
+        filename: "general (FAKE TLS AUTO ALT).bat",
+        description: "Вариант автоматического Fake TLS профиля Flowseal 2.",
+        engine: "winws2",
+        category: "flowseal2",
+    },
+    ZapretStrategy {
+        id: "flowseal-fake-tls-auto-alt2",
+        name: "Flowseal 2 FAKE TLS AUTO ALT2",
+        filename: "general (FAKE TLS AUTO ALT2).bat",
+        description: "Вариант автоматического Fake TLS профиля Flowseal 2.",
+        engine: "winws2",
+        category: "flowseal2",
+    },
+    ZapretStrategy {
+        id: "flowseal-fake-tls-auto-alt3",
+        name: "Flowseal 2 FAKE TLS AUTO ALT3",
+        filename: "general (FAKE TLS AUTO ALT3).bat",
+        description: "Вариант автоматического Fake TLS профиля Flowseal 2.",
+        engine: "winws2",
+        category: "flowseal2",
+    },
+    ZapretStrategy {
+        id: "flowseal-fake-tls-auto-alt4",
+        name: "Flowseal 2 FAKE TLS AUTO ALT4",
+        filename: "general (FAKE TLS AUTO ALT4).bat",
+        description: "Вариант автоматического Fake TLS профиля Flowseal 2.",
+        engine: "winws2",
+        category: "flowseal2",
+    },
+    ZapretStrategy {
+        id: "flowseal-simple-fake-alt",
+        name: "Flowseal 2 SIMPLE FAKE ALT",
+        filename: "general (SIMPLE FAKE ALT).bat",
+        description: "Вариант упрощённого Fake профиля Flowseal 2.",
+        engine: "winws2",
+        category: "flowseal2",
+    },
+    ZapretStrategy {
+        id: "flowseal-simple-fake-alt2",
+        name: "Flowseal 2 SIMPLE FAKE ALT2",
+        filename: "general (SIMPLE FAKE ALT2).bat",
+        description: "Вариант упрощённого Fake профиля Flowseal 2.",
+        engine: "winws2",
+        category: "flowseal2",
+    },
+    ZapretStrategy {
+        id: "flowseal-youtube-ws",
+        name: "Flowseal 2 YouTube WS",
+        filename: "general (YouTube WS).bat",
+        description: "Профиль Flowseal 2 с WebSocket-стратегией YouTube.",
+        engine: "winws2",
+        category: "flowseal2",
+    },
+    ZapretStrategy {
+        id: "flowseal-youtube-ws2",
+        name: "Flowseal 2 YouTube WS2",
+        filename: "general (YouTube WS2).bat",
+        description: "Профиль Flowseal 2 с альтернативной WebSocket-стратегией YouTube.",
+        engine: "winws2",
+        category: "flowseal2",
     },
 ];
-
 const LUA_STRATEGIES: &[ZapretStrategy] = &[
     ZapretStrategy { id: "antidpi", name: "zapret2 Универсальный Lua", filename: "zapret-antidpi.lua", description: "Официальная базовая библиотека Lua-стратегий zapret2", engine: "winws2", category: "zapret2" },
     ZapretStrategy { id: "discord-light", name: "zapret2 Discord Лёгкий", filename: "zapret-discord-light.lua", description: "Лёгкий desync для Discord с минимальными задержками: TCP плюс голос по UDP.", engine: "winws2", category: "zapret2" },
@@ -129,7 +294,7 @@ pub fn strategy_info() -> Vec<ZapretStrategyInfo> {
     strategies()
         .into_iter()
         .map(|strategy| {
-            let supports_split_mode = FLOWSEAL.iter().any(|item| item.id == strategy.id)
+            let supports_split_mode = FLOWSEAL2.iter().any(|item| item.id == strategy.id)
                 || LUA_STRATEGIES.iter().any(|item| item.id == strategy.id);
             ZapretStrategyInfo {
                 id: strategy.id,
@@ -145,7 +310,7 @@ pub fn strategy_info() -> Vec<ZapretStrategyInfo> {
 }
 
 pub fn strategies() -> Vec<ZapretStrategy> {
-    let mut result = FLOWSEAL.to_vec();
+    let mut result = FLOWSEAL2.to_vec();
     result.push(ZapretStrategy {
         id: "zapret2-ru-ultimate",
         name: "zapret2 РФ Ultimate (YouTube 4K + Discord)",
@@ -275,7 +440,7 @@ pub fn build_launch(
     let lists_dir = bin_dir.join("lists");
     // Split modes intentionally affect only Flowseal and built-in Lua presets.
     // Ultimate and imported/user strategies keep their own filters unchanged.
-    let supports_split_mode = FLOWSEAL.iter().any(|item| item.id == strategy.id)
+    let supports_split_mode = FLOWSEAL2.iter().any(|item| item.id == strategy.id)
         || LUA_STRATEGIES.iter().any(|item| item.id == strategy.id);
     let tunnel_mode = if launch_mode == ZapretLaunchMode::StrictSplit && supports_split_mode {
         TunnelMode::Strict
@@ -295,20 +460,10 @@ pub fn build_launch(
         require_file(&lists_dir.join(name))?;
     }
     let (executable, mut args) = match strategy.engine {
-        "winws" => (
-            "winws.exe",
-            StrategyBuilder::build_flowseal_args_inner(
-                strategy.id,
-                bin_dir,
-                &lists_dir,
-                tunnel_mode,
-                "1024-65535",
-                "1024-65535",
-                None,
-            ),
-        ),
         "winws2" => {
-            let args = if strategy.id == "zapret2-ru-ultimate" {
+            let args = if strategy.category == "flowseal2" {
+                StrategyBuilder::build_flowseal2_args(bin_dir, strategy.filename, tunnel_mode)?
+            } else if strategy.id == "zapret2-ru-ultimate" {
                 StrategyBuilder::build_ultimate_args_with_auto(bin_dir, &lists_dir, None)
             } else if let Some(imported) = imported_strategies::find(strategy.id) {
                 let list_path = |name: &str| format!("lists/{name}");
@@ -396,12 +551,6 @@ impl ZapretLaunch {
     }
 }
 
-impl ZapretStrategy {
-    fn engine_is_winws1(&self) -> bool {
-        self.engine == "winws"
-    }
-}
-
 struct StrategyBuilder;
 
 impl StrategyBuilder {
@@ -421,568 +570,144 @@ impl StrategyBuilder {
         }
     }
 
-    fn build_flowseal_args_inner(
-        preset_id: &str,
+    fn build_flowseal2_args(
         bin_dir: &Path,
-        lists_dir: &Path,
+        filename: &str,
         mode: TunnelMode,
-        game_filter_tcp: &str,
-        game_filter_udp: &str,
-        auto: Option<&str>,
-    ) -> Vec<String> {
-        let is_game = mode == TunnelMode::GameMode;
-        let is_strict = mode == TunnelMode::Strict;
-
-        let game_tcp = StrategyBuilder::sanitize_port_spec(game_filter_tcp);
-        let game_udp = StrategyBuilder::sanitize_port_spec(game_filter_udp);
-
-        let wf_tcp = if is_game {
-            format!("--wf-tcp=80,443,2053,2083,2087,2096,8443,{}", game_tcp)
-        } else {
-            "--wf-tcp=80,443,2053,2083,2087,2096,8443".into()
-        };
-
-        let wf_udp = if is_game {
-            format!("--wf-udp=443,19294-19344,50000-65535,{}", game_udp)
-        } else {
-            "--wf-udp=443,19294-19344,50000-65535".into()
-        };
-
-        let b = |file: &str| {
-            let p = bin_dir.join(file);
-            if p.is_file() {
-                file.to_string()
-            } else {
-                p.to_string_lossy().replace('\\', "/")
-            }
-        };
-        let l = |file: &str| {
-            if bin_dir.join("lists").join(file).is_file() {
-                format!("lists/{}", file)
-            } else {
-                lists_dir.join(file).to_string_lossy().replace('\\', "/")
-            }
-        };
-
-        let mut args = match preset_id {
-            "flowseal-alt11" => vec![
-                wf_tcp.clone(),
-                wf_udp.clone(),
-                "--filter-udp=443".into(),
-                format!("--hostlist={}", l("list-general.txt")),
-                format!("--hostlist={}", l("list-general-user.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude-user.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude-user.txt")),
-                "--dpi-desync=fake".into(),
-                "--dpi-desync-repeats=11".into(),
-                format!("--dpi-desync-fake-quic={}", b("quic_initial_www_google_com.bin")),
-                "--new".into(),
-                "--filter-udp=19294-19344,50000-65535".into(),
-                "--dpi-desync=fake".into(),
-                "--dpi-desync-any-protocol=1".into(),
-                "--dpi-desync-cutoff=n4".into(),
-                format!("--dpi-desync-fake-discord={}", b("ACTIVE_DISCORD_UDP.bin")),
-                format!("--dpi-desync-fake-stun={}", b("ACTIVE_DISCORD_UDP.bin")),
-                format!("--dpi-desync-fake-unknown-udp={}", b("ACTIVE_DISCORD_UDP.bin")),
-                "--dpi-desync-repeats=6".into(),
-                "--new".into(),
-                "--filter-tcp=443,2053,2083,2087,2096,8443".into(),
-                format!("--hostlist-domains={}", StrategyBuilder::DISCORD_MEDIA_DOMAINS),
-                "--dpi-desync=fake,multisplit".into(),
-                "--dpi-desync-split-seqovl=681".into(),
-                "--dpi-desync-split-pos=1".into(),
-                "--dpi-desync-fooling=ts".into(),
-                "--dpi-desync-repeats=8".into(),
-                format!("--dpi-desync-split-seqovl-pattern={}", b("tls_clienthello_www_google_com.bin")),
-                format!("--dpi-desync-fake-tls={}", b("tls_clienthello_www_google_com.bin")),
-                "--new".into(),
-                "--filter-tcp=443".into(),
-                format!("--hostlist={}", l("list-google.txt")),
-                "--ip-id=zero".into(),
-                "--dpi-desync=fake,multisplit".into(),
-                "--dpi-desync-split-seqovl=681".into(),
-                "--dpi-desync-split-pos=1".into(),
-                "--dpi-desync-fooling=ts".into(),
-                "--dpi-desync-repeats=8".into(),
-                format!("--dpi-desync-split-seqovl-pattern={}", b("tls_clienthello_www_google_com.bin")),
-                format!("--dpi-desync-fake-tls={}", b("tls_clienthello_www_google_com.bin")),
-                "--new".into(),
-                "--filter-tcp=80,443".into(),
-                format!("--hostlist={}", l("list-general.txt")),
-                format!("--hostlist={}", l("list-general-user.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude-user.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude-user.txt")),
-                "--dpi-desync=fake,multisplit".into(),
-                "--dpi-desync-split-seqovl=664".into(),
-                "--dpi-desync-split-pos=1".into(),
-                "--dpi-desync-fooling=ts".into(),
-                "--dpi-desync-repeats=8".into(),
-                format!("--dpi-desync-split-seqovl-pattern={}", b("tls_clienthello_max_ru.bin")),
-                format!("--dpi-desync-fake-tls={}", b("stun2.bin")),
-                format!("--dpi-desync-fake-tls={}", b("tls_clienthello_max_ru.bin")),
-                format!("--dpi-desync-fake-http={}", b("tls_clienthello_max_ru.bin")),
-                "--new".into(),
-                "--filter-udp=443".into(),
-                format!("--ipset={}", l("ipset-all.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude-user.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude-user.txt")),
-                "--dpi-desync=fake".into(),
-                "--dpi-desync-repeats=11".into(),
-                format!("--dpi-desync-fake-quic={}", b("quic_initial_www_google_com.bin")),
-                "--new".into(),
-                "--filter-tcp=80,443,8443".into(),
-                format!("--ipset={}", l("ipset-all.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude-user.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude-user.txt")),
-                "--dpi-desync=fake,multisplit".into(),
-                "--dpi-desync-split-seqovl=664".into(),
-                "--dpi-desync-split-pos=1".into(),
-                "--dpi-desync-fooling=ts".into(),
-                "--dpi-desync-repeats=8".into(),
-                format!("--dpi-desync-split-seqovl-pattern={}", b("tls_clienthello_max_ru.bin")),
-                format!("--dpi-desync-fake-tls={}", b("stun2.bin")),
-                format!("--dpi-desync-fake-tls={}", b("tls_clienthello_max_ru.bin")),
-                format!("--dpi-desync-fake-http={}", b("tls_clienthello_max_ru.bin")),
-            ],
-            "flowseal-alt" => vec![
-                wf_tcp.clone(),
-                wf_udp.clone(),
-                "--filter-udp=443".into(),
-                format!("--hostlist={}", l("list-general.txt")),
-                format!("--hostlist={}", l("list-general-user.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude-user.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude-user.txt")),
-                "--dpi-desync=fake".into(),
-                "--dpi-desync-repeats=6".into(),
-                format!("--dpi-desync-fake-quic={}", b("quic_initial_www_google_com.bin")),
-                "--new".into(),
-                "--filter-udp=19294-19344,50000-65535".into(),
-                "--dpi-desync=fake".into(),
-                "--dpi-desync-any-protocol=1".into(),
-                "--dpi-desync-cutoff=n4".into(),
-                format!("--dpi-desync-fake-discord={}", b("ACTIVE_DISCORD_UDP.bin")),
-                format!("--dpi-desync-fake-stun={}", b("ACTIVE_DISCORD_UDP.bin")),
-                format!("--dpi-desync-fake-unknown-udp={}", b("ACTIVE_DISCORD_UDP.bin")),
-                "--dpi-desync-repeats=6".into(),
-                "--new".into(),
-                "--filter-tcp=443,2053,2083,2087,2096,8443".into(),
-                format!("--hostlist-domains={}", StrategyBuilder::DISCORD_MEDIA_DOMAINS),
-                "--dpi-desync=fake,multisplit".into(),
-                "--dpi-desync-split-pos=1".into(),
-                "--dpi-desync-repeats=6".into(),
-                "--dpi-desync-fooling=ts".into(),
-                format!("--dpi-desync-fake-tls={}", b("tls_clienthello_www_google_com.bin")),
-                "--new".into(),
-                "--filter-tcp=443".into(),
-                format!("--hostlist={}", l("list-google.txt")),
-                "--ip-id=zero".into(),
-                "--dpi-desync=fake,fakedsplit".into(),
-                "--dpi-desync-repeats=6".into(),
-                "--dpi-desync-fooling=ts".into(),
-                "--dpi-desync-fakedsplit-pattern=0x00".into(),
-                format!("--dpi-desync-fake-tls={}", b("tls_clienthello_www_google_com.bin")),
-                "--new".into(),
-                "--filter-tcp=80,443".into(),
-                format!("--hostlist={}", l("list-general.txt")),
-                format!("--hostlist={}", l("list-general-user.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude-user.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude-user.txt")),
-                "--dpi-desync=fake,fakedsplit".into(),
-                "--dpi-desync-repeats=6".into(),
-                "--dpi-desync-fooling=ts".into(),
-                "--dpi-desync-fakedsplit-pattern=0x00".into(),
-                format!("--dpi-desync-fake-tls={}", b("stun.bin")),
-                format!("--dpi-desync-fake-tls={}", b("tls_clienthello_www_google_com.bin")),
-                format!("--dpi-desync-fake-http={}", b("tls_clienthello_max_ru.bin")),
-                "--new".into(),
-                "--filter-udp=443".into(),
-                format!("--ipset={}", l("ipset-all.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude-user.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude-user.txt")),
-                "--dpi-desync=fake".into(),
-                "--dpi-desync-repeats=6".into(),
-                format!("--dpi-desync-fake-quic={}", b("quic_initial_www_google_com.bin")),
-                "--new".into(),
-                "--filter-tcp=80,443,8443".into(),
-                format!("--ipset={}", l("ipset-all.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude-user.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude-user.txt")),
-                "--dpi-desync=fake,fakedsplit".into(),
-                "--dpi-desync-repeats=6".into(),
-                "--dpi-desync-fooling=ts".into(),
-                "--dpi-desync-fakedsplit-pattern=0x00".into(),
-                format!("--dpi-desync-fake-tls={}", b("stun.bin")),
-                format!("--dpi-desync-fake-tls={}", b("tls_clienthello_www_google_com.bin")),
-                format!("--dpi-desync-fake-http={}", b("tls_clienthello_max_ru.bin")),
-            ],
-            "flowseal-fake-tls-auto" => vec![
-                wf_tcp.clone(),
-                wf_udp.clone(),
-                "--filter-udp=443".into(),
-                format!("--hostlist={}", l("list-general.txt")),
-                format!("--hostlist={}", l("list-general-user.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude-user.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude-user.txt")),
-                "--dpi-desync=fake".into(),
-                "--dpi-desync-repeats=11".into(),
-                format!("--dpi-desync-fake-quic={}", b("quic_initial_www_google_com.bin")),
-                "--new".into(),
-                "--filter-udp=19294-19344,50000-65535".into(),
-                "--dpi-desync=fake".into(),
-                "--dpi-desync-any-protocol=1".into(),
-                "--dpi-desync-cutoff=n4".into(),
-                format!("--dpi-desync-fake-discord={}", b("ACTIVE_DISCORD_UDP.bin")),
-                format!("--dpi-desync-fake-stun={}", b("ACTIVE_DISCORD_UDP.bin")),
-                format!("--dpi-desync-fake-unknown-udp={}", b("ACTIVE_DISCORD_UDP.bin")),
-                "--dpi-desync-repeats=6".into(),
-                "--new".into(),
-                "--filter-tcp=443,2053,2083,2087,2096,8443".into(),
-                format!("--hostlist-domains={}", StrategyBuilder::DISCORD_MEDIA_DOMAINS),
-                "--dpi-desync=fake,multidisorder".into(),
-                "--dpi-desync-split-pos=1,midsld".into(),
-                "--dpi-desync-repeats=11".into(),
-                "--dpi-desync-fooling=badseq".into(),
-                "--dpi-desync-fake-tls=0x00000000".into(),
-                "--dpi-desync-fake-tls=!".into(),
-                "--dpi-desync-fake-tls-mod=rnd,dupsid,sni=www.google.com".into(),
-                "--new".into(),
-                "--filter-tcp=443".into(),
-                format!("--hostlist={}", l("list-google.txt")),
-                "--ip-id=zero".into(),
-                "--dpi-desync=fake,multidisorder".into(),
-                "--dpi-desync-split-pos=1,midsld".into(),
-                "--dpi-desync-repeats=11".into(),
-                "--dpi-desync-fooling=badseq".into(),
-                "--dpi-desync-fake-tls=0x00000000".into(),
-                "--dpi-desync-fake-tls=!".into(),
-                "--dpi-desync-fake-tls-mod=rnd,dupsid,sni=www.google.com".into(),
-                "--new".into(),
-                "--filter-tcp=80,443".into(),
-                format!("--hostlist={}", l("list-general.txt")),
-                format!("--hostlist={}", l("list-general-user.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude-user.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude-user.txt")),
-                "--dpi-desync=fake,multidisorder".into(),
-                "--dpi-desync-split-pos=1,midsld".into(),
-                "--dpi-desync-repeats=11".into(),
-                "--dpi-desync-fooling=badseq".into(),
-                "--dpi-desync-fake-tls=0x00000000".into(),
-                "--dpi-desync-fake-tls=!".into(),
-                "--dpi-desync-fake-tls-mod=rnd,dupsid,sni=www.google.com".into(),
-                format!("--dpi-desync-fake-http={}", b("tls_clienthello_max_ru.bin")),
-                "--new".into(),
-                "--filter-udp=443".into(),
-                format!("--ipset={}", l("ipset-all.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude-user.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude-user.txt")),
-                "--dpi-desync=fake".into(),
-                "--dpi-desync-repeats=11".into(),
-                format!("--dpi-desync-fake-quic={}", b("quic_initial_www_google_com.bin")),
-                "--new".into(),
-                "--filter-tcp=80,443,8443".into(),
-                format!("--ipset={}", l("ipset-all.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude-user.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude-user.txt")),
-                "--dpi-desync=fake,multidisorder".into(),
-                "--dpi-desync-split-pos=1,midsld".into(),
-                "--dpi-desync-repeats=11".into(),
-                "--dpi-desync-fooling=badseq".into(),
-                "--dpi-desync-fake-tls=0x00000000".into(),
-                "--dpi-desync-fake-tls=!".into(),
-                "--dpi-desync-fake-tls-mod=rnd,dupsid,sni=www.google.com".into(),
-                format!("--dpi-desync-fake-http={}", b("tls_clienthello_max_ru.bin")),
-            ],
-            "flowseal-simple-fake" => vec![
-                wf_tcp.clone(),
-                wf_udp.clone(),
-                "--filter-udp=443".into(),
-                format!("--hostlist={}", l("list-general.txt")),
-                format!("--hostlist={}", l("list-general-user.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude-user.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude-user.txt")),
-                "--dpi-desync=fake".into(),
-                "--dpi-desync-repeats=6".into(),
-                format!("--dpi-desync-fake-quic={}", b("quic_initial_www_google_com.bin")),
-                "--new".into(),
-                "--filter-udp=19294-19344,50000-65535".into(),
-                "--dpi-desync=fake".into(),
-                "--dpi-desync-any-protocol=1".into(),
-                "--dpi-desync-cutoff=n4".into(),
-                format!("--dpi-desync-fake-discord={}", b("ACTIVE_DISCORD_UDP.bin")),
-                format!("--dpi-desync-fake-stun={}", b("ACTIVE_DISCORD_UDP.bin")),
-                format!("--dpi-desync-fake-unknown-udp={}", b("ACTIVE_DISCORD_UDP.bin")),
-                "--dpi-desync-repeats=6".into(),
-                "--new".into(),
-                "--filter-tcp=443,2053,2083,2087,2096,8443".into(),
-                format!("--hostlist-domains={}", StrategyBuilder::DISCORD_MEDIA_DOMAINS),
-                "--dpi-desync=fake".into(),
-                "--dpi-desync-repeats=6".into(),
-                "--dpi-desync-fooling=ts".into(),
-                format!("--dpi-desync-fake-tls={}", b("tls_clienthello_www_google_com.bin")),
-                "--new".into(),
-                "--filter-tcp=443".into(),
-                format!("--hostlist={}", l("list-google.txt")),
-                "--ip-id=zero".into(),
-                "--dpi-desync=hostfakesplit".into(),
-                "--dpi-desync-fooling=ts".into(),
-                "--dpi-desync-hostfakesplit-mod=host=www.google.com".into(),
-                "--new".into(),
-                "--filter-tcp=80,443".into(),
-                format!("--hostlist={}", l("list-general.txt")),
-                format!("--hostlist={}", l("list-general-user.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude-user.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude-user.txt")),
-                "--dpi-desync=fake".into(),
-                "--dpi-desync-repeats=6".into(),
-                "--dpi-desync-fooling=ts".into(),
-                format!("--dpi-desync-fake-tls={}", b("tls_clienthello_www_google_com.bin")),
-                format!("--dpi-desync-fake-http={}", b("tls_clienthello_max_ru.bin")),
-                "--new".into(),
-                "--filter-udp=443".into(),
-                format!("--ipset={}", l("ipset-all.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude-user.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude-user.txt")),
-                "--dpi-desync=fake".into(),
-                "--dpi-desync-repeats=6".into(),
-                format!("--dpi-desync-fake-quic={}", b("quic_initial_www_google_com.bin")),
-                "--new".into(),
-                "--filter-tcp=80,443,8443".into(),
-                format!("--ipset={}", l("ipset-all.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude-user.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude-user.txt")),
-                "--dpi-desync=fake".into(),
-                "--dpi-desync-repeats=6".into(),
-                "--dpi-desync-fooling=ts".into(),
-                format!("--dpi-desync-fake-tls={}", b("tls_clienthello_www_google_com.bin")),
-                format!("--dpi-desync-fake-http={}", b("tls_clienthello_max_ru.bin")),
-            ],
-            _ /* flowseal-general: the only id reaching here; unknown flowseal-* ids are rejected in resolve_strategy_args */ => vec![
-                wf_tcp.clone(),
-                wf_udp.clone(),
-                "--filter-udp=443".into(),
-                format!("--hostlist={}", l("list-general.txt")),
-                format!("--hostlist={}", l("list-general-user.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude-user.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude-user.txt")),
-                "--dpi-desync=fake".into(),
-                "--dpi-desync-repeats=6".into(),
-                format!("--dpi-desync-fake-quic={}", b("quic_initial_www_google_com.bin")),
-                "--new".into(),
-                "--filter-udp=19294-19344,50000-65535".into(),
-                "--dpi-desync=fake".into(),
-                "--dpi-desync-any-protocol=1".into(),
-                "--dpi-desync-cutoff=n4".into(),
-                format!("--dpi-desync-fake-discord={}", b("ACTIVE_DISCORD_UDP.bin")),
-                format!("--dpi-desync-fake-stun={}", b("ACTIVE_DISCORD_UDP.bin")),
-                format!("--dpi-desync-fake-unknown-udp={}", b("ACTIVE_DISCORD_UDP.bin")),
-                "--dpi-desync-repeats=6".into(),
-                "--new".into(),
-                "--filter-tcp=443,2053,2083,2087,2096,8443".into(),
-                format!("--hostlist-domains={}", StrategyBuilder::DISCORD_MEDIA_DOMAINS),
-                "--dpi-desync=multisplit".into(),
-                "--dpi-desync-split-seqovl=681".into(),
-                "--dpi-desync-split-pos=1".into(),
-                format!("--dpi-desync-split-seqovl-pattern={}", b("tls_clienthello_www_google_com.bin")),
-                "--new".into(),
-                "--filter-tcp=443".into(),
-                format!("--hostlist={}", l("list-google.txt")),
-                "--ip-id=zero".into(),
-                "--dpi-desync=multisplit".into(),
-                "--dpi-desync-split-seqovl=681".into(),
-                "--dpi-desync-split-pos=1".into(),
-                format!("--dpi-desync-split-seqovl-pattern={}", b("tls_clienthello_www_google_com.bin")),
-                "--new".into(),
-                "--filter-tcp=80,443".into(),
-                format!("--hostlist={}", l("list-general.txt")),
-                format!("--hostlist={}", l("list-general-user.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude-user.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude-user.txt")),
-                "--dpi-desync=multisplit".into(),
-                "--dpi-desync-split-seqovl=568".into(),
-                "--dpi-desync-split-pos=1".into(),
-                format!("--dpi-desync-split-seqovl-pattern={}", b("tls_clienthello_4pda_to.bin")),
-                "--new".into(),
-                "--filter-udp=443".into(),
-                format!("--ipset={}", l("ipset-all.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude-user.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude-user.txt")),
-                "--dpi-desync=fake".into(),
-                "--dpi-desync-repeats=6".into(),
-                format!("--dpi-desync-fake-quic={}", b("quic_initial_www_google_com.bin")),
-                "--new".into(),
-                "--filter-tcp=80,443,8443".into(),
-                format!("--ipset={}", l("ipset-all.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude.txt")),
-                format!("--hostlist-exclude={}", l("list-exclude-user.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude-user.txt")),
-                "--dpi-desync=multisplit".into(),
-                "--dpi-desync-split-seqovl=568".into(),
-                "--dpi-desync-split-pos=1".into(),
-            ],
-        };
-
-        // Auto-hostlist (design §3): into every TCP section gated
-        // on list-general, after its exclude lines. Runs before the
-        // game extension (its sections are ipset-based — out of
-        // scope) and before the STRICT filter below, which drops
-        // general blocks whole, auto lines included: STRICT stays
-        // free of auto by construction, as the design requires.
-        if let Some(auto_path) = auto {
-            args = StrategyBuilder::inject_auto_hostlist(args, auto_path);
-        }
-
-        // 1. If Game Mode is active, attach game port filtering and ACTIVE_GAME_UDP desync
-        // SECURITY (L-4): game port specs come from user settings — sanitize them
-        // like everywhere else so a malformed value cannot break engine startup.
-        let game_tcp = StrategyBuilder::sanitize_port_spec(game_filter_tcp);
-        let game_udp = StrategyBuilder::sanitize_port_spec(game_filter_udp);
-        if is_game {
-            args.extend([
-                "--new".into(),
-                format!("--filter-tcp={}", game_tcp),
-                format!("--ipset={}", l("ipset-all.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude-user.txt")),
-                "--dpi-desync=fake,fakedsplit".into(),
-                "--dpi-desync-repeats=6".into(),
-                "--dpi-desync-any-protocol=1".into(),
-                "--dpi-desync-cutoff=n4".into(),
-                "--dpi-desync-fooling=ts".into(),
-                "--dpi-desync-fakedsplit-pattern=0x00".into(),
-                format!("--dpi-desync-fake-tls={}", b("stun.bin")),
-                format!(
-                    "--dpi-desync-fake-tls={}",
-                    b("tls_clienthello_www_google_com.bin")
-                ),
-                format!("--dpi-desync-fake-http={}", b("tls_clienthello_max_ru.bin")),
-                format!("--dpi-desync-fake-unknown={}", b("stun.bin")),
-                format!(
-                    "--dpi-desync-fake-unknown={}",
-                    b("tls_clienthello_www_google_com.bin")
-                ),
-                "--new".into(),
-                format!("--filter-udp={}", game_udp),
-                format!("--ipset={}", l("ipset-all.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude.txt")),
-                format!("--ipset-exclude={}", l("ipset-exclude-user.txt")),
-                "--dpi-desync=fake".into(),
-                "--dpi-desync-repeats=12".into(),
-                "--dpi-desync-any-protocol=1".into(),
-                format!("--dpi-desync-fake-unknown-udp={}", b("ACTIVE_GAME_UDP.bin")),
-                "--dpi-desync-cutoff=n3".into(),
-            ]);
-        }
-
-        // 2. If Strict Split-Tunneling is active, bypass all other websites and ipset-all
-        if is_strict {
-            let mut filtered = Vec::new();
-            let mut current_block = Vec::new();
-            for arg in args {
-                if arg == "--new" {
-                    let has_general = current_block.iter().any(|a: &String| {
-                        a.contains("list-general") || a.contains("ipset-all.txt")
-                    });
-                    if !has_general {
-                        if !filtered.is_empty() {
-                            filtered.push("--new".to_string());
-                        }
-                        filtered.extend(current_block);
-                    }
-                    current_block = Vec::new();
-                } else if !arg.starts_with("--wf-tcp") && !arg.starts_with("--wf-udp") {
-                    current_block.push(arg);
-                }
-            }
-            if !current_block.is_empty() {
-                let has_general = current_block
-                    .iter()
-                    .any(|a: &String| a.contains("list-general") || a.contains("ipset-all.txt"));
-                if !has_general {
-                    if !filtered.is_empty() {
-                        filtered.push("--new".to_string());
-                    }
-                    filtered.extend(current_block);
-                }
-            }
-            let mut final_args = vec![wf_tcp.clone(), wf_udp.clone()];
-            final_args.extend(filtered);
-            args = final_args;
-        }
-
-        // 3. Ensure WinDivert root port filters are updated
-        if let Some(first) = args.first_mut() {
-            if first.starts_with("--wf-tcp") {
-                *first = wf_tcp;
-            }
-        }
-        if args.len() > 1 && args[1].starts_with("--wf-udp") {
-            args[1] = wf_udp;
-        }
-
-        args
+    ) -> Result<Vec<String>, Error> {
+        let profile_path = bin_dir.join("strategies").join("flowseal2").join(filename);
+        require_file(&profile_path)?;
+        let profile = std::fs::read_to_string(&profile_path)?;
+        Self::parse_flowseal2_batch_args(&profile, mode)
     }
 
-    /// Builds winws2 arguments for an imported kinlay0 strategy.
-    /// Pure: the caller resolves the filesystem-shaped inputs (the
-    /// auto-hostlist path and the list resolver, same shape as
-    /// branch 4's l()) so tests can pin the output.
-    ///
-    /// Layout mirrors the flagship: our standard root capture
-    /// filters, the three stock lua-init libraries the collection
-    /// loads (minus its blobs.lua — blobs are registered our way,
-    /// only the ones this strategy references), then the strategy's
-    /// profiles in the .bat's own order as --new=<slug> sections.
-    ///
-    /// Honest scope limits, same as the flagship: the split-tunnel
-    /// Lua modes do not reshape these lists (start_locked reports
-    /// the mode as not applied for imported ids), and the .bat
-    /// gamefilter sections are not carried over — the GUI's own
-    /// game sections belong to the Flowseal/Lua-preset builders.
-    ///
-    /// Auto-hostlist (design §3): with the setting on, the
-    /// domain_tls section — the TCP section gated on list-general —
-    /// gains --hostlist-auto after its exclude lines, like the
-    /// flagship's general sections. The QUIC section stays out:
-    /// the UDP failure detector is out of phase-1 scope there too.
+    /// Parse only the pinned winws2 command from an upstream profile. The batch
+    /// file is data, never executed by the Helper or passed to a shell.
+    fn parse_flowseal2_batch_args(
+        profile: &str,
+        mode: TunnelMode,
+    ) -> Result<Vec<String>, Error> {
+        let mut command = String::new();
+        let mut collecting = false;
+        let mut continued = false;
+
+        for line in profile.lines() {
+            if !collecting {
+                let lower = line.to_ascii_lowercase();
+                let Some(position) = lower.find("winws2.exe") else {
+                    continue;
+                };
+                let after_executable = line[position + "winws2.exe".len()..]
+                    .trim_start()
+                    .trim_start_matches('"')
+                    .trim_start();
+                let (part, has_more) = Self::strip_batch_continuation(after_executable);
+                command.push_str(part);
+                collecting = true;
+                continued = has_more;
+                if !continued {
+                    break;
+                }
+                continue;
+            }
+
+            let trimmed = line.trim();
+            if trimmed.is_empty()
+                || trimmed.starts_with("::")
+                || trimmed.to_ascii_lowercase().starts_with("rem ")
+            {
+                continue;
+            }
+            let (part, has_more) = Self::strip_batch_continuation(trimmed);
+            command.push(' ');
+            command.push_str(part);
+            continued = has_more;
+            if !continued {
+                break;
+            }
+        }
+
+        if !collecting || continued || command.trim().is_empty() {
+            return Err(Error::new(
+                ErrorKind::InvalidData,
+                "Flowseal 2 profile has no complete winws2 command",
+            ));
+        }
+
+        for (variable, value) in [
+            ("%LUA%", "lua/"),
+            ("%LISTS%", "lists/"),
+            ("%GameFilterTCP%", "1024-65535"),
+            ("%GameFilterUDP%", "1024-65535"),
+        ] {
+            command = command.replace(variable, value);
+        }
+        if command.contains('%') {
+            return Err(Error::new(
+                ErrorKind::InvalidData,
+                "Flowseal 2 profile contains an unsupported batch variable",
+            ));
+        }
+
+        let mut args = Self::split_windows_command_line(&command)?;
+        if args.is_empty() || args.iter().any(|arg| !arg.starts_with("--")) {
+            return Err(Error::new(
+                ErrorKind::InvalidData,
+                "Flowseal 2 profile contains an invalid winws2 argument",
+            ));
+        }
+
+        if mode == TunnelMode::Strict {
+            args.retain(|arg| !arg.contains("list-general") && !arg.contains("ipset-all.txt"));
+        }
+        Ok(args)
+    }
+
+    fn strip_batch_continuation(line: &str) -> (&str, bool) {
+        let trimmed = line.trim_end();
+        if let Some(part) = trimmed.strip_suffix('^') {
+            (part.trim_end(), true)
+        } else {
+            (trimmed, false)
+        }
+    }
+
+    fn split_windows_command_line(command: &str) -> Result<Vec<String>, Error> {
+        let mut args = Vec::new();
+        let mut current = String::new();
+        let mut quoted = false;
+        let mut token_started = false;
+
+        for character in command.chars() {
+            match character {
+                '"' => {
+                    quoted = !quoted;
+                    token_started = true;
+                }
+                value if value.is_whitespace() && !quoted => {
+                    if token_started {
+                        args.push(std::mem::take(&mut current));
+                        token_started = false;
+                    }
+                }
+                value => {
+                    current.push(value);
+                    token_started = true;
+                }
+            }
+        }
+
+        if quoted {
+            return Err(Error::new(
+                ErrorKind::InvalidData,
+                "Flowseal 2 profile has unmatched command-line quotes",
+            ));
+        }
+        if token_started {
+            args.push(current);
+        }
+        Ok(args)
+    }
 
     fn build_imported_args(
         imported: &imported_strategies::ImportedStrategy,
@@ -1450,37 +1175,64 @@ mod tests {
     #[test]
     fn catalog_contains_all_builtin_gui_profiles() {
         let items = strategies();
-        assert_eq!(items.len(), 41);
-        assert_eq!(items.iter().filter(|s| s.engine == "winws").count(), 5);
-        assert_eq!(
-            items
-                .iter()
-                .filter(|s| s.id.starts_with("kinlay0-"))
-                .count(),
-            26
-        );
-        assert_eq!(
-            items
-                .iter()
-                .filter(|s| s.engine == "winws2" && !s.id.starts_with("kinlay0-"))
-                .count(),
-            10
-        );
+        assert_eq!(items.len(), 62);
+        assert_eq!(items.iter().filter(|s| s.category == "flowseal2").count(), 26);
+        assert_eq!(items.iter().filter(|s| s.id.starts_with("kinlay0-")).count(), 26);
+        assert_eq!(items.iter().filter(|s| s.engine == "winws2").count(), 62);
+        assert!(items.iter().all(|strategy| strategy.engine == "winws2"));
+        for id in [
+            "flowseal-alt",
+            "flowseal-alt11",
+            "flowseal-general",
+            "flowseal-fake-tls-auto",
+            "flowseal-simple-fake",
+        ] {
+            assert!(items.iter().any(|strategy| strategy.id == id), "missing stable ID {id}");
+        }
     }
 
     #[test]
-    fn flowseal_and_lua_profiles_use_their_own_engine_cli() {
-        let flowseal = StrategyBuilder::build_flowseal_args_inner(
-            "flowseal-alt",
-            Path::new("."),
-            Path::new("./lists"),
-            TunnelMode::Full,
-            "1024-65535",
-            "1024-65535",
-            None,
-        );
-        assert!(flowseal.iter().any(|a| a.starts_with("--dpi-desync=")));
-        assert!(!flowseal.iter().any(|a| a.starts_with("--lua-desync=")));
+    fn flowseal2_profiles_parse_to_winws2_arguments() {
+        let profile = r#"
+@echo off
+start "zapret: %~n0" /min "%BIN%winws2.exe" --wf-tcp-out=80,443,%GameFilterTCP% ^
+
+--lua-init=@"%LUA%blobs.lua" ^
+--hostlist="%LISTS%list-general.txt" ^
+--ipset="%LISTS%ipset-all.txt" ^
+--hostlist="%LISTS%list-google.txt"
+"#;
+        let args = StrategyBuilder::parse_flowseal2_batch_args(profile, TunnelMode::Full).unwrap();
+        assert!(args.iter().any(|arg| arg == "--wf-tcp-out=80,443,1024-65535"));
+        assert!(args.iter().any(|arg| arg == "--lua-init=@lua/blobs.lua"));
+        assert!(args.iter().any(|arg| arg == "--hostlist=lists/list-general.txt"));
+        assert!(args.iter().any(|arg| arg == "--hostlist=lists/list-google.txt"));
+        assert!(!args.iter().any(|arg| arg.contains("winws.exe")));
+    }
+
+    #[test]
+    fn strict_split_flowseal2_removes_general_lists_but_keeps_specialized_lists() {
+        let profile = r#"
+start "zapret" /min "%BIN%winws2.exe" --wf-tcp-out=80,443 ^
+--hostlist="%LISTS%list-general.txt" ^
+--hostlist="%LISTS%list-general-user.txt" ^
+--ipset="%LISTS%ipset-all.txt" ^
+--hostlist="%LISTS%list-google.txt"
+"#;
+        let args = StrategyBuilder::parse_flowseal2_batch_args(profile, TunnelMode::Strict).unwrap();
+        assert!(!args.iter().any(|arg| arg.contains("list-general")));
+        assert!(!args.iter().any(|arg| arg.contains("ipset-all.txt")));
+        assert!(args.iter().any(|arg| arg == "--hostlist=lists/list-google.txt"));
+    }
+
+    #[test]
+    fn flowseal2_parser_rejects_profiles_without_winws2() {
+        let profile = r#"start "zapret" /min "%BIN%winws.exe" --wf-tcp=80"#;
+        assert!(StrategyBuilder::parse_flowseal2_batch_args(profile, TunnelMode::Full).is_err());
+    }
+
+    #[test]
+    fn lua_profiles_use_the_winws2_lua_cli() {
         let lua = StrategyBuilder::build_lua_preset_args(
             TunnelMode::Full,
             "1024-65535",
@@ -1497,37 +1249,9 @@ mod tests {
     }
 
     #[test]
-    fn strict_split_flowseal_keeps_only_specialized_list_sections() {
-        for strategy in FLOWSEAL {
-            let args = StrategyBuilder::build_flowseal_args_inner(
-                strategy.id,
-                Path::new("."),
-                Path::new("./lists"),
-                TunnelMode::Strict,
-                "1024-65535",
-                "1024-65535",
-                None,
-            );
-
-            assert!(
-                !args.iter().any(|arg| arg.contains("list-general")),
-                "{} retained the general hostlist in STRICT SPLIT",
-                strategy.id,
-            );
-            assert!(
-                !args.iter().any(|arg| arg.contains("ipset-all.txt")),
-                "{} retained ipset-all in STRICT SPLIT",
-                strategy.id,
-            );
-            assert!(args.iter().any(|arg| arg.starts_with("--wf-tcp=")));
-            assert!(args.iter().any(|arg| arg.starts_with("--wf-udp=")));
-        }
-    }
-
-    #[test]
     fn split_mode_capabilities_are_limited_to_flowseal_and_builtin_lua() {
         let metadata = strategy_info();
-        for strategy in FLOWSEAL.iter().chain(LUA_STRATEGIES.iter()) {
+        for strategy in FLOWSEAL2.iter().chain(LUA_STRATEGIES.iter()) {
             assert!(
                 metadata
                     .iter()
