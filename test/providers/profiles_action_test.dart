@@ -347,6 +347,25 @@ void main() {
       );
     }
 
+    test('refresh preserves latest local ProfileOverrides when invoked with stale profile', () async {
+      final profile = subscription().copyWith(
+        overrides: const ProfileOverrides(additionalSettingsYaml: 'geodata-mode: false'),
+      );
+      final (action, _) = host(profile, ['ok']);
+      final latestOverrides = profile.overrides.copyWith(
+        additionalSettingsYaml: 'geodata-mode: true',
+      );
+      container.read(profilesProvider.notifier).put(
+        profile.copyWith(overrides: latestOverrides),
+      );
+
+      await action.updateProfile(profile);
+
+      expect(container.read(profilesProvider).single.overrides, latestOverrides);
+      expect(container.read(profilesProvider).single.overrides.additionalSettingsYaml,
+          'geodata-mode: true');
+    });
+
     test('retries a transient failure with backoff, then applies', () async {
       final profile = subscription();
       final (action, setupAction) = host(profile, [
