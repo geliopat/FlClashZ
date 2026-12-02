@@ -1,6 +1,7 @@
 import 'package:fl_clash/ui/button.dart';
 import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
+import 'package:fl_clash/ui/segmented_control.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fl_clash/widgets/record.dart';
 import 'package:material_ui/material_ui.dart';
@@ -177,6 +178,40 @@ void main() {
     await tester.tap(find.byTooltip('Status'));
     await tester.tap(find.text('Restart'));
     expect(taps, 2);
+
+    await tester.pumpWidget(app(defaultMaterialAppearance));
+    expect(find.byType(LocalMaterialPane), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('segmented controls use button material and keep selection interactive', (tester) async {
+    var selected = 'one';
+    Widget app(MaterialAppearance appearance) => MaterialApp(
+      theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
+      home: Scaffold(
+        body: StatefulBuilder(
+          builder: (context, setState) => SegmentedControl<String>(
+            segments: const [('one', 'One'), ('two', 'Two')],
+            value: selected,
+            onChanged: (value) => setState(() => selected = value),
+          ),
+        ),
+      ),
+    );
+
+    final appearance = decodeMaterialAppearance({
+      'button': {'effect': 'acrylic', 'opacity': .3, 'blur': 8},
+    });
+    await tester.pumpWidget(app(appearance));
+    final panes = tester.widgetList<LocalMaterialPane>(
+      find.byType(LocalMaterialPane),
+    );
+    expect(panes, hasLength(1));
+    expect(panes.single.appearance, appearance.button);
+
+    await tester.tap(find.text('Two'));
+    await tester.pumpAndSettle();
+    expect(selected, 'two');
 
     await tester.pumpWidget(app(defaultMaterialAppearance));
     expect(find.byType(LocalMaterialPane), findsNothing);
