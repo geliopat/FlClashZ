@@ -7,6 +7,8 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
+import 'package:fl_clash/ui/sheet.dart';
 import 'package:fl_clash/views/profiles/preview.dart';
 import 'package:fl_clash/views/profiles/profiles.dart';
 import 'package:fl_clash/views/proxies/providers.dart';
@@ -31,7 +33,11 @@ Future<bool> syncProfile(WidgetRef ref, Profile profile) async {
 }
 
 void showProfileDetailSheet(BuildContext context) {
-  showSheet<void>(context: context, builder: (_) => const ProfileDetailSheet());
+  showSheet<void>(
+    context: context,
+    props: const SheetProps(materialSurface: AppearanceSurface.menu),
+    builder: (_) => const ProfileDetailSheet(),
+  );
 }
 
 void showProfilesSheet(BuildContext context) {
