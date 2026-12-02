@@ -200,18 +200,23 @@ void main() {
     );
 
     await revealSection(tester, 'theme-primary-color');
-    final swatchesCard = inSection(
-      'theme-primary-color',
-      find.byType(CardSurface),
-    );
-    expect(swatchesCard, findsOneWidget);
-    final swatchesPane = tester.widget<LocalMaterialPane>(
-      find.descendant(
-        of: swatchesCard,
-        matching: find.byType(LocalMaterialPane),
-      ),
-    );
-    expect(swatchesPane.appearance, initial.card);
+    void expectCardMaterial(String sectionKey) {
+      final cards = inSection(sectionKey, find.byType(CardSurface));
+      expect(cards, findsWidgets);
+      for (final card in cards.evaluate()) {
+        final pane = find.descendant(
+          of: find.byWidget(card),
+          matching: find.byType(LocalMaterialPane),
+        );
+        expect(pane, findsOneWidget);
+        expect(
+          tester.widget<LocalMaterialPane>(pane).appearance,
+          initial.card,
+        );
+      }
+    }
+
+    expectCardMaterial('theme-primary-color');
 
     final addButton = inSection(
       'theme-primary-color',
@@ -227,32 +232,10 @@ void main() {
     expect(addPane.appearance, initial.button);
 
     await revealSection(tester, 'theme-text-scale');
-    final scaleCard = inSection(
-      'theme-text-scale',
-      find.byType(CardSurface),
-    );
-    expect(scaleCard, findsOneWidget);
-    final scalePane = tester.widget<LocalMaterialPane>(
-      find.descendant(
-        of: scaleCard,
-        matching: find.byType(LocalMaterialPane),
-      ),
-    );
-    expect(scalePane.appearance, initial.card);
+    expectCardMaterial('theme-text-scale');
 
     await revealSection(tester, 'theme-font-family');
-    final fontCard = inSection(
-      'theme-font-family',
-      find.byType(CardSurface),
-    );
-    expect(fontCard, findsOneWidget);
-    final fontPane = tester.widget<LocalMaterialPane>(
-      find.descendant(
-        of: fontCard,
-        matching: find.byType(LocalMaterialPane),
-      ),
-    );
-    expect(fontPane.appearance, initial.card);
+    expectCardMaterial('theme-font-family');
     expect(tester.takeException(), isNull);
   });
 
