@@ -17,6 +17,8 @@ import 'snap_sheet.dart';
 class SheetProps {
   final Color? backgroundColor;
 
+  /// Optional surface material for desktop side sheets opened with [showSheet].
+  /// Bottom sheets and form sheets keep their existing surfaces.
   final AppearanceSurface? materialSurface;
 
   final List<double> detents;
