@@ -1,23 +1,23 @@
-import 'package:fl_clash/ui/material_appearance.dart';
 import 'dart:async';
 import 'dart:math';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
-import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/action.dart';
+import 'package:fl_clash/providers/appearance.dart';
+import 'package:fl_clash/providers/config.dart';
+import 'package:fl_clash/providers/material_appearance.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/providers/window_material.dart';
-import 'package:fl_clash/providers/appearance.dart';
-import 'package:fl_clash/providers/material_appearance.dart';
 import 'package:fl_clash/ui/hover_glow.dart';
-import 'package:window/window.dart' show WindowEffect;
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/views/font_family.dart';
 import 'package:fl_clash/widgets/widgets.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:window/window.dart' show WindowEffect;
 
 class ThemeView extends StatelessWidget {
   const ThemeView({super.key});
