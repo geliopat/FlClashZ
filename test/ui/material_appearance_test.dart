@@ -379,12 +379,13 @@ void main() {
       tester.element(find.text('Confirm action')),
     ).style!;
     final confirmForeground = confirmStyle.foregroundColor!.resolve({});
+    expect(confirmForeground, isNotNull);
     final confirmBackground = estimatedBackdrop(
       scheme,
       paneColor(panes[2].color, scheme, appearance.button!),
     );
     expect(
-      foregroundContrast(confirmForeground, confirmBackground),
+      foregroundContrast(confirmForeground!, confirmBackground),
       greaterThanOrEqualTo(4.5),
     );
 
