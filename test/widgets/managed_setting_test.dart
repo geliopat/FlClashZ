@@ -7,6 +7,7 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/context_menu.dart';
 import 'package:fl_clash/ui/list.dart' as app_ui;
 import 'package:fl_clash/views/config/general.dart';
+import 'package:fl_clash/views/config/additional_mihomo_settings.dart';
 import 'package:fl_clash/views/proxies/setting.dart';
 import 'package:fl_clash/views/theme.dart';
 import 'package:fl_clash/widgets/managed_setting.dart';
@@ -746,6 +747,91 @@ void main() {
         container.read(proxiesStyleSettingProvider).layout,
         ProxiesLayout.tight,
       );
+    },
+  );
+
+
+  testManagedWidgets(
+    'inherited additional Mihomo settings ask before local takeover',
+    (tester) async {
+      const managed = Profile(
+        id: 61,
+        label: 'Managed',
+        type: ProfileType.url,
+        autoUpdateDuration: Duration.zero,
+      );
+      container = ProviderContainer(
+        overrides: [
+          profilesProvider.overrideWith(() => TestProfiles([managed])),
+          currentProfileIdProvider.overrideWithBuild((_, _) => managed.id),
+        ],
+      );
+      activeContainer = container;
+      globalState.container = container;
+      container.read(viewSizeProvider.notifier).value = const Size(1000, 1000);
+      container.read(yamlSectionSourcesProvider.notifier).set(
+        yamlSectionSourcesOf(
+          managed.id,
+          {'tun': {'endpoint-independent-nat': false}},
+        ),
+      );
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: TestApp(
+            child: Consumer(
+              builder: (context, ref, _) =>
+                  AdditionalMihomoEditor(
+                    profileId: managed.id,
+                    section: AdditionalMihomoSection.tun,
+                  ).buildPage(context, ref),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final row = find.widgetWithText(
+        ListTile,
+        'tun.endpoint-independent-nat',
+      );
+      expect(row, findsOneWidget);
+
+      Future<Map<String, Object>> saved() async =>
+          decodeAdditionalSettings(
+            container
+                .read(profilesProvider)
+                .getProfile(managed.id)!
+                .overrides
+                .additionalSettingsYaml,
+          );
+
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.text('Managed by your provider'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(await saved(), isEmpty);
+      expect(find.byType(SimpleDialog), findsNothing);
+
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Change'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SimpleDialog), findsOneWidget);
+      await tester.tap(find.text('enabled'));
+      await tester.pumpAndSettle();
+      expect(
+        await saved(),
+        {'tun.endpoint-independent-nat': true},
+      );
+
+      await tester.tap(row, buttons: kSecondaryButton);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hand back to provider'));
+      await tester.pumpAndSettle();
+      expect(await saved(), isEmpty);
     },
   );
 
