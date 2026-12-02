@@ -60,11 +60,9 @@ class RecordListItem extends StatelessWidget {
     final level = context.raisedSurfaceLevel;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: level.colorOf(context.colorScheme),
-          shape: shape,
-        ),
+      child: CardSurface(
+        color: level.colorOf(context.colorScheme),
+        radius: AppRadius.xl,
         child: Material(
           type: MaterialType.transparency,
           child: SurfaceScope(
