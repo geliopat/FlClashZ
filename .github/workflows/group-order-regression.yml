@@ -55,7 +55,7 @@ concurrency:
 
 jobs:
   flowseal2-package:
-    if: "${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[flowseal2]') }}"
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[flowseal2]') }}
     name: Targeted Flowseal 2 package validation
     runs-on: windows-2022
     timeout-minutes: 35
@@ -135,7 +135,7 @@ jobs:
           Write-Host 'Flowseal 2 package, profile catalog, retired-engine cleanup and user-list preservation checks passed.'
 
   windows:
-    if: "${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[flowseal2]') }}"
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[flowseal2]') }}
     runs-on: windows-2022
     timeout-minutes: 20
     steps:
