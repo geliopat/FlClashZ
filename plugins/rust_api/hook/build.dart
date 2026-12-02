@@ -5,8 +5,11 @@ import 'package:flutter_rust_bridge_hooks/flutter_rust_bridge_hooks.dart';
 
 void main(List<String> args) async {
   await build(args, (input, output) async {
-    if (input.userDefines['build_assets'] == false) {
-      stdout.writeln('Skipping the Rust build: user-define build_assets=false');
+    if (input.userDefines['build_assets'] == false ||
+        Platform.environment['FLCLASH_SKIP_NATIVE_ASSETS'] == 'true') {
+      stdout.writeln(
+        'Skipping the Rust build: native assets disabled for this run',
+      );
       return;
     }
     await FlutterRustBridgeNativeAssetsBuilder(
