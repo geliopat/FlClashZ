@@ -2,6 +2,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/state.dart';
@@ -28,6 +29,18 @@ Group _group(String name, List<String> proxies, {String? now}) => Group(
   testUrl: _testUrl,
   all: [for (final proxy in proxies) Proxy(name: proxy, type: 'ss')],
 );
+
+class _RecordingProxiesAction extends ProxiesAction {
+  final delayRequests = <({String groupName, String? testUrl})>[];
+
+  @override
+  void build() {}
+
+  @override
+  Future<void> proxyDelayTest(Proxy proxy, [String? testUrl]) async {
+    delayRequests.add((groupName: proxy.name, testUrl: testUrl));
+  }
+}
 
 class _CompactIps extends OutboundIpProbe {
   final watched = <String>{};
@@ -66,6 +79,7 @@ void main() {
         ),
         coreStatusProvider.overrideWithBuild((_, _) => CoreStatus.connected),
         outboundIpProbeProvider.overrideWith(_CompactIps.new),
+        proxiesActionProvider.overrideWith(_RecordingProxiesAction.new),
       ],
     );
     globalState.container = container;
@@ -159,6 +173,53 @@ void main() {
     await tester.pump();
     expect(name('Node'), findsNothing);
     expect(find.text('87 ms'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('compact group flags come from the selected outbound metadata', (tester) async {
+    container.read(groupsProvider.notifier).value = [
+      Group(
+        type: GroupType.Selector,
+        name: 'Auto',
+        hidden: false,
+        now: 'HK-01',
+        testUrl: _testUrl,
+        all: [Proxy(name: 'HK-01', type: 'ss', serverDescription: '🇭🇰 Hong Kong')],
+      ),
+    ];
+    await pumpCard(tester, density: DashboardDensity.mobile,
+      card: const CompactServerGroupsCard());
+
+    final flags = tester.widgetList<CountryFlag>(find.byType(CountryFlag)).toList();
+    expect(flags, hasLength(1));
+    expect(flags.single.countryCode, 'HK');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('compact rows preserve group picking and manual delay testing', (tester) async {
+    container.read(groupsProvider.notifier).value = [
+      _group('Auto', ['HK-01'], now: 'HK-01'),
+      _group('Media', ['JP-01'], now: 'JP-01'),
+    ];
+    container.read(delayDataSourceProvider.notifier).value = {
+      _testUrl: {'HK-01': 48, 'JP-01': 92},
+    };
+    await pumpCard(tester, density: DashboardDensity.mobile,
+      card: const CompactServerGroupsCard());
+
+    await tester.tap(name('Media'));
+    await tester.pumpAndSettle();
+    expect(container.read(currentProfileProvider)!.currentGroupName, 'Media');
+    expect(find.byType(ProxiesView), findsOneWidget);
+    Navigator.of(tester.element(find.byType(ProxiesView))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('92 ms'));
+    final action = container.read(proxiesActionProvider.notifier)
+        as _RecordingProxiesAction;
+    expect(action.delayRequests, [
+      (groupName: 'Media', testUrl: _testUrl),
+    ]);
     expect(tester.takeException(), isNull);
   });
 
