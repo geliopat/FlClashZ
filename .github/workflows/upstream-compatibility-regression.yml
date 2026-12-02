@@ -53,7 +53,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.47.6'
+          flutter-version: '3.50.1'
           cache: true
 
       - name: Install locked Flutter dependencies
@@ -64,6 +64,15 @@ jobs:
 
       - name: Subscription download wiring
         run: flutter test --timeout 2m --plain-name "a download" test/common/request_test.dart
+
+      - name: HTTP/2 transport error classification
+        run: flutter test --timeout 2m test/common/app_localizations_test.dart
+
+      - name: Request adapter initialization
+        run: flutter test --timeout 2m --plain-name "getFileResponseForUrl" test/common/request_test.dart
+
+      - name: Windows restart handoff
+        run: flutter test --timeout 2m --plain-name "a restart" test/providers/system_action_test.dart
 
       - name: Rule Provider refresh
         run: flutter test --timeout 2m --plain-name "refreshRuleProviders" test/providers/proxies_action_test.dart

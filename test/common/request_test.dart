@@ -98,6 +98,12 @@ void main() {
   });
 
   test('getFileResponseForUrl propagates the typed DioException', () async {
+    globalState.packageInfo = PackageInfo(
+      appName: 'FlClashZ',
+      packageName: 'com.follow.clashx',
+      version: '1.2.0',
+      buildNumber: '1',
+    );
     await expectLater(
       request.getFileResponseForUrl('http://127.0.0.1/anything'),
       throwsA(

@@ -36,7 +36,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  FLUTTER_VERSION: '3.47.6'
+  FLUTTER_VERSION: '3.50.1'
   GO_VERSION: '1.27.1'
   # Do not read or populate shared caches while executing a different candidate.
   BUILD_MODE: ${{ (inputs.candidate_ref != '' && inputs.candidate_ref != github.sha && 'clean') || inputs.build_mode || 'fast' }}
