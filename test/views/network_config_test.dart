@@ -10,6 +10,7 @@ import 'package:fl_clash/ui/title_badge.dart';
 import 'package:fl_clash/views/config/network.dart';
 import 'package:fl_clash/views/config/tun.dart';
 import 'package:fl_clash/widgets/config_item.dart';
+import 'package:fl_clash/widgets/managed_setting.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -300,10 +301,8 @@ void main() {
         expect(state.tunOverride.dnsHijack, ['127.0.0.1:53']);
 
         final mode = find.byKey(const ValueKey('protected-dns-mode'));
-        final modeRow = tester.widget<ListItem>(
-          find.descendant(of: mode, matching: find.byType(ListItem)),
-        );
-        expect(modeRow.onTap, isNull);
+        final modeBadge = tester.widget<TitleBadge>(mode);
+        expect(modeBadge.badge, isA<SettingLock>());
         expect(find.text('hijack'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
