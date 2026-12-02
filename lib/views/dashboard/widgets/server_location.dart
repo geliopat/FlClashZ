@@ -382,7 +382,7 @@ class _CompactGroupRow extends ConsumerWidget {
     final balancer = terminal == GroupType.LoadBalance;
     final fixed = connected && name.isNotEmpty && terminal == null;
     final resolved = connected && (fixed || balancer);
-    final flag = fixed ? name.flagCountryCode : null;
+    final flag = fixed ? serverFlagCode(group, name, leaf) : null;
     final delay = !resolved ? null : ref.watch(delayProvider(proxyName: group.name, testUrl: group.testUrl));
     final phase = !resolved ? null : ref.watch(delayTestPhaseProvider(proxyName: group.name, testUrl: group.testUrl));
     final canTest = resolved && phase == null;
