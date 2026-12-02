@@ -17,8 +17,10 @@ on:
       - '.github/workflows/group-order-regression.yml'
       - 'lib/manager/window_manager.dart'
       - 'lib/views/proxies/proxies.dart'
+      - 'lib/views/proxies/card.dart'
       - 'test/manager/window_manager_test.dart'
       - 'test/views/proxy_group_order_test.dart'
+      - 'test/widgets/proxy_card_oneline_test.dart'
   workflow_dispatch:
 
 permissions:
