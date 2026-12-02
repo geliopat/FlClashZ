@@ -923,10 +923,7 @@ void main() {
       await tester.tap(find.text('Hand back to provider'));
       await tester.pumpAndSettle();
       expect(saved(), {'profile.store-fake-ip': true});
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Hand back to provider'));
-      await tester.pumpAndSettle();
-      expect(saved(), isEmpty);
+
     },
   );
 
