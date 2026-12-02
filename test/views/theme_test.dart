@@ -205,7 +205,7 @@ void main() {
       expect(cards, findsWidgets);
       for (final card in cards.evaluate()) {
         final panes = find.descendant(
-          of: find.byWidget(card),
+          of: find.byWidget(card.widget),
           matching: find.byType(LocalMaterialPane),
         );
         expect(panes, findsWidgets);
