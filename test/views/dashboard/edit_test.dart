@@ -2,6 +2,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/views/dashboard/dashboard.dart';
 import 'package:fl_clash/views/dashboard/edit.dart';
@@ -139,6 +140,7 @@ void main() {
     'dashboard editor add buttons use the configured button material',
     (tester) async {
       final appearance = decodeMaterialAppearance({
+        'card': {'effect': 'acrylic', 'opacity': 0, 'blur': 18, 'tint': .5},
         'button': {'effect': 'micaAlt', 'opacity': .35},
       });
       await pumpEditor(
@@ -160,6 +162,20 @@ void main() {
       expect(pane.appearance, appearance.button);
       final colorScheme = Theme.of(tester.element(addButton)).colorScheme;
       expect(pane.color, colorScheme.primary);
+
+      final addRowCard = find
+          .ancestor(of: addButton, matching: find.byType(CardSurface))
+          .first;
+      final cardPaneFinder = find
+          .descendant(
+            of: addRowCard,
+            matching: find.byType(LocalMaterialPane),
+          )
+          .first;
+      final cardPane = tester.widget<LocalMaterialPane>(cardPaneFinder);
+      expect(cardPane.appearance, appearance.card);
+      expect(cardPane.appearance.opacity, 0);
+      expect(cardPane.appearance.blur, 18);
 
       await tester.tap(addButton);
       await settle(tester);

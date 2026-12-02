@@ -8,6 +8,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/zapret_components.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -342,22 +343,30 @@ class _Pill extends StatelessWidget {
         child: content,
       );
     }
+    final appearance = MaterialAppearanceTheme.of(context)
+        ?.pane(AppearanceSurface.button);
+    final usesMaterial = appearance != null &&
+        appearance.effect != MaterialEffect.none;
     return Tooltip(
       message: link,
       child: FocusRing(
         shape: AppShape.full,
         standsOff: true,
-        child: Material(
+        child: ButtonMaterialSurface(
           color: color,
           shape: AppShape.full,
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            mouseCursor: clickableCursor,
-            customBorder: AppShape.full,
-            hoverColor: foregroundColor.withValues(alpha: 0.08),
-            focusColor: foregroundColor.withValues(alpha: 0.12),
-            onTap: () => dialogs.openUrl(link),
-            child: content,
+          child: Material(
+            color: usesMaterial ? Colors.transparent : color,
+            shape: AppShape.full,
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              mouseCursor: clickableCursor,
+              customBorder: AppShape.full,
+              hoverColor: foregroundColor.withValues(alpha: 0.08),
+              focusColor: foregroundColor.withValues(alpha: 0.12),
+              onTap: () => dialogs.openUrl(link),
+              child: content,
+            ),
           ),
         ),
       ),

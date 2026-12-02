@@ -6,6 +6,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/button.dart';
+import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
@@ -561,14 +562,16 @@ class _AddRow extends StatelessWidget {
     final colors = DashboardColors.of(context);
     final label = item.label(context);
     final description = item.description(context);
-    return Container(
-      height: _rowHeight,
-      padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 8, 0),
-      decoration: ShapeDecoration(
-        color: colors.card.withValues(alpha: 0.55),
-        shape: AppShape.all(DashboardCorner.mobileBlock),
-      ),
-      child: Row(
+    return CardSurface(
+      color: colors.card.withValues(alpha: 0.55),
+      radius: AppRadius.all(DashboardCorner.mobileBlock),
+      shape: AppShape.all(DashboardCorner.mobileBlock),
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(
+        height: _rowHeight,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 8, 0),
+          child: Row(
         spacing: 12,
         children: [
           _RoundButton(
@@ -614,7 +617,9 @@ class _AddRow extends StatelessWidget {
               ],
             ),
           ),
-        ],
+          ],
+          ),
+        ),
       ),
     );
   }

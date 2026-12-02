@@ -8,6 +8,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/list.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/views/about.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,7 +46,7 @@ void main() {
     addTearDown(container.dispose);
   });
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(WidgetTester tester, {ThemeData? theme}) async {
     tester.view.physicalSize = const Size(600, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -53,7 +54,11 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const TestApp(locale: Locale('en'), child: AboutView()),
+        child: TestApp(
+          theme: theme,
+          locale: const Locale('en'),
+          child: const AboutView(),
+        ),
       ),
     );
     await tester.pump();
@@ -140,6 +145,28 @@ void main() {
       expect(find.descendant(of: row, matching: find.text(address)), findsOneWidget);
       expect(tester.widget<DecorationListItem>(row).onPressed, isNotNull);
     }
+  });
+
+  testWidgets('version link pills use independent button material', (
+    tester,
+  ) async {
+    final appearance = decodeMaterialAppearance({
+      'button': {'effect': 'acrylic', 'opacity': 0, 'blur': 18, 'tint': .5},
+    });
+    await pump(
+      tester,
+      theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
+    );
+
+    final link = find.text('FlClashZ v1.2.3');
+    final paneFinder = find
+        .ancestor(of: link, matching: find.byType(LocalMaterialPane))
+        .first;
+    final pane = tester.widget<LocalMaterialPane>(paneFinder);
+    expect(pane.appearance, appearance.button);
+    expect(pane.appearance.opacity, 0);
+    expect(pane.appearance.blur, 18);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('lists the links and the people behind the fork', (tester) async {
