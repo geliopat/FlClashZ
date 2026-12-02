@@ -54,30 +54,26 @@ void main() {
     bool realRouteTracker = false,
     bool visible = true,
   }) {
-    final overrides = <Override>[
-      coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
-    ];
-    if (realRouteTracker) {
-      overrides.addAll([
-        appVisibleProvider.overrideWithBuild((_, _) => visible),
-        initProvider.overrideWithBuild((_, _) => true),
-        coreStatusProvider.overrideWithBuild((_, _) => CoreStatus.connected),
-      ]);
-    } else {
-      overrides.add(
-        routeTrackerProvider.overrideWithBuild(
-          (_, _) => RouteState(
-            coreEpoch: 1,
-            routeVersion: 1,
-            hostEpoch: 1,
-            proxied: proxied,
-            synced: synced,
-            live: synced,
+    final scope = ProviderContainer(
+      overrides: [
+        coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+        if (realRouteTracker) ...[
+          appVisibleProvider.overrideWithBuild((_, _) => visible),
+          initProvider.overrideWithBuild((_, _) => true),
+          coreStatusProvider.overrideWithBuild((_, _) => CoreStatus.connected),
+        ] else
+          routeTrackerProvider.overrideWithBuild(
+            (_, _) => RouteState(
+              coreEpoch: 1,
+              routeVersion: 1,
+              hostEpoch: 1,
+              proxied: proxied,
+              synced: synced,
+              live: synced,
+            ),
           ),
-        ),
-      );
-    }
-    final scope = ProviderContainer(overrides: overrides);
+      ],
+    );
     addTearDown(scope.dispose);
     scope.listen(serviceStatusProvider, (_, _) {});
     return scope;
