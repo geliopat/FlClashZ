@@ -435,7 +435,7 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
-      - name: Verify atomic replacement, recovery and retired-setting migration cleanup
+      - name: Verify atomic replacement, recovery and v1.1.4 migration cleanup
         run: |
           flutter test --timeout 2m test/common/file_test.dart
           flutter test --timeout 2m test/common/preferences_store_test.dart
