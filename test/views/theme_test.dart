@@ -209,8 +209,8 @@ void main() {
           matching: find.byType(LocalMaterialPane),
         );
         expect(panes, findsWidgets);
-        // A card can contain nested button panes; the first pane is the
-        // CardSurface itself and must use the independent card setting.
+        // A card can contain nested button panes; its own pane is the first
+        // descendant and must use the independent card setting.
         expect(
           tester.widget<LocalMaterialPane>(panes.first).appearance,
           initial.card,
