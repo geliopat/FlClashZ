@@ -398,7 +398,6 @@ class CommonScaffoldState extends State<CommonScaffold>
 
   Widget _buildDockedSearch(AppBarSearchState searchState) {
     final colorScheme = context.colorScheme;
-    final glass = LiquidGlassScope.of(context);
     const height = BottomInsetScope.dockedSearchHeight;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final field = ElasticPress(
@@ -435,9 +434,8 @@ class CommonScaffoldState extends State<CommonScaffold>
         top: false,
         right: false,
         child: GooSurface(
-          glass: glass ? LiquidGlassStyle.pill(colorScheme) : null,
           color: SurfaceLevel.floatingOf(colorScheme).colorOf(colorScheme),
-          shadows: glass ? const [] : dockShadows(colorScheme),
+          shadows: dockShadows(colorScheme),
           child: ListenableBuilder(
             listenable: Listenable.merge([_searchFocusNode, _textController]),
             builder: (context, _) {
@@ -737,11 +735,8 @@ class CommonScaffoldState extends State<CommonScaffold>
               ),
             )
           : null,
-      glass: LiquidGlassScope.of(context)
-          ? LiquidGlassStyle.regular(colorScheme)
-          : null,
       color: context.raisedSurfaceLevel.colorOf(colorScheme),
-      // The field's own buttons stay off the bar's button fills and glass.
+      // The field's own buttons stay off the bar's button fills.
       field: IconButtonTheme(
         data: IconButtonTheme.of(context),
         child: SearchField(
@@ -776,7 +771,6 @@ class CommonScaffoldState extends State<CommonScaffold>
 
   Widget _buildAppBarWrap(Widget appBar, {required bool barSearch}) {
     return TonalButtonTheme(
-      glass: LiquidGlassScope.of(context),
       child: Stack(
         key: _barKey,
         fit: StackFit.passthrough,
@@ -1739,7 +1733,6 @@ class _BarSearch extends StatelessWidget {
   final List<Widget> actions;
   final double actionsWidth;
   final Widget? cancel;
-  final LiquidGlassStyle? glass;
   final Color color;
   final Widget field;
 
@@ -1912,12 +1905,11 @@ class _BarSearch extends StatelessWidget {
                 );
               },
             );
-            return LiquidGlassFade(
+            return FadeTransition(
               opacity: opacity,
               child: GooSurface(
-                glass: glass,
                 color: color,
-                child: TonalButtonTheme(glass: glass != null, child: search),
+                child: TonalButtonTheme(child: search),
               ),
             );
           },
@@ -2201,9 +2193,7 @@ class AppBarActionButton extends StatelessWidget {
       isSelected: data.isSelected,
       style: data.isSelected == true
           ? IconButton.styleFrom(
-              backgroundColor: TonalButtonTheme.glassOf(context)
-                  ? null
-                  : colorScheme.primary,
+              backgroundColor: colorScheme.primary,
               foregroundColor: colorScheme.onPrimary,
             )
           : null,
@@ -2238,8 +2228,7 @@ class _SheetForm {
     final provider = SheetProvider.of(context);
     final isModal = provider != null && provider.type != SheetType.page;
     final isCompact = provider?.type.isCompact ?? false;
-    // iOS 27 docks the search of a phone page with no tab bar under it at its
-    // foot, a glass field in sight at rest.
+    // Dock the search of a phone page with no tab bar under it at its foot.
     final docksSearch =
         isCompact ||
         (!searchInBar &&
