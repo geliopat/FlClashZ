@@ -175,7 +175,11 @@ void main() {
                 shape: const CircleBorder(),
                 child: IconButton.filled(
                   tooltip: 'Status',
-                  style: buttonMaterialStyleOf(context, const ButtonStyle()),
+                  style: buttonMaterialStyleOf(
+                    context,
+                    const ButtonStyle(),
+                    surfaceColor: Theme.of(context).colorScheme.primary,
+                  ),
                   onPressed: () => taps++,
                   icon: const Icon(Icons.check),
                 ),
@@ -184,7 +188,11 @@ void main() {
                 color: Theme.of(context).colorScheme.primary,
                 shape: const StadiumBorder(),
                 child: FilledButton(
-                  style: buttonMaterialStyleOf(context, const ButtonStyle()),
+                  style: buttonMaterialStyleOf(
+                    context,
+                    const ButtonStyle(),
+                    surfaceColor: Theme.of(context).colorScheme.primary,
+                  ),
                   onPressed: () => taps++,
                   child: const Text('Restart'),
                 ),
