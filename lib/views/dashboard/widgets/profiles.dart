@@ -6,7 +6,9 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/button.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/shape.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/views/profiles/add.dart';
@@ -398,20 +400,29 @@ class _OfferButton extends StatelessWidget {
       ProfileOfferKind.buyPlan => appLocalizations.buyPlan,
       ProfileOfferKind.buyTraffic => appLocalizations.buyTraffic,
     };
+    final buttonStyle = buttonMaterialStyleOf(
+      context,
+      FilledButton.styleFrom(
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        minimumSize: const Size(0, height),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        visualDensity: VisualDensity.compact,
+        textStyle: AppTextStyle.footnote.of(context, emphasized: true),
+      ),
+      surfaceColor: colorScheme.primary,
+    );
     return SizedBox(
       height: height,
-      child: FilledButton(
-        onPressed: () => dialogs.openUrl(offer.url),
-        style: FilledButton.styleFrom(
-          backgroundColor: colorScheme.primary,
-          foregroundColor: colorScheme.onPrimary,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          minimumSize: const Size(0, height),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          visualDensity: VisualDensity.compact,
-          textStyle: AppTextStyle.footnote.of(context, emphasized: true),
+      child: ButtonMaterialSurface(
+        color: colorScheme.primary,
+        shape: AppShape.full,
+        child: FilledButton(
+          onPressed: () => dialogs.openUrl(offer.url),
+          style: buttonStyle,
+          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
-        child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
     );
   }
