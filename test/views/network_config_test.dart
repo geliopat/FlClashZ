@@ -265,10 +265,11 @@ void main() {
       expect(find.text(currentAppLocalizations.dnsHijacking), findsOneWidget);
       expect(find.text('any:53'), findsOneWidget);
       final hijack = find.byKey(const ValueKey('default-dns-hijack'));
-      expect(
-        tester.widgetList<TitleBadge>(hijack).any((badge) => badge.badge is SettingLock),
-        isTrue,
+      final hijackTitle = find.descendant(
+        of: hijack,
+        matching: find.byType(TitleBadge),
       );
+      expect(tester.widget<TitleBadge>(hijackTitle).badge, isA<SettingLock>());
       expect(find.byKey(const ValueKey('additional-tun-settings')), findsNothing);
       expect(container.read(patchClashConfigProvider).tunOverrideKeys, isEmpty);
       expect(tester.takeException(), isNull);
