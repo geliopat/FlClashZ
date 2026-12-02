@@ -680,7 +680,8 @@ void main() {
         ProxiesLayout.standard,
       );
       expect(setting().ownedSettings, contains(key));
-      final ownedConfig = Config.fromJson(container.read(configProvider).toJson());
+      final ownedConfig =
+          Config.fromJson(container.read(configProvider).toJson());
 
       container.dispose();
       attach(createContainer(config: ownedConfig));
