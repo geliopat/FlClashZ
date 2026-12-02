@@ -73,6 +73,7 @@ void main() {
       'theme-window-material-card',
       'theme-card-material-card',
       'theme-button-material-card',
+      'theme-menu-material-card',
       'theme-glow-card',
     ];
     if (!Platform.isWindows || safeModeBuild) {
@@ -90,6 +91,12 @@ void main() {
     await revealSection(tester, keys[1]);
     expect(
       inSection(keys[1], find.byTooltip('Reset')),
+      findsOneWidget,
+    );
+    await revealSection(tester, keys[3]);
+    expect(inSection(keys[3], find.text('Menu material')), findsOneWidget);
+    expect(
+      inSection(keys[3], find.byTooltip('Reset')),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
