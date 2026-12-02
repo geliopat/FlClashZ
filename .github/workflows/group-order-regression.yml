@@ -191,52 +191,10 @@ jobs:
         run: |
           $path = 'pubspec.yaml'
           $content = Get-Content -Path $path -Raw
-          $enabled = [regex]::Matches($content, '(?m)^\s+build_assets:\s*true\s*        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          flutter-version: '3.50.1'
-          cache: true
-
-      - name: Install Flutter dependencies
-        run: flutter pub get
-
-      - name: Verify Helper startup waits for the existing Windows service
-        run: flutter test --timeout 2m --plain-name "waits for an existing Helper to publish its endpoint before reinstalling" test/common/system_test.dart
-
-      - name: Verify missing Helper is installed without a boot wait
-        run: flutter test --timeout 2m --plain-name "installs immediately when no existing Helper service is active" test/common/system_test.dart
-
-      - name: Verify SCM startup-state detection
-        run: flutter test --timeout 2m --plain-name "recognizes a Helper that is starting or running in SCM" test/common/system_test.dart
-
-      - name: Verify transient window material recovery
-        run: flutter test --timeout 2m test/providers/window_material_test.dart
-
-).Count
+          $enabled = [regex]::Matches($content, '(?m)^\s+build_assets:\s*true\s*$').Count
           if ($enabled -ne 2) { throw "Expected two enabled native asset flags, found $enabled" }
           $updated = $content.Replace('build_assets: true', 'build_assets: false')
-          $disabled = [regex]::Matches($updated, '(?m)^\s+build_assets:\s*false\s*        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          flutter-version: '3.50.1'
-          cache: true
-
-      - name: Install Flutter dependencies
-        run: flutter pub get
-
-      - name: Verify Helper startup waits for the existing Windows service
-        run: flutter test --timeout 2m --plain-name "waits for an existing Helper to publish its endpoint before reinstalling" test/common/system_test.dart
-
-      - name: Verify missing Helper is installed without a boot wait
-        run: flutter test --timeout 2m --plain-name "installs immediately when no existing Helper service is active" test/common/system_test.dart
-
-      - name: Verify SCM startup-state detection
-        run: flutter test --timeout 2m --plain-name "recognizes a Helper that is starting or running in SCM" test/common/system_test.dart
-
-      - name: Verify transient window material recovery
-        run: flutter test --timeout 2m test/providers/window_material_test.dart
-
-).Count
+          $disabled = [regex]::Matches($updated, '(?m)^\s+build_assets:\s*false\s*$').Count
           if ($disabled -ne 2) { throw "Expected both setup and rust_api native assets to be disabled, found $disabled" }
           [System.IO.File]::WriteAllText($path, $updated, [System.Text.UTF8Encoding]::new($false))
 
