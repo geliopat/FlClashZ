@@ -83,7 +83,7 @@ void main() {
       appearance: appearance,
       open: (context) => showSheet<void>(
         context: context,
-        props: const SheetProps(materialSurface: AppearanceSurface.menu),
+        // The default desktop side-sheet material is the independent menu setting.
         builder: (_) => const Text('menu content'),
       ),
     );
@@ -93,6 +93,59 @@ void main() {
     );
     expect(pane.appearance, appearance.menu);
     expect(pane.appearance, isNot(appearance.card));
+  });
+
+  testWidgets('a side sheet can explicitly keep its opaque surface', (
+    tester,
+  ) async {
+    final appearance = decodeMaterialAppearance({
+      'menu': {'effect': 'acrylic', 'opacity': .35, 'blur': 16, 'tint': .6},
+    });
+    await _openFromPage(
+      tester,
+      size: const Size(1200, 800),
+      appearance: appearance,
+      open: (context) => showSheet<void>(
+        context: context,
+        props: const SheetProps(materialSurface: null),
+        builder: (_) => const Text('sheet'),
+      ),
+    );
+    expect(find.byType(LocalMaterialPane), findsNothing);
+  });
+
+  testWidgets('mobile bottom sheets keep their existing surface', (
+    tester,
+  ) async {
+    final appearance = decodeMaterialAppearance({
+      'menu': {'effect': 'acrylic', 'opacity': .35, 'blur': 16, 'tint': .6},
+    });
+    await _openFromPage(
+      tester,
+      size: const Size(400, 800),
+      appearance: appearance,
+      open: (context) => showSheet<void>(
+        context: context,
+        builder: (_) => const Text('sheet'),
+      ),
+    );
+    expect(find.byType(LocalMaterialPane), findsNothing);
+  });
+
+  testWidgets('form sheets do not inherit menu material', (tester) async {
+    final appearance = decodeMaterialAppearance({
+      'menu': {'effect': 'acrylic', 'opacity': .35, 'blur': 16, 'tint': .6},
+    });
+    await _openFromPage(
+      tester,
+      size: const Size(1200, 800),
+      appearance: appearance,
+      open: (context) => showFormSheet<void>(
+        context: context,
+        builder: (_) => const Text('sheet'),
+      ),
+    );
+    expect(find.byType(LocalMaterialPane), findsNothing);
   });
 
   for (final (kind, size, type, show) in [
