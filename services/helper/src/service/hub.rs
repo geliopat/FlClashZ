@@ -893,6 +893,10 @@ fn update_zapret_watchdog(
 #[cfg(windows)]
 const ZAPRET_CREATE_NO_WINDOW: u32 = 0x08000000;
 
+// Current engine plus retired image names retained only for safe upgrade cleanup.
+#[cfg(windows)]
+const ZAPRET_PROCESS_IMAGE_NAMES: &[&str] = &["winws2.exe", "winws.exe", "winws2-split.exe"];
+
 #[cfg(windows)]
 fn zapret_bin_dir() -> Result<PathBuf, Error> {
     let helper = std::env::current_exe()?;
@@ -903,7 +907,7 @@ fn zapret_bin_dir() -> Result<PathBuf, Error> {
     let requested = app_dir.join("zapret");
     let bin_dir = fs::canonicalize(&requested).map_err(|error| {
         Error::other(format!(
-            "Zapret2 assets are not installed at {}: {error}",
+            "Flowseal 2 assets are not installed at {}: {error}",
             requested.display()
         ))
     })?;
@@ -929,11 +933,20 @@ fn process_image_path(handle: HANDLE) -> Option<String> {
 
 #[cfg(windows)]
 fn process_path_is_in_zapret_root(image_path: &str, zapret_root: &Path) -> bool {
-    // QueryFullProcessImageNameW returns a DOS path; canonicalize returns
-    // a verbatim path. Normalize both before checking process ownership.
-    let Ok(image_path) = fs::canonicalize(image_path) else {
+    // The executable may already have been deleted by an upgrade while its
+    // old process is still alive. Canonicalize the existing parent directory,
+    // then compare the lexical final path so the Helper can still reap it.
+    let image_path = Path::new(image_path);
+    let Some(file_name) = image_path.file_name() else {
         return false;
     };
+    let Some(parent) = image_path.parent() else {
+        return false;
+    };
+    let Ok(parent) = fs::canonicalize(parent) else {
+        return false;
+    };
+    let image_path = parent.join(file_name);
     let root = zapret_root
         .to_string_lossy()
         .trim_end_matches(|ch| ch == '\\' || ch == '/')
@@ -965,7 +978,7 @@ fn find_winws_processes(
     include_local: bool,
     include_external: bool,
 ) -> Vec<String> {
-    let targets = ["winws2.exe", "winws.exe", "winws2-split.exe"];
+    let targets = ZAPRET_PROCESS_IMAGE_NAMES;
     let mut conflicts = Vec::new();
     unsafe {
         let snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
@@ -1165,7 +1178,7 @@ fn stop_managed_zapret(managed: &mut Option<ManagedZapret>) -> Result<(), Error>
     let _ = zapret.child.kill();
     if !wait_for_child_exit(&mut zapret.child, CORE_EXIT_TIMEOUT)? {
         return Err(Error::other(
-            "Zapret2 engine did not exit after termination",
+            "Flowseal 2 engine did not exit after termination",
         ));
     }
     zapret_log("info", format!("Process stopped: strategy {strategy}, PID {pid}"));
@@ -2715,6 +2728,34 @@ mod tests {
     const ALLOWED_CORE_ADDRESS: &str = r"\\.\pipe\FlClashCore_0123456789abcdef0123456789abcdef";
     #[cfg(target_os = "linux")]
     const ALLOWED_CORE_ADDRESS: &str = "/tmp/FlClashSocket_4821.sock";
+
+    #[cfg(windows)]
+    #[test]
+    fn legacy_engine_paths_remain_recognizable_after_upgrade_deletes_executable() {
+        let path = std::env::temp_dir().join(format!(
+            "flclashz-zapret-path-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&path);
+        fs::create_dir_all(&path).unwrap();
+        let root = fs::canonicalize(&path).unwrap();
+        let executable = root.join("winws.exe");
+        fs::write(&executable, b"legacy engine fixture").unwrap();
+
+        assert!(process_path_is_in_zapret_root(
+            &executable.to_string_lossy(),
+            &root
+        ));
+        fs::remove_file(&executable).unwrap();
+        assert!(
+            process_path_is_in_zapret_root(&executable.to_string_lossy(), &root),
+            "a running legacy process must still be recognized after its image is deleted"
+        );
+
+        assert!(ZAPRET_PROCESS_IMAGE_NAMES.contains(&"winws.exe"));
+        assert!(ZAPRET_PROCESS_IMAGE_NAMES.contains(&"winws2-split.exe"));
+        fs::remove_dir_all(&root).unwrap();
+    }
 
     fn spawn_placeholder_core() -> Child {
         #[cfg(windows)]

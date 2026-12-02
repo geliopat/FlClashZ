@@ -1232,6 +1232,24 @@ start "zapret" /min "%BIN%winws2.exe" --wf-tcp-out=80,443 ^
     }
 
     #[test]
+    fn staged_flowseal2_profiles_parse_with_only_winws2_assets_when_requested() {
+        let Ok(asset_dir) = std::env::var("FLCLASHZ_ZAPRET_TEST_ASSET_DIR") else {
+            return;
+        };
+        let bin_dir = Path::new(&asset_dir);
+        for strategy in FLOWSEAL2 {
+            for mode in [ZapretLaunchMode::FullBypass, ZapretLaunchMode::StrictSplit] {
+                let launch = build_launch(bin_dir, strategy.id, mode).unwrap_or_else(|error| {
+                    panic!("{} failed to parse against staged Flowseal 2 assets: {error}", strategy.id)
+                });
+                assert_eq!(launch.executable, "winws2.exe", "{}", strategy.id);
+                assert_eq!(launch.strategy.engine, "winws2", "{}", strategy.id);
+                assert!(launch.args.iter().all(|arg| arg.starts_with("--")));
+            }
+        }
+    }
+
+    #[test]
     fn lua_profiles_use_the_winws2_lua_cli() {
         let lua = StrategyBuilder::build_lua_preset_args(
             TunnelMode::Full,

@@ -3,14 +3,10 @@ $ProgressPreference = "SilentlyContinue"
 $Root = Split-Path -Parent $PSScriptRoot
 $AssetDir = Join-Path $Root "windows\zapret"
 $TempRoot = Join-Path $env:TEMP ("flclashz-zapret-" + [Guid]::NewGuid().ToString("N"))
-$Zapret2Zip = Join-Path $TempRoot "zapret2.zip"
-$FlowsealZip = Join-Path $TempRoot "flowseal.zip"
-$Zapret2Extract = Join-Path $TempRoot "zapret2"
-$FlowsealExtract = Join-Path $TempRoot "flowseal"
-$Zapret2Url = "https://github.com/bol-van/zapret2/releases/download/v1.0.8/zapret2-v1.0.8.zip"
-$Zapret2Sha256 = "f2b84934a72536ec0ab4fdf71881a7d596ba67aef3f241dc8c9bc6260e534dd2"
-$FlowsealUrl = "https://github.com/Flowseal/zapret-discord-youtube/releases/download/1.10.4/zapret-discord-youtube-1.10.4.zip"
-$FlowsealSha256 = "291af673bd0238506f9548e0e94ca0abf244000f4c9a06960544fb01c5f97b34"
+$FlowsealZip = Join-Path $TempRoot "flowseal2.zip"
+$FlowsealExtract = Join-Path $TempRoot "flowseal2"
+$FlowsealUrl = "https://github.com/Flowseal/zapret-discord-youtube/releases/download/2.0.0-rc2/zapret-discord-youtube-2.0.0-rc2.zip"
+$FlowsealSha256 = "fcb3588a679413db96793e731cea8762bdd509e9991949dee552732b4228e3cc"
 $ZapretSourceCommit = "8dd17fcbcca405a50f497a6e2346ca263901d775"
 $ZapretSourceBase = "https://raw.githubusercontent.com/geliopat/zapret2-gui/$ZapretSourceCommit"
 
@@ -94,23 +90,46 @@ try {
     New-Item -ItemType Directory -Path $AssetDir -Force | Out-Null
     Get-ChildItem -Path $AssetDir -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
 
-    Get-PinnedArchive -Url $Zapret2Url -Path $Zapret2Zip -ExpectedSha256 $Zapret2Sha256 -Label "bol-van/zapret2 v1.0.8"
-    Expand-Archive -Path $Zapret2Zip -DestinationPath $Zapret2Extract -Force
-    $Zapret2Bin = Get-ChildItem -Path $Zapret2Extract -Recurse -Directory | Where-Object { $_.Name -ieq "windows-x86_64" } | Select-Object -First 1
-    if (-not $Zapret2Bin) { throw "The zapret2 archive has no windows-x86_64 binary directory." }
-    Get-ChildItem -Path $Zapret2Bin.FullName -File | ForEach-Object { Copy-Item -Path $_.FullName -Destination $AssetDir -Force }
-
-    Get-PinnedArchive -Url $FlowsealUrl -Path $FlowsealZip -ExpectedSha256 $FlowsealSha256 -Label "Flowseal/zapret-discord-youtube 1.10.4"
+    Get-PinnedArchive -Url $FlowsealUrl -Path $FlowsealZip -ExpectedSha256 $FlowsealSha256 -Label "Flowseal 2.0.0-rc2"
     Expand-Archive -Path $FlowsealZip -DestinationPath $FlowsealExtract -Force
-    $FlowsealEngine = Get-ChildItem -Path $FlowsealExtract -Recurse -File -Filter "winws.exe" | Select-Object -First 1
-    if (-not $FlowsealEngine) { throw "The Flowseal archive has no winws.exe." }
-    Copy-Item -Path $FlowsealEngine.FullName -Destination (Join-Path $AssetDir "winws.exe") -Force
 
+    $FlowsealEngine = Get-ChildItem -Path $FlowsealExtract -Recurse -File -Filter "winws2.exe" | Select-Object -First 1
+    if (-not $FlowsealEngine) { throw "The Flowseal 2 archive has no winws2.exe." }
+    $FlowsealBin = $FlowsealEngine.Directory
+    $FlowsealRoot = $FlowsealBin.Parent
+    if (-not $FlowsealRoot) { throw "Unable to locate the Flowseal 2 archive root." }
+    Get-ChildItem -LiteralPath $FlowsealBin.FullName -File | ForEach-Object {
+        Copy-Item -LiteralPath $_.FullName -Destination $AssetDir -Force
+    }
+
+    $FlowsealLists = Join-Path $FlowsealRoot.FullName "lists"
+    if (-not (Test-Path -LiteralPath $FlowsealLists -PathType Container)) {
+        throw "The Flowseal 2 archive has no lists directory."
+    }
     $ListsDir = Join-Path $AssetDir "lists"
     New-Item -ItemType Directory -Path $ListsDir -Force | Out-Null
-    $FlowsealLists = Get-ChildItem -Path $FlowsealExtract -Recurse -Directory -Filter "lists" | Select-Object -First 1
-    if ($FlowsealLists) {
-        Get-ChildItem -Path $FlowsealLists.FullName -File | ForEach-Object { Copy-Item -Path $_.FullName -Destination $ListsDir -Force }
+    Get-ChildItem -LiteralPath $FlowsealLists -File | ForEach-Object {
+        Copy-Item -LiteralPath $_.FullName -Destination $ListsDir -Force
+    }
+
+    $FlowsealLua = Join-Path $FlowsealRoot.FullName "lua"
+    if (-not (Test-Path -LiteralPath $FlowsealLua -PathType Container)) {
+        throw "The Flowseal 2 archive has no lua directory."
+    }
+    $LuaDir = Join-Path $AssetDir "lua"
+    New-Item -ItemType Directory -Path $LuaDir -Force | Out-Null
+    Get-ChildItem -LiteralPath $FlowsealLua -File | ForEach-Object {
+        Copy-Item -LiteralPath $_.FullName -Destination $LuaDir -Force
+    }
+
+    $FlowsealProfileFiles = @(Get-ChildItem -LiteralPath $FlowsealRoot.FullName -File -Filter "general*.bat" | Sort-Object Name)
+    if ($FlowsealProfileFiles.Count -ne 26) {
+        throw "Expected 26 Flowseal 2 profiles, found $($FlowsealProfileFiles.Count)."
+    }
+    $FlowsealProfileDir = Join-Path $AssetDir "strategies\flowseal2"
+    New-Item -ItemType Directory -Path $FlowsealProfileDir -Force | Out-Null
+    foreach ($Profile in $FlowsealProfileFiles) {
+        Copy-Item -LiteralPath $Profile.FullName -Destination $FlowsealProfileDir -Force
     }
 
     $StrategySource = Join-Path $Root "services\helper\strategies"
@@ -154,24 +173,46 @@ try {
     $BlobFiles = @("ACTIVE_DISCORD_UDP.bin","ACTIVE_GAME_UDP.bin","quic_initial_4pda_to.bin","quic_initial_5ka_ru.bin","quic_initial_lemana_pro.bin","quic_initial_rutube_ru.bin","quic_initial_steam_chat_com.bin","quic_initial_steamcommunity_com.bin","quic_initial_steamstatic_com.bin","quic_initial_tencent_com.bin","quic_initial_www_google_com.bin","stun.bin","stun2.bin","tls_clienthello_4pda_to.bin","tls_clienthello_5ka_ru.bin","tls_clienthello_awswaf_com.bin","tls_clienthello_max_ru.bin","tls_clienthello_retext_ai.bin","tls_clienthello_sochi_park.bin","tls_clienthello_steam_chat_com.bin","tls_clienthello_steamstatic_com.bin","tls_clienthello_teamspeak_com.bin","tls_clienthello_www_google_com.bin","tls_clienthello_www_sferum_ru.bin")
     foreach ($Name in $BlobFiles) {
         $Path = Join-Path $AssetDir $Name
-        Get-PinnedSourceFile -Relative "bin/$Name" -Path $Path
+        if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+            Get-PinnedSourceFile -Relative "bin/$Name" -Path $Path
+        }
         if ((Get-Item $Path).Length -eq 0) { throw "Downloaded payload is empty: $Name" }
     }
 
     $ListFiles = @("ipset-all.txt","ipset-exclude.txt","ipset-exclude-user.txt","list-exclude.txt","list-exclude-user.txt","list-general.txt","list-general-user.txt","list-google.txt")
     foreach ($Name in $ListFiles) {
         $Path = Join-Path $ListsDir $Name
-        try {
-            Get-PinnedSourceFile -Relative "lists/$Name" -Path $Path
-        } catch {
-            if ($Name.EndsWith("-user.txt") -and -not $SourceBlobIds["lists/$Name"]) { [System.IO.File]::WriteAllText($Path, "") } else { throw }
+        if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+            try {
+                Get-PinnedSourceFile -Relative "lists/$Name" -Path $Path
+            } catch {
+                if ($Name.EndsWith("-user.txt") -and -not $SourceBlobIds["lists/$Name"]) { [System.IO.File]::WriteAllText($Path, "") } else { throw }
+            }
         }
     }
 
-    $Required = @("winws2.exe","winws.exe","WinDivert.dll","WinDivert64.sys","cygwin1.dll","zapret-lib.lua","zapret-antidpi.lua","ACTIVE_DISCORD_UDP.bin","quic_initial_www_google_com.bin","tls_clienthello_www_google_com.bin","tls_clienthello_max_ru.bin","stun2.bin")
+    $Required = @("winws2.exe","WinDivert.dll","WinDivert64.sys","cygwin1.dll","lua\blobs.lua","lua\zapret-lib.lua","lua\zapret-antidpi.lua","lua\quic-upgrade.lua","lua\wssize-compensate.lua","zapret-lib.lua","zapret-antidpi.lua","ACTIVE_DISCORD_UDP.bin","ACTIVE_GAME_UDP.bin","quic_initial_www_google_com.bin","tls_clienthello_www_google_com.bin","tls_clienthello_max_ru.bin","stun2.bin")
     foreach ($Name in $Required) {
         $Path = Join-Path $AssetDir $Name
-        if (-not (Test-Path $Path -PathType Leaf) -or (Get-Item $Path).Length -eq 0) { throw "Required Zapret asset is missing or empty: $Name" }
+        if (-not (Test-Path $Path -PathType Leaf) -or (Get-Item $Path).Length -eq 0) { throw "Required Flowseal 2 asset is missing or empty: $Name" }
+    }
+    foreach ($RetiredEngine in @("winws.exe", "winws2-split.exe")) {
+        if (Test-Path -LiteralPath (Join-Path $AssetDir $RetiredEngine)) {
+            throw "Retired DPI engine must not be packaged: $RetiredEngine"
+        }
+    }
+    $PackagedProfiles = @(Get-ChildItem -LiteralPath $FlowsealProfileDir -File -Filter "general*.bat")
+    if ($PackagedProfiles.Count -ne 26) { throw "Expected 26 packaged Flowseal 2 profiles, found $($PackagedProfiles.Count)." }
+    foreach ($Profile in $PackagedProfiles) {
+        $ProfileText = Get-Content -LiteralPath $Profile.FullName -Raw
+        foreach ($Match in [regex]::Matches($ProfileText, '%LUA%([^"\s^]+)')) {
+            $Referenced = Join-Path $AssetDir ("lua\" + $Match.Groups[1].Value)
+            if (-not (Test-Path -LiteralPath $Referenced -PathType Leaf)) { throw "Missing Flowseal Lua dependency: $Referenced" }
+        }
+        foreach ($Match in [regex]::Matches($ProfileText, '%LISTS%([^"\s^]+)')) {
+            $Referenced = Join-Path $ListsDir $Match.Groups[1].Value
+            if (-not (Test-Path -LiteralPath $Referenced -PathType Leaf)) { throw "Missing Flowseal list dependency: $Referenced" }
+        }
     }
     # Only immutable binaries, payloads and packaged strategies are hashed.
     # User-editable lists remain outside the manifest.
@@ -183,7 +224,7 @@ try {
         $Hashes[$Relative] = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
     }
     $Hashes | ConvertTo-Json -Depth 3 | Set-Content -Path (Join-Path $AssetDir 'integrity.json') -Encoding utf8
-    Write-Host "Zapret2 and Flowseal Windows assets staged in $AssetDir"
+    Write-Host "Flowseal 2.0.0-rc2 and compatible supplemental strategies staged in $AssetDir"
 } finally {
     if (Test-Path $TempRoot) { Remove-Item -Path $TempRoot -Recurse -Force -ErrorAction SilentlyContinue }
 }

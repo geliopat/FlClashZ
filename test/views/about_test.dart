@@ -71,11 +71,9 @@ void main() {
     final links = <String, String>{
       'FlClashZ v1.2.3': 'https://github.com/geliopat/FlClashZ',
       'GPL-3.0': 'https://www.gnu.org/licenses/gpl-3.0.html',
-      'Zapret2: ${installedZapretComponents['Zapret2']}':
-          'https://github.com/bol-van/zapret2',
-      'Flowseal: ${installedZapretComponents['Flowseal']}':
+      'Flowseal 2: ${installedZapretComponents['Flowseal 2']}':
           'https://github.com/Flowseal/zapret-discord-youtube',
-      'Стратегии Lua/BAT: ${installedZapretComponents['Стратегии Lua/BAT']}':
+      'Дополнительные Lua/kinlay0: ${installedZapretComponents['Дополнительные Lua/kinlay0']}':
           'https://github.com/geliopat/zapret2-gui',
     };
     for (final entry in links.entries) {

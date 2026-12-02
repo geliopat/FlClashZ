@@ -23,9 +23,9 @@ class _ZapretStrategySheet extends ConsumerWidget {
     final state = ref.watch(zapretControllerProvider);
     final controller = ref.read(zapretControllerProvider.notifier);
     final families = {
-      'Flowseal': state.strategies.where((s) => s.engine == 'winws'),
-      'Zapret2': state.strategies.where(
-        (s) => s.engine == 'winws2' && !s.id.startsWith('kinlay0-'),
+      'Flowseal 2': state.strategies.where((s) => s.category == 'flowseal2'),
+      'Дополнительные Lua': state.strategies.where(
+        (s) => s.engine == 'winws2' && s.category != 'flowseal2' && !s.id.startsWith('kinlay0-'),
       ),
       'kinlay0': state.strategies.where((s) => s.id.startsWith('kinlay0-')),
     };

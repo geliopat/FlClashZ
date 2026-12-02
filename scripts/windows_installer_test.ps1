@@ -62,6 +62,21 @@ try {
   $liveApp = $smokeOutput | Where-Object { $_ -is [System.Diagnostics.Process] } | Select-Object -First 1
   Assert ($smokeOutput.Count -eq 1 -and $smokeOutput[0] -is [System.Diagnostics.Process]) '-KeepRunning must return exactly one Process object'
   Assert ($null -ne $liveApp -and !$liveApp.HasExited) 'App must be running before upgrade'
+
+  # Simulate files and user lists left by a pre-Flowseal-2 installation.
+  $zapretLists = Join-Path $target 'zapret\lists'
+  $userListFixtures = @{
+    'list-general-user.txt' = '# keep custom general entries' + [Environment]::NewLine + 'user.example'
+    'list-exclude-user.txt' = '# keep custom exclusions' + [Environment]::NewLine + 'exclude.example'
+    'ipset-exclude-user.txt' = '# keep custom IP exclusions' + [Environment]::NewLine + '203.0.113.7'
+  }
+  foreach ($entry in $userListFixtures.GetEnumerator()) {
+    [IO.File]::WriteAllText((Join-Path $zapretLists $entry.Key), $entry.Value)
+  }
+  foreach ($legacyName in @('winws.exe', 'winws2-split.exe')) {
+    [IO.File]::WriteAllText((Join-Path $target "zapret\$legacyName"), 'legacy-engine-fixture')
+  }
+
   $ownProbeDir = Join-Path $target 'upgrade-probe'
   New-Item -ItemType Directory -Path $ownProbeDir -Force | Out-Null
   Copy-Item "$env:SystemRoot\System32\ping.exe" (Join-Path $ownProbeDir 'FlClashCore.exe')
@@ -83,6 +98,13 @@ try {
   Assert ((Get-FileHash -LiteralPath $driverPath -Algorithm SHA256).Hash -eq $driverHash) 'Identical driver changed'
   Assert ((Get-Content -LiteralPath $upgradeLog -Raw).Contains('WinDivert64.sys matches bundled SHA-256')) 'Driver preservation was not exercised'
   Assert (!(Test-Path -LiteralPath (Join-Path $target 'zapret\driver-restart.sha256'))) 'Identical driver must not request a restart'
+  foreach ($legacyName in @('winws.exe', 'winws2-split.exe')) {
+    Assert (!(Test-Path -LiteralPath (Join-Path $target "zapret\$legacyName")) ) "Retired engine survived upgrade: $legacyName"
+  }
+  foreach ($entry in $userListFixtures.GetEnumerator()) {
+    $actual = Get-Content -LiteralPath (Join-Path $zapretLists $entry.Key) -Raw
+    Assert ($actual -eq $entry.Value) "User-managed list was overwritten during upgrade: $($entry.Key)"
+  }
   $liveApp.Refresh(); $ownCore.Refresh(); $foreignCore.Refresh()
   Assert ($liveApp.HasExited) 'Running application survived upgrade'
   Assert ($ownCore.HasExited) 'Owned orphan Core survived upgrade'

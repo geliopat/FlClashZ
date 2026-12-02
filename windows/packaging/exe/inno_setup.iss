@@ -396,11 +396,18 @@ chineseSimplified.ForeignInstallDir=请选择单独的目录。此目录属于�
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: checkedonce; Check: not IsUpgradeInstallation
 
+[InstallDelete]
+; Retired engine images from pre-Flowseal-2 installations. The Helper is stopped in PrepareToInstall first.
+Type: files; Name: "{app}\zapret\winws.exe"
+Type: files; Name: "{app}\zapret\winws2-split.exe"
+
 [Files]
 Source: "{{UPDATE_SCRIPT}}"; Flags: dontcopy
 Source: "{{SOURCE_DIR}}\zapret\WinDivert64.sys"; Flags: dontcopy
 Source: "{{SOURCE_DIR}}\zapret\WinDivert64.sys"; DestDir: "{app}\zapret"; Flags: ignoreversion restartreplace uninsrestartdelete; Check: ShouldInstallWinDivert
-Source: "{{SOURCE_DIR}}\*"; DestDir: "{app}"; Excludes: "\zapret\WinDivert64.sys"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Preserve every existing list on upgrade, including user-edited defaults and custom lists.
+Source: "{{SOURCE_DIR}}\zapret\lists\*"; DestDir: "{app}\zapret\lists"; Flags: ignoreversion onlyifdoesntexist
+Source: "{{SOURCE_DIR}}\*"; DestDir: "{app}"; Excludes: "\zapret\WinDivert64.sys;\zapret\lists\*"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [UninstallDelete]
 Type: files; Name: "{app}\zapret\driver-restart.sha256"

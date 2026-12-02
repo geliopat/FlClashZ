@@ -247,15 +247,15 @@ jobs:
           flutter test "--dart-define=FLCLASHZ_UPDATE_PUBLIC_KEY=$env:FLCLASHZ_UPDATE_PUBLIC_KEY" test/features/update/manifest_test.dart test/features/update/asset_test.dart test/features/update/controller_test.dart test/features/update/download_test.dart test/features/update/identity_test.dart test/features/update/platform_test.dart test/tool/sign_update_manifest_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Restore pinned Zapret downloads
+      - name: Restore pinned Flowseal 2 downloads
         id: zapret_cache
         if: env.BUILD_MODE != 'clean'
         uses: actions/cache/restore@v5
         with:
           path: ${{ runner.temp }}/flclashz-zapret-downloads
-          key: flclashz-zapret-v1-${{ hashFiles('scripts/setup_zapret.ps1') }}
+          key: flclashz-flowseal2-v2-${{ hashFiles('scripts/setup_zapret.ps1') }}
 
-      - name: Stage pinned Zapret2 and Flowseal assets
+      - name: Stage pinned Flowseal 2 assets
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -350,7 +350,7 @@ jobs:
           path: ${{ runner.temp }}/flclashz-sccache
           key: ${{ steps.compiler_cache.outputs.cache-primary-key }}
 
-      - name: Save pinned Zapret downloads
+      - name: Save pinned Flowseal 2 downloads
         if: env.BUILD_MODE != 'clean' && (inputs.candidate_ref == '' || inputs.candidate_ref == github.sha) && steps.zapret_cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v5
         with:

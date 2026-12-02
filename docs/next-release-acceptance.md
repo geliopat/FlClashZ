@@ -60,7 +60,7 @@ Complete the previous acceptance items first. The following supersede conflictin
 
 ## About page — final visual cleanup
 
-- [ ] Keep FlClashZ client version, actual FlClashZ Core revision, GPL-3.0, Zapret2, Flowseal and Lua/BAT strategy versions in the hero. Move only the original FlClashX and Mihomo version labels to the existing More section; keep component and license links accessible without duplicate entries. Do not duplicate the original repository links. Verify unavailable and bundled core states.
+- [ ] Keep FlClashZ client version, actual FlClashZ Core revision, GPL-3.0, Flowseal 2 and supplemental Lua/kinlay0 strategy versions in the hero. Move only the original FlClashX and Mihomo version labels to the existing More section; keep component and license links accessible without duplicate entries. Do not duplicate the original repository links. Verify unavailable and bundled core states.
 - [ ] One combined update approval starts the selected component installation flow; preserve signature/hash verification, cancellation before install, retry and busy/safe-mode blockers. Do not ask to approve the same client release twice.
 
 
@@ -70,7 +70,7 @@ The starting source revision is `38837349`. The latest published Stable version 
 
 - [ ] **PARTIAL** — Compare FlClashX 0.5.9 with FlClashZ. Verify HTTP/2 subscription downloads, refresh of changed Rule Providers, theme color persistence and restart on Windows.
 - [x] Kernel baseline: Z6 is working in the published Stable `1.2.1`; reuse it unchanged for `1.3.0-dev`. No kernel changes, rebuilds or tests are in scope.
-- [ ] **NOT DONE** — Package Flowseal 2 as the only DPI component. Verify the pinned upstream profile catalog, Helper lifecycle, clean installation, upgrade, removal of retired engines and real services on Windows.
+- [ ] **IN PROGRESS** — Package Flowseal 2.0.0-rc2 as the only DPI engine (pinned ZIP SHA-256 `fcb3588a679413db96793e731cea8762bdd509e9991949dee552732b4228e3cc`). The Helper catalog now maps all 26 upstream profiles to `winws2.exe` while preserving the five existing profile IDs; it parses pinned batch command data without executing scripts. Packaging now stages Flowseal 2 assets and compatible supplemental Lua/kinlay0 profiles. Installer changes preserve existing lists and remove retired engine files; targeted Windows package validation is pending. Do not mark complete until Windows validation and real upgrade/service acceptance pass.
 - [ ] **BLOCKED** — Publish through the separate signed Dev channel after Windows acceptance and verification of Authenticode credentials and expected signer. Production Ed25519 manifest signing is evidenced by the prior Stable release. Check channel selection, version precedence, SHA-256, installation and retries before publication.
 - [ ] **PARTIAL** — Verify the dashboard, header, menu, window drag behavior, clear actions and standard server cards in the Windows build.
 - [ ] **PARTIAL** — Check settings layout, effective provider values, ownership and restart persistence across DNS, TUN, Network, General, Rules, profiles and additional settings. Windows applies `tun.dns-mode: hijack` in the existing adapter path. Verify editable `tun.dns-hijack` separately.

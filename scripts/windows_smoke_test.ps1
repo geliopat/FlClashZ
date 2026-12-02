@@ -6,9 +6,14 @@ if (!$Bundle) {
 }
 if (!$Bundle) { throw 'Windows Release bundle not found' }
 $Bundle = (Resolve-Path $Bundle).Path
-foreach ($name in @('FlClashZ.exe', 'FlClashCore.exe', 'FlClashZHelperService.exe', 'flutter_windows.dll', 'manifest.json', 'data/app.so', 'data/icudtl.dat', 'zapret/winws.exe', 'zapret/winws2.exe')) {
+foreach ($name in @('FlClashZ.exe', 'FlClashCore.exe', 'FlClashZHelperService.exe', 'flutter_windows.dll', 'manifest.json', 'data/app.so', 'data/icudtl.dat', 'zapret/winws2.exe', 'zapret/lua/blobs.lua', 'zapret/lua/zapret-lib.lua', 'zapret/lua/zapret-antidpi.lua', 'zapret/integrity.json')) {
   if (!(Test-Path (Join-Path $Bundle $name))) { throw "Missing bundle component: $name" }
 }
+foreach ($retired in @('zapret/winws.exe', 'zapret/winws2-split.exe')) {
+  if (Test-Path (Join-Path $Bundle $retired)) { throw "Retired DPI engine is still packaged: $retired" }
+}
+$flowsealProfiles = @(Get-ChildItem -LiteralPath (Join-Path $Bundle 'zapret/strategies/flowseal2') -File -Filter 'general*.bat')
+if ($flowsealProfiles.Count -ne 26) { throw "Expected 26 Flowseal 2 profiles, found $($flowsealProfiles.Count)" }
 # A test compiled directly with Cargo is not evidence about the shipped Helper.
 # Verify the executable from this exact bundle using a genuine signed release.
 if ($env:FLCLASHZ_PACKAGED_CORE_MANIFEST) {
