@@ -8,6 +8,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
+import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/font_family.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
@@ -158,6 +159,31 @@ void main() {
       await tester.tap(find.text('Soft').last);
       await tester.pumpAndSettle();
       expect(readTheme().colorStyle, ColorStyle.soft);
+    });
+
+    testWidgets('color style menu hands the color setting back to provider', (
+      tester,
+    ) async {
+      container.dispose();
+      container = ProviderContainer(
+        overrides: [
+          profilesProvider.overrideWith(TestProfiles.new),
+          managedSettingsProvider.overrideWithValue({'view.app.color'}),
+        ],
+      );
+      globalState.container = container;
+      container.read(viewSizeProvider.notifier).value = const Size(1400, 2400);
+      container.read(appSettingProvider.notifier).update(
+        (state) => state.copyWith(ownedSettings: {'view.app.color'}),
+      );
+
+      await pumpThemeView(tester);
+      await tester.tap(find.text('Color style'));
+      await tester.pumpAndSettle();
+      expect(find.text('Hand back to provider'), findsOneWidget);
+      await tester.tap(find.text('Hand back to provider'));
+      await tester.pumpAndSettle();
+      expect(container.read(appSettingProvider).ownedSettings, isEmpty);
     });
 
     testWidgets('deletes a color from its context menu', (tester) async {
