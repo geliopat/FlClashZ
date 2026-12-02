@@ -2208,10 +2208,12 @@ void main() {
     open();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
+    expect(cardOf(tester, surfaces).morphing, isTrue);
     expect(cardOf(tester, surfaces).fill, isNot(Colors.transparent));
     expect(cardOf(tester, surfaces).shadows, isNotEmpty);
 
     await tester.pumpAndSettle();
+    expect(cardOf(tester, surfaces).morphing, isFalse);
     expect(cardOf(tester, surfaces).fill, isNot(Colors.transparent));
     await tester.tapAt(Offset.zero);
     await tester.pumpAndSettle();

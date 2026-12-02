@@ -2354,6 +2354,7 @@ class _CommonPopupMenuState extends State<CommonPopupMenu>
                     dim: colorScheme.surface.withValues(
                       alpha: math.min(0.4, _levelFadeStep * distance),
                     ),
+                    morphing: platter,
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
                         minWidth: lerpDouble(
@@ -2548,10 +2549,9 @@ class _RowPressRecognizer extends OneSequenceGestureRecognizer {
   String get debugDescription => 'menu row press';
 }
 
-/// A menu card, which a sub menu grows out of the item that opens it: its
-/// surface and clip move from that item at [grow] 0 to its own bounds at 1,
-/// over content laid out at full height.
-/// A popup menu's ordinary card surface, growing from its source item.
+/// A popup menu card. A sub menu grows from its source row at [grow] 0 to
+/// its own bounds at 1, over content laid out at full height. During the
+/// route-level morph, the route paints the shared card surface instead.
 @visibleForTesting
 class PopupMenuCard extends SingleChildRenderObjectWidget {
   const PopupMenuCard({
@@ -2561,6 +2561,7 @@ class PopupMenuCard extends SingleChildRenderObjectWidget {
     required this.shadows,
     required this.fill,
     required this.dim,
+    required this.morphing,
     super.child,
   });
 
@@ -2569,6 +2570,7 @@ class PopupMenuCard extends SingleChildRenderObjectWidget {
   final List<BoxShadow> shadows;
   final Color fill;
   final Color dim;
+  final bool morphing;
 
   @override
   RenderObject createRenderObject(BuildContext context) {
@@ -2578,6 +2580,7 @@ class PopupMenuCard extends SingleChildRenderObjectWidget {
       shadows: shadows,
       fill: fill,
       dim: dim,
+      morphing: morphing,
     );
   }
 
@@ -2588,7 +2591,8 @@ class PopupMenuCard extends SingleChildRenderObjectWidget {
       ..origin = origin
       ..shadows = shadows
       ..fill = fill
-      ..dim = dim;
+      ..dim = dim
+      ..morphing = morphing;
   }
 }
 
@@ -2599,11 +2603,13 @@ class _RenderPopupMenuCard extends RenderProxyBox {
     required List<BoxShadow> shadows,
     required Color fill,
     required Color dim,
+    required bool morphing,
   }) : _grow = grow,
        _origin = origin,
        _shadows = shadows,
        _fill = fill,
-       _dim = dim;
+       _dim = dim,
+       _morphing = morphing;
 
   final _clip = LayerHandle<ClipPathLayer>();
 
@@ -2639,6 +2645,13 @@ class _RenderPopupMenuCard extends RenderProxyBox {
   set dim(Color value) {
     if (value == _dim) return;
     _dim = value;
+    markNeedsPaint();
+  }
+
+  bool _morphing;
+  set morphing(bool value) {
+    if (value == _morphing) return;
+    _morphing = value;
     markNeedsPaint();
   }
 
@@ -2686,17 +2699,19 @@ class _RenderPopupMenuCard extends RenderProxyBox {
     final shape = AppShape.all(radius).getOuterPath(rect);
     final canvas = context.canvas;
     final corners = AppRadius.all(radius);
-    if (_fill.a == 1) {
-      paintSurfaceShadows(canvas, rect.shift(offset), corners, _shadows);
-    } else {
-      for (final shadow in _shadows) {
-        canvas.drawRSuperellipse(
-          corners.toRSuperellipse(rect.shift(offset + shadow.offset)),
-          shadow.toPaint(),
-        );
+    if (!_morphing) {
+      if (_fill.a == 1) {
+        paintSurfaceShadows(canvas, rect.shift(offset), corners, _shadows);
+      } else {
+        for (final shadow in _shadows) {
+          canvas.drawRSuperellipse(
+            corners.toRSuperellipse(rect.shift(offset + shadow.offset)),
+            shadow.toPaint(),
+          );
+        }
       }
+      canvas.drawPath(shape.shift(offset), Paint()..color = _fill);
     }
-    canvas.drawPath(shape.shift(offset), Paint()..color = _fill);
     _clip.layer = context.pushClipPath(
       needsCompositing,
       offset,
