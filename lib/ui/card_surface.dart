@@ -29,7 +29,7 @@ class CardSurface extends StatelessWidget {
     final appearance = MaterialAppearanceTheme.of(context)
         ?.pane(AppearanceSurface.card);
     final Widget surface;
-    if (appearance == null) {
+    if (appearance == null || appearance.effect == MaterialEffect.none) {
       surface = Container(
         clipBehavior: clipBehavior,
         decoration: ShapeDecoration(
@@ -46,7 +46,7 @@ class CardSurface extends StatelessWidget {
         shape: shape,
         child: child,
       );
-      surface = clipBehavior == Clip.none
+      final clippedPane = clipBehavior == Clip.none
           ? pane
           : ClipPath(
               clipper: ShapeBorderClipper(
@@ -56,6 +56,16 @@ class CardSurface extends StatelessWidget {
               clipBehavior: clipBehavior,
               child: pane,
             );
+      surface = shadows.isNotEmpty && !opaque
+          ? DecoratedBox(
+              decoration: ShapeDecoration(
+                color: Colors.transparent,
+                shape: shape,
+                shadows: shadows,
+              ),
+              child: clippedPane,
+            )
+          : clippedPane;
     }
     if (shadows.isEmpty || !opaque) {
       return surface;
