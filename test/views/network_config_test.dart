@@ -247,7 +247,10 @@ void main() {
         of: find.text('dns-mode'),
         matching: find.byType(TitleBadge),
       ).first;
-      expect(tester.widget<TitleBadge>(modeTitle).badge, isA<SettingLock>());
+      expect(
+        tester.widgetList<TitleBadge>(modeTitle).any((badge) => badge.badge is SettingLock),
+        isTrue,
+      );
       expect(find.text('hijack'), findsOneWidget);
       final autoRoute = find.byKey(const ValueKey('protected-auto-route'));
       final toggle = tester.widget<CommonSwitch>(find.descendant(
@@ -262,7 +265,10 @@ void main() {
       expect(find.text(currentAppLocalizations.dnsHijacking), findsOneWidget);
       expect(find.text('any:53'), findsOneWidget);
       final hijack = find.byKey(const ValueKey('default-dns-hijack'));
-      expect(tester.widget<TitleBadge>(hijack).badge, isNotNull);
+      expect(
+        tester.widgetList<TitleBadge>(hijack).any((badge) => badge.badge is SettingLock),
+        isTrue,
+      );
       expect(find.byKey(const ValueKey('additional-tun-settings')), findsNothing);
       expect(container.read(patchClashConfigProvider).tunOverrideKeys, isEmpty);
       expect(tester.takeException(), isNull);
@@ -307,7 +313,10 @@ void main() {
           of: find.text('dns-mode'),
           matching: find.byType(TitleBadge),
         ).first;
-        expect(tester.widget<TitleBadge>(modeTitle).badge, isA<SettingLock>());
+        expect(
+        tester.widgetList<TitleBadge>(modeTitle).any((badge) => badge.badge is SettingLock),
+        isTrue,
+      );
         expect(find.text('hijack'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
