@@ -749,7 +749,6 @@ class _StartToggleState extends ConsumerState<_StartToggle>
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final appLocalizations = context.appLocalizations;
-    final glass = LiquidGlassScope.of(context);
     final size = widget.size;
     final enabled = widget.enabled;
     final fill = enabled
@@ -795,7 +794,7 @@ class _StartToggleState extends ConsumerState<_StartToggle>
                     return CustomPaint(
                       painter: _MorphPainter(
                         progress: progress,
-                        color: glass ? null : color,
+                        color: color,
                         shadow: enabled
                             ? colorScheme.primary.withValues(alpha: 0.3)
                             : Colors.transparent,
@@ -803,17 +802,7 @@ class _StartToggleState extends ConsumerState<_StartToggle>
                             ? focusRingSide(colorScheme, standsOff: true)
                             : null,
                       ),
-                      child: glass
-                          ? LiquidGlass(
-                              style: LiquidGlassStyle.tinted(
-                                colorScheme,
-                                color,
-                              ),
-                              clipper: _MorphClipper(progress),
-                              pressed: _pressed,
-                              child: child,
-                            )
-                          : child,
+                      child: child,
                     );
                   },
                   child: child,

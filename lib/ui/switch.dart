@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:fl_clash/ui/context.dart';
 import 'package:fl_clash/ui/color.dart';
 import 'package:fl_clash/ui/cursor.dart';
-import 'package:fl_clash/ui/liquid_glass.dart';
 import 'package:fl_clash/ui/shape.dart';
 import 'package:fl_clash/ui/surface.dart';
 import 'package:material_ui/material_ui.dart';
@@ -227,15 +226,12 @@ class _CommonSwitchState extends State<CommonSwitch>
           blurRadius: 6,
         ),
     ];
-    final lens = LiquidGlassScope.of(context) && lift > 0;
-    final thumbFill = lens
-        ? thumbColor.withValues(alpha: thumbColor.a * (1 - lift))
-        : Color.lerp(thumbColor, Colors.white, lift)!;
+    final thumbFill = Color.lerp(thumbColor, Colors.white, lift)!;
     final thumb = DecoratedBox(
       decoration: ShapeDecoration(
         color: thumbFill,
         shape: AppShape.full,
-        shadows: lens ? null : shadows,
+        shadows: shadows,
       ),
     );
     return Stack(
@@ -252,13 +248,7 @@ class _CommonSwitchState extends State<CommonSwitch>
         ),
         Positioned.fromRect(
           rect: _thumbIn(track, rtl),
-          child: lens
-              ? LiquidGlass(
-                  style: LiquidGlassStyle.lens(colorScheme).scale(lift),
-                  shadows: shadows,
-                  child: thumb,
-                )
-              : thumb,
+          child: thumb,
         ),
         if (_focused)
           Positioned.fromRect(

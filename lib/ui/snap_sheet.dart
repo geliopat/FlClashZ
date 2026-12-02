@@ -3,7 +3,6 @@ import 'dart:math' as math;
 
 import 'package:fl_clash/ui/context.dart';
 import 'package:fl_clash/ui/card_surface.dart';
-import 'package:fl_clash/ui/liquid_glass.dart';
 import 'package:fl_clash/ui/scroll_behavior.dart';
 import 'package:fl_clash/ui/shape.dart';
 import 'package:fl_clash/ui/surface.dart';
@@ -821,7 +820,6 @@ class _SnapSheetState extends State<_SnapSheet>
   Widget build(BuildContext context) {
     final route = widget.route;
     final sheetColor = SurfaceLevel.page.colorOf(context.colorScheme);
-    final glass = LiquidGlassScope.of(context);
     final theme = Theme.of(context);
     Widget content = route.builder(context, _scrollController);
     if (route.fitsContent) {
@@ -844,7 +842,7 @@ class _SnapSheetState extends State<_SnapSheet>
           radius: AppRadius.top(AppCorner.xxl),
           child: Theme(
             data: theme.copyWith(
-              scaffoldBackgroundColor: glass ? Colors.transparent : sheetColor,
+              scaffoldBackgroundColor: Colors.transparent,
             ),
             child: _SheetContent(
               model: _model,
