@@ -148,7 +148,7 @@ void main() {
     expect(taps, 2);
 
     final transparent = decodeMaterialAppearance({
-      'card': {'effect': 'mica', 'opacity': 0},
+      'card': {'effect': 'acrylic', 'opacity': 0, 'blur': 8},
     });
     await tester.pumpWidget(app(transparent));
     final zeroOpacityPanes = tester.widgetList<LocalMaterialPane>(
@@ -156,6 +156,8 @@ void main() {
     );
     expect(zeroOpacityPanes, hasLength(2));
     expect(zeroOpacityPanes.every((pane) => pane.appearance.opacity == 0), isTrue);
+    expect(find.byType(BackdropFilter), findsNWidgets(2));
+    expect(find.byType(ClipPath), findsNWidgets(2));
 
     await tester.pumpWidget(app(defaultMaterialAppearance));
     expect(find.byType(LocalMaterialPane), findsNothing);
