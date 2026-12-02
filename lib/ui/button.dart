@@ -14,7 +14,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'card.dart';
 import 'goo.dart';
-import 'liquid_glass.dart';
 import 'navigation_dock.dart';
 
 class MoreActionButton extends StatelessWidget {
@@ -94,26 +93,12 @@ class TonalButtonGroup extends StatefulWidget {
 
 class _TonalButtonGroupState extends State<TonalButtonGroup>
     with TickerProviderStateMixin {
-  final _pointer = ValueNotifier<int?>(null);
   _HoverMark? _mark;
 
   @override
   void dispose() {
-    _pointer.dispose();
     _mark?.dispose();
     super.dispose();
-  }
-
-  void _handlePointerDown(PointerDownEvent event) {
-    if (_pointer.value == null && event.buttons & kPrimaryButton != 0) {
-      _pointer.value = event.pointer;
-    }
-  }
-
-  void _handlePointerEnd(PointerEvent event) {
-    if (event.pointer == _pointer.value) {
-      _pointer.value = null;
-    }
   }
 
   @override
@@ -146,28 +131,13 @@ class _TonalButtonGroupState extends State<TonalButtonGroup>
       return ElasticPress(child: GooPane(child: buttons));
     }
     return ElasticPress(
-      child: TonalButtonTheme.glassOf(context)
-          ? Listener(
-              onPointerDown: _handlePointerDown,
-              onPointerUp: _handlePointerEnd,
-              onPointerCancel: _handlePointerEnd,
-              child: ValueListenableBuilder(
-                valueListenable: _pointer,
-                builder: (_, pointer, child) => LiquidGlass(
-                  style: LiquidGlassStyle.regular(colorScheme),
-                  pressed: pointer != null,
-                  child: child,
-                ),
-                child: buttons,
-              ),
-            )
-          : DecoratedBox(
-              decoration: ShapeDecoration(
-                color: context.raisedSurfaceLevel.colorOf(colorScheme),
-                shape: AppShape.full,
-              ),
-              child: buttons,
-            ),
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: context.raisedSurfaceLevel.colorOf(colorScheme),
+          shape: AppShape.full,
+        ),
+        child: buttons,
+      ),
     );
   }
 }
@@ -430,28 +400,20 @@ class TonalButtonTheme extends StatelessWidget {
   const TonalButtonTheme({
     super.key,
     this.grouped = false,
-    this.glass = false,
     this.size = TonalButtonSize.bar,
     required this.child,
   });
 
   final bool grouped;
-  final bool glass;
   final TonalButtonSize size;
   final Widget child;
-
-  /// Whether a button here stands on glass of its own.
-  static bool glassOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_GlassButtons>()?.glass ??
-      false;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final appearance = grouped ? null : MaterialAppearanceTheme.of(context)?.pane(AppearanceSurface.button);
     final goo = appearance == null && !grouped && GooSurface.of(context);
-    final paned = appearance == null && glass && !grouped && !goo;
-    final fill = grouped || paned || goo || appearance != null
+    final fill = grouped || goo || appearance != null
         ? Colors.transparent
         : context.raisedSurfaceLevel.colorOf(colorScheme);
     final foreground = colorScheme.onSurface;
@@ -469,17 +431,7 @@ class TonalButtonTheme extends StatelessWidget {
           ),
         );
       }
-      if (!paned) {
-        return null;
-      }
-      final regularGlass = LiquidGlassStyle.regular(colorScheme);
-      final tintedGlass = LiquidGlassStyle.tinted(
-        colorScheme,
-        colorScheme.primary,
-      );
-      return LiquidGlass.buttonStyle(
-        (states) => tinted(states) ? tintedGlass : regularGlass,
-      );
+      return null;
     }
 
     ButtonStyle feedback(ButtonStyle? pane, {required bool standsOff}) {
@@ -518,7 +470,7 @@ class TonalButtonTheme extends StatelessWidget {
     final filledFeedback = feedback(filledPane, standsOff: !grouped);
     final themed = IconButtonTheme(
       data: IconButtonThemeData(
-        style: feedback(iconPane, standsOff: paned).merge(
+        style: feedback(iconPane, standsOff: false).merge(
           IconButton.styleFrom(
             backgroundColor: fill,
             foregroundColor: foreground,
@@ -542,8 +494,6 @@ class TonalButtonTheme extends StatelessWidget {
                   ? foreground
                   : appearance != null
                   ? colorScheme.onPrimaryContainer
-                  : paned
-                  ? colorScheme.onPrimary
                   : null,
               disabledBackgroundColor: grouped || appearance != null ? fill : null,
               disabledForegroundColor: grouped || appearance != null ? disabledForeground : null,
@@ -561,15 +511,7 @@ class TonalButtonTheme extends StatelessWidget {
         ),
       ),
     );
-    return _GlassButtons(glass: paned, child: themed);
+    return themed;
   }
 }
 
-class _GlassButtons extends InheritedWidget {
-  const _GlassButtons({required this.glass, required super.child});
-
-  final bool glass;
-
-  @override
-  bool updateShouldNotify(_GlassButtons oldWidget) => glass != oldWidget.glass;
-}

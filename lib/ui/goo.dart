@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'liquid_glass.dart';
 import 'navigation_dock.dart';
 
 // At rest no closer than buttons stand in a bar, so none bulges toward its
@@ -22,13 +21,11 @@ const double _neckStep = 0.5;
 class GooSurface extends StatelessWidget {
   const GooSurface({
     super.key,
-    this.glass,
     required this.color,
     this.shadows = const [],
     required this.child,
   });
 
-  final LiquidGlassStyle? glass;
   final Color color;
 
   /// Cast only outside the surface, as one under glass would show through.
@@ -53,7 +50,6 @@ class GooSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     return _GooScope(
       child: _GooSurfaceBox(
-        glass: glass,
         color: color,
         shadows: shadows,
         child: child,
@@ -114,13 +110,11 @@ class _RenderGooPane extends RenderProxyBox {
 
 class _GooSurfaceBox extends SingleChildRenderObjectWidget {
   const _GooSurfaceBox({
-    required this.glass,
     required this.color,
     required this.shadows,
     super.child,
   });
 
-  final LiquidGlassStyle? glass;
   final Color color;
   final List<BoxShadow> shadows;
 
@@ -144,29 +138,14 @@ typedef _Placed = ({Rect rect, double lift});
 
 class _RenderGooSurface extends RenderProxyBox {
   _RenderGooSurface({
-    required LiquidGlassStyle? glass,
     required Color color,
     required List<BoxShadow> shadows,
-  }) : _glass = glass,
-       _color = color,
+  }) : _color = color,
        _shadows = shadows;
 
   final _panes = <_RenderGooPane>{};
-  late final _pane = LiquidGlassPane(markNeedsPaint);
   Offset? _touch;
   ({List<Rect> pills, List<double> blends, Path path})? _outline;
-
-  LiquidGlassStyle? _glass;
-  set glass(LiquidGlassStyle? value) {
-    if (value == _glass) {
-      return;
-    }
-    if ((value == null) != (_glass == null)) {
-      markNeedsCompositingBitsUpdate();
-    }
-    _glass = value;
-    markNeedsPaint();
-  }
 
   Color _color;
   set color(Color value) {
@@ -187,7 +166,6 @@ class _RenderGooSurface extends RenderProxyBox {
   }
 
   @override
-  bool get alwaysNeedsCompositing => _glass != null;
 
   @override
   void handleEvent(PointerEvent event, BoxHitTestEntry entry) {
@@ -198,7 +176,6 @@ class _RenderGooSurface extends RenderProxyBox {
 
   @override
   void dispose() {
-    _pane.dispose();
     super.dispose();
   }
 
@@ -217,7 +194,6 @@ class _RenderGooSurface extends RenderProxyBox {
     ]);
     final pills = [for (final pane in panes) pane.rect];
     if (pills.isEmpty) {
-      _pane.clear();
       super.paint(context, offset);
       return;
     }
@@ -238,31 +214,7 @@ class _RenderGooSurface extends RenderProxyBox {
       bounds.shift(offset),
       pill: pills.length == 1 ? _pillOf(pills.single.shift(offset)) : null,
     );
-    final glass = _glass;
-    if (glass == null) {
-      _pane.clear();
-      canvas.drawPath(path.shift(offset), Paint()..color = _color);
-    } else {
-      final pressed = panes.reduce((a, b) => b.lift > a.lift ? b : a);
-      final touch = _touch;
-      _pane.paint(
-        context,
-        bounds.shift(offset),
-        shape: LiquidGlassGoo(path.shift(-bounds.topLeft), [
-          for (final pill in pills) pill.shift(-bounds.topLeft),
-        ], blends),
-        style: glass,
-        glow: LiquidGlassGlow(
-          center:
-              (touch != null && pressed.rect.contains(touch)
-                  ? touch
-                  : pressed.rect.center) -
-              bounds.topLeft,
-          reach: pressed.rect.height / math.sqrt2,
-          strength: pressed.lift * 0.16,
-        ),
-      );
-    }
+    canvas.drawPath(path.shift(offset), Paint()..color = _color);
     super.paint(context, offset);
   }
 
