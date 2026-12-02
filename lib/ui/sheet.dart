@@ -23,7 +23,7 @@ class SheetProps {
 
   final List<double> detents;
 
-  const SheetProps({this.backgroundColor, this.materialSurface, this.detents = snapSheetDetents});
+  const SheetProps({this.backgroundColor, this.materialSurface = AppearanceSurface.menu, this.detents = snapSheetDetents});
 }
 
 @immutable
