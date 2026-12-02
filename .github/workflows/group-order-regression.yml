@@ -79,6 +79,7 @@ on:
       - 'lib/views/dashboard/widgets/zapret_strategy_sheet.dart'
       - 'lib/ui/popup.dart'
       - 'test/widgets/popup_test.dart'
+      - 'test/widgets/popup_theme_test.dart'
       - 'lib/models/config.dart'
       - 'lib/models/generated/config.freezed.dart'
       - 'lib/models/generated/config.g.dart'
@@ -185,6 +186,7 @@ on:
       - 'test/providers/window_material_test.dart'
       - 'lib/ui/popup.dart'
       - 'test/widgets/popup_test.dart'
+      - 'test/widgets/popup_theme_test.dart'
       - 'lib/models/config.dart'
       - 'lib/models/generated/config.freezed.dart'
       - 'lib/models/generated/config.g.dart'
@@ -663,7 +665,7 @@ jobs:
         run: flutter pub get
 
       - name: Verify card, button and menu material foundations
-        run: flutter test --timeout 2m test/ui/material_appearance_test.dart test/widgets/core_status_button_test.dart test/widgets/sheet_theme_test.dart test/providers/material_appearance_test.dart
+        run: flutter test --timeout 2m test/ui/material_appearance_test.dart test/widgets/core_status_button_test.dart test/widgets/sheet_theme_test.dart test/widgets/popup_theme_test.dart test/providers/material_appearance_test.dart
 
       - name: Verify profile detail stat cards use card material
         run: flutter test --timeout 2m --plain-name "tapping the card shows what the Core was handed" test/views/dashboard/profiles_card_test.dart
