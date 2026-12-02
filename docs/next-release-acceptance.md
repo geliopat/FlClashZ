@@ -57,6 +57,7 @@ Complete the previous acceptance items first. The following supersede conflictin
 - [ ] One check button and one automatic schedule for client and core. Check independently, show separate exact-version GitHub release notes at confirmation; do not update unchanged components or offer bundled core again. Report partial check failures distinctly from up-to-date. When both need updating, activate the core first, then preserve existing signed client download/install flow. Never exit the app before the core operation finishes.
 - [ ] Maintain reviewed per-version release notes in both repositories; publish the matching notes as GitHub release descriptions, preserve provenance and validation links, and verify exact-tag retrieval. Release notes are presentation only and do not authorize binaries.
 - [ ] Cover client-only, core-only, both, no updates, check failure, cancelled approval, core activation failure, and concurrent manual/automatic checks before release.
+
 ## About page — final visual cleanup
 
 - [ ] Keep FlClashZ client version, actual FlClashZ Core revision, GPL-3.0, Flowseal 2 and supplemental Lua/kinlay0 strategy versions in the hero. Move only the original FlClashX and Mihomo version labels to the existing More section; keep component and license links accessible without duplicate entries. Do not duplicate the original repository links. Verify unavailable and bundled core states.
