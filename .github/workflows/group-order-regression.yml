@@ -13,7 +13,7 @@ on:
       - 'lib/views/proxies/proxies.dart'
       - 'lib/widgets/config_item.dart'
       - 'plugins/window/lib/src/window_event.dart'
-      - 'test/common/log_export_test.dart test/widgets/managed_setting_test.dart'
+      - 'test/common/log_export_test.dart'
       - 'test/manager/window_manager_test.dart'
       - 'test/providers/window_material_test.dart'
       - 'test/views/dns_navigation_test.dart'
@@ -29,19 +29,21 @@ on:
       - 'lib/providers/window_material.dart'
       - 'lib/views/navigation.dart'
       - 'lib/views/proxies/proxies.dart'
+      - 'lib/widgets/config_item.dart'
       - 'plugins/window/lib/src/window_event.dart'
       - 'test/common/log_export_test.dart'
       - 'test/manager/window_manager_test.dart'
       - 'test/providers/window_material_test.dart'
       - 'test/views/dns_navigation_test.dart'
       - 'test/views/proxy_group_order_test.dart'
+      - 'test/widgets/managed_setting_test.dart'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: group-order-regression-${{ github.ref }}
+  group: windows-targeted-regressions-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -75,4 +77,4 @@ jobs:
         run: flutter pub get
 
       - name: Run targeted Windows regressions
-        run: flutter test --timeout 2m test/views/proxy_group_order_test.dart test/providers/window_material_test.dart test/manager/window_manager_test.dart test/views/dns_navigation_test.dart test/common/log_export_test.dart
+        run: flutter test --timeout 2m test/views/proxy_group_order_test.dart test/providers/window_material_test.dart test/manager/window_manager_test.dart test/views/dns_navigation_test.dart test/common/log_export_test.dart test/widgets/managed_setting_test.dart
