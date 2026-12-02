@@ -19,39 +19,35 @@ void main() {
 
   Future<void> pump(
     WidgetTester tester, {
-    bool glass = false,
     bool rowFlips = false,
   }) async {
     await tester.pumpWidget(
       TestApp(
-        child: LiquidGlassScope(
-          enabled: glass,
-          child: Scaffold(
-            body: StatefulBuilder(
-              builder: (context, setState) => ListView(
-                children: [
-                  InkWell(
-                    onTap: () {
-                      rowTaps++;
-                      if (rowFlips) {
-                        setState(() => value = !value);
-                      }
-                    },
-                    onHighlightChanged: highlights.add,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: CommonSwitch(
-                          value: value,
-                          onChanged: (next) => setState(() => value = next),
-                        ),
+        child: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => ListView(
+              children: [
+                InkWell(
+                  onTap: () {
+                    rowTaps++;
+                    if (rowFlips) {
+                      setState(() => value = !value);
+                    }
+                  },
+                  onHighlightChanged: highlights.add,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: CommonSwitch(
+                        value: value,
+                        onChanged: (next) => setState(() => value = next),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 2000),
-                ],
-              ),
+                ),
+                const SizedBox(height: 2000),
+              ],
             ),
           ),
         ),
@@ -97,46 +93,41 @@ void main() {
     expect(tester.getSize(thumbFinder()), const Size.square(24));
   });
 
-  testWidgets('on glass the held thumb turns into a clear lens over a solid '
-      'track', (tester) async {
-    await pump(tester, glass: true);
-    expect(find.byType(LiquidGlass), findsNothing);
-
+  testWidgets('a held thumb stays solid while lifted', (tester) async {
+    await pump(tester);
     final gesture = await hold(tester);
-    final colorScheme = Theme.of(tester.element(switchFinder())).colorScheme;
-
-    final lens = tester.widget<LiquidGlass>(
-      find.descendant(of: switchFinder(), matching: find.byType(LiquidGlass)),
+    final track = tester.widget<DecoratedBox>(
+      find.descendant(
+        of: switchFinder(),
+        matching: find.byType(DecoratedBox),
+      ).first,
     );
-    expect(lens.style, LiquidGlassStyle.lens(colorScheme).scale(1));
-    expect(
-      (tester.widget<DecoratedBox>(thumbFinder()).decoration as ShapeDecoration)
-          .color!
-          .a,
-      0,
-    );
+    final thumb = tester.widget<DecoratedBox>(thumbFinder());
+    expect((track.decoration as ShapeDecoration).color!.a, 1);
+    expect((thumb.decoration as ShapeDecoration).color, Colors.white);
 
     await gesture.up();
     await tester.pumpAndSettle();
 
     expect(value, isTrue);
-    expect(find.byType(LiquidGlass), findsNothing);
+    expect(
+      (tester.widget<DecoratedBox>(thumbFinder()).decoration as ShapeDecoration)
+          .color!.a,
+      1,
+    );
   });
 
-  testWidgets('on glass a tap carries the lens across before it settles', (
-    tester,
-  ) async {
-    await pump(tester, glass: true);
+  testWidgets('a tap lifts the solid thumb as it flips', (tester) async {
+    await pump(tester);
 
     await tester.tap(switchFinder());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 150));
 
     expect(value, isTrue);
-    expect(
-      find.descendant(of: switchFinder(), matching: find.byType(LiquidGlass)),
-      findsOneWidget,
-    );
+    final thumb = tester.widget<DecoratedBox>(thumbFinder()).decoration
+        as ShapeDecoration;
+    expect(thumb.color!.a, 1);
     expect(
       tester.getSize(thumbFinder()).height,
       greaterThan(CommonSwitch.trackHeight),
@@ -144,14 +135,13 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.byType(LiquidGlass), findsNothing);
     expect(tester.getSize(thumbFinder()), const Size.square(24));
   });
 
-  testWidgets('on glass a row that flips the switch carries the lens too', (
+  testWidgets('a row that flips the switch lifts the same solid thumb', (
     tester,
   ) async {
-    await pump(tester, glass: true, rowFlips: true);
+    await pump(tester, rowFlips: true);
 
     await tester.tapAt(
       tester.getTopLeft(find.byType(InkWell).first) + const Offset(24, 24),
@@ -161,14 +151,16 @@ void main() {
 
     expect(rowTaps, 1);
     expect(value, isTrue);
+    final thumb = tester.widget<DecoratedBox>(thumbFinder()).decoration
+        as ShapeDecoration;
+    expect(thumb.color!.a, 1);
     expect(
-      find.descendant(of: switchFinder(), matching: find.byType(LiquidGlass)),
-      findsOneWidget,
+      tester.getSize(thumbFinder()).height,
+      greaterThan(CommonSwitch.trackHeight),
     );
 
     await tester.pumpAndSettle();
 
-    expect(find.byType(LiquidGlass), findsNothing);
     expect(tester.getSize(thumbFinder()), const Size.square(24));
   });
 

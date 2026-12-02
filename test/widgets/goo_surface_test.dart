@@ -38,7 +38,6 @@ void main() {
           child: GooSurface(
             color: Colors.white,
             child: TonalButtonTheme(
-              glass: true,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -69,7 +68,6 @@ void main() {
     );
 
     expect(find.byType(GooPane), findsNWidgets(2));
-    expect(find.byType(LiquidGlass), findsNothing);
   });
 
   testWidgets('a press behind a repaint boundary still reshapes its pane', (

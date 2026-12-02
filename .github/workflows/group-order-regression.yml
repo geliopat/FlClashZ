@@ -33,6 +33,11 @@ on:
       - 'test/widgets/core_status_button_test.dart'
       - 'test/views/dashboard/outbound_mode_test.dart'
       - 'test/views/dashboard/edit_test.dart'
+      - 'test/widgets/common_switch_test.dart'
+      - 'test/widgets/goo_surface_test.dart'
+      - 'test/manager/theme_manager_test.dart'
+      - 'lib/ui/switch.dart'
+      - 'lib/ui/goo.dart'
       - 'lib/widgets/record.dart'
       - 'test/ui/material_appearance_test.dart'
       - 'lib/ui/material_appearance.dart'
@@ -166,6 +171,11 @@ on:
       - 'test/widgets/core_status_button_test.dart'
       - 'test/views/dashboard/outbound_mode_test.dart'
       - 'test/views/dashboard/edit_test.dart'
+      - 'test/widgets/common_switch_test.dart'
+      - 'test/widgets/goo_surface_test.dart'
+      - 'test/manager/theme_manager_test.dart'
+      - 'lib/ui/switch.dart'
+      - 'lib/ui/goo.dart'
       - 'lib/widgets/record.dart'
       - 'test/ui/material_appearance_test.dart'
       - 'lib/ui/material_appearance.dart'
@@ -672,6 +682,9 @@ jobs:
 
       - name: Verify card, button and menu material foundations
         run: flutter test --timeout 2m test/ui/material_appearance_test.dart test/widgets/core_status_button_test.dart test/widgets/sheet_theme_test.dart test/widgets/popup_theme_test.dart test/providers/material_appearance_test.dart
+
+      - name: Verify removed Liquid Glass leaves shared UI behavior intact
+        run: flutter test --timeout 2m test/widgets/common_switch_test.dart test/widgets/goo_surface_test.dart test/manager/theme_manager_test.dart
 
       - name: Verify profile detail stat cards use card material
         run: flutter test --timeout 2m --plain-name "tapping the card shows what the Core was handed" test/views/dashboard/profiles_card_test.dart

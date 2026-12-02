@@ -61,7 +61,7 @@ void main() {
       notifier.value = change(notifier.value);
     }
 
-    update((props) => props.copyWith(liquidGlass: LiquidGlassMode.ultra));
+    update((props) => props.copyWith(primaryColors: [...props.primaryColors, 0xFF123456]));
     await tester.pump();
     update((props) => props.copyWith(pureBlack: !props.pureBlack));
     await tester.pump();
