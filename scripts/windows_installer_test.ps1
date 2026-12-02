@@ -29,8 +29,8 @@ function WaitForOwnHelperService([string]$stage) {
     $record = GetOwnHelperService
     if ($null -ne $record -and $record.State -eq 'Running') {
       $expectedPath = Join-Path $target 'FlClashZHelperService.exe'
-      Assert ($record.StartMode -eq 'Auto') "Helper service is not configured for automatic startup after $stage: $($record.StartMode)"
-      Assert ($record.PathName.IndexOf($expectedPath, [StringComparison]::OrdinalIgnoreCase) -ge 0) "Helper service points outside the installed bundle after $stage: $($record.PathName)"
+      Assert ($record.StartMode -eq 'Auto') "Helper service is not configured for automatic startup after ${stage}: $($record.StartMode)"
+      Assert ($record.PathName.IndexOf($expectedPath, [StringComparison]::OrdinalIgnoreCase) -ge 0) "Helper service points outside the installed bundle after ${stage}: $($record.PathName)"
       return
     }
     Start-Sleep -Milliseconds 500
