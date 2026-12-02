@@ -14,17 +14,9 @@ typedef CoreBuildFunction = Future<BuildReport> Function(BuildRequest request);
 
 final _log = Logger('setup_hooks');
 
-/// Client-only CI tests must not rebuild the inherited Core or Helper.
-bool buildsAssets(
-  BuildInput input, {
-  Map<String, String>? environment,
-}) {
-  final env = environment ?? Platform.environment;
-  final skipClientOnlyCiBuild =
-      env['CI'] == 'true' && env['FLCLASHZ_SKIP_CORE_BUILD'] == '1';
-  return input.userDefines['build_assets'] != false &&
-      !skipClientOnlyCiBuild;
-}
+/// CI sets `build_assets: false` for `flutter test`; no test loads the Core.
+bool buildsAssets(BuildInput input) =>
+    input.userDefines['build_assets'] != false;
 
 final class CoreBuilder implements Builder {
   const CoreBuilder({

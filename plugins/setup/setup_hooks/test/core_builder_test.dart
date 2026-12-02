@@ -220,28 +220,6 @@ void main() {
       expect(BuildOutput(output.json).dependencies, isEmpty);
     });
 
-    test('skips Core native assets only for explicitly flagged CI client tests', () {
-      final input = buildInput(os: OS.windows, architecture: Architecture.x64);
-
-      expect(
-        buildsAssets(input, environment: {
-          'CI': 'true',
-          'FLCLASHZ_SKIP_CORE_BUILD': '1',
-        }),
-        isFalse,
-      );
-      expect(
-        buildsAssets(input, environment: {'CI': 'true'}),
-        isTrue,
-      );
-      expect(
-        buildsAssets(input, environment: {
-          'FLCLASHZ_SKIP_CORE_BUILD': '1',
-        }),
-        isTrue,
-      );
-    });
-
     test('skips the build when the user-define asks for it', () async {
       var built = false;
       final builder = CoreBuilder(
