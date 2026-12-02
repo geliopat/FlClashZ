@@ -190,6 +190,7 @@ void main() {
                 color: Theme.of(context).colorScheme.primary,
                 shape: const StadiumBorder(),
                 child: FilledButton(
+                  key: const ValueKey('enabled-button'),
                   style: buttonMaterialStyleOf(
                     context,
                     const ButtonStyle(),
@@ -197,6 +198,26 @@ void main() {
                   ),
                   onPressed: () => taps++,
                   child: const Text('Restart'),
+                ),
+              ),
+              ButtonMaterialSurface(
+                color: Color.alphaBlend(
+                  Theme.of(context).colorScheme.onSurface.withValues(alpha: .12),
+                  Theme.of(context).colorScheme.surface,
+                ),
+                shape: const StadiumBorder(),
+                child: FilledButton(
+                  key: const ValueKey('disabled-button'),
+                  style: buttonMaterialStyleOf(
+                    context,
+                    const ButtonStyle(),
+                    surfaceColor: Color.alphaBlend(
+                      Theme.of(context).colorScheme.onSurface.withValues(alpha: .12),
+                      Theme.of(context).colorScheme.surface,
+                    ),
+                  ),
+                  onPressed: null,
+                  child: const Text('Disabled'),
                 ),
               ),
             ],
@@ -212,9 +233,9 @@ void main() {
     final panes = tester.widgetList<LocalMaterialPane>(
       find.byType(LocalMaterialPane),
     ).toList();
-    expect(panes, hasLength(2));
+    expect(panes, hasLength(3));
     expect(panes.every((pane) => pane.appearance == appearance.button), isTrue);
-    final filled = tester.widget<FilledButton>(find.byType(FilledButton));
+    final filled = tester.widget<FilledButton>(find.byKey(const ValueKey('enabled-button')));
     final filledStyle = filled.style!;
     expect(
       filledStyle.backgroundColor?.resolve({}),
@@ -229,8 +250,16 @@ void main() {
       foregroundContrast(foreground!, background),
       greaterThanOrEqualTo(4.5),
     );
+    final disabled = tester.widget<FilledButton>(
+      find.byKey(const ValueKey('disabled-button')),
+    );
+    expect(
+      disabled.style!.foregroundColor?.resolve({WidgetState.disabled}),
+      scheme.onSurface.withValues(alpha: .38),
+    );
     await tester.tap(find.byTooltip('Status'));
     await tester.tap(find.text('Restart'));
+    await tester.tap(find.text('Disabled'));
     expect(taps, 2);
 
     await tester.pumpWidget(app(defaultMaterialAppearance));
