@@ -321,6 +321,7 @@ Config _unchanged(Config config) => config;
 bool _isV0(Map<String, Object?>? configMap) =>
     configMap?['proxiesStyle'] != null;
 
+// Retired keys are removed from compatible saves; they are never reinterpreted.
 bool _hasRetiredSettings(Map<String, Object?>? map) {
   if (map == null) return false;
   final app = map['appSettingProps'];
