@@ -221,6 +221,21 @@ void main() {
                   child: const Text('Disabled'),
                 ),
               ),
+              ButtonMaterialSurface(
+                color: Theme.of(context).colorScheme.surface,
+                shape: const StadiumBorder(),
+                child: OutlinedButton(
+                  style: buttonMaterialStyleOf(
+                    context,
+                    OutlinedButton.styleFrom(
+                      foregroundColor: Theme.of(context).colorScheme.primary,
+                    ),
+                    surfaceColor: Theme.of(context).colorScheme.surface,
+                  ),
+                  onPressed: () => taps++,
+                  child: const Text('Leave'),
+                ),
+              ),
             ],
           ),
         ),
@@ -234,7 +249,7 @@ void main() {
     final panes = tester.widgetList<LocalMaterialPane>(
       find.byType(LocalMaterialPane),
     ).toList();
-    expect(panes, hasLength(3));
+    expect(panes, hasLength(4));
     expect(panes.every((pane) => pane.appearance == appearance.button), isTrue);
     final filled = tester.widget<FilledButton>(find.byKey(const ValueKey('enabled-button')));
     final filledStyle = filled.style!;
@@ -261,7 +276,8 @@ void main() {
     await tester.tap(find.byTooltip('Status'));
     await tester.tap(find.text('Restart'));
     await tester.tap(find.text('Disabled'));
-    expect(taps, 2);
+    await tester.tap(find.text('Leave'));
+    expect(taps, 3);
 
     await tester.pumpWidget(app(defaultMaterialAppearance));
     expect(find.byType(LocalMaterialPane), findsNothing);
