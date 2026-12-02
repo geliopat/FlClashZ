@@ -7,6 +7,8 @@ import 'package:fl_clash/features/proxy_chains/proxy_chains.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/button.dart';
+import 'package:fl_clash/ui/shape.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -110,6 +112,14 @@ class _ExtendViewState extends ConsumerState<ExtendView> {
         inputs != null &&
         (_unappliedOnOpen ||
             !const DeepCollectionEquality().equals(_applied, inputs));
+    final canApply = !_applying && inputs != null;
+    final colorScheme = context.colorScheme;
+    final buttonColor = canApply
+        ? colorScheme.primary
+        : Color.alphaBlend(
+            colorScheme.onSurface.withValues(alpha: .12),
+            colorScheme.surface,
+          );
     return ProfileIdProvider(
       profileId: widget.profileId,
       child: CommonScaffold(
@@ -117,11 +127,18 @@ class _ExtendViewState extends ConsumerState<ExtendView> {
         isLoading: _applying,
         actions: [
           if (hasChanges || _applying)
-            FilledButton(
-              onPressed: _applying || inputs == null
-                  ? null
-                  : () => _handleApplyNow(inputs),
-              child: Text(appLocalizations.applyNow),
+            ButtonMaterialSurface(
+              color: buttonColor,
+              shape: AppShape.full,
+              child: FilledButton(
+                style: buttonMaterialStyleOf(
+                  context,
+                  const ButtonStyle(),
+                  surfaceColor: buttonColor,
+                ),
+                onPressed: canApply ? () => _handleApplyNow(inputs) : null,
+                child: Text(appLocalizations.applyNow),
+              ),
             ),
         ],
         body: ScrollConfiguration(
