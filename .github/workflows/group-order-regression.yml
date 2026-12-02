@@ -17,6 +17,15 @@ on:
       - 'test/widgets/sidebar_statistics_test.dart'
       - 'test/widgets/managed_setting_test.dart'
       - 'test/providers/window_material_test.dart'
+      - 'services/helper/src/service/zapret.rs'
+      - 'services/helper/src/service/hub.rs'
+      - 'scripts/setup_zapret.ps1'
+      - 'scripts/windows_smoke_test.ps1'
+      - 'scripts/windows_installer_test.ps1'
+      - 'windows/packaging/exe/inno_setup.iss'
+      - 'lib/providers/zapret_components.dart'
+      - 'lib/views/dashboard/widgets/zapret_strategy_sheet.dart'
+      - 'test/views/about_test.dart'
   pull_request:
     branches: [develop]
     paths:
@@ -43,7 +52,88 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  flowseal2-package:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[flowseal2]')
+    name: Targeted Flowseal 2 package validation
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.6'
+          cache: true
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Check Rust formatting
+        run: cargo fmt --manifest-path services/helper/Cargo.toml -- --check
+
+      - name: Check PowerShell script syntax
+        shell: pwsh
+        run: |
+          foreach ($script in @('scripts/setup_zapret.ps1', 'scripts/windows_smoke_test.ps1', 'scripts/windows_installer_test.ps1')) {
+            [void][ScriptBlock]::Create((Get-Content -LiteralPath $script -Raw))
+          }
+
+      - name: Run targeted Zapret Helper unit tests
+        timeout-minutes: 10
+        run: cargo test --manifest-path services/helper/Cargo.toml service::zapret::tests::
+
+      - name: Stage pinned Flowseal 2 and supplemental assets
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FLCLASHZ_ZAPRET_CACHE_DIR: ${{ runner.temp }}/flclashz-flowseal2-cache
+        run: ./scripts/setup_zapret.ps1
+
+      - name: Validate every staged Flowseal 2 profile with the Helper parser
+        timeout-minutes: 10
+        shell: pwsh
+        env:
+          FLCLASHZ_ZAPRET_TEST_ASSET_DIR: ${{ github.workspace }}/windows/zapret
+        run: cargo test --manifest-path services/helper/Cargo.toml service::zapret::tests::staged_flowseal2_profiles_parse_with_only_winws2_assets_when_requested
+
+      - name: Verify legacy process cleanup after upgrade file removal
+        timeout-minutes: 5
+        run: cargo test --manifest-path services/helper/Cargo.toml service::hub::tests::legacy_engine_paths_remain_recognizable_after_upgrade_deletes_executable
+
+      - name: Test About component versions and links
+        timeout-minutes: 10
+        run: flutter test test/views/about_test.dart
+
+      - name: Verify staged package and installer upgrade rules
+        shell: pwsh
+        run: |
+          $zapret = (Resolve-Path -LiteralPath 'windows/zapret').Path
+          foreach ($name in @('winws2.exe', 'WinDivert.dll', 'WinDivert64.sys', 'cygwin1.dll', 'integrity.json')) {
+            if (!(Test-Path -LiteralPath (Join-Path $zapret $name))) { throw "Missing Flowseal 2 package file: $name" }
+          }
+          foreach ($name in @('winws.exe', 'winws2-split.exe')) {
+            if (Test-Path -LiteralPath (Join-Path $zapret $name)) { throw "Retired engine was packaged: $name" }
+          }
+          $profiles = @(Get-ChildItem -LiteralPath (Join-Path $zapret 'strategies/flowseal2') -File -Filter 'general*.bat')
+          if ($profiles.Count -ne 26) { throw "Expected 26 Flowseal 2 profiles, found $($profiles.Count)" }
+          $installer = Get-Content -LiteralPath 'windows/packaging/exe/inno_setup.iss' -Raw
+          if (!$installer.Contains('winws.exe') -or !$installer.Contains('winws2-split.exe')) { throw 'Installer does not remove both retired engines' }
+          if (!$installer.Contains('onlyifdoesntexist') -or !$installer.Contains('\zapret\lists\*')) { throw 'Installer does not preserve existing lists on upgrade' }
+          $upgradeTest = Get-Content -LiteralPath 'scripts/windows_installer_test.ps1' -Raw
+          if (!$upgradeTest.Contains('User-managed list was overwritten during upgrade') -or !$upgradeTest.Contains('Retired engine survived upgrade')) { throw 'Installer upgrade regression assertions are missing' }
+          Write-Host 'Flowseal 2 package, profile catalog, retired-engine cleanup and user-list preservation checks passed.'
+
   windows:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[flowseal2]')
     runs-on: windows-2022
     timeout-minutes: 20
     steps:
