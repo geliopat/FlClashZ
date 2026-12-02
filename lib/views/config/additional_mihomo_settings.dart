@@ -132,7 +132,11 @@ class AdditionalMihomoEditor {
     }
   }
 
-  Future<void> _takeOver(BuildContext context, WidgetRef ref, String path) async {
+  Future<void> _takeOver(
+    BuildContext context,
+    WidgetRef ref,
+    String path,
+  ) async {
     final agreed = await dialogs.showMessage(
       title: context.appLocalizations.managedByProvider,
       message: TextSpan(text: context.appLocalizations.managedByProviderTip),
@@ -141,7 +145,9 @@ class AdditionalMihomoEditor {
     if (agreed != true || !context.mounted) return;
     if (ref.read(currentProfileIdProvider) != profileId) return;
     final latest = snapshot(ref, watch: false);
-    if (latest.invalid || latest.sourcePending || latest.local.containsKey(path)) {
+    if (latest.invalid ||
+        latest.sourcePending ||
+        latest.local.containsKey(path)) {
       return;
     }
     final source = additionalSourceOf(latest.explicit, path);
