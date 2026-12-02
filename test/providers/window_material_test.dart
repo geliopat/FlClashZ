@@ -3,12 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:window/window.dart';
 
 void main() {
-  testWidgets('window material recovery coalesces native transitions', (
+  testWidgets('window material recovery waits for focus and coalesces events', (
     tester,
   ) async {
     var refreshes = 0;
     final recovery = WindowMaterialRecovery(() => refreshes++);
     addTearDown(recovery.dispose);
+
     recovery.onWindowEvent(WindowEvent.backdropChanged);
     recovery.onWindowEvent(WindowEvent.show);
     recovery.onWindowEvent(WindowEvent.focus);
@@ -33,20 +34,32 @@ void main() {
     expect(refreshes, 2);
     recovery.onWindowEvent(WindowEvent.restore);
     await tester.pump(const Duration(milliseconds: 150));
+    expect(refreshes, 2);
+    recovery.onWindowEvent(WindowEvent.focus);
+    await tester.pump(const Duration(milliseconds: 150));
     expect(refreshes, 3);
 
     recovery.onWindowEvent(WindowEvent.minimize);
     recovery.onWindowEvent(WindowEvent.maximize);
     recovery.onWindowEvent(WindowEvent.maximize);
     await tester.pump(const Duration(milliseconds: 150));
+    expect(refreshes, 3);
+    recovery.onWindowEvent(WindowEvent.focus);
+    await tester.pump(const Duration(milliseconds: 150));
     expect(refreshes, 4);
 
-    // A game or another foreground app can take activation while the
-    // backdrop/display notifications are arriving. Do not retry on blur;
-    // retry once the FlClashZ window receives focus again.
+    // A game or another foreground app can take activation while backdrop
+    // notifications are arriving. Cover both notification orders.
     recovery.onWindowEvent(WindowEvent.backdropChanged);
     recovery.onWindowEvent(WindowEvent.blur);
     await tester.pump(const Duration(seconds: 1));
+    expect(refreshes, 4);
+    recovery.onWindowEvent(WindowEvent.backdropChanged);
+    await tester.pump(const Duration(seconds: 1));
+    expect(refreshes, 4);
+    recovery.onWindowEvent(WindowEvent.restore);
+    recovery.onWindowEvent(WindowEvent.show);
+    await tester.pump(const Duration(milliseconds: 150));
     expect(refreshes, 4);
     recovery.onWindowEvent(WindowEvent.focus);
     await tester.pump(const Duration(milliseconds: 150));
