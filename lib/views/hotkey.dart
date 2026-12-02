@@ -3,6 +3,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
@@ -133,13 +134,13 @@ class _HotKeyIntro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: ShapeDecoration(
-        color: context.raisedSurfaceLevel.colorOf(colorScheme),
-        shape: AppShape.xl,
-      ),
-      child: Row(
+    return CardSurface(
+      key: const ValueKey('hotkey-intro-card'),
+      color: context.raisedSurfaceLevel.colorOf(colorScheme),
+      radius: AppRadius.xl,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
         spacing: 14,
         children: [
           GlyphIcon(AppGlyphs.keyboard, color: colorScheme.primary),
@@ -152,6 +153,7 @@ class _HotKeyIntro extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

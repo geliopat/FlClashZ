@@ -10,6 +10,8 @@ import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/material_appearance.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/providers/window_material.dart';
+import 'package:fl_clash/ui/button.dart';
+import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/hover_glow.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
@@ -935,15 +937,14 @@ class _ColorSwatches extends ConsumerWidget {
     final systemColor = ref
         .watch(dynamicColorProvider)
         .seedOf(Theme.of(context).brightness);
-    return Container(
-      padding: const EdgeInsets.all(_inset),
-      decoration: ShapeDecoration(
-        color: level.colorOf(colorScheme),
-        shape: AppShape.xl,
-      ),
-      child: SurfaceScope(
-        level: level,
-        child: LayoutBuilder(
+    return CardSurface(
+      color: level.colorOf(colorScheme),
+      radius: AppRadius.xl,
+      child: Padding(
+        padding: const EdgeInsets.all(_inset),
+        child: SurfaceScope(
+          level: level,
+          child: LayoutBuilder(
           builder: (_, constraints) {
             const cell = _ColorSwatch.size;
             final width = constraints.maxWidth;
@@ -997,7 +998,8 @@ class _ColorSwatches extends ConsumerWidget {
           },
         ),
       ),
-    );
+    ),
+  );
   }
 }
 
@@ -1157,6 +1159,11 @@ class _AddColorButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
+    final background = context.raisedSurfaceLevel.colorOf(colorScheme);
+    final appearance = MaterialAppearanceTheme.of(context)
+        ?.pane(AppearanceSurface.button);
+    final usesMaterial = appearance != null &&
+        appearance.effect != MaterialEffect.none;
     return Tooltip(
       message: context.appLocalizations.add,
       child: Semantics(
@@ -1172,17 +1179,21 @@ class _AddColorButton extends StatelessWidget {
               customBorder: AppShape.circle,
               onTap: onPressed,
               child: Center(
-                child: Container(
-                  width: _ColorSwatch.dot,
-                  height: _ColorSwatch.dot,
-                  decoration: ShapeDecoration(
-                    color: context.raisedSurfaceLevel.colorOf(colorScheme),
-                    shape: AppShape.circle,
-                  ),
-                  child: GlyphIcon(
-                    AppGlyphs.add,
-                    size: 20,
-                    color: colorScheme.onSurfaceVariant,
+                child: ButtonMaterialSurface(
+                  color: background,
+                  shape: AppShape.circle,
+                  child: Container(
+                    width: _ColorSwatch.dot,
+                    height: _ColorSwatch.dot,
+                    decoration: ShapeDecoration(
+                      color: usesMaterial ? Colors.transparent : background,
+                      shape: AppShape.circle,
+                    ),
+                    child: GlyphIcon(
+                      AppGlyphs.add,
+                      size: 20,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ),
@@ -1368,15 +1379,20 @@ class _FontFamilyItem extends ConsumerWidget {
       ),
     );
     final cardColor = context.raisedSurfaceLevel.colorOf(colorScheme);
-    Widget card(VoidCallback onTap) => Material(
+    Widget card(VoidCallback onTap) => CardSurface(
       color: cardColor,
-      shape: AppShape.lg,
+      radius: AppRadius.lg,
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        mouseCursor: clickableCursor,
-        customBorder: AppShape.lg,
-        onTap: onTap,
-        child: selectedFont,
+      child: Material(
+        type: MaterialType.transparency,
+        shape: AppShape.lg,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          mouseCursor: clickableCursor,
+          customBorder: AppShape.lg,
+          onTap: onTap,
+          child: selectedFont,
+        ),
       ),
     );
     return Column(
@@ -1470,13 +1486,12 @@ class _TextScaleFactorItemState extends ConsumerState<_TextScaleFactorItem> {
                 onChanged: (value) =>
                     _update((state) => state.copyWith(enable: value)),
               ),
-              Container(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                decoration: ShapeDecoration(
-                  color: level.colorOf(colorScheme),
-                  shape: AppShape.lg,
-                ),
-                child: Column(
+              CardSurface(
+                color: level.colorOf(colorScheme),
+                radius: AppRadius.lg,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Align(
@@ -1540,7 +1555,8 @@ class _TextScaleFactorItemState extends ConsumerState<_TextScaleFactorItem> {
                     ),
                   ],
                 ),
-              ),
+                  ),
+                ),
             ],
           ),
         ),

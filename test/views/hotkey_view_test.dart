@@ -4,6 +4,8 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/card_surface.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/views/hotkey.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -43,11 +45,15 @@ ProviderContainer _containerFor(
   return container;
 }
 
-Future<void> _pumpView(WidgetTester tester, ProviderContainer container) async {
+Future<void> _pumpView(
+  WidgetTester tester,
+  ProviderContainer container, {
+  ThemeData? theme,
+}) async {
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: const TestApp(child: HotKeyView()),
+      child: TestApp(theme: theme, child: const HotKeyView()),
     ),
   );
   await tester.pumpAndSettle();
@@ -144,6 +150,30 @@ void main() {
         findsAtLeastNWidgets(1),
       );
       expect(tester.takeException(), null);
+    });
+
+    testWidgets('intro uses independent card material', (tester) async {
+      final appearance = decodeMaterialAppearance({
+        'card': {'effect': 'acrylic', 'opacity': 0, 'blur': 18},
+      });
+      final container = _containerFor(tester);
+      await _pumpView(
+        tester,
+        container,
+        theme: ThemeData.light().copyWith(
+          extensions: [MaterialAppearanceTheme(appearance)],
+        ),
+      );
+
+      final intro = find.byKey(const ValueKey('hotkey-intro-card'));
+      expect(intro, findsOneWidget);
+      final card = tester.widget<CardSurface>(intro);
+      expect(card.color.a, greaterThan(0));
+      final pane = tester.widget<LocalMaterialPane>(
+        find.descendant(of: intro, matching: find.byType(LocalMaterialPane)),
+      );
+      expect(pane.appearance, appearance.card);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('shows a binding as key caps and clears it in place', (

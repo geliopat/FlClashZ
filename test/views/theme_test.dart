@@ -13,6 +13,8 @@ import 'package:fl_clash/providers/material_appearance.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/font_family.dart';
+import 'package:fl_clash/ui/button.dart';
+import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/views/theme.dart';
 import 'package:fl_clash/views/theme_preview.dart';
@@ -40,7 +42,10 @@ void main() {
 
   tearDown(() => container.dispose());
 
-  Future<void> pumpThemeView(WidgetTester tester) async {
+  Future<void> pumpThemeView(
+    WidgetTester tester, {
+    ThemeData? theme,
+  }) async {
     tester.view.physicalSize = const Size(1400, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -49,7 +54,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const TestApp(child: ThemeView()),
+        child: TestApp(theme: theme, child: const ThemeView()),
       ),
     );
     await tester.pumpAndSettle();
@@ -171,6 +176,79 @@ void main() {
     expect(updated.menu, isNull);
     expect(updated.card, initial.card);
     expect(updated.button, initial.button);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('theme panels use independent card and button materials', (
+    tester,
+  ) async {
+    if (!Platform.isWindows || safeModeBuild) return;
+    final initial = decodeMaterialAppearance({
+      'card': {'effect': 'acrylic', 'opacity': 0, 'blur': 18, 'tint': .6},
+      'button': {'effect': 'mica', 'opacity': .55, 'tint': .7},
+    });
+    container.read(materialAppearanceProvider.notifier).preview(initial);
+    await pumpThemeView(
+      tester,
+      theme: ThemeData.light().copyWith(
+        extensions: [MaterialAppearanceTheme(initial)],
+      ),
+    );
+
+    await revealSection(tester, 'theme-primary-color');
+    final swatchesCard = inSection(
+      'theme-primary-color',
+      find.byType(CardSurface),
+    );
+    expect(swatchesCard, findsOneWidget);
+    final swatchesPane = tester.widget<LocalMaterialPane>(
+      find.descendant(
+        of: swatchesCard,
+        matching: find.byType(LocalMaterialPane),
+      ),
+    );
+    expect(swatchesPane.appearance, initial.card);
+
+    final addButton = inSection(
+      'theme-primary-color',
+      find.byType(ButtonMaterialSurface),
+    );
+    expect(addButton, findsOneWidget);
+    final addPane = tester.widget<LocalMaterialPane>(
+      find.descendant(
+        of: addButton,
+        matching: find.byType(LocalMaterialPane),
+      ),
+    );
+    expect(addPane.appearance, initial.button);
+
+    await revealSection(tester, 'theme-text-scale');
+    final scaleCard = inSection(
+      'theme-text-scale',
+      find.byType(CardSurface),
+    );
+    expect(scaleCard, findsOneWidget);
+    final scalePane = tester.widget<LocalMaterialPane>(
+      find.descendant(
+        of: scaleCard,
+        matching: find.byType(LocalMaterialPane),
+      ),
+    );
+    expect(scalePane.appearance, initial.card);
+
+    await revealSection(tester, 'theme-font-family');
+    final fontCard = inSection(
+      'theme-font-family',
+      find.byType(CardSurface),
+    );
+    expect(fontCard, findsOneWidget);
+    final fontPane = tester.widget<LocalMaterialPane>(
+      find.descendant(
+        of: fontCard,
+        matching: find.byType(LocalMaterialPane),
+      ),
+    );
+    expect(fontPane.appearance, initial.card);
     expect(tester.takeException(), isNull);
   });
 
