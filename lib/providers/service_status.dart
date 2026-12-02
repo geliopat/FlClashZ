@@ -23,6 +23,9 @@ class ServiceStatus extends _$ServiceStatus
   }
 
   @override
+  bool get pollWhileHidden => true;
+
+  @override
   bool isFailure(ServiceCheck value) =>
       value.status == ServiceProbeStatus.timeout ||
       value.status == ServiceProbeStatus.failed;
