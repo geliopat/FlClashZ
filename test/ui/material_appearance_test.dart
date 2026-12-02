@@ -43,6 +43,35 @@ void main() {
     expect(estimate, isNotNull);
     expect(estimate!.a, 1);
   });
+  testWidgets('acrylic blur at zero opacity stays clipped to its pane', (tester) async {
+    Widget app(double opacity) => MaterialApp(
+      home: Scaffold(
+        body: LocalMaterialPane(
+          appearance: (
+            effect: MaterialEffect.acrylic,
+            opacity: opacity,
+            blur: 8,
+            tint: .2,
+          ),
+          color: Colors.white,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(12)),
+          ),
+          child: const SizedBox(width: 120, height: 56),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(app(0));
+    expect(find.byType(BackdropFilter), findsOneWidget);
+    expect(find.byType(ClipPath), findsOneWidget);
+
+    await tester.pumpWidget(app(1));
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(find.byType(ClipPath), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('button material applies to a group and a labelled action',
       (tester) async {
     final appearance = decodeMaterialAppearance({
