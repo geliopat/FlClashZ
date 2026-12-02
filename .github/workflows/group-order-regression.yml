@@ -16,6 +16,8 @@ on:
       - 'lib/ui/scaffold.dart'
       - 'lib/ui/navigation_dock.dart'
       - 'lib/providers/material_appearance.dart'
+      - 'lib/pages/scan.dart'
+      - 'plugins/window/**'
       - 'test/providers/window_material_test.dart'
       - 'test/manager/window_manager_test.dart'
       - 'test/views/proxy_group_order_test.dart'
@@ -61,6 +63,8 @@ on:
       - 'lib/ui/scaffold.dart'
       - 'lib/ui/navigation_dock.dart'
       - 'lib/providers/material_appearance.dart'
+      - 'lib/pages/scan.dart'
+      - 'plugins/window/**'
       - 'test/providers/window_material_test.dart'
       - 'lib/ui/popup.dart'
       - 'test/widgets/popup_test.dart'
@@ -235,4 +239,6 @@ jobs:
           flutter test --timeout 2m --plain-name "ignores a legacy material setting key" test/models/config_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m --plain-name "the view header sets the bar and tabs and ignores the retired glass key" test/providers/profile_headers_action_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m --plain-name "window effect contract exposes only retained materials" plugins/window/test/desktop_window_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
