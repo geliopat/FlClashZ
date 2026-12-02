@@ -52,6 +52,7 @@ class SetupAction extends _$SetupAction {
   HostCandidates get appliedHostCandidates => _appliedHostCandidates;
   var _lastPushDuration = Duration.zero;
   var _pendingForceApply = false;
+  int? _ruleRefreshProfileId;
   var _pushes = 0;
   var _coreGeneration = 0;
   var _tunMissed = false;
@@ -586,6 +587,13 @@ class SetupAction extends _$SetupAction {
   @protected
   Duration get maxApplyDebounce => const Duration(seconds: 10);
 
+  /// Marks the apply following a subscription update to refresh remote rule sets.
+  void applyProfileRefreshingRules() {
+    if (_exiting) return;
+    _ruleRefreshProfileId = ref.read(currentProfileIdProvider);
+    applyProfileDebounce(silence: true);
+  }
+
   void applyProfileDebounce({bool silence = false, bool force = false}) {
     if (_exiting) return;
     _configRequests++;
@@ -704,6 +712,10 @@ class SetupAction extends _$SetupAction {
   }) async {
     if (_exiting) return _SetupTaskResult.failed;
     _configRequests++;
+    final flagged = _ruleRefreshProfileId;
+    final refreshRules =
+        flagged != null && flagged == ref.read(currentProfileIdProvider);
+    if (!refreshRules) _ruleRefreshProfileId = null;
     final result = await _setupScheduler.run(() {
       if (_exiting) return Future.value(_SetupTaskResult.failed);
       return _setupConfig(
@@ -718,16 +730,60 @@ class SetupAction extends _$SetupAction {
     });
     if (result == _SetupTaskResult.handoffToGeoRestart) {
       // The setup queue is free before the restart worker applies the profile.
-      final restarted = await ref.read(coreActionProvider.notifier).restartForGeoScope();
-      return restarted ? _SetupTaskResult.completed : _SetupTaskResult.failed;
+      final restarted = await ref
+          .read(coreActionProvider.notifier)
+          .restartForGeoScope();
+      final completed = restarted
+          ? _SetupTaskResult.completed
+          : _SetupTaskResult.failed;
+      _refreshRuleProvidersAfterApply(
+        completed,
+        flagged: flagged,
+        refreshRules: refreshRules,
+      );
+      return completed;
     }
     if (result != _SetupTaskResult.handoffToCoreRestart) {
       if (result == _SetupTaskResult.completed) _reconcileTun();
+      _refreshRuleProvidersAfterApply(
+        result,
+        flagged: flagged,
+        refreshRules: refreshRules,
+      );
       return result;
     }
     // Release the current serial task before restartCore reapplies the profile.
     final restarted = await _restartCoreAfterAuthorization();
-    return restarted ? _SetupTaskResult.completed : _SetupTaskResult.failed;
+    final completed = restarted
+        ? _SetupTaskResult.completed
+        : _SetupTaskResult.failed;
+    _refreshRuleProvidersAfterApply(
+      completed,
+      flagged: flagged,
+      refreshRules: refreshRules,
+    );
+    return completed;
+  }
+
+  void _refreshRuleProvidersAfterApply(
+    _SetupTaskResult result, {
+    required int? flagged,
+    required bool refreshRules,
+  }) {
+    if (flagged == null || _exiting) return;
+    if (ref.read(currentProfileIdProvider) != flagged) {
+      if (_ruleRefreshProfileId == flagged) _ruleRefreshProfileId = null;
+      return;
+    }
+    if (!refreshRules ||
+        result != _SetupTaskResult.completed ||
+        _ruleRefreshProfileId != flagged) {
+      return;
+    }
+    _ruleRefreshProfileId = null;
+    unawaited(
+      ref.read(proxiesActionProvider.notifier).refreshRuleProviders(),
+    );
   }
 
   Future<bool> _restartCoreAfterAuthorization() async {
