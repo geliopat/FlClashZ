@@ -82,7 +82,8 @@ class _LogsViewState extends ConsumerState<LogsView>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final active = PageActivityScope.isActiveOf(context);
+    final active = PageActivityScope.isActiveOf(context) &&
+        TickerMode.valuesOf(context).enabled;
     final resumed = active && !_pageActive;
     _pageActive = active;
     final section = SectionActivityScope.isActiveOf(context);
@@ -94,7 +95,15 @@ class _LogsViewState extends ConsumerState<LogsView>
         if (mounted) _listController.resumeAutoScrollToEnd(ref.read(logsProvider).list);
       });
     }
-    if (resumed) updateLogsThrottler();
+    if (!active) {
+      throttler.cancel((FunctionTag.logs, this));
+    } else if (resumed) {
+      // The store keeps collecting records while the window is hidden.
+      // Refresh the existing view once after the visibility transition.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _pageActive) updateLogsThrottler();
+      });
+    }
   }
 
   List<IconButtonData> _buildActions() {
@@ -145,6 +154,7 @@ class _LogsViewState extends ConsumerState<LogsView>
 
   @override
   void dispose() {
+    throttler.cancel((FunctionTag.logs, this));
     _listController.dispose();
     _scrollController.dispose();
     super.dispose();

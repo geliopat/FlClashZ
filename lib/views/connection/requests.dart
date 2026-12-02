@@ -59,13 +59,16 @@ class _RequestsViewState extends ConsumerState<RequestsView>
         if (mounted) _listController.resumeAutoScrollToEnd(ref.read(requestsProvider).list);
       });
     }
-    final active = PageActivityScope.isActiveOf(context);
+    final active = PageActivityScope.isActiveOf(context) &&
+        TickerMode.valuesOf(context).enabled;
     if (active == _pageActive) return;
     _pageActive = active;
     // Keep the list controller and its state, but catch up with the
     // shared request history only when the feed becomes visible.
     if (active) {
-      updateRequestsThrottler();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _pageActive) updateRequestsThrottler();
+      });
     } else {
       throttler.cancel((FunctionTag.requests, this));
     }
