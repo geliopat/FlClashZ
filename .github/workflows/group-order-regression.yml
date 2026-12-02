@@ -1,5 +1,7 @@
 name: Focused Windows UI regressions
 
+# The [flowseal2] push job validates packaging without building or testing the core.
+
 on:
   push:
     branches: [develop, fix/interface-settings]
