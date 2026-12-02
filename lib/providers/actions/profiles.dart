@@ -388,7 +388,7 @@ class ProfilesAction extends _$ProfilesAction {
         }
         ref
             .read(setupActionProvider.notifier)
-            .applyProfileDebounce(silence: true);
+            .applyProfileRefreshingRules();
       } else {
         final label = ref
             .read(profilesProvider.notifier)
