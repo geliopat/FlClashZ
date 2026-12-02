@@ -23,15 +23,26 @@ void main() {
       expect(store.events, ['getConfigMap', 'isAvailable', 'getVersion']);
     });
 
-    test('removes retired backup settings without losing other settings', () async {
+    test('migrates the v1.1.4 settings shape and removes retired settings', () async {
+      // v1.1.4 persisted these fields, including the now-retired glass key.
       final configMap = _createConfigMap()
         ..['davProps'] = {'password': 'secret'}
         ..['currentProfileId'] = 42;
-      (configMap['appSettingProps'] as Map)['restoreStrategy'] = 'override';
-      (configMap['themeProps'] as Map)['liquidGlass'] = 'standard';
+      (configMap['appSettingProps'] as Map)
+        ..['restoreStrategy'] = 'override'
+        ..['autoLaunch'] = true;
+      (configMap['themeProps'] as Map)
+        ..['liquidGlass'] = 'standard'
+        ..['pureBlack'] = true
+        ..['systemFontFamily'] = 'Beta Serif';
+      (configMap['networkProps'] as Map)['bypassDomain'] = ['example.com'];
       final store = _FakeMigrationStore(configMap: configMap, version: 1);
       final config = await Migration(store: store).run();
       expect(config.currentProfileId, 42);
+      expect(config.appSettingProps.autoLaunch, isTrue);
+      expect(config.themeProps.pureBlack, isTrue);
+      expect(config.themeProps.fontFamily, 'Beta Serif');
+      expect(config.networkProps.bypassDomain, ['example.com']);
       final saved = jsonDecode(jsonEncode(store.savedConfig)) as Map;
       expect(saved.containsKey('davProps'), isFalse);
       expect((saved['appSettingProps'] as Map).containsKey('restoreStrategy'), isFalse);
