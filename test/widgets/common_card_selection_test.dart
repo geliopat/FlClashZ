@@ -8,22 +8,17 @@ void main() {
     bool isSelected = true,
     bool outlinesSelection = true,
     bool remote = false,
-    bool glass = false,
   }) => tester.pumpWidget(
     MaterialApp(
       home: RemoteFocusAdapter(
         enabled: remote,
-        child: LiquidGlassScope(
-          enabled: glass,
-          quality: LiquidGlassQuality.ultra,
-          child: Center(
-            child: CommonCard(
-              isSelected: isSelected,
-              outlinesSelection: outlinesSelection,
-              radius: AppCorner.lg,
-              onPressed: () {},
-              child: const SizedBox.square(dimension: 80),
-            ),
+        child: Center(
+          child: CommonCard(
+            isSelected: isSelected,
+            outlinesSelection: outlinesSelection,
+            radius: AppCorner.lg,
+            onPressed: () {},
+            child: const SizedBox.square(dimension: 80),
           ),
         ),
       ),
@@ -64,29 +59,5 @@ void main() {
 
     final side = sideOf(tester, const {WidgetState.focused});
     expect(side, focusRingSide(schemeOf(tester)));
-  });
-
-  testWidgets('on glass the line is drawn over the frosted pane', (
-    tester,
-  ) async {
-    await pump(tester, glass: true);
-
-    final over = find.descendant(
-      of: find.byType(FilledButton),
-      matching: find.byWidgetPredicate(
-        (widget) =>
-            widget is DecoratedBox &&
-            widget.position == DecorationPosition.foreground,
-      ),
-    );
-    expect(over, findsOneWidget);
-    expect(
-      find.descendant(of: over, matching: find.byType(LiquidGlass)),
-      findsOneWidget,
-    );
-    final shape =
-        (tester.widget<DecoratedBox>(over).decoration as ShapeDecoration).shape
-            as OutlinedBorder;
-    expect(shape.side.color, schemeOf(tester).primary);
   });
 }

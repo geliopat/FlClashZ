@@ -232,7 +232,7 @@ class CommonCard extends StatelessWidget {
     final foregroundColor = _buildForegroundColor(context);
     final remote = RemoteFocusAdapter.isEnabledOf(context);
     final shape = this.shape ?? AppShape.all(radius ?? AppCorner.md);
-    final glass = _buildBackground(
+    final paneBackground = _buildBackground(
       context,
       _buildBackgroundColor(context, level),
       shape,
@@ -254,11 +254,11 @@ class CommonCard extends StatelessWidget {
               disabledForegroundColor: inert ? foregroundColor : null,
               elevation: 0,
             ).copyWith(
-              backgroundColor: WidgetStatePropertyAll(glass.fill),
+              backgroundColor: WidgetStatePropertyAll(paneBackground.fill),
               splashFactory: windows ? NoSplash.splashFactory : null,
               overlayColor: windows ? const WidgetStatePropertyAll(Colors.transparent) : null,
               backgroundBuilder: !windows
-                  ? switch (glass.builder) {
+                  ? switch (paneBackground.builder) {
                       final pane? => (context, states, child) => _StrokeOver(
                         shape: shape,
                         side: _buildBorderSide(
@@ -278,7 +278,7 @@ class CommonCard extends StatelessWidget {
                             !states.contains(WidgetState.disabled),
                       );
                       final pane =
-                          glass.builder?.call(context, states, foreground) ??
+                          paneBackground.builder?.call(context, states, foreground) ??
                           foreground;
                       return _StrokeOver(
                         shape: shape,

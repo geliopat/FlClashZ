@@ -27,7 +27,6 @@ import 'chip.dart';
 import 'dialog.dart';
 import 'goo.dart';
 import 'inherited.dart';
-import 'liquid_glass.dart';
 import 'loading.dart';
 import 'motion.dart';
 import 'navigation_dock.dart';
@@ -692,7 +691,7 @@ class CommonScaffoldState extends State<CommonScaffold>
           width: (grouped?.length ?? 1) * TonalButtonSize.bar.button,
           slotWidth: grouped == null ? 0 : TonalButtonSize.bar.button,
           droplet: grouped == null ? _searchOrigin : null,
-          liftOf: (frame) => frame.glassLift + frame.groupSwell,
+          liftOf: (frame) => frame.buttonLift + frame.groupSwell,
           child: actions.first,
         ),
       );
@@ -858,7 +857,7 @@ class CommonScaffoldState extends State<CommonScaffold>
                       child: _SearchSwell(
                         motion: _searchMotion,
                         width: TonalButtonSize.bar.button,
-                        liftOf: (frame) => frame.glassLift,
+                        liftOf: (frame) => frame.buttonLift,
                         child: leading,
                       ),
                     )
@@ -1113,7 +1112,7 @@ class CommonScaffoldState extends State<CommonScaffold>
 // gives up the search button and the field grows out of what is left, about
 // 3% over at its peak 0.24 s on; closing, it shrinks back in 0.15 s, and the
 // group takes the search button back with a swell. A back button takes the
-// field back, the group its cancel button; the glass swells through the change
+// field back, the group its cancel button; the button surfaces lift through the change
 // as under a press. Each part starts as the last slows, where iOS pauses.
 // A lone button takes a field at the bar's end in on a softer spring, then
 // swells; past one across the bar it re-forms out of a droplet that starts a
@@ -1178,7 +1177,7 @@ class _SearchFrame {
     required this.groupSwell,
     required this.leadingOpacity,
     required this.towardLeading,
-    required this.glassLift,
+    required this.buttonLift,
     required this.leadOpacity,
     required this.fieldGlyphOpacity,
     required this.fieldSwell,
@@ -1199,7 +1198,7 @@ class _SearchFrame {
     groupSwell: 0,
     leadingOpacity: 1,
     towardLeading: 0,
-    glassLift: 0,
+    buttonLift: 0,
     leadOpacity: 1,
     fieldGlyphOpacity: 0,
     fieldSwell: 0,
@@ -1220,7 +1219,7 @@ class _SearchFrame {
     groupSwell: 0,
     leadingOpacity: 0,
     towardLeading: 0,
-    glassLift: 0,
+    buttonLift: 0,
     leadOpacity: 0,
     fieldGlyphOpacity: 0,
     fieldSwell: 0,
@@ -1240,7 +1239,7 @@ class _SearchFrame {
   final double groupSwell;
   final double leadingOpacity;
   final double towardLeading;
-  final double glassLift;
+  final double buttonLift;
   final double leadOpacity;
   final double fieldGlyphOpacity;
   final double fieldSwell;
@@ -1326,8 +1325,8 @@ class _SearchMove {
         groupSwell: to(from.groupSwell, 0, 0, 0.1),
         leadingOpacity: to(from.leadingOpacity, 0, 0, 0.02),
         towardLeading: to(from.towardLeading, 0, 0, 0.08),
-        glassLift: to(
-          to(from.glassLift, 1, 0.02, 0.12, Curves.easeOut),
+        buttonLift: to(
+          to(from.buttonLift, 1, 0.02, 0.12, Curves.easeOut),
           0,
           0.16,
           0.29,
@@ -1382,15 +1381,15 @@ class _SearchMove {
       groupSwell: swell,
       leadingOpacity: to(from.leadingOpacity, 1, 0.16, 0.19),
       towardLeading: to(to(from.towardLeading, 1, 0, 0.08), 0, 0.4, 0.41),
-      glassLift: grouped || pinches
+      buttonLift: grouped || pinches
           ? to(
-              to(from.glassLift, 1, 0.06, 0.16, Curves.easeOut),
+              to(from.buttonLift, 1, 0.06, 0.16, Curves.easeOut),
               0,
               0.21,
               0.32,
               Curves.easeInOut,
             )
-          : to(from.glassLift, 0, 0, 0.1),
+          : to(from.buttonLift, 0, 0, 0.1),
       leadOpacity: switch (returns) {
         _SearchReturn.group => actionsOpacity,
         _SearchReturn.morph => to(from.leadOpacity, 1, 0.61, 0.62),
@@ -1720,7 +1719,6 @@ class _BarSearch extends StatelessWidget {
     required this.actions,
     required this.actionsWidth,
     required this.cancel,
-    required this.glass,
     required this.color,
     required this.field,
   });
@@ -1806,7 +1804,7 @@ class _BarSearch extends StatelessWidget {
                     : Rect.lerp(group, leading, frame.towardLeading)!;
                 final fieldRect = _lifted(
                   Rect.lerp(from, slot, growth)!,
-                  frame.glassLift + frame.fieldSwell,
+                  frame.buttonLift + frame.fieldSwell,
                 );
                 Widget grow(
                   Rect rest,
@@ -1837,7 +1835,7 @@ class _BarSearch extends StatelessWidget {
                       frame.towardLeading,
                     )!;
                   }
-                  rect = _lifted(rect, frame.glassLift);
+                  rect = _lifted(rect, frame.buttonLift);
                   rect = Rect.fromCenter(
                     center: rect.center,
                     width: rect.width * frame.flankScale,
