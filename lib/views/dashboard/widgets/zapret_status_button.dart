@@ -51,10 +51,15 @@ class ZapretStatusButton extends ConsumerWidget {
           )
         : ZapretMark(running: state.running);
     final iconOnly = state.running || ViewScope.isMobileOf(context);
-    final style = buttonMaterialStyleOf(context, ElasticPress.buttonStyle);
+    final buttonColor = context.colorScheme.primary;
+    final style = buttonMaterialStyleOf(
+      context,
+      ElasticPress.buttonStyle,
+      surfaceColor: buttonColor,
+    );
     final tooltip = state.error ?? 'Zapret';
     final button = ButtonMaterialSurface(
-      color: context.colorScheme.primary,
+      color: buttonColor,
       shape: iconOnly ? AppShape.circle : AppShape.full,
       child: FadeScaleBox(
         alignment: Alignment.centerRight,
