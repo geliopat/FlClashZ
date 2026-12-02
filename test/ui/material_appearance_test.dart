@@ -81,11 +81,8 @@ void main() {
   });
 
   testWidgets('settings groups and diagnostic records share card material', (tester) async {
-    final appearance = decodeMaterialAppearance({
-      'card': {'effect': 'mica', 'opacity': .4},
-    });
     var taps = 0;
-    await tester.pumpWidget(MaterialApp(
+    Widget app(MaterialAppearance appearance) => MaterialApp(
       theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
       home: Scaffold(
         body: ListView(
@@ -104,8 +101,12 @@ void main() {
           ],
         ),
       ),
-    ));
+    );
 
+    final appearance = decodeMaterialAppearance({
+      'card': {'effect': 'mica', 'opacity': .4},
+    });
+    await tester.pumpWidget(app(appearance));
     final panes = tester.widgetList<LocalMaterialPane>(
       find.byType(LocalMaterialPane),
     ).toList();
@@ -115,6 +116,19 @@ void main() {
     await tester.tap(find.text('Setting row'));
     await tester.tap(find.text('Log record'));
     expect(taps, 2);
+
+    final transparent = decodeMaterialAppearance({
+      'card': {'effect': 'mica', 'opacity': 0},
+    });
+    await tester.pumpWidget(app(transparent));
+    final zeroOpacityPanes = tester.widgetList<LocalMaterialPane>(
+      find.byType(LocalMaterialPane),
+    );
+    expect(zeroOpacityPanes, hasLength(2));
+    expect(zeroOpacityPanes.every((pane) => pane.appearance.opacity == 0), isTrue);
+
+    await tester.pumpWidget(app(defaultMaterialAppearance));
+    expect(find.byType(LocalMaterialPane), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
