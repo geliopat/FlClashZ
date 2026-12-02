@@ -146,6 +146,7 @@ class RouteTracker extends _$RouteTracker {
   ];
 
   int _watchers = 0;
+  int _backgroundWatchers = 0;
   int _generation = 0;
   bool _syncing = false;
   bool _resubscribe = false;
@@ -159,7 +160,7 @@ class RouteTracker extends _$RouteTracker {
     ref.listen(suspendProvider, (_, _) => _scheduleSyncProxied());
     ref.listen(initProvider, (_, _) => _subscribe());
     ref.listen(appVisibleProvider, (_, visible) {
-      if (visible) {
+      if (visible || _backgroundWatchers > 0) {
         _subscribe();
       } else if (_watchers > 0) {
         _unsubscribe();
@@ -179,21 +180,31 @@ class RouteTracker extends _$RouteTracker {
 
   bool get _ready =>
       _watchers > 0 &&
-      ref.read(appVisibleProvider) &&
+      (_backgroundWatchers > 0 || ref.read(appVisibleProvider)) &&
       ref.read(initProvider) &&
       ref.read(coreStatusProvider) == CoreStatus.connected;
 
-  void attach() {
-    if (++_watchers == 1) {
+  void attach({bool keepAliveWhenHidden = false}) {
+    final wasReady = _ready;
+    _watchers++;
+    if (keepAliveWhenHidden) {
+      _backgroundWatchers++;
+    }
+    if (!wasReady && _ready) {
       _subscribe();
     }
   }
 
-  void detach() {
+  void detach({bool keepAliveWhenHidden = false}) {
     if (_watchers == 0) {
       return;
     }
-    if (--_watchers == 0) {
+    final wasReady = _ready;
+    _watchers--;
+    if (keepAliveWhenHidden && _backgroundWatchers > 0) {
+      _backgroundWatchers--;
+    }
+    if (wasReady && !_ready) {
       _unsubscribe();
     }
   }
