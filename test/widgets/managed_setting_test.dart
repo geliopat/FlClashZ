@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -853,6 +854,9 @@ void main() {
         label: 'Managed',
         type: ProfileType.url,
         autoUpdateDuration: Duration.zero,
+        overrides: ProfileOverrides(
+          additionalSettingsYaml: 'profile.store-fake-ip: true',
+        ),
       );
       container = ProviderContainer(
         overrides: [
@@ -901,7 +905,7 @@ void main() {
       expect(find.text('Managed by your provider'), findsOneWidget);
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
-      expect(saved(), isEmpty);
+      expect(saved(), {'profile.store-fake-ip': true});
 
       await tester.tap(row);
       await tester.pumpAndSettle();
@@ -909,9 +913,16 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Change'));
       await tester.pumpAndSettle();
-      expect(saved(), {'geodata-mode': true});
+      expect(saved(), {
+        'profile.store-fake-ip': true,
+        'geodata-mode': true,
+      });
 
       await tester.tap(row, buttons: kSecondaryButton);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hand back to provider'));
+      await tester.pumpAndSettle();
+      expect(saved(), {'profile.store-fake-ip': true});
       await tester.pumpAndSettle();
       await tester.tap(find.text('Hand back to provider'));
       await tester.pumpAndSettle();
