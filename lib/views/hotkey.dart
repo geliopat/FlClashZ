@@ -141,19 +141,19 @@ class _HotKeyIntro extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
-        spacing: 14,
-        children: [
-          GlyphIcon(AppGlyphs.keyboard, color: colorScheme.primary),
-          Expanded(
-            child: Text(
-              context.appLocalizations.hotkeyDesc,
-              style: AppTextStyle.subheadline
-                  .of(context)
-                  .copyWith(color: colorScheme.onSurfaceVariant),
+          spacing: 14,
+          children: [
+            GlyphIcon(AppGlyphs.keyboard, color: colorScheme.primary),
+            Expanded(
+              child: Text(
+                context.appLocalizations.hotkeyDesc,
+                style: AppTextStyle.subheadline
+                    .of(context)
+                    .copyWith(color: colorScheme.onSurfaceVariant),
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }

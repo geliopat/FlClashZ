@@ -945,61 +945,61 @@ class _ColorSwatches extends ConsumerWidget {
         child: SurfaceScope(
           level: level,
           child: LayoutBuilder(
-          builder: (_, constraints) {
-            const cell = _ColorSwatch.size;
-            final width = constraints.maxWidth;
-            final columns = max(
-              1,
-              ((width + _minGap) / (cell + _minGap)).floor(),
-            );
-            final gap = columns > 1
-                ? ((width - columns * cell) / (columns - 1)).floorToDouble()
-                : 0.0;
-            return Wrap(
-              spacing: gap,
-              runSpacing: gap,
-              children: [
-                for (final color in colors)
-                  _ColorSwatch(
-                    color: color == null ? null : Color(color),
-                    systemColor: systemColor,
-                    isSelected: color == selected,
-                    label: color == null
-                        ? appLocalizations.followSystem
-                        : Color(color).hex,
-                    onPressed: () => onSelect(color),
-                    menuItems: [
-                      if (color != null) ...[
-                            CommonPopupMenuItem(
-                              glyph: AppGlyphs.edit,
-                              label: appLocalizations.edit,
-                              onPressed: () => onEdit(color),
-                            ),
-                            CommonPopupMenuItem(
-                              danger: true,
-                              glyph: AppGlyphs.delete,
-                              label: appLocalizations.delete,
-                              onPressed: () => onDelete(color),
-                            ),
+            builder: (_, constraints) {
+              const cell = _ColorSwatch.size;
+              final width = constraints.maxWidth;
+              final columns = max(
+                1,
+                ((width + _minGap) / (cell + _minGap)).floor(),
+              );
+              final gap = columns > 1
+                  ? ((width - columns * cell) / (columns - 1)).floorToDouble()
+                  : 0.0;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (final color in colors)
+                    _ColorSwatch(
+                      color: color == null ? null : Color(color),
+                      systemColor: systemColor,
+                      isSelected: color == selected,
+                      label: color == null
+                          ? appLocalizations.followSystem
+                          : Color(color).hex,
+                      onPressed: () => onSelect(color),
+                      menuItems: [
+                        if (color != null) ...[
+                              CommonPopupMenuItem(
+                                glyph: AppGlyphs.edit,
+                                label: appLocalizations.edit,
+                                onPressed: () => onEdit(color),
+                              ),
+                              CommonPopupMenuItem(
+                                danger: true,
+                                glyph: AppGlyphs.delete,
+                                label: appLocalizations.delete,
+                                onPressed: () => onDelete(color),
+                              ),
+                        ],
+                        if (releasable)
+                          CommonPopupMenuItem(
+                            glyph: AppGlyphs.lock,
+                            label: appLocalizations.returnToProvider,
+                            onPressed: () => ref
+                                .read(managedSettingsActionProvider.notifier)
+                                .release('view.app.color'),
+                          ),
                       ],
-                      if (releasable)
-                        CommonPopupMenuItem(
-                          glyph: AppGlyphs.lock,
-                          label: appLocalizations.returnToProvider,
-                          onPressed: () => ref
-                              .read(managedSettingsActionProvider.notifier)
-                              .release('view.app.color'),
-                        ),
-                    ],
-                  ),
-                _AddColorButton(onPressed: onAdd),
-              ],
-            );
-          },
+                    ),
+                  _AddColorButton(onPressed: onAdd),
+                ],
+              );
+            },
+          ),
         ),
       ),
-    ),
-  );
+    );
   }
 }
 
@@ -1492,71 +1492,71 @@ class _TextScaleFactorItemState extends ConsumerState<_TextScaleFactorItem> {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                   child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        percent,
-                        style: AppTextStyle.subheadline
-                            .of(context, emphasized: true)
-                            .copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                              fontFeatures: const [FontFeature.tabularFigures()],
-                            ),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          percent,
+                          style: AppTextStyle.subheadline
+                              .of(context, emphasized: true)
+                              .copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                                fontFeatures: const [FontFeature.tabularFigures()],
+                              ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    MediaQuery.withNoTextScaling(
-                      child: Row(
-                        spacing: 12,
-                        children: [
-                          ExcludeSemantics(
-                            child: Text(
-                              'A',
-                              style: AppTextStyle.footnote
-                                  .of(context)
-                                  .copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                  ),
+                      const SizedBox(height: 8),
+                      MediaQuery.withNoTextScaling(
+                        child: Row(
+                          spacing: 12,
+                          children: [
+                            ExcludeSemantics(
+                              child: Text(
+                                'A',
+                                style: AppTextStyle.footnote
+                                    .of(context)
+                                    .copyWith(
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                              ),
                             ),
-                          ),
-                          Expanded(
-                            child: SliderTheme(
-                              data: SliderDefaultsM3(context),
-                              child: Slider(
-                                padding: EdgeInsets.zero,
-                                min: minTextScale,
-                                max: maxTextScale,
-                                divisions: divisions,
-                                value: scale,
-                                label: percent,
-                                onChanged: textScale.enable
-                                    ? (value) => setState(() => _draft = value)
-                                    : null,
-                                onChangeEnd: (value) => _update(
-                                  (state) => state.copyWith(scale: value),
+                            Expanded(
+                              child: SliderTheme(
+                                data: SliderDefaultsM3(context),
+                                child: Slider(
+                                  padding: EdgeInsets.zero,
+                                  min: minTextScale,
+                                  max: maxTextScale,
+                                  divisions: divisions,
+                                  value: scale,
+                                  label: percent,
+                                  onChanged: textScale.enable
+                                      ? (value) => setState(() => _draft = value)
+                                      : null,
+                                  onChangeEnd: (value) => _update(
+                                    (state) => state.copyWith(scale: value),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          ExcludeSemantics(
-                            child: Text(
-                              'A',
-                              style: AppTextStyle.title2
-                                  .of(context)
-                                  .copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                  ),
+                            ExcludeSemantics(
+                              child: Text(
+                                'A',
+                                style: AppTextStyle.title2
+                                    .of(context)
+                                    .copyWith(
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
                   ],
-                ),
                   ),
                 ),
+              ),
             ],
           ),
         ),

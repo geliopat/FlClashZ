@@ -356,8 +356,8 @@ class CommonPopupRoute<T> extends PopupRoute<T> {
               sourceColor: sourceColor,
               sourceImage: sourceImage,
               surfaceColor: _menuAppearanceIsActive(context)
-                   ? Colors.transparent
-                   : popupSurfaceOf(context),
+                ? Colors.transparent
+                : popupSurfaceOf(context),
               shadows: windows ? const [] : menuShadows(colorScheme),
               child: child,
             ),
