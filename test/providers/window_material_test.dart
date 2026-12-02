@@ -41,10 +41,21 @@ void main() {
     await tester.pump(const Duration(milliseconds: 150));
     expect(refreshes, 4);
 
+    // A game or another foreground app can take activation while the
+    // backdrop/display notifications are arriving. Do not retry on blur;
+    // retry once the FlClashZ window receives focus again.
+    recovery.onWindowEvent(WindowEvent.backdropChanged);
+    recovery.onWindowEvent(WindowEvent.blur);
+    await tester.pump(const Duration(seconds: 1));
+    expect(refreshes, 4);
+    recovery.onWindowEvent(WindowEvent.focus);
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(refreshes, 5);
+
     recovery.onWindowEvent(WindowEvent.backdropChanged);
     recovery.dispose();
     await tester.pump(const Duration(seconds: 1));
-    expect(refreshes, 4);
+    expect(refreshes, 5);
   });
 
   test('Windows exposes exactly opaque, Mica, Mica Alt and Acrylic', () {
