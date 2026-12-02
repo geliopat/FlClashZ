@@ -123,11 +123,13 @@ class CommonCard extends StatelessWidget {
     this.outlinesSelection = false,
     this.tintsSelection = false,
     this.frosts = true,
+    this.backgroundColor,
     required this.child,
   }) : isSelected = isSelected ?? false;
 
   /// False for a group's row: panes side by side would part into tiles.
   final bool frosts;
+  final Color? backgroundColor;
 
   /// Ignores presses in the enabled colors, so toggling it animates nothing.
   final bool inert;
@@ -174,7 +176,7 @@ class CommonCard extends StatelessWidget {
     if (_filled) {
       return colorScheme.primary;
     }
-    final surface = level.colorOf(colorScheme);
+    final surface = backgroundColor ?? level.colorOf(colorScheme);
     return isSelected && tintsSelection
         ? Color.lerp(
             surface,

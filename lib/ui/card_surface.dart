@@ -13,6 +13,7 @@ class CardSurface extends StatelessWidget {
     required this.radius,
     this.shadows = const [],
     this.clipBehavior = Clip.none,
+    this.shape,
     required this.child,
   });
 
@@ -20,12 +21,14 @@ class CardSurface extends StatelessWidget {
   final BorderRadius radius;
   final List<BoxShadow> shadows;
   final Clip clipBehavior;
+  final OutlinedBorder? shape;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final opaque = color.a == 1;
-    final shape = RoundedSuperellipseBorder(borderRadius: radius);
+    final shape = this.shape ??
+        RoundedSuperellipseBorder(borderRadius: radius);
     final appearance = MaterialAppearanceTheme.of(context)
         ?.pane(AppearanceSurface.card);
     // Keep ink and ListTile backgrounds above the painted card decoration.
@@ -75,6 +78,16 @@ class CardSurface extends StatelessWidget {
     }
     if (shadows.isEmpty || !opaque) {
       return surface;
+    }
+    if (this.shape != null) {
+      return DecoratedBox(
+        decoration: ShapeDecoration(
+          color: Colors.transparent,
+          shape: shape,
+          shadows: shadows,
+        ),
+        child: surface,
+      );
     }
     return CustomPaint(
       painter: SurfaceShadowPainter(corners: radius, shadows: shadows),

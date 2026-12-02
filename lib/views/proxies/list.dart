@@ -4,6 +4,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/chain_health.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -644,10 +645,16 @@ class ListHeader extends ConsumerWidget {
         ? SurfaceLevel.floatingOf(colorScheme)
         : context.raisedSurfaceLevel;
     final radius = AppCorner.xl.ap(context);
+    final shape = AppShape.vertical(
+      top: radius,
+      bottom: unfolded ? radius * floating : radius,
+    );
     final card = CommonCard(
       enterActionsOnRight: true,
       enterAnimated: enterAnimated,
       key: key,
+      frosts: false,
+      backgroundColor: Colors.transparent,
       radius: radius - _headerButtonInset,
       child: Padding(
         padding: const EdgeInsets.all(_headerInset - _headerButtonInset),
@@ -689,19 +696,16 @@ class ListHeader extends ConsumerWidget {
         onChange(groupName);
       },
     );
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: level.colorOf(colorScheme),
-        shape: AppShape.vertical(
-          top: radius,
-          bottom: unfolded ? radius * floating : radius,
-        ),
-        shadows: lift == 0 ? null : _floatingShadows(colorScheme, lift),
-      ),
+    return CardSurface(
+      color: level.colorOf(colorScheme),
+      radius: BorderRadius.zero,
+      shape: shape,
+      shadows: lift == 0 ? const [] : _floatingShadows(colorScheme, lift),
+      clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.all(_headerButtonInset),
         child: SurfaceScope(
-          // CommonCard fills one level above its scope.
+          // The shared pane owns the background; CommonCard owns interaction.
           level: SurfaceLevel.values[level.index - 1],
           child: card,
         ),

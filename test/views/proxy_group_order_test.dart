@@ -2,9 +2,12 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/inherited.dart';
 import 'package:fl_clash/ui/l10n.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/surface.dart';
+import 'package:fl_clash/views/proxies/list.dart';
 import 'package:fl_clash/views/proxies/proxies.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +22,85 @@ import '../helpers/test_profiles.dart';
 const _providerOrder = ['Entry', 'Fast', 'Leaf'];
 
 void main() {
+  testWidgets('proxy group headers use the shared card material', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    const size = Size(1000, 700);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final profile = Profile.normal();
+    final group = Group(
+      name: 'Entry',
+      type: GroupType.Selector,
+      now: 'DIRECT',
+      all: const [Proxy(name: 'DIRECT', type: 'Direct')],
+    );
+    final appearance = decodeMaterialAppearance({
+      'card': {'effect': 'acrylic', 'opacity': 0, 'blur': 18},
+    });
+    final scheme = ColorScheme.fromSeed(
+      seedColor: const Color(0xFF255F7D),
+      brightness: Brightness.light,
+    );
+    final theme = ThemeData(
+      platform: TargetPlatform.windows,
+      colorScheme: scheme,
+      extensions: [MaterialAppearanceTheme(appearance)],
+    );
+    final container = ProviderContainer(
+      overrides: [
+        zapretControllerProvider.overrideWith(IdleZapret.new),
+        profilesProvider.overrideWith(() => TestProfiles([profile])),
+        currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
+        groupsProvider.overrideWithValue([group]),
+      ],
+    );
+    addTearDown(container.dispose);
+    globalState.container = container;
+    container.read(viewSizeProvider.notifier).update((_) => size);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TestApp(
+          theme: theme,
+          child: ListHeader(
+            group: group,
+            onChange: (_) {},
+            isExpand: false,
+            unfolded: false,
+            enterAnimated: false,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final header = find.byType(ListHeader);
+    final cardFinder = find.descendant(
+      of: header,
+      matching: find.byType(CardSurface),
+    );
+    expect(cardFinder, findsOneWidget);
+    final card = tester.widget<CardSurface>(cardFinder);
+    expect(card.shape, isNotNull);
+    expect(card.clipBehavior, Clip.antiAlias);
+    final pane = tester.widget<LocalMaterialPane>(
+      find.descendant(
+        of: cardFinder,
+        matching: find.byType(LocalMaterialPane),
+      ),
+    );
+    expect(pane.appearance, appearance.card);
+    expect(pane.appearance.opacity, 0);
+    expect(pane.appearance.blur, 18);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final (brightness, size, opacity) in [
     (Brightness.light, const Size(1000, 700), 1.0),
     (Brightness.dark, const Size(380, 420), .22),
