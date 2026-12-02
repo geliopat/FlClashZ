@@ -3,6 +3,7 @@ import 'package:fl_clash/common/flclashz_upstream_versions.dart';
 import 'package:fl_clash/providers/zapret_components.dart';
 import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/core/interface.dart';
+import 'package:fl_clash/core/method.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
@@ -25,6 +26,9 @@ void main() {
   setUp(() {
     core = _MockCore();
     when(() => core.getCoreVersion()).thenAnswer((_) async => 'v1.19.32');
+    when(() => core.invokeMethod<Map<String, dynamic>>(
+      method: CoreMethod.getCoreIdentity,
+    )).thenAnswer((_) async => null);
     container = ProviderContainer(
       overrides: [
         coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
@@ -65,6 +69,44 @@ void main() {
     expect(find.text('Check for updates'), findsOneWidget);
   });
 
+  testWidgets('keeps the running core revision and component versions in the hero', (tester) async {
+    when(() => core.invokeMethod<Map<String, dynamic>>(
+      method: CoreMethod.getCoreIdentity,
+    )).thenAnswer((_) async => {'version': 'v1.19.34-z.6'});
+    await pump(tester);
+
+    final coreBadge = find.text('FlClashZ Core v1.19.34-z.6');
+    expect(coreBadge, findsOneWidget);
+    final coreTooltip = find.ancestor(of: coreBadge, matching: find.byType(Tooltip));
+    expect(coreTooltip, findsOneWidget);
+    expect(tester.widget<Tooltip>(coreTooltip).message,
+        'https://github.com/geliopat/Clash.Meta/releases');
+    expect(find.text('GPL-3.0'), findsOneWidget);
+    expect(find.text('Flowseal 2: ${installedZapretComponents['Flowseal 2']}'), findsOneWidget);
+    expect(find.text('Дополнительные Lua/kinlay0: ${installedZapretComponents['Дополнительные Lua/kinlay0']}'), findsOneWidget);
+
+    for (final title in ['FlClashX v$flClashXVersion', 'Mihomo v1.19.32']) {
+      final row = find.ancestor(of: find.text(title), matching: find.byType(DecorationListItem));
+      expect(row, findsOneWidget);
+      expect(find.ancestor(of: find.text(title), matching: find.byType(Tooltip)), findsNothing);
+    }
+    expect(find.text('github.com/chen08209/FlClash'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows an explicit bundled core revision', (tester) async {
+    when(() => core.invokeMethod<Map<String, dynamic>>(
+      method: CoreMethod.getCoreIdentity,
+    )).thenAnswer((_) async => {
+      'version': '',
+      'bundledVersion': 'v1.19.34-z.6',
+      'engineRevision': '60e54c2047e0fc8cc08940189ded5b5842fa8d5b',
+    });
+    await pump(tester);
+
+    expect(find.text('FlClashZ Core v1.19.34-z.6 · bundled'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
   testWidgets('version badges have the expected repository links', (tester) async {
     await pump(tester);
 
@@ -121,6 +163,7 @@ void main() {
     await pump(tester);
 
     expect(find.text('FlClashZ v1.2.3'), findsOneWidget);
+    expect(find.text('FlClashZ Core · unavailable'), findsOneWidget);
     expect(find.text('Mihomo ${coreVersionDefine.isNotEmpty ? coreVersionDefine : bundledMihomoVersion}'), findsOneWidget);
   });
 }
