@@ -66,18 +66,34 @@ class ButtonMaterialSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final appearance = MaterialAppearanceTheme.of(context)
-        ?.pane(AppearanceSurface.button);
-    if (appearance == null || appearance.effect == MaterialEffect.none) {
-      return child;
-    }
-    return LocalMaterialPane(
-      appearance: appearance,
+    return buttonMaterialBackgroundOf(
+      context,
       color: color,
       shape: shape,
       child: child,
     );
   }
+}
+
+/// Builds the shared button-material layer for controls whose background
+/// changes with WidgetState (for example, dialog actions).
+Widget buttonMaterialBackgroundOf(
+  BuildContext context, {
+  required Color color,
+  required OutlinedBorder shape,
+  Widget? child,
+}) {
+  final appearance = MaterialAppearanceTheme.of(context)
+      ?.pane(AppearanceSurface.button);
+  if (appearance == null || appearance.effect == MaterialEffect.none) {
+    return child ?? const SizedBox.shrink();
+  }
+  return LocalMaterialPane(
+    appearance: appearance,
+    color: color,
+    shape: shape,
+    child: child ?? const SizedBox.shrink(),
+  );
 }
 
 ButtonStyle buttonMaterialStyleOf(
