@@ -2163,6 +2163,110 @@ void main() {
       },
     );
 
+    test('a successful subscription apply refreshes stale rule providers even when config is unchanged', () async {
+      final profile = Profile.normal(label: 'p');
+      final core = _MockCoreHandlerInterface();
+      final geosite = ExternalProvider(
+        name: 'geosite',
+        type: 'Rule',
+        count: 1,
+        vehicleType: 'HTTP',
+        updateAt: DateTime.utc(2026),
+      );
+      when(
+        () => core.getProfileBase(any()),
+      ).thenAnswer((_) async => const ProfileBase(config: {}, digest: 'd'));
+      when(() => core.setupConfig(any())).thenAnswer((_) async => '');
+      when(
+        () => core.getExternalProviders(),
+      ).thenAnswer((_) async => [geosite]);
+      when(
+        () => core.updateExternalProvider('geosite'),
+      ).thenAnswer((_) async => '');
+      when(
+        () => core.getExternalProvider('geosite'),
+      ).thenAnswer((_) async => geosite);
+      final scoped = ProviderContainer(
+        overrides: [
+          trafficHistoryProvider.overrideWith((ref) => TrafficHistory(persist: false)),
+          zapretControllerProvider.overrideWith(_IdleZapret.new),
+          profilesProvider.overrideWith(() => TestProfiles([profile])),
+          currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
+          setupStateProvider.overrideWith(
+            (_, _) => nullProfileSetupState.copyWith(profileId: profile.id),
+          ),
+          coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+          patchClashConfigProvider.overrideWithBuild((_, _) => _tunOff),
+          setupActionProvider.overrideWith(_CappedDebounceSetupAction.new),
+        ],
+      );
+      addTearDown(scoped.dispose);
+      final setupAction = scoped.read(setupActionProvider.notifier);
+
+      await setupAction.applyProfile(force: true);
+      verifyNever(() => core.updateExternalProvider(any()));
+
+      setupAction.applyProfileRefreshingRules();
+      await Future<void>.delayed(const Duration(milliseconds: 650));
+      verify(() => core.updateExternalProvider('geosite')).called(1);
+
+      await setupAction.applyProfile();
+    });
+
+    test('a rejected subscription apply keeps rule refresh for the next successful apply', () async {
+      final profile = Profile.normal(label: 'p');
+      final core = _MockCoreHandlerInterface();
+      final geosite = ExternalProvider(
+        name: 'geosite',
+        type: 'Rule',
+        count: 1,
+        vehicleType: 'HTTP',
+        updateAt: DateTime.utc(2026),
+      );
+      var rejecting = true;
+      when(
+        () => core.getProfileBase(any()),
+      ).thenAnswer((_) async => const ProfileBase(config: {}, digest: 'd'));
+      when(
+        () => core.setupConfig(any()),
+      ).thenAnswer((_) async => rejecting ? 'invalid' : '');
+      when(
+        () => core.getExternalProviders(),
+      ).thenAnswer((_) async => [geosite]);
+      when(
+        () => core.updateExternalProvider('geosite'),
+      ).thenAnswer((_) async => '');
+      when(
+        () => core.getExternalProvider('geosite'),
+      ).thenAnswer((_) async => geosite);
+      final scoped = ProviderContainer(
+        overrides: [
+          trafficHistoryProvider.overrideWith((ref) => TrafficHistory(persist: false)),
+          zapretControllerProvider.overrideWith(_IdleZapret.new),
+          profilesProvider.overrideWith(() => TestProfiles([profile])),
+          currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
+          setupStateProvider.overrideWith(
+            (_, _) => nullProfileSetupState.copyWith(profileId: profile.id),
+          ),
+          coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+          patchClashConfigProvider.overrideWithBuild((_, _) => _tunOff),
+          setupActionProvider.overrideWith(_CappedDebounceSetupAction.new),
+        ],
+      );
+      addTearDown(scoped.dispose);
+      final setupAction = scoped.read(setupActionProvider.notifier);
+
+      setupAction.applyProfileRefreshingRules();
+      expect(await setupAction.applyProfile(force: true), isFalse);
+      await Future<void>.delayed(Duration.zero);
+      verifyNever(() => core.updateExternalProvider(any()));
+
+      rejecting = false;
+      expect(await setupAction.applyProfile(force: true), isTrue);
+      await Future<void>.delayed(const Duration(milliseconds: 650));
+      verify(() => core.updateExternalProvider('geosite')).called(1);
+    });
+
     test('a slow push holds a debounced apply back no longer than the '
         'ceiling', () async {
       final profile = Profile.normal(label: 'p');
