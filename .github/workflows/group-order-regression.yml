@@ -84,3 +84,5 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m --plain-name "layout ownership survives profile switches and config restart" test/widgets/managed_setting_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m --plain-name "inherited additional Mihomo settings ask before local takeover" test/widgets/managed_setting_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
