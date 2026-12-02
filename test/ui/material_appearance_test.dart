@@ -241,7 +241,7 @@ void main() {
       filledStyle.backgroundColor?.resolve({}),
       Colors.transparent,
     );
-    final scheme = Theme.of(tester.element(find.byType(FilledButton))).colorScheme;
+    final scheme = Theme.of(tester.element(find.byKey(const ValueKey('enabled-button')))).colorScheme;
     final fill = paneColor(scheme.primary, scheme, appearance.button!);
     final background = estimatedBackdrop(scheme, fill);
     final foreground = filledStyle.foregroundColor?.resolve({});
