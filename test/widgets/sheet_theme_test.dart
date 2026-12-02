@@ -1,4 +1,6 @@
 import 'package:fl_clash/providers/app.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
+import 'package:fl_clash/ui/sheet.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,17 +8,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../helpers/test_app.dart';
 
-ThemeData _theme(Brightness brightness) => ThemeData(
+ThemeData _theme(Brightness brightness, {MaterialAppearance? appearance}) => ThemeData(
   colorScheme: ColorScheme.fromSeed(
     seedColor: Colors.blue,
     brightness: brightness,
   ),
+  extensions: [
+    if (appearance != null) MaterialAppearanceTheme(appearance),
+  ],
 );
 
 Future<ValueNotifier<ThemeMode>> _openFromPage(
   WidgetTester tester, {
   required Size size,
   required void Function(BuildContext context) open,
+  MaterialAppearance? appearance,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -30,8 +36,8 @@ Future<ValueNotifier<ThemeMode>> _openFromPage(
       child: ValueListenableBuilder(
         valueListenable: mode,
         builder: (_, themeMode, _) => TestApp(
-          theme: _theme(Brightness.light),
-          darkTheme: _theme(Brightness.dark),
+          theme: _theme(Brightness.light, appearance: appearance),
+          darkTheme: _theme(Brightness.dark, appearance: appearance),
           themeMode: themeMode,
           child: CommonScaffold(
             title: 'Page',
@@ -63,6 +69,31 @@ void main() {
   final darkSheetColor = SurfaceLevel.page.colorOf(
     _theme(Brightness.dark).colorScheme,
   );
+
+  testWidgets('a side menu sheet uses its independent material setting', (
+    tester,
+  ) async {
+    final appearance = decodeMaterialAppearance({
+      'card': {'effect': 'mica', 'opacity': .7},
+      'menu': {'effect': 'acrylic', 'opacity': .35, 'blur': 16, 'tint': .6},
+    });
+    await _openFromPage(
+      tester,
+      size: const Size(1200, 800),
+      appearance: appearance,
+      open: (context) => showSheet<void>(
+        context: context,
+        props: const SheetProps(materialSurface: AppearanceSurface.menu),
+        builder: (_) => const Text('menu content'),
+      ),
+    );
+
+    final pane = tester.widget<LocalMaterialPane>(
+      find.byType(LocalMaterialPane),
+    );
+    expect(pane.appearance, appearance.menu);
+    expect(pane.appearance, isNot(appearance.card));
+  });
 
   for (final (kind, size, type, show) in [
     ('bottom sheet', const Size(400, 800), SheetType.bottomSheet, showSheet),
