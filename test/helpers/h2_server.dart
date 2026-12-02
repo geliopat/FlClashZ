@@ -16,7 +16,6 @@ class H2Server {
   H2Server._(this._socket);
 
   final ServerSocket _socket;
-  final _connections = <ServerTransportConnection>[];
   final _clientSockets = <Socket>[];
   H2Handler handler = (_, stream) =>
       stream.sendHeaders([Header.ascii(':status', '200')], endStream: true);
@@ -34,7 +33,6 @@ class H2Server {
   void _accept(Socket socket) {
     _clientSockets.add(socket);
     final connection = ServerTransportConnection.viaSocket(socket);
-    _connections.add(connection);
     connection.incomingStreams.listen((stream) async {
       final headers = <String, String>{};
       await for (final message in stream.incomingMessages) {
