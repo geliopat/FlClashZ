@@ -256,6 +256,52 @@ void main() {
     await tester.pumpAndSettle();
   }, skip: !Platform.isWindows);
 
+  testWidgets('Windows ticker gate survives repeated tray and minimize transitions', (
+    tester,
+  ) async {
+    final listener = await pumpWindowManager(tester);
+    final scope = find.descendant(
+      of: find.byType(WindowManager),
+      matching: find.byType(TickerMode),
+    );
+    bool enabled() => tester.widget<TickerMode>(scope).enabled;
+
+    expect(enabled(), isTrue);
+    for (var index = 0; index < 2; index++) {
+      listener.onWindowHide();
+      await tester.pump();
+      expect(enabled(), isFalse);
+
+      listener.onWindowMinimize();
+      await tester.pump();
+      expect(enabled(), isFalse);
+
+      // Showing a minimized window does not resume its ticker subtree.
+      listener.onWindowShow();
+      await tester.pump();
+      expect(enabled(), isFalse);
+
+      listener.onWindowRestore();
+      await tester.pump();
+      expect(enabled(), isTrue);
+    }
+
+    // A restore while still hidden must not resume the subtree either.
+    listener.onWindowMinimize();
+    listener.onWindowHide();
+    await tester.pump();
+    listener.onWindowRestore();
+    await tester.pump();
+    expect(enabled(), isFalse);
+    listener.onWindowShow();
+    await tester.pump();
+    expect(enabled(), isTrue);
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  }, skip: !Platform.isWindows);
+
   testWidgets('an activate request shows the window through the port', (
     tester,
   ) async {

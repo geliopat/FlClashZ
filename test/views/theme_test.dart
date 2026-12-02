@@ -158,6 +158,35 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('resetting glow restores the saved default without changing materials', (
+    tester,
+  ) async {
+    if (!Platform.isWindows || safeModeBuild) return;
+    SharedPreferences.setMockInitialValues({
+      glowIntensityPreferenceKey: 0.0,
+    });
+    final initial = decodeMaterialAppearance({
+      'card': {'effect': 'mica', 'opacity': .6},
+      'button': {'effect': 'acrylic', 'opacity': .4, 'blur': 10},
+      'menu': {'effect': 'micaAlt', 'opacity': .3},
+    });
+    container.read(materialAppearanceProvider.notifier).preview(initial);
+    container.read(glowIntensityProvider.notifier).preview(0);
+    await pumpThemeView(tester);
+    await revealSection(tester, 'theme-glow-card');
+    expect(inSection('theme-glow-card', find.text('0%')), findsOneWidget);
+
+    await tester.tap(inSection('theme-glow-card', find.byTooltip('Reset')));
+    await tester.pumpAndSettle();
+
+    expect(container.read(glowIntensityProvider), 1.0);
+    expect(inSection('theme-glow-card', find.text('100%')), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getDouble(glowIntensityPreferenceKey), 1.0);
+    expect(container.read(materialAppearanceProvider), initial);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('resetting menu material leaves card and button settings intact', (
     tester,
   ) async {
