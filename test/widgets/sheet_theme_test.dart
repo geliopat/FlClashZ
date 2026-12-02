@@ -95,6 +95,27 @@ void main() {
     expect(pane.appearance, isNot(appearance.card));
   });
 
+  testWidgets('extend side sheets use menu material by default', (
+    tester,
+  ) async {
+    final appearance = decodeMaterialAppearance({
+      'menu': {'effect': 'micaAlt', 'opacity': .4, 'tint': .6},
+    });
+    await _openFromPage(
+      tester,
+      size: const Size(1200, 800),
+      appearance: appearance,
+      open: (context) => showExtend<void>(
+        context,
+        builder: (_) => const Text('sheet'),
+      ),
+    );
+    final pane = tester.widget<LocalMaterialPane>(
+      find.byType(LocalMaterialPane),
+    );
+    expect(pane.appearance, appearance.menu);
+  });
+
   testWidgets('a side sheet can explicitly keep its opaque surface', (
     tester,
   ) async {
