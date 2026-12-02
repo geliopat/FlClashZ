@@ -372,7 +372,8 @@ void main() {
         expect(theme.colorStyle, ColorStyle.vivid);
         expect(theme.themeMode, ThemeMode.dark);
         expect(theme.pureBlack, isTrue);
-        expect((store.savedConfig!.toJson()['themeProps'] as Map).containsKey('liquidGlass'), isFalse);
+        final saved = jsonDecode(jsonEncode(store.savedConfig)) as Map;
+        expect((saved['themeProps'] as Map).containsKey('liquidGlass'), isFalse);
         expect(theme.fontFamily, 'Beta Serif');
         expect(store.savedConfig, config);
         expect(store.version, Migration.currentVersion);
