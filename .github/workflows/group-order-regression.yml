@@ -4,6 +4,7 @@ name: Focused Windows UI regressions
 # The [startup] push job disables setup/rust_api native assets in its CI-only pubspec.
 
 on:
+  workflow_dispatch:
   push:
     branches: [develop, fix/interface-settings]
     paths:
@@ -31,6 +32,8 @@ on:
       - 'lib/ui/dialog.dart'
       - 'lib/ui/sheet.dart'
       - 'plugins/setup/hook/build.dart'
+      - 'plugins/setup/setup_hooks/lib/src/core_builder.dart'
+      - 'plugins/rust_api/hook/build.dart'
       - 'pubspec.yaml'
       - 'lib/ui/side_sheet.dart'
       - 'lib/views/theme.dart'
