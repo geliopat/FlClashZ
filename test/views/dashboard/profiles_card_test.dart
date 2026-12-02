@@ -9,6 +9,7 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/widgets/card.dart';
+import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/views/dashboard/widgets/profile_detail.dart';
 import 'package:fl_clash/views/dashboard/widgets/profiles.dart';
 import 'package:fl_clash/views/profiles/profiles.dart';
@@ -590,6 +591,13 @@ void main() {
     await openDetail(tester);
 
     expect(find.byType(ProfileDetailSheet), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ProfileDetailSheet),
+        matching: find.byType(CardSurface),
+      ),
+      findsAtLeastNWidgets(4),
+    );
     expect(find.byTooltip('Runtime config'), findsOneWidget);
     expect(find.byTooltip('Edit'), findsNothing);
     expect(
