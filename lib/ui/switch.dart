@@ -10,8 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// The M3 switch's track and thumb, drawn here so no ripple or overlay rings
 /// it, and filled solid while off rather than outlined. A press lifts the
-/// thumb out past the track, white as iOS's solid thumb is; on Liquid Glass
-/// the lifted thumb turns into a clear lens over the track, as iOS's does.
+/// thumb past the track edge with a solid white fill.
 class CommonSwitch extends StatefulWidget {
   const CommonSwitch({
     super.key,
