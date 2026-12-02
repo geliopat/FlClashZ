@@ -13,6 +13,7 @@ void main() {
     expect(windowOverlayOpacity(MaterialEffect.acrylic, defaultMaterialAppearance), .32);
     expect(windowOverlayOpacity(MaterialEffect.none, defaultMaterialAppearance), 1);
     expect(defaultMaterialAppearance.card, isNull);
+    expect(defaultMaterialAppearance.menu, isNull);
   });
   test('separate panes persist independently and invalid input is bounded', () {
     final value = decodeMaterialAppearance({
@@ -31,6 +32,9 @@ void main() {
     expect(value.menu!.opacity, .3);
     expect(value.menu!.blur, 18);
     expect(value.menu!.tint, .7);
+    final theme = MaterialAppearanceTheme(value);
+    expect(theme.pane(AppearanceSurface.menu), value.menu);
+    expect(theme.pane(AppearanceSurface.card), value.card);
     expect(decodeMaterialAppearance(encodeMaterialAppearance(value)), value);
   });
   testWidgets('local pane supplies a composited estimate to labels', (tester) async {
