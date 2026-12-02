@@ -116,6 +116,27 @@ void main() {
     expect(pane.appearance, appearance.menu);
   });
 
+  testWidgets('desktop snap sheets use menu material by default', (
+    tester,
+  ) async {
+    final appearance = decodeMaterialAppearance({
+      'menu': {'effect': 'acrylic', 'opacity': .3, 'blur': 18, 'tint': .7},
+    });
+    await _openFromPage(
+      tester,
+      size: const Size(1200, 800),
+      appearance: appearance,
+      open: (context) => showSnapSheet<void>(
+        context,
+        builder: (_, _) => const Text('sheet'),
+      ),
+    );
+    final pane = tester.widget<LocalMaterialPane>(
+      find.byType(LocalMaterialPane),
+    );
+    expect(pane.appearance, appearance.menu);
+  });
+
   testWidgets('a side sheet can explicitly keep its opaque surface', (
     tester,
   ) async {
