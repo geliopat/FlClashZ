@@ -80,14 +80,31 @@ class ButtonMaterialSurface extends StatelessWidget {
   }
 }
 
-ButtonStyle buttonMaterialStyleOf(BuildContext context, ButtonStyle style) {
+ButtonStyle buttonMaterialStyleOf(
+  BuildContext context,
+  ButtonStyle style, {
+  required Color surfaceColor,
+}) {
   final appearance = MaterialAppearanceTheme.of(context)
       ?.pane(AppearanceSurface.button);
   if (appearance == null || appearance.effect == MaterialEffect.none) {
     return style;
   }
+  final scheme = Theme.of(context).colorScheme;
+  final background = estimatedBackdrop(
+    scheme,
+    paneColor(surfaceColor, scheme, appearance),
+  );
   return style.copyWith(
     backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
+    foregroundColor: WidgetStateProperty.resolveWith((states) {
+      final disabled = states.contains(WidgetState.disabled);
+      final preferred = style.foregroundColor?.resolve(states) ??
+          (disabled
+              ? scheme.onSurface.withValues(alpha: .38)
+              : scheme.onPrimary);
+      return disabled ? preferred : readableForeground(preferred, background);
+    }),
   );
 }
 
