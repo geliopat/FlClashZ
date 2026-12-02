@@ -49,6 +49,42 @@ void main() {
     expect(estimate, isNotNull);
     expect(estimate!.a, 1);
   });
+  testWidgets('menu sheets use their independent material settings', (tester) async {
+    final appearance = decodeMaterialAppearance({
+      'card': {'effect': 'mica', 'opacity': .65},
+      'menu': {'effect': 'acrylic', 'opacity': .35, 'blur': 14, 'tint': .7},
+    });
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
+      home: CardSheet(
+        color: Colors.black,
+        materialSurface: AppearanceSurface.menu,
+        child: const Text('Menu sheet'),
+      ),
+    ));
+
+    final pane = tester.widget<LocalMaterialPane>(
+      find.byType(LocalMaterialPane),
+    );
+    expect(pane.appearance, appearance.menu);
+    expect(pane.appearance, isNot(appearance.card));
+    expect(pane.color, Colors.black);
+  });
+
+  testWidgets('ordinary card sheets remain opaque by default', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: CardSheet(
+        color: Colors.black,
+        child: const Text('Ordinary sheet'),
+      ),
+    ));
+    expect(find.byType(LocalMaterialPane), findsNothing);
+    expect(
+      tester.widget<Material>(find.byType(Material).first).color,
+      Colors.black,
+    );
+  });
+
   testWidgets('acrylic blur at zero opacity stays clipped to its pane', (tester) async {
     Widget app(double opacity) => MaterialApp(
       home: Scaffold(
