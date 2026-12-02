@@ -1650,6 +1650,59 @@ void main() {
     });
   });
 
+  group('refreshRuleProviders', () {
+    ExternalProvider provider(
+      String name, {
+      String type = 'Rule',
+      String vehicleType = 'HTTP',
+      DateTime? updateAt,
+    }) => ExternalProvider(
+      name: name,
+      type: type,
+      count: 1,
+      vehicleType: vehicleType,
+      updateAt: updateAt ?? DateTime.utc(2026),
+    );
+
+    test('refreshes only stale HTTP rule providers and continues after one fails', () async {
+      when(() => core.getExternalProviders()).thenAnswer(
+        (_) async => [
+          provider('geosite'),
+          provider('broken'),
+          provider('fresh', updateAt: DateTime.now()),
+          provider('nodes', type: 'Proxy'),
+          provider('local', vehicleType: 'File'),
+        ],
+      );
+      when(
+        () => core.updateExternalProvider(any()),
+      ).thenAnswer((_) async => '');
+      when(
+        () => core.updateExternalProvider('broken'),
+      ).thenThrow(StateError('boom'));
+      when(
+        () => core.getExternalProvider(any()),
+      ).thenAnswer((_) async => provider('geosite'));
+      final container = buildContainer();
+
+      await actionOf(container).refreshRuleProviders();
+
+      final asked = verify(
+        () => core.updateExternalProvider(captureAny()),
+      ).captured;
+      expect(asked, unorderedEquals(['geosite', 'broken']));
+    });
+
+    test('a Core that cannot list its providers is left alone', () async {
+      when(() => core.getExternalProviders()).thenThrow(StateError('gone'));
+      final container = buildContainer();
+
+      await actionOf(container).refreshRuleProviders();
+
+      verifyNever(() => core.updateExternalProvider(any()));
+    });
+  });
+
   group('sideLoadExternalProvider', () {
     test('stores the provider after a successful side load', () async {
       final refreshed = _provider('rules', count: 3);
