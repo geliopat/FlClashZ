@@ -8,9 +8,11 @@ on:
       - 'lib/manager/window_manager.dart'
       - 'lib/views/proxies/proxies.dart'
       - 'lib/views/proxies/card.dart'
+      - 'lib/widgets/sidebar_statistics.dart'
       - 'test/manager/window_manager_test.dart'
       - 'test/views/proxy_group_order_test.dart'
       - 'test/widgets/proxy_card_oneline_test.dart'
+      - 'test/widgets/sidebar_statistics_test.dart'
   pull_request:
     branches: [develop]
     paths:
@@ -18,9 +20,11 @@ on:
       - 'lib/manager/window_manager.dart'
       - 'lib/views/proxies/proxies.dart'
       - 'lib/views/proxies/card.dart'
+      - 'lib/widgets/sidebar_statistics.dart'
       - 'test/manager/window_manager_test.dart'
       - 'test/views/proxy_group_order_test.dart'
       - 'test/widgets/proxy_card_oneline_test.dart'
+      - 'test/widgets/sidebar_statistics_test.dart'
   workflow_dispatch:
 
 permissions:
@@ -65,4 +69,6 @@ jobs:
           flutter test --timeout 2m --plain-name "maximized restore resumes Windows window tickers" test/manager/window_manager_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m --plain-name "standard Windows card keeps speed on the name row and delay below" test/widgets/proxy_card_oneline_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m --plain-name "clickable statistics headings show chevrons without collapsing" test/widgets/sidebar_statistics_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
