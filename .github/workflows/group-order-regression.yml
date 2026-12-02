@@ -1,0 +1,40 @@
+name: Group order UI regression
+
+on:
+  push:
+    branches: [develop, fix/interface-settings]
+    paths:
+      - '.github/workflows/group-order-regression.yml'
+      - 'lib/views/proxies/proxies.dart'
+      - 'lib/providers/state/proxies.dart'
+      - 'test/views/proxy_group_order_test.dart'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: group-order-regression-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.6'
+          cache: true
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Run group order and drag-preview regressions
+        run: flutter test --timeout 2m test/views/proxy_group_order_test.dart
