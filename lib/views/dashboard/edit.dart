@@ -572,52 +572,55 @@ class _AddRow extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 8, 0),
           child: Row(
-        spacing: 12,
-        children: [
-          _RoundButton(
-            glyph: AppGlyphs.add,
-            tooltip: '${context.appLocalizations.add} $label',
-            background: colorScheme.primary,
-            foreground: colorScheme.onPrimary,
-            onPressed: onAdd,
-          ),
-          Container(
-            width: 40,
-            height: 40,
-            decoration: ShapeDecoration(
-              color: colors.card,
-              shape: AppShape.all(DashboardCorner.badge),
-            ),
-            child: Center(
-              child: GlyphIcon(
-                item.glyph,
-                size: 20,
-                color: colorScheme.onSurfaceVariant,
+            spacing: 12,
+            children: [
+              _RoundButton(
+                glyph: AppGlyphs.add,
+                tooltip: '${context.appLocalizations.add} $label',
+                background: colorScheme.primary,
+                foreground: colorScheme.onPrimary,
+                onPressed: onAdd,
               ),
-            ),
-          ),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.subheadline.of(context, emphasized: true),
+              Container(
+                width: 40,
+                height: 40,
+                decoration: ShapeDecoration(
+                  color: colors.card,
+                  shape: AppShape.all(DashboardCorner.badge),
                 ),
-                if (description != null)
-                  Text(
-                    description,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: DashboardText.label(context),
+                child: Center(
+                  child: GlyphIcon(
+                    item.glyph,
+                    size: 20,
+                    color: colorScheme.onSurfaceVariant,
                   ),
-              ],
-            ),
-          ),
-          ],
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyle.subheadline.of(
+                        context,
+                        emphasized: true,
+                      ),
+                    ),
+                    if (description != null)
+                      Text(
+                        description,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DashboardText.label(context),
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
