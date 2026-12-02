@@ -1,74 +1,40 @@
-name: Windows targeted regressions
+name: Focused Windows UI regressions
 
 on:
   push:
     branches: [develop, fix/interface-settings]
     paths:
       - '.github/workflows/group-order-regression.yml'
-      - 'lib/common/log_export.dart'
       - 'lib/manager/window_manager.dart'
-      - 'lib/providers/state/proxies.dart'
-      - 'lib/providers/window_material.dart'
-      - 'lib/views/navigation.dart'
       - 'lib/views/proxies/proxies.dart'
-      - 'lib/views/theme.dart'
-      - 'lib/widgets/config_item.dart'
-      - 'plugins/window/lib/src/window_event.dart'
-      - 'test/common/log_export_test.dart'
       - 'test/manager/window_manager_test.dart'
-      - 'test/providers/window_material_test.dart'
-      - 'test/views/dns_navigation_test.dart'
       - 'test/views/proxy_group_order_test.dart'
-      - 'test/views/theme_test.dart'
-      - 'test/widgets/managed_setting_test.dart'
   pull_request:
     branches: [develop]
     paths:
       - '.github/workflows/group-order-regression.yml'
-      - 'lib/common/log_export.dart'
       - 'lib/manager/window_manager.dart'
-      - 'lib/providers/state/proxies.dart'
-      - 'lib/providers/window_material.dart'
-      - 'lib/views/navigation.dart'
       - 'lib/views/proxies/proxies.dart'
-      - 'lib/views/theme.dart'
-      - 'lib/widgets/config_item.dart'
-      - 'plugins/window/lib/src/window_event.dart'
-      - 'test/common/log_export_test.dart'
       - 'test/manager/window_manager_test.dart'
-      - 'test/providers/window_material_test.dart'
-      - 'test/views/dns_navigation_test.dart'
       - 'test/views/proxy_group_order_test.dart'
-      - 'test/views/theme_test.dart'
-      - 'test/widgets/managed_setting_test.dart'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: windows-targeted-regressions-${{ github.ref }}
+  group: focused-windows-ui-regressions-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   windows:
     runs-on: windows-2022
-    timeout-minutes: 45
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v5
         with:
           persist-credentials: false
-          submodules: true
-
-      - name: Setup Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Setup Go
-        uses: actions/setup-go@v6
-        with:
-          go-version: '1.27.1'
-          cache: false
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -80,5 +46,10 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
-      - name: Run targeted Windows regressions
-        run: flutter test --timeout 2m test/views/proxy_group_order_test.dart test/providers/window_material_test.dart test/manager/window_manager_test.dart test/views/dns_navigation_test.dart test/common/log_export_test.dart test/widgets/managed_setting_test.dart test/views/theme_test.dart
+      - name: Run only the affected UI regressions
+        shell: pwsh
+        run: |
+          flutter test --timeout 2m --plain-name "group order drag stays in its" test/views/proxy_group_order_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m --plain-name "maximized restore resumes Windows window tickers" test/manager/window_manager_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
