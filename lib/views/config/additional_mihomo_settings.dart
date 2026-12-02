@@ -189,9 +189,7 @@ class AdditionalMihomoEditor {
           final value = owned ? state.local[path] : source.value;
           final label = inheritedOverrideValueLabel(value, russian: ru);
           final row = ListItem(
-            title: Text(path, style: owned
-                ? TextStyle(color: Theme.of(context).colorScheme.primary)
-                : null),
+            title: Text(path),
             subtitle: Text(description(path, ru)),
             trailing: SettingValue(value: value, label: label),
             onTap: () => _edit(context, ref, path, value),
