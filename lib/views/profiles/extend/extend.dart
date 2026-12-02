@@ -136,7 +136,7 @@ class _ExtendViewState extends ConsumerState<ExtendView> {
                   const ButtonStyle(),
                   surfaceColor: buttonColor,
                 ),
-                onPressed: canApply ? () => _handleApplyNow(inputs) : null,
+                onPressed: canApply ? () => _handleApplyNow(inputs!) : null,
                 child: Text(appLocalizations.applyNow),
               ),
             ),
