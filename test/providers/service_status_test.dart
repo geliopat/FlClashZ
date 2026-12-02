@@ -109,6 +109,9 @@ void main() {
       verify(() => core.watchRoute(true)).called(1);
       verifyNever(() => core.watchRoute(false));
       notifierOf(scope).unwatch(ServiceTarget.youtube);
+      await pumpEventQueue();
+      verify(() => core.watchRoute(false)).called(1);
+      expect(scope.read(routeTrackerProvider).live, isFalse);
     },
   );
 
