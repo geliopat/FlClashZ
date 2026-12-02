@@ -53,6 +53,8 @@ on:
       - 'lib/providers/actions/profile_headers.dart'
       - 'test/models/config_test.dart'
       - 'test/providers/profile_headers_action_test.dart'
+      - 'lib/providers/actions/profiles.dart'
+      - 'test/providers/profiles_action_test.dart'
   pull_request:
     branches: [develop]
     paths:
@@ -78,6 +80,8 @@ on:
       - 'lib/providers/actions/profile_headers.dart'
       - 'test/models/config_test.dart'
       - 'test/providers/profile_headers_action_test.dart'
+      - 'lib/providers/actions/profiles.dart'
+      - 'test/providers/profiles_action_test.dart'
       - 'test/manager/window_manager_test.dart'
       - 'test/views/proxy_group_order_test.dart'
       - 'test/widgets/proxy_card_oneline_test.dart'
@@ -220,8 +224,45 @@ jobs:
       - name: Verify transient window material recovery
         run: flutter test --timeout 2m test/providers/window_material_test.dart
 
+  profile-refresh-regression:
+    if: \${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[profile-refresh]') }}
+    name: Profile refresh ownership regression
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Disable native assets for focused client tests
+        shell: pwsh
+        run: |
+          $path = 'pubspec.yaml'
+          $content = Get-Content -Path $path -Raw
+          $enabled = [regex]::Matches($content, '(?m)^\s+build_assets:\s*true\s*$').Count
+          if ($enabled -ne 2) { throw "Expected two enabled native asset flags, found $enabled" }
+          $updated = $content.Replace('build_assets: true', 'build_assets: false')
+          $disabled = [regex]::Matches($updated, '(?m)^\s+build_assets:\s*false\s*$').Count
+          if ($disabled -ne 2) { throw "Expected both setup and rust_api native assets to be disabled, found $disabled" }
+          [System.IO.File]::WriteAllText($path, $updated, [System.Text.UTF8Encoding]::new($false))
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Verify subscription refresh preserves the latest local profile overrides
+        run: flutter test --timeout 2m --plain-name "refresh preserves latest local ProfileOverrides when invoked with stale profile" test/providers/profiles_action_test.dart
+
   windows:
-    if: ${{ github.event_name != 'push' || (!contains(github.event.head_commit.message, '[flowseal2]') && !contains(github.event.head_commit.message, '[startup]')) }}
+    if: ${{ github.event_name != 'push' || (!contains(github.event.head_commit.message, '[flowseal2]') && !contains(github.event.head_commit.message, '[startup]') && !contains(github.event.head_commit.message, '[profile-refresh]')) }}
     runs-on: windows-2022
     timeout-minutes: 20
     steps:
