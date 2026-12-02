@@ -106,6 +106,7 @@ class InfoHeader extends StatelessWidget {
 }
 
 const commonCardIconSize = 20.0;
+const _selectionOutline = 1.0;
 
 class CommonCard extends StatelessWidget {
   const CommonCard({
@@ -121,6 +122,7 @@ class CommonCard extends StatelessWidget {
     this.statesController,
     this.inert = false,
     this.fillsSelection = false,
+    this.outlinesSelection = false,
     this.tintsSelection = false,
     this.frosts = true,
     required this.child,
@@ -137,6 +139,7 @@ class CommonCard extends StatelessWidget {
   /// A selected card keeps its fill unless [fillsSelection]; callers mark it.
   final bool isSelected;
   final bool fillsSelection;
+  final bool outlinesSelection;
   /// Tint the normal surface instead of replacing its material or foreground.
   final bool tintsSelection;
   final bool isError;
@@ -152,12 +155,15 @@ class CommonCard extends StatelessWidget {
     Set<WidgetState> states, {
     required bool ringed,
   }) {
-    if (!ringed || !states.contains(WidgetState.focused)) {
-      return BorderSide.none;
-    }
     final colorScheme = context.colorScheme;
-    final side = focusRingSide(colorScheme);
-    return isError ? side.copyWith(color: colorScheme.error) : side;
+    if (ringed && states.contains(WidgetState.focused)) {
+      final side = focusRingSide(colorScheme);
+      return isError ? side.copyWith(color: colorScheme.error) : side;
+    }
+    if (isSelected && outlinesSelection) {
+      return BorderSide(color: colorScheme.primary, width: _selectionOutline);
+    }
+    return BorderSide.none;
   }
 
   bool get _filled => isSelected && fillsSelection;
@@ -283,14 +289,39 @@ class CommonCard extends StatelessWidget {
               backgroundColor: WidgetStatePropertyAll(glass.fill),
               splashFactory: windows ? NoSplash.splashFactory : null,
               overlayColor: windows ? const WidgetStatePropertyAll(Colors.transparent) : null,
-              backgroundBuilder: !windows ? glass.builder : (context, states, child) {
-                final foreground = hoverGlowForeground(context,
-                  child ?? const SizedBox.shrink(),
-                  hovered: states.contains(WidgetState.hovered) &&
-                      !states.contains(WidgetState.disabled),
-                );
-                return glass.builder?.call(context, states, foreground) ?? foreground;
-              },
+              backgroundBuilder: !windows
+                  ? switch (glass.builder) {
+                      final pane? => (context, states, child) => _StrokeOver(
+                        shape: shape,
+                        side: _buildBorderSide(
+                          context,
+                          states,
+                          ringed: remote || movedByKey,
+                        ),
+                        child: pane(context, states, child),
+                      ),
+                      null => null,
+                    }
+                  : (context, states, child) {
+                      final foreground = hoverGlowForeground(
+                        context,
+                        child ?? const SizedBox.shrink(),
+                        hovered: states.contains(WidgetState.hovered) &&
+                            !states.contains(WidgetState.disabled),
+                      );
+                      final pane =
+                          glass.builder?.call(context, states, foreground) ??
+                          foreground;
+                      return _StrokeOver(
+                        shape: shape,
+                        side: _buildBorderSide(
+                          context,
+                          states,
+                          ringed: remote || movedByKey,
+                        ),
+                        child: pane,
+                      );
+                    },
               side: WidgetStateProperty.resolveWith(
                 (states) => _buildBorderSide(
                   context,
@@ -356,4 +387,28 @@ class CommonCard extends StatelessWidget {
 class SkipTraversalFocusNode extends FocusNode {
   @override
   bool get skipTraversal => true;
+}
+
+class _StrokeOver extends StatelessWidget {
+  const _StrokeOver({
+    required this.shape,
+    required this.side,
+    required this.child,
+  });
+
+  final OutlinedBorder shape;
+  final BorderSide side;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (side == BorderSide.none) {
+      return child;
+    }
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: ShapeDecoration(shape: shape.copyWith(side: side)),
+      child: child,
+    );
+  }
 }
