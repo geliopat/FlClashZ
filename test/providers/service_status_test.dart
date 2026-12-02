@@ -4,6 +4,8 @@ import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/common/service_probe.dart';
 import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/core/interface.dart';
+import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/core.dart';
@@ -46,9 +48,23 @@ void main() {
     });
   });
 
-  ProviderContainer container({bool proxied = true, bool synced = true}) {
-    final scope = ProviderContainer(
-      overrides: [
+  ProviderContainer container({
+    bool proxied = true,
+    bool synced = true,
+    bool realRouteTracker = false,
+    bool visible = true,
+  }) {
+    final overrides = <Override>[
+      coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+    ];
+    if (realRouteTracker) {
+      overrides.addAll([
+        appVisibleProvider.overrideWithBuild((_, _) => visible),
+        initProvider.overrideWithBuild((_, _) => true),
+        coreStatusProvider.overrideWithBuild((_, _) => CoreStatus.connected),
+      ]);
+    } else {
+      overrides.add(
         routeTrackerProvider.overrideWithBuild(
           (_, _) => RouteState(
             coreEpoch: 1,
@@ -59,9 +75,9 @@ void main() {
             live: synced,
           ),
         ),
-        coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
-      ],
-    );
+      );
+    }
+    final scope = ProviderContainer(overrides: overrides);
     addTearDown(scope.dispose);
     scope.listen(serviceStatusProvider, (_, _) {});
     return scope;
@@ -73,6 +89,24 @@ void main() {
   RoutedProbeState<ServiceTarget, ServiceCheck> stateOf(
     ProviderContainer scope,
   ) => scope.read(serviceStatusProvider);
+
+  test('keeps service health and route tracking active while the window is hidden', () async {
+    when(() => core.watchRoute(true)).thenAnswer(
+      (_) async => const RouteSnapshot(coreEpoch: 1, routeVersion: 1),
+    );
+    final scope = container(realRouteTracker: true, visible: false);
+
+    notifierOf(scope).watch(ServiceTarget.youtube);
+    await pumpEventQueue();
+
+    expect(scope.read(routeTrackerProvider).live, isTrue);
+    expect(sweeps.map((sweep) => sweep.names), [
+      ['youtube'],
+    ]);
+    verify(() => core.watchRoute(true)).called(1);
+    verifyNever(() => core.watchRoute(false));
+    notifierOf(scope).unwatch(ServiceTarget.youtube);
+  });
 
   test(
     'checks each watched target through the Core route on its own',
