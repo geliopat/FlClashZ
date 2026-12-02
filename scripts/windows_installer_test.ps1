@@ -99,7 +99,8 @@ try {
   Assert ((Get-Content -LiteralPath $upgradeLog -Raw).Contains('WinDivert64.sys matches bundled SHA-256')) 'Driver preservation was not exercised'
   Assert (!(Test-Path -LiteralPath (Join-Path $target 'zapret\driver-restart.sha256'))) 'Identical driver must not request a restart'
   foreach ($legacyName in @('winws.exe', 'winws2-split.exe')) {
-    Assert (!(Test-Path -LiteralPath (Join-Path $target "zapret\$legacyName")) ) "Retired engine survived upgrade: $legacyName"
+    $legacyPath = Join-Path $target "zapret\$legacyName"
+    Assert (!(Test-Path -LiteralPath $legacyPath)) "Retired engine survived upgrade: $legacyName"
   }
   foreach ($entry in $userListFixtures.GetEnumerator()) {
     $actual = Get-Content -LiteralPath (Join-Path $zapretLists $entry.Key) -Raw

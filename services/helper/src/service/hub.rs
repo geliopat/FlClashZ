@@ -913,7 +913,7 @@ fn zapret_bin_dir() -> Result<PathBuf, Error> {
     })?;
     if !bin_dir.is_dir() || !bin_dir.starts_with(&app_dir) {
         return Err(Error::other(
-            "Zapret2 asset directory resolves outside the application directory",
+            "Flowseal 2 asset directory resolves outside the application directory",
         ));
     }
     Ok(bin_dir)
@@ -1041,7 +1041,7 @@ fn find_winws_processes(
 /// This second check avoids acting on a PID that was recycled during enumeration.
 #[cfg(windows)]
 fn kill_stray_winws2_processes(exclude_pid: Option<u32>) -> usize {
-    let targets = ["winws2.exe", "winws.exe", "winws2-split.exe"];
+    let targets = ZAPRET_PROCESS_IMAGE_NAMES;
     let Ok(zapret_root) = zapret_bin_dir() else {
         return 0;
     };

@@ -1,7 +1,9 @@
 //! Built-in Windows Zapret strategy catalog and launch argument builders.
 //!
 //! Strategy definitions and argument assembly are ported from
-//! geliopat/zapret2-gui at 8dd17fcbcca405a50f497a6e2346ca263901d775. Flowseal 2 batch profiles are parsed into arguments; every packaged profile uses the same winws2 engine.
+//! geliopat/zapret2-gui at 8dd17fcbcca405a50f497a6e2346ca263901d775.
+//! Flowseal 2 batch profiles are parsed into arguments; every packaged
+//! profile uses the same winws2 engine.
 
 use serde::{Deserialize, Serialize};
 use std::io::{Error, ErrorKind};
@@ -438,7 +440,7 @@ pub fn build_launch(
             )
         })?;
     let lists_dir = bin_dir.join("lists");
-    // Split modes intentionally affect only Flowseal and built-in Lua presets.
+    // Split modes intentionally affect only Flowseal 2 and built-in Lua presets.
     // Ultimate and imported/user strategies keep their own filters unchanged.
     let supports_split_mode = FLOWSEAL2.iter().any(|item| item.id == strategy.id)
         || LUA_STRATEGIES.iter().any(|item| item.id == strategy.id);
