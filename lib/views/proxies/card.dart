@@ -250,6 +250,7 @@ class ProxyCard extends ConsumerWidget {
             key: key,
             onPressed: () => _handleSelect(ref),
             isSelected: inUse,
+            outlinesSelection: true,
             tintsSelection: windowsStandard,
             child: Container(
               alignment: Alignment.centerLeft,
