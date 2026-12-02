@@ -55,6 +55,7 @@ class WindowMaterialRecovery with WindowListener {
   bool _disposed = false;
   bool _hidden = false;
   bool _minimized = false;
+  bool _focused = true;
 
   void _cancel() {
     _timer?.cancel();
@@ -63,7 +64,7 @@ class WindowMaterialRecovery with WindowListener {
 
   void _schedule() {
     _cancel();
-    if (_hidden || _minimized) return;
+    if (_hidden || _minimized || !_focused) return;
     _timer = Timer(const Duration(milliseconds: 150), () {
       _timer = null;
       if (!_disposed) onRefresh();
@@ -75,7 +76,9 @@ class WindowMaterialRecovery with WindowListener {
     if (_disposed) return;
     switch (event) {
       case WindowEvent.focus:
-        // A minimized maximized window may report maximize rather than restore.
+        // Backdrop/display notifications can arrive after the user switches
+        // to a game. Never reapply the effect until this window is active.
+        _focused = true;
         _minimized = false;
         _schedule();
       case WindowEvent.restore:
@@ -93,11 +96,14 @@ class WindowMaterialRecovery with WindowListener {
         _schedule();
       case WindowEvent.hide:
         _hidden = true;
+        _focused = false;
         _cancel();
       case WindowEvent.minimize:
         _minimized = true;
+        _focused = false;
         _cancel();
       case WindowEvent.blur:
+        _focused = false;
         _cancel();
       default:
         break;
