@@ -199,6 +199,7 @@ void main() {
       'card': {'effect': 'acrylic', 'opacity': 0, 'blur': 8},
     });
     await tester.pumpWidget(app(transparent));
+    await tester.pump(const Duration(milliseconds: 250));
     final zeroOpacityPanes = tester.widgetList<LocalMaterialPane>(
       find.byType(LocalMaterialPane),
     );
@@ -208,6 +209,7 @@ void main() {
     expect(find.byType(ClipPath), findsNWidgets(2));
 
     await tester.pumpWidget(app(defaultMaterialAppearance));
+    await tester.pump(const Duration(milliseconds: 250));
     expect(find.byType(LocalMaterialPane), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -327,6 +329,7 @@ void main() {
     expect(taps, 3);
 
     await tester.pumpWidget(app(defaultMaterialAppearance));
+    await tester.pump(const Duration(milliseconds: 250));
     expect(find.byType(LocalMaterialPane), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -415,6 +418,7 @@ void main() {
     expect(taps, 2);
 
     await tester.pumpWidget(app(defaultMaterialAppearance));
+    await tester.pump(const Duration(milliseconds: 250));
     expect(find.byType(LocalMaterialPane), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -449,6 +453,7 @@ void main() {
     expect(selected, 'two');
 
     await tester.pumpWidget(app(defaultMaterialAppearance));
+    await tester.pump(const Duration(milliseconds: 250));
     expect(find.byType(LocalMaterialPane), findsNothing);
     expect(tester.takeException(), isNull);
   });

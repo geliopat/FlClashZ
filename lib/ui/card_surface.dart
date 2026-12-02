@@ -28,6 +28,12 @@ class CardSurface extends StatelessWidget {
     final shape = RoundedSuperellipseBorder(borderRadius: radius);
     final appearance = MaterialAppearanceTheme.of(context)
         ?.pane(AppearanceSurface.card);
+    // Keep ink and ListTile backgrounds above the painted card decoration.
+    final content = Material(
+      type: MaterialType.transparency,
+      shape: shape,
+      child: child,
+    );
     final Widget surface;
     if (appearance == null || appearance.effect == MaterialEffect.none) {
       surface = Container(
@@ -37,14 +43,14 @@ class CardSurface extends StatelessWidget {
           shape: shape,
           shadows: shadows.isEmpty || opaque ? null : shadows,
         ),
-        child: child,
+        child: content,
       );
     } else {
       final pane = LocalMaterialPane(
         appearance: appearance!,
         color: color,
         shape: shape,
-        child: child,
+        child: content,
       );
       final clippedPane = clipBehavior == Clip.none
           ? pane

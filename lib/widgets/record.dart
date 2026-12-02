@@ -63,24 +63,21 @@ class RecordListItem extends StatelessWidget {
       child: CardSurface(
         color: level.colorOf(context.colorScheme),
         radius: AppRadius.xl,
-        child: Material(
-          type: MaterialType.transparency,
-          child: SurfaceScope(
-            level: level,
-            child: ListTileTheme.merge(
-              shape: shape,
-              child: ListItem(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                minVerticalPadding: 0,
-                minTileHeight: 0,
-                horizontalTitleGap: 12,
-                tileTitleAlignment: ListTileTitleAlignment.top,
-                onTap: onTap,
-                title: header,
-                subtitle: Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: body,
-                ),
+        child: SurfaceScope(
+          level: level,
+          child: ListTileTheme.merge(
+            shape: shape,
+            child: ListItem(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+              minVerticalPadding: 0,
+              minTileHeight: 0,
+              horizontalTitleGap: 12,
+              tileTitleAlignment: ListTileTitleAlignment.top,
+              onTap: onTap,
+              title: header,
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: body,
               ),
             ),
           ),
