@@ -846,7 +846,7 @@ void main() {
   );
 
 
-  // Provider hand-back must preserve unrelated profile-owned overrides.
+  // Provider hand-back must preserve unrelated profile-owned overrides across profile reloads.
   testManagedWidgets(
     'inherited geodata mode asks before local takeover',
     (tester) async {
