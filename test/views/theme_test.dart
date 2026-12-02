@@ -18,6 +18,7 @@ import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
@@ -99,6 +100,31 @@ void main() {
       inSection(keys[3], find.byTooltip('Reset')),
       findsOneWidget,
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('resetting menu material leaves card and button settings intact', (
+    tester,
+  ) async {
+    if (!Platform.isWindows || safeModeBuild) return;
+    SharedPreferences.setMockInitialValues({});
+    final initial = decodeMaterialAppearance({
+      'card': {'effect': 'mica', 'opacity': .6},
+      'button': {'effect': 'acrylic', 'opacity': .4, 'blur': 10},
+      'menu': {'effect': 'micaAlt', 'opacity': .3, 'tint': .7},
+    });
+    container.read(materialAppearanceProvider.notifier).preview(initial);
+    await pumpThemeView(tester);
+    await revealSection(tester, 'theme-menu-material-card');
+    await tester.tap(
+      inSection('theme-menu-material-card', find.byTooltip('Reset')),
+    );
+    await tester.pumpAndSettle();
+
+    final updated = container.read(materialAppearanceProvider);
+    expect(updated.menu, isNull);
+    expect(updated.card, initial.card);
+    expect(updated.button, initial.button);
     expect(tester.takeException(), isNull);
   });
 
