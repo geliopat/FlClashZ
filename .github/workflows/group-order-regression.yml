@@ -18,6 +18,14 @@ on:
       - 'test/widgets/proxy_card_oneline_test.dart'
       - 'test/widgets/sidebar_statistics_test.dart'
       - 'test/widgets/managed_setting_test.dart'
+      - 'lib/views/config/network.dart'
+      - 'lib/views/config/dns.dart'
+      - 'lib/views/config/tun.dart'
+      - 'lib/widgets/config_item.dart'
+      - 'lib/widgets/managed_setting.dart'
+      - 'test/views/network_config_test.dart'
+      - 'test/views/dns_view_test.dart'
+      - 'test/views/tun_view_test.dart'
       - 'test/providers/window_material_test.dart'
       - 'services/helper/src/service/zapret.rs'
       - 'services/helper/src/service/hub.rs'
@@ -177,6 +185,12 @@ jobs:
           flutter test --timeout 2m --plain-name "the integrated drag strip stays reachable while a menu overlay is open" test/manager/window_header_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m --plain-name "the broom clears the DNS cache and says so" test/views/dns_queries_view_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m --plain-name "Windows keeps protected mode and editable interception visible" test/views/network_config_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m --plain-name "Windows dns-hijack writes a local override while dns-mode stays protected" test/views/network_config_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m --plain-name "the DNS mode options read as mihomo writes them and leave out hosts" test/views/dns_view_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m --plain-name "window material recovery waits for focus and coalesces events" test/providers/window_material_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -9,6 +9,7 @@ import 'package:fl_clash/ui/switch.dart';
 import 'package:fl_clash/ui/title_badge.dart';
 import 'package:fl_clash/views/config/network.dart';
 import 'package:fl_clash/views/config/tun.dart';
+import 'package:fl_clash/widgets/config_item.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -262,6 +263,36 @@ void main() {
       expect(container.read(patchClashConfigProvider).tunOverrideKeys, isEmpty);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'Windows dns-hijack writes a local override while dns-mode stays protected',
+      (tester) async {
+        await pumpItem(tester, desktopSection(isWindows: true));
+        final hijack = find.byKey(const ValueKey('default-dns-hijack'));
+        final itemFinder = find.descendant(
+          of: hijack,
+          matching: find.byType(ConfigListEditItem),
+        );
+        final item = tester.widget<ConfigListEditItem>(itemFinder);
+        item.onChanged(
+          tester.element(itemFinder) as WidgetRef,
+          const ['127.0.0.1:53'],
+        );
+        await tester.pump();
+
+        final state = container.read(patchClashConfigProvider);
+        expect(state.tunOverrideKeys, contains(TunOverrideKey.dnsHijack));
+        expect(state.tunOverride.dnsHijack, ['127.0.0.1:53']);
+
+        final mode = find.byKey(const ValueKey('protected-dns-mode'));
+        final modeRow = tester.widget<ListItem>(
+          find.descendant(of: mode, matching: find.byType(ListItem)),
+        );
+        expect(modeRow.onTap, isNull);
+        expect(find.text('hijack'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('the existing TUN picker includes profile-scoped additional fields', (tester) async {
       container.read(profilesProvider.notifier).put(const Profile(
