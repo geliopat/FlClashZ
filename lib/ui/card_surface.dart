@@ -77,7 +77,7 @@ class CardSurface extends StatelessWidget {
   }
 }
 
-/// A page or modal surface presented as an opaque card.
+/// A page or modal surface, opaque by default with an optional local material.
 class CardSheet extends StatelessWidget {
   const CardSheet({
     super.key,
