@@ -400,6 +400,10 @@ class DashboardConnectedButton extends StatelessWidget {
     final startRest = first ? outer : inner;
     final endRest = last ? outer : inner;
     final colorScheme = context.colorScheme;
+    final appearance = MaterialAppearanceTheme.of(context)
+        ?.pane(AppearanceSurface.button);
+    final usesMaterial = appearance != null &&
+        appearance.effect != MaterialEffect.none;
     return Semantics(
       button: true,
       selected: selected,
@@ -420,27 +424,36 @@ class DashboardConnectedButton extends StatelessWidget {
                 right: Radius.circular(rtl ? start : end),
               ),
             );
+            final fill = Color.lerp(background, colorScheme.primary, amount)!;
+            final surface = Container(
+              clipBehavior: Clip.antiAlias,
+              decoration: ShapeDecoration(
+                color: usesMaterial ? Colors.transparent : fill,
+                shape: shape,
+              ),
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  mouseCursor: clickableCursor,
+                  customBorder: shape,
+                  splashFactory: NoSplash.splashFactory,
+                  highlightColor: Colors.transparent,
+                  onTap: onTap,
+                  child: child,
+                ),
+              ),
+            );
             return FocusRing(
               shape: shape,
               standsOff: selected,
-              child: Container(
-                clipBehavior: Clip.antiAlias,
-                decoration: ShapeDecoration(
-                  color: Color.lerp(background, colorScheme.primary, amount),
-                  shape: shape,
-                ),
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: InkWell(
-                    mouseCursor: clickableCursor,
-                    customBorder: shape,
-                    splashFactory: NoSplash.splashFactory,
-                    highlightColor: Colors.transparent,
-                    onTap: onTap,
-                    child: child,
-                  ),
-                ),
-              ),
+              child: usesMaterial
+                  ? LocalMaterialPane(
+                      appearance: appearance!,
+                      color: fill,
+                      shape: shape,
+                      child: surface,
+                    )
+                  : surface,
             );
           },
           child: builder(

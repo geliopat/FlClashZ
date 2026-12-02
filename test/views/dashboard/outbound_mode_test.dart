@@ -4,6 +4,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/widgets/outbound_mode.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -32,11 +33,13 @@ void main() {
     Widget child, {
     double width = 360,
     double textScale = 1,
+    ThemeData? theme,
   }) async {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
         child: TestApp(
+          theme: theme,
           child: Scaffold(
             body: Align(
               alignment: Alignment.topLeft,
@@ -124,6 +127,55 @@ void main() {
     expect(decorationOf(tester, Mode.rule).color, isNot(colorScheme.primary));
     expect(startRadiusOf(tester, Mode.direct), greaterThan(innerRadius));
   });
+
+  testWidgets(
+    'connected dashboard buttons use the independent button material',
+    (tester) async {
+      final appearance = decodeMaterialAppearance({
+        'button': {'effect': 'acrylic', 'opacity': .35, 'blur': 8},
+      });
+      await pump(
+        tester,
+        const OutboundModeCard(),
+        theme: ThemeData(
+          extensions: [MaterialAppearanceTheme(appearance)],
+        ),
+      );
+
+      final panes = tester
+          .widgetList<LocalMaterialPane>(find.byType(LocalMaterialPane))
+          .toList();
+      expect(panes, hasLength(3));
+      expect(
+        panes.every((pane) => pane.appearance == appearance.button),
+        isTrue,
+      );
+
+      LocalMaterialPane paneOf(Mode mode) {
+        final finder = find
+            .ancestor(
+              of: buttonOf(mode),
+              matching: find.byType(LocalMaterialPane),
+            )
+            .first;
+        return tester.widget<LocalMaterialPane>(finder);
+      }
+
+      final colorScheme = Theme.of(
+        tester.element(find.byType(OutboundModeCard)),
+      ).colorScheme;
+      expect(paneOf(Mode.rule).color, colorScheme.primary);
+      expect(paneOf(Mode.direct).color, isNot(colorScheme.primary));
+
+      await tester.tap(buttonOf(Mode.direct));
+      await tester.pumpAndSettle();
+
+      expect(container.read(patchClashConfigProvider).mode, Mode.direct);
+      expect(paneOf(Mode.direct).color, colorScheme.primary);
+      expect(paneOf(Mode.rule).color, isNot(colorScheme.primary));
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('the modes keep their fills with glass on', (tester) async {
     await pump(

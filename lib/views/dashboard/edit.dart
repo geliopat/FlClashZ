@@ -5,6 +5,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/button.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
@@ -636,20 +637,30 @@ class _RoundButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = buttonMaterialStyleOf(
+      context,
+      IconButton.styleFrom(
+        backgroundColor: background,
+        foregroundColor: foreground,
+        shape: AppShape.circle,
+        minimumSize: const Size.square(28),
+        fixedSize: const Size.square(28),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      surfaceColor: background,
+    );
     return SizedBox.square(
       dimension: 28,
-      child: IconButton(
-        tooltip: tooltip,
-        padding: EdgeInsets.zero,
-        style: IconButton.styleFrom(
-          backgroundColor: background,
-          foregroundColor: foreground,
-          minimumSize: const Size.square(28),
-          fixedSize: const Size.square(28),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      child: ButtonMaterialSurface(
+        color: background,
+        shape: AppShape.circle,
+        child: IconButton(
+          tooltip: tooltip,
+          padding: EdgeInsets.zero,
+          style: style,
+          onPressed: onPressed,
+          icon: GlyphIcon(glyph, size: 16),
         ),
-        onPressed: onPressed,
-        icon: GlyphIcon(glyph, size: 16, color: foreground),
       ),
     );
   }

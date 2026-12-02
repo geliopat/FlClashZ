@@ -2,6 +2,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/views/dashboard/dashboard.dart';
 import 'package:fl_clash/views/dashboard/edit.dart';
 import 'package:fl_clash/views/dashboard/widgets/widgets.dart';
@@ -46,6 +47,7 @@ void main() {
     WidgetTester tester, {
     SupportPlatform platform = SupportPlatform.Android,
     Size size = const Size(412, 1400),
+    ThemeData? theme,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -56,7 +58,10 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: TestApp(child: DashboardView(platform: platform)),
+        child: TestApp(
+          theme: theme,
+          child: DashboardView(platform: platform),
+        ),
       ),
     );
     await tester.pump();
@@ -71,8 +76,14 @@ void main() {
     WidgetTester tester, {
     SupportPlatform platform = SupportPlatform.Android,
     Size size = const Size(412, 1400),
+    ThemeData? theme,
   }) async {
-    await pumpDashboard(tester, platform: platform, size: size);
+    await pumpDashboard(
+      tester,
+      platform: platform,
+      size: size,
+      theme: theme,
+    );
     await edit(tester);
   }
 
@@ -123,6 +134,41 @@ void main() {
 
     await teardown(tester);
   });
+
+  testWidgets(
+    'dashboard editor add buttons use the configured button material',
+    (tester) async {
+      final appearance = decodeMaterialAppearance({
+        'button': {'effect': 'micaAlt', 'opacity': .35},
+      });
+      await pumpEditor(
+        tester,
+        theme: ThemeData(
+          extensions: [MaterialAppearanceTheme(appearance)],
+        ),
+      );
+
+      final addButton = find.byTooltip('Add Memory info');
+      expect(addButton, findsOneWidget);
+      final paneFinder = find
+          .ancestor(
+            of: addButton,
+            matching: find.byType(LocalMaterialPane),
+          )
+          .first;
+      final pane = tester.widget<LocalMaterialPane>(paneFinder);
+      expect(pane.appearance, appearance.button);
+      final colorScheme = Theme.of(tester.element(addButton)).colorScheme;
+      expect(pane.color, colorScheme.primary);
+
+      await tester.tap(addButton);
+      await settle(tester);
+
+      expect(saved(), contains(DashboardWidget.memoryInfo));
+      expect(tester.takeException(), isNull);
+      await teardown(tester);
+    },
+  );
 
   testWidgets('edits the cards themselves, in order, above the ones to add', (
     tester,
