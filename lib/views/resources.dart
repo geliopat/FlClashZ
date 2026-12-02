@@ -628,7 +628,7 @@ class ProfileResourcesSliver extends ConsumerWidget {
       SliverToBoxAdapter(child: generateSection(
         title: l10n.geoResources,
         items: [
-          _ProfileGeoModeItem(profileId: profileId, applied: geo.geodataMode),
+          ProfileGeoModeItem(profileId: profileId, applied: geo.geodataMode),
           for (final item in geo.resources)
             _ProfileGeoResourceItem(profileId: profileId, item: item,
               key: ValueKey((profileId, item.resource, item.path))),
@@ -641,7 +641,7 @@ class ProfileResourcesSliver extends ConsumerWidget {
 }
 
 /// Configure the geodata format beside the actual profile resources only.
-class _ProfileGeoModeItem extends ConsumerWidget {
+class ProfileGeoModeItem extends ConsumerWidget {
   const _ProfileGeoModeItem({required this.profileId, required this.applied});
   final int profileId;
   final bool applied;
@@ -658,6 +658,65 @@ class _ProfileGeoModeItem extends ConsumerWidget {
         additionalSettingsYaml: settings.isEmpty ? '' : yaml.encode(settings)));
     });
   }
+
+  Future<void> _change(
+    BuildContext context,
+    WidgetRef ref,
+    bool? value,
+  ) async {
+    if (ref.read(currentProfileIdProvider) != profileId) return;
+    final profile = ref.read(profileProvider(profileId));
+    final source = ref.read(yamlSectionSourcesProvider);
+    if (profile == null || source?.profileId != profileId) return;
+
+    bool? local;
+    try {
+      local = decodeAdditionalSettings(
+        profile.overrides.additionalSettingsYaml,
+      )['geodata-mode'] as bool?;
+    } catch (_) {
+      return;
+    }
+
+    final inherited = additionalSourceOf(
+      source!.explicit,
+      'geodata-mode',
+    ).present;
+    if (inherited && local == null) {
+      final agreed = await dialogs.showMessage(
+        title: context.appLocalizations.managedByProvider,
+        message: TextSpan(
+          text: context.appLocalizations.managedByProviderTip,
+        ),
+        confirmText: context.appLocalizations.takeOver,
+      );
+      if (agreed != true || !context.mounted) return;
+      if (ref.read(currentProfileIdProvider) != profileId) return;
+
+      final latestProfile = ref.read(profileProvider(profileId));
+      final latestSource = ref.read(yamlSectionSourcesProvider);
+      if (latestProfile == null || latestSource?.profileId != profileId) {
+        return;
+      }
+      try {
+        final latestLocal = decodeAdditionalSettings(
+          latestProfile.overrides.additionalSettingsYaml,
+        )['geodata-mode'];
+        if (latestLocal != null) return;
+      } catch (_) {
+        return;
+      }
+      if (!additionalSourceOf(
+        latestSource!.explicit,
+        'geodata-mode',
+      ).present) {
+        return;
+      }
+    }
+
+    _write(ref, value);
+  }
+
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -683,7 +742,7 @@ class _ProfileGeoModeItem extends ConsumerWidget {
       options: const [false, true],
       value: value,
       textBuilder: (value) => value ? 'DAT' : 'MMDB',
-      onChanged: editable ? (next) => _write(ref, next) : null,
+      onChanged: editable ? (next) => _change(context, ref, next) : null,
     );
     return ManagedSettingRegion(
       locked: false, releasable: editable && local != null,
