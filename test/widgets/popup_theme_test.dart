@@ -78,9 +78,9 @@ void main() {
     for (final brightness in Brightness.values) {
       final scheme = ColorScheme.fromSeed(seedColor: Colors.blue, brightness: brightness);
       late Color fill;
-      await tester.pumpWidget(MaterialApp(
-        theme: ThemeData(platform: TargetPlatform.windows, colorScheme: scheme),
-        home: Builder(builder: (context) {
+      await tester.pumpWidget(Theme(
+        data: ThemeData(platform: TargetPlatform.windows, colorScheme: scheme),
+        child: Builder(builder: (context) {
           fill = popupSurfaceOf(context);
           return const SizedBox.shrink();
         }),

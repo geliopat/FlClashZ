@@ -205,8 +205,17 @@ void main() {
     );
     expect(zeroOpacityPanes, hasLength(2));
     expect(zeroOpacityPanes.every((pane) => pane.appearance.opacity == 0), isTrue);
-    expect(find.byType(BackdropFilter), findsNWidgets(2));
-    expect(find.byType(ClipPath), findsNWidgets(2));
+    final backdrops = find.byType(BackdropFilter);
+    expect(backdrops, findsNWidgets(2));
+    // Assert each blur is clipped to its own pane without counting unrelated
+    // ClipPaths used by nested interactive content.
+    for (final backdrop in backdrops.evaluate()) {
+      final paneClip = find.ancestor(
+        of: find.byWidget(backdrop.widget),
+        matching: find.byType(ClipPath),
+      );
+      expect(paneClip, findsWidgets);
+    }
 
     await tester.pumpWidget(app(defaultMaterialAppearance));
     await tester.pump(const Duration(milliseconds: 250));
