@@ -17,6 +17,7 @@ class H2Server {
 
   final ServerSocket _socket;
   final _connections = <ServerTransportConnection>[];
+  final _clientSockets = <Socket>[];
   H2Handler handler = (_, stream) =>
       stream.sendHeaders([Header.ascii(':status', '200')], endStream: true);
 
@@ -31,6 +32,7 @@ class H2Server {
   String url(String path) => 'http://127.0.0.1:${_socket.port}/$path';
 
   void _accept(Socket socket) {
+    _clientSockets.add(socket);
     final connection = ServerTransportConnection.viaSocket(socket);
     _connections.add(connection);
     connection.incomingStreams.listen((stream) async {
@@ -47,9 +49,9 @@ class H2Server {
   }
 
   Future<void> close() async {
-    for (final connection in _connections) {
-      await connection.terminate();
-    }
     await _socket.close();
+    for (final socket in _clientSockets) {
+      socket.destroy();
+    }
   }
 }
