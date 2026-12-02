@@ -249,6 +249,11 @@ void main() {
     listener.onWindowMaximize();
     await tester.pumpAndSettle();
     expect(tester.widget<TickerMode>(scope).enabled, isTrue);
+
+    // Minimize schedules the normal debounced preference save. Let that
+    // existing 600 ms operation finish so the ticker test leaves no timer.
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
   }, skip: !Platform.isWindows);
 
   testWidgets('an activate request shows the window through the port', (
