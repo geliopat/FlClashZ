@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
+import 'package:fl_clash/ui/button.dart';
 import 'package:fl_clash/ui/color.dart';
 import 'package:fl_clash/ui/hover_glow.dart';
 import 'package:fl_clash/ui/context.dart';
 import 'package:fl_clash/ui/input.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/motion.dart';
 import 'package:fl_clash/ui/navigation_dock.dart';
 import 'package:fl_clash/ui/shape.dart';
@@ -528,48 +530,81 @@ class _AlertAction extends StatelessWidget {
       (false, Brightness.dark) => 1.0,
       _ => _pressedFillShare,
     };
+    final style = TextButton.styleFrom(
+      enabledMouseCursor: SystemMouseCursors.click,
+      foregroundColor: foreground,
+      disabledForegroundColor: colorScheme.onSurface.withValues(alpha: 0.38),
+      textStyle: isDefault
+          ? AppTextStyle.body.of(context, emphasized: true)
+          : AppTextStyle.body.of(context).copyWith(fontWeight: FontWeight.w500),
+      minimumSize: const Size(0, _actionHeight),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      shape: AppShape.full,
+      visualDensity: VisualDensity.standard,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      splashFactory: NoSplash.splashFactory,
+    ).copyWith(
+      backgroundColor: WidgetStateProperty<Color?>.fromMap({
+        WidgetState.disabled: fill,
+        WidgetState.pressed: background.withValues(
+          alpha: background.a * pressedShare,
+        ),
+        WidgetState.any: background,
+      }),
+      overlayColor: windows
+          ? const WidgetStatePropertyAll(Colors.transparent)
+          : WidgetStateProperty<Color?>.fromMap({
+              WidgetState.focused: foreground.withValues(alpha: 0.1),
+              WidgetState.pressed: Colors.transparent,
+              WidgetState.hovered: foreground.withValues(alpha: 0.08),
+            }),
+      backgroundBuilder: windows
+          ? (context, states, child) => hoverGlowForeground(
+              context,
+              child ?? const SizedBox.shrink(),
+              hovered: states.contains(WidgetState.hovered) &&
+                  !states.contains(WidgetState.disabled),
+            )
+          : null,
+      side: focusRingStyle(colorScheme, standsOff: isDefault).side,
+    );
+    final material = MaterialAppearanceTheme.of(context)
+        ?.pane(AppearanceSurface.button);
+    final usesMaterial = material != null &&
+        material.effect != MaterialEffect.none;
+    final materialStyle = buttonMaterialStyleOf(
+      context,
+      style,
+      surfaceColor: background,
+    );
+    final effectiveStyle = usesMaterial
+        ? materialStyle.copyWith(
+            backgroundBuilder: (context, states, child) {
+              final disabled = states.contains(WidgetState.disabled);
+              final pressed = states.contains(WidgetState.pressed);
+              final stateColor = disabled
+                  ? fill
+                  : pressed
+                      ? background.withValues(alpha: background.a * pressedShare)
+                      : background;
+              final layer = windows
+                  ? hoverGlowForeground(
+                      context,
+                      child ?? const SizedBox.shrink(),
+                      hovered: states.contains(WidgetState.hovered) && !disabled,
+                    )
+                  : child ?? const SizedBox.shrink();
+              return buttonMaterialBackgroundOf(
+                context,
+                color: stateColor,
+                shape: AppShape.full,
+                child: layer,
+              );
+            },
+          )
+        : materialStyle;
     return TextButtonTheme(
-      data: TextButtonThemeData(
-        style:
-            TextButton.styleFrom(
-              enabledMouseCursor: SystemMouseCursors.click,
-              foregroundColor: foreground,
-              disabledForegroundColor: colorScheme.onSurface.withValues(
-                alpha: 0.38,
-              ),
-              textStyle: isDefault
-                  ? AppTextStyle.body.of(context, emphasized: true)
-                  : AppTextStyle.body
-                        .of(context)
-                        .copyWith(fontWeight: FontWeight.w500),
-              minimumSize: const Size(0, _actionHeight),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              shape: AppShape.full,
-              visualDensity: VisualDensity.standard,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              splashFactory: NoSplash.splashFactory,
-            ).copyWith(
-              backgroundColor: WidgetStateProperty<Color?>.fromMap({
-                WidgetState.disabled: fill,
-                WidgetState.pressed: background.withValues(
-                  alpha: background.a * pressedShare,
-                ),
-                WidgetState.any: background,
-              }),
-              overlayColor: windows
-                  ? const WidgetStatePropertyAll(Colors.transparent)
-                  : WidgetStateProperty<Color?>.fromMap({
-                      WidgetState.focused: foreground.withValues(alpha: 0.1),
-                      WidgetState.pressed: Colors.transparent,
-                      WidgetState.hovered: foreground.withValues(alpha: 0.08),
-                    }),
-              backgroundBuilder: windows ? (context, states, child) =>
-                  hoverGlowForeground(context, child ?? const SizedBox.shrink(),
-                    hovered: states.contains(WidgetState.hovered) &&
-                        !states.contains(WidgetState.disabled)) : null,
-              side: focusRingStyle(colorScheme, standsOff: isDefault).side,
-            ),
-      ),
+      data: TextButtonThemeData(style: effectiveStyle),
       child: child,
     );
   }
