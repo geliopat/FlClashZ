@@ -91,7 +91,7 @@ jobs:
 
       - name: Run targeted Zapret Helper unit tests
         timeout-minutes: 10
-        run: cargo test --manifest-path services/helper/Cargo.toml service::zapret::tests::
+        run: cargo test --manifest-path services/helper/Cargo.toml 'service::zapret::tests::'
 
       - name: Stage pinned Flowseal 2 and supplemental assets
         shell: pwsh
