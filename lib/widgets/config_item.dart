@@ -229,8 +229,11 @@ class ConfigOptionsItem<T> extends _ConfigItem<T> {
             glyph: AppGlyphs.lock,
             section: const CommonPopupMenuSection(),
             onPressed: () {
-              if (ref.context.mounted &&
-                  ref.read(settingReleasableProvider(key))) {
+              final stillReleasable =
+                  ref.read(settingReleasableProvider(key)) ||
+                  (isClashOwnershipKey(key) &&
+                      ref.read(settingOwnedProvider(key)));
+              if (ref.context.mounted && stillReleasable) {
                 ref.read(managedSettingsActionProvider.notifier).release(key);
               }
             },
