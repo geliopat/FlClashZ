@@ -508,7 +508,8 @@ void showOverrideAddSheet<K extends OverrideKey, M>(
             ),
           SelectionSection<Object>(
             items: additionalEntries.keys.toList(),
-            subtitleBuilder: (_, key) => additionalEntries[key],
+            subtitleBuilder: (_, key) =>
+                key is String ? additionalEntries[key] : null,
           ),
         ],
         labelBuilder: (key) => key is K ? spec.label(key, appLocalizations) : key.toString(),
