@@ -503,10 +503,18 @@ class TunSection extends ConsumerWidget {
           protectedRow('auto-detect-interface', true),
           protectedRow('dns-mode', 'hijack'),
           if (defaultHijackVisible)
-            ConfigListEditItem(
+            TitleBadge(
+              badge: const SettingLock(locked: true),
+              child: ConfigListEditItem(
               key: const ValueKey('default-dns-hijack'),
               title: (l) => l.dnsHijacking,
-              subtitle: (l) => defaultDnsHijack.join(', '),
+              subtitle: (l) {
+                final effective = defaultDnsHijack.join(', ');
+                final raw = rawTun is Map ? rawTun['dns-hijack'] : null;
+                return raw == null
+                    ? effective
+                    : '$effective · ${ru ? 'Из подписки' : 'From subscription'}: ${inheritedOverrideValueLabel(raw, russian: ru)}';
+              },
               selector: patchClashConfigProvider.select((state) => defaultDnsHijack),
               itemMaxLength: TextInputLimits.dnsListen,
               onChanged: (ref, value) {
@@ -517,6 +525,7 @@ class TunSection extends ConsumerWidget {
                     tunOverrideKeys: {...state.tunOverrideKeys, TunOverrideKey.dnsHijack},
                   ));
               },
+              ),
             ),
         ],
         for (final key in listed)

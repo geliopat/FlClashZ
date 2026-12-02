@@ -256,6 +256,8 @@ void main() {
       expect(find.byType(CommonSwitch), findsWidgets);
       expect(find.text(currentAppLocalizations.dnsHijacking), findsOneWidget);
       expect(find.text('any:53'), findsOneWidget);
+      final hijack = find.byKey(const ValueKey('default-dns-hijack'));
+      expect(tester.widget<TitleBadge>(hijack).badge, isNotNull);
       expect(find.byKey(const ValueKey('additional-tun-settings')), findsNothing);
       expect(container.read(patchClashConfigProvider).tunOverrideKeys, isEmpty);
       expect(tester.takeException(), isNull);
