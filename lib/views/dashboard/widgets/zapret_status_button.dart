@@ -74,16 +74,12 @@ class ZapretStatusButton extends ConsumerWidget {
             ? IconButton.filled(
                 tooltip: tooltip,
                 style: style,
-                onPressed: busy || safeMode || !initialized
-                    ? null
-                    : () => _restart(context, ref),
+                onPressed: enabled ? () => _restart(context, ref) : null,
                 icon: icon,
               )
             : FilledButton.icon(
                 style: style,
-                onPressed: busy || safeMode || !initialized
-                    ? null
-                    : () => _restart(context, ref),
+                onPressed: enabled ? () => _restart(context, ref) : null,
                 icon: icon,
                 label: Text(busy
                     ? 'Проверка / запуск...'
