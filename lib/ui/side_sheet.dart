@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:fl_clash/ui/color.dart';
 import 'package:fl_clash/ui/drag_back.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/sheet_navigator.dart';
 import 'package:fl_clash/ui/surface.dart';
@@ -21,11 +22,12 @@ double _widthFor(double viewWidth) {
 }
 
 class SideSheet extends StatefulWidget {
-  const SideSheet({super.key, this.backgroundColor, required this.builder});
+  const SideSheet({super.key, this.backgroundColor, this.materialSurface, required this.builder});
 
   final WidgetBuilder builder;
 
   final Color? backgroundColor;
+  final AppearanceSurface? materialSurface;
 
   @override
   State<SideSheet> createState() => _SideSheetState();
@@ -50,6 +52,7 @@ class _SideSheetState extends State<SideSheet> {
       color:
           widget.backgroundColor ??
           SurfaceLevel.page.colorOf(Theme.of(context).colorScheme),
+      materialSurface: widget.materialSurface,
       child: widget.builder(context),
     );
   }
@@ -234,10 +237,11 @@ class _RenderSideSheetLayoutWithSizeListener extends RenderShiftedBox {
 }
 
 class _ModalSideSheet<T> extends StatefulWidget {
-  const _ModalSideSheet({super.key, required this.route, this.backgroundColor});
+  const _ModalSideSheet({super.key, required this.route, this.backgroundColor, this.materialSurface});
 
   final ModalSideSheetRoute<T> route;
   final Color? backgroundColor;
+  final AppearanceSurface? materialSurface;
 
   @override
   _ModalSideSheetState<T> createState() => _ModalSideSheetState<T>();
@@ -278,6 +282,7 @@ class _ModalSideSheetState<T> extends State<_ModalSideSheet<T>> {
         SideSheet(
           builder: route.builder,
           backgroundColor: widget.backgroundColor,
+          materialSurface: widget.materialSurface,
         ),
       ),
       builder: (BuildContext context, Widget? child) {
@@ -313,12 +318,15 @@ class ModalSideSheetRoute<T> extends PopupRoute<T>
     this.barrierLabel,
     this.barrierOnTapHint,
     this.backgroundColor,
+    this.materialSurface,
     this.modalBarrierColor,
   });
 
   final WidgetBuilder builder;
 
   final Color? backgroundColor;
+
+  final AppearanceSurface? materialSurface;
 
   final Color? modalBarrierColor;
 
@@ -375,6 +383,7 @@ class ModalSideSheetRoute<T> extends PopupRoute<T>
             route: this,
             backgroundColor:
                 backgroundColor ?? SurfaceLevel.page.colorOf(colorScheme),
+            materialSurface: materialSurface,
           );
         },
       ),
@@ -418,6 +427,7 @@ Future<T?> showModalSideSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   Color? backgroundColor,
+  AppearanceSurface? materialSurface,
   Color? barrierColor,
 }) {
   assert(debugCheckHasMediaQuery(context));
@@ -433,6 +443,7 @@ Future<T?> showModalSideSheet<T>({
         localizations.bottomSheetLabel,
       ),
       backgroundColor: backgroundColor,
+      materialSurface: materialSurface,
       modalBarrierColor:
           barrierColor ?? (Theme.of(context).platform == TargetPlatform.windows
               ? panelScrimOf(context) : Theme.of(context).bottomSheetTheme.modalBarrierColor),
