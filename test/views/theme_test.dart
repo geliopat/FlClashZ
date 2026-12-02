@@ -7,6 +7,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
+import 'package:fl_clash/providers/appearance.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/providers/material_appearance.dart';
 import 'package:fl_clash/providers/state.dart';
@@ -77,6 +78,7 @@ void main() {
       'theme-button-material-card',
       'theme-menu-material-card',
       'theme-glow-card',
+      'theme-material-preview',
     ];
     if (!Platform.isWindows || safeModeBuild) {
       expect(section(keys.first), findsNothing);
@@ -101,6 +103,49 @@ void main() {
       inSection(keys[3], find.byTooltip('Reset')),
       findsOneWidget,
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('material preview follows all four surfaces and hover intensity', (
+    tester,
+  ) async {
+    if (!Platform.isWindows || safeModeBuild) return;
+    SharedPreferences.setMockInitialValues({
+      'theme.windowMaterial': 'acrylic',
+    });
+    final initial = decodeMaterialAppearance({
+      'card': {'effect': 'mica', 'opacity': .6, 'tint': .2},
+      'button': {'effect': 'micaAlt', 'opacity': .5, 'tint': .3},
+      'menu': {'effect': 'acrylic', 'opacity': .35, 'blur': 14, 'tint': .7},
+    });
+    container.read(materialAppearanceProvider.notifier).preview(initial);
+    container.read(glowIntensityProvider.notifier).preview(.4);
+    await pumpThemeView(tester);
+    await revealSection(tester, 'theme-material-preview');
+
+    for (final label in ['Window', 'Card', 'Button', 'Menu']) {
+      expect(inSection('theme-material-preview', find.text(label)), findsOneWidget);
+    }
+    PaneAppearance previewAppearance(String key) => tester
+        .widget<LocalMaterialPane>(
+          find.descendant(
+            of: find.byKey(ValueKey(key)),
+            matching: find.byType(LocalMaterialPane),
+          ),
+        )
+        .appearance;
+    expect(previewAppearance('theme-preview-window').effect, MaterialEffect.acrylic);
+    expect(previewAppearance('theme-preview-card'), initial.card);
+    expect(previewAppearance('theme-preview-button'), initial.button);
+    expect(previewAppearance('theme-preview-menu'), initial.menu);
+
+    final restart = find.text('Restart core');
+    await tester.sendMouseMoveTo(restart);
+    await tester.pump();
+    expect(tester.widget<Text>(restart).style?.shadows, isNotEmpty);
+    await tester.sendMouseMoveTo(find.text('Material preview'));
+    await tester.pump();
+    expect(tester.widget<Text>(restart).style?.shadows, isEmpty);
     expect(tester.takeException(), isNull);
   });
 
