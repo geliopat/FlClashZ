@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'form_sheet.dart';
 import 'sheet_navigator.dart';
+import 'material_appearance.dart';
 import 'side_sheet.dart';
 import 'snap_sheet.dart';
 
@@ -16,9 +17,11 @@ import 'snap_sheet.dart';
 class SheetProps {
   final Color? backgroundColor;
 
+  final AppearanceSurface? materialSurface;
+
   final List<double> detents;
 
-  const SheetProps({this.backgroundColor, this.detents = snapSheetDetents});
+  const SheetProps({this.backgroundColor, this.materialSurface, this.detents = snapSheetDetents});
 }
 
 @immutable
@@ -53,6 +56,7 @@ Future<T?> showSheet<T>({
   return _showSideSheet<T>(
     context,
     backgroundColor: props.backgroundColor,
+    materialSurface: props.materialSurface,
     builder: builder,
   );
 }
@@ -99,10 +103,12 @@ Future<T?> _showSideSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
   Color? backgroundColor,
+  AppearanceSurface? materialSurface,
 }) {
   return showModalSideSheet<T>(
     context: context,
     backgroundColor: backgroundColor,
+    materialSurface: materialSurface,
     barrierColor: panelScrimOf(context),
     builder: (sheetContext) {
       return SheetProvider(
