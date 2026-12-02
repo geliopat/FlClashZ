@@ -35,6 +35,15 @@ on:
       - 'windows/packaging/exe/inno_setup.iss'
       - 'lib/providers/zapret_components.dart'
       - 'lib/views/dashboard/widgets/zapret_strategy_sheet.dart'
+      - 'lib/ui/popup.dart'
+      - 'test/widgets/popup_test.dart'
+      - 'lib/models/config.dart'
+      - 'lib/models/generated/config.freezed.dart'
+      - 'lib/models/generated/config.g.dart'
+      - 'lib/enum/enum.dart'
+      - 'lib/providers/actions/profile_headers.dart'
+      - 'test/models/config_test.dart'
+      - 'test/providers/profile_headers_action_test.dart'
   pull_request:
     branches: [develop]
     paths:
@@ -50,7 +59,76 @@ on:
       - 'test/widgets/proxy_card_oneline_test.dart'
       - 'test/widgets/sidebar_statistics_test.dart'
       - 'test/widgets/managed_setting_test.dart'
+name: Focused Windows UI regressions
+
+# The [flowseal2] push job validates packaging without building or testing the core.
+
+on:
+  push:
+    branches: [develop, fix/interface-settings]
+    paths:
+      - '.github/workflows/group-order-regression.yml'
+      - 'lib/manager/window_manager.dart'
+      - 'lib/views/proxies/proxies.dart'
+      - 'lib/views/proxies/card.dart'
+      - 'lib/widgets/sidebar_statistics.dart'
+      - 'lib/providers/window_material.dart'
       - 'test/providers/window_material_test.dart'
+      - 'test/manager/window_manager_test.dart'
+      - 'test/views/proxy_group_order_test.dart'
+      - 'test/widgets/proxy_card_oneline_test.dart'
+      - 'test/widgets/sidebar_statistics_test.dart'
+      - 'test/widgets/managed_setting_test.dart'
+      - 'lib/views/config/network.dart'
+      - 'lib/views/config/dns.dart'
+      - 'lib/views/config/tun.dart'
+      - 'lib/widgets/config_item.dart'
+      - 'lib/widgets/managed_setting.dart'
+      - 'test/views/network_config_test.dart'
+      - 'test/views/dns_view_test.dart'
+      - 'test/views/tun_view_test.dart'
+      - 'test/providers/window_material_test.dart'
+      - 'services/helper/src/service/zapret.rs'
+      - 'services/helper/src/service/hub.rs'
+      - 'scripts/setup_zapret.ps1'
+      - 'scripts/windows_smoke_test.ps1'
+      - 'scripts/windows_installer_test.ps1'
+      - 'windows/packaging/exe/inno_setup.iss'
+      - 'lib/providers/zapret_components.dart'
+      - 'lib/views/dashboard/widgets/zapret_strategy_sheet.dart'
+      - 'lib/ui/popup.dart'
+      - 'test/widgets/popup_test.dart'
+      - 'lib/models/config.dart'
+      - 'lib/models/generated/config.freezed.dart'
+      - 'lib/models/generated/config.g.dart'
+      - 'lib/enum/enum.dart'
+      - 'lib/providers/actions/profile_headers.dart'
+      - 'test/models/config_test.dart'
+      - 'test/providers/profile_headers_action_test.dart'
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/group-order-regression.yml'
+      - 'lib/manager/window_manager.dart'
+      - 'lib/views/proxies/proxies.dart'
+      - 'lib/views/proxies/card.dart'
+      - 'lib/widgets/sidebar_statistics.dart'
+      - 'lib/providers/window_material.dart'
+      - 'test/providers/window_material_test.dart'
+      - 'test/manager/window_manager_test.dart'
+      - 'test/views/proxy_group_order_test.dart'
+      - 'test/widgets/proxy_card_oneline_test.dart'
+      - 'test/widgets/sidebar_statistics_test.dart'
+      - 'test/widgets/managed_setting_test.dart'
+      - 'lib/ui/popup.dart'
+      - 'test/widgets/popup_test.dart'
+      - 'lib/models/config.dart'
+      - 'lib/models/generated/config.freezed.dart'
+      - 'lib/models/generated/config.g.dart'
+      - 'lib/enum/enum.dart'
+      - 'lib/providers/actions/profile_headers.dart'
+      - 'test/models/config_test.dart'
+      - 'test/providers/profile_headers_action_test.dart'
   workflow_dispatch:
 
 permissions:
@@ -199,4 +277,12 @@ jobs:
           flutter test --timeout 2m --plain-name "inherited additional Mihomo settings ask before local takeover" test/widgets/managed_setting_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m --plain-name "inherited geodata mode asks before local takeover" test/widgets/managed_setting_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m --plain-name "a popup morph keeps its ordinary card surface" test/widgets/popup_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m --plain-name "a menu returns its open sub menu alone into the button" test/widgets/popup_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m --plain-name "ignores a legacy material setting key" test/models/config_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m --plain-name "the view header sets the bar and tabs and ignores the retired glass key" test/providers/profile_headers_action_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
