@@ -1,10 +1,11 @@
 import 'package:fl_clash/ui/context.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/outer_shadow.dart';
 import 'package:fl_clash/ui/shape.dart';
 import 'package:fl_clash/ui/surface.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// An opaque card surface with the app's shared shape, fill and outer shadow.
+/// A shared card surface with the app's shape, configured material and shadow.
 class CardSurface extends StatelessWidget {
   const CardSurface({
     super.key,
@@ -24,15 +25,38 @@ class CardSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final opaque = color.a == 1;
-    final surface = Container(
-      clipBehavior: clipBehavior,
-      decoration: ShapeDecoration(
+    final shape = RoundedSuperellipseBorder(borderRadius: radius);
+    final appearance = MaterialAppearanceTheme.of(context)
+        ?.pane(AppearanceSurface.card);
+    final Widget surface;
+    if (appearance == null) {
+      surface = Container(
+        clipBehavior: clipBehavior,
+        decoration: ShapeDecoration(
+          color: color,
+          shape: shape,
+          shadows: shadows.isEmpty || opaque ? null : shadows,
+        ),
+        child: child,
+      );
+    } else {
+      final pane = LocalMaterialPane(
+        appearance: appearance,
         color: color,
-        shape: RoundedSuperellipseBorder(borderRadius: radius),
-        shadows: shadows.isEmpty || opaque ? null : shadows,
-      ),
-      child: child,
-    );
+        shape: shape,
+        child: child,
+      );
+      surface = clipBehavior == Clip.none
+          ? pane
+          : ClipPath(
+              clipper: ShapeBorderClipper(
+                shape: shape,
+                textDirection: Directionality.of(context),
+              ),
+              clipBehavior: clipBehavior,
+              child: pane,
+            );
+    }
     if (shadows.isEmpty || !opaque) {
       return surface;
     }
@@ -74,7 +98,7 @@ class CardSheet extends StatelessWidget {
   }
 }
 
-/// Rows in a section share one opaque card, rather than a translucent pane.
+/// Rows in a section share one card and one configured card material.
 class CardGroup extends StatelessWidget {
   const CardGroup({super.key, required this.child});
 
