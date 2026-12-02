@@ -651,6 +651,9 @@ jobs:
       - name: Verify menu material controls are exposed on Windows
         run: flutter test --timeout 2m --plain-name "Windows appearance settings have separate material cards" test/views/theme_test.dart
 
+      - name: Verify menu material reset preserves card and button settings
+        run: flutter test --timeout 2m --plain-name "resetting menu material leaves card and button settings intact" test/views/theme_test.dart
+
   windows:
     if: ${{ github.event_name != 'workflow_dispatch' && (github.event_name != 'push' || (!contains(github.event.head_commit.message, '[flowseal2]') && !contains(github.event.head_commit.message, '[startup]') && !contains(github.event.head_commit.message, '[settings-ownership]') && !contains(github.event.head_commit.message, '[component-updates]') && !contains(github.event.head_commit.message, '[about-page]') && !contains(github.event.head_commit.message, '[dashboard-groups]') && !contains(github.event.head_commit.message, '[settings-recovery]') && !contains(github.event.head_commit.message, '[network-stats]') && !contains(github.event.head_commit.message, '[material-appearance]'))) }}
     runs-on: windows-2022
