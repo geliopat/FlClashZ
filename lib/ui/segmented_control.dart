@@ -111,7 +111,9 @@ class SegmentedControl<T> extends StatelessWidget {
         ],
       ),
     );
-    if (!usesMaterial) return control;
+    if (appearance == null || appearance.effect == MaterialEffect.none) {
+      return control;
+    }
     return LocalMaterialPane(
       appearance: appearance,
       color: background,
