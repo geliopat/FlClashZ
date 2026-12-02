@@ -152,7 +152,7 @@ class Migration {
       config,
       installed: configMap != null,
       hasRetiredSettings:
-          oldVersion == currentVersion && _hasRetiredBackupSettings(configMap),
+          oldVersion == currentVersion && _hasRetiredSettings(configMap),
     );
   }
 
@@ -321,7 +321,7 @@ Config _unchanged(Config config) => config;
 bool _isV0(Map<String, Object?>? configMap) =>
     configMap?['proxiesStyle'] != null;
 
-bool _hasRetiredBackupSettings(Map<String, Object?>? map) {
+bool _hasRetiredSettings(Map<String, Object?>? map) {
   if (map == null) return false;
   final app = map['appSettingProps'];
   final theme = map['themeProps'];
