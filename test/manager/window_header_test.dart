@@ -740,6 +740,50 @@ void main() {
     expect(maximized, 1);
   });
 
+  testWidgets(
+    'the integrated drag strip stays reachable while a menu overlay is open',
+    (tester) async {
+      var drags = 0;
+      await tester.pumpWidget(
+        TestApp(
+          child: WindowHeaderLayout(
+            height: 32,
+            integrated: true,
+            onDragStart: () => drags++,
+            header: const SizedBox(height: 32, key: Key('caption-top')),
+            statusActions: const SizedBox(width: 100, height: 32),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                const ColoredBox(
+                  key: _contentKey,
+                  color: Color(0xFF00FF00),
+                ),
+                Positioned.fill(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {},
+                    child: const ColoredBox(color: Color(0x66000000)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      final gesture = await tester.startGesture(
+        const Offset(400, 6),
+        kind: PointerDeviceKind.mouse,
+      );
+      await gesture.moveTo(const Offset(500, 6));
+      await tester.pump();
+      expect(drags, 1);
+      await gesture.up();
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   group('WindowHeaderContainer', () {
     late ProviderContainer container;
 
