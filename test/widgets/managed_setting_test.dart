@@ -830,7 +830,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Hand back to provider'));
       await tester.pumpAndSettle();
-      expect(await saved(), isEmpty);
+      expect(saved(), isEmpty);
     },
   );
 
