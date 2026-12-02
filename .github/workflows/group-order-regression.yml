@@ -1,19 +1,37 @@
-name: Group order UI regression
+name: Windows targeted regressions
 
 on:
   push:
     branches: [develop, fix/interface-settings]
     paths:
       - '.github/workflows/group-order-regression.yml'
-      - 'lib/views/proxies/proxies.dart'
+      - 'lib/common/log_export.dart'
+      - 'lib/manager/window_manager.dart'
       - 'lib/providers/state/proxies.dart'
+      - 'lib/providers/window_material.dart'
+      - 'lib/views/navigation.dart'
+      - 'lib/views/proxies/proxies.dart'
+      - 'plugins/window/lib/src/window_event.dart'
+      - 'test/common/log_export_test.dart'
+      - 'test/manager/window_manager_test.dart'
+      - 'test/providers/window_material_test.dart'
+      - 'test/views/dns_navigation_test.dart'
       - 'test/views/proxy_group_order_test.dart'
   pull_request:
     branches: [develop]
     paths:
       - '.github/workflows/group-order-regression.yml'
-      - 'lib/views/proxies/proxies.dart'
+      - 'lib/common/log_export.dart'
+      - 'lib/manager/window_manager.dart'
       - 'lib/providers/state/proxies.dart'
+      - 'lib/providers/window_material.dart'
+      - 'lib/views/navigation.dart'
+      - 'lib/views/proxies/proxies.dart'
+      - 'plugins/window/lib/src/window_event.dart'
+      - 'test/common/log_export_test.dart'
+      - 'test/manager/window_manager_test.dart'
+      - 'test/providers/window_material_test.dart'
+      - 'test/views/dns_navigation_test.dart'
       - 'test/views/proxy_group_order_test.dart'
   workflow_dispatch:
 
@@ -44,5 +62,5 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
-      - name: Run group order and drag-preview regressions
-        run: flutter test --timeout 2m test/views/proxy_group_order_test.dart
+      - name: Run targeted Windows regressions
+        run: flutter test --timeout 2m test/views/proxy_group_order_test.dart test/providers/window_material_test.dart test/manager/window_manager_test.dart test/views/dns_navigation_test.dart test/common/log_export_test.dart
