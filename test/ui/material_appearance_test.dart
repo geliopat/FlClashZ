@@ -332,6 +332,18 @@ void main() {
       disabledStyle.foregroundColor!.resolve({WidgetState.disabled}),
       scheme.onSurface.withValues(alpha: .38),
     );
+    final pressedLayer = confirmStyle.backgroundBuilder!(
+      tester.element(find.text('Confirm action')),
+      {WidgetState.pressed},
+      const SizedBox.shrink(),
+    ) as LocalMaterialPane;
+    expect(pressedLayer.color, isNot(scheme.primary));
+    final disabledLayer = disabledStyle.backgroundBuilder!(
+      tester.element(find.text('Disabled action')),
+      {WidgetState.disabled},
+      const SizedBox.shrink(),
+    ) as LocalMaterialPane;
+    expect(disabledLayer.color, panes[0].color);
 
     await tester.tap(find.text('Disabled action'));
     await tester.tap(find.text('Cancel action'));
