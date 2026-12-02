@@ -6,8 +6,8 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/context_menu.dart';
 import 'package:fl_clash/ui/list.dart' as app_ui;
-import 'package:fl_clash/views/config/general.dart';
 import 'package:fl_clash/views/config/additional_mihomo_settings.dart';
+import 'package:fl_clash/views/config/general.dart';
 import 'package:fl_clash/views/proxies/setting.dart';
 import 'package:fl_clash/views/theme.dart';
 import 'package:fl_clash/widgets/managed_setting.dart';
@@ -750,7 +750,6 @@ void main() {
     },
   );
 
-
   testManagedWidgets(
     'inherited additional Mihomo settings ask before local takeover',
     (tester) async {
@@ -798,7 +797,7 @@ void main() {
       );
       expect(row, findsOneWidget);
 
-      Future<Map<String, Object>> saved() async =>
+      Map<String, Object> saved() =>
           decodeAdditionalSettings(
             container
                 .read(profilesProvider)
@@ -812,7 +811,7 @@ void main() {
       expect(find.text('Managed by your provider'), findsOneWidget);
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
-      expect(await saved(), isEmpty);
+      expect(saved(), isEmpty);
       expect(find.byType(SimpleDialog), findsNothing);
 
       await tester.tap(row);
@@ -823,7 +822,7 @@ void main() {
       await tester.tap(find.text('enabled'));
       await tester.pumpAndSettle();
       expect(
-        await saved(),
+        saved(),
         {'tun.endpoint-independent-nat': true},
       );
 
