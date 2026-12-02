@@ -1,0 +1,74 @@
+name: Upstream compatibility regressions
+
+on:
+  push:
+    branches: [fix/interface-settings]
+    paths:
+      - '.github/workflows/upstream-compatibility-regression.yml'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'lib/common/download_adapter.dart'
+      - 'lib/common/request.dart'
+      - 'lib/common/network_error.dart'
+      - 'lib/providers/actions/profiles.dart'
+      - 'lib/providers/actions/proxies.dart'
+      - 'lib/providers/actions/setup.dart'
+      - 'lib/ui/card.dart'
+      - 'lib/views/proxies/card.dart'
+      - 'test/common/download_adapter_test.dart'
+      - 'test/common/request_test.dart'
+      - 'test/helpers/h2_server.dart'
+      - 'test/providers/proxies_action_test.dart'
+      - 'test/providers/setup_action_test.dart'
+      - 'test/providers/profile_headers_action_test.dart'
+      - 'test/widgets/common_card_selection_test.dart'
+      - 'test/widgets/proxies_tab_test.dart'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream-compatibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regressions:
+    name: HTTP/2, rule refresh and selected-card outline
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.6'
+          cache: true
+
+      - name: Install locked Flutter dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: HTTP/2 adapter and HTTP/1.1 fallback
+        run: flutter test --timeout 2m test/common/download_adapter_test.dart
+
+      - name: Subscription download wiring
+        run: flutter test --timeout 2m --plain-name "a download" test/common/request_test.dart
+
+      - name: Rule Provider refresh
+        run: flutter test --timeout 2m --plain-name "refreshRuleProviders" test/providers/proxies_action_test.dart
+
+      - name: Refresh only after a successful subscription apply
+        run: flutter test --timeout 2m --plain-name "subscription apply" test/providers/setup_action_test.dart
+
+      - name: Existing theme-colour persistence
+        run: flutter test --timeout 2m --plain-name "colour" test/providers/profile_headers_action_test.dart
+
+      - name: Selected-card outline and focus priority
+        run: flutter test --timeout 2m test/widgets/common_card_selection_test.dart
+
+      - name: Only the in-use proxy is selected
+        run: flutter test --timeout 2m --plain-name "only the card of the proxy in use is outlined" test/widgets/proxies_tab_test.dart
