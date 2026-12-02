@@ -575,6 +575,17 @@ class _PrimaryColorItem extends ConsumerWidget {
                         ref,
                         (state) => state.copyWith(colorStyle: style),
                       ),
+                      additionalItems: [
+                        if (ref.watch(settingReleasableProvider('view.app.color')))
+                          CommonPopupMenuItem(
+                            glyph: AppGlyphs.lock,
+                            label: appLocalizations.returnToProvider,
+                            section: const CommonPopupMenuSection(),
+                            onPressed: () => ref
+                                .read(managedSettingsActionProvider.notifier)
+                                .release('view.app.color'),
+                          ),
+                      ],
                     ),
                   ],
                 ),
