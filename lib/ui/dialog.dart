@@ -4,13 +4,11 @@ import 'package:fl_clash/ui/color.dart';
 import 'package:fl_clash/ui/hover_glow.dart';
 import 'package:fl_clash/ui/context.dart';
 import 'package:fl_clash/ui/input.dart';
-import 'package:fl_clash/ui/liquid_glass.dart';
 import 'package:fl_clash/ui/motion.dart';
 import 'package:fl_clash/ui/navigation_dock.dart';
 import 'package:fl_clash/ui/shape.dart';
 import 'package:fl_clash/ui/surface.dart';
 import 'package:fl_clash/ui/typography.dart';
-import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -125,12 +123,7 @@ mixin AlertMotionRouteMixin<T> on PopupRoute<T> {
     if (offstage || barrierColor == null) {
       return barrier;
     }
-    return LiquidGlassVeil(
-      color: _spring.drive(
-        ColorTween(begin: barrierColor.withValues(alpha: 0), end: barrierColor),
-      ),
-      child: barrier,
-    );
+    return barrier;
   }
 
   @override
@@ -194,7 +187,7 @@ class _AlertTransitionState extends State<_AlertTransition> {
 
   @override
   Widget build(BuildContext context) {
-    return LiquidGlassFade(
+    return FadeTransition(
       opacity: widget.animation,
       child: AnimatedBuilder(
         animation: widget.animation,
@@ -223,101 +216,6 @@ Rect _surfaceRectIn(RenderBox box) {
     surface.getTransformTo(box),
     Offset.zero & surface.size,
   );
-}
-
-/// An [AlertDialog] takes only a color, so the pane goes where its [Material]
-/// lays out its [PhysicalShape].
-class _AlertGlass extends SingleChildRenderObjectWidget {
-  const _AlertGlass({
-    required this.style,
-    required this.rim,
-    required this.shadows,
-    super.child,
-  });
-
-  final LiquidGlassStyle style;
-  final LiquidGlassRim rim;
-  final List<BoxShadow> shadows;
-
-  @override
-  _RenderAlertGlass createRenderObject(BuildContext context) {
-    return _RenderAlertGlass(style, rim, shadows);
-  }
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderAlertGlass renderObject,
-  ) {
-    renderObject
-      ..style = style
-      ..rim = rim
-      ..shadows = shadows;
-  }
-}
-
-class _RenderAlertGlass extends RenderProxyBox {
-  _RenderAlertGlass(this._style, this._rim, this._shadows);
-
-  late final _pane = LiquidGlassPane(markNeedsPaint);
-
-  LiquidGlassStyle _style;
-  set style(LiquidGlassStyle value) {
-    if (value == _style) {
-      return;
-    }
-    _style = value;
-    markNeedsPaint();
-  }
-
-  LiquidGlassRim _rim;
-  set rim(LiquidGlassRim value) {
-    if (value == _rim) {
-      return;
-    }
-    _rim = value;
-    markNeedsPaint();
-  }
-
-  List<BoxShadow> _shadows;
-  set shadows(List<BoxShadow> value) {
-    if (listEquals(value, _shadows)) {
-      return;
-    }
-    _shadows = value;
-    markNeedsPaint();
-  }
-
-  @override
-  bool get alwaysNeedsCompositing => true;
-
-  @override
-  void dispose() {
-    _pane.dispose();
-    super.dispose();
-  }
-
-  @override
-  void paint(PaintingContext context, Offset offset) {
-    if (_surfaceIn(this) == null) {
-      _pane.clear();
-    } else {
-      final rect = _surfaceRectIn(this).shift(offset);
-      // One capture serves the entry's scale and a press.
-      _pane.paint(
-        context,
-        rect,
-        shape: LiquidGlassCorners.circular(AppCorner.alert),
-        style: _style,
-        shadows: _shadows,
-        hold: rect.inflate(_pressGrowth + _pressPull),
-        steadyFrost: true,
-        rim: _rim,
-      );
-      _rim.paintLine(context.canvas, rect, AppCorner.alert);
-    }
-    super.paint(context, offset);
-  }
 }
 
 class CommonDialog extends StatelessWidget {
@@ -357,12 +255,9 @@ class CommonDialog extends StatelessWidget {
     final actions = this.actions ?? const <Widget>[];
     final contentInset = hasFields ? _actionInset : _textInset;
     final windows = Theme.of(context).platform == TargetPlatform.windows;
-    final glass = !windows && LiquidGlassScope.of(context);
     final colorScheme = context.colorScheme;
-    final fill = glass ? glassFillOf(colorScheme) : null;
     final dialog = AlertDialog(
-      backgroundColor: windows ? panelSurfaceOf(colorScheme) :
-          glass ? Colors.transparent : null,
+      backgroundColor: windows ? panelSurfaceOf(colorScheme) : null,
       elevation: windows ? 0 : null,
       shadowColor: windows ? Colors.transparent : null,
       surfaceTintColor: windows ? Colors.transparent : null,
@@ -382,7 +277,6 @@ class CommonDialog extends StatelessWidget {
           : [
               AlertActions(
                 actions: actions,
-                fill: fill,
                 destructive: destructive,
                 stacked: stackActions,
               ),
@@ -412,7 +306,6 @@ class CommonDialog extends StatelessWidget {
         child: SingleChildScrollView(
           child: hasFields
               ? FilledInputTheme(
-                  fillColor: fill,
                   borderRadius: AppRadius.all(_actionHeight / 2),
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: _textInset - _actionInset - _fieldInputGap,
@@ -429,14 +322,7 @@ class CommonDialog extends StatelessWidget {
       maxGrowth: _pressGrowth,
       maxPull: _pressPull,
       panelOf: _surfaceRectIn,
-      child: glass
-          ? _AlertGlass(
-              style: LiquidGlassStyle.alert(colorScheme),
-              rim: LiquidGlassRim.alert(colorScheme),
-              shadows: menuShadows(colorScheme),
-              child: dialog,
-            )
-          : dialog,
+      child: dialog,
     );
   }
 
