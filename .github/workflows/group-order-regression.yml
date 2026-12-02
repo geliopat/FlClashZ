@@ -230,7 +230,6 @@ on:
       - 'test/views/dashboard/connections_table_test.dart'
       - 'test/views/dashboard/service_status_test.dart'
       - 'test/widgets/connections_view_test.dart'
-  workflow_dispatch:
 
 permissions:
   contents: read
