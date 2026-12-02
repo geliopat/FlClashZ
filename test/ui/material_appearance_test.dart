@@ -19,6 +19,7 @@ void main() {
       'windowOpacity': 0, 'windowTint': 2,
       'card': {'effect': 'micaAlt', 'opacity': .4},
       'button': {'effect': 'acrylic', 'blur': 99, 'tint': -2},
+      'menu': {'effect': 'mica', 'opacity': .3, 'blur': 18, 'tint': .7},
     });
     expect(value.windowOpacity, 0);
     expect(value.windowTint, 1);
@@ -26,6 +27,10 @@ void main() {
     expect(value.button!.effect, MaterialEffect.acrylic);
     expect(value.button!.blur, 24);
     expect(value.button!.tint, 0);
+    expect(value.menu!.effect, MaterialEffect.mica);
+    expect(value.menu!.opacity, .3);
+    expect(value.menu!.blur, 18);
+    expect(value.menu!.tint, .7);
     expect(decodeMaterialAppearance(encodeMaterialAppearance(value)), value);
   });
   testWidgets('local pane supplies a composited estimate to labels', (tester) async {
