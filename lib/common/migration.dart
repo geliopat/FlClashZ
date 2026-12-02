@@ -148,7 +148,12 @@ class Migration {
           ? await _markLegacyImported(config)
           : await _recoverLegacyProfiles(config);
     }
-    return _upgrade(config, installed: configMap != null);
+    return _upgrade(
+      config,
+      installed: configMap != null,
+      hasRetiredSettings:
+          oldVersion == currentVersion && _hasRetiredBackupSettings(configMap),
+    );
   }
 
   Future<Config> _markLegacyImported(Config config) async {
@@ -188,9 +193,16 @@ class Migration {
     return recovered;
   }
 
-  Future<Config> _upgrade(Config config, {required bool installed}) async {
+  Future<Config> _upgrade(
+    Config config, {
+    required bool installed,
+    bool hasRetiredSettings = false,
+  }) async {
     final from = await _store.getUpgradeVersion();
     if (from >= upgradeVersion) {
+      if (hasRetiredSettings && !await _store.saveConfig(config)) {
+        throw StateError('Failed to remove retired settings');
+      }
       return config;
     }
     var upgraded = config;
@@ -199,7 +211,8 @@ class Migration {
         upgraded = _upgrades[version]!(upgraded);
       }
     }
-    if (upgraded != config && !await _store.saveConfig(upgraded)) {
+    if ((upgraded != config || hasRetiredSettings) &&
+        !await _store.saveConfig(upgraded)) {
       return config;
     }
     await _store.setUpgradeVersion(upgradeVersion);
@@ -224,9 +237,6 @@ class Migration {
         config = Config.realFromJson(configMap);
       }
       if (config != null) {
-        if (_hasRetiredBackupSettings(configMap) && !await _store.saveConfig(config)) {
-          throw StateError('Failed to remove retired backup settings');
-        }
         return config;
       }
     }
