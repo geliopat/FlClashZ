@@ -121,9 +121,14 @@ class _CoreStatusButtonState extends ConsumerState<CoreStatusButton> {
     final iconOnly = coreStatus == CoreStatus.connected || mobile;
     final icon = CorePulse(status: coreStatus);
     final tooltip = restartAll ? AppLocalizations.of(context).forkRestartAll : appLocalizations.coreStatus;
-    final style = buttonMaterialStyleOf(context, ElasticPress.buttonStyle);
+    final buttonColor = context.colorScheme.primary;
+    final style = buttonMaterialStyleOf(
+      context,
+      ElasticPress.buttonStyle,
+      surfaceColor: buttonColor,
+    );
     final button = ButtonMaterialSurface(
-      color: context.colorScheme.primary,
+      color: buttonColor,
       shape: iconOnly ? AppShape.circle : AppShape.full,
       child: FadeScaleBox(
         alignment: Alignment.centerRight,
