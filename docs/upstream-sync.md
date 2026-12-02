@@ -1,6 +1,6 @@
 # Синхронизация FlClashZ
 
-Рабочая ветка: `fix/zapret2-stability`. `main` — чистое зеркало `pluralplay/FlClashX:main`.
+Рабочая ветка: `fix/zapret2-stability`. `main` — чистое зеркало `flclashx/FlClashX:main`.
 
 | Источник | Как интегрируется |
 | --- | --- |
