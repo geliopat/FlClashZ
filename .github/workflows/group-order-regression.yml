@@ -33,6 +33,8 @@ on:
       - 'test/widgets/core_status_button_test.dart'
       - 'test/views/dashboard/outbound_mode_test.dart'
       - 'test/views/dashboard/edit_test.dart'
+      - 'test/views/access_test.dart'
+      - 'lib/ui/foot_bar.dart'
       - 'test/widgets/common_switch_test.dart'
       - 'test/widgets/goo_surface_test.dart'
       - 'test/manager/theme_manager_test.dart'
@@ -171,6 +173,8 @@ on:
       - 'test/widgets/core_status_button_test.dart'
       - 'test/views/dashboard/outbound_mode_test.dart'
       - 'test/views/dashboard/edit_test.dart'
+      - 'test/views/access_test.dart'
+      - 'lib/ui/foot_bar.dart'
       - 'test/widgets/common_switch_test.dart'
       - 'test/widgets/goo_surface_test.dart'
       - 'test/manager/theme_manager_test.dart'
@@ -682,6 +686,9 @@ jobs:
 
       - name: Verify card, button and menu material foundations
         run: flutter test --timeout 2m test/ui/material_appearance_test.dart test/widgets/core_status_button_test.dart test/widgets/sheet_theme_test.dart test/widgets/popup_theme_test.dart test/providers/material_appearance_test.dart
+
+      - name: Verify the access-control floating card uses card material
+        run: flutter test --timeout 2m test/views/access_test.dart --plain-name "the access status floating card uses configured card material"
 
       - name: Verify removed Liquid Glass leaves shared UI behavior intact
         run: flutter test --timeout 2m test/widgets/common_switch_test.dart test/widgets/goo_surface_test.dart test/manager/theme_manager_test.dart

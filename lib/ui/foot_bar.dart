@@ -1,3 +1,4 @@
+import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/context.dart';
 import 'package:fl_clash/ui/inherited.dart';
 import 'package:fl_clash/ui/navigation_dock.dart';
@@ -6,8 +7,8 @@ import 'package:fl_clash/ui/shape.dart';
 import 'package:fl_clash/ui/surface.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Floats [bar] over the foot of [body] as an opaque card and lets [body]
-/// scroll clear of it.
+/// Floats [bar] over the foot of [body] as a card using the shared card
+/// material and lets [body] scroll clear of it.
 class FloatingFootBar extends StatelessWidget {
   const FloatingFootBar({super.key, required this.bar, required this.body});
 
@@ -46,18 +47,12 @@ class FloatingFootBar extends StatelessWidget {
               _margin,
               _margin + context.bottomInset,
             ),
-            child: CustomPaint(
-              painter: SurfaceShadowPainter(
-                corners: AppRadius.full,
-                shadows: dockShadows(colorScheme),
-              ),
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: level.colorOf(colorScheme),
-                  shape: AppShape.full,
-                ),
-                child: content,
-              ),
+            child: CardSurface(
+              color: level.colorOf(colorScheme),
+              radius: AppRadius.full,
+              shadows: dockShadows(colorScheme),
+              shape: AppShape.full,
+              child: content,
             ),
           ),
         ),

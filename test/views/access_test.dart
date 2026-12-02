@@ -8,6 +8,7 @@ import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/access.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
@@ -104,7 +105,7 @@ void main() {
         .copyWith(accessControlProps: props);
   }
 
-  Future<void> pumpAccessView(WidgetTester tester) async {
+  Future<void> pumpAccessView(WidgetTester tester, {ThemeData? theme}) async {
     tester.view.physicalSize = const Size(1400, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -116,7 +117,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const TestApp(child: AccessView()),
+        child: TestApp(theme: theme, child: const AccessView()),
       ),
     );
     await tester.pump();
@@ -126,6 +127,41 @@ void main() {
   Future<void> teardownView(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox.shrink());
   }
+
+  testWidgets('the access status floating card uses configured card material', (
+    tester,
+  ) async {
+    seedAccessControl(const AccessControlProps(enable: true));
+    final appearance = decodeMaterialAppearance({
+      'card': {'effect': 'acrylic', 'opacity': 0, 'blur': 18, 'tint': 0.5},
+    });
+
+    await pumpAccessView(
+      tester,
+      theme: ThemeData(
+        extensions: [MaterialAppearanceTheme(appearance)],
+      ),
+    );
+
+    final floatingBar = find.byType(FloatingFootBar);
+    expect(floatingBar, findsOneWidget);
+    final card = find.descendant(
+      of: floatingBar,
+      matching: find.byType(CardSurface),
+    );
+    expect(card, findsOneWidget);
+    final pane = find.descendant(
+      of: card,
+      matching: find.byType(LocalMaterialPane),
+    );
+    expect(pane, findsOneWidget);
+    final materialPane = tester.widget<LocalMaterialPane>(pane);
+    expect(materialPane.appearance, appearance.card);
+    expect(materialPane.appearance.opacity, 0.0);
+    expect(materialPane.appearance.blur, 18.0);
+
+    await teardownView(tester);
+  });
 
   group('visible package list', () {
     testWidgets('hides system and offline apps by default', (tester) async {
