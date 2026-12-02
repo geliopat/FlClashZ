@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -682,8 +683,12 @@ void main() {
         ProxiesLayout.standard,
       );
       expect(setting().ownedSettings, contains(key));
-      final ownedConfig =
-          Config.fromJson(container.read(configProvider).toJson());
+      final ownedConfig = Config.fromJson(
+        Map<String, Object?>.from(
+          jsonDecode(jsonEncode(container.read(configProvider).toJson()))
+              as Map,
+        ),
+      );
 
       container.dispose();
       attach(createContainer(config: ownedConfig));
@@ -722,8 +727,12 @@ void main() {
       expect(setting().ownedSettings, isNot(contains(key)));
       expect(setting().headerBackup['proxies.layout'], 'standard');
 
-      final releasedConfig =
-          Config.fromJson(container.read(configProvider).toJson());
+      final releasedConfig = Config.fromJson(
+        Map<String, Object?>.from(
+          jsonDecode(jsonEncode(container.read(configProvider).toJson()))
+              as Map,
+        ),
+      );
       container.dispose();
       attach(createContainer(config: releasedConfig));
       await settleProviders();
