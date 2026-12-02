@@ -72,6 +72,7 @@ Map<String, Object?> preserveUnknownSettings(
     'overrideDns', 'dav', 'davProps', 'proxiesStyle', 'networkProps.routeMode',
     'appSettingProps.checkCertificate', 'appSettingProps.restoreStrategy',
     'appSettingProps.recoveryStrategy',
+    'themeProps.liquidGlass',
   };
   Map<String, Object?> merge(Map<String, Object?> old, Map<String, Object?> fresh, String prefix) {
     final result = Map<String, Object?>.of(fresh);
