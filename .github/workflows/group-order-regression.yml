@@ -8,6 +8,14 @@ on:
       - 'lib/views/proxies/proxies.dart'
       - 'lib/providers/state/proxies.dart'
       - 'test/views/proxy_group_order_test.dart'
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/group-order-regression.yml'
+      - 'lib/views/proxies/proxies.dart'
+      - 'lib/providers/state/proxies.dart'
+      - 'test/views/proxy_group_order_test.dart'
+  workflow_dispatch:
 
 permissions:
   contents: read
