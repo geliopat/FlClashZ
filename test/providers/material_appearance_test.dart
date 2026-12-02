@@ -16,6 +16,7 @@ void main() {
       'windowOpacity': 0,
       'card': {'effect': 'micaAlt', 'opacity': .65},
       'button': {'effect': 'acrylic', 'blur': 16},
+      'menu': {'effect': 'mica', 'opacity': .35, 'tint': .6},
     });
     controller.preview(value);
     expect(container.read(materialAppearanceProvider), value);
