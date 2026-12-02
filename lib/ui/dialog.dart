@@ -585,7 +585,7 @@ class _AlertAction extends StatelessWidget {
               final stateColor = disabled
                   ? fill
                   : pressed
-                      ? background.withValues(alpha: background.a * pressedShare)
+                      ? Color.alphaBlend(background.withValues(alpha: pressedShare), fill)
                       : background;
               final layer = windows
                   ? hoverGlowForeground(
