@@ -62,6 +62,10 @@ class ThemeView extends StatelessWidget {
               key: ValueKey('theme-glow-card'),
               child: _GlowIntensityItem(),
             ),
+            _AppearanceSettingsCard(
+              key: ValueKey('theme-material-preview'),
+              child: _MaterialAppearancePreview(),
+            ),
             SizedBox(height: 10),
           ],
           const ManagedSetting(
@@ -291,6 +295,300 @@ class _SurfaceAppearanceItem extends ConsumerWidget {
           Text(ru ? 'При 0% виден только системный материал. Его цвет, размытие и резервный фон задаёт Windows.'
               : 'At 0%, only the native material is visible. Windows controls its color, blur and fallback background.', style: context.listCaptionStyle),
       ]),
+    );
+  }
+}
+
+class _MaterialAppearancePreview extends ConsumerWidget {
+  const _MaterialAppearancePreview();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(materialAppearanceProvider);
+    final windowEffect = ref.watch(windowMaterialPreferenceProvider).value ??
+        WindowEffect.none;
+    final glow = ref.watch(glowIntensityProvider);
+    final scheme = context.colorScheme;
+    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    final windowPane = (
+      effect: paneEffect(windowEffect.name),
+      opacity: windowOverlayOpacity(paneEffect(windowEffect.name), settings),
+      blur: 12.0,
+      tint: settings.windowTint,
+    );
+    final cardPane = settings.card ?? defaultPaneAppearance;
+    final buttonPane = settings.button ?? defaultPaneAppearance;
+    final menuPane = settings.menu ?? defaultPaneAppearance;
+    String effectLabel(MaterialEffect effect) => switch (effect) {
+      MaterialEffect.mica => 'Mica',
+      MaterialEffect.micaAlt => 'Mica Alt',
+      MaterialEffect.acrylic => 'Acrylic',
+      MaterialEffect.none => ru ? 'Непрозрачный' : 'Opaque',
+    };
+    final buttonFill = paneColor(scheme.primary, scheme, buttonPane);
+    final buttonForeground = readableForeground(
+      scheme.onPrimary,
+      estimatedBackdrop(scheme, buttonFill),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(ru ? 'Предпросмотр материалов' : 'Material preview'),
+          const SizedBox(height: 8),
+          Text(
+            ru
+                ? 'Предпросмотр локальных слоёв приблизительный. Реальный материал окна формирует Windows.'
+                : 'Local pane previews are illustrative. Windows renders the actual native window material.',
+            style: context.listCaptionStyle,
+          ),
+          const SizedBox(height: 12),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth >= 760
+                  ? (constraints.maxWidth - 24) / 4
+                  : constraints.maxWidth >= 440
+                      ? (constraints.maxWidth - 8) / 2
+                      : constraints.maxWidth;
+              return Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  SizedBox(
+                    width: width,
+                    child: _MaterialPreviewTile(
+                      key: const ValueKey('theme-preview-window'),
+                      title: ru ? 'Окно' : 'Window',
+                      effect: effectLabel(windowPane.effect),
+                      appearance: windowPane,
+                      color: SurfaceLevel.page.colorOf(scheme),
+                      shape: AppShape.lg,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'FlClashZ',
+                            style: AppTextStyle.subheadline.of(
+                              context,
+                              emphasized: true,
+                            ),
+                          ),
+                          Text(
+                            ru ? 'Подключено' : 'Connected',
+                            style: AppTextStyle.caption1.of(context).copyWith(
+                              color: scheme.success,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          _MaterialPreviewTraffic(glow: glow),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: width,
+                    child: _MaterialPreviewTile(
+                      key: const ValueKey('theme-preview-card'),
+                      title: ru ? 'Карточка' : 'Card',
+                      effect: effectLabel(cardPane.effect),
+                      appearance: cardPane,
+                      color: SurfaceLevel.card.colorOf(scheme),
+                      shape: AppShape.lg,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            ru ? 'Профиль' : 'Profile',
+                            style: AppTextStyle.subheadline.of(
+                              context,
+                              emphasized: true,
+                            ),
+                          ),
+                          Text(
+                            ru ? '15 групп · 7 прокси' : '15 groups · 7 proxies',
+                            style: AppTextStyle.caption1.of(context),
+                          ),
+                          const SizedBox(height: 8),
+                          _MaterialPreviewTraffic(glow: glow),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: width,
+                    child: _MaterialPreviewTile(
+                      key: const ValueKey('theme-preview-button'),
+                      title: ru ? 'Кнопка' : 'Button',
+                      effect: effectLabel(buttonPane.effect),
+                      appearance: buttonPane,
+                      color: scheme.primary,
+                      shape: AppShape.full,
+                      foreground: buttonForeground,
+                      child: Center(
+                        child: _MaterialPreviewHoverLabel(
+                          label: ru ? 'Перезапустить ядро' : 'Restart core',
+                          color: buttonForeground,
+                          glow: glow,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: width,
+                    child: _MaterialPreviewTile(
+                      key: const ValueKey('theme-preview-menu'),
+                      title: ru ? 'Меню' : 'Menu',
+                      effect: effectLabel(menuPane.effect),
+                      appearance: menuPane,
+                      color: SurfaceLevel.page.colorOf(scheme),
+                      shape: AppShape.lg,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _MaterialPreviewHoverLabel(
+                            label: ru ? 'Профиль' : 'Profile',
+                            color: scheme.onSurface,
+                            glow: glow,
+                          ),
+                          const SizedBox(height: 8),
+                          _MaterialPreviewHoverLabel(
+                            label: ru ? 'Ресурсы' : 'Resources',
+                            color: scheme.onSurface,
+                            glow: glow,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MaterialPreviewTile extends StatelessWidget {
+  const _MaterialPreviewTile({
+    super.key,
+    required this.title,
+    required this.effect,
+    required this.appearance,
+    required this.color,
+    required this.shape,
+    required this.child,
+    this.foreground,
+  });
+
+  final String title;
+  final String effect;
+  final PaneAppearance appearance;
+  final Color color;
+  final OutlinedBorder shape;
+  final Widget child;
+  final Color? foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: AppTextStyle.footnote.of(context, emphasized: true),
+              ),
+            ),
+            Text(effect, style: context.listCaptionStyle),
+          ],
+        ),
+        const SizedBox(height: 6),
+        LocalMaterialPane(
+          appearance: appearance,
+          color: color,
+          shape: shape,
+          child: DefaultTextStyle.merge(
+            style: TextStyle(color: foreground),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: child,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MaterialPreviewTraffic extends StatelessWidget {
+  const _MaterialPreviewTraffic({required this.glow});
+
+  final double glow;
+
+  @override
+  Widget build(BuildContext context) {
+    final appLocalizations = context.appLocalizations;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _MaterialPreviewHoverLabel(
+          label: '↓ ${appLocalizations.download} 12.4 MB/s',
+          color: NetworkTone.download.of(context),
+          glow: glow,
+        ),
+        const SizedBox(height: 4),
+        _MaterialPreviewHoverLabel(
+          label: '↑ ${appLocalizations.upload} 1.8 MB/s',
+          color: NetworkTone.upload.of(context),
+          glow: glow,
+        ),
+      ],
+    );
+  }
+}
+
+class _MaterialPreviewHoverLabel extends StatefulWidget {
+  const _MaterialPreviewHoverLabel({
+    required this.label,
+    required this.color,
+    required this.glow,
+  });
+
+  final String label;
+  final Color color;
+  final double glow;
+
+  @override
+  State<_MaterialPreviewHoverLabel> createState() =>
+      _MaterialPreviewHoverLabelState();
+}
+
+class _MaterialPreviewHoverLabelState extends State<_MaterialPreviewHoverLabel> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      opaque: false,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: Text(
+        widget.label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppTextStyle.caption1.of(context).copyWith(
+          color: widget.color,
+          shadows: HoverGlowTheme(widget.glow).shadows(
+            context.colorScheme.primary,
+            hovered: _hovered,
+          ),
+        ),
+      ),
     );
   }
 }
