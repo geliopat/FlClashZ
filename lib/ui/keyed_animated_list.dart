@@ -49,6 +49,7 @@ class _KeyedAnimatedListState<T> extends State<KeyedAnimatedList<T>>
     with SingleTickerProviderStateMixin {
   List<_Entry<T>> _entries = [];
   int _generation = 0;
+  Map<Object, int>? _indexByKey;
 
   // One controller drives every row entering or leaving in an update, so a
   // refresh that touches rows far off screen still runs a single ticker.
@@ -95,6 +96,7 @@ class _KeyedAnimatedListState<T> extends State<KeyedAnimatedList<T>>
 
   void _settle() {
     _entries.removeWhere((entry) => entry.phase == _Phase.leaving);
+    _indexByKey = null;
     for (final entry in _entries) {
       entry.phase = _Phase.settled;
     }
@@ -104,6 +106,7 @@ class _KeyedAnimatedListState<T> extends State<KeyedAnimatedList<T>>
     _transition.stop();
     setState(() {
       _entries = [for (final item in items) _Entry(widget.keyOf(item), item)];
+      _indexByKey = null;
       _generation++;
     });
   }
@@ -173,6 +176,7 @@ class _KeyedAnimatedListState<T> extends State<KeyedAnimatedList<T>>
 
     setState(() {
       _entries = next;
+      _indexByKey = null;
       _generation++;
     });
     if (next.any((entry) => entry.phase != _Phase.settled)) {
@@ -212,7 +216,9 @@ class _KeyedAnimatedListState<T> extends State<KeyedAnimatedList<T>>
 
   @override
   Widget build(BuildContext context) {
-    final indexByKey = {
+    // Counter-only snapshots keep the same keys and order. Reuse the index
+    // instead of allocating a new full-feed map on every rebuild.
+    final indexByKey = _indexByKey ??= {
       for (final (index, entry) in _entries.indexed) entry.key: index,
     };
     return ListView.builder(

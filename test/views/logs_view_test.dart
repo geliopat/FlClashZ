@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -23,7 +24,10 @@ void main() {
     (i) => Log(payload: 'log $i', dateTime: '2024-01-01 12:00:$i'),
   );
 
-  Future<void> pumpLogsView(WidgetTester tester) async {
+  Future<void> pumpLogsView(
+    WidgetTester tester, {
+    List<Log>? initialLogs,
+  }) async {
     tester.view.physicalSize = const Size(1400, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -32,6 +36,11 @@ void main() {
     container = ProviderContainer();
     addTearDown(container.dispose);
     globalState.container = container;
+    final notifier = container.read(logsProvider.notifier);
+    if (initialLogs != null) {
+      // Synthetic UI snapshot; do not write fixtures to the disk journal.
+      notifier.value = FixedList<Log>(initialLogs.length, list: initialLogs);
+    }
 
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -39,9 +48,10 @@ void main() {
         child: const TestApp(child: LogsView()),
       ),
     );
-    final notifier = container.read(logsProvider.notifier);
-    for (final log in seedLogs()) {
-      notifier.add(log);
+    if (initialLogs == null) {
+      for (final log in seedLogs()) {
+        notifier.add(log);
+      }
     }
     await tester.pump(const Duration(milliseconds: 301));
     await tester.pumpAndSettle();
@@ -165,6 +175,45 @@ void main() {
 
     expect(clicked, 'warning');
   });
+
+  for (final count in [1000, 10000]) {
+    testWidgets('Mihomo log page stays lazy with $count rows and updates', (
+      tester,
+    ) async {
+      final logs = List.generate(
+        count,
+        (index) => Log(
+          payload: 'log fixture $index',
+          dateTime: DateTime.utc(2026, 1, 1)
+              .add(Duration(seconds: index))
+              .toString(),
+        ),
+      );
+      await pumpLogsView(tester, initialLogs: logs);
+      void expectLazy() {
+        final built = find.byType(LogItem).evaluate().length;
+        expect(built, greaterThan(0));
+        expect(built, lessThan(200));
+        expect(tester.takeException(), isNull);
+      }
+
+      expectLazy();
+      final notifier = container.read(logsProvider.notifier);
+      for (var index = 0; index < 5; index++) {
+        notifier.value = notifier.value.append(
+          Log(payload: 'refresh $index', dateTime: '2026-01-02 00:00:00'),
+        );
+        await tester.pump(const Duration(milliseconds: 301));
+        await tester.pumpAndSettle();
+        expectLazy();
+      }
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
+      await tester.pumpAndSettle();
+      expectLazy();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+    });
+  }
 
   group('LogListController', () {
     final logs = seedLogs();
