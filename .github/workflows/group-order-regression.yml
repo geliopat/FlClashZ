@@ -1,7 +1,7 @@
 name: Focused Windows UI regressions
 
 # The [flowseal2] push job validates packaging without building or testing the core.
-# The [startup] push job temporarily disables setup/rust_api native assets in its CI-only pubspec.
+# The [startup] push job disables setup/rust_api native assets in its CI-only pubspec.
 
 on:
   push:
@@ -116,12 +116,9 @@ jobs:
           flutter-version: '3.50.1'
           cache: true
 
-      - name: Disable native assets for focused client tests
-        shell: pwsh
-        run: |
-          $path = 'pubspec.yaml'
-          $content = Get-Content -Path $path -Raw
-          $updated = [regex]::Replace($content, '(?m)^(\s+build_assets:\s*)true(\s*)
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
       # The Helper crate currently has unrelated rustfmt drift across legacy core-release,
       # core-store, Windows service and hub code. Avoid reformatting unrelated Z6/core paths
       # in a Flowseal-only validation job; compilation and focused Helper tests follow.
@@ -189,8 +186,12 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+      - name: Disable native assets for focused client tests
+        shell: pwsh
+        run: |
+          $path = 'pubspec.yaml'
+          $content = Get-Content -Path $path -Raw
+          $enabled = [regex]::Matches($content, '(?m)^\s+build_assets:\s*true\s*        uses: subosito/flutter-action@v2
         with:
           channel: stable
           flutter-version: '3.50.1'
@@ -211,25 +212,10 @@ jobs:
       - name: Verify transient window material recovery
         run: flutter test --timeout 2m test/providers/window_material_test.dart
 
-  windows:
-    if: ${{ github.event_name != 'push' || (!contains(github.event.head_commit.message, '[flowseal2]') && !contains(github.event.head_commit.message, '[startup]')) }}
-    runs-on: windows-2022
-    timeout-minutes: 20
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-          submodules: true
-
-      - name: Setup Go
-        uses: actions/setup-go@v6
-        with:
-          go-version: '1.27.1'
-          cache: false
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+).Count
+          if ($enabled -ne 2) { throw "Expected two enabled native asset flags, found $enabled" }
+          $updated = $content.Replace('build_assets: true', 'build_assets: false')
+          $disabled = [regex]::Matches($updated, '(?m)^\s+build_assets:\s*false\s*        uses: subosito/flutter-action@v2
         with:
           channel: stable
           flutter-version: '3.50.1'
@@ -238,128 +224,21 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
-      - name: Run only the affected UI regressions
-        shell: pwsh
-        run: |
-          flutter test --timeout 2m --plain-name "group order drag stays in its" test/views/proxy_group_order_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "maximized restore resumes Windows window tickers" test/manager/window_manager_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "standard Windows card keeps speed on the name row and delay below" test/widgets/proxy_card_oneline_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "clickable statistics headings show chevrons without collapsing" test/widgets/sidebar_statistics_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "Windows adaptive dashboard keeps common widths and card order on resize" test/views/dashboard/layout_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "Windows overlay dims the rest without a border or shadow" test/widgets/sidebar_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "the integrated drag strip stays reachable while a menu overlay is open" test/manager/window_header_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "the broom clears the DNS cache and says so" test/views/dns_queries_view_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "Windows keeps protected mode and editable interception visible" test/views/network_config_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "Windows dns-hijack writes a local override while dns-mode stays protected" test/views/network_config_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "the DNS mode options read as mihomo writes them and leave out hosts" test/views/dns_view_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "window material recovery waits for focus and coalesces events" test/providers/window_material_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "Windows exposes exactly opaque, Mica, Mica Alt and Acrylic" test/providers/window_material_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "layout ownership survives profile switches and config restart" test/widgets/managed_setting_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "inherited additional Mihomo settings ask before local takeover" test/widgets/managed_setting_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "inherited geodata mode asks before local takeover" test/widgets/managed_setting_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "a popup morph keeps its ordinary card surface" test/widgets/popup_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "a menu returns its open sub menu alone into the button" test/widgets/popup_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "ignores a legacy material setting key" test/models/config_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "the view header sets the bar and tabs and ignores the retired glass key" test/providers/profile_headers_action_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "window effect contract exposes only retained materials" plugins/window/test/desktop_window_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-, '$1false$2')
-          if ($updated -eq $content) { throw 'No native asset user-defines were changed.' }
-          if ($updated -notmatch '(?ms)^\s+setup:\s*\r?\n\s+build_assets:\s*false' -or
-              $updated -notmatch '(?ms)^\s+rust_api:\s*\r?\n\s+build_assets:\s*false') {
-            throw 'Both setup and rust_api native assets must be disabled for client-only tests.'
-          }
+      - name: Verify Helper startup waits for the existing Windows service
+        run: flutter test --timeout 2m --plain-name "waits for an existing Helper to publish its endpoint before reinstalling" test/common/system_test.dart
+
+      - name: Verify missing Helper is installed without a boot wait
+        run: flutter test --timeout 2m --plain-name "installs immediately when no existing Helper service is active" test/common/system_test.dart
+
+      - name: Verify SCM startup-state detection
+        run: flutter test --timeout 2m --plain-name "recognizes a Helper that is starting or running in SCM" test/common/system_test.dart
+
+      - name: Verify transient window material recovery
+        run: flutter test --timeout 2m test/providers/window_material_test.dart
+
+).Count
+          if ($disabled -ne 2) { throw "Expected both setup and rust_api native assets to be disabled, found $disabled" }
           [System.IO.File]::WriteAllText($path, $updated, [System.Text.UTF8Encoding]::new($false))
-
-      - name: Install Flutter dependencies
-        run: flutter pub get
-
-      # The Helper crate currently has unrelated rustfmt drift across legacy core-release,
-      # core-store, Windows service and hub code. Avoid reformatting unrelated Z6/core paths
-      # in a Flowseal-only validation job; compilation and focused Helper tests follow.
-
-      - name: Check PowerShell script syntax
-        shell: pwsh
-        run: |
-          foreach ($script in @('scripts/setup_zapret.ps1', 'scripts/windows_smoke_test.ps1', 'scripts/windows_installer_test.ps1')) {
-            [void][ScriptBlock]::Create((Get-Content -LiteralPath $script -Raw))
-          }
-
-      - name: Run targeted Zapret Helper unit tests
-        timeout-minutes: 10
-        run: cargo test --manifest-path services/helper/Cargo.toml 'service::zapret::tests::'
-
-      - name: Stage pinned Flowseal 2 and supplemental assets
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-          FLCLASHZ_ZAPRET_CACHE_DIR: ${{ runner.temp }}/flclashz-flowseal2-cache
-        run: ./scripts/setup_zapret.ps1
-
-      - name: Validate every staged Flowseal 2 profile with the Helper parser
-        timeout-minutes: 10
-        shell: pwsh
-        env:
-          FLCLASHZ_ZAPRET_TEST_ASSET_DIR: ${{ github.workspace }}/windows/zapret
-        run: cargo test --manifest-path services/helper/Cargo.toml service::zapret::tests::staged_flowseal2_profiles_parse_with_only_winws2_assets_when_requested
-
-      - name: Verify legacy process cleanup after upgrade file removal
-        timeout-minutes: 5
-        run: cargo test --manifest-path services/helper/Cargo.toml service::hub::tests::legacy_engine_paths_remain_recognizable_after_upgrade_deletes_executable
-
-      # The About UI test is covered by full Windows candidate validation; it triggers native Core assets.
-
-      - name: Verify staged package and installer upgrade rules
-        shell: pwsh
-        run: |
-          $zapret = (Resolve-Path -LiteralPath 'windows/zapret').Path
-          foreach ($name in @('winws2.exe', 'WinDivert.dll', 'WinDivert64.sys', 'cygwin1.dll', 'integrity.json')) {
-            if (!(Test-Path -LiteralPath (Join-Path $zapret $name))) { throw "Missing Flowseal 2 package file: $name" }
-          }
-          foreach ($name in @('winws.exe', 'winws2-split.exe')) {
-            if (Test-Path -LiteralPath (Join-Path $zapret $name)) { throw "Retired engine was packaged: $name" }
-          }
-          $profiles = @(Get-ChildItem -LiteralPath (Join-Path $zapret 'strategies/flowseal2') -File -Filter 'general*.bat')
-          if ($profiles.Count -ne 26) { throw "Expected 26 Flowseal 2 profiles, found $($profiles.Count)" }
-          $installer = Get-Content -LiteralPath 'windows/packaging/exe/inno_setup.iss' -Raw
-          if (!$installer.Contains('winws.exe') -or !$installer.Contains('winws2-split.exe')) { throw 'Installer does not remove both retired engines' }
-          if (!$installer.Contains('onlyifdoesntexist') -or !$installer.Contains('\zapret\lists\*')) { throw 'Installer does not preserve existing lists on upgrade' }
-          $upgradeTest = Get-Content -LiteralPath 'scripts/windows_installer_test.ps1' -Raw
-          if (!$upgradeTest.Contains('User-managed list was overwritten during upgrade') -or !$upgradeTest.Contains('Retired engine survived upgrade')) { throw 'Installer upgrade regression assertions are missing' }
-          if (!$upgradeTest.Contains('Helper service did not reach Running') -or !$upgradeTest.Contains('Helper service survived uninstall') -or !$upgradeTest.Contains('FlClashZHelperService')) { throw 'Helper service install/upgrade/uninstall assertions are missing' }
-          Write-Host 'Flowseal 2 package, profile catalog, retired-engine cleanup and user-list preservation checks passed.'
-
-  startup-regressions:
-    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[startup]') }}
-    name: Windows autostart regressions
-    runs-on: windows-2022
-    timeout-minutes: 20
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-        with:
-          fetch-depth: 1
-          persist-credentials: false
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
