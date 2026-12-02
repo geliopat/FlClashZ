@@ -217,8 +217,6 @@
   "onlyStatisticsProxy": "仅统计代理流量",
   "showNotificationStopAction": "通知栏显示停止按钮",
   "pureBlackMode": "纯黑模式",
-  "liquidGlass": "液态玻璃",
-  "liquidGlassReduced": "设备性能不足，液态玻璃已永久简化。",
   "vibration": "振动",
   "vibrationDesc": "触摸反馈、长按切换和启动时的振动。",
   "keepAliveIntervalDesc": "TCP保持活动间隔",

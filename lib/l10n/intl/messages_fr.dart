@@ -1411,10 +1411,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "lineIssueTip": m44,
     "lineWrap": MessageLookupByLibrary.simpleMessage("Retour à la ligne"),
     "link": MessageLookupByLibrary.simpleMessage("Lien"),
-    "liquidGlass": MessageLookupByLibrary.simpleMessage("Liquid Glass"),
-    "liquidGlassReduced": MessageLookupByLibrary.simpleMessage(
-      "Liquid Glass simplifié durablement : l\'appareil ne suit pas.",
-    ),
     "list": MessageLookupByLibrary.simpleMessage("Liste"),
     "listen": MessageLookupByLibrary.simpleMessage("Écoute"),
     "listenRoutingMark": MessageLookupByLibrary.simpleMessage(

@@ -217,8 +217,6 @@
   "onlyStatisticsProxy": "Ne compter que le trafic proxy",
   "showNotificationStopAction": "Bouton Arrêter dans la notification",
   "pureBlackMode": "Mode noir pur",
-  "liquidGlass": "Liquid Glass",
-  "liquidGlassReduced": "Liquid Glass simplifié durablement : l'appareil ne suit pas.",
   "vibration": "Vibrations",
   "vibrationDesc": "Retour tactile, vibration de l'appui long et au lancement.",
   "keepAliveIntervalDesc": "Intervalle keep-alive TCP",

@@ -1174,10 +1174,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "lineIssueTip": m44,
     "lineWrap": MessageLookupByLibrary.simpleMessage("자동 줄 바꿈"),
     "link": MessageLookupByLibrary.simpleMessage("링크"),
-    "liquidGlass": MessageLookupByLibrary.simpleMessage("Liquid Glass"),
-    "liquidGlassReduced": MessageLookupByLibrary.simpleMessage(
-      "기기가 따라가지 못해 Liquid Glass를 계속 단순화합니다.",
-    ),
     "list": MessageLookupByLibrary.simpleMessage("목록"),
     "listen": MessageLookupByLibrary.simpleMessage("수신"),
     "listenRoutingMark": MessageLookupByLibrary.simpleMessage("수신 라우팅 마크"),

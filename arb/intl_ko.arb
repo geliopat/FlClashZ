@@ -217,8 +217,6 @@
   "onlyStatisticsProxy": "프록시 트래픽만 집계",
   "showNotificationStopAction": "알림에 중지 버튼 표시",
   "pureBlackMode": "퓨어 블랙 모드",
-  "liquidGlass": "Liquid Glass",
-  "liquidGlassReduced": "기기가 따라가지 못해 Liquid Glass를 계속 단순화합니다.",
   "vibration": "진동",
   "vibrationDesc": "터치 피드백, 길게 눌러 전환할 때와 실행할 때의 진동.",
   "keepAliveIntervalDesc": "TCP 킵얼라이브 간격",

@@ -217,8 +217,6 @@
   "onlyStatisticsProxy": "プロキシトラフィックのみ集計",
   "showNotificationStopAction": "通知に停止ボタンを表示",
   "pureBlackMode": "ピュアブラックモード",
-  "liquidGlass": "リキッドグラス",
-  "liquidGlassReduced": "描画が追いつかないため、リキッドグラスを簡略化したままにします。",
   "vibration": "バイブレーション",
   "vibrationDesc": "タップの触覚フィードバック、長押し切り替えと起動時の振動。",
   "keepAliveIntervalDesc": "TCPキープアライブ間隔",

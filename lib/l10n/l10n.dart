@@ -2121,26 +2121,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Liquid Glass`
-  String get liquidGlass {
-    return Intl.message(
-      'Liquid Glass',
-      name: 'liquidGlass',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Liquid Glass simplified for good: this device can't keep up.`
-  String get liquidGlassReduced {
-    return Intl.message(
-      'Liquid Glass simplified for good: this device can\'t keep up.',
-      name: 'liquidGlassReduced',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Vibration`
   String get vibration {
     return Intl.message('Vibration', name: 'vibration', desc: '', args: []);

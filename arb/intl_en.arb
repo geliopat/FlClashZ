@@ -217,8 +217,6 @@
   "onlyStatisticsProxy": "Only count proxy traffic",
   "showNotificationStopAction": "Stop button in notification",
   "pureBlackMode": "Pure black mode",
-  "liquidGlass": "Liquid Glass",
-  "liquidGlassReduced": "Liquid Glass simplified for good: this device can't keep up.",
   "vibration": "Vibration",
   "vibrationDesc": "Touch feedback, the hold-to-toggle buzz and the pulse at launch.",
   "keepAliveIntervalDesc": "TCP keep-alive interval",

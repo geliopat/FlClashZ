@@ -217,8 +217,6 @@
   "onlyStatisticsProxy": "Учитывать только трафик прокси",
   "showNotificationStopAction": "Кнопка остановки в уведомлении",
   "pureBlackMode": "Чисто чёрный режим",
-  "liquidGlass": "Жидкое стекло",
-  "liquidGlassReduced": "Стекло упрощено насовсем: устройство не успевает.",
   "vibration": "Вибрация",
   "vibrationDesc": "Отклик на касания, вибрация при удержании кнопки и при запуске.",
   "keepAliveIntervalDesc": "Интервал TCP keep-alive",

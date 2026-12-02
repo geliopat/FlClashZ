@@ -171,6 +171,7 @@ class ThemeManager extends ConsumerWidget {
                     );
                 return _PanelBackdrop(child: _buildSystemUi(child));
               },
+          ),
         ),
       ),
     );
