@@ -132,6 +132,57 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('standalone filled controls use configured button material', (tester) async {
+    var taps = 0;
+    Widget app(MaterialAppearance appearance) => MaterialApp(
+      theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => Column(
+            children: [
+              ButtonMaterialSurface(
+                color: Theme.of(context).colorScheme.primary,
+                shape: const CircleBorder(),
+                child: IconButton.filled(
+                  tooltip: 'Status',
+                  style: buttonMaterialStyleOf(context, const ButtonStyle()),
+                  onPressed: () => taps++,
+                  icon: const Icon(Icons.check),
+                ),
+              ),
+              ButtonMaterialSurface(
+                color: Theme.of(context).colorScheme.primary,
+                shape: const StadiumBorder(),
+                child: FilledButton(
+                  style: buttonMaterialStyleOf(context, const ButtonStyle()),
+                  onPressed: () => taps++,
+                  child: const Text('Restart'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final appearance = decodeMaterialAppearance({
+      'button': {'effect': 'micaAlt', 'opacity': .35},
+    });
+    await tester.pumpWidget(app(appearance));
+    final panes = tester.widgetList<LocalMaterialPane>(
+      find.byType(LocalMaterialPane),
+    ).toList();
+    expect(panes, hasLength(2));
+    expect(panes.every((pane) => pane.appearance == appearance.button), isTrue);
+    await tester.tap(find.byTooltip('Status'));
+    await tester.tap(find.text('Restart'));
+    expect(taps, 2);
+
+    await tester.pumpWidget(app(defaultMaterialAppearance));
+    expect(find.byType(LocalMaterialPane), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   test('enabled text meets estimated AA on tinted local surfaces', () {
     for (final brightness in Brightness.values) {
       for (final seed in [Colors.blue, Colors.red, Colors.green]) {
