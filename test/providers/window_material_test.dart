@@ -71,6 +71,44 @@ void main() {
     expect(refreshes, 5);
   });
 
+  test('retries transient native material failures while the window is active', () async {
+    var attempts = 0;
+    final waits = <Duration>[];
+
+    await applyWindowEffectWithRetry(
+      apply: () async {
+        attempts++;
+        if (attempts < 3) throw StateError('DWM is not ready yet');
+      },
+      canRetry: () => true,
+      wait: (duration) async => waits.add(duration),
+    );
+
+    expect(attempts, 3);
+    expect(waits, [
+      const Duration(milliseconds: 200),
+      const Duration(milliseconds: 500),
+    ]);
+  });
+
+  test('does not retry a failed native material after the window becomes inactive', () async {
+    var attempts = 0;
+
+    await expectLater(
+      applyWindowEffectWithRetry(
+        apply: () async {
+          attempts++;
+          throw StateError('window lost focus');
+        },
+        canRetry: () => false,
+        wait: (_) async {},
+      ),
+      throwsA(isA<StateError>()),
+    );
+
+    expect(attempts, 1);
+  });
+
   test('Windows exposes exactly opaque, Mica, Mica Alt and Acrylic', () {
     expect(windowMaterials, [
       WindowEffect.none,

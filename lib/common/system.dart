@@ -486,6 +486,37 @@ class Windows {
     return false;
   }
 
+  Future<bool> _isHelperServiceStartingOrRunning() async {
+    final root = Platform.environment['SystemRoot'] ?? r'C:\Windows';
+    final result = await system.runProcess(
+      '$root\\System32\\sc.exe',
+      ['query', appHelperService],
+    );
+    final output = result.stdout.toString() + '\n' + result.stderr.toString();
+    if (result.exitCode == 1060 ||
+        result.exitCode == 1072 ||
+        RegExp(r'FAILED\s+1060\b').hasMatch(output)) {
+      return false;
+    }
+    if (result.exitCode != 0) {
+      throw StateError(
+        'Cannot inspect Helper service ' + appHelperService + ': ' + result.exitCode.toString(),
+      );
+    }
+    return helperServiceMayBeStarting(output);
+  }
+
+  @visibleForTesting
+  static bool helperServiceMayBeStarting(String output) {
+    final state = RegExp(
+      r'^\s*STATE\s*:\s*(\d+)\b',
+      caseSensitive: false,
+      multiLine: true,
+    ).firstMatch(output);
+    final code = int.tryParse(state?.group(1) ?? '');
+    return code == 2 || code == 4;
+  }
+
   Future<bool> _verifyBundledCore() async {
     final expected = await CoreManifest.readCoreSha256();
     if (expected == null) return false;
@@ -537,6 +568,7 @@ class Windows {
         verifyHelperBinary: true,
         onFailure: (message) { _registrationError ??= message; },
         startupTimeout: const Duration(seconds: 30),
+        isExistingServiceActive: _isHelperServiceStartingOrRunning,
       );
       if (result == AuthorizeCode.success && await _hasRetiredHelper()) {
         _recordRegistrationError('Legacy Helper services remain after installation');
@@ -551,6 +583,10 @@ class Windows {
 }
 
 typedef ElevatedHelperInstaller = Future<bool> Function();
+typedef HelperReadinessCheck = Future<HelperReadiness> Function(
+  Duration timeout,
+  bool verifyHelperBinary,
+);
 
 @visibleForTesting
 Future<AuthorizeCode> registerHelperService(
@@ -560,10 +596,18 @@ Future<AuthorizeCode> registerHelperService(
   bool verifyHelperBinary = false,
   void Function(String)? onFailure,
   Duration startupTimeout = const Duration(seconds: 6),
+  Duration existingServiceTimeout = const Duration(seconds: 30),
+  Future<bool> Function()? isExistingServiceActive,
+  HelperReadinessCheck? readinessCheck,
 }) async {
-  final readiness = await helperClient.readiness(
-    timeout: const Duration(seconds: 6),
-    verifyHelperBinary: verifyHelperBinary,
+  final checkReadiness = readinessCheck ??
+      (Duration timeout, bool verify) => helperClient.readiness(
+        timeout: timeout,
+        verifyHelperBinary: verify,
+      );
+  final readiness = await checkReadiness(
+    const Duration(seconds: 6),
+    verifyHelperBinary,
   );
   switch (readiness) {
     case HelperReadiness.ready:
@@ -606,6 +650,22 @@ Future<AuthorizeCode> registerHelperService(
       );
       return AuthorizeCode.error;
     case HelperReadiness.notReady:
+      if (!forceReinstall &&
+          isExistingServiceActive != null &&
+          await isExistingServiceActive()) {
+        commonPrint.log(
+          'Windows Helper service is starting or running; waiting for its endpoint',
+        );
+        final becameReady = await _waitForHelperService(
+          timeout: existingServiceTimeout,
+          verifyHelperBinary: verifyHelperBinary,
+          readinessCheck: readinessCheck,
+        );
+        if (becameReady) {
+          commonPrint.log('Windows Helper became ready after system startup');
+          return AuthorizeCode.success;
+        }
+      }
       break;
   }
 
@@ -633,6 +693,7 @@ Future<AuthorizeCode> registerHelperService(
   final isRunning = await _waitForHelperService(
     verifyHelperBinary: verifyHelperBinary,
     timeout: startupTimeout,
+    readinessCheck: readinessCheck,
   );
   if (!isRunning) {
     onFailure?.call('Helper did not become ready after installation: protocol, path or binary mismatch');
@@ -649,17 +710,21 @@ Future<AuthorizeCode> registerHelperService(
 Future<bool> _waitForHelperService({
   Duration timeout = const Duration(seconds: 6),
   bool verifyHelperBinary = false,
+  HelperReadinessCheck? readinessCheck,
 }) async {
   const interval = Duration(seconds: 1);
+  final checkReadiness = readinessCheck ??
+      (Duration timeout, bool verify) => helperClient.readiness(
+        timeout: timeout,
+        logFailure: false,
+        verifyHelperBinary: verify,
+      );
   final stopwatch = Stopwatch()..start();
   while (true) {
     final remaining = timeout - stopwatch.elapsed;
     if (remaining <= Duration.zero) return false;
     final isRunning =
-        await helperClient.readiness(
-          timeout: remaining, logFailure: false,
-          verifyHelperBinary: verifyHelperBinary,
-        ) ==
+        await checkReadiness(remaining, verifyHelperBinary) ==
         HelperReadiness.ready;
     if (isRunning) return true;
     final delay = timeout - stopwatch.elapsed;

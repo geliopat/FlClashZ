@@ -12,6 +12,8 @@ on:
       - 'lib/views/proxies/card.dart'
       - 'lib/widgets/sidebar_statistics.dart'
       - 'lib/providers/window_material.dart'
+      - 'lib/common/system.dart'
+      - 'test/common/system_test.dart'
       - 'lib/ui/card.dart'
       - 'lib/ui/scaffold.dart'
       - 'lib/ui/navigation_dock.dart'
@@ -171,8 +173,42 @@ jobs:
           if (!$upgradeTest.Contains('Helper service did not reach Running') -or !$upgradeTest.Contains('Helper service survived uninstall') -or !$upgradeTest.Contains('FlClashZHelperService')) { throw 'Helper service install/upgrade/uninstall assertions are missing' }
           Write-Host 'Flowseal 2 package, profile catalog, retired-engine cleanup and user-list preservation checks passed.'
 
+  startup-regressions:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[startup]') }}
+    name: Windows autostart regressions
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Verify Helper startup waits for the existing Windows service
+        run: flutter test --timeout 2m --plain-name "waits for an existing Helper to publish its endpoint before reinstalling" test/common/system_test.dart
+
+      - name: Verify missing Helper is installed without a boot wait
+        run: flutter test --timeout 2m --plain-name "installs immediately when no existing Helper service is active" test/common/system_test.dart
+
+      - name: Verify SCM startup-state detection
+        run: flutter test --timeout 2m --plain-name "recognizes a Helper that is starting or running in SCM" test/common/system_test.dart
+
+      - name: Verify transient window material recovery
+        run: flutter test --timeout 2m test/providers/window_material_test.dart
+
   windows:
-    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[flowseal2]') }}
+    if: ${{ github.event_name != 'push' || (!contains(github.event.head_commit.message, '[flowseal2]') && !contains(github.event.head_commit.message, '[startup]')) }}
     runs-on: windows-2022
     timeout-minutes: 20
     steps:

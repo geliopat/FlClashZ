@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/core/desktop/helper_client.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -465,6 +466,68 @@ void main() {
   group('Windows installArguments', () {
     test('names this process as the account the Helper serves', () {
       expect(Windows.installArguments(4242), 'install --owner-pid 4242');
+    });
+
+    test('recognizes a Helper that is starting or running in SCM', () {
+      expect(
+        Windows.helperServiceMayBeStarting(
+          'SERVICE_NAME: FlClashZHelperService\\n        STATE              : 2  START_PENDING',
+        ),
+        isTrue,
+      );
+      expect(
+        Windows.helperServiceMayBeStarting(
+          'SERVICE_NAME: FlClashZHelperService\\n        STATE              : 4  RUNNING',
+        ),
+        isTrue,
+      );
+      expect(
+        Windows.helperServiceMayBeStarting(
+          'SERVICE_NAME: FlClashZHelperService\\n        STATE              : 1  STOPPED',
+        ),
+        isFalse,
+      );
+      expect(Windows.helperServiceMayBeStarting(''), isFalse);
+    });
+
+    test('waits for an existing Helper to publish its endpoint before reinstalling', () async {
+      final replies = <HelperReadiness>[
+        HelperReadiness.notReady,
+        HelperReadiness.ready,
+      ];
+      var installCalls = 0;
+      final result = await registerHelperService(
+        () async {
+          installCalls++;
+          return true;
+        },
+        readinessCheck: (_, _) async => replies.removeAt(0),
+        isExistingServiceActive: () async => true,
+      );
+
+      expect(result, AuthorizeCode.success);
+      expect(installCalls, 0);
+      expect(replies, isEmpty);
+    });
+
+    test('installs immediately when no existing Helper service is active', () async {
+      final replies = <HelperReadiness>[
+        HelperReadiness.notReady,
+        HelperReadiness.ready,
+      ];
+      var installCalls = 0;
+      final result = await registerHelperService(
+        () async {
+          installCalls++;
+          return true;
+        },
+        readinessCheck: (_, _) async => replies.removeAt(0),
+        isExistingServiceActive: () async => false,
+      );
+
+      expect(result, AuthorizeCode.success);
+      expect(installCalls, 1);
+      expect(replies, isEmpty);
     });
   });
 

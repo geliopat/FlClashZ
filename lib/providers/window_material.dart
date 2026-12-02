@@ -45,6 +45,33 @@ Future<void> saveWindowMaterial(WidgetRef ref, WindowEffect effect) async {
   if (ref.context.mounted) ref.invalidate(windowMaterialPreferenceProvider);
 }
 
+const _materialRetryDelays = <Duration>[
+  Duration(milliseconds: 200),
+  Duration(milliseconds: 500),
+  Duration(seconds: 1),
+  Duration(seconds: 2),
+  Duration(seconds: 4),
+];
+
+Future<void> applyWindowEffectWithRetry({
+  required Future<void> Function() apply,
+  required bool Function() canRetry,
+  Future<void> Function(Duration)? wait,
+  List<Duration> retryDelays = _materialRetryDelays,
+}) async {
+  final delay = wait ?? (duration) => Future<void>.delayed(duration);
+  for (var attempt = 0;; attempt++) {
+    try {
+      await apply();
+      return;
+    } catch (_) {
+      if (attempt >= retryDelays.length || !canRetry()) rethrow;
+      await delay(retryDelays[attempt]);
+      if (!canRetry()) rethrow;
+    }
+  }
+}
+
 /// Coalesce related native notifications without persisting an effective
 /// fallback as the user's chosen material. Retry on the next visible transition.
 class WindowMaterialRecovery with WindowListener {
@@ -56,6 +83,8 @@ class WindowMaterialRecovery with WindowListener {
   bool _hidden = false;
   bool _minimized = false;
   bool _focused = true;
+
+  bool get canApply => !_disposed && !_hidden && !_minimized && _focused;
 
   void _cancel() {
     _timer?.cancel();
@@ -123,14 +152,16 @@ final windowMaterialProvider = FutureProvider<WindowEffect>((ref) async {
   final brightness = ref.watch(currentBrightnessProvider);
   final requested = await ref.watch(windowMaterialPreferenceProvider.future);
   if (!ref.mounted) return WindowEffect.none;
+  WindowMaterialRecovery? recovery;
   if (requested != WindowEffect.none) {
-    final recovery = WindowMaterialRecovery(() {
+    final currentRecovery = WindowMaterialRecovery(() {
       if (ref.mounted) ref.invalidateSelf();
     });
-    desktopWindow.addListener(recovery);
+    recovery = currentRecovery;
+    desktopWindow.addListener(currentRecovery);
     ref.onDispose(() {
-      desktopWindow.removeListener(recovery);
-      recovery.dispose();
+      desktopWindow.removeListener(currentRecovery);
+      currentRecovery.dispose();
     });
   }
   try {
@@ -144,7 +175,7 @@ final windowMaterialProvider = FutureProvider<WindowEffect>((ref) async {
         logLevel: LogLevel.warning,
       );
     }
-    await desktopWindow.setEffect(
+    Future<void> apply() => desktopWindow.setEffect(
       effect,
       brightness: brightness,
       tint: effect == WindowEffect.acrylic
@@ -153,6 +184,14 @@ final windowMaterialProvider = FutureProvider<WindowEffect>((ref) async {
               : const Color(0x99F0F0F0)
           : null,
     );
+    if (effect == WindowEffect.none) {
+      await apply();
+    } else {
+      await applyWindowEffectWithRetry(
+        apply: apply,
+        canRetry: () => ref.mounted && (recovery?.canApply ?? false),
+      );
+    }
     return effect;
   } catch (error) {
     if (ref.mounted) {
