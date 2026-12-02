@@ -507,24 +507,24 @@ class TunSection extends ConsumerWidget {
               key: const ValueKey('default-dns-hijack'),
               badge: const SettingLock(locked: true),
               child: ConfigListEditItem(
-              title: (l) => l.dnsHijacking,
-              subtitle: (l) {
-                final effective = defaultDnsHijack.join(', ');
-                final raw = rawTun is Map ? rawTun['dns-hijack'] : null;
-                return raw == null
-                    ? effective
-                    : '$effective · ${ru ? 'Из подписки' : 'From subscription'}: ${inheritedOverrideValueLabel(raw, russian: ru)}';
-              },
-              selector: patchClashConfigProvider.select((state) => defaultDnsHijack),
-              itemMaxLength: TextInputLimits.dnsListen,
-              onChanged: (ref, value) {
-                if (value.isEmpty) return;
-                ref.read(patchClashConfigProvider.notifier).update((state) =>
-                  state.copyWith(
-                    tunOverride: state.tunOverride.copyWith(dnsHijack: value),
-                    tunOverrideKeys: {...state.tunOverrideKeys, TunOverrideKey.dnsHijack},
-                  ));
-              },
+                title: (l) => l.dnsHijacking,
+                subtitle: (l) {
+                  final effective = defaultDnsHijack.join(', ');
+                  final raw = rawTun is Map ? rawTun['dns-hijack'] : null;
+                  return raw == null
+                      ? effective
+                      : '$effective · ${ru ? 'Из подписки' : 'From subscription'}: ${inheritedOverrideValueLabel(raw, russian: ru)}';
+                },
+                selector: patchClashConfigProvider.select((state) => defaultDnsHijack),
+                itemMaxLength: TextInputLimits.dnsListen,
+                onChanged: (ref, value) {
+                  if (value.isEmpty) return;
+                  ref.read(patchClashConfigProvider.notifier).update((state) =>
+                    state.copyWith(
+                      tunOverride: state.tunOverride.copyWith(dnsHijack: value),
+                      tunOverrideKeys: {...state.tunOverrideKeys, TunOverrideKey.dnsHijack},
+                    ));
+                },
               ),
             ),
         ],
