@@ -1,6 +1,7 @@
 name: Focused Windows UI regressions
 
 # The [flowseal2] push job validates packaging without building or testing the core.
+# The [startup] push job disables native assets: these focused client tests do not load Core.
 
 on:
   push:
@@ -196,16 +197,16 @@ jobs:
         run: flutter pub get
 
       - name: Verify Helper startup waits for the existing Windows service
-        run: flutter test --timeout 2m --plain-name "waits for an existing Helper to publish its endpoint before reinstalling" test/common/system_test.dart
+        run: flutter test --dart-define=build_assets=false --timeout 2m --plain-name "waits for an existing Helper to publish its endpoint before reinstalling" test/common/system_test.dart
 
       - name: Verify missing Helper is installed without a boot wait
-        run: flutter test --timeout 2m --plain-name "installs immediately when no existing Helper service is active" test/common/system_test.dart
+        run: flutter test --dart-define=build_assets=false --timeout 2m --plain-name "installs immediately when no existing Helper service is active" test/common/system_test.dart
 
       - name: Verify SCM startup-state detection
-        run: flutter test --timeout 2m --plain-name "recognizes a Helper that is starting or running in SCM" test/common/system_test.dart
+        run: flutter test --dart-define=build_assets=false --timeout 2m --plain-name "recognizes a Helper that is starting or running in SCM" test/common/system_test.dart
 
       - name: Verify transient window material recovery
-        run: flutter test --timeout 2m test/providers/window_material_test.dart
+        run: flutter test --dart-define=build_assets=false --timeout 2m test/providers/window_material_test.dart
 
   windows:
     if: ${{ github.event_name != 'push' || (!contains(github.event.head_commit.message, '[flowseal2]') && !contains(github.event.head_commit.message, '[startup]')) }}
