@@ -1,6 +1,8 @@
 import 'package:fl_clash/ui/button.dart';
+import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fl_clash/widgets/record.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -76,6 +78,44 @@ void main() {
     await tester.pumpWidget(build(defaultMaterialAppearance));
     await tester.pumpAndSettle();
     expect(find.byType(LocalMaterialPane), findsNothing);
+  });
+
+  testWidgets('settings groups and diagnostic records share card material', (tester) async {
+    final appearance = decodeMaterialAppearance({
+      'card': {'effect': 'mica', 'opacity': .4},
+    });
+    var taps = 0;
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
+      home: Scaffold(
+        body: ListView(
+          children: [
+            CardGroup(
+              child: ListTile(
+                title: const Text('Setting row'),
+                onTap: () => taps++,
+              ),
+            ),
+            RecordListItem(
+              header: const Text('Log record'),
+              body: const Text('Details'),
+              onTap: () => taps++,
+            ),
+          ],
+        ),
+      ),
+    ));
+
+    final panes = tester.widgetList<LocalMaterialPane>(
+      find.byType(LocalMaterialPane),
+    ).toList();
+    expect(panes, hasLength(2));
+    expect(panes.every((pane) => pane.appearance == appearance.card), isTrue);
+
+    await tester.tap(find.text('Setting row'));
+    await tester.tap(find.text('Log record'));
+    expect(taps, 2);
+    expect(tester.takeException(), isNull);
   });
 
   test('enabled text meets estimated AA on tinted local surfaces', () {
