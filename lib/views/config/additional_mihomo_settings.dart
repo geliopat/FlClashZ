@@ -161,7 +161,7 @@ class AdditionalMihomoEditor {
         fallback.value ?? additionalDefault(additionalMihomoKeys[path]!));
   }
 
-  /// Use the same add-then-edit behavior as the existing typed TUN picker.
+  /// Add the validated default for a missing profile-scoped TUN field.
   /// Read current ownership again rather than trusting a stale open sheet.
   void addDefault(BuildContext context, WidgetRef ref, String path) {
     if (!context.mounted || ref.read(currentProfileIdProvider) != profileId) return;

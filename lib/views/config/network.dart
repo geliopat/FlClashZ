@@ -504,9 +504,9 @@ class TunSection extends ConsumerWidget {
           protectedRow('dns-mode', 'hijack'),
           if (defaultHijackVisible)
             TitleBadge(
+              key: const ValueKey('default-dns-hijack'),
               badge: const SettingLock(locked: true),
               child: ConfigListEditItem(
-              key: const ValueKey('default-dns-hijack'),
               title: (l) => l.dnsHijacking,
               subtitle: (l) {
                 final effective = defaultDnsHijack.join(', ');
