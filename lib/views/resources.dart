@@ -642,7 +642,10 @@ class ProfileResourcesSliver extends ConsumerWidget {
 
 /// Configure the geodata format beside the actual profile resources only.
 class ProfileGeoModeItem extends ConsumerWidget {
-  const _ProfileGeoModeItem({required this.profileId, required this.applied});
+  const ProfileGeoModeItem({
+    required this.profileId,
+    required this.applied,
+  });
   final int profileId;
   final bool applied;
 
@@ -716,7 +719,6 @@ class ProfileGeoModeItem extends ConsumerWidget {
 
     _write(ref, value);
   }
-
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
