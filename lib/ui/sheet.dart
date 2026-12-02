@@ -105,7 +105,7 @@ Future<T?> _showSideSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
   Color? backgroundColor,
-  AppearanceSurface? materialSurface,
+  AppearanceSurface? materialSurface = AppearanceSurface.menu,
 }) {
   return showModalSideSheet<T>(
     context: context,
