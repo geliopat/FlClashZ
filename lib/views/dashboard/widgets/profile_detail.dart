@@ -44,6 +44,7 @@ void showProfileDetailSheet(BuildContext context) {
 void showProfilesSheet(BuildContext context) {
   showSheet<void>(
     context: context,
+    props: const SheetProps(materialSurface: AppearanceSurface.menu),
     builder: (_) => const ProfilesView(picker: true),
   );
 }
