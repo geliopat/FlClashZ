@@ -337,30 +337,34 @@ class ProfilesAction extends _$ProfilesAction {
     final request = Object();
     _updates[profile.id] = request;
     try {
-      if (ref.read(profilesProvider).getProfile(profile.id) != profile) {
+      final latestAtStart = ref.read(profilesProvider).getProfile(profile.id);
+      if (latestAtStart == null) {
         ref.read(profilesProvider.notifier).put(profile);
       }
+      // A caller can hold a stale widget snapshot. Always download from the
+      // latest stored profile so local overrides and edits are not rolled back.
+      final started = latestAtStart ?? profile;
       final Profile updated;
       try {
         updated = await download(
-          profile,
-          isCurrent: () => _isCurrentUpdate(profile, request),
+          started,
+          isCurrent: () => _isCurrentUpdate(started, request),
         );
       } on ProfileUpdateSupersededException {
         return;
       } catch (_) {
-        if (!_isCurrentUpdate(profile, request)) {
+        if (!_isCurrentUpdate(started, request)) {
           return;
         }
         rethrow;
       }
       // The download can take minutes; edits and deletes made meanwhile win.
-      final latest = ref.read(profilesProvider).getProfile(profile.id);
+      final latest = ref.read(profilesProvider).getProfile(started.id);
       if (latest == null) {
-        await clearEffect(profile.id);
+        await clearEffect(started.id);
         return;
       }
-      if (!_isCurrentUpdate(profile, request)) {
+      if (!_isCurrentUpdate(started, request)) {
         return;
       }
       final newProfile = latest.copyWith(
