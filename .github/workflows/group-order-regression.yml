@@ -225,7 +225,7 @@ jobs:
         run: flutter test --timeout 2m test/providers/window_material_test.dart
 
   profile-refresh-regression:
-    if: \${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[profile-refresh]') }}
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[profile-refresh]') }}
     name: Profile refresh ownership regression
     runs-on: windows-2022
     timeout-minutes: 15
