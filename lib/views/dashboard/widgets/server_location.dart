@@ -188,37 +188,44 @@ class _ServerLocationCardState extends ConsumerState<ServerLocationCard>
                     child: InkWell(
                       key: const ValueKey('server-location-delay'),
                       customBorder: AppShape.xs,
-                      mouseCursor: canTest ? clickableCursor : SystemMouseCursors.basic,
+                      mouseCursor: canTest
+                          ? clickableCursor
+                          : SystemMouseCursors.basic,
                       // Keep this region independent of the surrounding card's
                       // picker even while a test is queued or the core is down.
                       onTap: () {
                         if (canTest) _testDelay(proxy, testUrl);
                       },
                       child: SizedBox(
-                      width: 52,
-                      height: 44,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (testing)
-                            const SizedBox(
-                              height: 20,
-                              child: Center(child: CommonCircleLoading(size: 16)),
-                            )
-                          else
-                            _SignalBars(delay: delay),
-                          if (delay != null && delay > 0)
-                            Text(
-                              '$delay ms',
-                              maxLines: 1,
-                              style: DashboardText.figure(
-                                context,
-                                AppTextStyle.caption1,
-                                color: colorScheme.delayColor(delay) ?? colors.thumb,
+                        width: 52,
+                        height: 44,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (testing)
+                              const SizedBox(
+                                height: 20,
+                                child: Center(
+                                  child: CommonCircleLoading(size: 16),
+                                ),
+                              )
+                            else
+                              _SignalBars(delay: delay),
+                            if (delay != null && delay > 0)
+                              Text(
+                                '$delay ms',
+                                maxLines: 1,
+                                style: DashboardText.figure(
+                                  context,
+                                  AppTextStyle.caption1,
+                                  color:
+                                      colorScheme.delayColor(delay) ??
+                                      colors.thumb,
+                                ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
