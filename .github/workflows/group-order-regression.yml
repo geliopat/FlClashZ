@@ -15,6 +15,7 @@ on:
       - 'test/views/proxy_group_order_test.dart'
       - 'test/widgets/proxy_card_oneline_test.dart'
       - 'test/widgets/sidebar_statistics_test.dart'
+      - 'test/widgets/managed_setting_test.dart'
       - 'test/providers/window_material_test.dart'
   pull_request:
     branches: [develop]
@@ -30,6 +31,7 @@ on:
       - 'test/views/proxy_group_order_test.dart'
       - 'test/widgets/proxy_card_oneline_test.dart'
       - 'test/widgets/sidebar_statistics_test.dart'
+      - 'test/widgets/managed_setting_test.dart'
       - 'test/providers/window_material_test.dart'
   workflow_dispatch:
 
@@ -79,4 +81,6 @@ jobs:
           flutter test --timeout 2m --plain-name "clickable statistics headings show chevrons without collapsing" test/widgets/sidebar_statistics_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m --plain-name "window material recovery waits for focus and coalesces events" test/providers/window_material_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m --plain-name "layout ownership survives profile switches and config restart" test/widgets/managed_setting_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
