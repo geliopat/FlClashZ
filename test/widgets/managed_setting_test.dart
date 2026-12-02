@@ -609,4 +609,143 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testManagedWidgets(
+    'layout ownership survives profile switches and config restart',
+    (tester) async {
+      const managed = Profile(
+        id: 51,
+        label: 'Managed',
+        type: ProfileType.url,
+        autoUpdateDuration: Duration.zero,
+        providerHeaders: {
+          'flclashz-view': 'proxies.type:list;proxies.layout:tight',
+        },
+      );
+      const unmanaged = Profile(
+        id: 52,
+        label: 'Unmanaged',
+        type: ProfileType.url,
+        autoUpdateDuration: Duration.zero,
+      );
+
+      ProviderContainer createContainer({Config? config}) {
+        return ProviderContainer(
+          overrides: [
+            profilesProvider.overrideWith(
+              () => TestProfiles([managed, unmanaged]),
+            ),
+            if (config == null)
+              currentProfileIdProvider.overrideWithBuild(
+                (_, _) => managed.id,
+              )
+            else
+              ...buildConfigOverrides(config),
+            noCore(),
+          ],
+        );
+      }
+
+      void attach(ProviderContainer next) {
+        container = next;
+        activeContainer = next;
+        globalState.container = next;
+        next.listen(configProvider, (_, _) {});
+        next.listen(profileHeadersActionProvider, (_, _) {});
+      }
+
+      Future<void> settleProviders() async {
+        await tester.pump();
+        await tester.pumpAndSettle();
+      }
+
+      const key = 'view.proxies.layout';
+      attach(createContainer());
+      await settleProviders();
+
+      expect(
+        container.read(proxiesStyleSettingProvider).layout,
+        ProxiesLayout.tight,
+      );
+      expect(container.read(settingLockedProvider(key)), isTrue);
+
+      container.read(managedSettingsActionProvider.notifier).takeOver(key);
+      container.read(proxiesStyleSettingProvider.notifier).update(
+        (state) => state.copyWith(layout: ProxiesLayout.standard),
+      );
+      await settleProviders();
+
+      expect(
+        container.read(proxiesStyleSettingProvider).layout,
+        ProxiesLayout.standard,
+      );
+      expect(setting().ownedSettings, contains(key));
+      final ownedConfig = Config.fromJson(container.read(configProvider).toJson());
+
+      container.dispose();
+      attach(createContainer(config: ownedConfig));
+      await settleProviders();
+
+      expect(
+        container.read(proxiesStyleSettingProvider).layout,
+        ProxiesLayout.standard,
+      );
+      expect(setting().ownedSettings, contains(key));
+      expect(container.read(settingReleasableProvider(key)), isTrue);
+
+      container.read(currentProfileIdProvider.notifier).value = unmanaged.id;
+      await settleProviders();
+      expect(
+        container.read(proxiesStyleSettingProvider).layout,
+        ProxiesLayout.standard,
+      );
+      expect(setting().ownedSettings, contains(key));
+      expect(container.read(managedSettingsProvider), isNot(contains(key)));
+
+      container.read(currentProfileIdProvider.notifier).value = managed.id;
+      await settleProviders();
+      expect(
+        container.read(proxiesStyleSettingProvider).layout,
+        ProxiesLayout.standard,
+      );
+      expect(container.read(settingReleasableProvider(key)), isTrue);
+
+      container.read(managedSettingsActionProvider.notifier).release(key);
+      await settleProviders();
+      expect(
+        container.read(proxiesStyleSettingProvider).layout,
+        ProxiesLayout.tight,
+      );
+      expect(setting().ownedSettings, isNot(contains(key)));
+      expect(setting().headerBackup['proxies.layout'], 'standard');
+
+      final releasedConfig =
+          Config.fromJson(container.read(configProvider).toJson());
+      container.dispose();
+      attach(createContainer(config: releasedConfig));
+      await settleProviders();
+
+      expect(
+        container.read(proxiesStyleSettingProvider).layout,
+        ProxiesLayout.tight,
+      );
+      expect(setting().ownedSettings, isNot(contains(key)));
+      expect(setting().headerBackup['proxies.layout'], 'standard');
+
+      container.read(currentProfileIdProvider.notifier).value = unmanaged.id;
+      await settleProviders();
+      expect(
+        container.read(proxiesStyleSettingProvider).layout,
+        ProxiesLayout.standard,
+      );
+
+      container.read(currentProfileIdProvider.notifier).value = managed.id;
+      await settleProviders();
+      expect(
+        container.read(proxiesStyleSettingProvider).layout,
+        ProxiesLayout.tight,
+      );
+    },
+  );
+
 }
