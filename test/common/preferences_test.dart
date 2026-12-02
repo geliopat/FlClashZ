@@ -217,6 +217,7 @@ void main() {
       );
       final raw = jsonDecode(jsonEncode(old)) as Map<String, Object?>;
       raw['futureSetting'] = {'enabled': false, 'value': 0};
+      (raw['themeProps'] as Map)['liquidGlass'] = 'standard';
       raw['dav'] = {'password': 'retired'};
       raw['davProps'] = {'password': 'retired'};
       (raw['appSettingProps'] as Map)['restoreStrategy'] = 'override';
@@ -228,6 +229,7 @@ void main() {
       expect(await preferences.saveConfig(next), isTrue);
       final saved = (await preferences.getConfigMap())!;
       expect(saved['futureSetting'], raw['futureSetting']);
+      expect((saved['themeProps'] as Map).containsKey('liquidGlass'), isFalse);
       expect(saved.containsKey('dav'), isFalse);
       expect(saved.containsKey('davProps'), isFalse);
       expect((saved['appSettingProps'] as Map).containsKey('restoreStrategy'), isFalse);
