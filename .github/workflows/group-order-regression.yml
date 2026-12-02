@@ -27,7 +27,6 @@ on:
       - 'windows/packaging/exe/inno_setup.iss'
       - 'lib/providers/zapret_components.dart'
       - 'lib/views/dashboard/widgets/zapret_strategy_sheet.dart'
-      - 'test/views/about_test.dart'
   pull_request:
     branches: [develop]
     paths:
@@ -112,9 +111,7 @@ jobs:
         timeout-minutes: 5
         run: cargo test --manifest-path services/helper/Cargo.toml service::hub::tests::legacy_engine_paths_remain_recognizable_after_upgrade_deletes_executable
 
-      - name: Test About component versions and links
-        timeout-minutes: 10
-        run: flutter test test/views/about_test.dart
+      # The About UI test is covered by full Windows candidate validation; it triggers native Core assets.
 
       - name: Verify staged package and installer upgrade rules
         shell: pwsh
