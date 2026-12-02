@@ -160,9 +160,9 @@ class RouteTracker extends _$RouteTracker {
     ref.listen(suspendProvider, (_, _) => _scheduleSyncProxied());
     ref.listen(initProvider, (_, _) => _subscribe());
     ref.listen(appVisibleProvider, (_, visible) {
-      if (visible || _backgroundWatchers > 0) {
+      if (visible) {
         _subscribe();
-      } else if (_watchers > 0) {
+      } else if (_backgroundWatchers == 0 && _watchers > 0) {
         _unsubscribe();
       }
     });
