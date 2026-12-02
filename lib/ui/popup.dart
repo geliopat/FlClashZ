@@ -8,6 +8,7 @@ import 'package:fl_clash/ui/hover_glow.dart';
 import 'package:fl_clash/ui/context.dart';
 import 'package:fl_clash/ui/cursor.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/metrics.dart';
 import 'package:fl_clash/ui/motion.dart';
 import 'package:fl_clash/ui/outer_shadow.dart';
@@ -30,6 +31,12 @@ typedef PopupAnchorResolver = Rect? Function();
 typedef PopupOpen = void Function();
 
 enum PopupPlacement { overAnchorEnd, overAnchorStart, belowPoint }
+
+bool _menuAppearanceIsActive(BuildContext context) {
+  final appearance = MaterialAppearanceTheme.of(context)
+      ?.pane(AppearanceSurface.menu);
+  return appearance != null && appearance.effect != MaterialEffect.none;
+}
 
 const _screenMargin = 16.0;
 
@@ -348,7 +355,9 @@ class CommonPopupRoute<T> extends PopupRoute<T> {
               surface: _surface,
               sourceColor: sourceColor,
               sourceImage: sourceImage,
-              surfaceColor: popupSurfaceOf(context),
+              surfaceColor: _menuAppearanceIsActive(context)
+                   ? Colors.transparent
+                   : popupSurfaceOf(context),
               shadows: windows ? const [] : menuShadows(colorScheme),
               child: child,
             ),
@@ -2310,7 +2319,13 @@ class _CommonPopupMenuState extends State<CommonPopupMenu>
     final step = receding ? null : level.step;
     final colorScheme = context.colorScheme;
     final windows = Theme.of(context).platform == TargetPlatform.windows;
-    final fill = popupSurfaceOf(context);
+    final menuAppearance = MaterialAppearanceTheme.of(context)
+        ?.pane(AppearanceSurface.menu);
+    final usesMenuMaterial = menuAppearance != null &&
+        menuAppearance.effect != MaterialEffect.none;
+    final fill = usesMenuMaterial
+        ? Colors.transparent
+        : popupSurfaceOf(context);
     // A card behind a sub menu takes a tap as one outside that sub menu.
     return GestureDetector(
       excludeFromSemantics: true,
@@ -2334,6 +2349,22 @@ class _CommonPopupMenuState extends State<CommonPopupMenu>
                   ? 1.0
                   : settled;
               final platter = _platter?.value ?? false;
+              final menuContent = ConstrainedBox(
+                constraints: BoxConstraints(
+                  minWidth: lerpDouble(
+                    level.fromWidth,
+                    level.minWidth,
+                    width,
+                  )!,
+                  maxWidth: lerpDouble(
+                    level.fromWidth,
+                    level.maxWidth,
+                    width,
+                  )!,
+                  maxHeight: _maxHeightOf(context, level),
+                ),
+                child: child,
+              );
               return Opacity(
                 opacity: receding && platter ? 0 : 1,
                 child: Transform(
@@ -2355,22 +2386,14 @@ class _CommonPopupMenuState extends State<CommonPopupMenu>
                       alpha: math.min(0.4, _levelFadeStep * distance),
                     ),
                     morphing: platter,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minWidth: lerpDouble(
-                          level.fromWidth,
-                          level.minWidth,
-                          width,
-                        )!,
-                        maxWidth: lerpDouble(
-                          level.fromWidth,
-                          level.maxWidth,
-                          width,
-                        )!,
-                        maxHeight: _maxHeightOf(context, level),
-                      ),
-                      child: child,
-                    ),
+                    child: usesMenuMaterial
+                        ? LocalMaterialPane(
+                            appearance: menuAppearance!,
+                            color: popupSurfaceOf(context),
+                            shape: AppShape.all(_cardRadius),
+                            child: menuContent,
+                          )
+                        : menuContent,
                   ),
                 ),
               );
@@ -2550,8 +2573,8 @@ class _RowPressRecognizer extends OneSequenceGestureRecognizer {
 }
 
 /// A popup menu card. A sub menu grows from its source row at [grow] 0 to
-/// its own bounds at 1, over content laid out at full height. During the
-/// route-level morph, the route paints the shared card surface instead.
+/// its own bounds at 1, over content laid out at full height. The route-level
+/// morph or configured menu pane paints the shared card surface.
 @visibleForTesting
 class PopupMenuCard extends SingleChildRenderObjectWidget {
   const PopupMenuCard({
