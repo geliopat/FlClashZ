@@ -43,6 +43,7 @@ on:
       - 'pubspec.yaml'
       - 'lib/ui/side_sheet.dart'
       - 'lib/views/theme.dart'
+      - 'lib/views/hotkey.dart'
       - 'lib/views/dashboard/widgets/profile_detail.dart'
       - 'lib/views/dashboard/widgets/profiles.dart'
       - 'lib/views/profiles/custom/custom.dart'
@@ -52,6 +53,7 @@ on:
       - 'test/providers/material_appearance_test.dart'
       - 'test/widgets/sheet_theme_test.dart'
       - 'test/views/theme_test.dart'
+      - 'test/views/hotkey_view_test.dart'
       - 'test/views/dashboard/profiles_card_test.dart'
       - 'lib/pages/scan.dart'
       - 'plugins/window/**'
@@ -171,6 +173,7 @@ on:
       - 'pubspec.yaml'
       - 'lib/ui/side_sheet.dart'
       - 'lib/views/theme.dart'
+      - 'lib/views/hotkey.dart'
       - 'lib/views/dashboard/widgets/profile_detail.dart'
       - 'lib/views/dashboard/widgets/profiles.dart'
       - 'lib/views/profiles/custom/custom.dart'
@@ -180,6 +183,7 @@ on:
       - 'test/providers/material_appearance_test.dart'
       - 'test/widgets/sheet_theme_test.dart'
       - 'test/views/theme_test.dart'
+      - 'test/views/hotkey_view_test.dart'
       - 'test/views/dashboard/profiles_card_test.dart'
       - 'lib/pages/scan.dart'
       - 'plugins/window/**'
@@ -675,6 +679,12 @@ jobs:
 
       - name: Verify menu material reset preserves card and button settings
         run: flutter test --timeout 2m --plain-name "resetting menu material leaves card and button settings intact" test/views/theme_test.dart
+
+      - name: Verify theme panels use independent card and button materials
+        run: flutter test --timeout 2m --plain-name "theme panels use independent card and button materials" test/views/theme_test.dart
+
+      - name: Verify hotkey intro uses independent card material
+        run: flutter test --timeout 2m --plain-name "intro uses independent card material" test/views/hotkey_view_test.dart
 
       - name: Verify live material preview surfaces and hover intensity
         run: flutter test --timeout 2m --plain-name "material preview follows all four surfaces and hover intensity" test/views/theme_test.dart
