@@ -177,6 +177,44 @@ void main() {
     },
   );
 
+  testWidgets('transparent connected buttons keep readable mode labels', (
+    tester,
+  ) async {
+    final appearance = decodeMaterialAppearance({
+      'button': {'effect': 'acrylic', 'opacity': 0, 'blur': 0},
+    });
+    for (final scheme in [const ColorScheme.light(), const ColorScheme.dark()]) {
+      await pump(
+        tester,
+        const OutboundModeCard(),
+        theme: ThemeData(
+          colorScheme: scheme,
+          extensions: [MaterialAppearanceTheme(appearance)],
+        ),
+      );
+      await tester.pumpAndSettle();
+      void verifyLabels() {
+        for (final mode in [Mode.rule, Mode.global, Mode.direct]) {
+          final finder = find.text(mode.label);
+          final label = tester.widget<Text>(finder);
+          final backdrop = PaneBackdropEstimate.maybeOf(tester.element(finder));
+          expect(backdrop, isNotNull);
+          expect(foregroundContrast(label.style!.color!, backdrop!), greaterThanOrEqualTo(4.5));
+        }
+      }
+
+      verifyLabels();
+      await tester.tap(buttonOf(Mode.direct));
+      await tester.pumpAndSettle();
+      expect(container.read(patchClashConfigProvider).mode, Mode.direct);
+      verifyLabels();
+      await tester.tap(buttonOf(Mode.rule));
+      await tester.pumpAndSettle();
+      verifyLabels();
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('a pressed mode swells alone, over its neighbours', (
     tester,
   ) async {
