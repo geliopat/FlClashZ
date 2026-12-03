@@ -161,7 +161,7 @@ class Request {
   /// Null when this build is current; throws when GitHub cannot be asked.
   Future<Map<String, dynamic>?> checkForUpdate() async {
     final release = globalState.isPre
-        ? await latestPrerelease()
+        ? await latestPrerelease(dev: globalState.appEnv == 'dev')
         : await latestRelease();
     if (release == null) {
       return null;
@@ -169,14 +169,14 @@ class Request {
     final remoteVersion = release['tag_name'] as String;
     final version = globalState.packageInfo.displayVersion;
     final hasUpdate =
-        compareVersions(remoteVersion.replaceAll('v', ''), version) > 0;
+        compareVersions(_versionOfTag(remoteVersion), version) > 0;
     return hasUpdate ? release : null;
   }
 
   /// A pre-release installs as its own app, which a stable release would not
   /// upgrade, so it only hears of newer pre-releases.
   @visibleForTesting
-  Future<Map<String, dynamic>?> latestPrerelease() async {
+  Future<Map<String, dynamic>?> latestPrerelease({bool dev = false}) async {
     try {
       final releases = <dynamic>[];
       String? next =
@@ -189,7 +189,7 @@ class Request {
         releases.addAll(response.data ?? const []);
         next = nextPageOf(response.headers.value('link'));
       }
-      return newestPrerelease(releases);
+      return newestPrerelease(releases, dev: dev);
     } on DioException catch (error) {
       commonPrint.log(
         'releases API failed: ${compactError(error)}',
@@ -200,7 +200,7 @@ class Request {
       'https://github.com/$repository/releases.atom',
       options: Options(responseType: ResponseType.plain),
     );
-    return newestPrereleaseInFeed(feed.data ?? '');
+    return newestPrereleaseInFeed(feed.data ?? '', dev: dev);
   }
 
   /// The release page redirect still answers once the hourly API quota is spent.
@@ -243,7 +243,199 @@ const _releasePages = 5;
 /// list under tags compareVersions cannot read.
 final _prereleaseTag = RegExp(r'^v\d+\.\d+\.\d+-pre\.\d+$');
 
-Map<String, dynamic>? newestPrerelease(List<dynamic> releases) {
+final _devTag = RegExp(r'^v\d+\.\d+\.\d+-dev
+  Map<String, dynamic>? newest;
+  for (final release in releases) {
+    if (release is! Map<String, dynamic> ||
+        release['prerelease'] != true ||
+        release['draft'] == true) {
+      continue;
+    }
+    final tag = release['tag_name'];
+    if (tag is! String || !channelTag.hasMatch(tag)) {
+      continue;
+    }
+    if (newest == null || _newer(tag, newest['tag_name'] as String)) {
+      newest = release;
+    }
+  }
+  return newest;
+}
+
+/// The releases feed, which is not rate limited, names tags but not which
+/// are pre-releases; the app's pre-release tags say so themselves.
+Map<String, dynamic>? newestPrereleaseInFeed(String feed, {bool dev = false}) {
+  final channelTag = dev ? _devTag : _prereleaseTag;
+  String? newest;
+  for (final match in RegExp(r'/releases/tag/([^"<\s]+)').allMatches(feed)) {
+    final tag = Uri.decodeComponent(match.group(1)!);
+    if (channelTag.hasMatch(tag) &&
+        (newest == null || _newer(tag, newest))) {
+      newest = tag;
+    }
+  }
+  return newest == null ? null : {'tag_name': newest};
+}
+
+String? nextPageOf(String? link) {
+  if (link == null) {
+    return null;
+  }
+  for (final part in link.split(',')) {
+    final match = RegExp(r'<([^>]+)>;\s*rel="next"').firstMatch(part);
+    if (match != null) {
+      return match.group(1);
+    }
+  }
+  return null;
+}
+
+bool _newer(String tag, String than) =>
+    compareVersions(_versionOfTag(tag), _versionOfTag(than)) > 0;
+
+String _versionOfTag(String tag) => tag.replaceFirst(RegExp('^v'), '');
+
+/// How a host let a download down: [soft] when it may be back in a moment,
+/// [hard] when the host itself is gone or no longer serves the resource.
+enum HostFailure { soft, hard }
+
+const _goneStatuses = {HttpStatus.notFound, HttpStatus.gone};
+
+/// Errno of a name that does not resolve or a port nobody listens on, on
+/// macOS and Linux (glibc), then Windows.
+const _hardSocketErrors = {8, -2, -3, -5, 61, 111, 11001, 11004, 10061};
+
+HostFailure hostFailureOf(Object error) {
+  final cause = error is DioException ? error.error ?? error : error;
+  final hard = switch (cause) {
+    MessageException() => true,
+    HandshakeException() || CertificateException() => true,
+    SocketException(:final osError, :final message) =>
+      _hardSocketErrors.contains(osError?.errorCode) ||
+          message.contains('Failed host lookup') ||
+          message.contains('Connection refused'),
+    DioException(type: DioExceptionType.badCertificate) => true,
+    DioException(type: DioExceptionType.badResponse, :final response) =>
+      _goneStatuses.contains(response?.statusCode),
+    _ => false,
+  };
+  return hard ? HostFailure.hard : HostFailure.soft;
+}
+
+/// Some subscription servers send a gzip or zlib body without saying so in
+/// Content-Encoding, which is the only signal dart:io decompresses on.
+Future<Uint8List> decompressDownload(Uint8List bytes) async {
+  if (_unlabeledCodecOf(bytes) == null) {
+    return bytes;
+  }
+  final inflated = await compute(decompressUnlabeled, bytes);
+  if (inflated == null) {
+    throw MessageException(currentAppLocalizations.downloadTooLarge);
+  }
+  return inflated;
+}
+
+@visibleForTesting
+Uint8List? decompressUnlabeled(
+  Uint8List bytes, {
+  int limit = maxDownloadBytes,
+}) {
+  final codec = _unlabeledCodecOf(bytes);
+  if (codec == null) {
+    return bytes;
+  }
+  final output = _CappedSink(limit);
+  try {
+    codec.decoder.startChunkedConversion(output)
+      ..add(bytes)
+      ..close();
+  } on _OutputTooLarge {
+    return null;
+  } on FormatException {
+    return bytes;
+  }
+  return output.bytes.takeBytes();
+}
+
+Codec<List<int>, List<int>>? _unlabeledCodecOf(Uint8List bytes) =>
+    switch (bytes) {
+      [0x1f, 0x8b, ...] => gzip,
+      [0x78, final flags, ...] when (0x78 << 8 | flags) % 31 == 0 => zlib,
+      _ => null,
+    };
+
+final class _OutputTooLarge implements Exception {
+  const _OutputTooLarge();
+}
+
+final class _CappedSink implements Sink<List<int>> {
+  _CappedSink(this.limit);
+
+  final int limit;
+  final bytes = BytesBuilder(copy: false);
+
+  @override
+  void add(List<int> chunk) {
+    if (bytes.length + chunk.length > limit) {
+      throw const _OutputTooLarge();
+    }
+    bytes.add(chunk);
+  }
+
+  @override
+  void close() {}
+}
+
+/// dart:io turns [Uri.userInfo] into Basic credentials still percent-encoded.
+@visibleForTesting
+({Uri uri, Map<String, Object> headers}) downloadTarget(String url) {
+  final uri = url.webUri ?? Uri.parse(url);
+  if (uri.userInfo.isEmpty) {
+    return (uri: uri, headers: const {});
+  }
+  final credentials = uri.userInfo.split(':').map(_decodeUserInfo).join(':');
+  return (
+    uri: uri.replace(userInfo: ''),
+    headers: {
+      HttpHeaders.authorizationHeader:
+          'Basic ${base64.encode(utf8.encode(credentials))}',
+    },
+  );
+}
+
+String _decodeUserInfo(String value) {
+  try {
+    return Uri.decodeComponent(value);
+  } on ArgumentError {
+    return value;
+  }
+}
+
+String? getFileNameForDisposition(String? disposition) {
+  if (disposition == null) return null;
+  final parseValue = HeaderValue.parse(disposition);
+  final parameters = parseValue.parameters;
+  final fileNamePointKey = parameters.keys.firstWhere(
+    (key) => key == 'filename*',
+    orElse: () => '',
+  );
+  if (fileNamePointKey.isNotEmpty) {
+    final res = parameters[fileNamePointKey]?.split("''") ?? [];
+    if (res.length >= 2) {
+      return Uri.decodeComponent(res[1]);
+    }
+  }
+  final fileNameKey = parameters.keys.firstWhere(
+    (key) => key == 'filename',
+    orElse: () => '',
+  );
+  if (fileNameKey.isEmpty) return null;
+  return parameters[fileNameKey];
+}
+);
+
+Map<String, dynamic>? newestPrerelease(List<dynamic> releases, {bool dev = false}) {
+  final channelTag = dev ? _devTag : _prereleaseTag;
   Map<String, dynamic>? newest;
   for (final release in releases) {
     if (release is! Map<String, dynamic> ||
