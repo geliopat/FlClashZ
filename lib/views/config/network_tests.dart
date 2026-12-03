@@ -57,20 +57,20 @@ class NetworkTestsView extends ConsumerWidget {
               ],
               ListItem<int>.options(title: Text(ru ? 'Параллельные потоки' : 'Parallel streams'),
                 options: SpeedTestSettings.streamOptions, value: speed.streams,
-                textBuilder: (v) => '$v', onChanged: (v) => speedAction.set(speed.copyWith(streams: v))),
+                textBuilder: (v) => '$v', onChanged: (v) => speedAction.update((current) => current.copyWith(streams: v))),
               ListItem<int>.options(title: Text(ru ? 'Тайм-аут направления' : 'Timeout per direction'),
                 options: SpeedTestSettings.timeOptions, value: speed.seconds,
-                textBuilder: seconds, onChanged: (v) => speedAction.set(speed.copyWith(seconds: v))),
+                textBuilder: seconds, onChanged: (v) => speedAction.update((current) => current.copyWith(seconds: v))),
               ListItem<int>.options(title: Text(ru ? 'Лимит данных на направление' : 'Data cap per direction'),
                 options: SpeedTestSettings.volumeOptions, value: speed.maxMB,
-                textBuilder: (v) => '$v MB', onChanged: (v) => speedAction.set(speed.copyWith(maxMB: v))),
+                textBuilder: (v) => '$v MB', onChanged: (v) => speedAction.update((current) => current.copyWith(maxMB: v))),
               ListItem<String>.options(title: Text(ru ? 'Направление' : 'Direction'),
                 options: const ['both', 'download', 'upload'], value: speed.direction,
                 textBuilder: (v) => switch(v) {
                   'download' => ru ? 'Загрузка' : 'Download',
                   'upload' => ru ? 'Отправка' : 'Upload',
                   _ => ru ? 'Оба' : 'Both',
-                }, onChanged: (v) => speedAction.set(speed.copyWith(direction: v))),
+                }, onChanged: (v) => speedAction.update((current) => current.copyWith(direction: v))),
             ],
             footer: ru ? 'Тест скорости запускается только вручную.' : 'Speed measurements are manual only.',
           ),
@@ -86,7 +86,7 @@ class NetworkTestsView extends ConsumerWidget {
                   'custom' => ru ? 'Свой URL' : 'Custom URL',
                   _ => value,
                 },
-                onChanged: (value) => probeAction.set(probes.copyWith(ipSource: value)),
+                onChanged: (value) => probeAction.update((current) => current.copyWith(ipSource: value)),
               ),
               if (probes.ipSource == 'custom')
                 ListItem.input(
@@ -100,7 +100,7 @@ class NetworkTestsView extends ConsumerWidget {
                       ? null : (ru ? 'Некорректный URL' : 'Invalid URL'),
                   onChanged: (value) {
                     if (value != null && validTestEndpoint(value.trim())) {
-                      probeAction.set(ref.read(networkProbeSettingsProvider).copyWith(customIpUrl: value.trim()));
+                      probeAction.update((current) => current.copyWith(customIpUrl: value.trim()));
                     }
                   },
                 ),
@@ -108,13 +108,13 @@ class NetworkTestsView extends ConsumerWidget {
                 ListItem(
                   title: Text(ru ? 'Резервные источники' : 'Fallback sources'),
                   trailing: Switch(value: probes.ipFallback,
-                    onChanged: (value) => probeAction.set(probes.copyWith(ipFallback: value))),
+                    onChanged: (value) => probeAction.update((current) => current.copyWith(ipFallback: value))),
                 ),
               ListItem<int>.options(
                 title: Text(ru ? 'Тайм-аут IP' : 'IP timeout'),
                 options: NetworkProbeSettings.timeouts,
                 value: probes.ipTimeout, textBuilder: seconds,
-                onChanged: (value) => probeAction.set(probes.copyWith(ipTimeout: value)),
+                onChanged: (value) => probeAction.update((current) => current.copyWith(ipTimeout: value)),
               ),
             ],
           ),
@@ -126,7 +126,7 @@ class NetworkTestsView extends ConsumerWidget {
                 title: Text(ru ? 'Тайм-аут проверки' : 'Probe timeout'),
                 options: NetworkProbeSettings.timeouts,
                 value: probes.serviceTimeout, textBuilder: seconds,
-                onChanged: (value) => probeAction.set(probes.copyWith(serviceTimeout: value)),
+                onChanged: (value) => probeAction.update((current) => current.copyWith(serviceTimeout: value)),
               ),
             ],
           ),
