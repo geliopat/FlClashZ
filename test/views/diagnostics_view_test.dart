@@ -18,7 +18,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
 
     final container = ProviderContainer(
       overrides: [
