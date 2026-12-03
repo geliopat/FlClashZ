@@ -1,5 +1,6 @@
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/sidebar.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/surface.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -359,6 +360,24 @@ void main() {
       expect(scrim, findsNothing);
       expect(_paneFinder, findsNothing);
     });
+    testWidgets('Windows overlay publishes its own painted backdrop to statistics', (tester) async {
+      final theme = ThemeData(platform: TargetPlatform.windows);
+      await tester.pumpWidget(_sidebar(
+        expanded: false, height: 550, theme: theme,
+        footer: Builder(builder: (context) {
+          final backdrop = PaneBackdropEstimate.maybeOf(context);
+          return Text('Backdrop: ${backdrop?.toARGB32()}');
+        }),
+      ));
+      await tester.tap(find.byTooltip('Expand'));
+      await tester.pumpAndSettle();
+      final painted = tester.widget<Material>(_paneFinder).color!;
+      final label = find.text('Backdrop: ${painted.toARGB32()}');
+      expect(label, findsOneWidget);
+      expect(PaneBackdropEstimate.maybeOf(tester.element(label)), painted);
+      expect(tester.takeException(), isNull);
+    });
+
     Future<void> openOverlay(WidgetTester tester) async {
       await tester.tap(find.byTooltip('Expand'));
       await tester.pumpAndSettle();
