@@ -132,6 +132,40 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   }
 
+  testWidgets('mouse dragging cannot move or dismiss a snap sheet', (tester) async {
+    final result = await openSheet(tester);
+    var dismissed = false;
+    unawaited(result.then((_) => dismissed = true));
+    final collapsed = _mobile.height * (1 - snapSheetDetents.first);
+    final expanded = _mobile.height * (1 - snapSheetDetents.last);
+
+    await tester.drag(content(), const Offset(0, -300),
+      kind: PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    expect(sheetTop(tester), closeTo(collapsed, 1));
+    expect(contentOffset(tester), 0);
+
+    await tester.drag(content(), const Offset(0, 300),
+      kind: PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    expect(sheetTop(tester), closeTo(collapsed, 1));
+    expect(dismissed, isFalse);
+
+    final pointer = TestPointer(1, PointerDeviceKind.mouse);
+    await tester.sendEventToBinding(pointer.hover(tester.getCenter(content())));
+    await tester.sendEventToBinding(pointer.scroll(const Offset(0, 50)));
+    await tester.pumpAndSettle();
+    expect(sheetTop(tester), closeTo(expanded, 1));
+    expect(contentOffset(tester), 0);
+
+    await tester.drag(content(), const Offset(0, -100),
+      kind: PointerDeviceKind.touch);
+    await tester.pumpAndSettle();
+    expect(contentOffset(tester), greaterThan(0));
+    expect(tester.takeException(), isNull);
+    await close(tester);
+  });
+
   testWidgets('a drag on a collapsed sheet expands it and leaves the content '
       'where it was', (tester) async {
     await openSheet(tester);
