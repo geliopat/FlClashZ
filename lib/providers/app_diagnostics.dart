@@ -38,7 +38,7 @@ class AppDiagnosticsState {
     if (observedAt != null)
       'FlClashZ · ${observedAt!.toLocal().toString().split('.').first}',
     ...results.entries.map((entry) => '${entry.key}: ${entry.value}'),
-  ].join('\\n');
+  ].join('\n');
 
   AppDiagnosticsState copyWith({
     bool? isRunning,
