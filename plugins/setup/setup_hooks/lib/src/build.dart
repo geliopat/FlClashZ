@@ -4,6 +4,7 @@ import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 
 import 'build_cache.dart';
+import 'error.dart';
 import 'fingerprint.dart';
 import 'go_builder.dart';
 import 'options.dart';
@@ -18,12 +19,16 @@ class BuildRequest {
     required this.rootDir,
     required this.target,
     this.harnessDir,
+    this.prebuiltWindowsCoreSha256,
   });
 
   final String rootDir;
   final Target target;
 
   final String? harnessDir;
+
+  /// Explicit packaging-only opt-in. The staged executable must match this hash.
+  final String? prebuiltWindowsCoreSha256;
 }
 
 class BuildReport {
@@ -63,13 +68,16 @@ Future<BuildReport> buildPlatform(BuildRequest request) async {
     final dir => collectPackageInputs(dir),
   };
 
-  final core = await GoBuilder(
-    rootDir: rootDir,
-    config: config,
-    cache: cache,
-    notice: notice,
-    harnessInputs: harnessInputs,
-  ).build(target);
+  final expectedCoreHash = request.prebuiltWindowsCoreSha256;
+  final core = expectedCoreHash == null
+      ? await GoBuilder(
+          rootDir: rootDir,
+          config: config,
+          cache: cache,
+          notice: notice,
+          harnessInputs: harnessInputs,
+        ).build(target)
+      : await _verifiedPrebuiltWindowsCore(request, config, expectedCoreHash);
   if (!target.hasHelper) {
     _log.info('Done in ${stopwatch.elapsed}: ${core.primaryOutput}');
     return _report([core], extraInputs: configInputs);
@@ -100,6 +108,28 @@ Future<BuildReport> buildPlatform(BuildRequest request) async {
     extraInputs: configInputs,
     extraOutputs: [manifestPath],
   );
+}
+
+Future<BuildExecution> _verifiedPrebuiltWindowsCore(
+  BuildRequest request,
+  BuildConfig config,
+  String expectedHash,
+) async {
+  final target = request.target;
+  if (target.goos != 'windows' || target.goarch != 'amd64' ||
+      !RegExp(r'^[0-9a-f]{64}$').hasMatch(expectedHash)) {
+    throw BuildException('Prebuilt Core requires Windows amd64 and a SHA-256 pin');
+  }
+  final path = p.join(request.rootDir, config.outputDir, target.platformDir,
+      '${config.coreName}${target.executableExtension}');
+  if (await FileSystemEntity.type(path, followLinks: false) !=
+          FileSystemEntityType.file ||
+      await calcSha256(path) != expectedHash) {
+    throw BuildException('Missing or mismatched pinned prebuilt Core: $path');
+  }
+  _log.info('Using pinned prebuilt Core: $path ($expectedHash)');
+  return BuildExecution(primaryOutput: path, rebuilt: false,
+      inputs: [path], outputs: [path]);
 }
 
 BuildReport _report(
