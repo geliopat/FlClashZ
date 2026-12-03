@@ -234,8 +234,13 @@ void main() {
       'theme-font-family',
     ]) {
       await revealSection(tester, sectionKey);
-      expect(inSection(sectionKey, find.byType(CardSurface)), findsWidgets);
-      expect(inSection(sectionKey, find.byType(LocalMaterialPane)), findsNothing);
+      final cards = inSection(sectionKey, find.byType(CardSurface));
+      expect(cards, findsWidgets);
+      for (final card in tester.widgetList<CardSurface>(cards)) {
+        // CardSurface itself is solid; baseline controls and menu entries
+        // inside the section may legitimately keep their own surfaces.
+        expect(card.color.a, 1);
+      }
       expect(inSection(sectionKey, find.byType(ButtonMaterialSurface)), findsNothing);
     }
     expect(tester.takeException(), isNull);
