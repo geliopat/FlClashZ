@@ -123,6 +123,20 @@ void main() {
     expect(tester.takeException(), null);
   });
 
+  testWidgets('an override picker opened for an old profile cannot add a key', (tester) async {
+    await pumpView(tester);
+    final selection = container.read(currentProfileIdProvider.notifier);
+    selection.value = _profileId;
+    await tester.pumpAndSettle();
+    await openAddSheet(tester);
+    selection.value = null;
+    await tester.pumpAndSettle();
+    await tester.tap(inSheet(currentAppLocalizations.listen));
+    await tester.pumpAndSettle();
+    expect(config().dnsOverrideKeys, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a key added again starts over from its default', (tester) async {
     await pumpView(tester);
     container
