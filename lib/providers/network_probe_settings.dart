@@ -49,14 +49,19 @@ class NetworkProbeSettings {
       if (map is! Map) return const NetworkProbeSettings();
       final source = map['source'];
       final custom = map['customUrl'];
+      int timeout(String key, int fallback) {
+        final value = map[key];
+        return value is int && timeouts.contains(value) ? value : fallback;
+      }
+
       return NetworkProbeSettings(
         ipSource: source is String && (source == 'auto' || source == 'custom' ||
             selectableIpSources.containsKey(source)) ? source : 'auto',
         customIpUrl: custom is String && validTestEndpoint(custom)
             ? custom : const NetworkProbeSettings().customIpUrl,
         ipFallback: map['fallback'] is bool ? map['fallback'] as bool : true,
-        ipTimeout: timeouts.contains(map['ipTimeout']) ? map['ipTimeout'] as int : 6,
-        serviceTimeout: timeouts.contains(map['serviceTimeout']) ? map['serviceTimeout'] as int : 10,
+        ipTimeout: timeout('ipTimeout', 6),
+        serviceTimeout: timeout('serviceTimeout', 10),
       );
     } catch (_) {
       return const NetworkProbeSettings();
