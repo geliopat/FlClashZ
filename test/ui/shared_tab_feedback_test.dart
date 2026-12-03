@@ -109,7 +109,6 @@ void main() {
     await mouse.removePointer();
     expect(tester.takeException(), isNull);
   });
-}
 
   testWidgets('narrow title tabs expose overflow and reveal the selected label',
       (tester) async {
@@ -219,4 +218,4 @@ void main() {
     expect(selected, 'custom');
     expect(tester.takeException(), isNull);
   });
-
+}
