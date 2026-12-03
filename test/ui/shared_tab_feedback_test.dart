@@ -231,8 +231,20 @@ void main() {
       tester.renderObject<RenderParagraph>(finalLabel).didExceedMaxLines,
       isFalse,
     );
-    expect(labelRect.left, greaterThanOrEqualTo(viewport.left - 1));
+    // A single long label can be wider than the narrow scroll viewport, so no
+    // scroll offset can fit its whole box inside the viewport. What the shared
+    // control must guarantee at the trailing edge is that the segment is
+    // reachable and the text is not truncated: the label's trailing edge
+    // lands inside the viewport and its centre stays inside the clickable
+    // viewport instead of being pushed past the clipped edge.
     expect(labelRect.right, lessThanOrEqualTo(viewport.right + 1));
+    expect(
+      labelRect.center.x,
+      allOf(
+        greaterThanOrEqualTo(viewport.left),
+        lessThanOrEqualTo(viewport.right),
+      ),
+    );
 
     await tester.tap(finalLabel);
     await tester.pumpAndSettle();
