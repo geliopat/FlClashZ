@@ -207,11 +207,21 @@ class SegmentedControl<T> extends StatelessWidget {
             ],
           ),
         );
-        if (!scrollable) return control;
-        return SingleChildScrollView(
-          primary: false,
-          scrollDirection: Axis.horizontal,
-          child: control,
+        final content = scrollable
+            ? SingleChildScrollView(
+                primary: false,
+                scrollDirection: Axis.horizontal,
+                child: control,
+              )
+            : control;
+        if (appearance == null || appearance.effect == MaterialEffect.none) {
+          return content;
+        }
+        return LocalMaterialPane(
+          appearance: appearance,
+          color: background,
+          shape: AppShape.full,
+          child: content,
         );
       },
     );
