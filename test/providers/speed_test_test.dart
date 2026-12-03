@@ -12,6 +12,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/speed_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fl_clash/views/proxies/common.dart';
 
 class _SpeedCore extends Mock implements CoreHandlerInterface {}
@@ -30,6 +31,7 @@ class _FixedSpeedSettings extends SpeedTestSettingsController {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() {
     registerFallbackValue(const ProxySpeedRequest(proxyName: 'test', service: 'custom'));
   });
@@ -119,6 +121,42 @@ void main() {
     expect(result.downloadBytes, 1000000);
     expect(result.upload, isNull);
   });
+  test('invalid stored speed settings recover without blocking valid edits', () async {
+    SharedPreferences.setMockInitialValues({
+      'speedTest.service': 'cachefly',
+      'speedTest.download': 'file:///invalid',
+      'speedTest.upload': 'https://example.com/custom-upload',
+      'speedTest.streams': 8,
+      'speedTest.seconds': 'invalid-type',
+      'speedTest.maxMB': 50,
+      'speedTest.direction': 'upload',
+    });
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final loaded = Completer<SpeedTestSettings>();
+    final subscription = container.listen(speedTestSettingsProvider, (_, next) {
+      if (next.service == SpeedTestService.cachefly && !loaded.isCompleted) {
+        loaded.complete(next);
+      }
+    });
+    addTearDown(subscription.close);
+    final settings = await loaded.future.timeout(const Duration(seconds: 5));
+    expect(settings.downloadUrl, speedTestDefaultDownload);
+    expect(settings.uploadUrl, 'https://example.com/custom-upload');
+    expect(settings.streams, 8);
+    expect(settings.seconds, 8);
+    expect(settings.maxMB, 50);
+    expect(settings.direction, 'upload');
+
+    await container.read(speedTestSettingsProvider.notifier)
+        .set(settings.copyWith(seconds: 15));
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getInt('speedTest.seconds'), 15);
+    expect(prefs.getString('speedTest.download'), speedTestDefaultDownload);
+    expect(prefs.getString('speedTest.upload'), settings.uploadUrl);
+    expect(container.read(speedTestSettingsProvider).seconds, 15);
+  });
+
   test('legacy Yandex VPN selection migrates to Cloudflare', () {
     expect(vpnSpeedService(SpeedTestService.yandex), SpeedTestService.cloudflare);
     expect(vpnSpeedService(SpeedTestService.custom), SpeedTestService.custom);
