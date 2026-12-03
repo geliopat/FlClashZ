@@ -7,6 +7,7 @@ import 'package:fl_clash/ui/inherited.dart';
 import 'package:fl_clash/ui/l10n.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/surface.dart';
+import 'package:fl_clash/ui/scaffold.dart';
 import 'package:fl_clash/views/proxies/card.dart';
 import 'package:fl_clash/views/proxies/list.dart';
 import 'package:fl_clash/views/proxies/proxies.dart';
@@ -27,7 +28,7 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
-    const size = Size(1000, 700);
+    const size = Size(420, 700);
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -49,6 +50,12 @@ void main() {
         profilesProvider.overrideWith(() => TestProfiles([profile])),
         currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
         groupsProvider.overrideWithValue([group]),
+        currentGroupsStateProvider.overrideWithValue(GroupsState(value: [group])),
+        proxiesListStateProvider.overrideWith((ref) => ProxiesListState(
+          groups: [group],
+          currentUnfoldSet: ref.watch(unfoldSetProvider),
+          proxyCardType: ProxyCardType.standard,
+        )),
       ],
     );
     addTearDown(container.dispose);
@@ -58,14 +65,17 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: TestApp(
-          homeBuilder: (child) => Scaffold(body: child),
-          child: const ProxiesListView(),
+          child: const CommonScaffold(
+            title: 'Proxies',
+            body: ProxiesListView(),
+          ),
         ),
       ),
     );
     await tester.pumpAndSettle();
 
-    final header = tester.widget<ListHeader>(find.byType(ListHeader).first);
+    expect(find.byType(ListHeader), findsOneWidget);
+    final header = tester.widget<ListHeader>(find.byType(ListHeader));
     expect(header.isExpand, isFalse);
     header.onChange(group.name);
     await tester.pump();
