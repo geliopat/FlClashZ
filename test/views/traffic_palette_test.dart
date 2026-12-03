@@ -79,11 +79,10 @@ void main() {
     final desktop = find.byGlyph(AppGlyphs.arrowDown);
     expect(desktop, findsOneWidget);
     final desktopContext = tester.element(desktop);
-    final card = PaneBackdropEstimate.maybeOf(desktopContext);
-    expect(card, isNotNull);
+    final card = PaneBackdropEstimate.maybeOf(desktopContext)!;
     expect(card, isNot(backdrop));
     expect(tester.widget<GlyphIcon>(desktop).color,
-        NetworkTone.download.on(card!));
+        NetworkTone.download.on(card));
     await clear();
 
     await mount(const Scaffold(body: Center(
