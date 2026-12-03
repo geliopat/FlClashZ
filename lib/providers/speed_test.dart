@@ -74,10 +74,11 @@ final speedTestSettingsProvider =
 
 class SpeedTestSettingsController extends Notifier<SpeedTestSettings> {
   int _revision = 0;
+  late Future<void> _initialLoad;
   Future<void> _writes = Future.value();
   @override
   SpeedTestSettings build() {
-    unawaited(_load());
+    _initialLoad = _load();
     return const SpeedTestSettings();
   }
 
@@ -117,6 +118,14 @@ class SpeedTestSettingsController extends Notifier<SpeedTestSettings> {
     } catch (_) {
       // Keep session defaults if preferences are temporarily unavailable.
     }
+  }
+
+  /// Merge a single UI edit with the loaded, current settings rather than
+  /// saving the snapshot captured when a popup was opened.
+  Future<void> update(SpeedTestSettings Function(SpeedTestSettings) change) async {
+    await _initialLoad;
+    if (!ref.mounted) return;
+    await set(change(state));
   }
 
   Future<void> set(SpeedTestSettings settings) async {
