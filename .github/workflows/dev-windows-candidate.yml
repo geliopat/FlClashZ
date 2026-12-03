@@ -1,0 +1,192 @@
+name: Windows Dev candidate (no publication)
+
+on:
+  push:
+    branches: [fix/interface-settings]
+    paths: ['.github/workflows/dev-windows-candidate.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dev-windows-candidate-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  public-key:
+    if: github.repository == 'geliopat/FlClashZ' && github.ref == 'refs/heads/fix/interface-settings' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[dev-candidate]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      key: ${{ steps.pin.outputs.key }}
+    steps:
+      - name: Resolve existing update public key without signing or publishing
+        id: pin
+        env:
+          SEED: ${{ secrets.UPDATE_SIGNING_KEY }}
+          PIN: ${{ vars.FLCLASHZ_UPDATE_PUBLIC_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, os, subprocess
+          pin = os.environ.get("PIN", "").strip()
+          seed = os.environ.get("SEED", "").strip()
+          if pin and len(base64.b64decode(pin, validate=True)) != 32:
+              raise SystemExit("Invalid configured public key")
+          if seed:
+              raw = base64.b64decode(seed, validate=True)
+              if len(raw) != 32:
+                  raise SystemExit("Invalid update signing seed length")
+              der = bytes.fromhex("302e020100300506032b657004220420") + raw
+              public = subprocess.run(
+                  ["openssl", "pkey", "-inform", "DER", "-pubout", "-outform", "DER"],
+                  input=der, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True
+              ).stdout
+              if not public.startswith(bytes.fromhex("302a300506032b6570032100")) or len(public) != 44:
+                  raise SystemExit("Unexpected Ed25519 public key encoding")
+              derived = base64.b64encode(public[-32:]).decode()
+              if pin and pin != derived:
+                  raise SystemExit("Configured public key and signing seed disagree")
+              pin = derived
+          if not pin:
+              raise SystemExit("Existing update public key is required")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("key=" + pin + "\n")
+          PY
+
+  candidate:
+    needs: public-key
+    runs-on: windows-2022
+    timeout-minutes: 90
+    env:
+      FLCLASHZ_UPDATE_PUBLIC_KEY: ${{ needs.public-key.outputs.key }}
+      CORE_SHA: '011696b9b9d13bf6eda352036859f63fb81d7558aecd2ef21b67bd0e8c607563'
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          submodules: true
+
+      - name: Confirm exact Dev source and stage pinned Z6
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD).Trim() -cne $env:GITHUB_SHA) { throw 'Unexpected source SHA' }
+          $path = 'pubspec.yaml'
+          $yaml = Get-Content -LiteralPath $path -Raw
+          if ($yaml -cnotmatch '(?m)^version: 1\.3\.0-dev\+2026120301\s*$') { throw 'Unexpected Dev version' }
+          $actual = (& ./scripts/stage_dev_core.ps1 | Select-Object -Last 1).Trim()
+          if ($actual -cne $env:CORE_SHA) { throw 'Unexpected staged core hash' }
+          # Checkout line endings are not guaranteed. Preserve the existing
+          # line break with a literal replacement rather than a regex substitution.
+          $pattern = '(?m)^    setup:\r?\n      build_assets: true(?=\r?$)'
+          $matches = [regex]::Matches($yaml, $pattern)
+          if ($matches.Count -ne 1 -or $yaml.Contains('prebuilt_windows_core_sha256:')) { throw 'Unexpected setup hook configuration' }
+          $entry = $matches[0]
+          $nl = if ($entry.Value.Contains("\r\n")) { "\r\n" } else { "\n" }
+          $updated = $yaml.Remove($entry.Index, $entry.Length).Insert($entry.Index, $entry.Value + $nl + "      prebuilt_windows_core_sha256: '$env:CORE_SHA'")
+          [IO.File]::WriteAllText($path, $updated, [Text.UTF8Encoding]::new($false))
+          "Source: $env:GITHUB_SHA; bundled Z6: $env:CORE_SHA" >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Setup Rust toolchain for Helper and native client
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Stage pinned Flowseal 2 assets
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/setup_zapret.ps1
+
+      - name: Ensure Inno Setup 6 is installed
+        shell: pwsh
+        run: |
+          $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          if (!(Test-Path $iscc)) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0 -or !(Test-Path $iscc)) { throw 'Inno Setup 6 is unavailable' }
+          }
+
+      - name: Build Windows Dev client and installer using prebuilt Z6
+        shell: pwsh
+        run: |
+          dart setup.dart windows --env dev --arch amd64 --targets zip,exe -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $log = '.dart_tool/setup_build_cache/hook.log'
+          if (!(Test-Path $log)) { throw 'Missing native build log' }
+          $contents = Get-Content -LiteralPath $log -Raw
+          if (!$contents.Contains("Using pinned prebuilt Core:") -or $contents.Contains("Building Go core:")) { throw 'Native hook did not prove prebuilt-only core use' }
+
+      - name: Verify exact candidate bundle, hashes and signing status
+        shell: pwsh
+        run: |
+          $zip = 'dist/FlClashZ-windows-amd64.zip'
+          $exe = 'dist/FlClashZ-windows-amd64-setup.exe'
+          foreach ($file in @($zip, $exe)) {
+            if (!(Test-Path -LiteralPath $file -PathType Leaf) -or (Get-Item -LiteralPath $file).Length -eq 0) { throw "Missing $file" }
+          }
+          $bundle = Join-Path $env:RUNNER_TEMP 'flclashz-dev-portable'
+          Expand-Archive -LiteralPath $zip -DestinationPath $bundle -Force
+          $core = Join-Path $bundle 'FlClashCore.exe'
+          if ((Get-FileHash -LiteralPath $core -Algorithm SHA256).Hash -ine $env:CORE_SHA) { throw 'Packaged core differs from Z6' }
+          $manifest = Get-Content -LiteralPath (Join-Path $bundle 'manifest.json') -Raw | ConvertFrom-Json
+          if ($manifest.coreSha256 -cne $env:CORE_SHA) { throw 'Bundled manifest does not match pinned core' }
+          $app = Join-Path $bundle 'FlClashZ.exe'
+          $info = (Get-Item -LiteralPath $app).VersionInfo
+          if ($info.ProductVersion -notmatch '^1\.3\.0(\b|-)') { throw "Unexpected Windows version: $($info.ProductVersion)" }
+          $artifacts = @(
+            foreach ($file in @($zip, $exe)) {
+              $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+              $name = Split-Path -Leaf $file
+              "$hash  $name" | Set-Content -LiteralPath "$file.sha256" -Encoding ascii
+              @{name=$name; sha256=$hash}
+            }
+          )
+          $signatures = @(
+            foreach ($file in @($exe, $app, (Join-Path $bundle 'FlClashZHelperService.exe'), $core)) {
+              $sig = Get-AuthenticodeSignature -LiteralPath $file
+              @{name=(Split-Path -Leaf $file); status=$sig.Status.ToString(); signer=$sig.SignerCertificate.Subject}
+            }
+          )
+          @{
+            source=$env:GITHUB_SHA
+            version='1.3.0-dev'
+            core_sha256=$env:CORE_SHA
+            files=$artifacts
+            authenticode=$signatures
+            publication_authorized=$false
+          } | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath 'dist/candidate.json' -Encoding utf8
+          "DEV_BUNDLE=$bundle" >> $env:GITHUB_ENV
+          'Candidate only: no release, tag, or signed update manifest is published.' >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Client portable startup smoke
+        shell: pwsh
+        run: ./scripts/windows_smoke_test.ps1 -Bundle $env:DEV_BUNDLE
+
+      - name: Installer install, upgrade and uninstall smoke
+        shell: pwsh
+        run: ./scripts/windows_installer_test.ps1
+
+      - name: Upload Dev candidate for acceptance (not a release)
+        uses: actions/upload-artifact@v6
+        with:
+          name: FlClashZ-1.3.0-dev-Windows-amd64-candidate
+          if-no-files-found: error
+          path: |
+            dist/FlClashZ-windows-amd64.zip
+            dist/FlClashZ-windows-amd64.zip.sha256
+            dist/FlClashZ-windows-amd64-setup.exe
+            dist/FlClashZ-windows-amd64-setup.exe.sha256
+            dist/candidate.json
