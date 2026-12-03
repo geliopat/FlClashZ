@@ -83,19 +83,40 @@ class SpeedTestSettingsController extends Notifier<SpeedTestSettings> {
 
   Future<void> _load() async {
     final revision = _revision;
-    final prefs = await SharedPreferences.getInstance();
-    if (!ref.mounted || revision != _revision) return;
-    state = SpeedTestSettings(
-      service: vpnSpeedService(SpeedTestService.values.asNameMap()[
-        prefs.getString('speedTest.service')
-      ] ?? SpeedTestService.cloudflare),
-      downloadUrl: prefs.getString('speedTest.download') ?? speedTestDefaultDownload,
-      uploadUrl: prefs.getString('speedTest.upload') ?? speedTestDefaultUpload,
-      streams: SpeedTestSettings.streamOptions.contains(prefs.getInt('speedTest.streams')) ? prefs.getInt('speedTest.streams')! : 4,
-      seconds: SpeedTestSettings.timeOptions.contains(prefs.getInt('speedTest.seconds')) ? prefs.getInt('speedTest.seconds')! : 8,
-      maxMB: SpeedTestSettings.volumeOptions.contains(prefs.getInt('speedTest.maxMB')) ? prefs.getInt('speedTest.maxMB')! : 100,
-      direction: const ['both', 'download', 'upload'].contains(prefs.getString('speedTest.direction')) ? prefs.getString('speedTest.direction')! : 'both',
-    );
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (!ref.mounted || revision != _revision) return;
+      T? read<T>(String key) {
+        final value = prefs.get(key);
+        return value is T ? value : null;
+      }
+
+      String endpoint(String key, String fallback) {
+        final value = read<String>(key);
+        return value != null && validTestEndpoint(value) ? value : fallback;
+      }
+
+      int option(String key, List<int> allowed, int fallback) {
+        final value = read<int>(key);
+        return value != null && allowed.contains(value) ? value : fallback;
+      }
+
+      final direction = read<String>('speedTest.direction');
+      state = SpeedTestSettings(
+        service: vpnSpeedService(SpeedTestService.values.asNameMap()[
+          read<String>('speedTest.service')
+        ] ?? SpeedTestService.cloudflare),
+        downloadUrl: endpoint('speedTest.download', speedTestDefaultDownload),
+        uploadUrl: endpoint('speedTest.upload', speedTestDefaultUpload),
+        streams: option('speedTest.streams', SpeedTestSettings.streamOptions, 4),
+        seconds: option('speedTest.seconds', SpeedTestSettings.timeOptions, 8),
+        maxMB: option('speedTest.maxMB', SpeedTestSettings.volumeOptions, 100),
+        direction: const ['both', 'download', 'upload'].contains(direction)
+            ? direction! : 'both',
+      );
+    } catch (_) {
+      // Keep session defaults if preferences are temporarily unavailable.
+    }
   }
 
   Future<void> set(SpeedTestSettings settings) async {
