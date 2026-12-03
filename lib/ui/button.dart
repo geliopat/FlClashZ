@@ -506,17 +506,19 @@ class TonalButtonTheme extends StatelessWidget {
       required bool Function(Set<WidgetState>) tinted,
     }) {
       if (!activeMaterial && groupBackdrop == null) return null;
+      final normalBackdrop = groupBackdrop ?? composedPaneBackdrop(
+        context,
+        paneColor(baseSurface, colorScheme, appearance!),
+      );
+      final tintedBackdrop = groupBackdrop ?? composedPaneBackdrop(
+        context,
+        paneColor(colorScheme.primaryContainer, colorScheme, appearance!),
+      );
+      final normal = readableForeground(preferred, normalBackdrop);
+      final highlighted = readableForeground(preferred, tintedBackdrop);
       return WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.disabled)) return disabledForeground;
-        final backdrop = groupBackdrop ?? composedPaneBackdrop(
-          context,
-          paneColor(
-            tinted(states) ? colorScheme.primaryContainer : baseSurface,
-            colorScheme,
-            appearance!,
-          ),
-        );
-        return readableForeground(preferred, backdrop);
+        return tinted(states) ? highlighted : normal;
       });
     }
 
