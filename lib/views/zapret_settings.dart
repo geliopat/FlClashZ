@@ -27,7 +27,6 @@ class _ZapretSettingsViewState extends ConsumerState<ZapretSettingsView> {
   bool _updating = false;
   String? _error;
   String? _notice;
-  bool _updatingHelper = false;
 
   @override
   void initState() {
@@ -121,7 +120,7 @@ class _ZapretSettingsViewState extends ConsumerState<ZapretSettingsView> {
     });
     try {
       final result = await zapretListUpdater.update(l, canCommit: () =>
-          mounted && !_updatingHelper && !ref.read(safeModeProvider) &&
+          mounted && !ref.read(zapretHelperReinstallingProvider) && !ref.read(safeModeProvider) &&
           !ref.read(zapretControllerProvider).busy);
       if (!mounted) return;
       await _loadLists(select: _selected);
@@ -136,50 +135,6 @@ class _ZapretSettingsViewState extends ConsumerState<ZapretSettingsView> {
       if (mounted) setState(() => _updating = false);
     }
   }
-
-  Future<void> _updateHelperService() async {
-    if (_updatingHelper) return;
-    final l = AppLocalizations.of(context);
-    final confirmed = await showFloatingDialog<bool>(
-      context: context,
-      child: CommonDialog(
-        title: l.forkReinstallHelperQuestion,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(AppLocalizations.of(context).cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(AppLocalizations.of(context).confirm),
-          ),
-        ],
-        child: Text(l.forkReinstallHelperHint),
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    setState(() {
-      _updatingHelper = true;
-      _error = null;
-      _notice = null;
-    });
-    try {
-      await zapretListUpdater.edit(() =>
-          ref.read(zapretControllerProvider.notifier).updateHelperService());
-      if (!mounted) return;
-      setState(() {
-        _notice = l.forkHelperReinstalled;
-      });
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _error = error is HelperException ? error.message : error.toString();
-      });
-    } finally {
-      if (mounted) setState(() => _updatingHelper = false);
-    }
-  }
-
 
   Future<void> _showProtectionList(String title, List<String> entries) async {
     await showDialog<void>(
@@ -205,7 +160,8 @@ class _ZapretSettingsViewState extends ConsumerState<ZapretSettingsView> {
   @override
   Widget build(BuildContext context) {
     final zapret = ref.watch(zapretControllerProvider);
-    final listsBusy = _loading || _updating || _updatingHelper;
+    final helperReinstalling = ref.watch(zapretHelperReinstallingProvider);
+    final listsBusy = _loading || _updating || helperReinstalling;
     final sections = <Widget>[
       const ManagedSettingsHint(keys: {zapretStartSetting}),
       generateSection(
@@ -225,20 +181,6 @@ class _ZapretSettingsViewState extends ConsumerState<ZapretSettingsView> {
               ),
             ),
           ),
-            ListItem(
-              leading: const GlyphIcon(AppGlyphs.vpn),
-              title: Text(AppLocalizations.of(context).forkReinstallHelper),
-              subtitle: Text(AppLocalizations.of(context).forkReinstallHelperDesc),
-              trailing: _updatingHelper
-                  ? const SizedBox.square(
-                      dimension: 18,
-                      child: CommonCircleLoading(size: 18),
-                    )
-                  : null,
-              onTap: zapret.busy || _updatingHelper
-                  ? null
-                  : _updateHelperService,
-            ),
         ],
       ),
       const ListSectionGap(),
@@ -312,7 +254,7 @@ class _ZapretSettingsViewState extends ConsumerState<ZapretSettingsView> {
                 return '${item.filename} · ${item.entries}';
               },
               onChanged: (value) {
-                if (_loading || _updating || _updatingHelper) return;
+                if (_loading || _updating || ref.read(zapretHelperReinstallingProvider)) return;
                 if (value != _selected) unawaited(_selectList(value));
               },
             ),
