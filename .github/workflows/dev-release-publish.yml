@@ -1,0 +1,196 @@
+name: Publish verified Windows Dev candidate
+
+on:
+  push:
+    branches: [fix/interface-settings]
+    paths: ['.github/workflows/dev-release-publish.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: flclashz-dev-publish-v1.3.0
+  cancel-in-progress: false
+
+env:
+  TAG: v1.3.0-dev
+  CANDIDATE_SHA: '4f33104139c3eaf9b398080fd93659c9125149f9'
+  CANDIDATE_RUN: '47097296504'
+  CANDIDATE_ARTIFACT: '15714791662'
+  CANDIDATE_DIGEST: '7801d4b72516cbbb3d6f920c856558b25ad377c071129ff4e461f240b27c0adc'
+  PREFLIGHT_RUN: '47101724213'
+  PREFLIGHT_SHA: 'affef037395ff46c8bc62156497b0edaf63f4e6c'
+  MANIFEST_ARTIFACT: '15714149276'
+  MANIFEST_DIGEST: '68d9edf4d525cf3218b479b0c80512300c40f50f7f3430110c5dd33b7bae2476'
+  CORE_SHA: '011696b9b9d13bf6eda352036859f63fb81d7558aecd2ef21b67bd0e8c607563'
+  UPDATE_PIN: '+TapdmU2HmgjH7pUORc89ZJXUlhFQGHwuXEYIhg5wjk='
+
+jobs:
+  publish:
+    if: github.repository == 'geliopat/FlClashZ' && github.ref == 'refs/heads/fix/interface-settings' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publish-dev-1.3.0]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Confirm exact successful candidate and signed manifest job
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CANDIDATE_RUN" > "$RUNNER_TEMP/candidate-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREFLIGHT_RUN" > "$RUNNER_TEMP/preflight-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREFLIGHT_RUN/jobs" > "$RUNNER_TEMP/preflight-jobs.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$CANDIDATE_ARTIFACT" > "$RUNNER_TEMP/candidate-artifact.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$MANIFEST_ARTIFACT" > "$RUNNER_TEMP/manifest-artifact.json"
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/latest-before.json"
+          python3 - <<'PY'
+          import json, os, pathlib
+          p = pathlib.Path(os.environ["RUNNER_TEMP"])
+          def read(name): return json.loads((p/name).read_text())
+          candidate, preflight = read("candidate-run.json"), read("preflight-run.json")
+          assert candidate["conclusion"] == "success" and candidate["head_sha"] == os.environ["CANDIDATE_SHA"]
+          assert preflight["status"] == "completed" and preflight["head_sha"] == os.environ["PREFLIGHT_SHA"]
+          jobs = {j["name"]: j["conclusion"] for j in read("preflight-jobs.json")["jobs"]}
+          assert jobs.get("manifest") == "success"
+          # The owner explicitly approved the existing Stable unsigned-PE policy
+          # after inspection of the Authenticode report. No claim of PE signing.
+          assert jobs.get("authenticode") == "failure"
+          for name, run, sha, digest, aid in [
+              ("candidate-artifact.json", "CANDIDATE_RUN", "CANDIDATE_SHA", "CANDIDATE_DIGEST", "CANDIDATE_ARTIFACT"),
+              ("manifest-artifact.json", "PREFLIGHT_RUN", "PREFLIGHT_SHA", "MANIFEST_DIGEST", "MANIFEST_ARTIFACT"),
+          ]:
+              a = read(name)
+              assert str(a["id"]) == os.environ[aid]
+              assert str(a["workflow_run"]["id"]) == os.environ[run]
+              assert a["workflow_run"]["head_sha"] == os.environ[sha]
+              assert not a["expired"] and a["digest"] == "sha256:" + os.environ[digest]
+          latest = read("latest-before.json")
+          assert latest["tag_name"] == "v1.2.1" and not latest["draft"] and not latest["prerelease"]
+          PY
+      - name: Download original candidate and already signed manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$CANDIDATE_ARTIFACT/zip" > "$RUNNER_TEMP/candidate.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$MANIFEST_ARTIFACT/zip" > "$RUNNER_TEMP/manifest.zip"
+          echo "$CANDIDATE_DIGEST  $RUNNER_TEMP/candidate.zip" | sha256sum -c
+          echo "$MANIFEST_DIGEST  $RUNNER_TEMP/manifest.zip" | sha256sum -c
+          mkdir -p dist signed
+          unzip -q "$RUNNER_TEMP/candidate.zip" -d dist
+          unzip -q "$RUNNER_TEMP/manifest.zip" -d signed
+          test -s signed/manifest.json
+          cp signed/manifest.json dist/manifest.json
+      - name: Independently verify signed assets and unchanged Z6
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, hashlib, json, os, pathlib, subprocess, zipfile
+          d, p = pathlib.Path("dist"), pathlib.Path(os.environ["RUNNER_TEMP"])
+          names = {"FlClashZ-windows-amd64.zip", "FlClashZ-windows-amd64-setup.exe"}
+          assert {f.name for f in d.iterdir()} == names | {n+".sha256" for n in names} | {"candidate.json","manifest.json"}
+          c = json.loads((d/"candidate.json").read_text(encoding="utf-8-sig"))
+          assert c["source"] == os.environ["CANDIDATE_SHA"] and c["version"] == "1.3.0-dev"
+          assert c["core_sha256"] == os.environ["CORE_SHA"] and c["publication_authorized"] is False
+          assert {a["name"] for a in c["files"]} == names
+          assert len(c["authenticode"]) == 4 and all(s["status"] == "NotSigned" for s in c["authenticode"])
+          m = json.loads((d/"manifest.json").read_text())
+          assert m["version"] == os.environ["TAG"]
+          assets = sorted(m["assets"], key=lambda a:a["name"])
+          assert len(assets) == 2 and {a["name"] for a in assets} == names
+          for a in assets:
+              n = a["name"]
+              h = hashlib.sha256((d/n).read_bytes()).hexdigest()
+              assert h == a["sha256"] == next(x["sha256"] for x in c["files"] if x["name"] == n)
+              assert (d/(n+".sha256")).read_text().strip() == h + "  " + n
+              assert a["url"] == "https://github.com/" + os.environ["GITHUB_REPOSITORY"] + "/releases/download/" + os.environ["TAG"] + "/" + n
+          msg = "flclashx-update-manifest-v1\n" + m["version"] + "\n" + "".join(a["name"]+" "+a["sha256"]+"\n" for a in assets)
+          (p/"message").write_bytes(msg.encode())
+          (p/"signature").write_bytes(base64.b64decode(m["signature"], validate=True))
+          key = p/"public.der"
+          key.write_bytes(bytes.fromhex("302a300506032b6570032100") + base64.b64decode(os.environ["UPDATE_PIN"], validate=True))
+          subprocess.run(["openssl","pkeyutl","-verify","-pubin","-keyform","DER","-inkey",str(key),"-rawin","-in",str(p/"message"),"-sigfile",str(p/"signature")],check=True)
+          with zipfile.ZipFile(d/"FlClashZ-windows-amd64.zip") as z:
+              core = [n for n in z.namelist() if n.rsplit("/",1)[-1]=="FlClashCore.exe"]
+              assert len(core)==1
+              assert hashlib.sha256(z.read(core[0])).hexdigest()==os.environ["CORE_SHA"]
+          PY
+      - name: Create immutable Dev prerelease draft
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Refuse to overwrite any existing release or tag. API errors other
+          # than 404 also stop publication.
+          for endpoint in "releases/tags/$TAG" "git/ref/tags/$TAG"; do
+            code=$(curl -sS -o "$RUNNER_TEMP/exists.json" -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/$endpoint")
+            test "$code" = 404 || { echo "Refusing publication: $endpoint returned $code"; exit 1; }
+          done
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          ## FlClashZ 1.3.0-dev — предварительная версия
+
+          Сборка для ручной проверки Windows. Не является Stable-релизом.
+
+          - Интеграция применимых изменений upstream 0.5.10.
+          - Flowseal 2.0.0-rc2; сохранение пользовательских списков при обновлении.
+          - Исправлены запуск Helper и обновление при занятом WinDivert64.sys.
+          - Обновления интерфейса, материалов, настроек и управления провайдером.
+          - Используется неизменённое ядро Z6 из Stable 1.2.1.
+          - Windows CI: сборка, запуск, установка, обновление и удаление пройдены.
+          - Манифест обновления подписан Ed25519; SHA-256 файлов проверены.
+          - EXE не имеют подписи Authenticode, как в существующем Stable.
+          - Ручная проверка автозапуска VPN, материалов, интерфейса и работы после перезагрузки ещё необходима.
+
+          Кандидат: 4f33104139c3eaf9b398080fd93659c9125149f9
+          CI: 47097296504; проверка манифеста: 47101724213.
+          NOTES
+          gh release create "$TAG" \
+            dist/FlClashZ-windows-amd64.zip dist/FlClashZ-windows-amd64-setup.exe \
+            dist/FlClashZ-windows-amd64.zip.sha256 dist/FlClashZ-windows-amd64-setup.exe.sha256 \
+            dist/manifest.json \
+            --repo "$GITHUB_REPOSITORY" --target "$CANDIDATE_SHA" --title "FlClashZ $TAG" \
+            --notes-file "$RUNNER_TEMP/notes.md" --draft --prerelease --latest=false
+      - name: Check draft and publish without changing Latest
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,isPrerelease,targetCommitish,assets > "$RUNNER_TEMP/draft.json"
+          python3 - <<'PY'
+          import json, os, pathlib
+          r=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"draft.json").read_text())
+          assert r["tagName"]==os.environ["TAG"] and r["isDraft"] and r["isPrerelease"]
+          assert r["targetCommitish"]==os.environ["CANDIDATE_SHA"]
+          names={"FlClashZ-windows-amd64.zip","FlClashZ-windows-amd64-setup.exe"}
+          assert {a["name"] for a in r["assets"]}==names|{n+".sha256" for n in names}|{"manifest.json"}
+          for a in r["assets"]:
+              assert a["size"]==(pathlib.Path("dist")/a["name"]).stat().st_size
+          PY
+          # Download the draft assets via authenticated API and compare before publishing.
+          mkdir downloaded
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir downloaded
+          for file in downloaded/*; do cmp "$file" "dist/$(basename "$file")"; done
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease --latest=false
+      - name: Confirm published Dev and preserved Stable
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,isPrerelease,url > "$RUNNER_TEMP/published.json"
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/latest-after.json"
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" > "$RUNNER_TEMP/tag.json"
+          python3 - <<'PY'
+          import json, os, pathlib
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])
+          def read(n): return json.loads((p/n).read_text())
+          r,b,a,t=map(read,["published.json","latest-before.json","latest-after.json","tag.json"])
+          assert r["tagName"]==os.environ["TAG"] and r["isPrerelease"] and not r["isDraft"]
+          assert a["tag_name"]=="v1.2.1" and a["id"]==b["id"]
+          assert t["object"]["type"]=="commit" and t["object"]["sha"]==os.environ["CANDIDATE_SHA"]
+          print(r["url"])
+          PY
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern manifest.json --output "$RUNNER_TEMP/published-manifest.json"
+          cmp dist/manifest.json "$RUNNER_TEMP/published-manifest.json"
+          echo 'Dev published as prerelease; Stable v1.2.1 remains Latest; signed manifest verified.' >> "$GITHUB_STEP_SUMMARY"
