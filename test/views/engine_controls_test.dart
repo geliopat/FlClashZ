@@ -25,6 +25,41 @@ void main() {
       expect((zapret.center.dx - row.left) / row.width, closeTo(zapretControlCenterFraction, .001));
     }
   });
+  testWidgets('transparent engine controls adapt enabled text to their backdrop', (tester) async {
+    final appearance = decodeMaterialAppearance({
+      'button': {'effect': 'mica', 'opacity': 0.0, 'tint': 0.0},
+    });
+    for (final backdrop in [Colors.black, Colors.white]) {
+      await tester.pumpWidget(MaterialApp(
+        theme: ThemeData(
+          colorScheme: const ColorScheme.light().copyWith(
+            primary: const Color(0xFF888888),
+            onSurface: const Color(0xFF888888),
+          ),
+          extensions: [MaterialAppearanceTheme(appearance)],
+        ),
+        home: Scaffold(body: Center(child: PaneBackdropEstimate(
+          color: backdrop,
+          child: SizedBox(width: 600, child: EngineControlsLayout(
+            vpn: EngineControlButton(name: 'VPN', actionLabel: 'Start VPN',
+              running: false, elapsedMilliseconds: null, onPressed: () {}),
+            zapret: EngineControlButton(name: 'Zapret', actionLabel: 'Stop Zapret',
+              running: true, elapsedMilliseconds: 61000, onPressed: () {}),
+          )),
+        ))),
+      ));
+      await tester.pumpAndSettle();
+      for (final label in ['VPN', 'Zapret', '00:00:00', '00:01:01']) {
+        final finder = find.text(label);
+        final actualBackdrop = PaneBackdropEstimate.maybeOf(tester.element(finder))!;
+        expect(actualBackdrop, backdrop);
+        expect(foregroundContrast(tester.widget<Text>(finder).style!.color!, actualBackdrop),
+            greaterThanOrEqualTo(4.5));
+      }
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('both stopped and running use material and full clickable area', (tester) async {
     int toggles = 0;
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: Center(child: SizedBox(
