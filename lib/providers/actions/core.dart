@@ -117,6 +117,13 @@ class CoreAction extends _$CoreAction {
   // notice failure. No incompatible adapter can reach this point.
   Future<bool> _applyLifecycleResult(CoreLifecycleResult result) async {
     if (result.outcome == CoreLifecycleOutcome.superseded) {
+      // The desktop lifecycle settled a newer stop/close request without
+      // a running session. Do not leave the UI waiting for a connection
+      // that will never arrive. A newer CoreAction restart owns its state.
+      if (!_exiting && result.session == null &&
+          ref.read(coreStatusProvider) == CoreStatus.connecting) {
+        ref.read(coreStatusProvider.notifier).value = CoreStatus.disconnected;
+      }
       return false;
     }
     if (_exiting) return false;
