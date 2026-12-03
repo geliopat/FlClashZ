@@ -24,6 +24,8 @@ on:
       - 'lib/providers/material_appearance.dart'
       - 'lib/ui/card_surface.dart'
       - 'lib/ui/outer_shadow.dart'
+      - 'lib/providers/speed_test.dart'
+      - 'test/providers/speed_test_test.dart'
       - 'lib/ui/button.dart'
       - 'lib/ui/segmented_control.dart'
       - 'lib/views/dashboard/widgets/core_status_button.dart'
@@ -198,6 +200,8 @@ on:
       - 'lib/providers/material_appearance.dart'
       - 'lib/ui/card_surface.dart'
       - 'lib/ui/outer_shadow.dart'
+      - 'lib/providers/speed_test.dart'
+      - 'test/providers/speed_test_test.dart'
       - 'lib/ui/button.dart'
       - 'lib/ui/segmented_control.dart'
       - 'lib/views/dashboard/widgets/core_status_button.dart'
@@ -792,7 +796,7 @@ jobs:
         run: flutter test --timeout 2m test/ui/shared_tab_feedback_test.dart
 
   semantic-contrast-regressions:
-    if: ${{ github.event_name == 'push' && (contains(github.event.head_commit.message, '[semantic-contrast]') || contains(github.event.head_commit.message, '[traffic-palette]') || contains(github.event.head_commit.message, '[nested-contrast]') || contains(github.event.head_commit.message, '[clear-toolbar]') || contains(github.event.head_commit.message, '[provider-mode-setting]') || contains(github.event.head_commit.message, '[solid-card-contrast]') || contains(github.event.head_commit.message, '[snap-sheet-mouse]') || contains(github.event.head_commit.message, '[dock-mouse]') || contains(github.event.head_commit.message, '[zapret-result-material]') || contains(github.event.head_commit.message, '[card-shadow]') || contains(github.event.head_commit.message, '[menu-contrast]') || contains(github.event.head_commit.message, '[tonal-contrast]')) }}
+    if: ${{ github.event_name == 'push' && (contains(github.event.head_commit.message, '[semantic-contrast]') || contains(github.event.head_commit.message, '[traffic-palette]') || contains(github.event.head_commit.message, '[nested-contrast]') || contains(github.event.head_commit.message, '[clear-toolbar]') || contains(github.event.head_commit.message, '[provider-mode-setting]') || contains(github.event.head_commit.message, '[solid-card-contrast]') || contains(github.event.head_commit.message, '[snap-sheet-mouse]') || contains(github.event.head_commit.message, '[dock-mouse]') || contains(github.event.head_commit.message, '[zapret-result-material]') || contains(github.event.head_commit.message, '[card-shadow]') || contains(github.event.head_commit.message, '[menu-contrast]') || contains(github.event.head_commit.message, '[tonal-contrast]') || contains(github.event.head_commit.message, '[speed-settings]')) }}
     name: Semantic foreground contrast regressions
     runs-on: windows-2022
     timeout-minutes: 20
@@ -942,6 +946,10 @@ jobs:
           flutter test --timeout 2m test/ui/material_appearance_test.dart --plain-name "button material applies to a group and a labelled action"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Verify recovery of invalid saved speed test settings
+        if: ${{ contains(github.event.head_commit.message, '[speed-settings]') }}
+        run: flutter test --timeout 2m test/providers/speed_test_test.dart --plain-name "invalid stored speed settings recover without blocking valid edits"
+
   performance-sampler-syntax:
     if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[perf-sampler]') }}
     name: Windows performance sampler syntax
@@ -1047,7 +1055,7 @@ jobs:
         run: flutter test --timeout 2m --plain-name "compact group actions use independent button material" test/views/dashboard/proxy_groups_card_test.dart
 
   windows:
-    if: ${{ github.event_name != 'workflow_dispatch' && (github.event_name != 'push' || (!contains(github.event.head_commit.message, '[flowseal2]') && !contains(github.event.head_commit.message, '[startup]') && !contains(github.event.head_commit.message, '[settings-ownership]') && !contains(github.event.head_commit.message, '[component-updates]') && !contains(github.event.head_commit.message, '[about-page]') && !contains(github.event.head_commit.message, '[dashboard-groups]') && !contains(github.event.head_commit.message, '[settings-recovery]') && !contains(github.event.head_commit.message, '[network-stats]') && !contains(github.event.head_commit.message, '[list-performance]') && !contains(github.event.head_commit.message, '[visibility-glow]') && !contains(github.event.head_commit.message, '[semantic-contrast]') && !contains(github.event.head_commit.message, '[traffic-palette]') && !contains(github.event.head_commit.message, '[perf-sampler]') && !contains(github.event.head_commit.message, '[shared-tabs]') && !contains(github.event.head_commit.message, '[nested-contrast]') && !contains(github.event.head_commit.message, '[clear-toolbar]') && !contains(github.event.head_commit.message, '[provider-mode-setting]') && !contains(github.event.head_commit.message, '[solid-card-contrast]') && !contains(github.event.head_commit.message, '[snap-sheet-mouse]') && !contains(github.event.head_commit.message, '[dock-mouse]') && !contains(github.event.head_commit.message, '[zapret-result-material]') && !contains(github.event.head_commit.message, '[card-shadow]') && !contains(github.event.head_commit.message, '[menu-contrast]') && !contains(github.event.head_commit.message, '[tonal-contrast]') && !contains(github.event.head_commit.message, '[material-appearance]'))) }}
+    if: ${{ github.event_name != 'workflow_dispatch' && (github.event_name != 'push' || (!contains(github.event.head_commit.message, '[flowseal2]') && !contains(github.event.head_commit.message, '[startup]') && !contains(github.event.head_commit.message, '[settings-ownership]') && !contains(github.event.head_commit.message, '[component-updates]') && !contains(github.event.head_commit.message, '[about-page]') && !contains(github.event.head_commit.message, '[dashboard-groups]') && !contains(github.event.head_commit.message, '[settings-recovery]') && !contains(github.event.head_commit.message, '[network-stats]') && !contains(github.event.head_commit.message, '[list-performance]') && !contains(github.event.head_commit.message, '[visibility-glow]') && !contains(github.event.head_commit.message, '[semantic-contrast]') && !contains(github.event.head_commit.message, '[traffic-palette]') && !contains(github.event.head_commit.message, '[perf-sampler]') && !contains(github.event.head_commit.message, '[shared-tabs]') && !contains(github.event.head_commit.message, '[nested-contrast]') && !contains(github.event.head_commit.message, '[clear-toolbar]') && !contains(github.event.head_commit.message, '[provider-mode-setting]') && !contains(github.event.head_commit.message, '[solid-card-contrast]') && !contains(github.event.head_commit.message, '[snap-sheet-mouse]') && !contains(github.event.head_commit.message, '[dock-mouse]') && !contains(github.event.head_commit.message, '[zapret-result-material]') && !contains(github.event.head_commit.message, '[card-shadow]') && !contains(github.event.head_commit.message, '[menu-contrast]') && !contains(github.event.head_commit.message, '[tonal-contrast]') && !contains(github.event.head_commit.message, '[speed-settings]') && !contains(github.event.head_commit.message, '[material-appearance]'))) }}
     runs-on: windows-2022
     timeout-minutes: 20
     steps:
