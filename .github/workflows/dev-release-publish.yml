@@ -1,9 +1,6 @@
 name: Publish verified Windows Dev candidate
 
 on:
-  push:
-    branches: [fix/interface-settings]
-    paths: ['.github/workflows/dev-release-publish.yml']
   workflow_dispatch:
 
 permissions:
@@ -15,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  TAG: v1.3.0-dev
+  TAG: v1.3.1-dev
   CANDIDATE_SHA: '4f33104139c3eaf9b398080fd93659c9125149f9'
   CANDIDATE_RUN: '47097296504'
   CANDIDATE_ARTIFACT: '15714791662'
@@ -29,7 +26,7 @@ env:
 
 jobs:
   publish:
-    if: github.repository == 'geliopat/FlClashZ' && github.ref == 'refs/heads/fix/interface-settings' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publish-dev-1.3.0]'))
+    if: github.repository == 'geliopat/FlClashZ' && github.ref == 'refs/heads/fix/interface-settings' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publish-dev-1.3.1]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -95,7 +92,7 @@ jobs:
           names = {"FlClashZ-windows-amd64.zip", "FlClashZ-windows-amd64-setup.exe"}
           assert {f.name for f in d.iterdir()} == names | {n+".sha256" for n in names} | {"candidate.json","manifest.json"}
           c = json.loads((d/"candidate.json").read_text(encoding="utf-8-sig"))
-          assert c["source"] == os.environ["CANDIDATE_SHA"] and c["version"] == "1.3.0-dev"
+          assert c["source"] == os.environ["CANDIDATE_SHA"] and c["version"] == "1.3.1-dev"
           assert c["core_sha256"] == os.environ["CORE_SHA"] and c["publication_authorized"] is False
           assert {a["name"] for a in c["files"]} == names
           assert len(c["authenticode"]) == 4 and all(s["status"] == "NotSigned" for s in c["authenticode"])
@@ -131,7 +128,7 @@ jobs:
             test "$code" = 404 || { echo "Refusing publication: $endpoint returned $code"; exit 1; }
           done
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
-          ## FlClashZ 1.3.0-dev — предварительная версия
+          ## FlClashZ 1.3.1-dev — предварительная версия
 
           Сборка для ручной проверки Windows. Не является Stable-релизом.
 
