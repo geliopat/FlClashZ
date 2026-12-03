@@ -485,13 +485,41 @@ class TonalButtonTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    final appearance = grouped ? null : MaterialAppearanceTheme.of(context)?.pane(AppearanceSurface.button);
+    final configuredAppearance =
+        MaterialAppearanceTheme.of(context)?.pane(AppearanceSurface.button);
+    final appearance = grouped ? null : configuredAppearance;
     final goo = appearance == null && !grouped && GooSurface.of(context);
     final fill = grouped || goo || appearance != null
         ? Colors.transparent
         : context.raisedSurfaceLevel.colorOf(colorScheme);
     final foreground = colorScheme.onSurface;
     final disabledForeground = foreground.withValues(alpha: 0.38);
+    final baseSurface = context.raisedSurfaceLevel.colorOf(colorScheme);
+    final groupBackdrop = grouped && configuredAppearance != null &&
+            configuredAppearance.effect != MaterialEffect.none
+        ? PaneBackdropEstimate.maybeOf(context)
+        : null;
+    final activeMaterial = appearance != null &&
+        appearance.effect != MaterialEffect.none;
+    WidgetStateProperty<Color?>? materialForeground({
+      required Color preferred,
+      required bool Function(Set<WidgetState>) tinted,
+    }) {
+      if (!activeMaterial && groupBackdrop == null) return null;
+      return WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.disabled)) return disabledForeground;
+        final backdrop = groupBackdrop ?? composedPaneBackdrop(
+          context,
+          paneColor(
+            tinted(states) ? colorScheme.primaryContainer : baseSurface,
+            colorScheme,
+            appearance!,
+          ),
+        );
+        return readableForeground(preferred, backdrop);
+      });
+    }
+
     ButtonStyle? paneOf(bool Function(Set<WidgetState> states) tinted) {
       if (appearance != null) {
         return ButtonStyle(
@@ -535,12 +563,12 @@ class TonalButtonTheme extends StatelessWidget {
       ).merge(focusRingStyle(colorScheme, standsOff: standsOff));
     }
 
-    final iconPane = goo
-        ? GooSurface.buttonStyle
-        : paneOf((states) => states.contains(WidgetState.selected));
-    final filledPane = paneOf(
-      (states) => !states.contains(WidgetState.disabled),
-    );
+    bool iconTinted(Set<WidgetState> states) =>
+        states.contains(WidgetState.selected);
+    bool filledTinted(Set<WidgetState> states) =>
+        !states.contains(WidgetState.disabled);
+    final iconPane = goo ? GooSurface.buttonStyle : paneOf(iconTinted);
+    final filledPane = paneOf(filledTinted);
     final filledFeedback = feedback(filledPane, standsOff: !grouped);
     final themed = IconButtonTheme(
       data: IconButtonThemeData(
@@ -556,6 +584,11 @@ class TonalButtonTheme extends StatelessWidget {
             iconSize: size.icon,
             visualDensity: VisualDensity.standard,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+        ).copyWith(
+          foregroundColor: materialForeground(
+            preferred: foreground,
+            tinted: iconTinted,
           ),
         ),
       ),
@@ -576,6 +609,11 @@ class TonalButtonTheme extends StatelessWidget {
               shape: AppShape.full,
               visualDensity: VisualDensity.standard,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+          ).copyWith(
+            foregroundColor: materialForeground(
+              preferred: grouped ? foreground : colorScheme.onPrimaryContainer,
+              tinted: filledTinted,
             ),
           ),
         ),
