@@ -13,10 +13,10 @@ concurrency:
 
 env:
   TAG: v1.3.1-dev
-  CANDIDATE_SHA: '4f33104139c3eaf9b398080fd93659c9125149f9'
-  CANDIDATE_RUN: '47097296504'
-  CANDIDATE_ARTIFACT: '15714791662'
-  CANDIDATE_DIGEST: '7801d4b72516cbbb3d6f920c856558b25ad377c071129ff4e461f240b27c0adc'
+  CANDIDATE_SHA: 'c3e47f015d9b269f2047d4604e9afeeea558f3ab'
+  CANDIDATE_RUN: '47210125191'
+  CANDIDATE_ARTIFACT: '15777727305'
+  CANDIDATE_DIGEST: '079b0fa55b4338a7f6d21aaf8e9babae7895b2c313450047de1f52df4bc03b41'
   PREFLIGHT_RUN: '47101724213'
   PREFLIGHT_SHA: 'affef037395ff46c8bc62156497b0edaf63f4e6c'
   MANIFEST_ARTIFACT: '15714149276'
@@ -142,8 +142,8 @@ jobs:
           - EXE не имеют подписи Authenticode, как в существующем Stable.
           - Ручная проверка автозапуска VPN, материалов, интерфейса и работы после перезагрузки ещё необходима.
 
-          Кандидат: 4f33104139c3eaf9b398080fd93659c9125149f9
-          CI: 47097296504; проверка манифеста: 47101724213.
+          Кандидат: c3e47f015d9b269f2047d4604e9afeeea558f3ab
+          CI: 47210125191; проверка манифеста: 47101724213.
           NOTES
           gh release create "$TAG" \
             dist/FlClashZ-windows-amd64.zip dist/FlClashZ-windows-amd64-setup.exe \
