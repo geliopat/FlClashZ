@@ -65,9 +65,17 @@ void main() {
         }
       }))!;
       int redAt(int x, int y) => pixels.getUint8((y * 120 + x) * 4);
+      int greenAt(int x, int y) => pixels.getUint8((y * 120 + x) * 4 + 1);
       int blueAt(int x, int y) => pixels.getUint8((y * 120 + x) * 4 + 2);
-      expect(redAt(60, 50), 0);
-      expect(blueAt(60, 50), 255);
+      expect(
+        ui.Color.fromARGB(
+          255,
+          redAt(60, 50),
+          greenAt(60, 50),
+          blueAt(60, 50),
+        ),
+        Colors.blue,
+      );
       expect(redAt(5, 5), 255);
       expect(redAt(60, 75), lessThan(240));
       expect(tester.takeException(), isNull);

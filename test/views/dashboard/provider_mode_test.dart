@@ -271,8 +271,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  const logo = 
-
   const logo = 'https://assets.example.com/logo.png';
   final icon = File('assets/images/icon.png').absolute.path;
   bool fromFile(Widget widget) =>
