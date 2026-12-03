@@ -215,7 +215,16 @@ class SetupAction extends _$SetupAction {
     final appliedMd5 = startTime != null && startTime.isBeforeNow
         ? await preferences.getAppliedConfigMd5()
         : null;
-    if (!identical(_latestRunRequest, intent)) {
+    if (_exiting) return;
+    if (requestedRunning == false) {
+      // A stop issued before the service query is just as authoritative as
+      // one issued during it. Do not adopt a stale running service or let
+      // autoRun undo that stop when bootstrap eventually reaches initStatus.
+      globalState.needInitStatus = false;
+      await globalState.safeRun(() => applyProfile(force: true));
+      return;
+    }
+    if (!identical(_latestRunRequest, intent) || !globalState.needInitStatus) {
       await globalState.safeRun(() => applyProfile(force: true));
       return;
     }
