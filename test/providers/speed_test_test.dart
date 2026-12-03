@@ -110,6 +110,39 @@ void main() {
     expect(container.read(speedTestProvider).results, isEmpty);
   });
 
+  test('first speed test waits for persisted settings without cancelling itself', () async {
+    SharedPreferences.setMockInitialValues({
+      'speedTest.service': 'cachefly',
+      'speedTest.streams': 8,
+      'speedTest.seconds': 15,
+      'speedTest.maxMB': 50,
+      'speedTest.direction': 'download',
+    });
+    final core = _SpeedCore();
+    final requests = <ProxySpeedRequest>[];
+    when(() => core.speedTest(any())).thenAnswer((call) async {
+      requests.add(call.positionalArguments.single as ProxySpeedRequest);
+      return const ProxySpeedResult(download: 1);
+    });
+    final container = ProviderContainer(overrides: [
+      coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+      coreActionProvider.overrideWith(() => _SpeedCoreAction(false)),
+      currentProfileIdProvider.overrideWithBuild((_, _) => null),
+    ]);
+    addTearDown(container.dispose);
+    container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
+    final controller = container.read(speedTestProvider.notifier);
+    await controller.testProxy(const Proxy(name: 'Node', type: 'Vless'));
+    expect(requests, hasLength(1));
+    expect(requests.single.toJson(), containsPair('service', 'cachefly'));
+    expect(requests.single.toJson(), containsPair('streams', 8));
+    expect(requests.single.toJson(), containsPair('seconds', 15));
+    expect(requests.single.toJson(), containsPair('max-mb', 50));
+    expect(requests.single.toJson(), containsPair('direction', 'download'));
+    expect(container.read(speedTestProvider).results['Node']?.download, 1);
+    expect(container.read(speedTestProvider).busy, isFalse);
+  });
+
   test('speed options are transmitted to core without changing route name', () {
     const request = ProxySpeedRequest(proxyName: 'Balance', service: 'cachefly',
       streams: 8, seconds: 15, maxMB: 50, direction: 'download');
