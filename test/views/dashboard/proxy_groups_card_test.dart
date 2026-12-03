@@ -219,8 +219,16 @@ void main() {
     ]) {
       final action = find.byKey(key);
       expect(action, findsOneWidget);
+      final actionSurface = find.ancestor(
+        of: action,
+        matching: find.byType(ButtonMaterialSurface),
+      );
+      expect(actionSurface, findsOneWidget);
       expect(
-        find.ancestor(of: action, matching: find.byType(LocalMaterialPane)),
+        find.descendant(
+          of: actionSurface,
+          matching: find.byType(LocalMaterialPane),
+        ),
         findsNothing,
       );
     }

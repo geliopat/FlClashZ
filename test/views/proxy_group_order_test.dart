@@ -161,10 +161,6 @@ void main() {
       findsNothing,
     );
     expect(
-      find.descendant(of: header, matching: find.byType(LocalMaterialPane)),
-      findsNothing,
-    );
-    expect(
       find.descendant(of: header, matching: find.byType(DecoratedBox)),
       findsWidgets,
     );

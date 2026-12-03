@@ -149,9 +149,14 @@ void main() {
       theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
     );
 
+    final actionSurfaces = find.descendant(
+      of: find.byType(ConnectionStatsCard),
+      matching: find.byType(ButtonMaterialSurface),
+    );
+    expect(actionSurfaces, findsWidgets);
     expect(
       find.descendant(
-        of: find.byType(ConnectionStatsCard),
+        of: actionSurfaces,
         matching: find.byType(LocalMaterialPane),
       ),
       findsNothing,

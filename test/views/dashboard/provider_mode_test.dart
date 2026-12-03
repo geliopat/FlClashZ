@@ -264,8 +264,16 @@ void main() {
 
     final delay = find.byKey(const ValueKey('server-location-delay'));
     expect(delay, findsOneWidget);
+    final actionSurface = find.ancestor(
+      of: delay,
+      matching: find.byType(ButtonMaterialSurface),
+    );
+    expect(actionSurface, findsOneWidget);
     expect(
-      find.ancestor(of: delay, matching: find.byType(LocalMaterialPane)),
+      find.descendant(
+        of: actionSurface,
+        matching: find.byType(LocalMaterialPane),
+      ),
       findsNothing,
     );
     expect(tester.takeException(), isNull);

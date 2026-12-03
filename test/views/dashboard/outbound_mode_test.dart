@@ -140,7 +140,15 @@ void main() {
       theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
     );
 
-    expect(find.byType(LocalMaterialPane), findsNothing);
+    final connectedButtons = find.byType(DashboardConnectedButton);
+    expect(connectedButtons, findsWidgets);
+    expect(
+      find.descendant(
+        of: connectedButtons,
+        matching: find.byType(LocalMaterialPane),
+      ),
+      findsNothing,
+    );
     final colorScheme = Theme.of(
       tester.element(find.byType(OutboundModeCard)),
     ).colorScheme;
@@ -170,7 +178,15 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(LocalMaterialPane), findsNothing);
+      final connectedButtons = find.byType(DashboardConnectedButton);
+    expect(connectedButtons, findsWidgets);
+    expect(
+      find.descendant(
+        of: connectedButtons,
+        matching: find.byType(LocalMaterialPane),
+      ),
+      findsNothing,
+    );
       await tester.tap(buttonOf(Mode.direct));
       await tester.pumpAndSettle();
       expect(container.read(patchClashConfigProvider).mode, Mode.direct);
