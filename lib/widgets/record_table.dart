@@ -189,6 +189,19 @@ class _RecordTableFrameState<T> extends ConsumerState<RecordTableFrame<T>>
     with TableColumnWidthsMixin<RecordTableFrame<T>> {
   final _sorter = RecordSorter<T>();
   RecordSort? _sort;
+  bool? _sectionActive;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final active = SectionActivityScope.isActiveOf(context);
+    if (_sectionActive == true && !active) {
+      // Sorting is transient; saved column widths and the records themselves
+      // belong to the table and must survive a section switch.
+      _sort = null;
+    }
+    _sectionActive = active;
+  }
 
   @override
   String get tableId => widget.tableId;
