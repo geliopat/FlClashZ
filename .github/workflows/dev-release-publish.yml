@@ -17,10 +17,10 @@ env:
   CANDIDATE_RUN: '47210125191'
   CANDIDATE_ARTIFACT: '15777727305'
   CANDIDATE_DIGEST: '079b0fa55b4338a7f6d21aaf8e9babae7895b2c313450047de1f52df4bc03b41'
-  PREFLIGHT_RUN: '47101724213'
-  PREFLIGHT_SHA: 'affef037395ff46c8bc62156497b0edaf63f4e6c'
-  MANIFEST_ARTIFACT: '15714149276'
-  MANIFEST_DIGEST: '68d9edf4d525cf3218b479b0c80512300c40f50f7f3430110c5dd33b7bae2476'
+  PREFLIGHT_RUN: '47213207801'
+  PREFLIGHT_SHA: 'd55058f8edc9aa5ef7a0cab3cbc65fb0efeb0179'
+  MANIFEST_ARTIFACT: '15777366750'
+  MANIFEST_DIGEST: '46a9adcc19106507cc7bb3d57e6c4eff4b4580e467dedcc93276e1873ab36ebe'
   CORE_SHA: '011696b9b9d13bf6eda352036859f63fb81d7558aecd2ef21b67bd0e8c607563'
   UPDATE_PIN: '+TapdmU2HmgjH7pUORc89ZJXUlhFQGHwuXEYIhg5wjk='
 
@@ -143,7 +143,7 @@ jobs:
           - Ручная проверка автозапуска VPN, материалов, интерфейса и работы после перезагрузки ещё необходима.
 
           Кандидат: c3e47f015d9b269f2047d4604e9afeeea558f3ab
-          CI: 47210125191; проверка манифеста: 47101724213.
+          CI: 47210125191; проверка манифеста: 47213207801.
           NOTES
           gh release create "$TAG" \
             dist/FlClashZ-windows-amd64.zip dist/FlClashZ-windows-amd64-setup.exe \
