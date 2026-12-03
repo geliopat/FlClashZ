@@ -19,6 +19,24 @@ void main() {
     expect(parseFlexibleIpBody('{"success":false,"ip":"1.1.1.1"}'), isNull);
     expect(parseFlexibleIpBody('<html>1.1.1.1</html>'), isNull);
   });
+  test('automatic IP sources reject invalid addresses and explicit failures', () {
+    for (final (url, body) in [
+      ('http://ip-api.com/json', '{"query":"not-an-ip","countryCode":"US"}'),
+      ('https://ipinfo.io/json', '{"ip":"999.0.0.1","country":"DE"}'),
+      ('https://api.ipquery.io/?format=json', '{"ip":"","location":{"country_code":"GB"}}'),
+      ('https://api.seeip.org/geoip', '{"ip":"1.1.1.1","country_code":"US","success":false}'),
+      ('https://ident.me/json', '{"ip":"1.1.1.1","cc":"DE","error":true}'),
+      ('http://ip-api.com/json', '{"query":"1.1.1.1","countryCode":"US","status":"fail"}'),
+    ]) {
+      expect(parseOutboundIp(OutboundIpResult(url: url, body: body)), isNull,
+          reason: url);
+    }
+    expect(parseOutboundIp(const OutboundIpResult(
+      url: 'https://ipinfo.io/json',
+      body: '{"ip":"2001:db8::1","country":"DE"}',
+    )), const IpInfo(ip: '2001:db8::1', countryCode: 'DE'));
+  });
+
   setUpAll(() {
     registerFallbackValue(const ServiceCheckParams(timeout: 0));
     registerFallbackValue(const OutboundIpParams(timeout: 0));
