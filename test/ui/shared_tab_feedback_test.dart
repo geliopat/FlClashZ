@@ -238,8 +238,9 @@ void main() {
     // lands inside the viewport and its centre stays inside the clickable
     // viewport instead of being pushed past the clipped edge.
     expect(labelRect.right, lessThanOrEqualTo(viewport.right + 1));
+    final labelCenterX = (labelRect.left + labelRect.right) / 2;
     expect(
-      labelRect.center.x,
+      labelCenterX,
       allOf(
         greaterThanOrEqualTo(viewport.left),
         lessThanOrEqualTo(viewport.right),
