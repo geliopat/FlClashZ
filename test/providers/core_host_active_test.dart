@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:fl_clash/core/controller.dart';
+import 'package:fl_clash/core/desktop/model.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -46,6 +48,19 @@ void main() {
     globalState.container = container;
     addTearDown(container.dispose);
     container.listen(appVisibleProvider, (_, _) {});
+  });
+
+  test('superseded startup without a session clears the connecting status', () async {
+    when(() => core.start()).thenAnswer((_) async {
+      expect(container.read(coreStatusProvider), CoreStatus.connecting);
+      return const CoreLifecycleResult(
+        revision: 1,
+        outcome: CoreLifecycleOutcome.superseded,
+      );
+    });
+    await container.read(coreActionProvider.notifier).startCore();
+    expect(container.read(coreStatusProvider), CoreStatus.disconnected);
+    verifyNever(() => core.init(any()));
   });
 
   test('a core that starts behind a hidden app is told so', () async {
