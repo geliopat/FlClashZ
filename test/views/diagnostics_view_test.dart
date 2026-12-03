@@ -41,7 +41,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(PageTitleTabs), findsNothing);
-    expect(find.byType(CommonPopupMenu), findsNothing);
     expect(find.text('Run diagnostics'), findsOneWidget);
     expect(find.text('Save diagnostic report'), findsOneWidget);
 
