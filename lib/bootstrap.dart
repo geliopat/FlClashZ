@@ -185,6 +185,11 @@ class Bootstrap {
     await common.autoCheckUpdate();
   }
 
+  void _startStartupDiagnostics() {
+    if (!system.isWindows) return;
+    unawaited(_container.read(appDiagnosticsProvider.notifier).run());
+  }
+
   Future<void> _initApp() async {
     unawaited(_container.read(systemActionProvider.notifier).updateTray());
     // A menu bar app waits in the status item for a click.
@@ -239,6 +244,7 @@ class Bootstrap {
         // start either engine using an unverified service.
         _container.read(initProvider.notifier).value = true;
         await bootGuard.markRunning();
+        _startStartupDiagnostics();
         return;
       }
     }
@@ -251,6 +257,7 @@ class Bootstrap {
           level: LogLevel.warning);
       _container.read(initProvider.notifier).value = true;
       await bootGuard.markRunning();
+      _startStartupDiagnostics();
       return;
     }
     if (!_bootDecision.isDegraded) {
@@ -266,6 +273,7 @@ class Bootstrap {
     final resources = _container.read(resourcesActionProvider.notifier);
     unawaited(resources.autoUpdate());
     await bootGuard.markRunning();
+    _startStartupDiagnostics();
     unawaited(_container.read(locationPermissionsProvider.notifier).refresh());
   }
 
