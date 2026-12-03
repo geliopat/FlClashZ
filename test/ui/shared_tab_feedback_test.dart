@@ -191,7 +191,7 @@ void main() {
               child: SegmentedControl<String>(
                 segments: const [
                   ('system', 'Следовать системным настройкам'),
-                  ('custom', 'Пользовательская настройка'),
+                  ('custom', 'Пользовательский режим'),
                 ],
                 value: selected,
                 onChanged: (value) => setState(() => selected = value),
@@ -210,7 +210,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final viewport = tester.getRect(scrollView);
-    final finalLabel = find.text('Пользовательская настройка');
+    final finalLabel = find.text('Пользовательский режим');
     final labelRect = tester.getRect(finalLabel);
     expect(labelRect.left, greaterThanOrEqualTo(viewport.left - 1));
     expect(labelRect.right, lessThanOrEqualTo(viewport.right + 1));
