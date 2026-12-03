@@ -165,6 +165,49 @@ void main() {
     expect(container.read(zapretControllerProvider).running, isFalse);
   }, skip: !Platform.isWindows);
 
+  test('Windows startup watchdog preserves pending autoRun unless stopped', () async {
+    await mockPreferences();
+    final events = <String>[];
+    final zapret = _Zapret(events);
+    final container = ProviderContainer(overrides: [
+      trafficHistoryProvider.overrideWith((ref) => TrafficHistory(persist: false)),
+      profilesProvider.overrideWith(TestProfiles.new),
+      setupActionProvider.overrideWith(() => _Setup(events)),
+      commonActionProvider.overrideWith(TestCommonAction.new),
+      coreActionProvider.overrideWith(() => _Core(events)),
+      zapretControllerProvider.overrideWith(() => zapret),
+      safeModeProvider.overrideWithValue(false),
+    ]);
+    globalState.container = container;
+    final previousNeedInit = globalState.needInitStatus;
+    addTearDown(() => globalState.needInitStatus = previousNeedInit);
+    addTearDown(container.dispose);
+    globalState.needInitStatus = true;
+    container.read(appSettingProvider.notifier).update(
+      (state) => state.copyWith(autoRun: true),
+    );
+    final core = container.read(coreActionProvider.notifier);
+    final setup = container.read(setupActionProvider.notifier);
+    expect(setup.requestedRunning, isNull);
+    expect(container.read(initProvider), isFalse);
+
+    await core.restartAfterCrash('simulated startup crash');
+    expect(events, containsAllInOrder([
+      'mihomo:process:restart', 'mihomo:init', 'mihomo:listener:true',
+    ]));
+    expect(container.read(isStartProvider), isTrue);
+    expect(globalState.needInitStatus, isFalse);
+
+    await setup.setRunning(false);
+    events.clear();
+    globalState.needInitStatus = true;
+    await core.restartAfterCrash('simulated startup crash after explicit stop');
+    expect(events, contains('mihomo:process:restart'));
+    expect(events, isNot(contains('mihomo:listener:true')));
+    expect(container.read(isStartProvider), isFalse);
+    await crashFileLogger.flush();
+  }, skip: !Platform.isWindows);
+
   test('Windows stop during Helper preflight supersedes restart restoration', () async {
     await mockPreferences();
     final events = <String>[];
