@@ -2107,7 +2107,19 @@ class _CommonPopupMenuState extends State<CommonPopupMenu>
     final colorScheme = context.colorScheme;
     final enabled = onTap != null;
     final color = item.danger ? colorScheme.error : colorScheme.onSurface;
-    final foregroundColor = enabled ? color : color.opacity30;
+    final backdrop = _menuAppearanceIsActive(context)
+        ? PaneBackdropEstimate.maybeOf(context)
+        : null;
+    final foregroundColor = !enabled
+        ? color.opacity30
+        : backdrop == null
+        ? color
+        : readableForeground(color, backdrop);
+    final subtitleColor = !enabled
+        ? colorScheme.onSurfaceVariant.opacity30
+        : backdrop == null
+        ? colorScheme.onSurfaceVariant
+        : readableForeground(colorScheme.onSurfaceVariant, backdrop);
     Widget? arrow;
     if (item.subItems.isNotEmpty) {
       arrow = GlyphIcon(
@@ -2170,9 +2182,7 @@ class _CommonPopupMenuState extends State<CommonPopupMenu>
                         style: AppTextStyle.footnote
                             .of(context)
                             .copyWith(
-                              color: enabled
-                                  ? colorScheme.onSurfaceVariant
-                                  : colorScheme.onSurfaceVariant.opacity30,
+                              color: subtitleColor,
                             ),
                       ),
                   ],
@@ -2230,6 +2240,10 @@ class _CommonPopupMenuState extends State<CommonPopupMenu>
   }
 
   Widget _buildSectionTitle(BuildContext context, String title) {
+    final preferred = context.colorScheme.onSurfaceVariant;
+    final backdrop = _menuAppearanceIsActive(context)
+        ? PaneBackdropEstimate.maybeOf(context)
+        : null;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 2),
       child: Semantics(
@@ -2240,7 +2254,11 @@ class _CommonPopupMenuState extends State<CommonPopupMenu>
           overflow: TextOverflow.ellipsis,
           style: AppTextStyle.footnote
               .of(context)
-              .copyWith(color: context.colorScheme.onSurfaceVariant),
+              .copyWith(
+                color: backdrop == null
+                    ? preferred
+                    : readableForeground(preferred, backdrop),
+              ),
         ),
       ),
     );
@@ -2406,19 +2424,21 @@ class _CommonPopupMenuState extends State<CommonPopupMenu>
                 type: MaterialType.transparency,
                 child: Padding(
                   padding: const EdgeInsets.all(_cardInset),
-                  child: _buildsLazily(level)
-                      ? _buildLazyContent(context, level)
-                      : SingleChildScrollView(
-                          physics: const ClampingScrollPhysics(),
-                          child: IntrinsicWidth(
-                            child: _buildContent(
-                              context,
-                              level,
-                              active: !receding,
-                              covered: covered,
+                  child: Builder(
+                    builder: (paneContext) => _buildsLazily(level)
+                        ? _buildLazyContent(paneContext, level)
+                        : SingleChildScrollView(
+                            physics: const ClampingScrollPhysics(),
+                            child: IntrinsicWidth(
+                              child: _buildContent(
+                                paneContext,
+                                level,
+                                active: !receding,
+                                covered: covered,
+                              ),
                             ),
                           ),
-                        ),
+                  ),
                 ),
               ),
             ),
@@ -2730,12 +2750,7 @@ class _RenderPopupMenuCard extends RenderProxyBox {
       if (_fill.a == 1) {
         paintSurfaceShadows(canvas, rect.shift(offset), corners, _shadows);
       } else {
-        for (final shadow in _shadows) {
-          canvas.drawRSuperellipse(
-            corners.toRSuperellipse(rect.shift(offset + shadow.offset)),
-            shadow.toPaint(),
-          );
-        }
+        paintOuterShadows(canvas, rect.shift(offset), corners, _shadows);
       }
       canvas.drawPath(shape.shift(offset), Paint()..color = _fill);
     }
