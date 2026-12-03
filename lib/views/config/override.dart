@@ -598,7 +598,7 @@ class OverrideView<K extends OverrideKey, M> extends ConsumerWidget {
     }
     try {
       spec.target.update(ref, (state) {
-        final listed = quickEdit.applyOverrideYaml(state.model, raw).keys;
+        final original = quickEdit.applyOverrideYaml(state.model, raw);
         final next = readRelaxed(
           content,
           quickEdit.schema,
@@ -610,10 +610,21 @@ class OverrideView<K extends OverrideKey, M> extends ConsumerWidget {
               quickEdit.overrideYaml(next.model, next.keys),
             )
             .keys;
-        return spec.withoutKeys((
-          model: next.model,
-          keys: {...next.keys, ...state.keys.difference(listed)},
-        ), listed.difference(stillSet));
+        final removed = original.keys.difference(stillSet);
+        // Merge only keys changed in this editor. Reapplying its entire
+        // opening snapshot would overwrite unrelated, more recent edits.
+        var model = state.model;
+        final keys = {...state.keys};
+        for (final key in next.keys.difference(removed)) {
+          if (original.keys.contains(key) &&
+              quickEdit.overrideYaml(original.model, {key}) ==
+                  quickEdit.overrideYaml(next.model, {key})) {
+            continue;
+          }
+          model = spec.fieldOf(key).reset(model, next.model);
+          keys.add(key);
+        }
+        return spec.withoutKeys((model: model, keys: keys), removed);
       });
       return true;
     } catch (error) {
