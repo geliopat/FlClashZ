@@ -116,4 +116,7 @@ void main() {
 class _RunningZapret extends ZapretController {
   @override
   ZapretState build() => const ZapretState(available: true, running: true);
+
+  @override
+  Future<void> refresh() async {}
 }
