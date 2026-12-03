@@ -37,20 +37,22 @@ const _everyCard = [
 ];
 
 void main() {
-  test('adaptive dashboard shares width and fits at most two columns', () {
+  test('adaptive dashboard fills available width across one to three columns', () {
     expect(adaptiveDashboardSize(available: 300, preferred: 400, gap: 16),
       (width: 300.0, columns: 1));
     expect(adaptiveDashboardSize(available: 815, preferred: 400, gap: 16),
-      (width: 400.0, columns: 1));
+      (width: 815.0, columns: 1));
     expect(adaptiveDashboardSize(available: 816, preferred: 400, gap: 16),
       (width: 400.0, columns: 2));
+    expect(adaptiveDashboardSize(available: 1232, preferred: 400, gap: 16),
+      (width: 400.0, columns: 3));
     expect(adaptiveDashboardSize(available: 2000, preferred: 400, gap: 16),
-      (width: 400.0, columns: 2));
+      (width: 656.0, columns: 3));
   });
 
-  testWidgets('adaptive columns do not reserve height for neighboring cards', (tester) async {
-    const heights = [180.0, 40.0, 60.0, 50.0];
-    final keys = List.generate(4, (_) => GlobalKey());
+  testWidgets('adaptive columns preserve saved order and independent natural heights at one to three columns', (tester) async {
+    const heights = [180.0, 40.0, 60.0, 50.0, 70.0, 90.0];
+    final keys = List.generate(heights.length, (_) => GlobalKey());
     Widget frame(int columns) => MaterialApp(
       home: Center(
         child: AdaptiveDashboardColumns(
@@ -64,13 +66,25 @@ void main() {
         ),
       ),
     );
-    await tester.pumpWidget(frame(2));
     Rect rect(int i) => tester.getRect(find.byKey(keys[i]));
+    final elements = [for (final key in keys) key.currentContext];
+
+    await tester.pumpWidget(frame(3));
+    expect(rect(0).top, rect(1).top);
+    expect(rect(1).top, rect(2).top);
+    expect(rect(3).top, rect(0).bottom + 12);
+    expect(rect(4).top, rect(1).bottom + 12);
+    expect(rect(5).top, rect(2).bottom + 12);
+    expect(rect(4).top, lessThan(rect(3).top));
+    expect(rect(5).top, lessThan(rect(3).top));
+
+    await tester.pumpWidget(frame(2));
     expect(rect(0).top, rect(1).top);
     expect(rect(2).top, rect(0).bottom + 12);
     expect(rect(3).top, rect(1).bottom + 12);
-    expect(rect(3).top, lessThan(rect(2).top));
-    final elements = [for (final key in keys) key.currentContext];
+    expect(rect(4).top, rect(2).bottom + 12);
+    expect(rect(5).top, rect(3).bottom + 12);
+
     await tester.pumpWidget(frame(1));
     for (var i = 0; i < heights.length; i++) {
       expect(keys[i].currentContext, same(elements[i]));
@@ -188,19 +202,35 @@ void main() {
 
   testWidgets('Windows adaptive dashboard keeps common widths and card order on resize', (tester) async {
     seedGroups(2);
-    await pumpDashboard(tester, const Size(1320, 900), platform: SupportPlatform.Windows);
+    await pumpDashboard(tester, const Size(1440, 900), platform: SupportPlatform.Windows);
     final wideStatus = rectOf(tester, CurrentOutboundCard);
     final wideSpeed = rectOf(tester, NetworkSpeedCard);
+    final wideMode = rectOf(tester, OutboundModeCard);
     expect(wideStatus.width, closeTo(wideSpeed.width, .01));
+    expect(wideStatus.width, closeTo(wideMode.width, .01));
     expect(wideStatus.top, closeTo(wideSpeed.top, .01));
+    expect(wideStatus.top, closeTo(wideMode.top, .01));
     expect(wideStatus.left, lessThan(wideSpeed.left));
+    expect(wideSpeed.left, lessThan(wideMode.left));
     expect(find.byType(CompactServerGroupsCard), findsOneWidget);
+
+    await pumpDashboard(tester, const Size(1320, 900), platform: SupportPlatform.Windows);
+    final mediumStatus = rectOf(tester, CurrentOutboundCard);
+    final mediumSpeed = rectOf(tester, NetworkSpeedCard);
+    final mediumMode = rectOf(tester, OutboundModeCard);
+    expect(mediumStatus.width, closeTo(mediumSpeed.width, .01));
+    expect(mediumStatus.top, closeTo(mediumSpeed.top, .01));
+    expect(mediumMode.top, greaterThan(mediumStatus.top));
+
     await pumpDashboard(tester, const Size(500, 900), platform: SupportPlatform.Windows);
     final narrowStatus = rectOf(tester, CurrentOutboundCard);
     final narrowSpeed = rectOf(tester, NetworkSpeedCard);
+    final narrowMode = rectOf(tester, OutboundModeCard);
     expect(narrowStatus.width, closeTo(narrowSpeed.width, .01));
+    expect(narrowStatus.width, closeTo(narrowMode.width, .01));
     expect(narrowStatus.left, closeTo(narrowSpeed.left, .01));
     expect(narrowStatus.top, lessThan(narrowSpeed.top));
+    expect(narrowSpeed.top, lessThan(narrowMode.top));
     expect(tester.takeException(), isNull);
     await teardown(tester);
   });

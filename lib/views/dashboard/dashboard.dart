@@ -417,7 +417,6 @@ class _AdaptiveCards extends ConsumerWidget {
     final labelStyle = AppTextStyle.custom(context, size: 14, leading: 18);
     try {
       for (final label in labels) {
-        if (preferred >= 640 * scale) break;
         if (label.isEmpty) continue;
         painter.text = TextSpan(text: label, style: labelStyle);
         painter.layout();
@@ -426,7 +425,6 @@ class _AdaptiveCards extends ConsumerWidget {
     } finally {
       painter.dispose();
     }
-    preferred = math.min(preferred, 640 * scale);
     return LayoutBuilder(builder: (context, constraints) {
       final size = adaptiveDashboardSize(available: constraints.maxWidth,
         preferred: preferred, gap: gap);

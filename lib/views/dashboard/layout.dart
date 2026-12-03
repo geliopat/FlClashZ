@@ -63,17 +63,21 @@ class DashboardDensityScope extends InheritedWidget {
 }
 
 
-/// A shared content-driven preferred width, capped to keep long labels from
-/// expanding the entire dashboard indefinitely. A narrow window may shrink
-/// below the preferred width; two columns are used only when both fit.
+/// Fill the available content width with up to three evenly sized columns.
+/// [preferred] is the minimum useful width for deciding when another column
+/// fits; it is not a maximum width for the cards.
 ({double width, int columns}) adaptiveDashboardSize({
   required double available,
   required double preferred,
   required double gap,
 }) {
   final room = math.max(0.0, available);
-  final width = math.min(room, preferred);
-  return (width: width, columns: room >= preferred * 2 + gap ? 2 : 1);
+  final columns = math.min(
+    3,
+    math.max(1, ((room + gap) / (preferred + gap)).floor()),
+  );
+  final width = math.max(0.0, (room - gap * (columns - 1)) / columns);
+  return (width: width, columns: columns);
 }
 
 class AdaptiveDashboardScope extends InheritedWidget {
@@ -96,7 +100,7 @@ class AdaptiveDashboardColumns extends StatelessWidget {
     required this.columns,
     required this.gap,
     required this.children,
-  }) : assert(columns == 1 || columns == 2);
+  }) : assert(columns >= 1 && columns <= 3);
 
   final double width;
   final int columns;
