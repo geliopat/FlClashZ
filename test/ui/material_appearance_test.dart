@@ -622,6 +622,47 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('transparent segmented controls keep unselected labels readable', (tester) async {
+    final appearance = decodeMaterialAppearance({
+      'button': {'effect': 'mica', 'opacity': 0},
+    });
+    final scheme = const ColorScheme.light();
+    var selected = 'one';
+    for (final backdrop in [Colors.black, Colors.white]) {
+      await tester.pumpWidget(MaterialApp(
+        theme: ThemeData(
+          colorScheme: scheme,
+          extensions: [MaterialAppearanceTheme(appearance)],
+        ),
+        home: Scaffold(
+          body: PaneBackdropEstimate(
+            color: backdrop,
+            child: StatefulBuilder(
+              builder: (context, setState) => SegmentedControl<String>(
+                segments: const [('one', 'One'), ('two', 'Two')],
+                value: selected,
+                onChanged: (value) => setState(() => selected = value),
+              ),
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      void verify(String label, Color background) {
+        final finder = find.text(label);
+        final foreground = DefaultTextStyle.of(tester.element(finder)).style.color!;
+        expect(foregroundContrast(foreground, background), greaterThanOrEqualTo(4.5));
+      }
+      verify(selected == 'one' ? 'Two' : 'One', backdrop);
+      verify(selected == 'one' ? 'One' : 'Two', scheme.primary);
+      await tester.tap(find.text(selected == 'one' ? 'Two' : 'One'));
+      await tester.pumpAndSettle();
+      verify(selected == 'one' ? 'Two' : 'One', backdrop);
+      verify(selected == 'one' ? 'One' : 'Two', scheme.primary);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('nested translucent button foreground matches its parent pane', (tester) async {
     final appearance = decodeMaterialAppearance({
       'button': {'effect': 'acrylic', 'opacity': 0, 'blur': 8},
