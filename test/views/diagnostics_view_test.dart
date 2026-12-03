@@ -100,13 +100,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Restart Zapret'), findsOneWidget);
-      expect(find.text('Start with Mihomo'), findsOneWidget);
-      expect(find.text('Excluded IPs'), findsOneWidget);
+      expect(find.text('Start Zapret with Mihomo'), findsOneWidget);
+      expect(find.text('Excluded IPs and subnets'), findsOneWidget);
       expect(find.text('Excluded domains'), findsOneWidget);
       expect(find.text('Zapret lists'), findsOneWidget);
 
       final restart = tester.getTopLeft(find.text('Restart Zapret'));
-      final autostart = tester.getTopLeft(find.text('Start with Mihomo'));
+      final autostart = tester.getTopLeft(find.text('Start Zapret with Mihomo'));
       expect(autostart.dy, greaterThan(restart.dy));
       expect(tester.takeException(), isNull);
     },

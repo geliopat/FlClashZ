@@ -102,7 +102,6 @@ void main() {
       if (Platform.isWindows) ...[
         PageLabel.resources,
         PageLabel.zapret,
-        PageLabel.zapretLogs,
         PageLabel.serviceJournal,
       ],
     });
@@ -135,6 +134,10 @@ void main() {
 
     for (final shown in ['Language', 'Theme', 'General', 'About']) {
       expect(find.text(shown), findsOneWidget, reason: shown);
+    }
+    expect(find.text('Zapret'), findsNothing);
+    if (Platform.isWindows) {
+      expect(find.text('Diagnostics'), findsOneWidget);
     }
     for (final hidden in [
       'Backup and restore',
