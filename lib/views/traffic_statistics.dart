@@ -8,6 +8,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/network_palette.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/title_tabs.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -100,6 +101,23 @@ class _TrafficStatisticsViewState extends ConsumerState<TrafficStatisticsView> {
       backAction: widget.onBack,
       titleWidget: PageTitleTabs(labels: labels, selectedIndex: _tab,
         onSelected: (index) => setState(() => _tab = index)),
+      actions: [
+        if (_tab == 3)
+          ValueListenableBuilder<int>(
+            valueListenable: history.revision,
+            builder: (context, _, _) => TonalButtonTheme(
+              child: AppBarActionButton(
+                data: IconButtonData(
+                  glyph: AppGlyphs.clearAll,
+                  tooltip: ru ? 'Очистить историю' : 'Clear history',
+                  onPressed: history.loaded
+                      ? () => _clear(context, history, ru)
+                      : null,
+                ),
+              ),
+            ),
+          ),
+      ],
       body: ListView(
         key: ValueKey('traffic-tab-$_tab'),
         padding: EdgeInsets.fromLTRB(16, context.appBarInset + 16, 16, 24 + context.bottomInset),
@@ -154,8 +172,6 @@ class _TrafficStatisticsViewState extends ConsumerState<TrafficStatisticsView> {
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   TextButton(onPressed: history.loaded ? () => _export(context, history) : null,
                     child: Text(ru ? 'Экспорт CSV' : 'Export CSV')),
-                  TextButton(onPressed: history.loaded ? () => _clear(context, history, ru) : null,
-                    child: Text(ru ? 'Очистить историю' : 'Clear history')),
                 ]),
               ])),
               if (_tab == 1 || _tab == 2)

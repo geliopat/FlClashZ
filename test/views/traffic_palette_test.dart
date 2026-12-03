@@ -1,5 +1,7 @@
 import 'package:fl_clash/common/traffic_history.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/ui/scaffold.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
@@ -18,6 +20,63 @@ import '../helpers/test_profiles.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('traffic history clears only from the toolbar after confirmation',
+      (tester) async {
+    final history = TrafficHistory(persist: false);
+    final container = ProviderContainer(overrides: [
+      profilesProvider.overrideWith(TestProfiles.new),
+      trafficHistoryProvider.overrideWithValue(history),
+    ]);
+    addTearDown(container.dispose);
+    addTearDown(history.dispose);
+    globalState.container = container;
+    await history.load();
+    final now = DateTime.now();
+    history.window.record(now, all: const Traffic(up: 100, down: 200));
+    expect(history.window.daily(now), isNotEmpty);
+    final session = container.read(totalTrafficProvider);
+    const size = Size(1400, 1000);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    container.read(viewSizeProvider.notifier).value = size;
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TestApp(
+          child: TrafficStatisticsView(onBack: () {}),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Clear history'), findsNothing);
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+    final clear = find.byTooltip('Clear history');
+    expect(clear, findsOneWidget);
+    expect(find.text('Clear history'), findsNothing);
+    expect(find.ancestor(
+      of: clear, matching: find.byType(AppBarActionButton),
+    ), findsOneWidget);
+    await tester.tap(clear);
+    await tester.pumpAndSettle();
+    expect(find.text('Clear traffic history?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(history.window.daily(now), isNotEmpty);
+    await tester.tap(clear);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Clear'));
+    await tester.pumpAndSettle();
+    expect(history.window.daily(now), isEmpty);
+    expect(container.read(totalTrafficProvider), session);
+    expect(find.text('Export CSV'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
 
   testWidgets('traffic colours resolve inside their painted card and block',
       (tester) async {
