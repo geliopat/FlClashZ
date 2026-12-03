@@ -1,6 +1,5 @@
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/l10n/l10n.dart';
-import 'package:fl_clash/models/managed_settings.dart';
 import 'dart:async';
 import 'package:fl_clash/providers/zapret_list_updater.dart';
 import 'package:fl_clash/core/desktop/helper_client.dart';
@@ -11,14 +10,14 @@ import 'package:fl_clash/pages/editor.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class ZapretSettingsView extends ConsumerStatefulWidget {
-  const ZapretSettingsView({super.key});
+class ZapretSettingsSections extends ConsumerStatefulWidget {
+  const ZapretSettingsSections({super.key});
 
   @override
-  ConsumerState<ZapretSettingsView> createState() => _ZapretSettingsViewState();
+  ConsumerState<ZapretSettingsSections> createState() => _ZapretSettingsSectionsState();
 }
 
-class _ZapretSettingsViewState extends ConsumerState<ZapretSettingsView> {
+class _ZapretSettingsSectionsState extends ConsumerState<ZapretSettingsSections> {
   final _editor = TextEditingController();
   List<HelperZapretListInfo> _lists = const [];
   String? _selected;
@@ -207,24 +206,9 @@ class _ZapretSettingsViewState extends ConsumerState<ZapretSettingsView> {
     final zapret = ref.watch(zapretControllerProvider);
     final listsBusy = _loading || _updating || _updatingHelper;
     final sections = <Widget>[
-      const ManagedSettingsHint(keys: {zapretStartSetting}),
       generateSection(
         title: AppLocalizations.of(context).forkHelperService,
         items: [
-          ManagedSetting(
-            settingKey: zapretStartSetting,
-            onTakenOver: zapret.busy ? null : () => ref
-                .read(zapretControllerProvider.notifier)
-                .setStartWithMihomo(!zapret.startWithMihomo),
-            child: ListItem(
-              title: Text(AppLocalizations.of(context).forkStartWithMihomo),
-              subtitle: Text(AppLocalizations.of(context).forkStopWithMihomo),
-              trailing: Switch(
-                value: zapret.startWithMihomo,
-                onChanged: zapret.busy ? null : ref.read(zapretControllerProvider.notifier).setStartWithMihomo,
-              ),
-            ),
-          ),
             ListItem(
               leading: const GlyphIcon(AppGlyphs.vpn),
               title: Text(AppLocalizations.of(context).forkReinstallHelper),
@@ -381,15 +365,10 @@ class _ZapretSettingsViewState extends ConsumerState<ZapretSettingsView> {
       ),
     ];
 
-    return CommonScaffold(
-      title: 'Zapret',
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(
-          top: context.sectionsTopPadding,
-          bottom: 16 + context.bottomInset,
-        ),
-        children: sections,
-      ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: sections,
     );
   }
 }
