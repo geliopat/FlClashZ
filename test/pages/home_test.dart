@@ -1215,6 +1215,83 @@ void main() {
     expect(find.byType(TextField), findsNothing);
   });
 
+  testWidgets('section exit resets scroll without unloading the page', (
+    tester,
+  ) async {
+    const size = Size(1200, 800);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final normal = ScrollController();
+    final reverse = ScrollController();
+    addTearDown(normal.dispose);
+    addTearDown(reverse.dispose);
+    final container = ProviderContainer(overrides: [
+      navigationItemsStateProvider.overrideWithValue(NavigationItemsState(
+        value: [
+          NavigationItem(
+            glyph: AppGlyphs.dashboard,
+            label: PageLabel.dashboard,
+            builder: (_) => Column(children: [
+              const _StatefulContent(),
+              Expanded(child: Row(children: [
+                for (final (controller, reversed) in [(normal, false), (reverse, true)])
+                  Expanded(child: ListView.builder(
+                    controller: controller,
+                    reverse: reversed,
+                    itemExtent: 60,
+                    itemCount: 100,
+                    itemBuilder: (_, index) => Text('${reversed ? 'reverse' : 'normal'}:$index'),
+                  )),
+              ])),
+            ]),
+          ),
+          NavigationItem(
+            glyph: AppGlyphs.settings,
+            label: PageLabel.tools,
+            builder: (_) => const SizedBox.shrink(),
+          ),
+        ],
+      )),
+    ]);
+    addTearDown(container.dispose);
+    globalState.container = container;
+    container.read(viewSizeProvider.notifier).value = size;
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const TestApp(includeNavigatorKey: false, child: HomePage()),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('count: 0'));
+    await tester.pumpAndSettle();
+    final normalPosition = normal.position;
+    final reversePosition = reverse.position;
+    normal.jumpTo(600);
+    reverse.jumpTo(900);
+    await tester.pumpAndSettle();
+
+    final selection = container.read(currentPageLabelProvider.notifier);
+    selection.toPage(PageLabel.dashboard);
+    await tester.pumpAndSettle();
+    expect(normal.offset, 600);
+    expect(reverse.offset, 900);
+
+    selection.toPage(PageLabel.tools);
+    await tester.pumpAndSettle();
+    selection.toPage(PageLabel.dashboard);
+    await tester.pumpAndSettle();
+    expect(normal.position, same(normalPosition));
+    expect(reverse.position, same(reversePosition));
+    expect(normal.offset, normal.position.minScrollExtent);
+    expect(reverse.offset, reverse.position.maxScrollExtent);
+    expect(find.text('count: 1'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
   testWidgets('a page kept alive off screen stops asking for frames', (
     tester,
   ) async {
