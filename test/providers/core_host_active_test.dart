@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:fl_clash/core/controller.dart';
@@ -15,6 +16,13 @@ import '../helpers/app_paths.dart';
 import '../helpers/test_profiles.dart';
 
 class _MockCore extends Mock implements CoreHandlerInterface {}
+
+// Native identity verification is covered separately. Keep this regression
+// focused on the client startup sequence and its lifecycle outcomes.
+class _StartupCoreAction extends CoreAction {
+  @override
+  Future<void> verifyRunningCore() async {}
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -43,12 +51,37 @@ void main() {
       overrides: [
         profilesProvider.overrideWith(() => TestProfiles([])),
         coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+        coreActionProvider.overrideWith(_StartupCoreAction.new),
+        safeModeProvider.overrideWithValue(false),
       ],
     );
     globalState.container = container;
     addTearDown(container.dispose);
     container.listen(appVisibleProvider, (_, _) {});
   });
+
+  test('cold Windows startup retries a late IPC connection only once', () async {
+    var attempts = 0;
+    when(() => core.start()).thenAnswer((_) async {
+      expect(container.read(coreStatusProvider), CoreStatus.connecting);
+      if (++attempts == 1) {
+        throw DesktopCoreFailure(
+          code: 'start_failed',
+          phase: DesktopCorePhase.starting,
+          revision: 1,
+          cause: TimeoutException('Core transport connection timed out'),
+        );
+      }
+      return const CoreLifecycleResult(
+        revision: 2,
+        outcome: CoreLifecycleOutcome.applied,
+      );
+    });
+    await container.read(coreActionProvider.notifier).startCore();
+    expect(attempts, 2);
+    expect(container.read(coreStatusProvider), CoreStatus.connected);
+    verify(() => core.init(any())).called(1);
+  }, skip: !Platform.isWindows);
 
   test('superseded startup without a session clears the connecting status', () async {
     when(() => core.start()).thenAnswer((_) async {
