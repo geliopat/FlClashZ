@@ -67,9 +67,9 @@ void main() {
       ),
     );
     Rect rect(int i) => tester.getRect(find.byKey(keys[i]));
-    final elements = [for (final key in keys) key.currentContext];
 
     await tester.pumpWidget(frame(3));
+    final elements = [for (final key in keys) key.currentContext];
     expect(rect(0).top, rect(1).top);
     expect(rect(1).top, rect(2).top);
     expect(rect(3).top, rect(0).bottom + 12);
