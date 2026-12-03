@@ -204,6 +204,44 @@ void main() {
     expect(res?['tag_name'], 'v0.5.2-pre.2');
   });
 
+  test('signed dev manifests are isolated from stable and legacy pre', () async {
+    final dev = await _signed(_manifest('v1.3.1-dev'));
+    final stable = await _signed(_manifest('v1.4.0'));
+    final legacy = await _signed(_manifest('v1.4.0-pre.1'));
+    final offer = await fetchManifestUpdate(
+      Dio()..httpClientAdapter = _FakeAdapter({_url: () => _json(dev)}),
+      Uri.parse(_url),
+      currentVersion: '1.3.0-dev',
+      pre: true,
+      dev: true,
+      keys: keys,
+    );
+    expect(offer?['tag_name'], 'v1.3.1-dev');
+    await expectLater(
+      verifyUpdateManifest(dev, pre: false, keys: keys),
+      _rejected('other channel'),
+    );
+    await expectLater(
+      verifyUpdateManifest(dev, pre: true, keys: keys),
+      _rejected('other channel'),
+    );
+    for (final body in [stable, legacy]) {
+      await expectLater(
+        verifyUpdateManifest(body, pre: true, dev: true, keys: keys),
+        _rejected('other channel'),
+      );
+    }
+    await expectLater(
+      verifyUpdateManifest(
+        {...dev, 'version': 'v1.3.2-dev'},
+        pre: true,
+        dev: true,
+        keys: keys,
+      ),
+      _rejected('signature'),
+    );
+  });
+
   test('a version outside the app tags is refused', () async {
     for (final version in ['0.5.2', 'v0.5.2-beta', 'core-v1.19.30', 'v0.5']) {
       await expectLater(
