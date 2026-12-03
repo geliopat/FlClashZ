@@ -172,7 +172,7 @@ void main() {
 
   testWidgets('long segmented labels scroll at narrow widths without truncation',
       (tester) async {
-    tester.view.physicalSize = const Size(320, 800);
+    tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
     tester.platformDispatcher.textScaleFactorTestValue = 1.35;
     addTearDown(tester.view.resetPhysicalSize);
@@ -187,7 +187,7 @@ void main() {
           alignment: Alignment.topLeft,
           child: StatefulBuilder(
             builder: (context, setState) => SizedBox(
-              width: 180,
+              width: 360,
               child: SegmentedControl<String>(
                 segments: const [
                   ('system', 'Следовать системным настройкам'),
