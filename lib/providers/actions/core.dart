@@ -56,7 +56,32 @@ class CoreAction extends _$CoreAction {
     final restartsBegun = _restartsBegun;
     ref.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
     try {
-      final result = await startLifecycle();
+      CoreLifecycleResult result;
+      try {
+        result = await startLifecycle();
+      } on DesktopCoreFailure catch (error) {
+        // At cold logon the authenticated IPC connection can arrive late.
+        // The lifecycle only reports this start_failed timeout after the
+        // previous lease has been released with confirmed process exit.
+        // Never repeat a launch whose cleanup, identity or policy failed.
+        final cause = error.cause;
+        if (!system.isWindows ||
+            _exiting ||
+            ref.read(systemActionProvider.notifier).exitRequested ||
+            ref.read(safeModeProvider) ||
+            restartsBegun != _restartsBegun ||
+            error.code != 'start_failed' ||
+            error.phase != DesktopCorePhase.starting ||
+            cause is! TimeoutException ||
+            cause.message != 'Core transport connection timed out') {
+          rethrow;
+        }
+        commonPrint.log(
+          'Core startup connection timed out; retrying once after cleanup',
+          logLevel: LogLevel.warning,
+        );
+        result = await startLifecycle();
+      }
       if (!_exiting && restartsBegun == _restartsBegun) {
         await _applyLifecycleResult(result);
       }
