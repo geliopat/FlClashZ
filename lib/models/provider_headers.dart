@@ -122,10 +122,17 @@ class ProviderHeaders {
   /// proxies alone, without group headers or delay tests.
   bool get oneGroup => specials?.contains('onegroup') ?? false;
 
-  /// `flclashz-special: providermode` dresses the dashboard as the provider's:
-  /// its logo and name on top, the server's location in place of the status
-  /// card and the start button at the bottom.
-  bool get providerMode => specials?.contains('providermode') ?? false;
+  /// A mandatory dashboard mode, or null when the user may choose.
+  /// If conflicting flags arrive, explicit off takes precedence.
+  bool? get providerModePolicy {
+    final flags = specials;
+    if (flags?.contains('providermodeoff') ?? false) return false;
+    if (flags?.contains('providermodeon') ?? false) return true;
+    return null;
+  }
+
+  /// Whether the subscription explicitly enables provider mode.
+  bool get providerMode => providerModePolicy == true;
 
   /// `flclashz-special: nologo` leaves the logo out of [providerMode]'s top line.
   bool get noLogo => specials?.contains('nologo') ?? false;

@@ -106,13 +106,16 @@ flclashz-settings: minimize,autorun,autostart,autoupdate
 | simple | Упрощённый интерфейс |
 | novibrate | Отключить вибрацию |
 | onegroup | Показывать прокси только серверной группы без заголовков групп и тестов задержки |
-| providermode | Оформить дашборд в стиле провайдера |
+| providermodeon | Включить режим провайдера и заблокировать переключатель |
+| providermodeoff | Выключить режим провайдера и заблокировать переключатель |
 | nologo | Скрыть логотип в режиме провайдера |
 | noservice | Скрыть строку сервиса в режиме провайдера |
 
 ```http
-flclashz-special: providermode,denywidgets,noglobal
+flclashz-special: providermodeon,denywidgets,noglobal
 ```
+
+Без обоих флагов настройка «Общие → Режим провайдера» доступна пользователю; прежний флаг `providermode` не управляет ей. Если переданы оба новых флага, `providermodeoff` имеет приоритет.
 
 ## flclashz-zapret (Windows)
 
@@ -178,6 +181,6 @@ profile-update-interval: 12
 flclashz-view: app.theme:dark;app.glass:standard
 flclashz-widgets: profiles,networkSpeed,networkTakeover,zapret
 flclashz-settings: minimize,autorun,autostart
-flclashz-special: providermode
+flclashz-special: providermodeon
 flclashz-zapret: autostart,mode:fullbypass,autofallback,autotune,tunemode:fast,tuneonfail
 ```

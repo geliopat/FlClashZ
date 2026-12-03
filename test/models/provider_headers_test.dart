@@ -214,14 +214,26 @@ void main() {
       );
     });
 
-    test('providermode is a special flag', () {
-      expect(
-        const ProviderHeaders({
-          'flclashx-special': 'hideip, ProviderMode',
-        }).providerMode,
-        isTrue,
-      );
-      expect(const ProviderHeaders({}).providerMode, isFalse);
+    test('provider mode policy distinguishes on, off and absence', () {
+      expect(const ProviderHeaders({
+        'flclashz-special': 'hideip, ProviderModeOn',
+      }).providerModePolicy, isTrue);
+      expect(const ProviderHeaders({
+        'flclashz-special': 'providermodeoff',
+      }).providerModePolicy, isFalse);
+      expect(const ProviderHeaders({
+        'flclashz-special': 'providermodeon,providermodeoff',
+      }).providerModePolicy, isFalse);
+      expect(const ProviderHeaders({
+        'flclashz-special': 'providermode',
+      }).providerModePolicy, isNull);
+      expect(const ProviderHeaders({
+        'flclashz-special': 'hideip',
+      }).providerModePolicy, isNull);
+      expect(const ProviderHeaders({}).providerModePolicy, isNull);
+      expect(const ProviderHeaders({
+        'flclashx-special': 'ProviderModeOn',
+      }).providerMode, isTrue);
     });
   });
 

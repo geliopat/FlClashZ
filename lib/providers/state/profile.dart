@@ -170,15 +170,15 @@ bool oneGroup(Ref ref) {
 
 @riverpod
 bool providerMode(Ref ref) {
-  final requiredByProvider = ref.watch(
+  final policy = ref.watch(
     currentProfileProvider.select(
-      (profile) => profile?.headers.providerMode ?? false,
+      (profile) => profile?.headers.providerModePolicy,
     ),
   );
   final local = ref.watch(
     appSettingProvider.select((state) => state.localProviderMode),
   );
-  return requiredByProvider || local;
+  return policy ?? local;
 }
 
 /// The outbound modes the current panel leaves on offer.

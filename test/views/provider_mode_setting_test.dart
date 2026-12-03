@@ -24,10 +24,13 @@ void main() {
       (tester) async {
     const ordinary = Profile(id: 1, autoUpdateDuration: Duration.zero);
     final managed = ordinary.copyWith(
-      id: 2, providerHeaders: {'flclashz-special': 'providermode'},
+      id: 2, providerHeaders: {'flclashz-special': 'providermodeon'},
+    );
+    final forcedOff = ordinary.copyWith(
+      id: 3, providerHeaders: {'flclashz-special': 'providermodeoff'},
     );
     final container = ProviderContainer(overrides: [
-      profilesProvider.overrideWith(() => TestProfiles([ordinary, managed])),
+      profilesProvider.overrideWith(() => TestProfiles([ordinary, managed, forcedOff])),
     ]);
     addTearDown(container.dispose);
     globalState.container = container;
@@ -75,8 +78,24 @@ void main() {
     expect(find.byType(SettingLock), findsNothing);
     await tester.tap(title);
     await tester.pumpAndSettle();
-    container.read(currentProfileIdProvider.notifier).value = managed.id;
+    container.read(currentProfileIdProvider.notifier).value = forcedOff.id;
     await tester.pumpAndSettle();
+    expect(toggle().value, isFalse);
+    expect(toggle().onChanged, isNull);
+    expect(toggle().readOnlyState, isTrue);
+    expect(find.byType(SettingLock), findsOneWidget);
+    await tester.tap(title);
+    await tester.pumpAndSettle();
+    expect(container.read(providerModeProvider), isFalse);
+    expect(container.read(appSettingProvider).localProviderMode, isTrue);
+    // Refresh removes the policy without changing the selected profile.
+    container.read(profilesProvider.notifier).updateProfile(
+      forcedOff.id, (profile) => profile.copyWith(providerHeaders: {}),
+    );
+    await tester.pumpAndSettle();
+    expect(toggle().value, isTrue);
+    expect(toggle().onChanged, isNotNull);
+    expect(find.byType(SettingLock), findsNothing);
     container.read(currentProfileIdProvider.notifier).value = ordinary.id;
     await tester.pumpAndSettle();
     expect(toggle().value, isTrue);

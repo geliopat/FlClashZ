@@ -550,7 +550,7 @@ ConfigToggleItem _appSettingToggle({
   );
 }
 
-/// A subscription's providermode flag is a mandatory policy, not an
+/// A subscription's explicit provider-mode policy is mandatory, not an
 /// ordinary managed setting that the user can take over.
 class ProviderModeItem extends ConsumerWidget {
   const ProviderModeItem({super.key});
@@ -560,7 +560,7 @@ class ProviderModeItem extends ConsumerWidget {
     final ru = Localizations.localeOf(context).languageCode == 'ru';
     final label = ru ? 'Режим провайдера' : 'Provider mode';
     final locked = ref.watch(currentProfileProvider.select(
-      (profile) => profile?.headers.providerMode ?? false,
+      (profile) => profile?.headers.providerModePolicy != null,
     ));
     final enabled = ref.watch(providerModeProvider);
     if (locked) {
@@ -577,7 +577,7 @@ class ProviderModeItem extends ConsumerWidget {
       title: Text(label),
       value: enabled,
       onChanged: (value) {
-        if (ref.read(currentProfileProvider)?.headers.providerMode ?? false) {
+        if (ref.read(currentProfileProvider)?.headers.providerModePolicy != null) {
           return;
         }
         ref.read(appSettingProvider.notifier).update(
