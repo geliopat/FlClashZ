@@ -44,6 +44,84 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
       child: CommonDialog(
         title: l.forkReinstallHelperQuestion,
         actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l.confirm),
+          ),
+        ],
+        child: Text(l.forkReinstallHelperHint),
+      ),
+    );
+    if (confirmed != true || !mounted ||
+        ref.read(zapretHelperReinstallingProvider) ||
+        ref.read(zapretControllerProvider).busy) {
+      return;
+    }
+
+    final reinstallState = ref.read(zapretHelperReinstallingProvider.notifier);
+    final zapretController = ref.read(zapretControllerProvider.notifier);
+    reinstallState.set(true);
+    try {
+      await zapretListUpdater.edit(
+        () => zapretController.updateHelperService(),
+      );
+      if (mounted) dialogs.showNotifier(l.forkHelperReinstalled);
+    } catch (error) {
+      if (mounted) {
+        dialogs.showNotifier(
+          error is HelperException ? error.message : error.toString(),
+          level: MessageLevel.error,
+        );
+      }
+    } finally {
+      reinstallState.set(false);
+    }
+  }
+
+  Future<void> _saveReport() async {
+    final report = ref.read(appDiagnosticsProvider).report;
+    if (report.isEmpty) return;
+    try {
+      final file = File(
+        p.join(
+          await appPath.downloadDirPath,
+          'FlClashZ-diagnostics-${DateTime.now().millisecondsSinceEpoch}.txt',
+        ),
+      );
+      await file.writeAsString(report, flush: true);
+      if (mounted) dialogs.showNotifier(file.path);
+    } catch (_) {
+      if (mounted) {
+        dialogs.showNotifier(
+          AppLocalizations.of(context).forkReportSaveFailed,
+          level: MessageLevel.error,
+        );
+      }
+    }
+  }
+
+  Future<void> _copyReport() async {
+    final report = ref.read(appDiagnosticsProvider).report;
+    if (report.isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: report));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final diagnostics = ref.watch(appDiagnosticsProvider);
+    final mihomoWatchdog = ref.watch(mihomoWatchdogProvider);
+    final zapret = ref.watch(zapretControllerProvider);
+    final helperReinstalling = ref.watch(zapretHelperReinstallingProvider);
+
+    return CommonScaffold(
+      title: l.forkDiagnostics,
+      isLoading: diagnostics.isRunning,
+      actions: [
         Tooltip(
           message: 'Watchdog Mihomo',
           child: TextButton.icon(
