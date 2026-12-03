@@ -1044,9 +1044,14 @@ jobs:
         if: ${{ contains(github.event.head_commit.message, '[windows-title-origin]') }}
         run: flutter test --timeout 2m test/widgets/scaffold_back_test.dart --plain-name "Windows narrow page titles keep the same origin with a back button"
 
-      - name: Verify override picker rejects stale active-profile choices
+      - name: Verify override picker and takeover reject stale active-profile choices
         if: ${{ contains(github.event.head_commit.message, '[override-picker-source]') }}
-        run: flutter test --timeout 2m test/views/dns_view_test.dart --plain-name "an override picker opened for an old profile cannot add a key"
+        shell: pwsh
+        run: |
+          flutter test --timeout 2m test/views/dns_view_test.dart --plain-name "an override picker opened for an old profile cannot add a key"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m test/views/dns_view_test.dart --plain-name "an inherited DNS takeover cannot cross active profiles"
+          exit $LASTEXITCODE
 
   performance-sampler-syntax:
     if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[perf-sampler]') }}
