@@ -81,6 +81,7 @@ void main() {
     ));
     expect(commonCard.isSelected, isTrue);
     expect(commonCard.tintsSelection, isTrue);
+    expect(commonCard.outlinesSelection, isTrue);
     expect(find.textContaining('↓'), findsNothing);
     expect(find.textContaining('↑'), findsNothing);
 
