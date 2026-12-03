@@ -157,6 +157,36 @@ void main() {
     expect(container.read(speedTestSettingsProvider).seconds, 15);
   });
 
+  test('early speed edits preserve loaded preferences and each other', () async {
+    SharedPreferences.setMockInitialValues({
+      'speedTest.service': 'cachefly',
+      'speedTest.download': 'https://example.com/custom-download',
+      'speedTest.upload': 'https://example.com/custom-upload',
+      'speedTest.streams': 8,
+      'speedTest.maxMB': 50,
+      'speedTest.direction': 'upload',
+    });
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final controller = container.read(speedTestSettingsProvider.notifier);
+    await Future.wait([
+      controller.update((s) => s.copyWith(seconds: 15)),
+      controller.update((s) => s.copyWith(streams: 6)),
+    ]);
+    final settings = container.read(speedTestSettingsProvider);
+    expect(settings.service, SpeedTestService.cachefly);
+    expect(settings.downloadUrl, 'https://example.com/custom-download');
+    expect(settings.uploadUrl, 'https://example.com/custom-upload');
+    expect(settings.seconds, 15);
+    expect(settings.streams, 6);
+    expect(settings.maxMB, 50);
+    expect(settings.direction, 'upload');
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getInt('speedTest.seconds'), 15);
+    expect(prefs.getInt('speedTest.streams'), 6);
+    expect(prefs.getInt('speedTest.maxMB'), 50);
+  });
+
   test('custom delay selection waits for saved URL without overriding a newer choice', () async {
     const saved = 'https://example.com/saved-latency';
     SharedPreferences.setMockInitialValues({
