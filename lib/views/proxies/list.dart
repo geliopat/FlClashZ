@@ -329,10 +329,13 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
   // A delay sort reorders the cards, and a card keyed by its proxy keeps its
   // focus and state instead of handing them to whichever lands in its place.
   // mihomo lets a group list a proxy twice, so a key counts the name's repeats.
-  List<(Proxy, ValueKey<(String, int)>)> _keyedProxies() {
+  List<(Proxy, ValueKey<(String, int)>)> _keyedProxies({int? limit}) {
     final seen = <String, int>{};
+    final proxies = limit == null
+        ? widget.group.all
+        : widget.group.all.take(limit);
     return [
-      for (final proxy in widget.group.all)
+      for (final proxy in proxies)
         (
           proxy,
           ValueKey((
@@ -423,12 +426,17 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
   /// The card reaches up behind the header's rounded bottom corners, so the
   /// two read as one while the rows unfold or fold.
   Widget _buildUnfoldingRows(double extent, ShapeDecoration decoration) {
-    final rows = _keyedProxies().chunks(widget.columns).toList();
+    final rowCount = (widget.group.all.length + widget.columns - 1) ~/
+        widget.columns;
     final visible = min(
-      rows.length.toDouble(),
+      rowCount.toDouble(),
       MediaQuery.sizeOf(context).height / extent,
     );
-    final count = min(rows.length, visible.floor() + 1);
+    final count = min(rowCount, visible.floor() + 1);
+    // Only the visible animation prefix needs keyed proxies. The settled
+    // lazy grid builds its complete key index separately.
+    final rows = _keyedProxies(limit: count * widget.columns)
+        .chunks(widget.columns).toList();
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -454,7 +462,7 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
                     child: _buildRow(context, rows[index]),
                   ),
                 ),
-              if (count == rows.length) const SizedBox(height: _lastRowGrowth),
+              if (count == rowCount) const SizedBox(height: _lastRowGrowth),
             ],
           ),
         ),
