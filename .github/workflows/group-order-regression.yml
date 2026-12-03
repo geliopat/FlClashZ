@@ -918,6 +918,10 @@ jobs:
         if: ${{ contains(github.event.head_commit.message, '[card-shadow]') }}
         run: flutter test --timeout 2m test/ui/material_appearance_test.dart --plain-name "translucent card shadows do not darken their own interior"
 
+      - name: Verify connected mode button contrast on transparent materials
+        if: ${{ contains(github.event.head_commit.message, '[card-shadow]') }}
+        run: flutter test --timeout 2m test/views/dashboard/outbound_mode_test.dart --plain-name "transparent connected buttons keep readable mode labels"
+
   performance-sampler-syntax:
     if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[perf-sampler]') }}
     name: Windows performance sampler syntax
