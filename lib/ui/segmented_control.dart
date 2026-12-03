@@ -36,9 +36,11 @@ class SegmentedControl<T> extends StatelessWidget {
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
     )..layout();
+    final width = painter.width;
+    painter.dispose();
     return math.max(
       _minSegmentWidth,
-      painter.width + 2 * _labelHorizontalInset,
+      width + 2 * _labelHorizontalInset,
     );
   }
 
