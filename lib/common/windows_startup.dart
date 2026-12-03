@@ -28,13 +28,31 @@ switch ($env:FLCLASHZ_STARTUP_OPERATION) {
     $exe = $env:FLCLASHZ_STARTUP_EXE
     if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Executable missing' }
     $dir = [IO.Path]::GetDirectoryName($exe)
+    # Task Scheduler may return a SID or the corresponding account name.
+    function IsCurrentUser($user) {
+      if ([string]::IsNullOrWhiteSpace($user)) { return $false }
+      if ($user -eq $sid) { return $true }
+      try {
+        return ([Security.Principal.NTAccount]::new($user).Translate([Security.Principal.SecurityIdentifier]).Value -eq $sid)
+      } catch { return $false }
+    }
     if ($null -ne $task -and $task.State -ne 'Disabled' -and
         @($task.Actions).Count -eq 1 -and $task.Actions[0].Execute -eq $exe -and
         $task.Actions[0].WorkingDirectory -eq $dir -and !$task.Actions[0].Arguments -and
         $task.Principal.RunLevel -eq 'Limited' -and
+        $task.Principal.LogonType -eq 'Interactive' -and
+        (IsCurrentUser $task.Principal.UserId) -and
         $task.Settings.RestartCount -eq 3 -and
         $task.Settings.RestartInterval -eq 'PT1M' -and
-        @($task.Triggers).Count -eq 1 -and $task.Triggers[0].Delay -eq 'PT10S') {
+        $task.Settings.MultipleInstances -eq 'IgnoreNew' -and
+        $task.Settings.ExecutionTimeLimit -eq 'PT0S' -and
+        !$task.Settings.DisallowStartIfOnBatteries -and
+        !$task.Settings.StopIfGoingOnBatteries -and
+        @($task.Triggers).Count -eq 1 -and
+        $task.Triggers[0].CimClass.CimClassName -eq 'MSFT_TaskLogonTrigger' -and
+        $task.Triggers[0].Enabled -and
+        (IsCurrentUser $task.Triggers[0].UserId) -and
+        $task.Triggers[0].Delay -eq 'PT10S') {
       'ok'
       break
     }
