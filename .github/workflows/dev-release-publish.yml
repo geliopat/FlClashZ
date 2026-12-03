@@ -148,6 +148,12 @@ jobs:
           # gh release create first lists every release, an action the
           # fine-grained Actions token is not permitted; create the draft and
           # upload assets through direct API calls that only need contents:write.
+          # NOTE: this repository is a fork, and GitHub refuses ALL release
+          # management (list, create, edit) to the Actions integration token
+          # regardless of the permissions block (observed 403 in runs
+          # 47213779236..47217681665). Hosted publication therefore requires a
+          # owner-provided PAT repository secret; until then the verified
+          # artifacts from this run are published with the owner token.
           python3 - <<'PY'
           import json, os
           notes = open(os.environ["RUNNER_TEMP"] + "/notes.md", encoding="utf-8").read()
