@@ -1,6 +1,7 @@
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:fl_clash/ui/hover_glow.dart';
+import 'package:fl_clash/ui/material_appearance.dart' show LocalMaterialPane;
 import 'package:fl_clash/ui/popup.dart';
 import 'package:fl_clash/ui/segmented_control.dart';
 import 'package:fl_clash/ui/title_tabs.dart';
