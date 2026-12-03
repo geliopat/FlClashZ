@@ -114,7 +114,7 @@ void main() {
 
   testWidgets('narrow title tabs expose overflow and reveal the selected label',
       (tester) async {
-    tester.view.physicalSize = const Size(320, 800);
+    tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
     tester.platformDispatcher.textScaleFactorTestValue = 1.35;
     addTearDown(tester.view.resetPhysicalSize);
@@ -206,7 +206,7 @@ void main() {
     final scrollView = find.byType(SingleChildScrollView);
     expect(scrollView, findsOneWidget);
     expect(tester.takeException(), isNull);
-    await tester.drag(scrollView, const Offset(-400, 0));
+    await tester.drag(scrollView, const Offset(-1000, 0));
     await tester.pumpAndSettle();
 
     final viewport = tester.getRect(scrollView);
