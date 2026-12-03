@@ -148,4 +148,45 @@ void main() {
     }
     expect(tester.takeException(), null);
   });
+
+  testWidgets('the full settings page does not expose Zapret settings', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1400, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final container = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        simpleModeProvider.overrideWithValue(false),
+      ],
+    );
+    addTearDown(container.dispose);
+    globalState.container = container;
+    container
+        .read(viewSizeProvider.notifier)
+        .update((_) => const Size(1400, 1000));
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: ToolsView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    for (final movedSetting in [
+      'Zapret',
+      'Start Zapret with Mihomo',
+      'Excluded IPs and subnets',
+      'Excluded domains',
+      'Zapret lists',
+    ]) {
+      expect(find.text(movedSetting), findsNothing, reason: movedSetting);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
 }

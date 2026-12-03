@@ -62,6 +62,12 @@ void main() {
         greaterThan(toolbarRects[index - 1].left),
       );
     }
+    expect(
+      toolbarRects.last.right,
+      lessThanOrEqualTo(
+        tester.view.physicalSize.width / tester.view.devicePixelRatio,
+      ),
+    );
     final results = tester.getTopLeft(find.text('Results'));
     expect(results.dy, greaterThan(toolbarRects.first.bottom));
     expect(tester.takeException(), isNull);

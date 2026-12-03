@@ -532,7 +532,7 @@ jobs:
 
       - name: Verify Zapret logs remain only in the Service Journal
         run: flutter test --timeout 2m test/views/dns_navigation_test.dart
-      - name: Verify Zapret settings are only in the main Zapret page
+      - name: Verify full and simple Settings do not expose Zapret settings
         run: flutter test --timeout 2m test/views/tools_dashboard_test.dart
 
       - name: Analyze the diagnostics and navigation changes
