@@ -346,6 +346,7 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(false) bool menuBarMode,
     @Default(false) bool hidden,
     @Default(false) bool developerMode,
+    @Default(false) bool localProviderMode,
     @Default(true) bool showTrayTitle,
     @Default(true) bool monochromeTrayIcon,
     // Retired from the settings: a stored or restored false is never read back.

@@ -174,6 +174,9 @@ on:
       - 'lib/views/developer.dart'
       - 'test/views/developer_view_test.dart'
       - 'test/views/traffic_palette_test.dart'
+      - 'lib/views/config/general.dart'
+      - 'lib/providers/state/profile.dart'
+      - 'test/views/provider_mode_setting_test.dart'
   pull_request:
     branches: [develop]
     paths:
@@ -781,7 +784,7 @@ jobs:
         run: flutter test --timeout 2m test/ui/shared_tab_feedback_test.dart
 
   semantic-contrast-regressions:
-    if: ${{ github.event_name == 'push' && (contains(github.event.head_commit.message, '[semantic-contrast]') || contains(github.event.head_commit.message, '[traffic-palette]') || contains(github.event.head_commit.message, '[nested-contrast]') || contains(github.event.head_commit.message, '[clear-toolbar]')) }}
+    if: ${{ github.event_name == 'push' && (contains(github.event.head_commit.message, '[semantic-contrast]') || contains(github.event.head_commit.message, '[traffic-palette]') || contains(github.event.head_commit.message, '[nested-contrast]') || contains(github.event.head_commit.message, '[clear-toolbar]') || contains(github.event.head_commit.message, '[provider-mode-setting]')) }}
     name: Semantic foreground contrast regressions
     runs-on: windows-2022
     timeout-minutes: 20
@@ -847,13 +850,17 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Verify relocated clear actions without deleting application data
-        if: ${{ contains(github.event.head_commit.message, '[clear-toolbar]') }}
+        if: ${{ contains(github.event.head_commit.message, '[clear-toolbar]') || contains(github.event.head_commit.message, '[provider-mode-setting]') }}
         shell: pwsh
         run: |
           flutter test --timeout 2m test/views/traffic_palette_test.dart --plain-name "traffic history clears only from the toolbar after confirmation"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m test/views/developer_view_test.dart --plain-name "clear data asks for confirmation and aborts on cancel"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify provider mode setting, persistence and mandatory subscription lock
+        if: ${{ contains(github.event.head_commit.message, '[provider-mode-setting]') }}
+        run: flutter test --timeout 2m test/views/provider_mode_setting_test.dart
 
   performance-sampler-syntax:
     if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[perf-sampler]') }}
@@ -960,7 +967,7 @@ jobs:
         run: flutter test --timeout 2m --plain-name "compact group actions use independent button material" test/views/dashboard/proxy_groups_card_test.dart
 
   windows:
-    if: ${{ github.event_name != 'workflow_dispatch' && (github.event_name != 'push' || (!contains(github.event.head_commit.message, '[flowseal2]') && !contains(github.event.head_commit.message, '[startup]') && !contains(github.event.head_commit.message, '[settings-ownership]') && !contains(github.event.head_commit.message, '[component-updates]') && !contains(github.event.head_commit.message, '[about-page]') && !contains(github.event.head_commit.message, '[dashboard-groups]') && !contains(github.event.head_commit.message, '[settings-recovery]') && !contains(github.event.head_commit.message, '[network-stats]') && !contains(github.event.head_commit.message, '[list-performance]') && !contains(github.event.head_commit.message, '[visibility-glow]') && !contains(github.event.head_commit.message, '[semantic-contrast]') && !contains(github.event.head_commit.message, '[traffic-palette]') && !contains(github.event.head_commit.message, '[perf-sampler]') && !contains(github.event.head_commit.message, '[shared-tabs]') && !contains(github.event.head_commit.message, '[nested-contrast]') && !contains(github.event.head_commit.message, '[clear-toolbar]') && !contains(github.event.head_commit.message, '[material-appearance]'))) }}
+    if: ${{ github.event_name != 'workflow_dispatch' && (github.event_name != 'push' || (!contains(github.event.head_commit.message, '[flowseal2]') && !contains(github.event.head_commit.message, '[startup]') && !contains(github.event.head_commit.message, '[settings-ownership]') && !contains(github.event.head_commit.message, '[component-updates]') && !contains(github.event.head_commit.message, '[about-page]') && !contains(github.event.head_commit.message, '[dashboard-groups]') && !contains(github.event.head_commit.message, '[settings-recovery]') && !contains(github.event.head_commit.message, '[network-stats]') && !contains(github.event.head_commit.message, '[list-performance]') && !contains(github.event.head_commit.message, '[visibility-glow]') && !contains(github.event.head_commit.message, '[semantic-contrast]') && !contains(github.event.head_commit.message, '[traffic-palette]') && !contains(github.event.head_commit.message, '[perf-sampler]') && !contains(github.event.head_commit.message, '[shared-tabs]') && !contains(github.event.head_commit.message, '[nested-contrast]') && !contains(github.event.head_commit.message, '[clear-toolbar]') && !contains(github.event.head_commit.message, '[provider-mode-setting]') && !contains(github.event.head_commit.message, '[material-appearance]'))) }}
     runs-on: windows-2022
     timeout-minutes: 20
     steps:

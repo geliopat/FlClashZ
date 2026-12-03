@@ -550,6 +550,44 @@ ConfigToggleItem _appSettingToggle({
   );
 }
 
+/// A subscription's providermode flag is a mandatory policy, not an
+/// ordinary managed setting that the user can take over.
+class ProviderModeItem extends ConsumerWidget {
+  const ProviderModeItem({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    final label = ru ? 'Режим провайдера' : 'Provider mode';
+    final locked = ref.watch(currentProfileProvider.select(
+      (profile) => profile?.headers.providerMode ?? false,
+    ));
+    final enabled = ref.watch(providerModeProvider);
+    if (locked) {
+      return TitleBadge(
+        badge: const SettingLock(locked: true),
+        caption: context.appLocalizations.managedByProvider,
+        child: ListItem(
+          title: Text(label),
+          trailing: SettingValue(value: enabled, label: label),
+        ),
+      );
+    }
+    return ListItem.toggle(
+      title: Text(label),
+      value: enabled,
+      onChanged: (value) {
+        if (ref.read(currentProfileProvider)?.headers.providerMode ?? false) {
+          return;
+        }
+        ref.read(appSettingProvider.notifier).update(
+          (state) => state.copyWith(localProviderMode: value),
+        );
+      },
+    );
+  }
+}
+
 class GeneralView extends ConsumerWidget {
   const GeneralView({super.key});
 
@@ -768,6 +806,7 @@ class GeneralView extends ConsumerWidget {
         ),
         children: [
           const ManagedSettingsHint(keys: generalPageKeys),
+          generateSection(items: const [ProviderModeItem()]),
           generateSection(
             title: appLocalizations.startupAndBackground,
             items: _startupItems(appLocalizations, simple: simple),

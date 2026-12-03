@@ -33,6 +33,7 @@ void main() {
     globalState.container = container;
     await history.load();
     final now = DateTime.now();
+    history.window.resetBaseline();
     history.window.record(now, all: const Traffic(up: 100, down: 200));
     expect(history.window.daily(now), isNotEmpty);
     final session = container.read(totalTrafficProvider);
