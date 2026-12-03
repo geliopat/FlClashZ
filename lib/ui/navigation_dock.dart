@@ -520,7 +520,8 @@ class _ElasticPressState extends State<ElasticPress>
   // A pointer's events keep reaching the hit-test path recorded at its down,
   // so a press removed mid-gesture still hears its moves and release.
   void _handlePointerMove(PointerMoveEvent event) {
-    if (!mounted || event.pointer != _pointer) {
+    if (!mounted || event.pointer != _pointer ||
+        event.kind == PointerDeviceKind.mouse) {
       return;
     }
     _pullToward(event.localPosition);
@@ -858,6 +859,7 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
   int? _pointer;
   int? _pressedIndex;
   double _pressX = 0;
+  Offset? _mousePressOrigin;
   bool _dragging = false;
   bool _dropping = false;
   VelocityTracker? _tracker;
@@ -1056,8 +1058,12 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
       return;
     }
     _pointer = event.pointer;
-    _tracker = VelocityTracker.withKind(event.kind)
-      ..addPosition(event.timeStamp, event.localPosition);
+    _mousePressOrigin = event.kind == PointerDeviceKind.mouse
+        ? event.localPosition : null;
+    _tracker = _mousePressOrigin == null
+        ? (VelocityTracker.withKind(event.kind)
+            ..addPosition(event.timeStamp, event.localPosition))
+        : null;
     _hoverShow.springTo(0, _fadeSpring);
     _hoverAt.value = null;
     _swell.springTo(1, _pressSpring);
@@ -1065,10 +1071,16 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
   }
 
   void _handlePointerMove(PointerMoveEvent event) {
-    if (event.pointer == _pointer) {
-      _tracker?.addPosition(event.timeStamp, event.localPosition);
-      _slide(event.localPosition);
+    if (event.pointer != _pointer) return;
+    if (_mousePressOrigin case final origin?) {
+      // A mouse click may select a tab, but dragging is not a touch swipe.
+      if ((event.localPosition - origin).distance > kTouchSlop) {
+        _release(commit: false);
+      }
+      return;
     }
+    _tracker?.addPosition(event.timeStamp, event.localPosition);
+    _slide(event.localPosition);
   }
 
   void _handlePointerEnd(PointerEvent event) {
@@ -1076,12 +1088,15 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
       return;
     }
     _pointer = null;
+    final origin = _mousePressOrigin;
+    _mousePressOrigin = null;
     final tracker = _tracker;
     _tracker = null;
     if (event is PointerUpEvent && tracker != null) {
       _fling(tracker.getVelocity().pixelsPerSecond.dx);
     }
-    _release(commit: event is PointerUpEvent);
+    _release(commit: event is PointerUpEvent &&
+        (origin == null || (event.localPosition - origin).distance <= kTouchSlop));
     _stretch.springTo(0, _pressSpring);
     if (_cursor != null) {
       _cursor = event.localPosition;

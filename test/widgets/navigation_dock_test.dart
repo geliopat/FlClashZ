@@ -349,10 +349,10 @@ void main() {
     );
   }
 
-  testWidgets('the bar swells under a pointer and stretches past its end', (
+  testWidgets('mouse dragging does not stretch the bar or select another tab', (
     tester,
   ) async {
-    await _pumpHome(tester);
+    final container = await _pumpHome(tester);
     final bar = find.byType(FloatingNavigationBar);
     final resting = tester.getRect(bar);
     Rect painted() => _painted(tester, tester.renderObject(bar), resting);
@@ -377,13 +377,19 @@ void main() {
     await mouse.moveTo(resting.centerRight + const Offset(80, 0));
     await tester.pumpAndSettle();
     final pulled = painted();
-    expect(pulled.center.dx, greaterThan(resting.center.dx + 4));
-    expect(pulled.width, greaterThan(pressed.width));
+    expect(pulled.center.dx, closeTo(resting.center.dx, 0.1));
+    expect(pulled.width, lessThanOrEqualTo(pressed.width + 0.1));
 
     await mouse.up();
     await mouse.moveTo(Offset.zero);
     await tester.pumpAndSettle();
     expect(painted(), resting);
+    expect(container.read(currentPageLabelProvider), PageLabel.dashboard);
+    await mouse.moveTo(resting.center);
+    await mouse.down(resting.center);
+    await mouse.up();
+    await tester.pumpAndSettle();
+    expect(container.read(currentPageLabelProvider), PageLabel.profiles);
   });
 
   testWidgets(
@@ -677,6 +683,13 @@ void main() {
     await mouse.down(resting.center);
     await tester.pumpAndSettle();
     expect(width(), greaterThan(hovered));
+    final pressed = _painted(tester, tester.renderObject(press), resting);
+    await mouse.moveTo(resting.center + const Offset(80, 20));
+    await tester.pumpAndSettle();
+    final dragged = _painted(tester, tester.renderObject(press), resting);
+    expect(dragged.center, pressed.center);
+    await mouse.moveTo(resting.center);
+    await tester.pumpAndSettle();
 
     await mouse.up();
     await tester.pumpAndSettle();
