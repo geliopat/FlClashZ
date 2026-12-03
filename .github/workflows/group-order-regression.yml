@@ -980,7 +980,7 @@ jobs:
           flutter test --timeout 2m test/common/service_probe_test.dart --plain-name "automatic IP sources reject invalid addresses and explicit failures"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Verify transient connection sorting resets on section exit
+      - name: Verify section exit resets transient table sorting without losing records
         if: ${{ contains(github.event.head_commit.message, '[section-sort-reset]') }}
         run: flutter test --timeout 2m test/views/connections_test.dart --plain-name "leaving a section resets table sorting without losing rows"
 
