@@ -82,3 +82,55 @@ class SurfaceShadowPainter extends CustomPainter {
       corners != oldDelegate.corners ||
       !listEquals(shadows, oldDelegate.shadows);
 }
+
+
+/// A translucent pane must not reveal the solid centre of its own shadow.
+/// Use the actual card outline, including custom animated shapes.
+class ShapeOuterShadowPainter extends CustomPainter {
+  const ShapeOuterShadowPainter({
+    required this.shape,
+    required this.textDirection,
+    required this.shadows,
+  });
+
+  final OutlinedBorder shape;
+  final TextDirection textDirection;
+  final List<BoxShadow> shadows;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (shadows.isEmpty || size.isEmpty) return;
+    final rect = Offset.zero & size;
+    final reach = shadows.fold(
+      0.0,
+      (reach, shadow) => math.max(
+        reach,
+        shadow.offset.distance +
+            math.max(shadow.spreadRadius, 0) +
+            shadow.blurSigma * 3,
+      ),
+    );
+    final outside = Path.combine(
+      PathOperation.difference,
+      Path()..addRect(rect.inflate(reach)),
+      shape.getOuterPath(rect, textDirection: textDirection),
+    );
+    canvas.save();
+    canvas.clipPath(outside);
+    for (final shadow in shadows) {
+      final bounds = rect.shift(shadow.offset).inflate(shadow.spreadRadius);
+      if (bounds.isEmpty) continue;
+      canvas.drawPath(
+        shape.getOuterPath(bounds, textDirection: textDirection),
+        shadow.toPaint(),
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(ShapeOuterShadowPainter oldDelegate) =>
+      shape != oldDelegate.shape ||
+      textDirection != oldDelegate.textDirection ||
+      !listEquals(shadows, oldDelegate.shadows);
+}
