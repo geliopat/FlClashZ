@@ -27,19 +27,19 @@ extension BuildContextExtension on BuildContext {
   bool get isInCompactSheet => SheetProvider.of(this)?.type.isCompact ?? false;
 
   /// Where a page's app bar ends, for a body built outside the scaffold's.
-  double get appBarInset =>
-      FloatingBarScope.of(this) ??
-      (isInCompactSheet
-          ? sheetAppBarHeight
-          : MediaQuery.paddingOf(this).top + pageToolbarHeight);
+  double get appBarInset {
+    final floatingInset = FloatingBarScope.of(this);
+    if (floatingInset != null) return floatingInset;
+    if (isInCompactSheet) return sheetAppBarHeight;
+    if (Theme.of(this).platform == TargetPlatform.windows) return 0;
+    return MediaQuery.paddingOf(this).top + pageToolbarHeight;
+  }
 
-  /// A compact sheet's header already trails its own gap. Windows pages
-  /// start below the non-floating app bar, so they need only the section gap.
+  /// A compact sheet's header already trails its own gap.
   double get contentTopPadding {
     final inset = TopInsetScope.of(this);
     if (inset != null) return inset;
     if (isInCompactSheet) return sheetAppBarHeight;
-    if (Theme.of(this).platform == TargetPlatform.windows) return 12;
     return appBarInset + 12;
   }
 
