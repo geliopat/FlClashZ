@@ -478,10 +478,16 @@ void showOverrideAddSheet<K extends OverrideKey, M>(
 }) {
   final appLocalizations = context.appLocalizations;
   if (spec.sourcePending(ref, watch: false)) return;
+  final openedProfile = ref.read(currentProfileIdProvider);
+  bool sourceStillCurrent() => context.mounted &&
+      (spec.yamlSection == null ||
+          openedProfile == ref.read(currentProfileIdProvider)) &&
+      !spec.sourcePending(ref, watch: false);
   final added = {...spec.listedKeys(ref, watch: false), ...alreadyDisplayed};
   final remaining = spec.values.where((key) => !added.contains(key));
   void pickKey(K key) {
-    if (!context.mounted || alreadyDisplayed.contains(key) ||
+    if (!sourceStillCurrent() ||
+        alreadyDisplayed.contains(key) ||
         spec.listedKeys(ref, watch: false).contains(key)) return;
     spec.target.update(
       ref,
@@ -516,7 +522,7 @@ void showOverrideAddSheet<K extends OverrideKey, M>(
         selectedOf: (_) => null,
         removeOnSelect: true,
         onSelected: (key) {
-          if (!context.mounted) return;
+          if (!sourceStillCurrent()) return;
           if (key is K) {
             pickKey(key);
           } else if (key is String) {
