@@ -933,7 +933,7 @@ jobs:
           flutter test --timeout 2m test/ui/material_appearance_test.dart --plain-name "transparent segmented controls keep unselected labels readable"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Verify transparent tonal button foregrounds and material behavior
+      - name: Verify grouped and standalone tonal button contrast and material behavior
         if: ${{ contains(github.event.head_commit.message, '[tonal-contrast]') }}
         shell: pwsh
         run: |
