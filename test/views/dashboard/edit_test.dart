@@ -136,55 +136,38 @@ void main() {
     await teardown(tester);
   });
 
-  testWidgets(
-    'dashboard editor add buttons use the configured button material',
-    (tester) async {
-      final appearance = decodeMaterialAppearance({
-        'card': {'effect': 'acrylic', 'opacity': 0, 'blur': 18, 'tint': .5},
-        'button': {'effect': 'micaAlt', 'opacity': .35},
-      });
-      await pumpEditor(
-        tester,
-        theme: ThemeData(
-          extensions: [MaterialAppearanceTheme(appearance)],
-        ),
-      );
+  testWidgets('dashboard editor add buttons keep Stable 1.2.1 surfaces', (
+    tester,
+  ) async {
+    final appearance = decodeMaterialAppearance({
+      'card': {'effect': 'acrylic', 'opacity': 0, 'blur': 18, 'tint': .5},
+      'button': {'effect': 'micaAlt', 'opacity': .35},
+    });
+    await pumpEditor(
+      tester,
+      theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
+    );
 
-      final addButton = find.byTooltip('Add Memory info');
-      expect(addButton, findsOneWidget);
-      final paneFinder = find
-          .ancestor(
-            of: addButton,
-            matching: find.byType(LocalMaterialPane),
-          )
-          .first;
-      final pane = tester.widget<LocalMaterialPane>(paneFinder);
-      expect(pane.appearance, appearance.button);
-      final colorScheme = Theme.of(tester.element(addButton)).colorScheme;
-      expect(pane.color, colorScheme.primary);
+    final addButton = find.byTooltip('Add Memory info');
+    expect(addButton, findsOneWidget);
+    expect(
+      find.ancestor(of: addButton, matching: find.byType(LocalMaterialPane)),
+      findsNothing,
+    );
+    final addRowCard = find
+        .ancestor(of: addButton, matching: find.byType(CardSurface))
+        .first;
+    expect(
+      find.descendant(of: addRowCard, matching: find.byType(LocalMaterialPane)),
+      findsNothing,
+    );
 
-      final addRowCard = find
-          .ancestor(of: addButton, matching: find.byType(CardSurface))
-          .first;
-      final cardPaneFinder = find
-          .descendant(
-            of: addRowCard,
-            matching: find.byType(LocalMaterialPane),
-          )
-          .first;
-      final cardPane = tester.widget<LocalMaterialPane>(cardPaneFinder);
-      expect(cardPane.appearance, appearance.card);
-      expect(cardPane.appearance.opacity, 0);
-      expect(cardPane.appearance.blur, 18);
-
-      await tester.tap(addButton);
-      await settle(tester);
-
-      expect(saved(), contains(DashboardWidget.memoryInfo));
-      expect(tester.takeException(), isNull);
-      await teardown(tester);
-    },
-  );
+    await tester.tap(addButton);
+    await settle(tester);
+    expect(saved(), contains(DashboardWidget.memoryInfo));
+    expect(tester.takeException(), isNull);
+    await teardown(tester);
+  });
 
   testWidgets('edits the cards themselves, in order, above the ones to add', (
     tester,

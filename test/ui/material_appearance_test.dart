@@ -13,12 +13,9 @@ import 'package:fl_clash/widgets/record.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('translucent card shadows do not darken their own interior', (tester) async {
+  testWidgets('ordinary card surfaces ignore later card material changes', (tester) async {
     const boundaryKey = ValueKey('shadow-sample');
-    for (final shape in <OutlinedBorder?>[
-      null,
-      const StadiumBorder(),
-    ]) {
+    for (final shape in <OutlinedBorder?>[null, const StadiumBorder()]) {
       final theme = ThemeData(extensions: [
         MaterialAppearanceTheme(decodeMaterialAppearance({
           'card': {'effect': 'mica', 'opacity': 0, 'tint': 0},
@@ -68,10 +65,10 @@ void main() {
         }
       }))!;
       int redAt(int x, int y) => pixels.getUint8((y * 120 + x) * 4);
-      // The centre and an unpainted background pixel stay identical at 0%.
-      expect(redAt(60, 50), 255);
+      int blueAt(int x, int y) => pixels.getUint8((y * 120 + x) * 4 + 2);
+      expect(redAt(60, 50), 0);
+      expect(blueAt(60, 50), 255);
       expect(redAt(5, 5), 255);
-      // The exterior shadow must still be visible below the card.
       expect(redAt(60, 75), lessThan(240));
       expect(tester.takeException(), isNull);
     }
@@ -200,7 +197,8 @@ void main() {
         find.ancestor(of: find.text('Nested action'), matching: find.byType(FilledButton)).first,
       );
       final foreground = button.style!.foregroundColor!.resolve({})!;
-      expect(foregroundContrast(foreground, fill), greaterThanOrEqualTo(4.5));
+      final buttonScheme = Theme.of(context).colorScheme;
+      expect(foregroundContrast(foreground, buttonScheme.primary), greaterThanOrEqualTo(4.5));
       expect(tester.takeException(), isNull);
     }
   });
@@ -345,7 +343,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('settings groups and diagnostic records share card material', (tester) async {
+  testWidgets('settings groups and diagnostic records keep solid Stable 1.2.1 surfaces', (tester) async {
     var taps = 0;
     Widget app(MaterialAppearance appearance) => MaterialApp(
       theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
@@ -353,10 +351,7 @@ void main() {
         body: ListView(
           children: [
             CardGroup(
-              child: ListTile(
-                title: const Text('Setting row'),
-                onTap: () => taps++,
-              ),
+              child: ListTile(title: const Text('Setting row'), onTap: () => taps++),
             ),
             RecordListItem(
               header: const Text('Log record'),
@@ -368,49 +363,21 @@ void main() {
       ),
     );
 
-    final appearance = decodeMaterialAppearance({
-      'card': {'effect': 'mica', 'opacity': .4},
-    });
-    await tester.pumpWidget(app(appearance));
-    final panes = tester.widgetList<LocalMaterialPane>(
-      find.byType(LocalMaterialPane),
-    ).toList();
-    expect(panes, hasLength(2));
-    expect(panes.every((pane) => pane.appearance == appearance.card), isTrue);
-
-    await tester.tap(find.text('Setting row'));
-    await tester.tap(find.text('Log record'));
-    expect(taps, 2);
-
-    final transparent = decodeMaterialAppearance({
-      'card': {'effect': 'acrylic', 'opacity': 0, 'blur': 8},
-    });
-    await tester.pumpWidget(app(transparent));
-    await tester.pump(const Duration(milliseconds: 250));
-    final zeroOpacityPanes = tester.widgetList<LocalMaterialPane>(
-      find.byType(LocalMaterialPane),
-    );
-    expect(zeroOpacityPanes, hasLength(2));
-    expect(zeroOpacityPanes.every((pane) => pane.appearance.opacity == 0), isTrue);
-    final backdrops = find.byType(BackdropFilter);
-    expect(backdrops, findsNWidgets(2));
-    // Assert each blur is clipped to its own pane without counting unrelated
-    // ClipPaths used by nested interactive content.
-    for (final backdrop in backdrops.evaluate()) {
-      final paneClip = find.ancestor(
-        of: find.byWidget(backdrop.widget),
-        matching: find.byType(ClipPath),
-      );
-      expect(paneClip, findsWidgets);
+    for (final appearance in [
+      decodeMaterialAppearance({'card': {'effect': 'mica', 'opacity': .4}}),
+      decodeMaterialAppearance({'card': {'effect': 'acrylic', 'opacity': 0, 'blur': 8}}),
+    ]) {
+      await tester.pumpWidget(app(appearance));
+      expect(find.byType(LocalMaterialPane), findsNothing);
+      expect(find.byType(BackdropFilter), findsNothing);
+      await tester.tap(find.text('Setting row'));
+      await tester.tap(find.text('Log record'));
     }
-
-    await tester.pumpWidget(app(defaultMaterialAppearance));
-    await tester.pump(const Duration(milliseconds: 250));
-    expect(find.byType(LocalMaterialPane), findsNothing);
+    expect(taps, 4);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('standalone filled controls use configured button material', (tester) async {
+  testWidgets('ordinary standalone controls keep Stable 1.2.1 button styling', (tester) async {
     var taps = 0;
     Widget app(MaterialAppearance appearance) => MaterialApp(
       theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
@@ -423,11 +390,8 @@ void main() {
                 shape: const CircleBorder(),
                 child: IconButton.filled(
                   tooltip: 'Status',
-                  style: buttonMaterialStyleOf(
-                    context,
-                    const ButtonStyle(),
-                    surfaceColor: Theme.of(context).colorScheme.primary,
-                  ),
+                  style: buttonMaterialStyleOf(context, const ButtonStyle(),
+                    surfaceColor: Theme.of(context).colorScheme.primary),
                   onPressed: () => taps++,
                   icon: const Icon(Icons.check),
                 ),
@@ -437,11 +401,8 @@ void main() {
                 shape: const StadiumBorder(),
                 child: FilledButton(
                   key: const ValueKey('enabled-button'),
-                  style: buttonMaterialStyleOf(
-                    context,
-                    const ButtonStyle(),
-                    surfaceColor: Theme.of(context).colorScheme.primary,
-                  ),
+                  style: buttonMaterialStyleOf(context, const ButtonStyle(),
+                    surfaceColor: Theme.of(context).colorScheme.primary),
                   onPressed: () => taps++,
                   child: const Text('Restart'),
                 ),
@@ -454,14 +415,11 @@ void main() {
                 shape: const StadiumBorder(),
                 child: FilledButton(
                   key: const ValueKey('disabled-button'),
-                  style: buttonMaterialStyleOf(
-                    context,
-                    const ButtonStyle(),
+                  style: buttonMaterialStyleOf(context, const ButtonStyle(),
                     surfaceColor: Color.alphaBlend(
                       Theme.of(context).colorScheme.onSurface.withValues(alpha: .12),
                       Theme.of(context).colorScheme.surface,
-                    ),
-                  ),
+                    )),
                   onPressed: null,
                   child: const Text('Disabled'),
                 ),
@@ -470,13 +428,11 @@ void main() {
                 color: Theme.of(context).colorScheme.surface,
                 shape: const StadiumBorder(),
                 child: OutlinedButton(
-                  style: buttonMaterialStyleOf(
-                    context,
+                  style: buttonMaterialStyleOf(context,
                     OutlinedButton.styleFrom(
                       foregroundColor: Theme.of(context).colorScheme.primary,
                     ),
-                    surfaceColor: Theme.of(context).colorScheme.surface,
-                  ),
+                    surfaceColor: Theme.of(context).colorScheme.surface),
                   onPressed: () => taps++,
                   child: const Text('Leave'),
                 ),
@@ -491,34 +447,10 @@ void main() {
       'button': {'effect': 'micaAlt', 'opacity': .35},
     });
     await tester.pumpWidget(app(appearance));
-    final panes = tester.widgetList<LocalMaterialPane>(
-      find.byType(LocalMaterialPane),
-    ).toList();
-    expect(panes, hasLength(4));
-    expect(panes.every((pane) => pane.appearance == appearance.button), isTrue);
+    expect(find.byType(LocalMaterialPane), findsNothing);
     final filled = tester.widget<FilledButton>(find.byKey(const ValueKey('enabled-button')));
-    final filledStyle = filled.style!;
-    expect(
-      filledStyle.backgroundColor?.resolve({}),
-      Colors.transparent,
-    );
-    final scheme = Theme.of(tester.element(find.byKey(const ValueKey('enabled-button')))).colorScheme;
-    final background = PaneBackdropEstimate.maybeOf(
-      tester.element(find.byKey(const ValueKey('enabled-button'))),
-    )!;
-    final foreground = filledStyle.foregroundColor?.resolve({});
-    expect(foreground, isNotNull);
-    expect(
-      foregroundContrast(foreground!, background),
-      greaterThanOrEqualTo(4.5),
-    );
-    final disabled = tester.widget<FilledButton>(
-      find.byKey(const ValueKey('disabled-button')),
-    );
-    expect(
-      disabled.style!.foregroundColor?.resolve({WidgetState.disabled}),
-      scheme.onSurface.withValues(alpha: .38),
-    );
+    expect(filled.style!.backgroundColor, isNull);
+    expect(filled.style!.foregroundColor, isNull);
     await tester.tap(find.byTooltip('Status'));
     await tester.tap(find.text('Restart'));
     await tester.tap(find.text('Disabled'));
@@ -526,51 +458,38 @@ void main() {
     expect(taps, 3);
 
     await tester.pumpWidget(app(defaultMaterialAppearance));
-    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pumpAndSettle();
     expect(find.byType(LocalMaterialPane), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'clickable dashboard blocks use button material and passive blocks stay unchanged',
-    (tester) async {
-      final appearance = decodeMaterialAppearance({
-        'button': {'effect': 'micaAlt', 'opacity': .35},
-      });
-      var taps = 0;
-
-      Widget app({required bool interactive}) => MaterialApp(
-        theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
-        home: Scaffold(
-          body: Center(
-            child: DashboardBlock(
-              radius: 16,
-              color: const Color(0xFF404040),
-              onTap: interactive ? () => taps++ : null,
-              child: const Text('Block'),
-            ),
+  testWidgets('interactive dashboard blocks keep their Stable 1.2.1 fill', (tester) async {
+    final appearance = decodeMaterialAppearance({
+      'button': {'effect': 'micaAlt', 'opacity': .35},
+    });
+    var taps = 0;
+    Widget app({required bool interactive}) => MaterialApp(
+      theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
+      home: Scaffold(
+        body: Center(
+          child: DashboardBlock(
+            radius: 16,
+            color: const Color(0xFF404040),
+            onTap: interactive ? () => taps++ : null,
+            child: const Text('Block'),
           ),
         ),
-      );
+      ),
+    );
 
-      await tester.pumpWidget(app(interactive: true));
-      final paneFinder = find.ancestor(
-        of: find.text('Block'),
-        matching: find.byType(LocalMaterialPane),
-      );
-      expect(paneFinder, findsOneWidget);
-      expect(
-        tester.widget<LocalMaterialPane>(paneFinder).appearance,
-        appearance.button,
-      );
-      await tester.tap(find.text('Block'));
-      expect(taps, 1);
-
-      await tester.pumpWidget(app(interactive: false));
-      expect(find.byType(LocalMaterialPane), findsNothing);
-      expect(tester.takeException(), isNull);
-    },
-  );
+    await tester.pumpWidget(app(interactive: true));
+    expect(find.byType(LocalMaterialPane), findsNothing);
+    await tester.tap(find.text('Block'));
+    expect(taps, 1);
+    await tester.pumpWidget(app(interactive: false));
+    expect(find.byType(LocalMaterialPane), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('dialog actions use button material and preserve state semantics', (tester) async {
     var taps = 0;
@@ -660,7 +579,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('segmented controls use button material and keep selection interactive', (tester) async {
+  testWidgets('segmented controls keep their Stable 1.2.1 solid surface', (tester) async {
     var selected = 'one';
     Widget app(MaterialAppearance appearance) => MaterialApp(
       theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
@@ -679,64 +598,53 @@ void main() {
       'button': {'effect': 'acrylic', 'opacity': .3, 'blur': 8},
     });
     await tester.pumpWidget(app(appearance));
-    final panes = tester.widgetList<LocalMaterialPane>(
-      find.byType(LocalMaterialPane),
-    );
-    expect(panes, hasLength(1));
-    expect(panes.single.appearance, appearance.button);
-
+    expect(find.byType(LocalMaterialPane), findsNothing);
     await tester.tap(find.text('Two'));
     await tester.pumpAndSettle();
     expect(selected, 'two');
-
-    await tester.pumpWidget(app(defaultMaterialAppearance));
-    await tester.pump(const Duration(milliseconds: 250));
     expect(find.byType(LocalMaterialPane), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('transparent segmented controls keep unselected labels readable', (tester) async {
+  testWidgets('segmented controls ignore later button material settings', (tester) async {
     final appearance = decodeMaterialAppearance({
       'button': {'effect': 'mica', 'opacity': 0},
     });
     final scheme = const ColorScheme.light();
     var selected = 'one';
-    for (final backdrop in [Colors.black, Colors.white]) {
-      await tester.pumpWidget(MaterialApp(
-        theme: ThemeData(
-          colorScheme: scheme,
-          extensions: [MaterialAppearanceTheme(appearance)],
-        ),
-        home: Scaffold(
-          body: PaneBackdropEstimate(
-            color: backdrop,
-            child: StatefulBuilder(
-              builder: (context, setState) => SegmentedControl<String>(
-                segments: const [('one', 'One'), ('two', 'Two')],
-                value: selected,
-                onChanged: (value) => setState(() => selected = value),
-              ),
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(
+        colorScheme: scheme,
+        extensions: [MaterialAppearanceTheme(appearance)],
+      ),
+      home: Scaffold(
+        body: PaneBackdropEstimate(
+          color: Colors.black,
+          child: StatefulBuilder(
+            builder: (context, setState) => SegmentedControl<String>(
+              segments: const [('one', 'One'), ('two', 'Two')],
+              value: selected,
+              onChanged: (value) => setState(() => selected = value),
             ),
           ),
         ),
-      ));
-      await tester.pumpAndSettle();
-      void verify(String label, Color background) {
-        final finder = find.text(label);
-        final foreground = DefaultTextStyle.of(tester.element(finder)).style.color!;
-        expect(foregroundContrast(foreground, background), greaterThanOrEqualTo(4.5));
-      }
-      verify(selected == 'one' ? 'Two' : 'One', backdrop);
-      verify(selected == 'one' ? 'One' : 'Two', scheme.primary);
-      await tester.tap(find.text(selected == 'one' ? 'Two' : 'One'));
-      await tester.pumpAndSettle();
-      verify(selected == 'one' ? 'Two' : 'One', backdrop);
-      verify(selected == 'one' ? 'One' : 'Two', scheme.primary);
-    }
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byType(LocalMaterialPane), findsNothing);
+    Color? labelColor(String label) =>
+        DefaultTextStyle.of(tester.element(find.text(label))).style.color;
+    expect(labelColor('One'), scheme.onPrimary);
+    expect(labelColor('Two'), scheme.onSurfaceVariant);
+    await tester.tap(find.text('Two'));
+    await tester.pumpAndSettle();
+    expect(selected, 'two');
+    expect(labelColor('Two'), scheme.onPrimary);
+    expect(labelColor('One'), scheme.onSurfaceVariant);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('nested translucent button foreground matches its parent pane', (tester) async {
+  testWidgets('ordinary nested buttons ignore later button material settings', (tester) async {
     final appearance = decodeMaterialAppearance({
       'button': {'effect': 'acrylic', 'opacity': 0, 'blur': 8},
     });
@@ -778,9 +686,10 @@ void main() {
       final background = PaneBackdropEstimate.maybeOf(tester.element(label))!;
       final button = tester.widget<FilledButton>(find.byType(FilledButton));
       final foreground = button.style!.foregroundColor!.resolve({})!;
+      expect(find.byType(LocalMaterialPane), findsNothing);
       expect(background, parent);
-      expect(foreground, readableForeground(Colors.white, background));
-      expect(foregroundContrast(foreground, background), greaterThanOrEqualTo(4.5));
+      expect(foreground, Colors.white);
+      expect(foregroundContrast(foreground, scheme.primary), greaterThanOrEqualTo(4.5));
       await tester.tap(label);
     }
     expect(taps, 2);

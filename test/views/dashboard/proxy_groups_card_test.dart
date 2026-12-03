@@ -199,7 +199,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('compact group actions use independent button material', (tester) async {
+  testWidgets('compact group actions keep Stable 1.2.1 button appearance', (tester) async {
     container.read(groupsProvider.notifier).value = [
       _group('Auto', ['HK-01'], now: 'HK-01'),
     ];
@@ -219,12 +219,10 @@ void main() {
     ]) {
       final action = find.byKey(key);
       expect(action, findsOneWidget);
-      final pane = find.ancestor(
-        of: action,
-        matching: find.byType(LocalMaterialPane),
+      expect(
+        find.ancestor(of: action, matching: find.byType(LocalMaterialPane)),
+        findsNothing,
       );
-      expect(pane, findsOneWidget);
-      expect(tester.widget<LocalMaterialPane>(pane).appearance, appearance.button);
     }
     expect(tester.takeException(), isNull);
   });

@@ -152,7 +152,7 @@ void main() {
       expect(tester.takeException(), null);
     });
 
-    testWidgets('intro uses independent card material', (tester) async {
+    testWidgets('intro keeps a solid Stable 1.2.1 card surface', (tester) async {
       final appearance = decodeMaterialAppearance({
         'card': {'effect': 'acrylic', 'opacity': 0, 'blur': 18},
       });
@@ -169,10 +169,10 @@ void main() {
       expect(intro, findsOneWidget);
       final card = tester.widget<CardSurface>(intro);
       expect(card.color.a, greaterThan(0));
-      final pane = tester.widget<LocalMaterialPane>(
+      expect(
         find.descendant(of: intro, matching: find.byType(LocalMaterialPane)),
+        findsNothing,
       );
-      expect(pane.appearance, appearance.card);
       expect(tester.takeException(), isNull);
     });
 

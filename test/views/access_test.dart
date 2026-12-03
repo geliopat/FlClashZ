@@ -129,19 +129,16 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   }
 
-  testWidgets('the access status floating card uses configured card material', (
+  testWidgets('the access status floating card keeps its Stable 1.2.1 fill', (
     tester,
   ) async {
     seedAccessControl(const AccessControlProps(enable: true));
     final appearance = decodeMaterialAppearance({
       'card': {'effect': 'acrylic', 'opacity': 0, 'blur': 18, 'tint': 0.5},
     });
-
     await pumpAccessView(
       tester,
-      theme: ThemeData(
-        extensions: [MaterialAppearanceTheme(appearance)],
-      ),
+      theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
     );
 
     final floatingBar = find.byType(FloatingFootBar);
@@ -151,16 +148,11 @@ void main() {
       matching: find.byType(CardSurface),
     );
     expect(card, findsOneWidget);
-    final pane = find.descendant(
-      of: card,
-      matching: find.byType(LocalMaterialPane),
+    expect(
+      find.descendant(of: card, matching: find.byType(LocalMaterialPane)),
+      findsNothing,
     );
-    expect(pane, findsOneWidget);
-    final materialPane = tester.widget<LocalMaterialPane>(pane);
-    expect(materialPane.appearance, appearance.card);
-    expect(materialPane.appearance.opacity, 0.0);
-    expect(materialPane.appearance.blur, 18.0);
-
+    expect(tester.takeException(), isNull);
     await teardownView(tester);
   });
 

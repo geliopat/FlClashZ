@@ -1213,19 +1213,19 @@ jobs:
       - name: Verify card, button and menu material foundations
         run: flutter test --timeout 2m test/ui/material_appearance_test.dart test/widgets/core_status_button_test.dart test/widgets/sheet_theme_test.dart test/widgets/popup_theme_test.dart test/providers/material_appearance_test.dart
 
-      - name: Verify the access-control floating card uses card material
-        run: flutter test --timeout 2m test/views/access_test.dart --plain-name "the access status floating card uses configured card material"
+      - name: Verify the access-control floating card keeps its Stable 1.2.1 fill
+        run: flutter test --timeout 2m test/views/access_test.dart --plain-name "the access status floating card keeps its Stable 1.2.1 fill"
 
-      - name: Verify About link pills use independent button material
-        run: flutter test --timeout 2m --plain-name "version link pills use independent button material" test/views/about_test.dart
+      - name: Verify About link pills keep their Stable 1.2.1 button appearance
+        run: flutter test --timeout 2m --plain-name "version link pills keep their Stable 1.2.1 button appearance" test/views/about_test.dart
 
-      - name: Verify disclaimer intro uses the shared card material
+      - name: Verify disclaimer intro keeps its Stable 1.2.1 card surface
         run: flutter test --timeout 2m test/views/disclaimer_test.dart
 
       - name: Verify removed Liquid Glass leaves shared UI behavior intact
         run: flutter test --timeout 2m test/widgets/common_switch_test.dart test/widgets/goo_surface_test.dart test/manager/theme_manager_test.dart
 
-      - name: Verify profile detail stat cards use card material
+      - name: Verify profile detail stat cards retain their stable layout
         run: flutter test --timeout 2m --plain-name "tapping the card shows what the Core was handed" test/views/dashboard/profiles_card_test.dart
 
       - name: Verify menu material controls are exposed on Windows
@@ -1234,32 +1234,32 @@ jobs:
       - name: Verify menu material reset preserves card and button settings
         run: flutter test --timeout 2m --plain-name "resetting menu material leaves card and button settings intact" test/views/theme_test.dart
 
-      - name: Verify theme panels use independent card and button materials
-        run: flutter test --timeout 2m --plain-name "theme panels use independent card and button materials" test/views/theme_test.dart
+      - name: Verify theme panels keep Stable 1.2.1 card and button surfaces
+        run: flutter test --timeout 2m --plain-name "theme panels keep Stable 1.2.1 card and button surfaces" test/views/theme_test.dart
 
-      - name: Verify hotkey intro uses independent card material
-        run: flutter test --timeout 2m --plain-name "intro uses independent card material" test/views/hotkey_view_test.dart
+      - name: Verify hotkey intro keeps its solid Stable 1.2.1 card surface
+        run: flutter test --timeout 2m --plain-name "intro keeps a solid Stable 1.2.1 card surface" test/views/hotkey_view_test.dart
 
-      - name: Verify proxy group headers use the shared card material
-        run: flutter test --timeout 2m --plain-name "proxy group headers use the shared card material" test/views/proxy_group_order_test.dart
+      - name: Verify proxy group headers keep the Stable 1.2.1 solid fill
+        run: flutter test --timeout 2m --plain-name "proxy group headers keep the Stable 1.2.1 solid card fill" test/views/proxy_group_order_test.dart
 
       - name: Verify live material preview surfaces and hover intensity
         run: flutter test --timeout 2m --plain-name "material preview follows all four surfaces and hover intensity" test/views/theme_test.dart
 
-      - name: Verify connected Dashboard buttons use the independent button material
-        run: flutter test --timeout 2m --plain-name "connected dashboard buttons use the independent button material" test/views/dashboard/outbound_mode_test.dart
+      - name: Verify connected Dashboard buttons retain Stable 1.2.1 solid fill
+        run: flutter test --timeout 2m --plain-name "connected dashboard buttons retain Stable 1.2.1 solid fill" test/views/dashboard/outbound_mode_test.dart
 
-      - name: Verify Dashboard editor add buttons use the configured button material
-        run: flutter test --timeout 2m --plain-name "dashboard editor add buttons use the configured button material" test/views/dashboard/edit_test.dart
+      - name: Verify Dashboard editor add buttons keep Stable 1.2.1 surfaces
+        run: flutter test --timeout 2m --plain-name "dashboard editor add buttons keep Stable 1.2.1 surfaces" test/views/dashboard/edit_test.dart
 
-      - name: Verify dashboard statistic actions use independent button material
-        run: flutter test --timeout 2m --plain-name "stats actions use independent button material" test/views/dashboard/connection_stats_test.dart
+      - name: Verify dashboard statistic actions keep Stable 1.2.1 appearance
+        run: flutter test --timeout 2m --plain-name "stats actions keep Stable 1.2.1 button appearance" test/views/dashboard/connection_stats_test.dart
 
-      - name: Verify server delay actions use independent button material
-        run: flutter test --timeout 2m --plain-name "server delay actions use independent button material" test/views/dashboard/provider_mode_test.dart
+      - name: Verify server delay actions keep Stable 1.2.1 appearance
+        run: flutter test --timeout 2m --plain-name "server delay actions keep Stable 1.2.1 button appearance" test/views/dashboard/provider_mode_test.dart
 
-      - name: Verify compact group actions use independent button material
-        run: flutter test --timeout 2m --plain-name "compact group actions use independent button material" test/views/dashboard/proxy_groups_card_test.dart
+      - name: Verify compact group actions keep Stable 1.2.1 appearance
+        run: flutter test --timeout 2m --plain-name "compact group actions keep Stable 1.2.1 button appearance" test/views/dashboard/proxy_groups_card_test.dart
 
   content-top-inset-regressions:
     if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[content-top-inset]') }}

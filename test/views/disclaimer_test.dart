@@ -18,7 +18,7 @@ void main() {
 
   tearDown(() => container.dispose());
 
-  testWidgets('disclaimer intro uses the configured card material', (
+  testWidgets('disclaimer intro keeps its Stable 1.2.1 card surface', (
     tester,
   ) async {
     final appearance = decodeMaterialAppearance({
@@ -36,17 +36,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final card = find.byType(CardSurface);
-    expect(card, findsOneWidget);
-    final paneFinder = find.descendant(
-      of: card,
-      matching: find.byType(LocalMaterialPane),
-    );
-    expect(paneFinder, findsOneWidget);
-    final pane = tester.widget<LocalMaterialPane>(paneFinder);
-    expect(pane.appearance, appearance.card);
-    expect(pane.appearance.opacity, 0);
-    expect(pane.appearance.blur, 18);
+    expect(find.byType(CardSurface), findsOneWidget);
+    expect(find.byType(LocalMaterialPane), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

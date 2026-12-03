@@ -653,16 +653,10 @@ class ListHeader extends ConsumerWidget {
         ? SurfaceLevel.floatingOf(colorScheme)
         : context.raisedSurfaceLevel;
     final radius = AppCorner.xl.ap(context);
-    final shape = AppShape.vertical(
-      top: radius,
-      bottom: unfolded ? radius * floating : radius,
-    );
     final card = CommonCard(
       enterActionsOnRight: true,
       enterAnimated: enterAnimated,
       key: key,
-      frosts: false,
-      backgroundColor: Colors.transparent,
       radius: radius - _headerButtonInset,
       child: Padding(
         padding: const EdgeInsets.all(_headerInset - _headerButtonInset),
@@ -704,16 +698,19 @@ class ListHeader extends ConsumerWidget {
         onChange(groupName);
       },
     );
-    return CardSurface(
-      color: level.colorOf(colorScheme),
-      radius: BorderRadius.zero,
-      shape: shape,
-      shadows: lift == 0 ? const [] : _floatingShadows(colorScheme, lift),
-      clipBehavior: Clip.antiAlias,
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: level.colorOf(colorScheme),
+        shape: AppShape.vertical(
+          top: radius,
+          bottom: unfolded ? radius * floating : radius,
+        ),
+        shadows: lift == 0 ? null : _floatingShadows(colorScheme, lift),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(_headerButtonInset),
         child: SurfaceScope(
-          // The shared pane owns the background; CommonCard owns interaction.
+          // CommonCard fills one level above its scope.
           level: SurfaceLevel.values[level.index - 1],
           child: card,
         ),

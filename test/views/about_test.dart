@@ -147,7 +147,7 @@ void main() {
     }
   });
 
-  testWidgets('version link pills use independent button material', (
+  testWidgets('version link pills keep their Stable 1.2.1 button appearance', (
     tester,
   ) async {
     final appearance = decodeMaterialAppearance({
@@ -157,15 +157,12 @@ void main() {
       tester,
       theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
     );
-
     final link = find.text('FlClashZ v1.2.3');
-    final paneFinder = find
-        .ancestor(of: link, matching: find.byType(LocalMaterialPane))
-        .first;
-    final pane = tester.widget<LocalMaterialPane>(paneFinder);
-    expect(pane.appearance, appearance.button);
-    expect(pane.appearance.opacity, 0);
-    expect(pane.appearance.blur, 18);
+    expect(link, findsOneWidget);
+    expect(
+      find.ancestor(of: link, matching: find.byType(LocalMaterialPane)),
+      findsNothing,
+    );
     expect(tester.takeException(), isNull);
   });
 

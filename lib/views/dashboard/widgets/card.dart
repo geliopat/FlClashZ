@@ -401,10 +401,6 @@ class DashboardConnectedButton extends StatelessWidget {
     final startRest = first ? outer : inner;
     final endRest = last ? outer : inner;
     final colorScheme = context.colorScheme;
-    final appearance = MaterialAppearanceTheme.of(context)
-        ?.pane(AppearanceSurface.button);
-    final usesMaterial = appearance != null &&
-        appearance.effect != MaterialEffect.none;
     return Semantics(
       button: true,
       selected: selected,
@@ -429,19 +425,11 @@ class DashboardConnectedButton extends StatelessWidget {
             final preferred = selected
                 ? colorScheme.onPrimary
                 : colorScheme.onSurfaceVariant;
-            final foreground = usesMaterial
-                ? readableForeground(
-                    preferred,
-                    composedPaneBackdrop(
-                      context,
-                      paneColor(fill, colorScheme, appearance!),
-                    ),
-                  )
-                : preferred;
+            final foreground = preferred;
             final surface = Container(
               clipBehavior: Clip.antiAlias,
               decoration: ShapeDecoration(
-                color: usesMaterial ? Colors.transparent : fill,
+                color: fill,
                 shape: shape,
               ),
               child: Material(
@@ -452,28 +440,19 @@ class DashboardConnectedButton extends StatelessWidget {
                   splashFactory: NoSplash.splashFactory,
                   highlightColor: Colors.transparent,
                   onTap: onTap,
-                  child: usesMaterial ? builder(foreground) : child,
+                  child: builder(foreground),
                 ),
               ),
             );
             return FocusRing(
               shape: shape,
               standsOff: selected,
-              child: usesMaterial
-                  ? LocalMaterialPane(
-                      appearance: appearance!,
-                      color: fill,
-                      shape: shape,
-                      child: surface,
-                    )
-                  : surface,
+              child: surface,
             );
           },
-          child: usesMaterial
-              ? null
-              : builder(
-                  selected ? colorScheme.onPrimary : colorScheme.onSurfaceVariant,
-                ),
+          child: builder(
+            selected ? colorScheme.onPrimary : colorScheme.onSurfaceVariant,
+          ),
         ),
       ),
     );
@@ -560,14 +539,9 @@ class DashboardBlock extends StatelessWidget {
     final background = color ?? DashboardColors.of(context).tone;
     final content = Padding(padding: padding, child: child);
     final windows = Theme.of(context).platform == TargetPlatform.windows;
-    final appearance = onTap == null
-        ? null
-        : MaterialAppearanceTheme.of(context)?.pane(AppearanceSurface.button);
-    final usesMaterial = appearance != null &&
-        appearance.effect != MaterialEffect.none;
     final surface = Container(
       decoration: ShapeDecoration(
-        color: usesMaterial ? Colors.transparent : background,
+        color: background,
         shape: shape,
       ),
       child: onTap == null
@@ -594,11 +568,7 @@ class DashboardBlock extends StatelessWidget {
     if (onTap == null) {
       return surface;
     }
-    return ButtonMaterialSurface(
-      color: background,
-      shape: shape,
-      child: surface,
-    );
+    return surface;
   }
 }
 

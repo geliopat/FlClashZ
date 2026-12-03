@@ -5,7 +5,7 @@ import 'package:fl_clash/ui/shape.dart';
 import 'package:fl_clash/ui/surface.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A shared card surface with the app's shape, configured material and shadow.
+/// A solid shared card surface with the app's shape and shadow.
 class CardSurface extends StatelessWidget {
   const CardSurface({
     super.key,
@@ -28,49 +28,24 @@ class CardSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final shape = this.shape ??
         RoundedSuperellipseBorder(borderRadius: radius);
-    final appearance = MaterialAppearanceTheme.of(context)
-        ?.pane(AppearanceSurface.card);
-    final materialActive =
-        appearance != null && appearance.effect != MaterialEffect.none;
-    final opaque = materialActive ? appearance.opacity == 1 : color.a == 1;
-    // Keep ink and ListTile backgrounds above the painted card decoration.
+    final opaque = color.a == 1;
+    // Keep ink and ListTile backgrounds above the solid card decoration.
     final content = Material(
       type: MaterialType.transparency,
       shape: shape,
       child: child,
     );
-    final Widget surface;
-    if (appearance == null || appearance.effect == MaterialEffect.none) {
-      surface = Container(
-        clipBehavior: clipBehavior,
-        decoration: ShapeDecoration(
-          color: color,
-          shape: shape,
-        ),
-        child: PaneBackdropEstimate(
-          color: composedPaneBackdrop(context, color),
-          child: content,
-        ),
-      );
-    } else {
-      final pane = LocalMaterialPane(
-        appearance: appearance!,
+    final surface = Container(
+      clipBehavior: clipBehavior,
+      decoration: ShapeDecoration(
         color: color,
         shape: shape,
+      ),
+      child: PaneBackdropEstimate(
+        color: composedPaneBackdrop(context, color),
         child: content,
-      );
-      final clippedPane = clipBehavior == Clip.none
-          ? pane
-          : ClipPath(
-              clipper: ShapeBorderClipper(
-                shape: shape,
-                textDirection: Directionality.of(context),
-              ),
-              clipBehavior: clipBehavior,
-              child: pane,
-            );
-      surface = clippedPane;
-    }
+      ),
+    );
     if (shadows.isEmpty) {
       return surface;
     }
@@ -151,18 +126,12 @@ class CardSheet extends StatelessWidget {
   }
 }
 
-/// Rows in a section share one card and one configured card material.
+/// Keeps section rows grouped without adding a surface absent from Stable 1.2.1.
 class CardGroup extends StatelessWidget {
   const CardGroup({super.key, required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    return CardSurface(
-      color: context.raisedSurfaceLevel.colorOf(context.colorScheme),
-      radius: AppRadius.all(AppCorner.xl),
-      child: child,
-    );
-  }
+  Widget build(BuildContext context) => child;
 }

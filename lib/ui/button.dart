@@ -49,9 +49,20 @@ class MoreActionButton extends StatelessWidget {
   }
 }
 
-/// Applies the configured button material without changing a button's
-/// semantic fill or interaction. The button itself supplies a transparent
-/// background only while a local material is active.
+/// Limits the new button-material layer to modal dialog actions. Ordinary
+/// buttons retain the Stable 1.2.1 appearance.
+class ModalButtonMaterialScope extends InheritedWidget {
+  const ModalButtonMaterialScope({super.key, required super.child});
+
+  static bool isEnabledOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ModalButtonMaterialScope>() != null;
+
+  @override
+  bool updateShouldNotify(ModalButtonMaterialScope oldWidget) => false;
+}
+
+/// Keeps the ordinary button's semantic fill and interaction unchanged;
+/// modal dialog actions opt in through [ModalButtonMaterialScope].
 class ButtonMaterialSurface extends StatelessWidget {
   const ButtonMaterialSurface({
     super.key,
@@ -83,6 +94,9 @@ Widget buttonMaterialBackgroundOf(
   required OutlinedBorder shape,
   Widget? child,
 }) {
+  if (!ModalButtonMaterialScope.isEnabledOf(context)) {
+    return child ?? const SizedBox.shrink();
+  }
   final appearance = MaterialAppearanceTheme.of(context)
       ?.pane(AppearanceSurface.button);
   if (appearance == null || appearance.effect == MaterialEffect.none) {
@@ -101,6 +115,7 @@ ButtonStyle buttonMaterialStyleOf(
   ButtonStyle style, {
   required Color surfaceColor,
 }) {
+  if (!ModalButtonMaterialScope.isEnabledOf(context)) return style;
   final appearance = MaterialAppearanceTheme.of(context)
       ?.pane(AppearanceSurface.button);
   if (appearance == null || appearance.effect == MaterialEffect.none) {

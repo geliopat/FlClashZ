@@ -486,17 +486,19 @@ class AlertActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _AlertActions(
-      stacked: stacked,
-      children: [
-        for (final (index, action) in actions.indexed)
-          _AlertAction(
-            isDefault: !destructive && index == actions.length - 1,
-            destructive: destructive && index == actions.length - 1,
-            fill: fill,
-            child: action,
-          ),
-      ],
+    return ModalButtonMaterialScope(
+      child: _AlertActions(
+        stacked: stacked,
+        children: [
+          for (final (index, action) in actions.indexed)
+            _AlertAction(
+              isDefault: !destructive && index == actions.length - 1,
+              destructive: destructive && index == actions.length - 1,
+              fill: fill,
+              child: action,
+            ),
+        ],
+      ),
     );
   }
 }

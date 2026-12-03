@@ -140,7 +140,7 @@ void main() {
     await teardownCard(tester);
   });
 
-  testWidgets('stats actions use independent button material', (tester) async {
+  testWidgets('stats actions keep Stable 1.2.1 button appearance', (tester) async {
     final appearance = decodeMaterialAppearance({
       'button': {'effect': 'micaAlt', 'opacity': .35},
     });
@@ -149,15 +149,14 @@ void main() {
       theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
     );
 
-    final panes = find.descendant(
-      of: find.byType(ConnectionStatsCard),
-      matching: find.byType(LocalMaterialPane),
+    expect(
+      find.descendant(
+        of: find.byType(ConnectionStatsCard),
+        matching: find.byType(LocalMaterialPane),
+      ),
+      findsNothing,
     );
-    expect(panes, findsNWidgets(3));
-    for (final pane in tester.widgetList<LocalMaterialPane>(panes)) {
-      expect(pane.appearance, appearance.button);
-    }
-
+    expect(tester.takeException(), isNull);
     await teardownCard(tester);
   });
 

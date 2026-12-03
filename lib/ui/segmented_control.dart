@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:fl_clash/ui/context.dart';
 import 'package:fl_clash/ui/hover_glow.dart';
-import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/shape.dart';
 import 'package:fl_clash/ui/surface.dart';
 import 'package:fl_clash/ui/typography.dart';
@@ -51,19 +50,7 @@ class SegmentedControl<T> extends StatelessWidget {
     final count = segments.length;
     final index = segments.indexWhere((segment) => segment.$1 == value);
     final background = context.raisedSurfaceLevel.colorOf(colorScheme);
-    final appearance = MaterialAppearanceTheme.of(context)
-        ?.pane(AppearanceSurface.button);
-    final usesMaterial = appearance != null &&
-        appearance.effect != MaterialEffect.none;
-    final paneBackdrop = usesMaterial
-        ? composedPaneBackdrop(
-            context,
-            paneColor(background, colorScheme, appearance!),
-          )
-        : null;
-    final unselectedForeground = paneBackdrop == null
-        ? colorScheme.onSurfaceVariant
-        : readableForeground(colorScheme.onSurfaceVariant, paneBackdrop);
+    final unselectedForeground = colorScheme.onSurfaceVariant;
     if (count == 0) return const SizedBox(height: _height);
 
     final textStyle = AppTextStyle.subheadline.of(
@@ -109,7 +96,7 @@ class SegmentedControl<T> extends StatelessWidget {
           height: _height,
           padding: const EdgeInsets.all(_inset),
           decoration: ShapeDecoration(
-            color: usesMaterial ? Colors.transparent : background,
+            color: background,
             shape: AppShape.full,
           ),
           child: Stack(
@@ -214,15 +201,7 @@ class SegmentedControl<T> extends StatelessWidget {
                 child: control,
               )
             : control;
-        if (appearance == null || appearance.effect == MaterialEffect.none) {
-          return content;
-        }
-        return LocalMaterialPane(
-          appearance: appearance,
-          color: background,
-          shape: AppShape.full,
-          child: content,
-        );
+        return content;
       },
     );
   }

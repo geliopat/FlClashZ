@@ -97,7 +97,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('proxy group headers use the shared card material', (
+  testWidgets('proxy group headers keep the Stable 1.2.1 solid card fill', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
@@ -156,23 +156,18 @@ void main() {
     await tester.pumpAndSettle();
 
     final header = find.byType(ListHeader);
-    final cardFinder = find.descendant(
-      of: header,
-      matching: find.byType(CardSurface),
+    expect(
+      find.descendant(of: header, matching: find.byType(CardSurface)),
+      findsNothing,
     );
-    expect(cardFinder, findsOneWidget);
-    final card = tester.widget<CardSurface>(cardFinder);
-    expect(card.shape, isNotNull);
-    expect(card.clipBehavior, Clip.antiAlias);
-    final pane = tester.widget<LocalMaterialPane>(
-      find.descendant(
-        of: cardFinder,
-        matching: find.byType(LocalMaterialPane),
-      ),
+    expect(
+      find.descendant(of: header, matching: find.byType(LocalMaterialPane)),
+      findsNothing,
     );
-    expect(pane.appearance, appearance.card);
-    expect(pane.appearance.opacity, 0);
-    expect(pane.appearance.blur, 18);
+    expect(
+      find.descendant(of: header, matching: find.byType(DecoratedBox)),
+      findsWidgets,
+    );
     expect(tester.takeException(), isNull);
   });
 

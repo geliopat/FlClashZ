@@ -1161,10 +1161,6 @@ class _AddColorButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final background = context.raisedSurfaceLevel.colorOf(colorScheme);
-    final appearance = MaterialAppearanceTheme.of(context)
-        ?.pane(AppearanceSurface.button);
-    final usesMaterial = appearance != null &&
-        appearance.effect != MaterialEffect.none;
     return Tooltip(
       message: context.appLocalizations.add,
       child: Semantics(
@@ -1180,21 +1176,17 @@ class _AddColorButton extends StatelessWidget {
               customBorder: AppShape.circle,
               onTap: onPressed,
               child: Center(
-                child: ButtonMaterialSurface(
-                  color: background,
-                  shape: AppShape.circle,
-                  child: Container(
-                    width: _ColorSwatch.dot,
-                    height: _ColorSwatch.dot,
-                    decoration: ShapeDecoration(
-                      color: usesMaterial ? Colors.transparent : background,
-                      shape: AppShape.circle,
-                    ),
-                    child: GlyphIcon(
-                      AppGlyphs.add,
-                      size: 20,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                child: Container(
+                  width: _ColorSwatch.dot,
+                  height: _ColorSwatch.dot,
+                  decoration: ShapeDecoration(
+                    color: background,
+                    shape: AppShape.circle,
+                  ),
+                  child: GlyphIcon(
+                    AppGlyphs.add,
+                    size: 20,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),

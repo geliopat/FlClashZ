@@ -212,7 +212,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('theme panels use independent card and button materials', (
+  testWidgets('theme panels keep Stable 1.2.1 card and button surfaces', (
     tester,
   ) async {
     if (!Platform.isWindows || safeModeBuild) return;
@@ -228,45 +228,16 @@ void main() {
       ),
     );
 
-    await revealSection(tester, 'theme-primary-color');
-    void expectCardMaterial(String sectionKey) {
-      final cards = inSection(sectionKey, find.byType(CardSurface));
-      expect(cards, findsWidgets);
-      for (final card in cards.evaluate()) {
-        final panes = find.descendant(
-          of: find.byWidget(card.widget),
-          matching: find.byType(LocalMaterialPane),
-        );
-        expect(panes, findsWidgets);
-        // A card can contain nested button panes; its own pane is the first
-        // descendant and must use the independent card setting.
-        expect(
-          tester.widget<LocalMaterialPane>(panes.first).appearance,
-          initial.card,
-        );
-      }
-    }
-
-    expectCardMaterial('theme-primary-color');
-
-    final addButton = inSection(
+    for (final sectionKey in [
       'theme-primary-color',
-      find.byType(ButtonMaterialSurface),
-    );
-    expect(addButton, findsOneWidget);
-    final addPane = tester.widget<LocalMaterialPane>(
-      find.descendant(
-        of: addButton,
-        matching: find.byType(LocalMaterialPane),
-      ),
-    );
-    expect(addPane.appearance, initial.button);
-
-    await revealSection(tester, 'theme-text-scale');
-    expectCardMaterial('theme-text-scale');
-
-    await revealSection(tester, 'theme-font-family');
-    expectCardMaterial('theme-font-family');
+      'theme-text-scale',
+      'theme-font-family',
+    ]) {
+      await revealSection(tester, sectionKey);
+      expect(inSection(sectionKey, find.byType(CardSurface)), findsWidgets);
+      expect(inSection(sectionKey, find.byType(LocalMaterialPane)), findsNothing);
+      expect(inSection(sectionKey, find.byType(ButtonMaterialSurface)), findsNothing);
+    }
     expect(tester.takeException(), isNull);
   });
 

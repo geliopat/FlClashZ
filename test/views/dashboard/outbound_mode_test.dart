@@ -128,56 +128,33 @@ void main() {
     expect(startRadiusOf(tester, Mode.direct), greaterThan(innerRadius));
   });
 
-  testWidgets(
-    'connected dashboard buttons use the independent button material',
-    (tester) async {
-      final appearance = decodeMaterialAppearance({
-        'button': {'effect': 'acrylic', 'opacity': .35, 'blur': 8},
-      });
-      await pump(
-        tester,
-        const OutboundModeCard(),
-        theme: ThemeData(
-          extensions: [MaterialAppearanceTheme(appearance)],
-        ),
-      );
+  testWidgets('connected dashboard buttons retain Stable 1.2.1 solid fill', (
+    tester,
+  ) async {
+    final appearance = decodeMaterialAppearance({
+      'button': {'effect': 'acrylic', 'opacity': .35, 'blur': 8},
+    });
+    await pump(
+      tester,
+      const OutboundModeCard(),
+      theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
+    );
 
-      final panes = tester
-          .widgetList<LocalMaterialPane>(find.byType(LocalMaterialPane))
-          .toList();
-      expect(panes, hasLength(3));
-      expect(
-        panes.every((pane) => pane.appearance == appearance.button),
-        isTrue,
-      );
+    expect(find.byType(LocalMaterialPane), findsNothing);
+    final colorScheme = Theme.of(
+      tester.element(find.byType(OutboundModeCard)),
+    ).colorScheme;
+    expect(decorationOf(tester, Mode.rule).color, colorScheme.primary);
+    expect(decorationOf(tester, Mode.direct).color, isNot(colorScheme.primary));
 
-      LocalMaterialPane paneOf(Mode mode) {
-        final finder = find
-            .ancestor(
-              of: buttonOf(mode),
-              matching: find.byType(LocalMaterialPane),
-            )
-            .first;
-        return tester.widget<LocalMaterialPane>(finder);
-      }
+    await tester.tap(buttonOf(Mode.direct));
+    await tester.pumpAndSettle();
+    expect(container.read(patchClashConfigProvider).mode, Mode.direct);
+    expect(decorationOf(tester, Mode.direct).color, colorScheme.primary);
+    expect(tester.takeException(), isNull);
+  });
 
-      final colorScheme = Theme.of(
-        tester.element(find.byType(OutboundModeCard)),
-      ).colorScheme;
-      expect(paneOf(Mode.rule).color, colorScheme.primary);
-      expect(paneOf(Mode.direct).color, isNot(colorScheme.primary));
-
-      await tester.tap(buttonOf(Mode.direct));
-      await tester.pumpAndSettle();
-
-      expect(container.read(patchClashConfigProvider).mode, Mode.direct);
-      expect(paneOf(Mode.direct).color, colorScheme.primary);
-      expect(paneOf(Mode.rule).color, isNot(colorScheme.primary));
-      expect(tester.takeException(), isNull);
-    },
-  );
-
-  testWidgets('transparent connected buttons keep readable mode labels', (
+  testWidgets('connected buttons ignore later material settings and preserve selection', (
     tester,
   ) async {
     final appearance = decodeMaterialAppearance({
@@ -193,24 +170,13 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      void verifyLabels() {
-        for (final mode in [Mode.rule, Mode.global, Mode.direct]) {
-          final finder = find.text(mode.label);
-          final label = tester.widget<Text>(finder);
-          final backdrop = PaneBackdropEstimate.maybeOf(tester.element(finder));
-          expect(backdrop, isNotNull);
-          expect(foregroundContrast(label.style!.color!, backdrop!), greaterThanOrEqualTo(4.5));
-        }
-      }
-
-      verifyLabels();
+      expect(find.byType(LocalMaterialPane), findsNothing);
       await tester.tap(buttonOf(Mode.direct));
       await tester.pumpAndSettle();
       expect(container.read(patchClashConfigProvider).mode, Mode.direct);
-      verifyLabels();
       await tester.tap(buttonOf(Mode.rule));
       await tester.pumpAndSettle();
-      verifyLabels();
+      expect(container.read(patchClashConfigProvider).mode, Mode.rule);
       expect(tester.takeException(), isNull);
     }
   });

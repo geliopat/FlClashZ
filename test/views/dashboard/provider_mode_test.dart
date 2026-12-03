@@ -235,7 +235,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testDashboardWidgets('server delay actions use independent button material', (
+  testDashboardWidgets('server delay actions keep Stable 1.2.1 button appearance', (
     tester,
   ) async {
     setUp_(
@@ -264,17 +264,14 @@ void main() {
 
     final delay = find.byKey(const ValueKey('server-location-delay'));
     expect(delay, findsOneWidget);
-    final paneFinder = find.ancestor(
-      of: delay,
-      matching: find.byType(LocalMaterialPane),
-    );
-    expect(paneFinder, findsOneWidget);
     expect(
-      tester.widget<LocalMaterialPane>(paneFinder).appearance,
-      appearance.button,
+      find.ancestor(of: delay, matching: find.byType(LocalMaterialPane)),
+      findsNothing,
     );
     expect(tester.takeException(), isNull);
   });
+
+  const logo = 
 
   const logo = 'https://assets.example.com/logo.png';
   final icon = File('assets/images/icon.png').absolute.path;
