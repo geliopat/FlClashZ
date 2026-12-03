@@ -7,6 +7,7 @@ import 'package:fl_clash/ui/inherited.dart';
 import 'package:fl_clash/ui/l10n.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/surface.dart';
+import 'package:fl_clash/views/proxies/card.dart';
 import 'package:fl_clash/views/proxies/list.dart';
 import 'package:fl_clash/views/proxies/proxies.dart';
 import 'package:flutter/gestures.dart';
@@ -22,6 +23,70 @@ import '../helpers/test_profiles.dart';
 const _providerOrder = ['Entry', 'Fast', 'Leaf'];
 
 void main() {
+  testWidgets('large proxy group unfolds into the full lazy grid', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    const size = Size(1000, 700);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final profile = Profile.normal().copyWith(unfoldSet: <String>{});
+    final group = Group(
+      name: 'Entry',
+      type: GroupType.Selector,
+      now: 'Server 0',
+      all: [
+        for (var index = 0; index < 201; index++)
+          Proxy(name: 'Server $index', type: 'Shadowsocks'),
+      ],
+    );
+    final container = ProviderContainer(
+      overrides: [
+        zapretControllerProvider.overrideWith(IdleZapret.new),
+        profilesProvider.overrideWith(() => TestProfiles([profile])),
+        currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
+        groupsProvider.overrideWithValue([group]),
+      ],
+    );
+    addTearDown(container.dispose);
+    globalState.container = container;
+    container.read(viewSizeProvider.notifier).update((_) => size);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TestApp(
+          homeBuilder: (child) => Scaffold(body: child),
+          child: const ProxiesListView(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final header = tester.widget<ListHeader>(find.byType(ListHeader).first);
+    expect(header.isExpand, isFalse);
+    header.onChange(group.name);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(tester.widgetList<ProxyCard>(find.byType(ProxyCard)).length,
+        lessThan(group.all.length));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    final scroll = tester.widget<CustomScrollView>(
+      find.byType(CustomScrollView).first,
+    ).controller!;
+    expect(scroll.position.maxScrollExtent, greaterThan(0));
+    scroll.jumpTo(scroll.position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(find.byWidgetPredicate((widget) =>
+        widget is ProxyCard && widget.proxy.name == 'Server 200'),
+        findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('proxy group headers use the shared card material', (
     tester,
   ) async {
