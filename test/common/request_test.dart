@@ -188,6 +188,26 @@ void main() {
       expect((await request.checkForUpdate())?['tag_name'], 'v0.5.1-pre.10');
     });
 
+    test('a dev build is offered only a newer dev release', () async {
+      installed('dev', '1.3.0-dev');
+      final request = Request()
+        ..dio.httpClientAdapter = _HostAdapter({
+          'api.github.com': () => json([
+            {'tag_name': 'v1.4.0', 'prerelease': false},
+            {'tag_name': 'v1.5.0-pre.1', 'prerelease': true},
+            {'tag_name': 'v1.3.1-dev', 'prerelease': true},
+            {'tag_name': 'v1.3.2-dev', 'prerelease': true, 'draft': true},
+          ]),
+        });
+
+      expect((await request.checkForUpdate())?['tag_name'], 'v1.3.1-dev');
+      expect(newestPrereleaseInFeed(
+        '<link href="https://github.com/o/r/releases/tag/v1.3.1-dev"/>'
+        '<link href="https://github.com/o/r/releases/tag/v1.5.0-pre.1"/>',
+        dev: true,
+      ), {'tag_name': 'v1.3.1-dev'});
+    });
+
     test('a pre-release found on a later page is still offered', () async {
       installed('pre', '0.5.1-pre.9');
       final request = Request()
