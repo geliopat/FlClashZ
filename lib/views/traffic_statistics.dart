@@ -30,12 +30,16 @@ class _TrafficStatisticsViewState extends ConsumerState<TrafficStatisticsView> {
     return '${size.value} ${size.unit}';
   }
 
-  Widget _section(String title, Widget child) => Padding(
+  Widget _section(String title, WidgetBuilder content) => Padding(
     padding: const EdgeInsets.only(bottom: 16),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(title, style: AppTextStyle.inlineEmphasis),
       const SizedBox(height: 8),
-      CommonCard(inert: true, padding: const EdgeInsets.all(12), child: child),
+      CommonCard(
+        inert: true,
+        padding: const EdgeInsets.all(12),
+        child: Builder(builder: content),
+      ),
     ]),
   );
 
@@ -100,7 +104,7 @@ class _TrafficStatisticsViewState extends ConsumerState<TrafficStatisticsView> {
         key: ValueKey('traffic-tab-$_tab'),
         padding: EdgeInsets.fromLTRB(16, context.appBarInset + 16, 16, 24 + context.bottomInset),
         children: [
-          if (_tab == 0) _section(ru ? 'Скорость в реальном времени' : 'Live speed', Column(children: [
+          if (_tab == 0) _section(ru ? 'Скорость в реальном времени' : 'Live speed', (context) => Column(children: [
             Row(children: [
               Expanded(child: Text('↓ ${_format(latest.down)}/s',
                 style: TextStyle(color: NetworkTone.download.of(context)))),
@@ -126,7 +130,7 @@ class _TrafficStatisticsViewState extends ConsumerState<TrafficStatisticsView> {
             Traffic difference(Traffic a, Traffic b) => Traffic(
               up: math.max(0, a.up - b.up), down: math.max(0, a.down - b.down));
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              if (_tab == 0) _section(ru ? 'Объём трафика' : 'Traffic volume', Column(children: [
+              if (_tab == 0) _section(ru ? 'Объём трафика' : 'Traffic volume', (context) => Column(children: [
                 _row(context, l.forkSidebarSession, session),
                 Text(onlyProxy ? (ru ? 'Сессия: только PROXY' : 'Session: PROXY only')
                   : (ru ? 'Сессия: весь трафик ядра' : 'Session: all core traffic')),
@@ -143,7 +147,7 @@ class _TrafficStatisticsViewState extends ConsumerState<TrafficStatisticsView> {
                 Text(ru ? '* DIRECT — разница между общим и проксированным трафиком ядра. Только сохранённые наблюдения; пропущенные данные не восстанавливаются.'
                   : '* DIRECT is the difference between total and proxied core traffic. Only recorded observations are included.'),
               ])),
-              if (_tab == 3) _section(ru ? 'История по дням' : 'Daily history', Column(children: [
+              if (_tab == 3) _section(ru ? 'История по дням' : 'Daily history', (context) => Column(children: [
                 if (daily.isEmpty) Text(ru ? 'Нет сохранённых данных' : 'No recorded data'),
                 for (final entry in daily.entries)
                   _row(context, entry.key.toIso8601String().split('T').first, entry.value.all),
@@ -155,7 +159,7 @@ class _TrafficStatisticsViewState extends ConsumerState<TrafficStatisticsView> {
                 ]),
               ])),
               if (_tab == 1 || _tab == 2)
-                _section(labels[_tab], Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                _section(labels[_tab], (context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   SegmentedControl<int>(
                     segments: [
                       (1, ru ? 'Сегодня' : 'Today'),

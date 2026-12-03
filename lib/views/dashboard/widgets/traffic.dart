@@ -1,4 +1,5 @@
 import 'package:fl_clash/ui/network_palette.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'dart:math' as math;
 
 import 'package:fl_clash/common/common.dart';
@@ -143,10 +144,12 @@ class SpeedCard extends ConsumerWidget {
                   child: Row(
                     spacing: 8,
                     children: [
-                      GlyphIcon(
-                        direction.glyph,
-                        size: 18,
-                        color: direction.glyphColorOf(context),
+                      Builder(
+                        builder: (context) => GlyphIcon(
+                          direction.glyph,
+                          size: 18,
+                          color: direction.glyphColorOf(context),
+                        ),
                       ),
                       Text(
                         direction.labelOf(context),
@@ -253,7 +256,6 @@ class _SpeedTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = direction.glyphColorOf(context);
     final show = speed.traffic;
     final scale = DashboardDensityScope.scaleOf(context);
     final textHeight =
@@ -269,13 +271,20 @@ class _SpeedTile extends StatelessWidget {
           _minChartHeight,
           constraints.maxWidth / _aspectRatio - textHeight - _chartGap + _bleed,
         );
+        final colors = DashboardColors.of(context);
         return Container(
           clipBehavior: Clip.antiAlias,
           decoration: ShapeDecoration(
-            color: DashboardColors.of(context).tone,
+            color: colors.tone,
             shape: AppShape.all(DashboardCorner.mobileBlock),
           ),
-          child: Stack(
+          child: PaneBackdropEstimate(
+            color: Color.alphaBlend(
+              colors.tone,
+              PaneBackdropEstimate.maybeOf(context) ??
+                  estimatedBackdrop(context.colorScheme, colors.card),
+            ),
+            child: Stack(
             children: [
               Positioned(
                 left: -_bleed,
@@ -296,7 +305,13 @@ class _SpeedTile extends StatelessWidget {
                     Row(
                       spacing: 4,
                       children: [
-                        GlyphIcon(direction.glyph, size: 16, color: color),
+                        Builder(
+                          builder: (context) => GlyphIcon(
+                            direction.glyph,
+                            size: 16,
+                            color: direction.glyphColorOf(context),
+                          ),
+                        ),
                         Flexible(
                           child: Text(
                             direction.labelOf(context),
@@ -330,6 +345,7 @@ class _SpeedTile extends StatelessWidget {
                 ),
               ),
             ],
+            ),
           ),
         );
       },
