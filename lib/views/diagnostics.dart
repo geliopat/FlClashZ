@@ -8,7 +8,6 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/providers/app_diagnostics.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/zapret_list_updater.dart';
-import 'package:fl_clash/ui/context.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/config/general.dart' show MihomoWatchdogItem;
 import 'package:fl_clash/widgets/widgets.dart';
