@@ -1,6 +1,7 @@
 import 'package:fl_clash/ui/button.dart';
 import 'package:fl_clash/ui/dialog.dart';
 import 'package:fl_clash/ui/card_surface.dart';
+import 'package:fl_clash/ui/card.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/segmented_control.dart';
 import 'package:fl_clash/views/dashboard/widgets/card.dart';
@@ -90,6 +91,51 @@ void main() {
       ).color,
       Colors.black,
     );
+  });
+
+  testWidgets('solid cards and sheets replace the outer backdrop estimate', (tester) async {
+    const outer = Color(0xFF151515);
+    const fill = Colors.white;
+    final theme = ThemeData(
+      colorScheme: const ColorScheme.light(),
+      extensions: [MaterialAppearanceTheme(decodeMaterialAppearance({
+        'button': {'effect': 'acrylic', 'opacity': 0, 'blur': 0},
+      }))],
+    );
+    Widget nestedButton() => Builder(builder: (context) => ButtonMaterialSurface(
+      color: fill,
+      shape: const StadiumBorder(),
+      child: FilledButton(
+        style: buttonMaterialStyleOf(context,
+          FilledButton.styleFrom(foregroundColor: Colors.white),
+          surfaceColor: fill),
+        onPressed: () {},
+        child: const Text('Nested action'),
+      ),
+    ));
+    for (final makeSurface in <Widget Function(Widget)>[
+      (child) => CardSurface(
+        color: fill, radius: BorderRadius.circular(12), child: child),
+      (child) => CardSheet(color: fill, child: child),
+      (child) => CommonCard(inert: true, backgroundColor: fill, child: child),
+    ]) {
+      await tester.pumpWidget(MaterialApp(
+        theme: theme,
+        home: Scaffold(body: PaneBackdropEstimate(
+          color: outer,
+          child: Center(child: makeSurface(nestedButton())),
+        )),
+      ));
+      await tester.pumpAndSettle();
+      final context = tester.element(find.text('Nested action'));
+      expect(PaneBackdropEstimate.maybeOf(context), fill);
+      final button = tester.widget<FilledButton>(
+        find.ancestor(of: find.text('Nested action'), matching: find.byType(FilledButton)).first,
+      );
+      final foreground = button.style!.foregroundColor!.resolve({})!;
+      expect(foregroundContrast(foreground, fill), greaterThanOrEqualTo(4.5));
+      expect(tester.takeException(), isNull);
+    }
   });
 
   testWidgets('acrylic blur at zero opacity stays clipped to its pane', (tester) async {

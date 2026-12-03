@@ -46,7 +46,10 @@ class CardSurface extends StatelessWidget {
           shape: shape,
           shadows: shadows.isEmpty || opaque ? null : shadows,
         ),
-        child: content,
+        child: PaneBackdropEstimate(
+          color: composedPaneBackdrop(context, color),
+          child: content,
+        ),
       );
     } else {
       final pane = LocalMaterialPane(
@@ -138,7 +141,10 @@ class CardSheet extends StatelessWidget {
               shape: shape,
               child: themedChild,
             )
-          : themedChild,
+          : PaneBackdropEstimate(
+              color: color.withValues(alpha: 1),
+              child: themedChild,
+            ),
     );
   }
 }

@@ -305,7 +305,15 @@ class CommonCard extends StatelessWidget {
       ),
       child: Semantics(
         selected: isSelected ? true : null,
-        child: SurfaceScope(level: level, child: child),
+        child: SurfaceScope(
+          level: level,
+          child: paneBackground.builder == null
+              ? PaneBackdropEstimate(
+                  color: composedPaneBackdrop(context, paneBackground.fill),
+                  child: child,
+                )
+              : child,
+        ),
       ),
     );
   }
