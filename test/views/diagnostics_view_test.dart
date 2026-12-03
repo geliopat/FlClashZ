@@ -43,31 +43,27 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(PageTitleTabs), findsNothing);
-    for (final label in [
+    final toolbarLabels = [
       'Watchdog Mihomo',
       'Watchdog Zapret',
       'Reinstall Helper',
       'Run diagnostics',
       'Save diagnostic report',
-    ]) {
-      expect(find.text(label), findsOneWidget, reason: label);
-    }
-
-    final toolbarYs = [
-      for (final label in [
-        'Watchdog Mihomo',
-        'Watchdog Zapret',
-        'Reinstall Helper',
-        'Run diagnostics',
-        'Save diagnostic report',
-      ])
-        tester.getTopLeft(find.text(label)).dy,
     ];
-    for (final y in toolbarYs.skip(1)) {
-      expect(y, closeTo(toolbarYs.first, 2));
+    final toolbarRects = [
+      for (final label in toolbarLabels)
+        tester.getRect(find.byTooltip(label)),
+    ];
+    expect(toolbarRects, hasLength(5));
+    for (var index = 1; index < toolbarRects.length; index++) {
+      expect(toolbarRects[index].top, closeTo(toolbarRects.first.top, 2));
+      expect(
+        toolbarRects[index].left,
+        greaterThan(toolbarRects[index - 1].left),
+      );
     }
     final results = tester.getTopLeft(find.text('Results'));
-    expect(results.dy, greaterThan(toolbarYs.first));
+    expect(results.dy, greaterThan(toolbarRects.first.bottom));
     expect(tester.takeException(), isNull);
   });
 

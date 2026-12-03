@@ -122,59 +122,44 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
       title: l.forkDiagnostics,
       isLoading: diagnostics.isRunning,
       actions: [
-        Tooltip(
-          message: 'Watchdog Mihomo',
-          child: TextButton.icon(
-            onPressed: () => ref
-                .read(mihomoWatchdogProvider.notifier)
-                .setEnabled(!mihomoWatchdog),
-            icon: GlyphIcon(
-              mihomoWatchdog ? AppGlyphs.eye : AppGlyphs.eyeOff,
-            ),
-            label: const Text('Watchdog Mihomo'),
+        IconButton(
+          tooltip: 'Watchdog Mihomo',
+          onPressed: () => ref
+              .read(mihomoWatchdogProvider.notifier)
+              .setEnabled(!mihomoWatchdog),
+          icon: GlyphIcon(
+            mihomoWatchdog ? AppGlyphs.eye : AppGlyphs.eyeOff,
           ),
         ),
-        Tooltip(
-          message: 'Watchdog Zapret',
-          child: TextButton.icon(
-            onPressed: zapret.busy
-                ? null
-                : () => ref
-                    .read(zapretControllerProvider.notifier)
-                    .setWatchdog(!zapret.watchdog),
-            icon: GlyphIcon(zapret.watchdog ? AppGlyphs.eye : AppGlyphs.eyeOff),
-            label: const Text('Watchdog Zapret'),
-          ),
+        IconButton(
+          tooltip: 'Watchdog Zapret',
+          onPressed: zapret.busy
+              ? null
+              : () => ref
+                  .read(zapretControllerProvider.notifier)
+                  .setWatchdog(!zapret.watchdog),
+          icon: GlyphIcon(zapret.watchdog ? AppGlyphs.eye : AppGlyphs.eyeOff),
         ),
-        Tooltip(
-          message: l.forkReinstallHelper,
-          child: TextButton.icon(
-            onPressed: zapret.busy || helperReinstalling
-                ? null
-                : _updateHelperService,
-            icon: const GlyphIcon(AppGlyphs.vpn),
-            label: Text(l.forkReinstallHelper),
-          ),
+        IconButton(
+          tooltip: l.forkReinstallHelper,
+          onPressed: zapret.busy || helperReinstalling
+              ? null
+              : _updateHelperService,
+          icon: const GlyphIcon(AppGlyphs.vpn),
         ),
-        Tooltip(
-          message: l.forkRunDiagnostics,
-          child: TextButton.icon(
-            onPressed: diagnostics.isRunning
-                ? null
-                : () => ref.read(appDiagnosticsProvider.notifier).run(),
-            icon: const GlyphIcon(AppGlyphs.playCircle),
-            label: Text(l.forkRunDiagnostics),
-          ),
+        IconButton(
+          tooltip: l.forkRunDiagnostics,
+          onPressed: diagnostics.isRunning
+              ? null
+              : () => ref.read(appDiagnosticsProvider.notifier).run(),
+          icon: const GlyphIcon(AppGlyphs.playCircle),
         ),
-        Tooltip(
-          message: l.forkSaveDiagnosticReport,
-          child: TextButton.icon(
-            onPressed: diagnostics.isRunning || diagnostics.results.isEmpty
-                ? null
-                : _saveReport,
-            icon: const GlyphIcon(AppGlyphs.download),
-            label: Text(l.forkSaveDiagnosticReport),
-          ),
+        IconButton(
+          tooltip: l.forkSaveDiagnosticReport,
+          onPressed: diagnostics.isRunning || diagnostics.results.isEmpty
+              ? null
+              : _saveReport,
+          icon: const GlyphIcon(AppGlyphs.download),
         ),
       ],
       body: ListView(
