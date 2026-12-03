@@ -334,7 +334,14 @@ void main() {
     final container = await _pumpHome(tester);
     final bar = find.byType(FloatingNavigationBar);
     final resting = tester.getRect(bar);
-    Rect painted() => _painted(tester, tester.renderObject(bar), resting);
+    final restingLens = tester.getRect(_lens);
+    final surface = find.descendant(
+      of: bar,
+      matching: find.byType(CardSurface),
+    );
+    Rect painted() => ElasticPress.paintBoundsOf(
+      tester.renderObject<RenderBox>(surface),
+    ).shift(tester.getTopLeft(surface));
 
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
@@ -363,6 +370,7 @@ void main() {
     await mouse.moveTo(Offset.zero);
     await tester.pumpAndSettle();
     expect(painted(), resting);
+    expect(tester.getRect(_lens), restingLens);
     expect(container.read(currentPageLabelProvider), PageLabel.dashboard);
     await mouse.moveTo(resting.center);
     await mouse.down(resting.center);
