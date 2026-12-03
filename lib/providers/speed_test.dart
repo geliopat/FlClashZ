@@ -74,7 +74,8 @@ final speedTestSettingsProvider =
 
 class SpeedTestSettingsController extends Notifier<SpeedTestSettings> {
   int _revision = 0;
-  late Future<void> _initialLoad;
+  Future<void> _initialLoad = Future.value();
+  Future<void> get ready => _initialLoad;
   Future<void> _writes = Future.value();
   @override
   SpeedTestSettings build() {
@@ -190,13 +191,18 @@ final speedTestProvider = NotifierProvider<SpeedTestController, SpeedTestState>(
 class SpeedTestController extends Notifier<SpeedTestState> {
   int _generation = 0;
   String? _activeRequestId;
+  bool _awaitingSettings = false;
   @override
   SpeedTestState build() {
     ref.listen(currentProfileIdProvider, (_, _) => _invalidate());
     ref.listen(coreStatusProvider, (_, status) {
       if (status != CoreStatus.connected) _invalidate();
     });
-    ref.listen(speedTestSettingsProvider, (_, _) => stop());
+    ref.listen(speedTestSettingsProvider, (_, _) {
+      // Before dispatch, take the loaded/current settings instead of
+      // cancelling the very first measurement as preferences arrive.
+      if (!_awaitingSettings) stop();
+    });
     // The native core also cancels the in-flight transfer on listener
     // transitions. Stop the remaining queue and discard the old route data.
     ref.listen(isStartProvider, (previous, next) {
@@ -265,12 +271,16 @@ class SpeedTestController extends Notifier<SpeedTestState> {
         ref.read(coreStatusProvider) != CoreStatus.connected) {
       return;
     }
-    final settings = ref.read(speedTestSettingsProvider);
     final generation = ++_generation;
     final pending = {...targets};
     final results = {...state.results};
+    _awaitingSettings = true;
     state = SpeedTestState(pending: {...pending}, results: {...results}, busy: true);
     try {
+      await ref.read(speedTestSettingsProvider.notifier).ready;
+      _awaitingSettings = false;
+      if (!ref.mounted || generation != _generation) return;
+      final settings = ref.read(speedTestSettingsProvider);
       for (final name in targets) {
         if (!ref.mounted || generation != _generation) break;
         state = SpeedTestState(pending: {...pending}, running: name,
@@ -310,6 +320,7 @@ class SpeedTestController extends Notifier<SpeedTestState> {
         state = SpeedTestState(pending: {...pending}, results: {...results}, busy: true);
       }
     } finally {
+      _awaitingSettings = false;
       if (ref.mounted) state = SpeedTestState(results: state.results);
     }
   }
