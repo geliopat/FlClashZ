@@ -214,7 +214,7 @@ class AppDiagnosticsController extends Notifier<AppDiagnosticsState> {
             ref.read(isStartProvider);
         // Report only the enable flag; never expose proxy addresses or credentials.
         final actual = await _windowsStatus(
-          r"\$ErrorActionPreference='Stop'; \$v=Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings' -ErrorAction Stop; if (\$v.ProxyEnable -eq 1) {'1'} else {'0'}",
+          r"$ErrorActionPreference='Stop'; $v=Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' -ErrorAction Stop; if ($v.ProxyEnable -eq 1) {'1'} else {'0'}",
         );
         if (actual != '0' && actual != '1') return unavailable;
         final enabled = actual == '1';
@@ -228,10 +228,10 @@ class AppDiagnosticsController extends Notifier<AppDiagnosticsState> {
       await check('WinDivert', () async {
         final running = (await helperClient.zapretStatus()).running;
         final drivers = await _windowsStatus(
-          r"\$ErrorActionPreference='Stop'; Get-CimInstance Win32_SystemDriver | Where-Object { \$_.Name -like 'WinDivert*' } | ForEach-Object { \$_.State }",
+          r"$ErrorActionPreference='Stop'; Get-CimInstance Win32_SystemDriver | Where-Object { $_.Name -like 'WinDivert*' } | ForEach-Object { $_.State }",
         );
         final active = drivers
-            .split(RegExp(r'\\s+'))
+            .split(RegExp(r'\s+'))
             .where((driverState) => driverState == 'Running')
             .length;
         if (active > 0) {
