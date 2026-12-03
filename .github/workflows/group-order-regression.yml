@@ -996,7 +996,7 @@ jobs:
         if: ${{ contains(github.event.head_commit.message, '[section-scroll-reset]') }}
         run: flutter test --timeout 2m test/pages/home_test.dart --plain-name "section exit resets scroll without unloading the page"
 
-      - name: Verify isolated Windows startup task policy reconciliation
+      - name: Verify creation, policy repair and removal of isolated Windows startup task
         if: ${{ contains(github.event.head_commit.message, '[startup-task-policy]') }}
         env:
           FLCLASHZ_TEST_STARTUP_TASK: '1'
