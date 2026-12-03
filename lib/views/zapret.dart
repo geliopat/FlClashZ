@@ -1,6 +1,5 @@
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/models/managed_settings.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -77,7 +76,7 @@ class ZapretView extends ConsumerWidget {
     );
 
     final sections = <Widget>[
-      ManagedSettingsHint(keys: zapretPageKeys),
+      const ManagedSettingsHint(keys: zapretPageKeys),
       generateSection(
         title: AppLocalizations.of(context).forkState,
         items: [
