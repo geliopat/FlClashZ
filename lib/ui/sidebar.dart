@@ -1,4 +1,5 @@
 import 'package:fl_clash/ui/hover_glow.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
@@ -275,7 +276,16 @@ class _SidebarOverlay extends StatelessWidget {
                   surfaceTintColor: windows ? Colors.transparent : null,
                   child: AnimatedBuilder(
                     animation: progress,
-                    builder: (_, _) => builder(progress.value),
+                    builder: (_, _) {
+                      final pane = builder(progress.value);
+                      // The slide-out panel paints its own opaque workspace
+                      // fill, not the translucent backdrop behind the window.
+                      // Its statistics must resolve semantic colors against it.
+                      return windows
+                          ? PaneBackdropEstimate(
+                              color: panelSurfaceOf(colorScheme), child: pane)
+                          : pane;
+                    },
                   ),
                 ),
               ),
