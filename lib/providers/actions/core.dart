@@ -182,6 +182,14 @@ class CoreAction extends _$CoreAction {
   /// Restarting a Core that keeps falling would only hide why it falls.
   Future<void> restartAfterCrash(String reason) async {
     if (_exiting) return;
+    // The first core can crash during init, before bootstrap has issued
+    // the initial VPN run request. Remember that pending startup intent
+    // before waiting for the watchdog preference or another restart.
+    final pendingAutoRun = system.isWindows &&
+        !ref.read(safeModeProvider) &&
+        !ref.read(initProvider) &&
+        globalState.needInitStatus &&
+        ref.read(appSettingProvider).autoRun;
     crashFileLogger.enable();
     crashFileLogger.write(Log.app('[Mihomo] $reason').copyWith(logLevel: LogLevel.error));
     // The activation transaction owns recovery during a candidate trial.
@@ -264,7 +272,10 @@ class CoreAction extends _$CoreAction {
           _coreReleaseCrashed = true;
           return;
         }
-        final running = ref.read(setupActionProvider.notifier).requestedRunning;
+        final running = ref.read(setupActionProvider.notifier).requestedRunning ??
+            (pendingAutoRun &&
+                globalState.needInitStatus &&
+                ref.read(appSettingProvider).autoRun ? true : null);
         _restartingAfterCrash = true;
         try {
           if (await restartCore(running: running)) {
