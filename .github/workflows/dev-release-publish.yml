@@ -6,6 +6,7 @@ on:
 permissions:
   contents: write
   actions: read
+  metadata: read
 
 concurrency:
   group: flclashz-dev-publish-v1.3.0
@@ -32,6 +33,7 @@ jobs:
     permissions:
       contents: write
       actions: read
+      metadata: read
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
