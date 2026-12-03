@@ -8,6 +8,7 @@ import 'package:fl_clash/pages/editor.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
+import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/config/dns.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -136,6 +137,31 @@ void main() {
     expect(config().dnsOverrideKeys, isEmpty);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('an inherited DNS takeover cannot cross active profiles', (tester) async {
+    await pumpView(tester);
+    final selection = container.read(currentProfileIdProvider.notifier);
+    final sources = container.read(yamlSectionSourcesProvider.notifier);
+    selection.value = _profileId;
+    sources.set(yamlSectionSourcesOf(_profileId, {
+      'dns': {'ipv6': false},
+    }));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('IPv6'));
+    await tester.pumpAndSettle();
+    final confirm = find.text(currentAppLocalizations.takeOver);
+    expect(confirm, findsOneWidget);
+
+    selection.value = _profileId + 1;
+    sources.set(yamlSectionSourcesOf(_profileId + 1, {
+      'dns': {'ipv6': true},
+    }));
+    await tester.pumpAndSettle();
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    expect(config().dnsOverrideKeys, isEmpty);
+    expect(tester.takeException(), isNull);
+  }, skip: !Platform.isWindows);
 
   testWidgets('a key added again starts over from its default', (tester) async {
     await pumpView(tester);
