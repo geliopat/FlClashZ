@@ -505,10 +505,10 @@ jobs:
         run: |
           $path = 'pubspec.yaml'
           $content = Get-Content -Path $path -Raw
-          $enabled = [regex]::Matches($content, '(?m)^\\s+build_assets:\\s*true\\s*$').Count
+          $enabled = [regex]::Matches($content, '(?m)^\s+build_assets:\s*true\s*$').Count
           if ($enabled -ne 2) { throw "Expected two enabled native asset flags, found $enabled" }
           $updated = $content.Replace('build_assets: true', 'build_assets: false')
-          $disabled = [regex]::Matches($updated, '(?m)^\\s+build_assets:\\s*false\\s*$').Count
+          $disabled = [regex]::Matches($updated, '(?m)^\s+build_assets:\s*false\s*$').Count
           if ($disabled -ne 2) { throw "Expected both setup and rust_api native assets to be disabled, found $disabled" }
           [System.IO.File]::WriteAllText($path, $updated, [System.Text.UTF8Encoding]::new($false))
 
