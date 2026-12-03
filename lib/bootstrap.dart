@@ -208,7 +208,17 @@ class Bootstrap {
     _container.read(resourcesActionProvider.notifier).startAutoUpdates();
     // Complete machine-wide Helper migration before starting either engine.
     // The launcher independently rechecks readiness before spawning Mihomo.
-    if (system.isWindows && !_container.read(safeModeProvider)) {
+    final normalWindows = system.isWindows && !_container.read(safeModeProvider);
+    final startupWatch = Stopwatch()..start();
+    void startupStage(String message, {LogLevel level = LogLevel.info}) {
+      if (normalWindows) {
+        commonPrint.log('Startup +${startupWatch.elapsedMilliseconds}ms: $message',
+            logLevel: level);
+      }
+    }
+
+    if (normalWindows) {
+      startupStage('checking Helper and component integrity');
       _container.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
       try {
         final integrity = await checkWindowsComponents();
@@ -216,6 +226,7 @@ class Bootstrap {
           throw StateError('Component integrity: ${integrity.join(', ')}');
         }
         await windows!.ensureHelperReady();
+        startupStage('Helper ready');
         // The dashboard might have queried the previous (or missing) Helper
         // while the window was opening. Reload the catalog from the new one.
         await _container.read(zapretControllerProvider.notifier).loadStrategies();
@@ -231,16 +242,24 @@ class Bootstrap {
         return;
       }
     }
+    startupStage('starting core lifecycle');
     await _container.read(coreActionProvider.notifier).startCore();
-    if (system.isWindows &&
-        !_container.read(safeModeProvider) &&
+    startupStage('core status: ${_container.read(coreStatusProvider).name}');
+    if (normalWindows &&
         _container.read(coreStatusProvider) != CoreStatus.connected) {
+      startupStage('VPN restoration skipped: core not connected',
+          level: LogLevel.warning);
       _container.read(initProvider.notifier).value = true;
       await bootGuard.markRunning();
       return;
     }
     if (!_bootDecision.isDegraded) {
+      startupStage('restoring profile and VPN; autoRun=${_container.read(appSettingProvider).autoRun}');
       await _container.read(setupActionProvider.notifier).initStatus();
+      startupStage('VPN restore finished; running=${_container.read(isStartProvider)}, listener acknowledged=${_container.read(runningVpnOptionsProvider) != null}');
+    } else {
+      startupStage('automatic VPN restoration skipped by boot recovery',
+          level: LogLevel.warning);
     }
     _container.read(initProvider.notifier).value = true;
     unawaited(_refreshProfilesAfterStart());
