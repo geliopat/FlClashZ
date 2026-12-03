@@ -26,11 +26,13 @@ class CardSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final opaque = color.a == 1;
     final shape = this.shape ??
         RoundedSuperellipseBorder(borderRadius: radius);
     final appearance = MaterialAppearanceTheme.of(context)
         ?.pane(AppearanceSurface.card);
+    final materialActive =
+        appearance != null && appearance.effect != MaterialEffect.none;
+    final opaque = materialActive ? appearance.opacity == 1 : color.a == 1;
     // Keep ink and ListTile backgrounds above the painted card decoration.
     final content = Material(
       type: MaterialType.transparency,
@@ -44,7 +46,6 @@ class CardSurface extends StatelessWidget {
         decoration: ShapeDecoration(
           color: color,
           shape: shape,
-          shadows: shadows.isEmpty || opaque ? null : shadows,
         ),
         child: PaneBackdropEstimate(
           color: composedPaneBackdrop(context, color),
@@ -68,19 +69,20 @@ class CardSurface extends StatelessWidget {
               clipBehavior: clipBehavior,
               child: pane,
             );
-      surface = shadows.isNotEmpty && !opaque
-          ? DecoratedBox(
-              decoration: ShapeDecoration(
-                color: Colors.transparent,
-                shape: shape,
-                shadows: shadows,
-              ),
-              child: clippedPane,
-            )
-          : clippedPane;
+      surface = clippedPane;
     }
-    if (shadows.isEmpty || !opaque) {
+    if (shadows.isEmpty) {
       return surface;
+    }
+    if (!opaque) {
+      return CustomPaint(
+        painter: ShapeOuterShadowPainter(
+          shape: shape,
+          textDirection: Directionality.of(context),
+          shadows: shadows,
+        ),
+        child: surface,
+      );
     }
     if (this.shape != null) {
       return DecoratedBox(
