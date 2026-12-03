@@ -24,11 +24,8 @@ class DiagnosticsView extends ConsumerStatefulWidget {
 }
 
 class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
-  bool _updatingHelper = false;
-
   Future<void> _updateHelperService() async {
-    if (_updatingHelper ||
-        ref.read(zapretHelperReinstallingProvider) ||
+    if (ref.read(zapretHelperReinstallingProvider) ||
         ref.read(zapretControllerProvider).busy) {
       return;
     }
@@ -50,11 +47,14 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
         child: Text(l.forkReinstallHelperHint),
       ),
     );
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true || !mounted ||
+        ref.read(zapretHelperReinstallingProvider) ||
+        ref.read(zapretControllerProvider).busy) {
+      return;
+    }
 
     final reinstallState = ref.read(zapretHelperReinstallingProvider.notifier);
     final zapretController = ref.read(zapretControllerProvider.notifier);
-    setState(() => _updatingHelper = true);
     reinstallState.set(true);
     try {
       await zapretListUpdater.edit(
@@ -70,7 +70,6 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
       }
     } finally {
       reinstallState.set(false);
-      if (mounted) setState(() => _updatingHelper = false);
     }
   }
 
@@ -163,13 +162,13 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
                 leading: const GlyphIcon(AppGlyphs.vpn),
                 title: Text(l.forkReinstallHelper),
                 subtitle: Text(l.forkReinstallHelperDesc),
-                trailing: _updatingHelper || helperReinstalling
+                trailing: helperReinstalling
                     ? const SizedBox.square(
                         dimension: 18,
                         child: CommonCircleLoading(size: 18),
                       )
                     : null,
-                onTap: zapret.busy || _updatingHelper || helperReinstalling
+                onTap: zapret.busy || helperReinstalling
                     ? null
                     : _updateHelperService,
               ),
