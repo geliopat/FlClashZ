@@ -175,6 +175,30 @@ jobs:
         shell: pwsh
         run: ./scripts/windows_smoke_test.ps1 -Bundle $env:DEV_BUNDLE
 
+      # A successful portable launch may register the Helper. Remove only
+      # the service owned by that disposable bundle before the fresh install.
+      - name: Isolate portable smoke from fresh installer smoke
+        shell: pwsh
+        run: |
+          $name = 'FlClashZHelperService'
+          $record = Get-CimInstance Win32_Service -Filter "Name='$name'"
+          if ($null -ne $record) {
+            $expected = Join-Path $env:DEV_BUNDLE 'FlClashZHelperService.exe'
+            $pattern = '^(?:"' + [regex]::Escape($expected) + '"|' + [regex]::Escape($expected) + ')(?:\s|$)'
+            if ($record.PathName -notmatch $pattern) { throw 'Refusing to remove a Helper outside the disposable portable bundle' }
+            if ($record.State -ne 'Stopped') {
+              Stop-Service -Name $name -ErrorAction Stop
+              (Get-Service -Name $name).WaitForStatus('Stopped', [TimeSpan]::FromSeconds(30))
+            }
+            & sc.exe delete $name
+            if ($LASTEXITCODE -ne 0) { throw 'Portable Helper removal failed' }
+            $deadline = [DateTime]::UtcNow.AddSeconds(30)
+            while ($null -ne (Get-CimInstance Win32_Service -Filter "Name='$name'")) {
+              if ([DateTime]::UtcNow -ge $deadline) { throw 'Portable Helper still registered' }
+              Start-Sleep -Milliseconds 500
+            }
+          }
+
       - name: Installer install, upgrade and uninstall smoke
         shell: pwsh
         run: ./scripts/windows_installer_test.ps1
