@@ -9,7 +9,6 @@ import 'package:fl_clash/providers/app_diagnostics.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/zapret_list_updater.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/views/config/general.dart' show MihomoWatchdogItem;
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,83 +44,40 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
       child: CommonDialog(
         title: l.forkReinstallHelperQuestion,
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l.cancel),
+        Tooltip(
+          message: 'Watchdog Mihomo',
+          child: TextButton.icon(
+            onPressed: () => ref
+                .read(mihomoWatchdogProvider.notifier)
+                .setEnabled(!mihomoWatchdog),
+            icon: GlyphIcon(
+              mihomoWatchdog ? AppGlyphs.eye : AppGlyphs.eyeOff,
+            ),
+            label: const Text('Watchdog Mihomo'),
           ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l.confirm),
-          ),
-        ],
-        child: Text(l.forkReinstallHelperHint),
-      ),
-    );
-    if (confirmed != true || !mounted ||
-        ref.read(zapretHelperReinstallingProvider) ||
-        ref.read(zapretControllerProvider).busy) {
-      return;
-    }
-
-    final reinstallState = ref.read(zapretHelperReinstallingProvider.notifier);
-    final zapretController = ref.read(zapretControllerProvider.notifier);
-    reinstallState.set(true);
-    try {
-      await zapretListUpdater.edit(
-        () => zapretController.updateHelperService(),
-      );
-      if (mounted) dialogs.showNotifier(l.forkHelperReinstalled);
-    } catch (error) {
-      if (mounted) {
-        dialogs.showNotifier(
-          error is HelperException ? error.message : error.toString(),
-          level: MessageLevel.error,
-        );
-      }
-    } finally {
-      reinstallState.set(false);
-    }
-  }
-
-  Future<void> _saveReport() async {
-    final report = ref.read(appDiagnosticsProvider).report;
-    if (report.isEmpty) return;
-    try {
-      final file = File(
-        p.join(
-          await appPath.downloadDirPath,
-          'FlClashZ-diagnostics-${DateTime.now().millisecondsSinceEpoch}.txt',
         ),
-      );
-      await file.writeAsString(report, flush: true);
-      if (mounted) dialogs.showNotifier(file.path);
-    } catch (_) {
-      if (mounted) {
-        dialogs.showNotifier(
-          AppLocalizations.of(context).forkReportSaveFailed,
-          level: MessageLevel.error,
-        );
-      }
-    }
-  }
-
-  Future<void> _copyReport() async {
-    final report = ref.read(appDiagnosticsProvider).report;
-    if (report.isEmpty) return;
-    await Clipboard.setData(ClipboardData(text: report));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final diagnostics = ref.watch(appDiagnosticsProvider);
-    final zapret = ref.watch(zapretControllerProvider);
-    final helperReinstalling = ref.watch(zapretHelperReinstallingProvider);
-
-    return CommonScaffold(
-      title: l.forkDiagnostics,
-      isLoading: diagnostics.isRunning,
-      actions: [
+        Tooltip(
+          message: 'Watchdog Zapret',
+          child: TextButton.icon(
+            onPressed: zapret.busy
+                ? null
+                : () => ref
+                    .read(zapretControllerProvider.notifier)
+                    .setWatchdog(!zapret.watchdog),
+            icon: GlyphIcon(zapret.watchdog ? AppGlyphs.eye : AppGlyphs.eyeOff),
+            label: const Text('Watchdog Zapret'),
+          ),
+        ),
+        Tooltip(
+          message: l.forkReinstallHelper,
+          child: TextButton.icon(
+            onPressed: zapret.busy || helperReinstalling
+                ? null
+                : _updateHelperService,
+            icon: const GlyphIcon(AppGlyphs.vpn),
+            label: Text(l.forkReinstallHelper),
+          ),
+        ),
         Tooltip(
           message: l.forkRunDiagnostics,
           child: TextButton.icon(
@@ -149,42 +105,6 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
           bottom: 16 + context.bottomInset,
         ),
         children: [
-          generateSection(
-            items: [
-              const MihomoWatchdogItem(),
-              ListItem(
-                title: const Text('Watchdog Zapret'),
-                subtitle: Text(l.forkWatchdogHint),
-                trailing: Switch(
-                  value: zapret.watchdog,
-                  onChanged: zapret.busy
-                      ? null
-                      : ref.read(zapretControllerProvider.notifier).setWatchdog,
-                ),
-              ),
-            ],
-          ),
-          const ListSectionGap(),
-          generateSection(
-            title: l.forkHelperService,
-            items: [
-              ListItem(
-                leading: const GlyphIcon(AppGlyphs.vpn),
-                title: Text(l.forkReinstallHelper),
-                subtitle: Text(l.forkReinstallHelperDesc),
-                trailing: helperReinstalling
-                    ? const SizedBox.square(
-                        dimension: 18,
-                        child: CommonCircleLoading(size: 18),
-                      )
-                    : null,
-                onTap: zapret.busy || helperReinstalling
-                    ? null
-                    : _updateHelperService,
-              ),
-            ],
-          ),
-          const ListSectionGap(),
           generateSection(
             title: l.forkResults,
             items: [

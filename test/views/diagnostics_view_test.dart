@@ -1,6 +1,8 @@
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/title_tabs.dart';
 import 'package:fl_clash/views/diagnostics.dart';
+import 'package:fl_clash/views/zapret.dart';
+import 'package:fl_clash/providers/zapret.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,21 +43,77 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(PageTitleTabs), findsNothing);
-    expect(find.text('Run diagnostics'), findsOneWidget);
-    expect(find.text('Save diagnostic report'), findsOneWidget);
+    for (final label in [
+      'Watchdog Mihomo',
+      'Watchdog Zapret',
+      'Reinstall Helper',
+      'Run diagnostics',
+      'Save diagnostic report',
+    ]) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
 
-    final runButton = tester.getTopLeft(find.text('Run diagnostics'));
-    final saveButton = tester.getTopLeft(find.text('Save diagnostic report'));
-    final mihomo = tester.getTopLeft(find.text('Watchdog Mihomo'));
-    final zapret = tester.getTopLeft(find.text('Watchdog Zapret'));
-    final helper = tester.getTopLeft(find.text('Reinstall Helper'));
+    final toolbarYs = [
+      for (final label in [
+        'Watchdog Mihomo',
+        'Watchdog Zapret',
+        'Reinstall Helper',
+        'Run diagnostics',
+        'Save diagnostic report',
+      ])
+        tester.getTopLeft(find.text(label)).dy,
+    ];
+    for (final y in toolbarYs.skip(1)) {
+      expect(y, closeTo(toolbarYs.first, 2));
+    }
     final results = tester.getTopLeft(find.text('Results'));
-
-    expect(runButton.dy, lessThan(mihomo.dy));
-    expect(saveButton.dy, lessThan(mihomo.dy));
-    expect(mihomo.dy, lessThan(zapret.dy));
-    expect(zapret.dy, lessThan(helper.dy));
-    expect(helper.dy, lessThan(results.dy));
+    expect(results.dy, greaterThan(toolbarYs.first));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'the main Zapret page owns its settings and places autostart after Restart',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final container = ProviderContainer(
+        overrides: [
+          zapretControllerProvider.overrideWith(_RunningZapret.new),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: TestApp(
+            locale: const Locale('en'),
+            theme: ThemeData(platform: TargetPlatform.windows),
+            child: const ZapretView(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Restart Zapret'), findsOneWidget);
+      expect(find.text('Start with Mihomo'), findsOneWidget);
+      expect(find.text('Excluded IPs'), findsOneWidget);
+      expect(find.text('Excluded domains'), findsOneWidget);
+      expect(find.text('Zapret lists'), findsOneWidget);
+
+      final restart = tester.getTopLeft(find.text('Restart Zapret'));
+      final autostart = tester.getTopLeft(find.text('Start with Mihomo'));
+      expect(autostart.dy, greaterThan(restart.dy));
+      expect(tester.takeException(), isNull);
+    },
+  );
+}
+
+class _RunningZapret extends ZapretController {
+  @override
+  ZapretState build() => const ZapretState(available: true, running: true);
 }

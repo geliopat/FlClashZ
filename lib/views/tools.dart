@@ -24,7 +24,6 @@ import 'diagnostics.dart';
 import 'resources.dart';
 import 'disclaimer.dart';
 import 'theme.dart';
-import 'zapret_settings.dart';
 
 class ToolsView extends ConsumerStatefulWidget {
   const ToolsView({super.key});
@@ -62,7 +61,6 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         items: [
           const _LocaleItem(),
           const _ThemeItem(),
-          if (Platform.isWindows) const _ZapretItem(),
           if (Platform.isWindows) const _DiagnosticsItem(),
           if (Platform.isWindows) const _ResourcesItem(),
           const _GeneralItem(),
@@ -79,7 +77,6 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         if (system.isAndroid) const _AccessItem(),
         const _AdvancedConfigItem(),
         const _CustomResourcesItem(),
-        if (Platform.isWindows) const _ZapretItem(),
           if (Platform.isWindows) const _DiagnosticsItem(),
           if (Platform.isWindows) const _ResourcesItem(),
         const _GeneralItem(),
@@ -229,20 +226,6 @@ class _AccessItem extends StatelessWidget {
       leading: const GlyphIcon(AppGlyphs.appsList),
       title: Text(context.appLocalizations.accessControl),
       widget: const AccessView(),
-    );
-  }
-}
-
-class _ZapretItem extends StatelessWidget {
-  const _ZapretItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.wrench),
-      title: const Text('Zapret'),
-      subtitle: const Text('Диагностика, списки и обновления'),
-      widget: const ZapretSettingsView(),
     );
   }
 }
