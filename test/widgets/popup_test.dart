@@ -1512,7 +1512,7 @@ void main() {
     expect(find.byType(CommonPopupMenu), findsOneWidget);
   });
 
-  for (final kind in [PointerDeviceKind.touch, PointerDeviceKind.mouse]) {
+  for (final kind in [PointerDeviceKind.touch]) {
     testWidgets('in a scroll view a ${kind.name} press held on the button '
         'slides on into its menu', (tester) async {
       final picked = await pumpScrollingButtonMenu(tester);
@@ -1533,6 +1533,42 @@ void main() {
       expect(find.byType(CommonPopupMenu), findsNothing);
     });
   }
+
+  testWidgets('mouse clicks open menus without carrying or sliding a press',
+      (tester) async {
+    final picked = await pumpScrollingButtonMenu(tester);
+    final target = find.text('menu');
+    final gesture = await tester.startGesture(
+      tester.getCenter(target), kind: PointerDeviceKind.mouse,
+    );
+    await tester.pump(kPressTimeout);
+    await tester.pumpAndSettle();
+    expect(find.byType(CommonPopupMenu), findsNothing);
+    await gesture.moveBy(const Offset(0, 100));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(find.byType(CommonPopupMenu), findsNothing);
+    expect(picked, isEmpty);
+
+    await tester.tap(target, kind: PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    expect(find.byType(CommonPopupMenu), findsOneWidget);
+    final row = await tester.startGesture(
+      tester.getCenter(find.text('one')), kind: PointerDeviceKind.mouse,
+    );
+    await row.moveTo(tester.getCenter(find.text('three')));
+    await tester.pumpAndSettle();
+    await row.up();
+    await tester.pumpAndSettle();
+    expect(picked, isEmpty);
+    expect(find.byType(CommonPopupMenu), findsOneWidget);
+
+    await tester.tap(find.text('two'), kind: PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    expect(picked, ['two']);
+    expect(find.byType(CommonPopupMenu), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('in a scroll view a tap on the button opens its menu', (
     tester,

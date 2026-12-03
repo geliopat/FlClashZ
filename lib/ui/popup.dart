@@ -1464,6 +1464,7 @@ class PopupValueText extends StatelessWidget {
 /// Opens a popup on its button's pointer down and carries the press on into
 /// it, claiming the pointer so the button's tap and tooltip stand down. In a
 /// scroll view it waits [delay] first, so a drag scrolls instead.
+/// Mouse input uses the target button's ordinary tap instead.
 class _PopupPressRecognizer extends OneSequenceGestureRecognizer {
   _PopupPressRecognizer({super.debugOwner});
 
@@ -1481,6 +1482,7 @@ class _PopupPressRecognizer extends OneSequenceGestureRecognizer {
   @override
   bool isPointerAllowed(PointerDownEvent event) =>
       _down == null &&
+      event.kind != PointerDeviceKind.mouse &&
       event.buttons == kPrimaryButton &&
       super.isPointerAllowed(event);
 
@@ -2493,6 +2495,7 @@ class _MenuRow {
 /// Follows a press on a row across the rows and picks the one it is let go
 /// on, as iOS menus do. It claims the pointer only then, so a menu that
 /// scrolls takes a drag first, and a row's own tap never fires on a press.
+/// Mouse input uses each row's own InkWell tap instead.
 class _RowPressRecognizer extends OneSequenceGestureRecognizer {
   _RowPressRecognizer({super.debugOwner});
 
@@ -2508,6 +2511,7 @@ class _RowPressRecognizer extends OneSequenceGestureRecognizer {
   @override
   bool isPointerAllowed(PointerDownEvent event) =>
       _pointer == null &&
+      event.kind != PointerDeviceKind.mouse &&
       event.buttons == kPrimaryButton &&
       super.isPointerAllowed(event);
 
