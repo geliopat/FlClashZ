@@ -1,6 +1,7 @@
 import 'package:fl_clash/ui/context.dart';
 import 'package:fl_clash/ui/metrics.dart';
 import 'package:fl_clash/ui/scaffold.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,14 +19,16 @@ Future<double?> _readContentTopPadding(
   await tester.pumpWidget(
     TestApp(
       theme: ThemeData(platform: platform),
-      child: CommonScaffold(
-        title: 'Page',
-        body: Builder(
-          builder: (context) {
-            value = context.contentTopPadding;
-            return const SizedBox.expand();
-          },
-        ),
+      child: Builder(
+        builder: (context) {
+          // Page widgets compute this before their CommonScaffold can provide
+          // its inner FloatingBarScope.
+          value = context.contentTopPadding;
+          return const CommonScaffold(
+            title: 'Page',
+            body: SizedBox.expand(),
+          );
+        },
       ),
     ),
   );
@@ -46,8 +49,7 @@ void main() {
         statusBarInset: 24,
       );
 
-      // SafeArea consumes the status-bar inset and Scaffold already places
-      // the body below the 72px Windows app bar.
+      // The Windows Scaffold already places the body below its app bar.
       expect(inset, 12);
     },
   );
