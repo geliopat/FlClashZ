@@ -163,21 +163,27 @@ jobs:
           with open(os.environ["RUNNER_TEMP"] + "/payload.json", "w", encoding="utf-8") as f:
               json.dump(payload, f)
           PY
-          curl -sS --fail-with-body -X POST \
+          code=$(curl -sS -o "$RUNNER_TEMP/release.json" -w '%{http_code}' -X POST \
             -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            -H "Content-Type: application/json" \
             -d "@$RUNNER_TEMP/payload.json" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases" \
-            > "$RUNNER_TEMP/release.json"
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases")
+          if [ "$code" != 201 ]; then
+            echo "Release creation returned HTTP $code; API body follows:"
+            cat "$RUNNER_TEMP/release.json"
+            exit 1
+          fi
           upload=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["upload_url"].split("{",1)[0])' "$RUNNER_TEMP/release.json")
           for file in dist/FlClashZ-windows-amd64.zip dist/FlClashZ-windows-amd64-setup.exe \
                       dist/FlClashZ-windows-amd64.zip.sha256 dist/FlClashZ-windows-amd64-setup.exe.sha256 \
                       dist/manifest.json; do
             name=$(basename "$file")
-            curl -sS --fail-with-body -X POST \
+            up=$(curl -sS -o /dev/null -w '%{http_code}' -X POST \
               -H "Authorization: Bearer $GH_TOKEN" \
               -H "Content-Type: application/octet-stream" \
               --data-binary "@$file" \
-              "$upload?name=$name" > /dev/null
+              "$upload?name=$name")
+            test "$up" = 201 || { echo "Upload of $name returned HTTP $up"; exit 1; }
           done
       - name: Check draft and publish without changing Latest
         shell: bash
