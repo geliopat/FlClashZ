@@ -84,7 +84,7 @@ class _PageTitleTabsState extends State<PageTitleTabs> {
     }
   }
 
-  bool _handleMetrics(ScrollMetricsNotification notification) {
+  bool _handleMetrics(ScrollMetricsNotification _) {
     _updateScrollState();
     return false;
   }
