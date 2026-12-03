@@ -131,8 +131,15 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
     if (group == null) {
       return;
     }
+    final profileId = ref.read(currentProfileIdProvider);
+    final controller = _tabController;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) {
+      // A newer tab selection or a profile switch can happen before the
+      // deferred write. Never persist an obsolete selection.
+      if (!mounted ||
+          ref.read(currentProfileIdProvider) != profileId ||
+          !identical(_tabController, controller) ||
+          currentGroup?.name != group.name) {
         return;
       }
       ref
