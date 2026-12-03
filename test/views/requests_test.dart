@@ -5,6 +5,8 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/null_status.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
+import 'package:fl_clash/ui/network_palette.dart';
 import 'package:fl_clash/ui/scroll.dart';
 import 'package:fl_clash/views/connection/requests.dart';
 import 'package:flutter/gestures.dart';
@@ -74,6 +76,8 @@ void main() {
   Future<void> pumpRequests(
     WidgetTester tester, {
     Size size = _tableSize,
+    ThemeData? theme,
+    Color? backdrop,
   }) async {
     container.read(viewSizeProvider.notifier).update((_) => size);
     tester.view.physicalSize = size;
@@ -84,7 +88,12 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const TestApp(child: RequestsView()),
+        child: TestApp(
+          theme: theme,
+          child: backdrop == null
+              ? const RequestsView()
+              : PaneBackdropEstimate(color: backdrop, child: const RequestsView()),
+        ),
       ),
     );
     await tester.pump();
@@ -392,6 +401,41 @@ void main() {
     expect(built, greaterThan(0));
     expect(built, lessThan(60));
 
+    await teardownView(tester);
+  });
+
+  testWidgets('semantic protocol text follows the painted request row stripe', (
+    tester,
+  ) async {
+    const backdrop = Color(0xFF222124);
+    final scheme = const ColorScheme.light().copyWith(
+      surfaceBright: Colors.white,
+      surfaceContainer: Colors.white,
+      surfaceContainerHigh: Colors.white,
+      surfaceContainerHighest: Colors.white,
+    );
+    seedRequests([_tracker(id: 'a'), _tracker(id: 'b')]);
+    await pumpRequests(
+      tester,
+      theme: ThemeData(colorScheme: scheme),
+      backdrop: backdrop,
+    );
+    final rows = tester.widgetList<TrackerInfoTableRow>(
+      find.byType(TrackerInfoTableRow),
+    );
+    expect(rows.length, 2);
+    for (final row in rows) {
+      final label = find.descendant(
+        of: find.byWidget(row),
+        matching: find.text('TCP'),
+      );
+      final element = tester.element(label);
+      final actual = tester.widget<Text>(label).style!.color!;
+      final expected = row.striped ? Colors.white : backdrop;
+      expect(PaneBackdropEstimate.maybeOf(element), expected);
+      expect(actual, NetworkTone.tcp.on(expected));
+      expect(NetworkTone.contrast(actual, expected), greaterThanOrEqualTo(4.5));
+    }
     await teardownView(tester);
   });
 

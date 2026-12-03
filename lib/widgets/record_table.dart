@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -142,7 +143,9 @@ class RecordTable<T> {
   });
 
   List<Widget> cellsOf(BuildContext context, T item) => [
-    for (final column in columns) column.cell(context, item),
+    // Resolve semantic foregrounds inside the row's painted surface scope.
+    for (final column in columns)
+      Builder(builder: (context) => column.cell(context, item)),
   ];
 
   /// For a list separated by zero-height dividers, which sit at odd indexes.
@@ -456,7 +459,14 @@ class RecordTableRow extends StatelessWidget {
     if (fill != null) {
       row = DecoratedBox(
         decoration: ShapeDecoration(color: fill, shape: shape),
-        child: row,
+        child: PaneBackdropEstimate(
+          color: Color.alphaBlend(
+            fill,
+            PaneBackdropEstimate.maybeOf(context) ??
+                estimatedBackdrop(colorScheme, context.surfaceLevel.colorOf(colorScheme)),
+          ),
+          child: row,
+        ),
       );
     }
     return Padding(

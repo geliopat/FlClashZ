@@ -1,4 +1,5 @@
 import 'package:fl_clash/ui/network_palette.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
@@ -456,13 +457,23 @@ class _TableState<T> extends ConsumerState<_Table<T>>
                 height: rowHeight,
                 inset: _cellInset,
                 cells: [
-                  for (final column in columns) column.cell(context, item),
+                  for (final column in columns)
+                    Builder(builder: (context) => column.cell(context, item)),
                 ],
               ),
             );
-            return index.isOdd
-                ? DecoratedBox(decoration: fill, child: cells)
-                : cells;
+            if (index.isEven) return cells;
+            return DecoratedBox(
+              decoration: fill,
+              child: PaneBackdropEstimate(
+                color: Color.alphaBlend(
+                  DashboardColors.of(context).tone,
+                  PaneBackdropEstimate.maybeOf(context) ??
+                      estimatedBackdrop(colorScheme, DashboardColors.of(context).card),
+                ),
+                child: cells,
+              ),
+            );
           },
         );
         return Column(

@@ -5,6 +5,8 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
+import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/views/dashboard/dashboard.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/widgets/widgets.dart';
@@ -108,6 +110,17 @@ void main() {
     expect(topOf(tester, 'alpha.test'), lessThan(topOf(tester, 'beta.test')));
     expect(topOf(tester, 'beta.test'), lessThan(topOf(tester, 'gamma.test')));
 
+    await teardown(tester);
+  });
+
+  testWidgets('dashboard stripes expose their actual fill to semantic text', (
+    tester,
+  ) async {
+    await pumpRequestsTable(tester);
+    final stripe = tester.element(find.textContaining('alpha.test'));
+    final colors = DashboardColors.of(stripe);
+    expect(PaneBackdropEstimate.maybeOf(stripe),
+        estimatedBackdrop(Theme.of(stripe).colorScheme, colors.tone));
     await teardown(tester);
   });
 
