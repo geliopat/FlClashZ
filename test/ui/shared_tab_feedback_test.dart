@@ -206,7 +206,7 @@ void main() {
     final scrollView = find.byType(SingleChildScrollView);
     expect(scrollView, findsOneWidget);
     expect(tester.takeException(), isNull);
-    await tester.drag(scrollView, const Offset(-1000, 0));
+    await tester.drag(scrollView, const Offset(-500, 0));
     await tester.pumpAndSettle();
 
     final viewport = tester.getRect(scrollView);
