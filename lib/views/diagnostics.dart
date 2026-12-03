@@ -49,11 +49,13 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
     );
     if (confirmed != true || !mounted) return;
 
+    final reinstallState = ref.read(zapretHelperReinstallingProvider.notifier);
+    final zapretController = ref.read(zapretControllerProvider.notifier);
     setState(() => _updatingHelper = true);
-    ref.read(zapretHelperReinstallingProvider.notifier).set(true);
+    reinstallState.set(true);
     try {
       await zapretListUpdater.edit(
-        () => ref.read(zapretControllerProvider.notifier).updateHelperService(),
+        () => zapretController.updateHelperService(),
       );
       if (mounted) dialogs.showNotifier(l.forkHelperReinstalled);
     } catch (error) {
@@ -64,7 +66,7 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
         );
       }
     } finally {
-      ref.read(zapretHelperReinstallingProvider.notifier).set(false);
+      reinstallState.set(false);
       if (mounted) setState(() => _updatingHelper = false);
     }
   }
