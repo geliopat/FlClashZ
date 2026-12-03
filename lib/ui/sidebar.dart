@@ -85,6 +85,12 @@ class _NavigationSidebarState extends State<NavigationSidebar>
     WidgetsBinding.instance.addObserver(this);
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _overlayExpansion.duration = context.motionDuration(_expandDuration);
+  }
+
   // A portal must never keep its modal hit-test barrier after the window
   // loses focus or its anchor geometry changes while frames are suspended.
   void _dismissOverlayImmediately() {
@@ -184,7 +190,7 @@ class _NavigationSidebarState extends State<NavigationSidebar>
       child: SafeArea(
         child: TweenAnimationBuilder<double>(
           tween: Tween(end: widget.expanded ? 1.0 : 0.0),
-          duration: _expandDuration,
+          duration: context.motionDuration(_expandDuration),
           curve: Easing.standard,
           builder: (context, progress, _) => _SidebarPane(
             progress: progress,

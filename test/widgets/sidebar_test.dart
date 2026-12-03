@@ -40,6 +40,7 @@ Widget _sidebar({
   double height = 400,
   ThemeData? theme,
   EdgeInsets safePadding = EdgeInsets.zero,
+  bool reducedMotion = false,
 }) {
   return TestApp(
     theme: theme ?? ThemeData(platform: TargetPlatform.android),
@@ -50,7 +51,9 @@ Widget _sidebar({
             height: height,
             child: Builder(
               builder: (context) => MediaQuery(
-                data: MediaQuery.of(context).copyWith(padding: safePadding),
+                data: MediaQuery.of(context).copyWith(
+                  padding: safePadding, disableAnimations: reducedMotion,
+                ),
                 child: NavigationSidebar(
                   destinations: destinations,
                   selectedIndex: selectedIndex,
@@ -240,6 +243,17 @@ void main() {
     expect(tester.getSize(_sidebarFinder).width, 220);
     expect(_rowTooltip('Proxies'), findsNothing);
     expect(find.byTooltip('Collapse'), findsOneWidget);
+  });
+
+  testWidgets('reduced motion expands sidebar without a transition', (tester) async {
+    await tester.pumpWidget(_sidebar(
+      expanded: false, reducedMotion: true, onToggle: () {},
+    ));
+    expect(tester.getSize(_sidebarFinder).width, 48);
+    await tester.pumpWidget(_sidebar(reducedMotion: true, onToggle: () {}));
+    await tester.pump();
+    expect(tester.getSize(_sidebarFinder).width, 220);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('an expanded row whose label is cut off keeps its tooltip', (

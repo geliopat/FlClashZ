@@ -2,12 +2,15 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-Widget _icon({required bool filled, IconThemeData? theme}) {
+Widget _icon({required bool filled, IconThemeData? theme, bool reducedMotion = false}) {
   final icon = AnimatedGlyph(glyph: AppGlyphs.profiles, filled: filled);
   return Directionality(
     textDirection: TextDirection.ltr,
-    child: Center(
-      child: theme == null ? icon : IconTheme(data: theme, child: icon),
+    child: MediaQuery(
+      data: MediaQueryData(disableAnimations: reducedMotion),
+      child: Center(
+        child: theme == null ? icon : IconTheme(data: theme, child: icon),
+      ),
     ),
   );
 }
@@ -94,6 +97,24 @@ void main() {
     expect(_scale(tester), greaterThan(1));
 
     await tester.pumpAndSettle();
+    expect(_scale(tester), 1);
+  });
+
+  testWidgets('reduced motion settles icon fill and cancels an active pop', (tester) async {
+    await tester.pumpWidget(_icon(filled: false));
+    await tester.pumpWidget(_icon(filled: true));
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(_scale(tester), greaterThan(1));
+    await tester.pumpWidget(_icon(filled: true, reducedMotion: true));
+    expect(_fill(tester), 1);
+    expect(_scale(tester), 1);
+    await tester.pumpWidget(_icon(filled: false, reducedMotion: true));
+    expect(_fill(tester), 0);
+    expect(_scale(tester), 1);
+    await tester.pumpWidget(_icon(filled: true, reducedMotion: true));
+    expect(_fill(tester), 1);
+    expect(_scale(tester), 1);
+    await tester.pump(const Duration(milliseconds: 100));
     expect(_scale(tester), 1);
   });
 

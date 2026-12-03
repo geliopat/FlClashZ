@@ -34,10 +34,28 @@ class _AnimatedGlyphState extends State<AnimatedGlyph>
   );
   late final Listenable _animation = Listenable.merge([_fill, _pop]);
 
+  bool _reduceMotion = false;
+
+  void _settleWithoutMotion() {
+    _controller.value = widget.filled ? 1 : 0;
+    _pop.value = 0;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (_reduceMotion) _settleWithoutMotion();
+  }
+
   @override
   void didUpdateWidget(covariant AnimatedGlyph oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.filled == widget.filled) {
+      return;
+    }
+    if (_reduceMotion) {
+      _settleWithoutMotion();
       return;
     }
     if (widget.filled) {
