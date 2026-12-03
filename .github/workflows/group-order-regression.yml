@@ -850,7 +850,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Verify relocated clear actions without deleting application data
-        if: ${{ contains(github.event.head_commit.message, '[clear-toolbar]') || contains(github.event.head_commit.message, '[provider-mode-setting]') }}
+        if: ${{ contains(github.event.head_commit.message, '[clear-toolbar]') }}
         shell: pwsh
         run: |
           flutter test --timeout 2m test/views/traffic_palette_test.dart --plain-name "traffic history clears only from the toolbar after confirmation"
@@ -860,7 +860,16 @@ jobs:
 
       - name: Verify provider mode setting, persistence and mandatory subscription lock
         if: ${{ contains(github.event.head_commit.message, '[provider-mode-setting]') }}
-        run: flutter test --timeout 2m test/views/provider_mode_setting_test.dart
+        shell: pwsh
+        run: |
+          flutter test --timeout 2m test/views/provider_mode_setting_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m test/models/provider_headers_test.dart --plain-name "provider mode policy distinguishes on, off and absence"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m test/views/dashboard/provider_mode_test.dart --plain-name "providermode dresses the dashboard as the provider"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m test/views/dashboard/provider_mode_test.dart --plain-name "without providermode the dashboard keeps its status card"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   performance-sampler-syntax:
     if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[perf-sampler]') }}

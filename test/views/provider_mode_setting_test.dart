@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
@@ -16,7 +18,10 @@ void main() {
     expect(defaults.localProviderMode, isFalse);
     final enabled = defaults.copyWith(localProviderMode: true);
     expect(enabled, isNot(defaults));
-    expect(AppSettingProps.fromJson(enabled.toJson()).localProviderMode, isTrue);
+    final restored = AppSettingProps.fromJson(
+      jsonDecode(jsonEncode(enabled.toJson())) as Map<String, Object?>,
+    );
+    expect(restored.localProviderMode, isTrue);
     expect(enabled.copyWith(localProviderMode: false).localProviderMode, isFalse);
   });
 
