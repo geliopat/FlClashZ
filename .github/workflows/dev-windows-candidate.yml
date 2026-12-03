@@ -86,7 +86,7 @@ jobs:
           $matches = [regex]::Matches($yaml, $pattern)
           if ($matches.Count -ne 1 -or $yaml.Contains('prebuilt_windows_core_sha256:')) { throw 'Unexpected setup hook configuration' }
           $entry = $matches[0]
-          $nl = if ($entry.Value.Contains("\r\n")) { "\r\n" } else { "\n" }
+          $nl = if ($entry.Value.Contains("`r`n")) { "`r`n" } else { "`n" }
           $updated = $yaml.Remove($entry.Index, $entry.Length).Insert($entry.Index, $entry.Value + $nl + "      prebuilt_windows_core_sha256: '$env:CORE_SHA'")
           [IO.File]::WriteAllText($path, $updated, [Text.UTF8Encoding]::new($false))
           "Source: $env:GITHUB_SHA; bundled Z6: $env:CORE_SHA" >> $env:GITHUB_STEP_SUMMARY
