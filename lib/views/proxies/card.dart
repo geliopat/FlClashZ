@@ -110,7 +110,9 @@ class ProxyCard extends ConsumerWidget {
     required bool addable,
   }) {
     final appLocalizations = context.appLocalizations;
-    final speedGroup = ref.watch(groupsProvider).getGroup(proxy.name);
+    final isSpeedGroup = ref.watch(
+      groupsProvider.select((groups) => groups.getGroup(proxy.name) != null),
+    );
     final speedReady = system.isWindows && !ref.watch(speedTestProvider.select((state) => state.busy)) && ref.watch(coreStatusProvider) == CoreStatus.connected;
     return [
       if (groupType == GroupType.Selector)
@@ -127,19 +129,19 @@ class ProxyCard extends ConsumerWidget {
           checked: pinned,
           onPressed: () => _handleSelect(ref),
         ),
-      if (system.isWindows && (speedTestableProxy(proxy) || speedGroup != null))
+      if (system.isWindows && (speedTestableProxy(proxy) || isSpeedGroup))
         CommonPopupMenuItem(
           glyph: AppGlyphs.speed,
           label: appLocalizations.forkSpeedTest,
           onPressed: speedReady ? () => ref.read(speedTestProvider.notifier).testProxy(proxy) : null,
         ),
-      if (system.isWindows && speedGroup != null)
+      if (system.isWindows && isSpeedGroup)
         CommonPopupMenuItem(
           glyph: AppGlyphs.speed,
           label: Localizations.localeOf(context).languageCode == 'ru' ? 'Проверить серверы группы' : 'Test group members',
           onPressed: speedReady ? () => ref.read(speedTestProvider.notifier).testGroupMembers(proxy.name) : null,
         ),
-      if (system.isWindows && (speedGroup != null || speedTestableProxy(proxy)))
+      if (system.isWindows && (isSpeedGroup || speedTestableProxy(proxy)))
         CommonPopupMenuItem(
           glyph: AppGlyphs.latency,
           label: Localizations.localeOf(context).languageCode == 'ru'
@@ -147,8 +149,8 @@ class ProxyCard extends ConsumerWidget {
           onPressed: () => BaseNavigator.push<void>(
             context,
             ChainHealthView(
-              groupName: speedGroup != null ? proxy.name : null,
-              ownerName: speedGroup == null ? proxy.name : null,
+              groupName: isSpeedGroup ? proxy.name : null,
+              ownerName: !isSpeedGroup ? proxy.name : null,
             ),
           ),
         ),
