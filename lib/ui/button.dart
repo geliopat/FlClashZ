@@ -107,8 +107,8 @@ ButtonStyle buttonMaterialStyleOf(
     return style;
   }
   final scheme = Theme.of(context).colorScheme;
-  final background = estimatedBackdrop(
-    scheme,
+  final background = composedPaneBackdrop(
+    context,
     paneColor(surfaceColor, scheme, appearance),
   );
   return style.copyWith(

@@ -169,6 +169,15 @@ class PaneBackdropEstimate extends InheritedWidget {
   bool updateShouldNotify(PaneBackdropEstimate oldWidget) => oldWidget.color != color;
 }
 
+/// Estimate the composed surface using the same parent pane for both paint
+/// and foreground selection. This remains a theme estimate, not DWM sampling.
+Color composedPaneBackdrop(BuildContext context, Color fill) {
+  final scheme = Theme.of(context).colorScheme;
+  final behind = PaneBackdropEstimate.maybeOf(context) ??
+      estimatedBackdrop(scheme, scheme.surface);
+  return Color.alphaBlend(fill, behind);
+}
+
 /// Use a single implementation for settings samples and real controls.
 class LocalMaterialPane extends StatelessWidget {
   const LocalMaterialPane({
@@ -185,12 +194,10 @@ class LocalMaterialPane extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final fill = paneColor(color, scheme, appearance);
-    final behind = PaneBackdropEstimate.maybeOf(context) ??
-        estimatedBackdrop(scheme, scheme.surface);
     final content = DecoratedBox(
       decoration: ShapeDecoration(color: fill, shape: shape),
       child: PaneBackdropEstimate(
-        color: Color.alphaBlend(fill, behind),
+        color: composedPaneBackdrop(context, fill),
         child: child,
       ),
     );

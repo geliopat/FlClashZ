@@ -317,8 +317,9 @@ void main() {
       Colors.transparent,
     );
     final scheme = Theme.of(tester.element(find.byKey(const ValueKey('enabled-button')))).colorScheme;
-    final fill = paneColor(scheme.primary, scheme, appearance.button!);
-    final background = estimatedBackdrop(scheme, fill);
+    final background = PaneBackdropEstimate.maybeOf(
+      tester.element(find.byKey(const ValueKey('enabled-button'))),
+    )!;
     final foreground = filledStyle.foregroundColor?.resolve({});
     expect(foreground, isNotNull);
     expect(
@@ -434,10 +435,9 @@ void main() {
     ).style!;
     final confirmForeground = confirmStyle.foregroundColor!.resolve({});
     expect(confirmForeground, isNotNull);
-    final confirmBackground = estimatedBackdrop(
-      scheme,
-      paneColor(panes[2].color, scheme, appearance.button!),
-    );
+    final confirmBackground = PaneBackdropEstimate.maybeOf(
+      tester.element(find.text('Confirm action')),
+    )!;
     expect(
       foregroundContrast(confirmForeground!, confirmBackground),
       greaterThanOrEqualTo(4.5),
@@ -506,6 +506,57 @@ void main() {
     await tester.pumpWidget(app(defaultMaterialAppearance));
     await tester.pump(const Duration(milliseconds: 250));
     expect(find.byType(LocalMaterialPane), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('nested translucent button foreground matches its parent pane', (tester) async {
+    final appearance = decodeMaterialAppearance({
+      'button': {'effect': 'acrylic', 'opacity': 0, 'blur': 8},
+    });
+    final scheme = const ColorScheme.light().copyWith(
+      surface: Colors.white,
+      onPrimary: Colors.white,
+    );
+    var taps = 0;
+    Widget scene(Color parent) => MaterialApp(
+      theme: ThemeData(
+        colorScheme: scheme,
+        extensions: [MaterialAppearanceTheme(appearance)],
+      ),
+      home: Scaffold(
+        body: PaneBackdropEstimate(
+          color: parent,
+          child: Builder(
+            builder: (context) => ButtonMaterialSurface(
+              color: scheme.primary,
+              shape: const StadiumBorder(),
+              child: FilledButton(
+                style: buttonMaterialStyleOf(
+                  context,
+                  FilledButton.styleFrom(foregroundColor: Colors.white),
+                  surfaceColor: scheme.primary,
+                ),
+                onPressed: () => taps++,
+                child: const Text('Nested button'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    for (final parent in [const Color(0xFF151515), Colors.white]) {
+      await tester.pumpWidget(scene(parent));
+      await tester.pumpAndSettle();
+      final label = find.text('Nested button');
+      final background = PaneBackdropEstimate.maybeOf(tester.element(label))!;
+      final button = tester.widget<FilledButton>(find.byType(FilledButton));
+      final foreground = button.style!.foregroundColor!.resolve({})!;
+      expect(background, parent);
+      expect(foreground, readableForeground(Colors.white, background));
+      expect(foregroundContrast(foreground, background), greaterThanOrEqualTo(4.5));
+      await tester.tap(label);
+    }
+    expect(taps, 2);
     expect(tester.takeException(), isNull);
   });
 
