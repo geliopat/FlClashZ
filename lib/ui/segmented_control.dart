@@ -32,6 +32,15 @@ class SegmentedControl<T> extends StatelessWidget {
         ?.pane(AppearanceSurface.button);
     final usesMaterial = appearance != null &&
         appearance.effect != MaterialEffect.none;
+    final paneBackdrop = usesMaterial
+        ? composedPaneBackdrop(
+            context,
+            paneColor(background, colorScheme, appearance!),
+          )
+        : null;
+    final unselectedForeground = paneBackdrop == null
+        ? colorScheme.onSurfaceVariant
+        : readableForeground(colorScheme.onSurfaceVariant, paneBackdrop);
     final control = Container(
       height: _height,
       padding: const EdgeInsets.all(_inset),
@@ -98,7 +107,7 @@ class SegmentedControl<T> extends StatelessWidget {
                                 .copyWith(
                                   color: option == value
                                       ? colorScheme.onPrimary
-                                      : colorScheme.onSurfaceVariant,
+                                      : unselectedForeground,
                                 ),
                             child: HoverGlowRegion(
                               enabled: windows,
