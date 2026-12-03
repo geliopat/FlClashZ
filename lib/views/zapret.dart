@@ -1,5 +1,6 @@
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/models/managed_settings.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -406,34 +407,40 @@ class ZapretResultsView extends ConsumerWidget {
           Text(AppLocalizations.of(context).forkScoringHint),
           const SizedBox(height: 12),
           for (final trial in ranked)
-            Card(
-              color: ranks.containsKey(trial.id) ? context.colorScheme.primaryContainer : null,
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(children: [
-                      Expanded(child: Text(
-                        '${ranks.containsKey(trial.id) ? '#${ranks[trial.id]} · ' : ''}${nameOf(trial)}',
-                        style: AppTextStyle.headline.of(context),
-                      )),
-                      if (run == null && zapret.activeStrategyId == trial.id)
-                        const GlyphIcon(AppGlyphs.checkCircle),
-                      if (run == null && trial.confirmed)
-                        TextButton(onPressed: zapret.busy ? null : () => apply(trial), child: Text(AppLocalizations.of(context).submit)),
-                    ]),
-                    Text('${trial.localizedResultLabel(AppLocalizations.of(context))} · ${trial.score}/${trial.screenedOnly ? 2 : 6} · '
-                        '${trial.delay > 0 ? '${trial.delay} ms (${AppLocalizations.of(context).forkAverage})' : '—'}'),
-                    if (trial.screenedOnly)
-                      Text(AppLocalizations.of(context).forkScreeningHint),
-                    if (trial.error != null)
-                      Text(trial.error!, style: TextStyle(color: context.colorScheme.error)),
-                    for (final detail in trial.details)
-                      SelectableText(detail),
-                    if (trial.details.isEmpty)
-                      Text(AppLocalizations.of(context).forkNoVerifiedResult),
-                  ],
+            Padding(
+              padding: const EdgeInsets.all(4),
+              child: CardSurface(
+                color: ranks.containsKey(trial.id)
+                    ? context.colorScheme.primaryContainer
+                    : context.raisedSurfaceLevel.colorOf(context.colorScheme),
+                radius: AppRadius.xl,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        Expanded(child: Text(
+                          '${ranks.containsKey(trial.id) ? '#${ranks[trial.id]} · ' : ''}${nameOf(trial)}',
+                          style: AppTextStyle.headline.of(context),
+                        )),
+                        if (run == null && zapret.activeStrategyId == trial.id)
+                          const GlyphIcon(AppGlyphs.checkCircle),
+                        if (run == null && trial.confirmed)
+                          TextButton(onPressed: zapret.busy ? null : () => apply(trial), child: Text(AppLocalizations.of(context).submit)),
+                      ]),
+                      Text('${trial.localizedResultLabel(AppLocalizations.of(context))} · ${trial.score}/${trial.screenedOnly ? 2 : 6} · '
+                          '${trial.delay > 0 ? '${trial.delay} ms (${AppLocalizations.of(context).forkAverage})' : '—'}'),
+                      if (trial.screenedOnly)
+                        Text(AppLocalizations.of(context).forkScreeningHint),
+                      if (trial.error != null)
+                        Text(trial.error!, style: TextStyle(color: context.colorScheme.error)),
+                      for (final detail in trial.details)
+                        SelectableText(detail),
+                      if (trial.details.isEmpty)
+                        Text(AppLocalizations.of(context).forkNoVerifiedResult),
+                    ],
+                  ),
                 ),
               ),
             ),
