@@ -1,3 +1,6 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
 import 'package:fl_clash/ui/button.dart';
 import 'package:fl_clash/ui/dialog.dart';
 import 'package:fl_clash/ui/card_surface.dart';
@@ -10,6 +13,70 @@ import 'package:fl_clash/widgets/record.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('translucent card shadows do not darken their own interior', (tester) async {
+    const boundaryKey = ValueKey('shadow-sample');
+    for (final shape in <OutlinedBorder?>[
+      null,
+      const StadiumBorder(),
+    ]) {
+      final theme = ThemeData(extensions: [
+        MaterialAppearanceTheme(decodeMaterialAppearance({
+          'card': {'effect': 'mica', 'opacity': 0, 'tint': 0},
+        })),
+      ]);
+      await tester.pumpWidget(MaterialApp(
+        theme: theme,
+        home: Center(
+          child: RepaintBoundary(
+            key: boundaryKey,
+            child: ColoredBox(
+              color: Colors.white,
+              child: SizedBox(
+                width: 120,
+                height: 100,
+                child: Center(
+                  child: CardSurface(
+                    color: Colors.blue,
+                    radius: BorderRadius.circular(12),
+                    shape: shape,
+                    shadows: const [
+                      BoxShadow(
+                        color: Colors.black,
+                        offset: Offset(0, 8),
+                        blurRadius: 4,
+                        spreadRadius: 4,
+                      ),
+                    ],
+                    child: const SizedBox(width: 64, height: 40),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      final boundary = tester.renderObject<RenderRepaintBoundary>(
+        find.byKey(boundaryKey),
+      );
+      final pixels = (await tester.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: 1);
+        try {
+          return await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+        } finally {
+          image.dispose();
+        }
+      }))!;
+      int redAt(int x, int y) => pixels.getUint8((y * 120 + x) * 4);
+      // The centre and an unpainted background pixel stay identical at 0%.
+      expect(redAt(60, 50), 255);
+      expect(redAt(5, 5), 255);
+      // The exterior shadow must still be visible below the card.
+      expect(redAt(60, 75), lessThan(240));
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   test('legacy defaults preserve the original window overlay', () {
     expect(windowOverlayOpacity(MaterialEffect.mica, defaultMaterialAppearance), .2);
     expect(windowOverlayOpacity(MaterialEffect.acrylic, defaultMaterialAppearance), .32);
