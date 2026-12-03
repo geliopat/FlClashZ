@@ -162,8 +162,19 @@ Future<Map<ServiceTarget, ServiceCheck>> checkServices(
   };
 }
 
+bool _failedIpResponse(Map response) =>
+    response['success'] == false ||
+    response['error'] == true ||
+    response['status'] == 'fail';
+
 IpInfo Function(String) _json(IpInfo Function(Map<String, dynamic>) parse) {
-  return (body) => parse(jsonDecode(body) as Map<String, dynamic>);
+  return (body) {
+    final json = jsonDecode(body) as Map<String, dynamic>;
+    if (_failedIpResponse(json)) {
+      throw const FormatException('IP lookup failed');
+    }
+    return parse(json);
+  };
 }
 
 /// None behind Cloudflare: where it is throttled, a direct lookup stalls on
@@ -203,8 +214,7 @@ IpInfo? parseFlexibleIpBody(String body) {
     } on FormatException {
       return null;
     }
-    if (value is! Map || value['success'] == false ||
-        value['error'] == true || value['status'] == 'fail') {
+    if (value is! Map || _failedIpResponse(value)) {
       return null;
     }
     final address = value['ip'] ?? value['query'] ?? value['ipAddress'];
@@ -249,7 +259,11 @@ IpInfo? parseOutboundIp(OutboundIpResult? result, {String? customUrl}) {
   }
   final parse = ipInfoSources[result.url];
   try {
-    if (parse != null) return parse(result.body);
+    if (parse != null) {
+      final info = parse(result.body);
+      if (InternetAddress.tryParse(info.ip) == null) return null;
+      return info;
+    }
     if (selectableIpSources.containsValue(result.url) || result.url == customUrl) {
       return parseFlexibleIpBody(result.body);
     }
