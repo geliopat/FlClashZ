@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
@@ -24,6 +25,16 @@ class DiagnosticsView extends ConsumerStatefulWidget {
 }
 
 class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
+  @override
+  void initState() {
+    super.initState();
+    scheduleMicrotask(() {
+      if (!mounted) return;
+      unawaited(ref.read(zapretControllerProvider.notifier).refresh());
+      unawaited(ref.read(zapretDiagnosticsProvider.notifier).refresh());
+    });
+  }
+
   Future<void> _updateHelperService() async {
     if (ref.read(zapretHelperReinstallingProvider) ||
         ref.read(zapretControllerProvider).busy) {
