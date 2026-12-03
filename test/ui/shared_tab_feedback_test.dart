@@ -6,6 +6,7 @@ import 'package:fl_clash/ui/popup.dart';
 import 'package:fl_clash/ui/segmented_control.dart';
 import 'package:fl_clash/ui/title_tabs.dart';
 import 'package:flutter/foundation.dart' show ValueNotifier;
+import 'package:flutter/widgets.dart' show Scrollable, ScrollableState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -206,10 +207,18 @@ void main() {
     final scrollView = find.byType(SingleChildScrollView);
     expect(scrollView, findsOneWidget);
     expect(tester.takeException(), isNull);
-    await tester.drag(scrollView, const Offset(-500, 0));
+    final viewport = tester.getRect(scrollView);
+    expect(viewport.width, 360);
+    final scrollable = tester.state<ScrollableState>(
+      find.descendant(of: scrollView, matching: find.byType(Scrollable)),
+    );
+    expect(scrollable.position.maxScrollExtent, greaterThan(0));
+    // Drive the real horizontal ScrollPosition to its end. The control's
+    // interactive segments retain their tap recognizers; the scroll layout
+    // itself must expose the full final segment without truncation.
+    scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
     await tester.pumpAndSettle();
 
-    final viewport = tester.getRect(scrollView);
     final finalLabel = find.text('Пользовательский режим');
     final labelRect = tester.getRect(finalLabel);
     expect(labelRect.left, greaterThanOrEqualTo(viewport.left - 1));
