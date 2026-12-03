@@ -18,6 +18,7 @@ Future<double?> _readContentTopPadding(
     ..padding = FakeViewPadding(top: statusBarInset);
   await tester.pumpWidget(
     TestApp(
+      wrapInProviderScope: true,
       theme: ThemeData(platform: platform),
       child: Builder(
         builder: (context) {
