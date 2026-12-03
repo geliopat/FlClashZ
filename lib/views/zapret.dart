@@ -14,7 +14,6 @@ class ZapretView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final zapret = ref.watch(zapretControllerProvider);
-    final diagnostics = ref.watch(zapretDiagnosticsProvider);
     final active = zapret.strategies.where(
       (item) => item.id == zapret.activeStrategyId,
     );
@@ -252,35 +251,6 @@ class ZapretView extends ConsumerWidget {
           ),
         ],
       ),
-      const ListSectionGap(),
-      generateSection(
-        title: AppLocalizations.of(context).forkNetworkChecks,
-        items: [
-          for (final target in ZapretProbeTarget.values)
-            ListItem(
-              title: Text(target.label),
-              subtitle: Text(
-                diagnostics.resultOf(target).message ?? target.url,
-              ),
-              trailing: Text(
-                diagnostics.resultOf(target).latencyMs == null
-                    ? diagnostics.resultOf(target).localizedStatusLabel(AppLocalizations.of(context))
-                    : '${diagnostics.resultOf(target).latencyMs} ms',
-                style: AppTextStyle.caption1.of(context, emphasized: true).copyWith(
-                      color: context.colorScheme.onSurfaceVariant,
-                    ),
-              ),
-            ),
-          ListItem(
-            leading: const GlyphIcon(AppGlyphs.latency),
-            title: Text(AppLocalizations.of(context).forkCheckNow),
-            onTap: () => ref
-                .read(zapretDiagnosticsProvider.notifier)
-                .refresh(),
-          ),
-        ],
-      ),
-      const ListSectionGap(),
     ];
     return CommonScaffold(
       title: 'Zapret',
