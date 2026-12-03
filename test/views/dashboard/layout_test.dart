@@ -206,6 +206,17 @@ void main() {
     final wideStatus = rectOf(tester, CurrentOutboundCard);
     final wideSpeed = rectOf(tester, NetworkSpeedCard);
     final wideMode = rectOf(tester, OutboundModeCard);
+    void expectDashboardTopGap(Rect firstCard) {
+      final appBar = tester.getRect(find.byType(AppBar).first);
+      final gap = firstCard.top - appBar.bottom;
+      expect(gap, greaterThanOrEqualTo(0));
+      expect(
+        gap,
+        lessThanOrEqualTo(12),
+        reason: 'Windows dashboard content must not repeat the app-bar inset',
+      );
+    }
+    expectDashboardTopGap(wideStatus);
     expect(wideStatus.width, closeTo(wideSpeed.width, .01));
     expect(wideStatus.width, closeTo(wideMode.width, .01));
     expect(wideStatus.top, closeTo(wideSpeed.top, .01));
@@ -218,6 +229,7 @@ void main() {
     final mediumStatus = rectOf(tester, CurrentOutboundCard);
     final mediumSpeed = rectOf(tester, NetworkSpeedCard);
     final mediumMode = rectOf(tester, OutboundModeCard);
+    expectDashboardTopGap(mediumStatus);
     expect(mediumStatus.width, closeTo(mediumSpeed.width, .01));
     expect(mediumStatus.top, closeTo(mediumSpeed.top, .01));
     expect(mediumMode.top, greaterThan(mediumStatus.top));
@@ -225,7 +237,8 @@ void main() {
     await pumpDashboard(tester, const Size(500, 900), platform: SupportPlatform.Windows);
     final narrowStatus = rectOf(tester, CurrentOutboundCard);
     final narrowSpeed = rectOf(tester, NetworkSpeedCard);
-    final narrowMode = rectOf(tester, OutboundModeCard);
+    final narrowMode = rectOf(tester, OutboundModeBar);
+    expectDashboardTopGap(narrowStatus);
     expect(narrowStatus.width, closeTo(narrowSpeed.width, .01));
     expect(narrowStatus.width, closeTo(narrowMode.width, .01));
     expect(narrowStatus.left, closeTo(narrowSpeed.left, .01));
