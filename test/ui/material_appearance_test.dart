@@ -74,7 +74,7 @@ void main() {
           greenAt(60, 50),
           blueAt(60, 50),
         ),
-        Colors.blue,
+        Colors.blue.shade500,
       );
       expect(redAt(5, 5), 255);
       expect(redAt(60, 75), lessThan(240));
