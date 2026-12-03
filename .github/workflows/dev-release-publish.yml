@@ -158,7 +158,7 @@ jobs:
               "body": notes,
               "draft": True,
               "prerelease": True,
-              "make_latest": False,
+              "make_latest": "false",
           }
           with open(os.environ["RUNNER_TEMP"] + "/payload.json", "w", encoding="utf-8") as f:
               json.dump(payload, f)
