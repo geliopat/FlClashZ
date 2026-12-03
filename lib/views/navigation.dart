@@ -90,13 +90,6 @@ class Navigation implements NavigationPort {
         ),
       if (Platform.isWindows)
         NavigationItem(
-          glyph: AppGlyphs.fileText,
-          label: PageLabel.zapretLogs,
-          builder: (_) => const ZapretLogsView(key: GlobalObjectKey(PageLabel.zapretLogs)),
-          modes: [NavigationItemMode.desktop],
-        ),
-      if (Platform.isWindows)
-        NavigationItem(
           glyph: AppGlyphs.clipboardList,
           label: PageLabel.serviceJournal,
           builder: (_) => const ZapretLogsView(
