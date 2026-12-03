@@ -157,6 +157,36 @@ void main() {
     expect(container.read(speedTestSettingsProvider).seconds, 15);
   });
 
+  test('custom delay selection waits for saved URL without overriding a newer choice', () async {
+    const saved = 'https://example.com/saved-latency';
+    SharedPreferences.setMockInitialValues({
+      'networkTests.customDelayUrl': saved,
+    });
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final app = container.read(appSettingProvider.notifier);
+    app.update((s) => s.copyWith(testUrl: delayTestPresets['Google']!));
+    final controller = container.read(customDelayUrlProvider.notifier);
+    await controller.choose('custom');
+    expect(container.read(appSettingProvider).testUrl, saved);
+
+    await controller.choose('Google');
+    final pending = controller.choose('custom');
+    await controller.choose('Cloudflare');
+    await pending;
+    expect(container.read(appSettingProvider).testUrl, delayTestPresets['Cloudflare']);
+    expect(container.read(customDelayUrlProvider), saved);
+    await controller.choose('custom');
+    expect(container.read(appSettingProvider).testUrl, saved);
+
+    await Future.wait([
+      controller.remember('https://example.com/first'),
+      controller.remember('https://example.com/last'),
+    ]);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('networkTests.customDelayUrl'), 'https://example.com/last');
+  });
+
   test('legacy Yandex VPN selection migrates to Cloudflare', () {
     expect(vpnSpeedService(SpeedTestService.yandex), SpeedTestService.cloudflare);
     expect(vpnSpeedService(SpeedTestService.custom), SpeedTestService.custom);
