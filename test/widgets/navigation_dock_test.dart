@@ -8,6 +8,7 @@ import 'package:fl_clash/pages/home.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/views/navigation.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/gestures.dart';
@@ -15,7 +16,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../helpers/test_app.dart';
 
@@ -45,7 +45,7 @@ Widget _page(String title, {IconButtonData? primaryAction}) {
 
 Future<ProviderContainer> _pumpHome(
   WidgetTester tester, {
-  List<Override> overrides = const [],
+  PageLabel? initialPage,
   bool settle = true,
 }) async {
   tester.view.physicalSize = _mobileSize;
@@ -57,7 +57,8 @@ Future<ProviderContainer> _pumpHome(
         const Profile(id: 1, autoUpdateDuration: Duration.zero),
       ]),
       suspendProvider.overrideWithValue(false),
-      ...overrides,
+      if (initialPage != null)
+        currentPageLabelProvider.overrideWithBuild((_, _) => initialPage),
       navigationItemsStateProvider.overrideWithValue(
         NavigationItemsState(
           value: [
@@ -291,63 +292,41 @@ void main() {
     expect(tester.getRect(_lens), resting);
   });
 
-  for (final (quality, lifted) in [
-    (LiquidGlassQuality.standard, 1),
-    (LiquidGlassQuality.ultra, 3),
-  ]) {
-    testWidgets(
-      'on ${quality.name} glass the dock is a pane, and a lifted lens '
-      'adds ${lifted - 1}',
+  testWidgets('the dock keeps its shared card surface while a lens lifts',
       (tester) async {
-        tester.view.physicalSize = _mobileSize;
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        await tester.pumpWidget(
-          TestApp(
-            wrapInProviderScope: true,
-            homeBuilder: (child) => Scaffold(
-              body: Align(
-                alignment: Alignment.bottomCenter,
-                child: LiquidGlassScope(
-                  enabled: true,
-                  quality: quality,
-                  child: child,
-                ),
-              ),
-            ),
-            child: NavigationDock(
-              destinations: const [
-                NavigationDockDestination(
-                  glyph: AppGlyphs.dashboard,
-                  label: 'a',
-                ),
-                NavigationDockDestination(
-                  glyph: AppGlyphs.settings,
-                  label: 'b',
-                ),
-              ],
-              selectedIndex: 0,
-              onSelected: (_) {},
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        final glass = find.byType(LiquidGlass);
-        expect(glass, findsOneWidget);
-
-        final gesture = await tester.startGesture(
-          tester.getCenter(find.text('b')),
-        );
-        await tester.pumpAndSettle();
-        expect(glass, findsNWidgets(lifted));
-
-        await gesture.up();
-        await tester.pumpAndSettle();
-        expect(glass, findsOneWidget);
-        expect(tester.takeException(), isNull);
-      },
+    tester.view.physicalSize = _mobileSize;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      TestApp(
+        wrapInProviderScope: true,
+        homeBuilder: (child) => Scaffold(
+          body: Align(alignment: Alignment.bottomCenter, child: child),
+        ),
+        child: NavigationDock(
+          destinations: const [
+            NavigationDockDestination(glyph: AppGlyphs.dashboard, label: 'a'),
+            NavigationDockDestination(glyph: AppGlyphs.settings, label: 'b'),
+          ],
+          selectedIndex: 0,
+          onSelected: (_) {},
+        ),
+      ),
     );
-  }
+    await tester.pumpAndSettle();
+    final surface = find.descendant(
+      of: find.byType(FloatingNavigationBar),
+      matching: find.byType(CardSurface),
+    );
+    expect(surface, findsOneWidget);
+    final gesture = await tester.startGesture(tester.getCenter(find.text('b')));
+    await tester.pumpAndSettle();
+    expect(surface, findsOneWidget);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(surface, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('mouse dragging does not stretch the bar or select another tab', (
     tester,
@@ -397,9 +376,7 @@ void main() {
     (tester) async {
       await _pumpHome(
         tester,
-        overrides: [
-          currentPageLabelProvider.overrideWithBuild((_, _) => PageLabel.tools),
-        ],
+        initialPage: PageLabel.tools,
       );
       final bar = find.byType(FloatingNavigationBar);
       final tools = find
