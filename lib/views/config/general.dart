@@ -108,7 +108,7 @@ class SpeedTestUrlItem extends ConsumerWidget {
         SpeedTestService.yandex => 'Yandex Internetometer',
         SpeedTestService.custom => l.custom,
       },
-      onChanged: (value) => action.set(settings.copyWith(service: value)),
+      onChanged: (value) => action.update((current) => current.copyWith(service: value)),
     );
   }
 }
@@ -135,10 +135,9 @@ class CustomSpeedUrlItem extends ConsumerWidget {
       onChanged: (text) {
         if (text == null || !validTestEndpoint(text.trim())) return;
         final controller = ref.read(speedTestSettingsProvider.notifier);
-        final latest = ref.read(speedTestSettingsProvider);
-        controller.set(upload
-            ? latest.copyWith(uploadUrl: text.trim(), service: SpeedTestService.custom)
-            : latest.copyWith(downloadUrl: text.trim(), service: SpeedTestService.custom));
+        controller.update((current) => upload
+            ? current.copyWith(uploadUrl: text.trim(), service: SpeedTestService.custom)
+            : current.copyWith(downloadUrl: text.trim(), service: SpeedTestService.custom));
       },
     );
   }
