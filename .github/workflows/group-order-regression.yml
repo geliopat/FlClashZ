@@ -1053,7 +1053,7 @@ jobs:
           flutter test --timeout 2m test/views/dns_view_test.dart --plain-name "an inherited DNS takeover cannot cross active profiles"
           exit $LASTEXITCODE
 
-      - name: Verify profile quick editor merges changed keys
+      - name: Verify quick editor preserves newer unchanged profile values
         if: ${{ contains(github.event.head_commit.message, '[quick-edit-merge]') }}
         shell: pwsh
         run: |
