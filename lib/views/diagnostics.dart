@@ -107,20 +107,26 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
     return CommonScaffold(
       title: l.forkDiagnostics,
       isLoading: diagnostics.isRunning,
-      iconActions: [
-        IconButtonData(
-          glyph: AppGlyphs.playCircle,
-          tooltip: l.forkRunDiagnostics,
-          onPressed: diagnostics.isRunning
-              ? null
-              : () => ref.read(appDiagnosticsProvider.notifier).run(),
+      actions: [
+        Tooltip(
+          message: l.forkRunDiagnostics,
+          child: TextButton.icon(
+            onPressed: diagnostics.isRunning
+                ? null
+                : () => ref.read(appDiagnosticsProvider.notifier).run(),
+            icon: const GlyphIcon(AppGlyphs.playCircle),
+            label: Text(l.forkRunDiagnostics),
+          ),
         ),
-        IconButtonData(
-          glyph: AppGlyphs.download,
-          tooltip: l.forkSaveDiagnosticReport,
-          onPressed: diagnostics.isRunning || diagnostics.results.isEmpty
-              ? null
-              : _saveReport,
+        Tooltip(
+          message: l.forkSaveDiagnosticReport,
+          child: TextButton.icon(
+            onPressed: diagnostics.isRunning || diagnostics.results.isEmpty
+                ? null
+                : _saveReport,
+            icon: const GlyphIcon(AppGlyphs.download),
+            label: Text(l.forkSaveDiagnosticReport),
+          ),
         ),
       ],
       body: ListView(
