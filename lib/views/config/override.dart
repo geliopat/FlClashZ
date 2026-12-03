@@ -766,12 +766,15 @@ class OverrideEntry<K extends OverrideKey, M> extends ConsumerWidget {
         subtitle: Text(inheritedText, maxLines: 3, overflow: TextOverflow.ellipsis),
         trailing: SettingValue(value: effective, label: valueText),
         onTap: () async {
+          final openedProfile = ref.read(currentProfileIdProvider);
           final agreed = await dialogs.showMessage(
             title: context.appLocalizations.managedByProvider,
             message: TextSpan(text: context.appLocalizations.managedByProviderTip),
             confirmText: context.appLocalizations.takeOver,
           );
-          if (agreed != true || !context.mounted) return;
+          if (agreed != true || !context.mounted ||
+              openedProfile != ref.read(currentProfileIdProvider) ||
+              spec.sourcePending(ref, watch: false)) return;
           final latest = spec.source(ref, watch: false);
           if (!latest.containsKey(overrideKey.path)) return;
           try {
