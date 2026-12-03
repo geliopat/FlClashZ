@@ -1095,10 +1095,24 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
     if (event is PointerUpEvent && tracker != null) {
       _fling(tracker.getVelocity().pixelsPerSecond.dx);
     }
-    _release(commit: event is PointerUpEvent &&
-        (origin == null || (event.localPosition - origin).distance <= kTouchSlop));
+    _release(
+      commit: event is PointerUpEvent &&
+          (origin == null ||
+              (event.localPosition - origin).distance <= kTouchSlop),
+    );
+    // A cancelled mouse drag may have settled while the pointer was down.
+    // Once the pointer is released, finish lowering its lens even if
+    // _release has already cleared the pressed index.
+    _dropLift();
     _stretch.springTo(0, _pressSpring);
-    if (_cursor != null) {
+    if (origin != null &&
+        (event is PointerCancelEvent ||
+            !(Offset.zero & context.size!).contains(event.localPosition))) {
+      _cursor = null;
+      _hoverShow.springTo(0, _fadeSpring);
+      _hoverAt.value = null;
+      _leanLens();
+    } else if (_cursor != null) {
       _cursor = event.localPosition;
       _showHover();
     }
