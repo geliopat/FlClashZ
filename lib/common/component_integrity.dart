@@ -33,7 +33,27 @@ Future<List<String>> checkWindowsComponents() async {
   try {
     final decoded = jsonDecode(await File(p.join(zapret, 'integrity.json')).readAsString());
     if (decoded is! Map<String, dynamic>) throw const FormatException('manifest');
-    for (final name in ['winws.exe', 'winws2.exe', 'WinDivert.dll', 'WinDivert64.sys', 'cygwin1.dll', 'zapret-lib.lua']) {
+    // Match the mandatory Flowseal 2 assets staged by setup_zapret.ps1.
+    // Legacy winws.exe is intentionally not shipped.
+    for (final name in [
+      'winws2.exe',
+      'WinDivert.dll',
+      'WinDivert64.sys',
+      'cygwin1.dll',
+      'lua/blobs.lua',
+      'lua/zapret-lib.lua',
+      'lua/zapret-antidpi.lua',
+      'lua/quic-upgrade.lua',
+      'lua/wssize-compensate.lua',
+      'zapret-lib.lua',
+      'zapret-antidpi.lua',
+      'ACTIVE_DISCORD_UDP.bin',
+      'ACTIVE_GAME_UDP.bin',
+      'quic_initial_www_google_com.bin',
+      'tls_clienthello_www_google_com.bin',
+      'tls_clienthello_max_ru.bin',
+      'stun2.bin',
+    ]) {
       if (!decoded.containsKey(name)) failures.add(name);
     }
     for (final entry in decoded.entries) {
