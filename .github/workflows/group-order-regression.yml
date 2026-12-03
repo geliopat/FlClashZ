@@ -1031,7 +1031,7 @@ jobs:
         if: ${{ contains(github.event.head_commit.message, '[engine-material-contrast]') }}
         run: flutter test --timeout 2m test/views/engine_controls_test.dart
 
-      - name: Verify Windows sidebar overlay surface and statistics backdrop
+      - name: Verify Windows sidebar painted backdrop and borderless scrim
         if: ${{ contains(github.event.head_commit.message, '[sidebar-backdrop]') }}
         shell: pwsh
         run: |
