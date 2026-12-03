@@ -1010,7 +1010,7 @@ jobs:
         if: ${{ contains(github.event.head_commit.message, '[startup-core-status]') }}
         run: flutter test --timeout 2m test/providers/core_host_active_test.dart --plain-name "superseded startup without a session clears the connecting status"
 
-      - name: Verify cold Windows core startup retries a late IPC connection
+      - name: Verify bounded retry of late Windows core IPC connection
         if: ${{ contains(github.event.head_commit.message, '[startup-ipc-retry]') }}
         run: flutter test --timeout 2m test/providers/core_host_active_test.dart --plain-name "cold Windows startup retries a late IPC connection only once"
 
