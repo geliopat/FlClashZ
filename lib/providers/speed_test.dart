@@ -315,6 +315,9 @@ final customDelayUrlProvider = NotifierProvider<CustomDelayUrlController, String
 );
 class CustomDelayUrlController extends Notifier<String> {
   int _revision = 0;
+  int _choiceRevision = 0;
+  late Future<void> _initialLoad;
+  Future<void> _writes = Future.value();
   static const _key = 'networkTests.customDelayUrl';
 
   @override
@@ -322,7 +325,7 @@ class CustomDelayUrlController extends Notifier<String> {
     final current = ref.read(appSettingProvider).testUrl;
     final initial = validTestEndpoint(current) && !delayTestPresets.containsValue(current)
         ? current : 'https://connectivitycheck.gstatic.com/generate_204';
-    unawaited(_load(initial));
+    _initialLoad = _load(initial);
     return initial;
   }
 
@@ -343,20 +346,30 @@ class CustomDelayUrlController extends Notifier<String> {
 
   Future<void> remember(String url) async {
     if (!validTestEndpoint(url)) return;
-    final revision = ++_revision;
+    _revision++;
+    _choiceRevision++;
     state = url;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      if (!ref.mounted || revision != _revision) return;
-      await prefs.setString(_key, url);
-    } catch (_) {
-      // Keep the current session's custom URL.
-    }
+    _writes = _writes.then((_) async {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_key, url);
+      } catch (_) {
+        // Keep the current session's custom URL.
+      }
+    });
+    await _writes;
   }
 
-  void choose(String choice) {
+  Future<void> choose(String choice) async {
+    final choiceRevision = ++_choiceRevision;
     final current = ref.read(appSettingProvider).testUrl;
-    if (choice != 'custom' && !delayTestPresets.containsValue(current)) {
+    if (choice == 'custom') {
+      // A quick click must not overwrite a saved custom URL with the
+      // temporary initial value before preferences finish loading.
+      await _initialLoad;
+      if (!ref.mounted || choiceRevision != _choiceRevision ||
+          ref.read(appSettingProvider).testUrl != current) return;
+    } else if (!delayTestPresets.containsValue(current)) {
       unawaited(remember(current));
     }
     final url = choice == 'custom' ? state : delayTestPresets[choice];
