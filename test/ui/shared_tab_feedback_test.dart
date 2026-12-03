@@ -2,8 +2,10 @@ import 'dart:ui' show PointerDeviceKind;
 
 import 'package:fl_clash/ui/hover_glow.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
+import 'package:fl_clash/ui/popup.dart';
 import 'package:fl_clash/ui/segmented_control.dart';
 import 'package:fl_clash/ui/title_tabs.dart';
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
