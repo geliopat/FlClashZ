@@ -20,4 +20,16 @@ void main() {
         .singleWhere((item) => item.label == PageLabel.dns);
     expect(simple.modes, isEmpty);
   });
+
+  test('Zapret logs are kept in the service journal, not a second sidebar item', () {
+    if (!Platform.isWindows) return;
+    final items = navigation.getItems();
+    expect(items.where((item) => item.label == PageLabel.zapretLogs), isEmpty);
+    final journal = items.singleWhere(
+      (item) => item.label == PageLabel.serviceJournal,
+    );
+    expect(journal.glyph, AppGlyphs.clipboardList);
+    expect(journal.modes, contains(NavigationItemMode.desktop));
+  });
+
 }
