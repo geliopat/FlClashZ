@@ -199,6 +199,7 @@ jobs:
             }
           }
 
+      # Exercise the corrected Inno exclusion list with the existing locked-driver and user-list fixtures.
       - name: Installer install, upgrade and uninstall smoke
         shell: pwsh
         run: ./scripts/windows_installer_test.ps1
