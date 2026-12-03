@@ -988,7 +988,7 @@ jobs:
         if: ${{ contains(github.event.head_commit.message, '[section-sort-reset]') }}
         run: flutter test --timeout 2m test/views/connections_test.dart --plain-name "leaving a section resets table sorting without losing rows"
 
-      - name: Verify section scroll reset preserves page state
+      - name: Verify normal and reverse scroll resets preserve mounted page state
         if: ${{ contains(github.event.head_commit.message, '[section-scroll-reset]') }}
         run: flutter test --timeout 2m test/pages/home_test.dart --plain-name "section exit resets scroll without unloading the page"
 
