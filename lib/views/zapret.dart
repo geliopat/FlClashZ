@@ -4,6 +4,7 @@ import 'package:fl_clash/models/managed_settings.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:fl_clash/views/dashboard/widgets/zapret_strategy_sheet.dart';
+import 'package:fl_clash/views/zapret_settings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -76,7 +77,7 @@ class ZapretView extends ConsumerWidget {
     );
 
     final sections = <Widget>[
-      ManagedSettingsHint(keys: zapretPageKeys.difference({zapretStartSetting})),
+      ManagedSettingsHint(keys: zapretPageKeys),
       generateSection(
         title: AppLocalizations.of(context).forkState,
         items: [
@@ -122,6 +123,20 @@ class ZapretView extends ConsumerWidget {
               title: Text(AppLocalizations.of(context).forkRestartZapret),
               onTap: zapret.busy ? null : () => ref.read(zapretControllerProvider.notifier).restart(),
             ),
+          ManagedSetting(
+            settingKey: zapretStartSetting,
+            onTakenOver: zapret.busy ? null : () => ref
+                .read(zapretControllerProvider.notifier)
+                .setStartWithMihomo(!zapret.startWithMihomo),
+            child: ListItem(
+              title: Text(AppLocalizations.of(context).forkStartWithMihomo),
+              subtitle: Text(AppLocalizations.of(context).forkStopWithMihomo),
+              trailing: Switch(
+                value: zapret.startWithMihomo,
+                onChanged: zapret.busy ? null : ref.read(zapretControllerProvider.notifier).setStartWithMihomo,
+              ),
+            ),
+          ),
           ListItem(
             leading: const GlyphIcon(AppGlyphs.listChecks),
             title: Text(AppLocalizations.of(context).forkStrategy),
@@ -174,6 +189,8 @@ class ZapretView extends ConsumerWidget {
           ),
         ],
       ),
+      const ListSectionGap(),
+      const ZapretSettingsSections(),
       const ListSectionGap(),
       generateSection(
         title: AppLocalizations.of(context).forkAutoTune,
