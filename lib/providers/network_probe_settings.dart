@@ -75,11 +75,12 @@ final networkProbeSettingsProvider = NotifierProvider<NetworkProbeSettingsContro
 class NetworkProbeSettingsController extends Notifier<NetworkProbeSettings> {
   static const _key = 'networkTests.probes.v1';
   int _revision = 0;
+  late Future<void> _initialLoad;
   Future<void> _writes = Future.value();
 
   @override
   NetworkProbeSettings build() {
-    unawaited(_load());
+    _initialLoad = _load();
     return const NetworkProbeSettings();
   }
 
@@ -93,6 +94,14 @@ class NetworkProbeSettingsController extends Notifier<NetworkProbeSettings> {
     } catch (_) {
       // A missing preferences backend must not stop the existing probes.
     }
+  }
+
+  /// Merge a single UI edit with the loaded, current settings rather than
+  /// saving the snapshot captured when a popup was opened.
+  Future<void> update(NetworkProbeSettings Function(NetworkProbeSettings) change) async {
+    await _initialLoad;
+    if (!ref.mounted) return;
+    await set(change(state));
   }
 
   Future<void> set(NetworkProbeSettings next) {
