@@ -407,7 +407,7 @@ Source: "{{SOURCE_DIR}}\zapret\WinDivert64.sys"; Flags: dontcopy
 Source: "{{SOURCE_DIR}}\zapret\WinDivert64.sys"; DestDir: "{app}\zapret"; Flags: ignoreversion restartreplace uninsrestartdelete; Check: ShouldInstallWinDivert
 ; Preserve every existing list on upgrade, including user-edited defaults and custom lists.
 Source: "{{SOURCE_DIR}}\zapret\lists\*"; DestDir: "{app}\zapret\lists"; Flags: ignoreversion onlyifdoesntexist
-Source: "{{SOURCE_DIR}}\*"; DestDir: "{app}"; Excludes: "\zapret\WinDivert64.sys;\zapret\lists\*"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{{SOURCE_DIR}}\*"; DestDir: "{app}"; Excludes: "\zapret\WinDivert64.sys,\zapret\lists\*"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [UninstallDelete]
 Type: files; Name: "{app}\zapret\driver-restart.sha256"
