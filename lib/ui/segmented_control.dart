@@ -1,4 +1,5 @@
 import 'package:fl_clash/ui/context.dart';
+import 'package:fl_clash/ui/hover_glow.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/shape.dart';
 import 'package:fl_clash/ui/surface.dart';
@@ -23,6 +24,7 @@ class SegmentedControl<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
+    final windows = Theme.of(context).platform == TargetPlatform.windows;
     final count = segments.length;
     final index = segments.indexWhere((segment) => segment.$1 == value);
     final background = context.raisedSurfaceLevel.colorOf(colorScheme);
@@ -41,7 +43,7 @@ class SegmentedControl<T> extends StatelessWidget {
         children: [
           if (index >= 0)
             AnimatedAlign(
-              duration: const Duration(milliseconds: 250),
+              duration: context.motionDuration(const Duration(milliseconds: 250)),
               curve: Curves.easeOutCubic,
               alignment: AlignmentDirectional(
                 count == 1 ? 0 : index * 2 / (count - 1) - 1,
@@ -77,27 +79,35 @@ class SegmentedControl<T> extends StatelessWidget {
                           mouseCursor: option == value
                               ? SystemMouseCursors.basic
                               : null,
-                          splashFactory: option == value
+                          splashFactory: windows || option == value
                               ? NoSplash.splashFactory
+                              : null,
+                          overlayColor: windows
+                              ? const WidgetStatePropertyAll(Colors.transparent)
                               : null,
                           // A null onTap would unfocus the selected segment.
                           onTap: option == value
                               ? () {}
                               : () => onChanged(option),
-                          child: Center(
-                            child: AnimatedDefaultTextStyle(
-                              duration: const Duration(milliseconds: 200),
-                              style: AppTextStyle.subheadline
-                                  .of(context, emphasized: option == value)
-                                  .copyWith(
-                                    color: option == value
-                                        ? colorScheme.onPrimary
-                                        : colorScheme.onSurfaceVariant,
-                                  ),
-                              child: Text(
-                                label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                          child: AnimatedDefaultTextStyle(
+                            duration: context.motionDuration(
+                              const Duration(milliseconds: 200),
+                            ),
+                            style: AppTextStyle.subheadline
+                                .of(context, emphasized: option == value)
+                                .copyWith(
+                                  color: option == value
+                                      ? colorScheme.onPrimary
+                                      : colorScheme.onSurfaceVariant,
+                                ),
+                            child: HoverGlowRegion(
+                              enabled: windows,
+                              child: Center(
+                                child: Text(
+                                  label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ),
                           ),

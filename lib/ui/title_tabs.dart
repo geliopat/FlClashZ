@@ -65,9 +65,7 @@ class PageTitleTabs extends StatelessWidget {
                         width: 2,
                       )),
                     ),
-                    child: Text(labels[index], maxLines: 1,
-                      style: TextStyle(color: index == selectedIndex
-                          ? colors.onSurface : colors.onSurfaceVariant)),
+                    child: Text(labels[index], maxLines: 1),
                   ),
                 ),
               ),
