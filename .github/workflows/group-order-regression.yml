@@ -956,7 +956,12 @@ jobs:
 
       - name: Verify independent network probe preference recovery
         if: ${{ contains(github.event.head_commit.message, '[probe-settings]') }}
-        run: flutter test --timeout 2m test/providers/network_probe_settings_test.dart
+        shell: pwsh
+        run: |
+          flutter test --timeout 2m test/providers/network_probe_settings_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m test/providers/speed_test_test.dart --plain-name "custom delay selection waits for saved URL without overriding a newer choice"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   performance-sampler-syntax:
     if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[perf-sampler]') }}
