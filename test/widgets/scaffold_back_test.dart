@@ -19,6 +19,36 @@ import '../helpers/glyph_finders.dart';
 import '../helpers/test_app.dart';
 
 void main() {
+
+  testWidgets('Windows narrow page titles keep the same origin with a back button', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 680));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    Future<void> pump(bool nested) async {
+      await tester.pumpWidget(TestApp(
+        theme: ThemeData(platform: TargetPlatform.windows),
+        includeNavigatorKey: false,
+        child: ViewScope(
+          isMobile: true,
+          child: CommonScaffold(
+            title: 'Page title',
+            backAction: nested ? () {} : null,
+            body: const SizedBox.expand(),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    await pump(false);
+    final title = find.text('Page title');
+    final origin = tester.getTopLeft(title);
+    expect(find.byType(BackButton), findsNothing);
+    await pump(true);
+    expect(find.byType(BackButton), findsOneWidget);
+    expect(tester.getTopLeft(title), origin);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('back layers are consumed from inner to outer', (tester) async {
     var innerActive = true;
     var outerActive = true;
