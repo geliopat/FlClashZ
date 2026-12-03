@@ -812,10 +812,11 @@ class CommonScaffoldState extends State<CommonScaffold>
         widget.titleWidget == null &&
         isMobileView &&
         ModalRoute.of(context)?.impliesAppBarDismissal == true;
-    final compactTitle = isCompact || pushed;
-    // Reserve the same leading slot on every desktop page. A nested page
-    // may put its back button there without shifting the title.
-    final fixedDesktopTitle = !isCompact && !isMobileView;
+    final windows = Theme.of(context).platform == TargetPlatform.windows;
+    final compactTitle = isCompact || (pushed && !windows);
+    // Keep the Windows title origin even in a narrow window using the
+    // responsive mobile layout. Compact sheets retain their own toolbar.
+    final fixedDesktopTitle = !isCompact && (windows || !isMobileView);
     final titleEndInset = appBarActionInset(
       _isCompactBar(context, isMobileView),
     );
