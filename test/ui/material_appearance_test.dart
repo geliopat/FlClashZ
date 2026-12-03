@@ -272,6 +272,79 @@ void main() {
     expect(find.byType(LocalMaterialPane), findsNothing);
   });
 
+  testWidgets('transparent tonal buttons resolve foreground against their pane', (tester) async {
+    final appearance = decodeMaterialAppearance({
+      'button': {'effect': 'mica', 'opacity': 0},
+    });
+    final scheme = const ColorScheme.light();
+    var taps = 0;
+    for (final backdrop in [Colors.black, Colors.white]) {
+      await tester.pumpWidget(MaterialApp(
+        theme: ThemeData(
+          colorScheme: scheme,
+          extensions: [MaterialAppearanceTheme(appearance)],
+        ),
+        home: Scaffold(
+          body: PaneBackdropEstimate(
+            color: backdrop,
+            child: Column(
+              children: [
+                TonalButtonGroup(
+                  children: [
+                    IconButton(onPressed: () => taps++, icon: const Icon(Icons.add)),
+                  ],
+                ),
+                TonalButton(label: 'Grouped action', onPressed: () => taps++),
+                TonalButtonTheme(
+                  child: IconButton(
+                    isSelected: true,
+                    onPressed: () => taps++,
+                    icon: const Icon(Icons.check),
+                  ),
+                ),
+                TonalButtonTheme(
+                  child: FilledButton(
+                    onPressed: () => taps++,
+                    child: const Text('Standalone action'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      for (final icon in [Icons.add, Icons.check]) {
+        final finder = find.ancestor(
+          of: find.byIcon(icon),
+          matching: find.byType(IconButton),
+        ).first;
+        final style = IconButtonTheme.of(tester.element(finder)).style!;
+        for (final states in <Set<WidgetState>>[{}, {WidgetState.selected}]) {
+          final foreground = style.foregroundColor!.resolve(states)!;
+          expect(foregroundContrast(foreground, backdrop), greaterThanOrEqualTo(4.5));
+        }
+        expect(style.foregroundColor!.resolve({WidgetState.disabled})!.a,
+            closeTo(.38, .01));
+      }
+      for (final label in ['Grouped action', 'Standalone action']) {
+        final finder = find.ancestor(
+          of: find.text(label),
+          matching: find.byType(FilledButton),
+        ).first;
+        final style = FilledButtonTheme.of(tester.element(finder)).style!;
+        expect(foregroundContrast(style.foregroundColor!.resolve({})!, backdrop),
+            greaterThanOrEqualTo(4.5));
+        await tester.tap(find.text(label));
+      }
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.tap(find.byIcon(Icons.check));
+      await tester.pumpAndSettle();
+    }
+    expect(taps, 8);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('settings groups and diagnostic records share card material', (tester) async {
     var taps = 0;
     Widget app(MaterialAppearance appearance) => MaterialApp(
