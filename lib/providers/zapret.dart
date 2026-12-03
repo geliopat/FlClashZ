@@ -23,6 +23,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 final zapretControllerProvider =
     NotifierProvider<ZapretController, ZapretState>(ZapretController.new);
 
+final zapretHelperReinstallingProvider =
+    NotifierProvider<ZapretHelperReinstalling, bool>(
+  ZapretHelperReinstalling.new,
+);
+
+class ZapretHelperReinstalling extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool value) => state = value;
+}
+
 enum ZapretMode { strictSplit, fullBypass }
 
 enum ZapretAutoTuneMode {
