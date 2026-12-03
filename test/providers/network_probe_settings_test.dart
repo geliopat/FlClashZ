@@ -1,8 +1,37 @@
 import 'dart:convert';
 import 'package:fl_clash/providers/network_probe_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('early probe edits preserve loaded preferences and each other', () async {
+    const saved = NetworkProbeSettings(
+      ipSource: 'IPinfo',
+      customIpUrl: 'https://example.com/ip',
+      ipFallback: false,
+      ipTimeout: 15,
+      serviceTimeout: 20,
+    );
+    SharedPreferences.setMockInitialValues({
+      'networkTests.probes.v1': jsonEncode(saved.toJson()),
+    });
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final controller = container.read(networkProbeSettingsProvider.notifier);
+    await Future.wait([
+      controller.update((s) => s.copyWith(ipTimeout: 30)),
+      controller.update((s) => s.copyWith(serviceTimeout: 5)),
+    ]);
+    final expected = saved.copyWith(ipTimeout: 30, serviceTimeout: 5);
+    expect(container.read(networkProbeSettingsProvider).toJson(), expected.toJson());
+    final prefs = await SharedPreferences.getInstance();
+    expect(NetworkProbeSettings.decode(prefs.getString('networkTests.probes.v1')).toJson(),
+        expected.toJson());
+  });
+
   test('settings round trip preserves custom URL while using a preset', () {
     const settings = NetworkProbeSettings(ipSource: 'IPinfo', customIpUrl: 'https://example.com/ip',
       ipFallback: false, ipTimeout: 15, serviceTimeout: 20);
