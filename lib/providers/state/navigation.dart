@@ -44,6 +44,10 @@ PageLabel shownPageLabelOf(
       navigationItems.any((item) => item.label == pageLabel)) {
     return pageLabel;
   }
+  if (pageLabel == PageLabel.zapretLogs &&
+      navigationItems.any((item) => item.label == PageLabel.serviceJournal)) {
+    return PageLabel.serviceJournal;
+  }
   return navigationItems.first.label;
 }
 
