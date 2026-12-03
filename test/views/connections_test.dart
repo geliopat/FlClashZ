@@ -75,6 +75,7 @@ void main() {
   Future<void> pumpConnections(
     WidgetTester tester, {
     double width = 1400,
+    ValueNotifier<bool>? sectionActive,
   }) async {
     tester.view.physicalSize = Size(width, 1000);
     tester.view.devicePixelRatio = 1;
@@ -84,7 +85,18 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const TestApp(child: ConnectionsView()),
+        child: TestApp(
+          child: sectionActive == null
+              ? const ConnectionsView()
+              : ValueListenableBuilder<bool>(
+                  valueListenable: sectionActive,
+                  builder: (_, active, child) => SectionActivityScope(
+                    isActive: active,
+                    child: child!,
+                  ),
+                  child: const ConnectionsView(),
+                ),
+        ),
       ),
     );
     await tester.pump();
@@ -334,6 +346,39 @@ void main() {
     expect(topOf('beta.test'), lessThan(topOf('gamma.test')));
     expect(topOf('gamma.test'), lessThan(topOf('alpha.test')));
 
+    await teardownView(tester);
+  });
+
+  testWidgets('leaving a section resets table sorting without losing rows', (
+    tester,
+  ) async {
+    when(core.getConnections).thenAnswer(
+      (_) async => [
+        _tracker(id: 'a', host: 'alpha.test', process: 'zsh', download: 300),
+        _tracker(id: 'b', host: 'beta.test', process: 'curl', download: 200),
+        _tracker(id: 'c', host: 'gamma.test', process: 'make', download: 100),
+      ],
+    );
+    final active = ValueNotifier(true);
+    addTearDown(active.dispose);
+    await pumpConnections(tester, sectionActive: active);
+    await pumpSettled(tester);
+
+    double topOf(String host) =>
+        tester.getTopLeft(find.textContaining(host).first).dy;
+    expect(topOf('alpha.test'), lessThan(topOf('beta.test')));
+    await tester.tap(find.text('Process'));
+    await tester.pumpAndSettle();
+    expect(topOf('beta.test'), lessThan(topOf('alpha.test')));
+
+    active.value = false;
+    await tester.pumpAndSettle();
+    active.value = true;
+    await tester.pumpAndSettle();
+
+    expect(topOf('alpha.test'), lessThan(topOf('beta.test')));
+    expect(topOf('beta.test'), lessThan(topOf('gamma.test')));
+    expect(tester.takeException(), isNull);
     await teardownView(tester);
   });
 
