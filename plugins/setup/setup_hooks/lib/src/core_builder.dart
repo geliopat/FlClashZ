@@ -120,10 +120,15 @@ final class CoreBuilder implements Builder {
     }
 
     final rootDir = repositoryRoot(input);
+    final prebuiltHash = input.userDefines['prebuilt_windows_core_sha256'];
+    if (prebuiltHash != null && prebuiltHash is! String) {
+      throw BuildException('prebuilt_windows_core_sha256 must be a string');
+    }
     return BuildRequest(
       rootDir: rootDir,
       harnessDir: p.join(p.fromUri(input.packageRoot), 'setup_hooks'),
       target: target,
+      prebuiltWindowsCoreSha256: prebuiltHash as String?,
     );
   }
 
