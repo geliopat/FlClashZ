@@ -237,7 +237,7 @@ void main() {
     await pumpDashboard(tester, const Size(500, 900), platform: SupportPlatform.Windows);
     final narrowStatus = rectOf(tester, CurrentOutboundCard);
     final narrowSpeed = rectOf(tester, NetworkSpeedCard);
-    final narrowMode = rectOf(tester, OutboundModeBar);
+    final narrowMode = rectOf(tester, OutboundModeCard);
     expectDashboardTopGap(narrowStatus);
     expect(narrowStatus.width, closeTo(narrowSpeed.width, .01));
     expect(narrowStatus.width, closeTo(narrowMode.width, .01));
