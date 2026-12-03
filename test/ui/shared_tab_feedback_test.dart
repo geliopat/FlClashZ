@@ -1,11 +1,11 @@
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:fl_clash/ui/hover_glow.dart';
-import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/popup.dart';
 import 'package:fl_clash/ui/segmented_control.dart';
 import 'package:fl_clash/ui/title_tabs.dart';
 import 'package:flutter/foundation.dart' show ValueNotifier;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart' show Scrollable, ScrollableState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,15 +14,11 @@ void main() {
   testWidgets('Windows segments use shared hover glow and reduced motion',
       (tester) async {
     var selected = 'one';
-    final appearance = decodeMaterialAppearance({
-      'button': {'effect': 'acrylic', 'opacity': .4, 'blur': 8},
-    });
     Widget scene(double glow) => MaterialApp(
       theme: ThemeData(
         platform: TargetPlatform.windows,
         extensions: [
           HoverGlowTheme(glow),
-          MaterialAppearanceTheme(appearance),
         ],
       ),
       home: Scaffold(
@@ -67,7 +63,8 @@ void main() {
     expect(selected, 'two');
     expect(tester.widget<AnimatedAlign>(find.byType(AnimatedAlign)).alignment,
         const AlignmentDirectional(1, 0));
-    expect(find.byType(LocalMaterialPane), findsOneWidget);
+    // Ordinary segmented controls keep the Stable 1.2.1 solid surface.
+    expect(find.byType(LocalMaterialPane), findsNothing);
     await mouse.removePointer();
     expect(tester.takeException(), isNull);
   });
@@ -212,15 +209,27 @@ void main() {
     final scrollable = tester.state<ScrollableState>(
       find.descendant(of: scrollView, matching: find.byType(Scrollable)),
     );
-    expect(scrollable.position.maxScrollExtent, greaterThan(0));
-    // Drive the real horizontal ScrollPosition to its end. The control's
-    // interactive segments retain their tap recognizers; the scroll layout
-    // itself must expose the full final segment without truncation.
-    scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
+    final position = scrollable.position;
+    final scrollRange =
+        (position.maxScrollExtent - position.minScrollExtent).abs();
+    expect(scrollRange, greaterThan(0));
+    // Horizontal scroll extents can be negative for a reversed axis. Move to
+    // the farther endpoint so the final segment is visible in either direction.
+    final minDistance = (position.pixels - position.minScrollExtent).abs();
+    final maxDistance = (position.pixels - position.maxScrollExtent).abs();
+    position.jumpTo(
+      minDistance > maxDistance
+          ? position.minScrollExtent
+          : position.maxScrollExtent,
+    );
     await tester.pumpAndSettle();
 
     final finalLabel = find.text('Пользовательский режим');
     final labelRect = tester.getRect(finalLabel);
+    expect(
+      tester.renderObject<RenderParagraph>(finalLabel).didExceedMaxLines,
+      isFalse,
+    );
     expect(labelRect.left, greaterThanOrEqualTo(viewport.left - 1));
     expect(labelRect.right, lessThanOrEqualTo(viewport.right + 1));
 
