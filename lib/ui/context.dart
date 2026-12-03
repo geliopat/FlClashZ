@@ -33,10 +33,15 @@ extension BuildContextExtension on BuildContext {
           ? sheetAppBarHeight
           : MediaQuery.paddingOf(this).top + pageToolbarHeight);
 
-  /// A compact sheet's header already trails its own gap.
-  double get contentTopPadding =>
-      TopInsetScope.of(this) ??
-      (isInCompactSheet ? sheetAppBarHeight : appBarInset + 12);
+  /// A compact sheet's header already trails its own gap. Windows pages
+  /// start below the non-floating app bar, so they need only the section gap.
+  double get contentTopPadding {
+    final inset = TopInsetScope.of(this);
+    if (inset != null) return inset;
+    if (isInCompactSheet) return sheetAppBarHeight;
+    if (Theme.of(this).platform == TargetPlatform.windows) return 12;
+    return appBarInset + 12;
+  }
 
   /// For a page that opens on a section: the section's own gap above it then
   /// lands it where [contentTopPadding] puts any other page's content.
