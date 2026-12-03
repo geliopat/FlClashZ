@@ -856,6 +856,27 @@ void main() {
       expect(container.read(isStartProvider), isTrue);
     });
 
+    test('a stop sent before initial status restoration defeats autoRun', () async {
+      await mockPreferences({appliedConfigMd5Key: 'running'});
+      container.read(appSettingProvider.notifier).value = const AppSettingProps(
+        autoRun: true,
+      );
+      final notifier = container.read(setupActionProvider.notifier);
+      await notifier.setRunning(false);
+      // The service can return an old running timestamp during cold startup.
+      action.serviceStart = DateTime.now().subtract(const Duration(minutes: 1));
+      await notifier.initStatus();
+
+      expect(action.coreRunningCalls, [false]);
+      expect(action.applyProfileCalls, 1);
+      expect(container.read(isStartProvider), isFalse);
+      expect(container.read(runningVpnOptionsProvider), isNull);
+      expect(globalState.needInitStatus, isFalse);
+      expect(container.read(appSettingProvider).autoRun, isTrue);
+      await notifier.initStatus();
+      expect(action.applyProfileCalls, 1);
+    });
+
     test('a stop sent while the service answers is not undone', () async {
       await mockPreferences({appliedConfigMd5Key: 'running'});
       action.serviceStart = DateTime.now().subtract(const Duration(minutes: 1));
