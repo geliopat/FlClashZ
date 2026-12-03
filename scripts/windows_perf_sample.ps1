@@ -61,6 +61,7 @@ while ($clock.Elapsed.TotalSeconds -lt $Seconds) {
   $remainingMs = [Math]::Ceiling(($Seconds - $clock.Elapsed.TotalSeconds) * 1000)
   if ($remainingMs -gt 0) { Start-Sleep -Milliseconds ([int][Math]::Min($IntervalMs, $remainingMs)) }
 }
+$clock.Stop()
 if (@($rows | Where-Object { $_.component -eq 'GUI' -and $null -ne $_.cpuPercentOfMachine }).Count -lt 1) { throw 'No comparable GUI CPU intervals' }
 if ((Get-FileHash -LiteralPath $guiPath -Algorithm SHA256).Hash -ne $hash) { throw 'GUI executable changed during sampling' }
 $rows | Export-Csv -LiteralPath $Output -NoTypeInformation -Encoding UTF8
