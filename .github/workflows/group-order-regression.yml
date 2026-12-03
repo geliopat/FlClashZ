@@ -1374,7 +1374,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   dashboard-adaptive-regressions:
-    if: \${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[dashboard-adaptive]') }}
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[dashboard-adaptive]') }}
     name: Windows adaptive dashboard width and columns
     runs-on: windows-2022
     timeout-minutes: 20
