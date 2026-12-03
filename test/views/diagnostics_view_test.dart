@@ -41,11 +41,11 @@ void main() {
 
     expect(find.byType(PageTitleTabs), findsNothing);
     expect(find.byType(CommonPopupMenu), findsNothing);
-    expect(find.byTooltip('Run diagnostics'), findsOneWidget);
-    expect(find.byTooltip('Save diagnostic report'), findsOneWidget);
+    expect(find.text('Run diagnostics'), findsOneWidget);
+    expect(find.text('Save diagnostic report'), findsOneWidget);
 
-    final runButton = tester.getTopLeft(find.byTooltip('Run diagnostics'));
-    final saveButton = tester.getTopLeft(find.byTooltip('Save diagnostic report'));
+    final runButton = tester.getTopLeft(find.text('Run diagnostics'));
+    final saveButton = tester.getTopLeft(find.text('Save diagnostic report'));
     final mihomo = tester.getTopLeft(find.text('Watchdog Mihomo'));
     final zapret = tester.getTopLeft(find.text('Watchdog Zapret'));
     final helper = tester.getTopLeft(find.text('Reinstall Helper'));
