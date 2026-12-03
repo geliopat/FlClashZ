@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fl_clash/ui/context.dart';
 import 'package:fl_clash/ui/hover_glow.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/popup.dart';
 import 'package:fl_clash/ui/typography.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
