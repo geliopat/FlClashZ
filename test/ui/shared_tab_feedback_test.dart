@@ -110,3 +110,113 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 }
+
+  testWidgets('narrow title tabs expose overflow and reveal the selected label',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.35;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    final selected = ValueNotifier<int>(0);
+    addTearDown(selected.dispose);
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(extensions: [HoverGlowTheme(0)]),
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 240,
+            child: ValueListenableBuilder<int>(
+              valueListenable: selected,
+              builder: (context, index, _) => PageTitleTabs(
+                labels: const [
+                  'Все события',
+                  'Информация',
+                  'Ошибки',
+                  'Вывод stderr',
+                  'Отладка',
+                ],
+                selectedIndex: index,
+                onSelected: (value) => selected.value = value,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    final more = find.byTooltip('More tabs');
+    expect(more, findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(more);
+    await tester.pumpAndSettle();
+    final menuLabel = find.descendant(
+      of: find.byType(CommonPopupMenu),
+      matching: find.text('Отладка'),
+    );
+    expect(menuLabel, findsOneWidget);
+    await tester.tap(menuLabel);
+    await tester.pumpAndSettle();
+
+    final viewport = tester.getRect(find.byType(SingleChildScrollView));
+    final selectedLabel = tester.getRect(find.text('Отладка'));
+    expect(selected.value, 4);
+    expect(selectedLabel.left, greaterThanOrEqualTo(viewport.left - 1));
+    expect(selectedLabel.right, lessThanOrEqualTo(viewport.right + 1));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('long segmented labels scroll at narrow widths without truncation',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.35;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    var selected = 'system';
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(extensions: [HoverGlowTheme(0)]),
+      home: Scaffold(
+        body: Align(
+          alignment: Alignment.topLeft,
+          child: StatefulBuilder(
+            builder: (context, setState) => SizedBox(
+              width: 180,
+              child: SegmentedControl<String>(
+                segments: const [
+                  ('system', 'Следовать системным настройкам'),
+                  ('custom', 'Пользовательская настройка'),
+                ],
+                value: selected,
+                onChanged: (value) => setState(() => selected = value),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    final scrollView = find.byType(SingleChildScrollView);
+    expect(scrollView, findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.drag(scrollView, const Offset(-400, 0));
+    await tester.pumpAndSettle();
+
+    final viewport = tester.getRect(scrollView);
+    final finalLabel = find.text('Пользовательская настройка');
+    final labelRect = tester.getRect(finalLabel);
+    expect(labelRect.left, greaterThanOrEqualTo(viewport.left - 1));
+    expect(labelRect.right, lessThanOrEqualTo(viewport.right + 1));
+
+    await tester.tap(finalLabel);
+    await tester.pumpAndSettle();
+    expect(selected, 'custom');
+    expect(tester.takeException(), isNull);
+  });
+
