@@ -115,19 +115,28 @@ class SegmentedControl<T> extends StatelessWidget {
           child: Stack(
             children: [
               if (index >= 0)
-                AnimatedPositionedDirectional(
+                AnimatedAlign(
                   duration: context.motionDuration(
                     const Duration(milliseconds: 250),
                   ),
                   curve: Curves.easeOutCubic,
-                  start: starts[index],
-                  width: widths[index],
-                  top: 0,
-                  bottom: 0,
-                  child: DecoratedBox(
-                    decoration: ShapeDecoration(
-                      color: colorScheme.primary,
-                      shape: AppShape.full,
+                  alignment: AlignmentDirectional(
+                    controlWidth - 2 * _inset <= widths[index]
+                        ? 0
+                        : starts[index] * 2 /
+                                (controlWidth - 2 * _inset - widths[index]) -
+                            1,
+                    0,
+                  ),
+                  child: FractionallySizedBox(
+                    widthFactor:
+                        widths[index] / (controlWidth - 2 * _inset),
+                    heightFactor: 1,
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: colorScheme.primary,
+                        shape: AppShape.full,
+                      ),
                     ),
                   ),
                 ),
