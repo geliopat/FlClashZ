@@ -426,6 +426,18 @@ class DashboardConnectedButton extends StatelessWidget {
               ),
             );
             final fill = Color.lerp(background, colorScheme.primary, amount)!;
+            final preferred = selected
+                ? colorScheme.onPrimary
+                : colorScheme.onSurfaceVariant;
+            final foreground = usesMaterial
+                ? readableForeground(
+                    preferred,
+                    composedPaneBackdrop(
+                      context,
+                      paneColor(fill, colorScheme, appearance!),
+                    ),
+                  )
+                : preferred;
             final surface = Container(
               clipBehavior: Clip.antiAlias,
               decoration: ShapeDecoration(
@@ -440,7 +452,7 @@ class DashboardConnectedButton extends StatelessWidget {
                   splashFactory: NoSplash.splashFactory,
                   highlightColor: Colors.transparent,
                   onTap: onTap,
-                  child: child,
+                  child: usesMaterial ? builder(foreground) : child,
                 ),
               ),
             );
@@ -457,9 +469,11 @@ class DashboardConnectedButton extends StatelessWidget {
                   : surface,
             );
           },
-          child: builder(
-            selected ? colorScheme.onPrimary : colorScheme.onSurfaceVariant,
-          ),
+          child: usesMaterial
+              ? null
+              : builder(
+                  selected ? colorScheme.onPrimary : colorScheme.onSurfaceVariant,
+                ),
         ),
       ),
     );
