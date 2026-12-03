@@ -506,6 +506,29 @@ void main() {
       expect(overrides().dns.listen, ':53');
     });
 
+    testWidgets('quick edit preserves newer values of unchanged keys', (tester) async {
+      await pumpView(tester, profile: true);
+      setProfileKeys({DnsOverrideKey.ipv6});
+      await tester.pump();
+      final editor = await openQuickEdit(tester);
+      expect(editor.content, contains('ipv6: false'));
+
+      // A newer edit to the stored profile arrives while the editor is open.
+      container.read(profilesProvider.notifier).updateProfile(
+        _profileId,
+        (profile) => profile.copyWith.overrides.dns(ipv6: true),
+      );
+      await tester.pump();
+      final context = tester.element(find.byType(EditorPage));
+      expect(await editor.onPop!(context, 'DNS',
+          const EditorContent.text('ipv6: false\nlisten: :53')), isTrue);
+      expect(overrides().dnsOverrideKeys, {
+        DnsOverrideKey.ipv6, DnsOverrideKey.listen,
+      });
+      expect(overrides().dns.ipv6, isTrue);
+      expect(overrides().dns.listen, ':53');
+    });
+
     testWidgets('a quick edit naming an unknown key is refused', (
       tester,
     ) async {
