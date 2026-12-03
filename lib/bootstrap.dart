@@ -187,6 +187,7 @@ class Bootstrap {
 
   void _startStartupDiagnostics() {
     if (!system.isWindows) return;
+    unawaited(_container.read(zapretDiagnosticsProvider.notifier).refresh());
     unawaited(_container.read(appDiagnosticsProvider.notifier).run());
   }
 
