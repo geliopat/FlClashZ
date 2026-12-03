@@ -6,7 +6,6 @@ on:
 permissions:
   contents: write
   actions: read
-  metadata: read
 
 concurrency:
   group: flclashz-dev-publish-v1.3.0
@@ -33,7 +32,6 @@ jobs:
     permissions:
       contents: write
       actions: read
-      metadata: read
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -147,12 +145,40 @@ jobs:
           Кандидат: c3e47f015d9b269f2047d4604e9afeeea558f3ab
           CI: 47210125191; проверка манифеста: 47213207801.
           NOTES
-          gh release create "$TAG" \
-            dist/FlClashZ-windows-amd64.zip dist/FlClashZ-windows-amd64-setup.exe \
-            dist/FlClashZ-windows-amd64.zip.sha256 dist/FlClashZ-windows-amd64-setup.exe.sha256 \
-            dist/manifest.json \
-            --repo "$GITHUB_REPOSITORY" --target "$CANDIDATE_SHA" --title "FlClashZ $TAG" \
-            --notes-file "$RUNNER_TEMP/notes.md" --draft --prerelease --latest=false
+          # gh release create first lists every release, an action the
+          # fine-grained Actions token is not permitted; create the draft and
+          # upload assets through direct API calls that only need contents:write.
+          python3 - <<'PY'
+          import json, os
+          notes = open(os.environ["RUNNER_TEMP"] + "/notes.md", encoding="utf-8").read()
+          payload = {
+              "tag_name": os.environ["TAG"],
+              "target_commitish": os.environ["CANDIDATE_SHA"],
+              "name": "FlClashZ " + os.environ["TAG"],
+              "body": notes,
+              "draft": True,
+              "prerelease": True,
+              "make_latest": False,
+          }
+          with open(os.environ["RUNNER_TEMP"] + "/payload.json", "w", encoding="utf-8") as f:
+              json.dump(payload, f)
+          PY
+          curl -sS --fail-with-body -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            -d "@$RUNNER_TEMP/payload.json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases" \
+            > "$RUNNER_TEMP/release.json"
+          upload=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["upload_url"].split("{",1)[0])' "$RUNNER_TEMP/release.json")
+          for file in dist/FlClashZ-windows-amd64.zip dist/FlClashZ-windows-amd64-setup.exe \
+                      dist/FlClashZ-windows-amd64.zip.sha256 dist/FlClashZ-windows-amd64-setup.exe.sha256 \
+                      dist/manifest.json; do
+            name=$(basename "$file")
+            curl -sS --fail-with-body -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Content-Type: application/octet-stream" \
+              --data-binary "@$file" \
+              "$upload?name=$name" > /dev/null
+          done
       - name: Check draft and publish without changing Latest
         shell: bash
         run: |
