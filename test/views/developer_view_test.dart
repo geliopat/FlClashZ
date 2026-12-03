@@ -3,6 +3,7 @@ import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/switch.dart';
+import 'package:fl_clash/ui/scaffold.dart';
 import 'package:fl_clash/views/developer.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -77,7 +78,13 @@ void main() {
     final container = _containerFor(tester);
     await _pumpDeveloperView(tester, container);
 
-    await tester.tap(find.text(currentAppLocalizations.clearData));
+    final clear = find.byTooltip(currentAppLocalizations.clearData);
+    expect(clear, findsOneWidget);
+    expect(find.text(currentAppLocalizations.clearData), findsNothing);
+    expect(find.ancestor(
+      of: clear, matching: find.byType(AppBarActionButton),
+    ), findsOneWidget);
+    await tester.tap(clear);
     await tester.pumpAndSettle();
 
     expect(find.text(currentAppLocalizations.confirmClearAllData), findsOne);

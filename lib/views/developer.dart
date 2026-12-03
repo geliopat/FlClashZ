@@ -8,6 +8,7 @@ import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/widgets/widgets.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -60,21 +61,6 @@ class DeveloperView extends ConsumerWidget {
             },
           ),
         ListItem(
-          title: Text(appLocalizations.clearData),
-          onTap: () async {
-            final storeAction = ref.read(storeActionProvider.notifier);
-            final res = await dialogs.showMessage(
-              message: TextSpan(text: appLocalizations.confirmClearAllData),
-              destructive: true,
-              confirmText: appLocalizations.clearData,
-            );
-            if (res != true) {
-              return;
-            }
-            await storeAction.handleClear();
-          },
-        ),
-        ListItem(
           title: Text(appLocalizations.pruneCache),
           onTap: () async {
             await ref.read(storeActionProvider.notifier).shakingStore();
@@ -90,8 +76,24 @@ class DeveloperView extends ConsumerWidget {
     final enable = ref.watch(
       appSettingProvider.select((state) => state.developerMode),
     );
-    return BaseScaffold(
+    return CommonScaffold(
       title: appLocalizations.developerMode,
+      iconActions: [
+        IconButtonData(
+          glyph: AppGlyphs.clearAll,
+          tooltip: appLocalizations.clearData,
+          onPressed: () async {
+            final storeAction = ref.read(storeActionProvider.notifier);
+            final res = await dialogs.showMessage(
+              message: TextSpan(text: appLocalizations.confirmClearAllData),
+              destructive: true,
+              confirmText: appLocalizations.clearData,
+            );
+            if (res != true) return;
+            await storeAction.handleClear();
+          },
+        ),
+      ],
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(
           top: context.sectionsTopPadding,
