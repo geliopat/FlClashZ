@@ -28,6 +28,8 @@ on:
       - 'test/providers/speed_test_test.dart'
       - 'lib/providers/network_probe_settings.dart'
       - 'test/providers/network_probe_settings_test.dart'
+      - 'test/common/service_probe_test.dart'
+      - 'lib/common/service_probe.dart'
       - 'lib/ui/button.dart'
       - 'lib/ui/segmented_control.dart'
       - 'lib/views/dashboard/widgets/core_status_button.dart'
@@ -206,6 +208,8 @@ on:
       - 'test/providers/speed_test_test.dart'
       - 'lib/providers/network_probe_settings.dart'
       - 'test/providers/network_probe_settings_test.dart'
+      - 'test/common/service_probe_test.dart'
+      - 'lib/common/service_probe.dart'
       - 'lib/ui/button.dart'
       - 'lib/ui/segmented_control.dart'
       - 'lib/views/dashboard/widgets/core_status_button.dart'
@@ -970,6 +974,8 @@ jobs:
           flutter test --timeout 2m test/providers/speed_test_test.dart --plain-name "early speed edits preserve loaded preferences and each other"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m test/providers/network_probe_settings_test.dart --plain-name "early probe edits preserve loaded preferences and each other"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m test/common/service_probe_test.dart --plain-name "automatic IP sources reject invalid addresses and explicit failures"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   performance-sampler-syntax:
