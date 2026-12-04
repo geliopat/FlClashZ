@@ -261,6 +261,7 @@ class _SurfaceAppearanceItem extends ConsumerWidget {
         ]),
         if (!window)
           ListItem<MaterialEffect>.options(
+            leading: const GlyphIcon(AppGlyphs.motion),
             title: Text(ru ? 'Материал' : 'Material'),
             subtitle: stored == null ? Text(ru ? 'Исходное оформление' : 'Original appearance') : null,
             options: MaterialEffect.values, value: pane.effect, textBuilder: label,
@@ -876,6 +877,7 @@ class _PrimaryColorItem extends ConsumerWidget {
                 child: generateSection(
                   items: [
                     ListItem<ColorStyle>.options(
+                      leading: const GlyphIcon(AppGlyphs.palette),
                       title: Text(appLocalizations.colorStyle),
                       options: ColorStyle.values,
                       value: themeColors.colorStyle,

@@ -223,6 +223,7 @@ class _ZapretSettingsSectionsState extends ConsumerState<ZapretSettingsSections>
             ),
           if (_lists.isNotEmpty && _selected != null)
             ListItem<String>.options(
+              leading: const GlyphIcon(AppGlyphs.fileText),
               title: Text(AppLocalizations.of(context).forkListFile),
               options: _lists.map((item) => item.filename).toList(),
               value: _selected!,

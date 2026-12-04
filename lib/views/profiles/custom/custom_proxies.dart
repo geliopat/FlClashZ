@@ -567,6 +567,7 @@ class _NodeItem extends ConsumerWidget {
         )
         .value;
     return DecorationListItem(
+      leading: const GlyphIcon(AppGlyphs.proxies),
       invalid: issues.isNotEmpty,
       isSelected: isSelected,
       contentPadding: const EdgeInsets.only(left: 16, right: 8),

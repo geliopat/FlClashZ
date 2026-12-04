@@ -240,12 +240,14 @@ class _ResourcesViewState extends ConsumerState<ResourcesView> {
             generateSection(
               items: [
                 ListItem.toggle(
+                  leading: const GlyphIcon(AppGlyphs.cloudSync),
                   title: Text(appLocalizations.autoUpdate),
                   value: autoUpdate,
                   onChanged: _updateAutoUpdate,
                 ),
                 if (autoUpdate)
                   ListItem(
+                    leading: const GlyphIcon(AppGlyphs.clock),
                     title: Text(appLocalizations.resourceUpdateInterval),
                     subtitle: Text('$updateInterval ${appLocalizations.hours}'),
                     onTap: _updateInterval,
@@ -605,7 +607,9 @@ class ProfileResourcesSliver extends ConsumerWidget {
     if (data == null) {
       return SliverToBoxAdapter(
         child: generateSection(title: l10n.resources, items: [
-          ListItem(title: Text(l10n.forkProfileResourcesUnavailable),
+          ListItem(
+            leading: const GlyphIcon(AppGlyphs.warning),
+            title: Text(l10n.forkProfileResourcesUnavailable),
             trailing: snapshot.isLoading ? const CommonCircleLoading(size: 24) : null),
         ]),
       );

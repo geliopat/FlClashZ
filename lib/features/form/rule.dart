@@ -375,6 +375,7 @@ class _RuleFormState extends State<RuleForm> {
           title: appLocalizations.basicInfo,
           items: [
             ListItem<RuleAction>.options(
+              leading: const GlyphIcon(AppGlyphs.proxies),
               title: Text(appLocalizations.proxyType),
               options: RuleAction.addedRuleActions,
               value: _ruleAction,
@@ -402,6 +403,7 @@ class _RuleFormState extends State<RuleForm> {
               ),
             ),
             ListItem<String>.options(
+              leading: const GlyphIcon(AppGlyphs.split),
               title: Text(appLocalizations.splitStrategy),
               options: [
                 if (!targets.contains(_ruleTarget)) _ruleTarget,

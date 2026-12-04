@@ -149,6 +149,7 @@ class _ProxyProviderItem extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final lastUpdateDate = profile?.lastUpdateDate;
     return DecorationListItem(
+      leading: const GlyphIcon(AppGlyphs.profiles),
       invalid: invalid,
       contentPadding: const EdgeInsets.only(left: 16, right: 8),
       onPressed: invalid ? null : () => _handleEdit(context, ref),
@@ -223,6 +224,7 @@ class _RuleProviderItemState extends State<_RuleProviderItem> {
       builder: (context, snapshot) {
         final lastModified = snapshot.data;
         return DecorationListItem(
+          leading: const GlyphIcon(AppGlyphs.layers),
           invalid: widget.invalid,
           contentPadding: const EdgeInsets.only(left: 16, right: 8),
           title: TooltipText(

@@ -5,6 +5,7 @@ import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart' hide FileInfo;
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -841,6 +842,7 @@ class _MemberPickerState<M> extends ConsumerState<_MemberPicker<M>> {
     final isSelected = _selected.contains(member);
     final subtitle = entry.subtitle;
     return DecorationListItem(
+      leading: const GlyphIcon(AppGlyphs.appsList),
       isSelected: isSelected,
       onPressed: () => _handleToggle(member),
       title: TooltipText(
