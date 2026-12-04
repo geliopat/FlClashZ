@@ -1,5 +1,4 @@
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/common/flclashz_upstream_versions.dart';
 import 'package:fl_clash/providers/zapret_components.dart';
 import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/core/interface.dart';
@@ -9,6 +8,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/list.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
+import 'package:fl_clash/ui/button.dart';
 import 'package:fl_clash/views/about.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,7 +69,7 @@ void main() {
     await pump(tester);
 
     expect(find.text('FlClashZ v1.2.3'), findsOneWidget);
-    expect(find.text('Mihomo v1.19.32'), findsOneWidget);
+    expect(find.text('Mihomo'), findsOneWidget);
     expect(find.text('GPL-3.0'), findsOneWidget);
     expect(find.text('Check for updates'), findsOneWidget);
   });
@@ -90,7 +90,7 @@ void main() {
     expect(find.text('Flowseal 2: ${installedZapretComponents['Flowseal 2']}'), findsOneWidget);
     expect(find.text('Дополнительные Lua/kinlay0: ${installedZapretComponents['Дополнительные Lua/kinlay0']}'), findsOneWidget);
 
-    for (final title in ['FlClashX v$flClashXVersion', 'Mihomo v1.19.32']) {
+    for (final title in ['FlClashX', 'Mihomo']) {
       final row = find.ancestor(of: find.text(title), matching: find.byType(DecorationListItem));
       expect(row, findsOneWidget);
       expect(find.ancestor(of: find.text(title), matching: find.byType(Tooltip)), findsNothing);
@@ -134,8 +134,8 @@ void main() {
       expect(tester.widget<InkWell>(ink).onTap, isNotNull);
     }
     for (final (title, address) in [
-      ('FlClashX v$flClashXVersion', 'github.com/pluralplay/FlClashX'),
-      ('Mihomo v1.19.32', 'github.com/MetaCubeX/mihomo'),
+      ('FlClashX', 'github.com/pluralplay/FlClashX'),
+      ('Mihomo', 'github.com/MetaCubeX/mihomo'),
     ]) {
       final row = find.ancestor(
         of: find.text(title),
@@ -180,7 +180,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a core that does not answer uses the bundled version', (
+  testWidgets('a core that does not answer keeps repository rows versionless', (
     tester,
   ) async {
     when(() => core.getCoreVersion()).thenThrow(StateError('not running'));
@@ -188,6 +188,40 @@ void main() {
 
     expect(find.text('FlClashZ v1.2.3'), findsOneWidget);
     expect(find.text('FlClashZ Core · unavailable'), findsOneWidget);
-    expect(find.text('Mihomo ${coreVersionDefine.isNotEmpty ? coreVersionDefine : bundledMihomoVersion}'), findsOneWidget);
+    // The two upstream rows carry a name and a link only: their version comes
+    // and goes with the core, and the row that stays must not show one.
+    expect(find.text('Mihomo'), findsOneWidget);
+    expect(find.text('FlClashX'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^(Mihomo |FlClashX v)')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('every version pill keeps AA ink against its own fill', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    // Both the fill and the ink are read back out of the widget tree, so this
+    // measures the actual pairing rather than a palette guess: each pill's text
+    // has to clear WCAG AA against the surface the pill paints behind it.
+    for (final label in [
+      'GPL-3.0',
+      'Flowseal 2: ${installedZapretComponents['Flowseal 2']}',
+      'FlClashZ v1.2.3',
+    ]) {
+      final text = tester.widget<Text>(find.text(label));
+      final surface = tester.widget<ButtonMaterialSurface>(
+        find.ancestor(
+          of: find.text(label),
+          matching: find.byType(ButtonMaterialSurface),
+        ),
+      );
+      expect(
+        foregroundContrast(text.style!.color!, surface.color),
+        greaterThanOrEqualTo(4.5),
+        reason: label,
+      );
+    }
+    expect(tester.takeException(), isNull);
   });
 }

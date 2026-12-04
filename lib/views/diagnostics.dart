@@ -9,6 +9,7 @@ import 'package:fl_clash/providers/app_diagnostics.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/zapret_list_updater.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -208,8 +209,11 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
                 ),
               for (final entry in diagnostics.results.entries)
                 ListItem(
+                  leading: _resultMark(context, entry.value),
                   title: Text(entry.key),
-                  subtitle: Text(entry.value),
+                  subtitle: entry.value.detail == null
+                      ? null
+                      : Text(entry.value.detail!),
                 ),
             ],
           ),
@@ -217,4 +221,40 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
       ),
     );
   }
+}
+
+/// A result row keeps the data it measured and shows what it decided as a mark:
+/// the word only survives in the saved report and in the mark's tooltip, so a
+/// person scanning the list reads shapes rather than the same words twice.
+Widget _resultMark(BuildContext context, DiagnosticResult result) {
+  final colorScheme = context.colorScheme;
+  // The row sits on a card, so its ink is resolved against that card, not
+  // against the window behind it.
+  final backdrop = PaneBackdropEstimate.maybeOf(context);
+  Color ink(Color preferred) =>
+      backdrop == null ? preferred : readableForeground(preferred, backdrop);
+  final glyph = switch (result.tone) {
+    DiagnosticTone.pass => AppGlyphs.check,
+    DiagnosticTone.active => AppGlyphs.playCircle,
+    DiagnosticTone.warn => AppGlyphs.warning,
+    DiagnosticTone.fail => AppGlyphs.error,
+    DiagnosticTone.info => AppGlyphs.info,
+    DiagnosticTone.muted => AppGlyphs.stopCircle,
+  };
+  final tint = switch (result.tone) {
+    DiagnosticTone.pass => colorScheme.success,
+    DiagnosticTone.active => colorScheme.primary,
+    DiagnosticTone.warn => colorScheme.warning,
+    DiagnosticTone.fail => colorScheme.error,
+    DiagnosticTone.info => colorScheme.onSurfaceVariant,
+    DiagnosticTone.muted => colorScheme.onSurfaceVariant,
+  };
+  return Tooltip(
+    message: result.label,
+    child: GlyphIcon(
+      glyph,
+      size: 20,
+      color: ink(tint),
+    ),
+  );
 }

@@ -1,6 +1,8 @@
 import 'package:fl_clash/providers/app_diagnostics.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/title_tabs.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/list.dart';
 import 'package:fl_clash/views/diagnostics.dart';
 import 'package:fl_clash/views/zapret.dart';
 import 'package:fl_clash/providers/zapret.dart';
@@ -16,7 +18,11 @@ class _SeededDiagnostics extends AppDiagnosticsController {
   @override
   AppDiagnosticsState build() => AppDiagnosticsState(
     observedAt: DateTime(2026, 1, 1, 12),
-    results: const {'Network': 'ok'},
+    results: const {
+      'Network': DiagnosticResult(DiagnosticTone.pass, 'Passed', '1.2.3'),
+      'Helper / IPC': DiagnosticResult(DiagnosticTone.fail, 'Check failed'),
+      'TUN': DiagnosticResult(DiagnosticTone.info, 'Not requested / VPN off'),
+    },
   );
 }
 
@@ -102,6 +108,79 @@ void main() {
     // exist only once, in the toolbar.
     expect(find.text('Application journal'), findsNothing);
     expect(find.text('Copy report'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('result rows show a fitting mark instead of the status word', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(1280, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final container = ProviderContainer(
+      overrides: [
+        zapretControllerProvider.overrideWith(IdleZapret.new),
+        appDiagnosticsProvider.overrideWith(_SeededDiagnostics.new),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TestApp(
+          locale: const Locale('en'),
+          theme: ThemeData(platform: TargetPlatform.windows),
+          child: const DiagnosticsView(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // The word each check would have printed is replaced by a mark of its
+    // tone; the data that travelled with the word stays as the row's subtitle.
+    expect(find.text('Passed'), findsNothing);
+    expect(find.text('Check failed'), findsNothing);
+    expect(find.text('1.2.3'), findsOneWidget);
+
+    final rows = tester.widgetList<ListItem>(find.byType(ListItem)).toList();
+    ListItem? rowNamed(String name) {
+      for (final row in rows) {
+        final title = row.title;
+        if (title is Text && title.data == name) return row;
+      }
+      return null;
+    }
+
+    final GlyphIcon? markOf(String name) {
+      final row = rowNamed(name);
+      if (row == null) return null;
+      final leading = row.leading;
+      if (leading is! Tooltip) return null;
+      final child = leading.child;
+      if (child is! GlyphIcon) return null;
+      return child;
+    }
+
+    expect(markOf('Network')?.glyph, AppGlyphs.check);
+    expect(markOf('Helper / IPC')?.glyph, AppGlyphs.error);
+    expect(markOf('TUN')?.glyph, AppGlyphs.info);
+
+    // The marks are not painted with one shared ink: a pass, a failure and an
+    // informational row have to be told apart by colour as well as by shape.
+    final passing = markOf('Network')!.color!;
+    final failing = markOf('Helper / IPC')!.color!;
+    final informational = markOf('TUN')!.color!;
+    expect(passing, not(equals(failing)));
+    expect(failing, not(equals(informational)));
+    expect(passing, not(equals(informational)));
+
+    // The meaning stays reachable for anyone who cannot read the shape.
+    expect(find.byTooltip('Check failed'), findsOneWidget);
+    expect(find.byTooltip('Passed'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

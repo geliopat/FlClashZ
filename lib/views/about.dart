@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/common/flclashz_upstream_versions.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/update/core_release_manifest.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -43,23 +42,7 @@ const _zapretComponentLinks = <String, String>{
   'Дополнительные Lua/kinlay0': 'https://github.com/geliopat/zapret2-gui',
 };
 
-/// The running core's version when it answers, else the one this build was
-/// made with, else nothing.
-final coreVersionProvider = FutureProvider.autoDispose<String?>((ref) async {
-  String live = '';
-  if (ref.watch(coreStatusProvider) == CoreStatus.connected) {
-    try {
-      live = await ref.read(coreHandlerProvider).getCoreVersion();
-    } catch (_) {}
-  }
-  final version = live.isNotEmpty
-      ? live
-      : coreVersionDefine.isNotEmpty
-      ? coreVersionDefine
-      : bundledMihomoVersion;
-  return version.isEmpty ? null : version;
-});
-
+/// The running core's identity, used for the hero's core pill.
 final runningCoreIdentityProvider = FutureProvider.autoDispose<Map<String, dynamic>?>((ref) async {
   if (ref.watch(coreStatusProvider) != CoreStatus.connected) return null;
   try {
@@ -98,7 +81,6 @@ class AboutView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
     final isLoading = ref.watch(loadingProvider(LoadingTag.checkUpdate));
-    final coreVersion = ref.watch(coreVersionProvider).value;
     return CommonScaffold(
       isLoading: isLoading,
       title: appLocalizations.about,
@@ -146,7 +128,7 @@ class AboutView extends ConsumerWidget {
               ),
               _buildLinkItem(
                 glyph: AppGlyphs.link,
-                title: 'FlClashX v$flClashXVersion',
+                title: 'FlClashX',
                 url: 'https://github.com/$_flClashXRepository',
                 label: 'github.com/$_flClashXRepository',
               ),
@@ -158,7 +140,7 @@ class AboutView extends ConsumerWidget {
               ),
               _buildLinkItem(
                 glyph: AppGlyphs.cpu,
-                title: coreVersion == null ? 'Mihomo' : 'Mihomo $coreVersion',
+                title: 'Mihomo',
                 url: 'https://github.com/$_coreRepository',
                 label: 'github.com/$_coreRepository',
               ),
@@ -327,13 +309,17 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Each pill paints its own fill, so its ink is resolved against that fill
+    // rather than assumed from the page behind it. With a material pane live the
+    // real backdrop differs by the pane's tint, which remains a theme estimate.
+    final ink = readableForeground(foregroundColor, color);
     final content = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       child: Text(
         label,
         style: AppTextStyle.caption1
             .of(context, emphasized: true)
-            .copyWith(color: foregroundColor),
+            .copyWith(color: ink),
       ),
     );
     final link = url;
@@ -382,9 +368,12 @@ class _LinkBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
+    // The badge tile is raised above the page, so the glyph's ink is resolved
+    // against the tile rather than against the page.
+    final tile = context.raisedSurfaceLevel.colorOf(colorScheme);
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: context.raisedSurfaceLevel.colorOf(colorScheme),
+        color: tile,
         shape: AppShape.md,
       ),
       child: SizedBox.square(
@@ -393,7 +382,7 @@ class _LinkBadge extends StatelessWidget {
           child: GlyphIcon(
             glyph,
             size: 20,
-            color: colorScheme.onSurfaceVariant,
+            color: readableForeground(colorScheme.onSurfaceVariant, tile),
           ),
         ),
       ),
