@@ -416,6 +416,10 @@ jobs:
         timeout-minutes: 10
         run: cargo test --manifest-path services/helper/Cargo.toml 'service::zapret::tests::'
 
+      - name: Verify the Helper strategy endpoint exposes the engine-retired catalog
+        timeout-minutes: 10
+        run: cargo test --manifest-path services/helper/Cargo.toml service::hub::tests::zapret_strategy_catalog_exposes_all_builtin_engine_families
+
       - name: Stage pinned Flowseal 2 and supplemental assets
         shell: pwsh
         env:

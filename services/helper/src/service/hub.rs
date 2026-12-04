@@ -3370,20 +3370,20 @@ mod tests {
 
         assert_eq!(response.status(), StatusCode::OK);
         let strategies: Vec<serde_json::Value> = serde_json::from_slice(response.body()).unwrap();
-        assert_eq!(strategies.len(), 41);
+        assert_eq!(strategies.len(), 62);
         assert_eq!(
             strategies
                 .iter()
                 .filter(|item| item["engine"] == "winws")
                 .count(),
-            5
+            0
         );
         assert_eq!(
             strategies
                 .iter()
                 .filter(|item| item["engine"] == "winws2")
                 .count(),
-            36
+            62
         );
         assert_eq!(
             strategies
