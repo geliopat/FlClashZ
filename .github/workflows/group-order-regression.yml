@@ -239,6 +239,9 @@ on:
       - 'lib/views/profiles/custom/providers.dart'
       - 'lib/views/profiles/extend/script.dart'
       - 'lib/features/form/rule.dart'
+      - 'lib/models/additional_mihomo_settings.dart'
+      - 'test/models/additional_mihomo_settings_test.dart'
+      - 'test/common/task_tun_override_test.dart'
   pull_request:
     branches: [develop]
     paths:
@@ -416,6 +419,9 @@ on:
       - 'lib/views/profiles/custom/providers.dart'
       - 'lib/views/profiles/extend/script.dart'
       - 'lib/features/form/rule.dart'
+      - 'lib/models/additional_mihomo_settings.dart'
+      - 'test/models/additional_mihomo_settings_test.dart'
+      - 'test/common/task_tun_override_test.dart'
 
 permissions:
   contents: read
@@ -644,8 +650,12 @@ jobs:
         run: flutter test --timeout 2m test/views/hosts_settings_test.dart
       - name: Verify settings navigation owns one entry per subsystem with TUN inside the network screen
         run: flutter test --timeout 2m test/views/settings_navigation_ownership_test.dart
+      - name: Verify the TUN section keeps the dns-mode contract for protected and editable rows
+        run: flutter test --timeout 2m test/views/network_config_test.dart
+      - name: Verify dns-mode follows the subscription, takes over, and keeps only core variants
+        run: flutter test --timeout 2m test/models/additional_mihomo_settings_test.dart test/common/task_tun_override_test.dart
       - name: Analyze the settings screens this change touches
-        run: dart analyze lib/views/config/smart_hosts.dart lib/views/config/general.dart lib/views/config/on_demand.dart lib/views/config/network.dart lib/views/config/network_tests.dart lib/views/config/sniffer.dart lib/views/access.dart lib/views/proxies/setting.dart test/views/hosts_settings_test.dart
+        run: dart analyze lib/views/config/smart_hosts.dart lib/views/config/general.dart lib/views/config/on_demand.dart lib/views/config/network.dart lib/views/config/network_tests.dart lib/views/config/sniffer.dart lib/views/access.dart lib/views/proxies/setting.dart lib/models/additional_mihomo_settings.dart lib/views/config/additional_mihomo_settings.dart lib/common/task.dart test/views/hosts_settings_test.dart test/models/additional_mihomo_settings_test.dart
 
   component-update-regressions:
     if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[component-updates]') }}

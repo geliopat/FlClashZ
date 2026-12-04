@@ -53,6 +53,21 @@ void main() {
     expect(additionalMihomoKeys.containsKey('global-client-fingerprint'), isFalse);
   });
 
+  test('tun dns-mode accepts only the variants the pinned core validates', () {
+    expect(additionalMihomoKeys['tun.dns-mode'], MihomoValueKind.string);
+    expect(tunDnsModes, const ['disabled', 'native', 'hijack']);
+    expect(defaultTunDnsMode, 'hijack');
+    for (final mode in tunDnsModes) {
+      expect(validateAdditionalValue('tun.dns-mode', mode), mode);
+    }
+    expect(() => validateAdditionalValue('tun.dns-mode', 'system'), throwsFormatException);
+    expect(() => validateAdditionalValue('tun.dns-mode', true), throwsFormatException);
+    expect(() => decodeAdditionalSettings('tun.dns-mode: bogus'), throwsFormatException);
+    final raw = <String, dynamic>{'tun': {'dns-mode': 'native'}};
+    applyAdditionalSettings(raw, 'tun.dns-mode: disabled');
+    expect((raw['tun'] as Map)['dns-mode'], 'disabled');
+  });
+
   test('source recovery retains explicit values and ordered DNS policies', () {
     final policy = <String, Object>{
       'geosite:private': 'https://dns.example/dns-query#DIRECT',

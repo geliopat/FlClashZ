@@ -502,6 +502,13 @@ class TunSection extends ConsumerWidget {
         if (picked.contains(key)) key,
     ];
     final defaultHijackVisible = isWindows && !picked.contains(TunOverrideKey.dnsHijack);
+    // dns-mode speaks for the application only while nobody else names it: a
+    // subscription value or a profile override owns the row through the
+    // additional editor instead, where it locks, takes over and hands back.
+    final dnsModeStated =
+        (rawTun is Map && rawTun.containsKey('dns-mode')) ||
+            additionalState?.local?.containsKey('tun.dns-mode') == true;
+    final dnsModeDefaultVisible = isWindows && !dnsModeStated;
     final extraEntries = {
       if (additional != null && additionalState != null)
         for (final path in additionalState.absent)
@@ -520,7 +527,7 @@ class TunSection extends ConsumerWidget {
         if (isWindows) ...[
           protectedRow('auto-route', true),
           protectedRow('auto-detect-interface', true),
-          protectedRow('dns-mode', 'hijack'),
+          if (dnsModeDefaultVisible) protectedRow('dns-mode', defaultTunDnsMode),
           if (defaultHijackVisible)
             TitleBadge(
               key: const ValueKey('default-dns-hijack'),

@@ -24,7 +24,16 @@ const additionalMihomoKeys = <String, MihomoValueKind>{
   'tun.loopback-address': MihomoValueKind.strings,
   'tun.endpoint-independent-nat': MihomoValueKind.boolean,
   'tun.icmp-timeout': MihomoValueKind.integer,
+  'tun.dns-mode': MihomoValueKind.string,
 };
+
+/// The pinned sing-tun listener validates this key itself:
+/// `listener/sing_tun/server.go` accepts only `""`, `disabled`, `native` and
+/// `hijack`, and an empty value keeps its older behaviour. The Windows
+/// application pins its own default to `hijack`, but a subscription value now
+/// survives and a profile override may pick any of the three names below.
+const tunDnsModes = ['disabled', 'native', 'hijack'];
+const defaultTunDnsMode = 'hijack';
 
 /// Z3 appends these address-family lists to the generic lists before
 /// splitting routes by family. They are compatibility inputs, not separate
@@ -101,6 +110,11 @@ Object validateAdditionalValue(String path, Object? value) {
     MihomoValueKind.strings => value is List && value.every((item) => item is String),
   };
   if (!valid) throw FormatException('Invalid value for $path');
+  // The core rejects anything outside its own dns-mode set, so the editor must
+  // not store a name the pinned listener would refuse to load.
+  if (path == 'tun.dns-mode' && !tunDnsModes.contains(value)) {
+    throw FormatException('Invalid value for $path');
+  }
   if (kind == MihomoValueKind.strings) return (value as List).map((item) => item.toString()).toList();
   return value!;
 }

@@ -346,6 +346,57 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a subscription dns-mode owns the row and can be taken over to another core variant', (tester) async {
+      container.read(profilesProvider.notifier).put(const Profile(
+        id: 1, type: ProfileType.custom, autoUpdateDuration: Duration.zero,
+      ));
+      final active = container.listen(currentProfileIdProvider, (_, _) {});
+      addTearDown(active.close);
+      container.read(currentProfileIdProvider.notifier).value = 1;
+      container.read(yamlSectionSourcesProvider.notifier).set(
+        yamlSectionSourcesOf(1, {
+          'tun': {'dns-mode': 'native', 'dns-hijack': ['192.0.2.1:53'], 'auto-route': true},
+        }),
+      );
+      await pumpItem(tester, desktopSection(isWindows: true));
+
+      // The application only speaks for an unstated key, so its protected row
+      // must be gone while the subscription value is displayed instead.
+      expect(find.byKey(const ValueKey('protected-dns-mode')), findsNothing);
+      expect(find.text('tun.dns-mode'), findsOneWidget);
+      expect(find.text('native'), findsOneWidget);
+      final locked = find.ancestor(
+        of: find.text('tun.dns-mode'),
+        matching: find.byType(TitleBadge),
+      ).first;
+      expect(tester.widget<TitleBadge>(locked).badge, isA<SettingLock>());
+      expect(
+        decodeAdditionalSettings(
+          container.read(profilesProvider).getProfile(1)!.overrides.additionalSettingsYaml,
+        ),
+        isEmpty,
+      );
+
+      await tester.tap(find.text('tun.dns-mode'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(currentAppLocalizations.takeOver));
+      await tester.pumpAndSettle();
+      for (final mode in ['disabled', 'native', 'hijack']) {
+        expect(find.text(mode), findsOneWidget);
+      }
+      await tester.tap(find.text('hijack'));
+      await tester.pumpAndSettle();
+
+      expect(
+        decodeAdditionalSettings(
+          container.read(profilesProvider).getProfile(1)!.overrides.additionalSettingsYaml,
+        ),
+        {'tun.dns-mode': 'hijack'},
+      );
+      expect(container.read(patchClashConfigProvider).tunOverrideKeys, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a listed override leaves the section with its button', (
       tester,
     ) async {

@@ -261,10 +261,14 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
         overrides.tun.dnsHijack.isEmpty) 'dns-hijack': defaultDnsHijack,
     ...realPatchConfig.tun.coreJson,
     'auto-detect-interface': true,
-    // The Windows application owns resolver interception, including the OS
-    // DNS mode introduced by the pinned sing-tun implementation.
-    if (Platform.isWindows) 'dns-mode': 'hijack',
   };
+  // The Windows application pins resolver interception only when neither the
+  // subscription nor a profile override names a dns-mode. A subscription value
+  // survives untouched, and a picked override may name any variant the pinned
+  // core accepts, so the key is no longer clobbered after the fact.
+  if (Platform.isWindows && !tun.containsKey('dns-mode')) {
+    tun['dns-mode'] = defaultTunDnsMode;
+  }
   if (data.bypassPrivateRoute) {
     tun['route-exclude-address'] = [
       if (tun['route-exclude-address'] case final List routes) ...routes,

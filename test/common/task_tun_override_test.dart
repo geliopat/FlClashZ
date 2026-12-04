@@ -110,7 +110,7 @@ void main() {
     },
   );
 
-  test('Windows protects dns-mode independently of the editable interception list', () async {
+  test('Windows keeps a subscription dns-mode beside the editable interception list', () async {
     if (!Platform.isWindows) return;
     final raw = {'tun': {'dns-mode': 'disabled', 'dns-hijack': ['192.0.2.1:53']}};
     for (final value in [<String>[], ['tcp://any:53']]) {
@@ -121,10 +121,38 @@ void main() {
           tunOverrideKeys: {TunOverrideKey.dnsHijack},
         ),
       );
-      expect(tun['dns-mode'], 'hijack');
+      // The subscription owns dns-mode, so the application must not replace it
+      // even while it still owns dns-hijack.
+      expect(tun['dns-mode'], 'disabled');
       expect(tun['dns-hijack'], value.isEmpty ? defaultDnsHijack : value);
       expect((raw['tun'] as Map)['dns-mode'], 'disabled');
     }
+  });
+
+  test('a profile dns-mode override wins over the subscription value', () async {
+    if (!Platform.isWindows) return;
+    final tun = await _tunOf(
+      rawConfig: {'tun': {'dns-mode': 'native'}},
+      overrides: ProfileOverrides(
+        additionalSettingsYaml: 'tun.dns-mode: hijack\n',
+      ),
+    );
+    expect(tun['dns-mode'], 'hijack');
+  });
+
+  test('Windows pins the core default only where the key is otherwise unstated', () async {
+    if (!Platform.isWindows) return;
+    final stated = await _tunOf(
+      rawConfig: {'tun': {'dns-mode': 'native'}},
+      overrides: const ProfileOverrides(),
+    );
+    expect(stated['dns-mode'], 'native');
+    final unstated = await _tunOf(
+      rawConfig: {'tun': {'dns-hijack': ['192.0.2.1:53']}},
+      overrides: const ProfileOverrides(),
+    );
+    expect(unstated['dns-mode'], defaultTunDnsMode);
+    expect(unstated['dns-hijack'], ['192.0.2.1:53']);
   });
 
   test('Windows combines all route families before explicit overrides', () async {

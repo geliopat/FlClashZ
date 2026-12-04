@@ -91,6 +91,17 @@ class AdditionalMihomoEditor {
       return;
     }
     if (path == 'geosite-matcher') {
+
+    if (path == 'tun.dns-mode') {
+      final selected = await showDialog<String>(context: context, builder: (ctx) =>
+        SimpleDialog(title: Text(path), children: [
+          for (final option in tunDnsModes)
+            SimpleDialogOption(onPressed: () => Navigator.pop(ctx, option),
+              child: Text(option)),
+        ]));
+      if (selected != null && context.mounted) _save(ref, path, selected);
+      return;
+    }
       final selected = await showDialog<String>(context: context, builder: (ctx) =>
         SimpleDialog(title: Text(path), children: [
           for (final option in ['succinct', 'mph'])
@@ -182,7 +193,7 @@ class AdditionalMihomoEditor {
   Object _initial(AdditionalMihomoSnapshot state, String path) {
     final fallback = additionalSourceOf(state.defaults, path);
     return validateAdditionalValue(path,
-        fallback.value ?? additionalDefault(additionalMihomoKeys[path]!));
+        fallback.value ?? (path == 'tun.dns-mode' ? defaultTunDnsMode : additionalDefault(additionalMihomoKeys[path]!)));
   }
 
   /// Add the validated default for a missing profile-scoped TUN field.
