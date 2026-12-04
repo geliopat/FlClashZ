@@ -102,26 +102,37 @@ class _RecoveryHistoryViewState extends State<RecoveryHistoryView> {
                     () => setState(() => _events = _load())),
                 ListItem(title: Text(l.openLogsFolder), leading: const GlyphIcon(AppGlyphs.openExternal),
                   onTap: () async => system.openDirectory(await recoveryJournal.directoryPath)),
-                ListItem(title: Text(ru ? 'Копировать выбранные записи' : 'Copy filtered entries'),
+                ListItem(
+                  leading: const GlyphIcon(AppGlyphs.copy),
+                  title: Text(ru ? 'Копировать выбранные записи' : 'Copy filtered entries'),
                   onTap: events.isEmpty ? null : () async => Clipboard.setData(ClipboardData(
                     text: events.map((e) => '${e.time.toLocal()} [${e.component}] ${_action(e.action, ru)}: ${_outcome(e.outcome, ru)}').join('\n'),
                   ))),
                 ListItem.open(
+                  leading: const GlyphIcon(AppGlyphs.logs),
                   title: Text(ru ? 'События Helper / Zapret' : 'Helper / Zapret events'),
                   widget: const ZapretLogsView(recoveryOnly: true),
                 ),
                 if (snapshot.data?.helperUnavailable == true)
-                  ListItem(title: Text(l.forkJournalUnavailable),
+                  ListItem(
+                    leading: const GlyphIcon(AppGlyphs.block),
+                    title: Text(l.forkJournalUnavailable),
                     subtitle: const Text('Helper / Zapret')),
                 if (snapshot.data?.localUnavailable == true)
-                  ListItem(title: Text(l.forkJournalUnavailable),
+                  ListItem(
+                    leading: const GlyphIcon(AppGlyphs.block),
+                    title: Text(l.forkJournalUnavailable),
                     subtitle: Text(ru ? 'Локальная история' : 'Local history')),
                 if (snapshot.connectionState == ConnectionState.waiting)
                   const Center(child: CommonCircleLoading.page())
                 else if (snapshot.hasError)
-                  ListItem(title: Text(l.forkLogReadError))
+                  ListItem(
+                    leading: const GlyphIcon(AppGlyphs.warning),
+                    title: Text(l.forkLogReadError))
                 else if (events.isEmpty)
-                  ListItem(title: Text(l.forkNoEvents)),
+                  ListItem(
+                    leading: const GlyphIcon(AppGlyphs.info),
+                    title: Text(l.forkNoEvents)),
               ]);
             }
             final event = events[index - 1];
