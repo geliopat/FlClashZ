@@ -365,7 +365,12 @@ void main() {
       // must be gone while the subscription value is displayed instead.
       expect(find.byKey(const ValueKey('protected-dns-mode')), findsNothing);
       expect(find.text('tun.dns-mode'), findsOneWidget);
-      expect(find.text('native'), findsOneWidget);
+      // SettingValue paints its label twice, in a Text and in the tooltip message,
+      // so the inherited value is checked inside that widget rather than globally.
+      expect(
+        find.descendant(of: find.byType(SettingValue), matching: find.text('native')),
+        findsAtLeastNWidgets(1),
+      );
       final locked = find.ancestor(
         of: find.text('tun.dns-mode'),
         matching: find.byType(TitleBadge),
@@ -382,10 +387,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text(currentAppLocalizations.takeOver));
       await tester.pumpAndSettle();
+      final dialog = find.byType(SimpleDialog);
+      expect(dialog, findsOneWidget);
       for (final mode in ['disabled', 'native', 'hijack']) {
-        expect(find.text(mode), findsOneWidget);
+        expect(find.descendant(of: dialog, matching: find.text(mode)), findsOneWidget);
       }
-      await tester.tap(find.text('hijack'));
+      await tester.tap(find.descendant(of: dialog, matching: find.text('hijack')));
       await tester.pumpAndSettle();
 
       expect(
