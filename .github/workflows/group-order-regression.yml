@@ -231,6 +231,7 @@ on:
       - 'lib/views/config/general.dart'
       - 'lib/providers/state/profile.dart'
       - 'test/views/provider_mode_setting_test.dart'
+      - 'lib/views/dashboard/widgets/memory_info.dart'
   pull_request:
     branches: [develop]
     paths:
@@ -399,6 +400,8 @@ on:
       - 'test/widgets/connections_view_test.dart'
       - 'lib/views/connection/connection_feeds.dart'
       - 'test/views/connection_feeds_test.dart'
+      - 'lib/views/dashboard/widgets/memory_info.dart'
+      - 'lib/views/dashboard/widgets/zapret_strategy_sheet.dart'
 
 permissions:
   contents: read
@@ -741,6 +744,9 @@ jobs:
 
       - name: Verify the adaptive dashboard geometry the group cards sit in
         run: flutter test --timeout 2m test/views/dashboard/layout_test.dart
+
+      - name: Analyze the dashboard widgets this change touches
+        run: dart analyze lib/views/dashboard/widgets/zapret_strategy_sheet.dart lib/views/dashboard/widgets/memory_info.dart lib/views/dashboard/widgets/profile_detail.dart
   settings-recovery-regressions:
     if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[settings-recovery]') }}
     name: Settings persistence, migration and recovery regressions

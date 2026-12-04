@@ -67,6 +67,7 @@ class _ZapretStrategySheet extends ConsumerWidget {
               title: AppLocalizations.of(context).forkStrategies,
               items: [
                 ListItem(
+                  leading: const GlyphIcon(AppGlyphs.warning),
                   title: Text(AppLocalizations.of(context).forkCatalogUnavailable),
                   subtitle: Text(state.error ?? AppLocalizations.of(context).loading),
                   onTap: controller.loadStrategies,
@@ -81,6 +82,7 @@ class _ZapretStrategySheet extends ConsumerWidget {
                 items: [
                   for (final strategy in family.value)
                     ListItem(
+                      leading: const GlyphIcon(AppGlyphs.sliders),
                       title: Text(strategy.name),
                       subtitle: Text(strategy.description),
                       trailing: strategy.id == state.activeStrategyId
