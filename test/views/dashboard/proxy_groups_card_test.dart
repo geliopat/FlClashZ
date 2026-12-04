@@ -658,7 +658,7 @@ void main() {
     expect(
       foregroundContrast(
         counter.style!.color!,
-        (decoration as ShapeDecoration).color,
+        (decoration as ShapeDecoration).color!,
       ),
       greaterThanOrEqualTo(4.5),
       reason: 'the count chip text must stay legible on its tone fill',
