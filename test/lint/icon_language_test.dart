@@ -59,7 +59,12 @@ String? _iconSourceAt(String line, int index) {
   if (line.startsWith('const ', cursor)) cursor += 6;
   if (cursor >= line.length) return null;
   if (!_isLetter(_char(line, cursor))) return null;
-  if (_isDigit(_char(line, cursor))) return null; // a field or a size, not a widget
+  // Only a widget name counts: an upper-case identifier. A lower-case one is a
+  // field, a size or a value being forwarded, not a glyph source.
+  if (_char(line, cursor).compareTo('A') < 0 ||
+      _char(line, cursor).compareTo('Z') > 0) {
+    return null;
+  }
   final start = cursor;
   while (cursor < line.length &&
       (_isLetter(_char(line, cursor)) || _isDigit(_char(line, cursor)))) {
