@@ -280,7 +280,7 @@ void main() {
       Group(name: '🇷🇺 Balance', type: GroupType.LoadBalance, all: [ru]),
     ];
     expect(defaultProxyOrder([foreign, unknown, balance, ru, nested, direct], catalog)
-      .map((p) => p.name), ['DIRECT', 'Local', '🇷🇺 Balance', '🇷🇺 Z', '🇩🇪 A', 'A']);
+      .map((p) => p.name), ['Local', 'DIRECT', '🇷🇺 Balance', '🇷🇺 Z', '🇩🇪 A', 'A']);
   });
 
   test('shared default order preserves ties and recomputes on a new group snapshot', () {
@@ -321,7 +321,7 @@ void main() {
       };
     });
 
-    test('ProxiesSortType.none sorts unflagged names alphabetically', () {
+    test('ProxiesSortType.none keeps the configured server order', () {
       final result = computeSort(
         groups: groups,
         sortType: ProxiesSortType.none,
@@ -330,9 +330,9 @@ void main() {
         defaultTestUrl: 'http://test.com',
       );
       expect(result[0].all.map((p) => p.name).toList(), [
+        'proxy-c',
         'proxy-a',
         'proxy-b',
-        'proxy-c',
       ]);
     });
 
@@ -361,6 +361,51 @@ void main() {
       );
       final names = result[0].all.map((p) => p.name).toList();
       expect(names.indexOf('proxy-b'), lessThan(names.indexOf('proxy-a')));
+    });
+
+    test('ProxiesSortType.delay keeps the configured order for equal delays', () {
+      final result = computeSort(
+        groups: groups,
+        sortType: ProxiesSortType.delay,
+        delayMap: <String, Map<String, int?>>{
+          'http://test.com': {'proxy-a': 100, 'proxy-b': 100, 'proxy-c': 100},
+        },
+        selectedMap: {},
+        defaultTestUrl: 'http://test.com',
+      );
+      expect(result[0].all.map((p) => p.name).toList(), [
+        'proxy-c',
+        'proxy-a',
+        'proxy-b',
+      ]);
+    });
+
+    test('the default order never rewrites the server sequence of a group', () {
+      const declared = [
+        Group(
+          name: 'provider order',
+          type: GroupType.Selector,
+          all: [
+            Proxy(name: 'zulu', type: 'ss'),
+            Proxy(name: 'mike', type: 'ss'),
+            Proxy(name: 'alpha', type: 'ss'),
+            Proxy(name: 'zulu-two', type: 'ss'),
+          ],
+        ),
+      ];
+      final result = computeSort(
+        groups: declared,
+        sortType: ProxiesSortType.none,
+        delayMap: const {},
+        selectedMap: const {},
+        defaultTestUrl: '',
+      );
+      expect(result[0].all.map((p) => p.name).toList(), [
+        'zulu',
+        'mike',
+        'alpha',
+        'zulu-two',
+      ]);
     });
 
     test('preserves group count in result', () {

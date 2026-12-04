@@ -16,6 +16,9 @@ on:
       - 'lib/views/proxies/proxies.dart'
       - 'lib/views/proxies/card.dart'
       - 'lib/views/proxies/list.dart'
+      - 'lib/common/compute.dart'
+      - 'test/common/compute_test.dart'
+      - 'test/common/task_test.dart'
       - 'lib/widgets/sidebar_statistics.dart'
       - 'lib/providers/window_material.dart'
       - 'lib/common/system.dart'
@@ -222,6 +225,9 @@ on:
       - 'lib/views/proxies/proxies.dart'
       - 'lib/views/proxies/card.dart'
       - 'lib/views/proxies/list.dart'
+      - 'lib/common/compute.dart'
+      - 'test/common/compute_test.dart'
+      - 'test/common/task_test.dart'
       - 'lib/widgets/sidebar_statistics.dart'
       - 'lib/providers/window_material.dart'
       - 'lib/ui/card.dart'
@@ -595,7 +601,7 @@ jobs:
         run: flutter test --timeout 2m --plain-name "the existing TUN picker includes profile-scoped additional fields" test/views/network_config_test.dart
       - name: Verify Windows settings keep one Hosts entry opening the Smart Hosts screen
         run: flutter test --timeout 2m test/views/hosts_settings_test.dart
-      - name: Verify advanced settings own one entry per subsystem with TUN inside the network screen
+      - name: Verify settings navigation owns one entry per subsystem with TUN inside the network screen
         run: flutter test --timeout 2m test/views/settings_navigation_ownership_test.dart
 
   component-update-regressions:
@@ -852,6 +858,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m test/views/requests_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify proxy server ordering follows the provider config
+        if: ${{ contains(github.event.head_commit.message, '[proxy-config-order]') }}
+        shell: pwsh
+        run: |
+          flutter test --timeout 3m test/common/compute_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m test/common/task_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m test/views/proxy_group_order_test.dart
   visibility-glow-regressions:
     if: ${{ github.event_name == 'push' && (contains(github.event.head_commit.message, '[visibility-glow]') || contains(github.event.head_commit.message, '[shared-tabs]')) }}
     name: Hidden window and hover glow regressions

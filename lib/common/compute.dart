@@ -40,8 +40,6 @@ class _DefaultProxyOrder {
 
   final Map<String, Group> _catalog;
   final _ranks = <String, int>{};
-  final _names = <String, String>{};
-  static final _flagPattern = RegExp(r'[\u{1F1E6}-\u{1F1FF}]{2}', unicode: true);
 
   bool _directOnly(String name, Set<String> active) {
     if (name == 'DIRECT') return true;
@@ -62,19 +60,16 @@ class _DefaultProxyOrder {
     return 6;
   });
 
-  String _name(String name) => _names.putIfAbsent(name,
-      () => name.replaceAll(_flagPattern, '').trim().toLowerCase());
-
+  /// Rank only: servers that share a rank keep the order the provider declared
+  /// in the config, so opening a group never rewrites its server sequence.
   List<Proxy> sort(List<Proxy> proxies) {
     final indexed = [
       for (final (index, proxy) in proxies.indexed)
-        (index: index, proxy: proxy, rank: _rank(proxy.name), name: _name(proxy.name)),
+        (index: index, proxy: proxy, rank: _rank(proxy.name)),
     ];
     indexed.sort((a, b) {
       final order = a.rank.compareTo(b.rank);
-      if (order != 0) return order;
-      final alphabetical = a.name.compareTo(b.name);
-      return alphabetical != 0 ? alphabetical : a.index.compareTo(b.index);
+      return order != 0 ? order : a.index.compareTo(b.index);
     });
     return [for (final item in indexed) item.proxy];
   }
@@ -102,12 +97,29 @@ List<Group> computeSort({
       for (final proxy in proxies)
         proxy.name: resolver!.delay(proxy.name, testUrl, delayMap),
     };
-    return List.of(proxies)
-      ..sort((a, b) => delayStates[a.name]!.compareTo(delayStates[b.name]!));
+    final indexed = [
+      for (final (index, proxy) in proxies.indexed)
+        (index: index, proxy: proxy),
+    ];
+    // Equal delay states keep the configured server order instead of an
+    // implementation-defined one, because List.sort is not stable.
+    indexed.sort((a, b) {
+      final delay = delayStates[a.proxy.name]!.compareTo(delayStates[b.proxy.name]!);
+      return delay != 0 ? delay : a.index.compareTo(b.index);
+    });
+    return [for (final item in indexed) item.proxy];
   }
 
   List<Proxy> sortOfName(List<Proxy> proxies) {
-    return List.of(proxies)..sort((a, b) => a.name.compareTo(b.name));
+    final indexed = [
+      for (final (index, proxy) in proxies.indexed)
+        (index: index, proxy: proxy),
+    ];
+    indexed.sort((a, b) {
+      final name = a.proxy.name.compareTo(b.proxy.name);
+      return name != 0 ? name : a.index.compareTo(b.index);
+    });
+    return [for (final item in indexed) item.proxy];
   }
 
   return groups.map((group) {
