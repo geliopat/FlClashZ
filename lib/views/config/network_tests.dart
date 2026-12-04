@@ -38,6 +38,7 @@ class NetworkTestsView extends ConsumerWidget {
               const AutoDelayIntervalItem(active: true),
               const AutoDelayIntervalItem(active: false),
               ConfigToggleItem(
+                leading: const GlyphIcon(AppGlyphs.latency),
                 title: (l) => l.unifiedDelay,
                 managedKey: 'clash.unified-delay',
                 selector: patchClashConfigProvider.select((s) => s.unifiedDelay),

@@ -566,6 +566,7 @@ class AccessControlPanel extends StatelessWidget {
           generateSection(
             items: [
               ConfigOptionsItem<AccessControlMode>(
+                leading: const GlyphIcon(AppGlyphs.lock),
                 title: (l) => l.mode,
                 options: AccessControlMode.values,
                 textBuilder: (mode) => switch (mode) {
@@ -582,6 +583,7 @@ class AccessControlPanel extends StatelessWidget {
                 ),
               ),
               ConfigOptionsItem<AccessSortType>(
+                leading: const GlyphIcon(AppGlyphs.sort),
                 title: (l) => l.sort,
                 options: AccessSortType.values,
                 textBuilder: (type) => switch (type) {
@@ -602,6 +604,7 @@ class AccessControlPanel extends StatelessWidget {
             title: appLocalizations.source,
             items: [
               ConfigToggleItem(
+                leading: const GlyphIcon(AppGlyphs.devices),
                 title: (l) => l.systemApp,
                 selector: accessControlStateProvider.select(
                   (state) => !state.isFilterSystemApp,
@@ -611,6 +614,7 @@ class AccessControlPanel extends StatelessWidget {
                 ),
               ),
               ConfigToggleItem(
+                leading: const GlyphIcon(AppGlyphs.wifiOff),
                 title: (l) => l.noNetworkApp,
                 selector: accessControlStateProvider.select(
                   (state) => !state.isFilterNonInternetApp,

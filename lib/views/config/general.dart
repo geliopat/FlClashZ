@@ -728,6 +728,7 @@ class GeneralView extends ConsumerWidget {
         update: (state, value) => state.copyWith(tcpConcurrent: value),
       ),
       ConfigOptionsItem<FindProcessMode>(
+        leading: const GlyphIcon(AppGlyphs.cpu),
         title: (l) => l.findProcessMode,
         managedKey: 'clash.find-process-mode',
         options: FindProcessMode.values,

@@ -2,6 +2,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -54,6 +55,7 @@ class ProxiesSetting extends ConsumerWidget {
           generateSection(
             items: [
               ConfigOptionsItem<ProxiesType>(
+                leading: const GlyphIcon(AppGlyphs.iconTile),
                 title: (l) => l.style,
                 managedKey: 'view.proxies.type',
                 options: ProxiesType.values,
@@ -66,6 +68,7 @@ class ProxiesSetting extends ConsumerWidget {
                 ),
               ),
               ConfigOptionsItem<ProxiesSortType>(
+                leading: const GlyphIcon(AppGlyphs.sort),
                 title: (l) => l.sort,
                 managedKey: 'view.proxies.sort',
                 options: ProxiesSortType.values,
@@ -82,6 +85,7 @@ class ProxiesSetting extends ConsumerWidget {
                 ),
               ),
               ConfigOptionsItem<ProxiesLayout>(
+                leading: const GlyphIcon(AppGlyphs.layers),
                 title: (l) => l.layout,
                 managedKey: 'view.proxies.layout',
                 options: ProxiesLayout.values,
@@ -98,6 +102,7 @@ class ProxiesSetting extends ConsumerWidget {
                 ),
               ),
               ConfigOptionsItem<ProxyCardType>(
+                leading: const GlyphIcon(AppGlyphs.dashboard),
                 title: (l) => l.size,
                 managedKey: 'view.proxies.card',
                 options: ProxyCardType.values,
@@ -111,6 +116,7 @@ class ProxiesSetting extends ConsumerWidget {
               ),
               if (isList)
                 ConfigOptionsItem<ProxiesIconStyle>(
+                  leading: const GlyphIcon(AppGlyphs.paintbrush),
                   title: (l) => l.iconStyle,
                   managedKey: 'view.proxies.icon',
                   options: ProxiesIconStyle.values,
@@ -133,6 +139,7 @@ class ProxiesSetting extends ConsumerWidget {
             footer: appLocalizations.hideTimeoutProxiesDesc,
             items: [
               ConfigToggleItem(
+                leading: const GlyphIcon(AppGlyphs.eyeOff),
                 title: (l) => l.hideTimeoutProxies,
                 managedKey: 'view.proxies.hidetimeout',
                 selector: proxiesStyleSettingProvider.select(

@@ -88,6 +88,7 @@ class SmartHostsView extends ConsumerWidget {
               source('malw', 'MALW.link', AppLocalizations.of(context).forkMalwHint),
               source('geohide', 'GeoHide', AppLocalizations.of(context).forkGeoHideHint),
               ListItem(
+                leading: const GlyphIcon(AppGlyphs.block),
                 title: Text(AppLocalizations.of(context).forkAdBlock),
                 trailing: Switch(
                   value: state.includeAdblock,
@@ -95,6 +96,7 @@ class SmartHostsView extends ConsumerWidget {
                 ),
               ),
               ListItem.open(
+                leading: const GlyphIcon(AppGlyphs.link),
                 title: Text(AppLocalizations.of(context).forkCustomHttpsSources),
                 widget: MapEditView(
                   title: AppLocalizations.of(context).forkSources,
@@ -340,6 +342,7 @@ class ManualHostsItem extends ConsumerWidget {
       patchClashConfigProvider.select((state) => state.hosts),
     );
     return ListItem.open(
+      leading: const GlyphIcon(AppGlyphs.listAdd),
       title: Text(Localizations.localeOf(context).languageCode == 'ru'
           ? 'Добавить записи' : 'Add records'),
       subtitle: Text(

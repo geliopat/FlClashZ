@@ -43,11 +43,13 @@ ConfigWriter<T> _tunWriter<T>(_TunUpdate<T> update) {
 
 ConfigToggleItem _vpnToggle({
   required ConfigLabel title,
+    Widget? leading,
   required bool Function(VpnProps state) select,
   required _VpnUpdate<bool> update,
 }) {
   return ConfigToggleItem(
     title: title,
+      leading: leading,
     selector: vpnSettingProvider.select(select),
     onChanged: _vpnWriter(update),
   );
@@ -55,11 +57,13 @@ ConfigToggleItem _vpnToggle({
 
 ConfigToggleItem _networkToggle({
   required ConfigLabel title,
+    Widget? leading,
   required bool Function(NetworkProps state) select,
   required _NetworkUpdate<bool> update,
 }) {
   return ConfigToggleItem(
     title: title,
+      leading: leading,
     selector: networkSettingProvider.select(select),
     onChanged: _networkWriter(update),
   );
@@ -71,6 +75,7 @@ class VPNItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     return _vpnToggle(
+      leading: const GlyphIcon(AppGlyphs.vpn),
       title: (l) => 'VPN',
       select: (state) => state.enable,
       update: (state, value) => state.copyWith(enable: value),
@@ -84,6 +89,7 @@ class TUNItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     return ConfigToggleItem(
+      leading: const GlyphIcon(AppGlyphs.network),
       managedKey: 'clash.tun.enable',
       title: (l) => l.tun,
       selector: patchClashConfigProvider.select((state) => state.tun.enable),
@@ -100,6 +106,7 @@ class AllowBypassItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     return _vpnToggle(
+      leading: const GlyphIcon(AppGlyphs.split),
       title: (l) => l.allowBypass,
       select: (state) => state.allowBypass,
       update: (state, value) => state.copyWith(allowBypass: value),
@@ -116,6 +123,7 @@ class VpnSystemProxyItem extends ConsumerWidget {
       return const _LockedSystemProxyItem();
     }
     return _vpnToggle(
+      leading: const GlyphIcon(AppGlyphs.devices),
       title: (l) => l.systemProxy,
       select: (state) => state.systemProxy,
       update: (state, value) => state.copyWith(systemProxy: value),
@@ -132,6 +140,7 @@ class SystemProxyItem extends ConsumerWidget {
       return const _LockedSystemProxyItem();
     }
     return _networkToggle(
+      leading: const GlyphIcon(AppGlyphs.devices),
       title: (l) => l.systemProxy,
       select: (state) => state.systemProxy,
       update: (state, value) => state.copyWith(systemProxy: value),
@@ -147,6 +156,7 @@ class _LockedSystemProxyItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
     return ListItem.toggle(
+      leading: const GlyphIcon(AppGlyphs.devices),
       title: Text(appLocalizations.systemProxy),
       subtitle: Text(appLocalizations.managedByProvider),
       value: false,
@@ -160,6 +170,7 @@ class Ipv6Item extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     return _vpnToggle(
+      leading: const GlyphIcon(AppGlyphs.network),
       title: (l) => 'IPv6',
       select: (state) => state.ipv6,
       update: (state, value) => state.copyWith(ipv6: value),
@@ -173,6 +184,7 @@ class AutoSetSystemDnsItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     return _networkToggle(
+      leading: const GlyphIcon(AppGlyphs.dns),
       title: (l) => l.autoSetSystemDns,
       select: (state) => state.autoSetSystemDns,
       update: (state, value) => state.copyWith(autoSetSystemDns: value),
@@ -186,6 +198,7 @@ class DNSHijackingItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     return _vpnToggle(
+      leading: const GlyphIcon(AppGlyphs.swap),
       title: (l) => l.dnsHijacking,
       select: (state) => state.dnsHijacking,
       update: (state, value) => state.copyWith(dnsHijacking: value),
@@ -199,6 +212,7 @@ class TunStackItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     return ConfigOptionsItem<TunStack>(
+      leading: const GlyphIcon(AppGlyphs.layers),
       managedKey: 'clash.tun.stack',
       title: (l) => l.stackMode,
       options: TunStack.values,
@@ -216,6 +230,7 @@ class InterfaceNameModeItem extends ConsumerWidget {
   Widget build(BuildContext context, ref) {
     final appLocalizations = context.appLocalizations;
     return ConfigOptionsItem<InterfaceNameMode>(
+      leading: const GlyphIcon(AppGlyphs.textShort),
       managedKey: 'clash.interface-name',
       title: (l) => l.interfaceNameMode,
       options: InterfaceNameMode.values,
@@ -240,6 +255,7 @@ class InterfaceNameItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     return ConfigTextItem(
+      leading: const GlyphIcon(AppGlyphs.edit),
       managedKey: 'clash.interface-name',
       title: (l) => l.interfaceName,
       maxLength: TextInputLimits.name,
@@ -257,6 +273,7 @@ class BypassPrivateRouteItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     return _networkToggle(
+      leading: const GlyphIcon(AppGlyphs.wifi),
       title: (l) => l.bypassPrivateRoute,
       select: (state) => state.bypassPrivateRoute,
       update: (state, value) => state.copyWith(bypassPrivateRoute: value),
@@ -397,6 +414,7 @@ List<Widget> tunItems({required bool isMipsStack}) {
     ),
     if (isMipsStack)
       ConfigOptionsItem<String>(
+        leading: const GlyphIcon(AppGlyphs.sliders),
         managedKey: 'clash.tun.congestion-controller',
         title: (l) => l.congestionController,
         options: congestionControllers,
@@ -564,6 +582,7 @@ List<Widget> outboundItems({required bool isDesktop, required bool isLinux}) {
   return [
     if (isDesktop) ...[
       ConfigToggleItem(
+        leading: const GlyphIcon(AppGlyphs.connections),
         title: (l) => l.disableKeepAlive,
         managedKey: 'clash.disable-keep-alive',
         selector: patchClashConfigProvider.select(
