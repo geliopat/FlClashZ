@@ -1038,7 +1038,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m test/widgets/popup_theme_test.dart --plain-name "popup menus use the independent menu material settings"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m test/ui/material_appearance_test.dart --plain-name "transparent segmented controls keep unselected labels readable"
+          flutter test --timeout 2m test/ui/material_appearance_test.dart --plain-name "segmented controls keep their Stable 1.2.1 solid surface"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Verify Windows menu and popup fills use the opaque page surface
