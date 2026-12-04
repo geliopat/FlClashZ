@@ -313,7 +313,7 @@ void main() {
     await pumpLogsView(tester);
 
     final rows = find.byType(LogItem);
-    final built = rows.evaluate().expensiveIterator.all.toList().length;
+    final built = rows.evaluate().length;
     expect(built, greaterThan(0));
 
     final bar = tester.getRect(find.byType(AppBar));
