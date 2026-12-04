@@ -56,9 +56,12 @@ on:
       - 'test/views/disclaimer_test.dart'
       - 'lib/views/zapret.dart'
       - 'lib/views/tools.dart'
+      - 'lib/views/config/general.dart'
       - 'test/views/zapret_results_test.dart'
       - 'test/views/zapret_page_test.dart'
       - 'lib/views/dashboard/widgets/zapret_diagnostics.dart'
+      - 'lib/views/config/smart_hosts.dart'
+      - 'test/views/hosts_settings_test.dart'
       - 'lib/ui/foot_bar.dart'
       - 'test/widgets/common_switch_test.dart'
       - 'test/widgets/goo_surface_test.dart'
@@ -260,6 +263,8 @@ on:
       - 'test/views/zapret_results_test.dart'
       - 'test/views/zapret_page_test.dart'
       - 'lib/views/dashboard/widgets/zapret_diagnostics.dart'
+      - 'lib/views/config/smart_hosts.dart'
+      - 'test/views/hosts_settings_test.dart'
       - 'lib/ui/foot_bar.dart'
       - 'test/widgets/common_switch_test.dart'
       - 'test/widgets/goo_surface_test.dart'
@@ -582,6 +587,8 @@ jobs:
         run: flutter test --timeout 2m --plain-name "refresh preserves latest local ProfileOverrides when invoked with stale profile" test/providers/profiles_action_test.dart
       - name: Verify the existing TUN picker includes profile-scoped additional fields
         run: flutter test --timeout 2m --plain-name "the existing TUN picker includes profile-scoped additional fields" test/views/network_config_test.dart
+      - name: Verify Windows settings keep one Hosts entry opening the Smart Hosts screen
+        run: flutter test --timeout 2m test/views/hosts_settings_test.dart
 
   component-update-regressions:
     if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[component-updates]') }}
