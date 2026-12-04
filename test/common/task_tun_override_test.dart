@@ -152,7 +152,10 @@ void main() {
       overrides: const ProfileOverrides(),
     );
     expect(unstated['dns-mode'], defaultTunDnsMode);
-    expect(unstated['dns-hijack'], ['192.0.2.1:53']);
+    // dns-hijack keeps the older contract: the application owns the interception
+    // list unless its override key is picked, so the profile's own list is
+    // replaced here while dns-mode is not.
+    expect(unstated['dns-hijack'], defaultDnsHijack);
   });
 
   test('Windows combines all route families before explicit overrides', () async {
