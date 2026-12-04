@@ -18,7 +18,9 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(1280, 900);
+    // Tall enough that both sections are laid out, so section order can be
+    // compared in one scroll position instead of across scrolls.
+    tester.view.physicalSize = const Size(1280, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
