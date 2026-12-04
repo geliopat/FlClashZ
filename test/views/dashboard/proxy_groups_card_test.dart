@@ -615,39 +615,54 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the monogram glyph keeps WCAG AA on its own tone fill', (
+  testWidgets('the layers badge glyph keeps AA on the tone it is drawn on', (
     tester,
   ) async {
-    container.read(groupsProvider.notifier).value = [
-      _group('G0', ['N0'], now: 'N0'),
-    ];
+    container.read(groupsProvider.notifier).value = const [];
     await pumpCard(tester);
 
-    final badge = tester.widget<ShapeBadge>(
-      find
-          .descendant(
-            of: find.byType(GroupMonogram),
-            matching: find.byType(ShapeBadge),
-          )
-          .first,
-    );
+    final badge = tester.widget<ShapeBadge>(find.byType(ShapeBadge).first);
     final glyph = tester.widget<GlyphIcon>(
       find
           .descendant(
-            of: find.byType(GroupMonogram),
+            of: find.byType(ShapeBadge),
             matching: find.byType(GlyphIcon),
           )
           .first,
     );
-    final ink = glyph.color ?? const Color(0xFFFFFFFF);
-
-    // Both colours come from the widget tree, so this measures the actual
-    // pairing with the app's own AA resolver: the glyph must clear 4.5:1 on
-    // the tone fill it is drawn on.
+    // Both colours come from the widget tree: the glyph is painted on the block
+    // tone, not on the card surface, so that pairing has to clear WCAG AA.
     expect(
-      foregroundContrast(ink, badge.color),
+      foregroundContrast(glyph.color!, badge.color),
       greaterThanOrEqualTo(4.5),
-      reason: 'monogram ink must keep AA 4.5:1 on the block tone fill',
+      reason: 'the empty-state badge glyph must stay legible on its tone fill',
     );
+  });
+
+  testWidgets('the group count chip keeps AA on its own tone fill', (
+    tester,
+  ) async {
+    container.read(groupsProvider.notifier).value = [
+      for (var inner = 0; inner < 6; inner++) _group('G$inner', ['N$inner'], now: 'N$inner'),
+    ];
+    await pumpCard(tester, card: const ProxyGroupsSummaryCard());
+
+    // Only the first stackedIcons groups are drawn, the rest collapse into one
+    // chip painted with the same tone, so its text needs the same treatment.
+    final counter = tester.widget<Text>(find.text('+2'));
+    final chip = tester.widget<Container>(
+      find.ancestor(of: find.text('+2'), matching: find.byType(Container)),
+    );
+    final decoration = chip.decoration!;
+    expect(decoration, isA<ShapeDecoration>());
+    expect(
+      foregroundContrast(
+        counter.style!.color!,
+        (decoration as ShapeDecoration).color,
+      ),
+      greaterThanOrEqualTo(4.5),
+      reason: 'the count chip text must stay legible on its tone fill',
+    );
+    expect(tester.takeException(), isNull);
   });
 }
