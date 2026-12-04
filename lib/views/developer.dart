@@ -21,6 +21,7 @@ class DeveloperView extends ConsumerWidget {
       title: appLocalizations.options,
       items: [
         ListItem(
+          leading: const GlyphIcon(AppGlyphs.info),
           title: Text(appLocalizations.messageTest),
           onTap: () {
             for (final level in MessageLevel.values) {
@@ -32,6 +33,7 @@ class DeveloperView extends ConsumerWidget {
           },
         ),
         ListItem(
+          leading: const GlyphIcon(AppGlyphs.logs),
           title: Text(appLocalizations.logsTest),
           onTap: () {
             for (int i = 0; i < 1000; i++) {
@@ -47,6 +49,7 @@ class DeveloperView extends ConsumerWidget {
         ),
         if (globalState.canCrashCore)
           ListItem(
+            leading: const GlyphIcon(AppGlyphs.warning),
             title: Text(appLocalizations.crashTest),
             onTap: () async {
               final coreAction = ref.read(coreActionProvider.notifier);
@@ -61,6 +64,7 @@ class DeveloperView extends ConsumerWidget {
             },
           ),
         ListItem(
+          leading: const GlyphIcon(AppGlyphs.broom),
           title: Text(appLocalizations.pruneCache),
           onTap: () async {
             await ref.read(storeActionProvider.notifier).shakingStore();
@@ -103,6 +107,7 @@ class DeveloperView extends ConsumerWidget {
           generateSection(
             items: [
               ListItem.toggle(
+                leading: const GlyphIcon(AppGlyphs.wrench),
                 title: Text(appLocalizations.developerMode),
                 value: enable,
                 onChanged: (value) {

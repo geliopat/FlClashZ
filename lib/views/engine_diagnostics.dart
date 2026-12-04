@@ -174,6 +174,7 @@ class _EngineDiagnosticsViewState extends ConsumerState<EngineDiagnosticsView> w
             return generateSection(
               items: [
                 ListItem(
+                  leading: const GlyphIcon(AppGlyphs.refresh),
                   title: Text(_tr('Обновить данные', 'Refresh data')),
                   trailing: _busy ? const CommonCircleLoading() : const GlyphIcon(AppGlyphs.sync),
                   onTap: connected && !_busy ? () => _load() : null,
@@ -182,6 +183,7 @@ class _EngineDiagnosticsViewState extends ConsumerState<EngineDiagnosticsView> w
                       : _tr('Требуется совместимый адаптер ядра', 'Compatible core adapter required'))),
                 ),
                 if (_showClosed) ListItem(
+                  leading: const GlyphIcon(AppGlyphs.connections),
                   title: Text(_tr('Закрытые соединения', 'Closed connections')),
                   subtitle: Text(_tr('До 1024 записей в памяти; счётчики на момент закрытия',
                       'Up to 1024 in-memory records; counters at removal')),
@@ -189,6 +191,7 @@ class _EngineDiagnosticsViewState extends ConsumerState<EngineDiagnosticsView> w
                       onChanged: enabled ? (value) => _load(capacity: value ? 1024 : 0) : null),
                 ),
                 if (!_showClosed) ListItem(
+                  leading: const GlyphIcon(AppGlyphs.layers),
                   title: Text(_tr('Диагностика цепочек', 'Chain diagnostics')),
                   subtitle: Text(_tr('До 256 попыток; не проверка доступности всего каскада',
                       'Up to 256 dial attempts; not an end-to-end health check')),
@@ -201,6 +204,7 @@ class _EngineDiagnosticsViewState extends ConsumerState<EngineDiagnosticsView> w
           if (_showClosed) {
             final row = _closed[index - 1];
             return ListItem(
+              leading: const GlyphIcon(AppGlyphs.connections),
               title: Text(_join(row['chains']).isEmpty ? '${row['id']}' : _join(row['chains'])),
               subtitle: Text('${row['start']} → ${row['removedAt']} · ${row['rule']} · ↑ ${row['upload']} B · ↓ ${row['download']} B'),
             );
@@ -209,6 +213,7 @@ class _EngineDiagnosticsViewState extends ConsumerState<EngineDiagnosticsView> w
           final successful = row['DialSucceeded'] == true;
           final delay = ((row['Duration'] as num?) ?? 0) / 1000000;
           return ListItem(
+            leading: const GlyphIcon(AppGlyphs.layers),
             title: Text('${row['Group']} · ${row['Target']}'),
             subtitle: Text('${row['Started']} · ${row['Network']} · ${delay.toStringAsFixed(1)} ms · ${_join(row['Chains'])} · '
               '${successful ? _tr('Подключение создано', 'Dial succeeded') : _tr('Ошибка подключения', 'Dial failed')}'),
