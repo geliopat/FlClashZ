@@ -192,6 +192,8 @@ on:
       - 'test/views/dashboard/connections_table_test.dart'
       - 'test/views/dashboard/service_status_test.dart'
       - 'test/widgets/connections_view_test.dart'
+      - 'lib/views/connection/connection_feeds.dart'
+      - 'test/views/connection_feeds_test.dart'
       - 'lib/ui/keyed_animated_list.dart'
       - 'test/widgets/keyed_animated_list_test.dart'
       - 'test/views/logs_view_test.dart'
@@ -375,6 +377,8 @@ on:
       - 'test/views/dashboard/connections_table_test.dart'
       - 'test/views/dashboard/service_status_test.dart'
       - 'test/widgets/connections_view_test.dart'
+      - 'lib/views/connection/connection_feeds.dart'
+      - 'test/views/connection_feeds_test.dart'
 
 permissions:
   contents: read
@@ -814,6 +818,8 @@ jobs:
           flutter test --timeout 2m test/views/dashboard/connections_table_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m test/views/dashboard/service_status_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m test/views/connection_feeds_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   list-performance-regressions:
     if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[list-performance]') }}

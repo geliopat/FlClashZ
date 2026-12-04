@@ -1,7 +1,4 @@
-import 'dart:io';
-
 import 'package:fl_clash/core/controller.dart';
-import 'package:fl_clash/views/engine_diagnostics.dart';
 import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
@@ -132,7 +129,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('Windows exposes native closed history in connections', (tester) async {
+  testWidgets('connections exposes only the live and requests feeds', (tester) async {
     tester.view.physicalSize = const Size(1400, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -145,20 +142,21 @@ void main() {
       ),
     );
     await settle(tester);
-    if (Platform.isWindows) {
-      await tester.tap(find.text('Closed'));
-      await settle(tester);
-      final history = tester.widget<EngineDiagnosticsView>(
-        find.byType(EngineDiagnosticsView),
-      );
-      expect(history.section, EngineDiagnosticsSection.closed);
-      expect(find.text('Chain diagnostics'), findsNothing);
-      await tester.tap(find.text('Live connections'));
-      await settle(tester);
-      expect(find.byType(ConnectionsView), findsOneWidget);
-    } else {
-      expect(find.text('Closed'), findsNothing);
-    }
+
+    // The closed-connection history tab is retired by the user's request: the
+    // page owns exactly two feeds on every platform.
+    expect(find.text('Closed'), findsNothing);
+    expect(find.text('Live connections'), findsOneWidget);
+    expect(find.text('Recent requests'), findsOneWidget);
+
+    await tester.tap(find.text('Live connections'));
+    await settle(tester);
+    expect(find.byType(ConnectionsView), findsOneWidget);
+
+    await tester.tap(find.text('Recent requests'));
+    await settle(tester);
+    expect(find.byType(RequestsView), findsOneWidget);
+
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

@@ -1,5 +1,4 @@
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/views/engine_diagnostics.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/ui/title_tabs.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'connections.dart';
 import 'requests.dart';
 
-enum _ConnectionFeed { live, recent, closed }
+enum _ConnectionFeed { live, recent }
 
 class ConnectionFeedsView extends StatefulWidget {
   const ConnectionFeedsView({super.key});
@@ -38,9 +37,6 @@ class _ConnectionFeedsViewState extends State<ConnectionFeedsView> {
       labels: [
         l.liveConnections,
         l.recentRequests,
-        if (system.isWindows)
-          Localizations.localeOf(context).languageCode == 'ru'
-              ? 'Закрытые' : 'Closed',
       ],
       selectedIndex: feed.index,
       onSelected: (index) => setState(() {
@@ -59,9 +55,7 @@ class _ConnectionFeedsViewState extends State<ConnectionFeedsView> {
       index: feed.index,
       children: [
         for (final option in _ConnectionFeed.values)
-          if (option == _ConnectionFeed.closed && !system.isWindows)
-            const SizedBox.shrink()
-          else if (!_shown.contains(option))
+          if (!_shown.contains(option))
             const SizedBox.shrink()
           else
             PageActivityScope(
@@ -75,10 +69,6 @@ class _ConnectionFeedsViewState extends State<ConnectionFeedsView> {
                       titleWidget: titleTabs,
                     ),
                     _ConnectionFeed.live => ConnectionsView(
-                      titleWidget: titleTabs,
-                    ),
-                    _ConnectionFeed.closed => EngineDiagnosticsView(
-                      section: EngineDiagnosticsSection.closed,
                       titleWidget: titleTabs,
                     ),
                   },
