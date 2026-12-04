@@ -129,6 +129,6 @@ void main() {
     expect(countOf(network, 'ManagedSettingsHint(keys: networkPageKeys)'), 1);
     expect(countOf(general, 'ManagedSettingsHint(keys: networkPageKeys)'), 0);
     expect(countOf(network, 'ManagedSettingsHint(keys: generalPageKeys)'), 0);
-    expect(generalPageKeys.intersect(networkPageKeys), isEmpty);
+    expect(generalPageKeys.where((key) => networkPageKeys.contains(key)), isEmpty);
   });
 }
