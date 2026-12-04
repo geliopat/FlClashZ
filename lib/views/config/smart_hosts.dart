@@ -3,6 +3,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,6 +47,7 @@ class SmartHostsView extends ConsumerWidget {
             title: AppLocalizations.of(context).forkManagement,
             items: [
               ListItem(
+                leading: const GlyphIcon(AppGlyphs.globe),
                 title: Text(AppLocalizations.of(context).forkEnableSmartHosts),
                 subtitle: Text('${AppLocalizations.of(context).forkReceivedHosts}: ${state.entries.length}'),
                 trailing: Switch(
@@ -54,6 +56,7 @@ class SmartHostsView extends ConsumerWidget {
                 ),
               ),
               ListItem(
+                leading: const GlyphIcon(AppGlyphs.sync),
                 title: Text(AppLocalizations.of(context).forkAutoUpdate),
                 trailing: Switch(
                   value: state.autoUpdate,
@@ -61,6 +64,7 @@ class SmartHostsView extends ConsumerWidget {
                 ),
               ),
               ListItem<int>.options(
+                leading: const GlyphIcon(AppGlyphs.clock),
                 title: Text(AppLocalizations.of(context).forkUpdateInterval),
                 options: const [6, 12, 24, 48, 168],
                 value: state.intervalHours,
@@ -68,6 +72,7 @@ class SmartHostsView extends ConsumerWidget {
                 onChanged: (value) => controller.configure(intervalHours: value),
               ),
               ListItem(
+                leading: const GlyphIcon(AppGlyphs.refresh),
                 title: Text(AppLocalizations.of(context).forkUpdateNow),
                 subtitle: Text(state.lastUpdate == null ? AppLocalizations.of(context).forkNoUpdate : '${AppLocalizations.of(context).lastUpdated}: ${state.lastUpdate!.toLocal().toString().split('.').first}'),
                 onTap: state.updating || !state.enabled ? null : controller.refresh,
@@ -118,17 +123,20 @@ class SmartHostsView extends ConsumerWidget {
             items: [
               source('youtube', AppLocalizations.of(context).forkCommunityList, AppLocalizations.of(context).forkYoutubeListHint),
               ListItem(
+                leading: const GlyphIcon(AppGlyphs.block),
                 title: Text(AppLocalizations.of(context).forkSlowCdn),
                 trailing: Switch(value: state.blockSlowCdn,
                     onChanged: state.cdnChecking ? null : (value) => controller.configure(blockSlowCdn: value)),
               ),
               ListItem(
+                leading: const GlyphIcon(AppGlyphs.swap),
                 title: Text(AppLocalizations.of(context).forkAutoCdn),
                 subtitle: Text(AppLocalizations.of(context).forkDailyOff),
                 trailing: Switch(value: state.autoCdn,
                     onChanged: state.cdnChecking ? null : (value) => controller.configure(autoCdn: value)),
               ),
               ListItem<double>.options(
+                leading: const GlyphIcon(AppGlyphs.speed),
                 title: Text(AppLocalizations.of(context).forkSpeedThreshold),
                 options: const [0.5, 1.0, 1.5, 2.0, 3.0, 5.0],
                 value: state.cdnThreshold,
@@ -136,6 +144,7 @@ class SmartHostsView extends ConsumerWidget {
                 onChanged: (value) => controller.configure(cdnThreshold: value),
               ),
               ListItem<int>.options(
+                leading: const GlyphIcon(AppGlyphs.memory),
                 title: Text(AppLocalizations.of(context).forkRetention),
                 options: const [1, 3, 7, 14, 30],
                 value: state.cdnTtlDays,
@@ -143,16 +152,21 @@ class SmartHostsView extends ConsumerWidget {
                 onChanged: (value) => controller.configure(cdnTtlDays: value),
               ),
               ListItem(
+                leading: const GlyphIcon(AppGlyphs.search),
                 title: Text(AppLocalizations.of(context).forkCheckCdn),
                 subtitle: Text(state.cdnMessage ?? AppLocalizations.of(context).forkRealDirect),
                 onTap: state.cdnChecking || state.updating ? null : controller.checkCdn,
                 trailing: state.cdnChecking ? const SizedBox.square(dimension: 18, child: CommonCircleLoading(size: 18)) : null,
               ),
               for (final record in state.cdnMeasurements)
-                ListItem(title: Text(record.host),
-                    subtitle: Text('${record.fast ? AppLocalizations.of(context).forkCdnFast : AppLocalizations.of(context).forkSlow} · ${record.mbps.toStringAsFixed(2)} Mbps')),
-              ListItem(title: Text(AppLocalizations.of(context).forkResetMeasurements),
-                  onTap: state.cdnChecking ? null : controller.resetCdn),
+                ListItem(
+                  leading: const GlyphIcon(AppGlyphs.network),
+                  title: Text(record.host),
+                  subtitle: Text('${record.fast ? AppLocalizations.of(context).forkCdnFast : AppLocalizations.of(context).forkSlow} · ${record.mbps.toStringAsFixed(2)} Mbps')),
+              ListItem(
+                leading: const GlyphIcon(AppGlyphs.reset),
+                title: Text(AppLocalizations.of(context).forkResetMeasurements),
+                onTap: state.cdnChecking ? null : controller.resetCdn),
             ],
             footer: AppLocalizations.of(context).forkCdnHint,
           ),
@@ -161,6 +175,7 @@ class SmartHostsView extends ConsumerWidget {
             title: AppLocalizations.of(context).forkReceivedHosts,
             items: [
               ListItem.open(
+                leading: const GlyphIcon(AppGlyphs.filter),
                 title: Text(AppLocalizations.of(context).forkExclusions),
                 widget: MapEditView(
                   title: AppLocalizations.of(context).forkExclusions,
@@ -175,11 +190,13 @@ class SmartHostsView extends ConsumerWidget {
                 },
               ),
               ListItem.open(
+                leading: const GlyphIcon(AppGlyphs.appsList),
                 title: Text(AppLocalizations.of(context).forkViewAutoHosts),
                 subtitle: Text('${state.entries.length}'),
                 widget: _SmartHostsEntries(entries: state.entries, candidates: state.candidates),
               ),
               ListItem.open(
+                leading: const GlyphIcon(AppGlyphs.verified),
                 title: Text(AppLocalizations.of(context).forkViewAppliedHosts),
                 subtitle: Text(AppLocalizations.of(context).forkAllApplied),
                 widget: const _AppliedHostsView(),
@@ -287,6 +304,7 @@ class _SmartHostsEntriesState extends State<_SmartHostsEntries> {
         itemBuilder: (context, index) {
           if (index == 0) {
             return ListItem(
+              leading: const GlyphIcon(AppGlyphs.warning),
               title: Text(AppLocalizations.of(context).forkOnlyConflicts),
               subtitle: Text('${AppLocalizations.of(context).forkConflicts}: ${widget.entries.keys.where(_conflict).length}'),
               trailing: Switch(value: _conflictsOnly, onChanged: (value) => setState(() => _conflictsOnly = value)),
@@ -296,6 +314,7 @@ class _SmartHostsEntriesState extends State<_SmartHostsEntries> {
           final candidates = _candidates(entry.key);
           final matching = candidates.entries.where((item) => item.value == entry.value).map((item) => _source(item.key)).toList();
           return ListItem(
+            leading: const GlyphIcon(AppGlyphs.link),
             title: Text(entry.key),
             subtitle: Text([
               entry.value,
