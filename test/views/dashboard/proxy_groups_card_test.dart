@@ -681,7 +681,9 @@ void main() {
     }
 
     // The overflow counter is a chip drawn on a row, so it takes the second
-    // surface, and its text resolves against that fill.
+    // surface. It belongs to the summary card, so that card is pumped here rather
+    // than reading the counter out of the compact rows above.
+    await pumpCard(tester, card: const ProxyGroupsSummaryCard());
     final counter = tester.widget<Text>(find.text('+2'));
     final chipContainer = tester.widget<Container>(
       find
