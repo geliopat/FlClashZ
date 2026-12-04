@@ -44,6 +44,7 @@ class ZapretView extends ConsumerWidget {
             children: [
               for (final mode in ZapretAutoTuneMode.values)
                 ListItem(
+                  leading: const GlyphIcon(AppGlyphs.vpn),
                   title: Text(mode.localizedLabel(AppLocalizations.of(context))),
                   subtitle: Text(mode.localizedDescription(AppLocalizations.of(context))),
                   onTap: () => Navigator.of(ctx).pop(mode),
@@ -199,14 +200,18 @@ class ZapretView extends ConsumerWidget {
         title: AppLocalizations.of(context).forkAutoTune,
         items: [
           ListItem(
+            leading: const GlyphIcon(AppGlyphs.search),
             title: Text(zapret.testProgress ?? AppLocalizations.of(context).forkStartAutoTune),
             subtitle: Text(AppLocalizations.of(context).forkTuneModesHint),
             onTap: zapret.busy ? null : chooseTestMode,
           ),
           if (zapret.testProgress != null)
-            ListItem(title: Text(AppLocalizations.of(context).forkCancelTest), onTap: ref.read(zapretControllerProvider.notifier).cancelTrials),
+            ListItem(
+              leading: const GlyphIcon(AppGlyphs.stop),
+              title: Text(AppLocalizations.of(context).forkCancelTest), onTap: ref.read(zapretControllerProvider.notifier).cancelTrials),
           if (zapret.testSummary != null || zapret.trials.isNotEmpty)
             ListItem(
+              leading: const GlyphIcon(AppGlyphs.verified),
               title: Text(AppLocalizations.of(context).forkTestResult),
               subtitle: Text([
                 if (zapret.testSummary != null) zapret.testSummary!,

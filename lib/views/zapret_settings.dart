@@ -165,6 +165,7 @@ class _ZapretSettingsSectionsState extends ConsumerState<ZapretSettingsSections>
         title: AppLocalizations.of(context).forkMihomoProtection,
         items: [
           ListItem(
+            leading: const GlyphIcon(AppGlyphs.block),
             title: Text(AppLocalizations.of(context).forkExcludedIps),
             subtitle: Text('${zapret.protectedIps.length} · ${AppLocalizations.of(context).forkAutomaticFromProfile}'),
             onTap: zapret.protectedIps.isEmpty ? null : () => _showProtectionList(
@@ -213,6 +214,7 @@ class _ZapretSettingsSectionsState extends ConsumerState<ZapretSettingsSections>
             ),
           if (_loading && _lists.isEmpty)
             ListItem(
+              leading: const GlyphIcon(AppGlyphs.refresh),
               title: Text(AppLocalizations.of(context).loading),
               trailing: const SizedBox.square(
                 dimension: 18,

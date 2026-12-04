@@ -304,7 +304,9 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
           ),
         ],
         if (error != null)
-          ListItem(title: Text(l.forkLogReadError), subtitle: Text(error)),
+          ListItem(
+            leading: const GlyphIcon(AppGlyphs.warning),
+            title: Text(l.forkLogReadError), subtitle: Text(error)),
       ],
       footer: _tab == 0 ? l.forkLogFooter :
           (Localizations.localeOf(context).languageCode == 'ru' ? 'До $journalViewLimit последних записей. Архив на диске не изменяется.' : 'Up to $journalViewLimit recent entries. Disk archives are unchanged.'),

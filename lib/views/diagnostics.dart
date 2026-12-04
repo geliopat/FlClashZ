@@ -193,6 +193,7 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
             items: [
               if (diagnostics.observedAt != null)
                 ListItem(
+                  leading: const GlyphIcon(AppGlyphs.clock),
                   title: Text(
                     Localizations.localeOf(context).languageCode == 'ru'
                         ? 'Начало проверки'
@@ -204,6 +205,7 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
                 ),
               if (diagnostics.isRunning && diagnostics.results.isEmpty)
                 ListItem(
+                  leading: const GlyphIcon(AppGlyphs.sync),
                   title: Text(l.forkRunDiagnostics),
                   trailing: const CommonCircleLoading(),
                 ),

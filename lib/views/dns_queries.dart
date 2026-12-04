@@ -569,6 +569,7 @@ class _ErrorRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecorationListItem(
+      leading: const GlyphIcon(AppGlyphs.copy),
       onPressed: () => _copy(context, error),
       minVerticalPadding: 14,
       title: Text(

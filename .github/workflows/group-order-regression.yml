@@ -170,6 +170,8 @@ on:
       - 'lib/views/dashboard/widgets/traffic.dart'
       - 'lib/views/diagnostics.dart'
       - 'lib/views/developer.dart'
+      - 'lib/views/dns_queries.dart'
+      - 'lib/views/zapret_logs.dart'
       - 'lib/views/recovery_history.dart'
       - 'lib/views/config/filters.dart'
       - 'test/views/settings_navigation_ownership_test.dart'
@@ -220,6 +222,8 @@ on:
       - 'lib/ui/sidebar.dart'
       - 'test/widgets/sidebar_test.dart'
       - 'lib/views/developer.dart'
+      - 'lib/views/dns_queries.dart'
+      - 'lib/views/zapret_logs.dart'
       - 'lib/views/recovery_history.dart'
       - 'lib/views/config/filters.dart'
       - 'test/views/developer_view_test.dart'
@@ -362,6 +366,8 @@ on:
       - 'lib/views/dashboard/widgets/traffic.dart'
       - 'lib/views/diagnostics.dart'
       - 'lib/views/developer.dart'
+      - 'lib/views/dns_queries.dart'
+      - 'lib/views/zapret_logs.dart'
       - 'lib/views/recovery_history.dart'
       - 'lib/views/config/filters.dart'
       - 'test/views/settings_navigation_ownership_test.dart'
@@ -578,6 +584,7 @@ jobs:
 
       - name: Analyze the diagnostics and navigation changes
         run: dart analyze lib/bootstrap.dart lib/providers/app_diagnostics.dart lib/providers/zapret.dart lib/views/diagnostics.dart lib/views/navigation.dart lib/views/tools.dart lib/views/zapret.dart lib/views/zapret_settings.dart test/views/diagnostics_view_test.dart test/views/dns_navigation_test.dart test/views/tools_dashboard_test.dart test/views/zapret_page_test.dart lib/views/chain_health.dart lib/views/config/additional_mihomo_settings.dart lib/views/developer.dart lib/views/engine_diagnostics.dart lib/views/recovery_history.dart lib/views/config/filters.dart
+        run: dart analyze lib/bootstrap.dart lib/providers/app_diagnostics.dart lib/providers/zapret.dart lib/views/diagnostics.dart lib/views/navigation.dart lib/views/tools.dart lib/views/zapret.dart lib/views/zapret_settings.dart test/views/diagnostics_view_test.dart test/views/dns_navigation_test.dart test/views/tools_dashboard_test.dart test/views/zapret_page_test.dart lib/views/chain_health.dart lib/views/config/additional_mihomo_settings.dart lib/views/developer.dart lib/views/engine_diagnostics.dart lib/views/recovery_history.dart lib/views/config/filters.dart lib/views/dns_queries.dart lib/views/zapret_logs.dart
 
   settings-ownership-regressions:
     if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[settings-ownership]') }}
