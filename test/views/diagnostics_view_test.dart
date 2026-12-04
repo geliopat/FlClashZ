@@ -1,3 +1,4 @@
+import 'package:fl_clash/providers/app_diagnostics.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/title_tabs.dart';
 import 'package:fl_clash/views/diagnostics.dart';
@@ -10,6 +11,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/idle_zapret.dart';
 import '../helpers/test_app.dart';
+
+class _SeededDiagnostics extends AppDiagnosticsController {
+  @override
+  AppDiagnosticsState build() => AppDiagnosticsState(
+    observedAt: DateTime(2026, 1, 1, 12),
+    results: const {'Network': 'ok'},
+  );
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -28,6 +37,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         zapretControllerProvider.overrideWith(IdleZapret.new),
+        appDiagnosticsProvider.overrideWith(_SeededDiagnostics.new),
       ],
     );
     addTearDown(container.dispose);
