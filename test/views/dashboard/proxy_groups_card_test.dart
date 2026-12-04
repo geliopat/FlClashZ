@@ -651,7 +651,9 @@ void main() {
     // chip painted with the same tone, so its text needs the same treatment.
     final counter = tester.widget<Text>(find.text('+2'));
     final chip = tester.widget<Container>(
-      find.ancestor(of: find.text('+2'), matching: find.byType(Container)),
+      find
+          .ancestor(of: find.text('+2'), matching: find.byType(Container))
+          .first,
     );
     final decoration = chip.decoration!;
     expect(decoration, isA<ShapeDecoration>());

@@ -287,13 +287,17 @@ void main() {
 
     final tab = tester.getRect(find.text('Warnings'));
     final bar = tester.getRect(find.byType(AppBar));
-    final first = tester.getRect(rows.first);
+    final tops = tester
+        .getAllRects(rows)
+        .map((rect) => 'top=${rect.top} bottom=${rect.bottom}')
+        .toList();
     print(
       'BAND tabTop=${tab.top} tabBottom=${tab.bottom} '
-      'barTop=${bar.top} barBottom=${bar.bottom} '
-      'firstTop=${first.top} firstBottom=${first.bottom} '
-      'gapTabToRow=${first.top - tab.bottom} gapBarToRow=${first.top - bar.bottom}',
+      'barTop=${bar.top} barBottom=${bar.bottom} rows=$tops',
     );
-    expect(first.top - bar.bottom, lessThanOrEqualTo(24));
+    final firstTop = tester.getAllRects(rows).reduce(
+      (best, rect) => rect.top < best.top ? rect : best,
+    ).top;
+    expect(firstTop - bar.bottom, lessThanOrEqualTo(24));
   });
 }
