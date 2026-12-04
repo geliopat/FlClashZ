@@ -825,7 +825,9 @@ class _DnsResult extends StatelessWidget {
             margin: const EdgeInsetsDirectional.only(end: 6),
             padding: const EdgeInsets.symmetric(horizontal: 6),
             decoration: ShapeDecoration(
-              color: DashboardColors.of(context).tone,
+              // A cache pill is a chip drawn inside a row, so it takes the inset
+              // tone while rows themselves keep the flat one.
+              color: DashboardColors.of(context).tone2,
               shape: AppShape.full,
             ),
             child: Center(
@@ -833,7 +835,10 @@ class _DnsResult extends StatelessWidget {
                 context.appLocalizations.cache,
                 style: AppTextStyle.caption2
                     .of(context, emphasized: true)
-                    .copyWith(color: colorScheme.onSurfaceVariant),
+                    .copyWith(color: readableForeground(
+                      colorScheme.onSurfaceVariant,
+                      DashboardColors.of(context).tone2,
+                    )),
               ),
             ),
           ),

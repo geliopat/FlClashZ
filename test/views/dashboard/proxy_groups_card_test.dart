@@ -637,6 +637,64 @@ void main() {
       greaterThanOrEqualTo(4.5),
       reason: 'the empty-state badge glyph must stay legible on its tone fill',
     );
+    // A badge is drawn inside a row, so it carries the chip surface rather than
+    // the surface the rows of this card share.
+    final surface = tester.element(find.byType(ShapeBadge));
+    expect(badge.color, DashboardColors.of(surface).tone2);
+    expect(badge.color, isNot(DashboardColors.of(surface).tone));
+  });
+
+  testWidgets('rows share one surface while chips inside them step down a tone', (
+    tester,
+  ) async {
+    container.read(groupsProvider.notifier).value = [
+      for (var inner = 0; inner < 6; inner++)
+        _group('G$inner', ['N$inner'], now: 'N$inner'),
+    ];
+    await pumpCard(
+      tester,
+      density: DashboardDensity.mobile,
+      card: const CompactServerGroupsCard(),
+    );
+
+    final surface = tester.element(find.byType(ButtonMaterialSurface));
+    final row = DashboardColors.of(surface).tone;
+    final chip = DashboardColors.of(surface).tone2;
+    expect(row, isNot(chip), reason: 'the two surfaces must stay distinguishable');
+
+    // The two cells of every compact row paint the same row surface, so a row in
+    // this widget cannot read differently from a row in another one.
+    for (final key in [
+      const ValueKey('compact-group-select-G0'),
+      const ValueKey('compact-group-delay-G0'),
+    ]) {
+      final painted = tester.widget<ButtonMaterialSurface>(
+        find
+            .ancestor(
+              of: find.byKey(key),
+              matching: find.byType(ButtonMaterialSurface),
+            )
+            .first,
+      ).color;
+      expect(painted, row, reason: 'the $key cell must use the shared row surface');
+    }
+
+    // The overflow counter is a chip drawn on a row, so it takes the second
+    // surface, and its text resolves against that fill.
+    final counter = tester.widget<Text>(find.text('+2'));
+    final chipContainer = tester.widget<Container>(
+      find
+          .ancestor(of: find.text('+2'), matching: find.byType(Container))
+          .first,
+    );
+    final decoration = chipContainer.decoration! as ShapeDecoration;
+    expect(decoration.color!, chip);
+    expect(
+      foregroundContrast(counter.style!.color!, decoration.color!),
+      greaterThanOrEqualTo(4.5),
+      reason: 'the counter must stay legible on the chip it is painted on',
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the group count chip keeps AA on its own tone fill', (

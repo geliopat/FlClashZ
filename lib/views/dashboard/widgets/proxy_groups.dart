@@ -174,16 +174,18 @@ class _GroupsEmpty extends ConsumerWidget {
         children: [
           ShapeBadge(
             shape: MaterialShapes.cookie9Sided,
-            color: DashboardColors.of(context).tone,
+            // A badge is a chip, so it carries the inset tone: rows keep the flat
+            // block tone, and only surfaces drawn inside a row step down a level.
+            color: DashboardColors.of(context).tone2,
             size: 64,
             child: GlyphIcon(
               AppGlyphs.layers,
               size: 26,
-              // The glyph is painted on the block tone rather than on the card
-              // surface, so its ink is resolved against that fill.
+              // The glyph is painted on that chip fill, so its ink is resolved
+              // against it rather than against the card behind it.
               color: readableForeground(
                 colorScheme.onSurfaceVariant,
-                DashboardColors.of(context).tone,
+                DashboardColors.of(context).tone2,
               ),
             ),
           ),
@@ -393,7 +395,7 @@ class _IconStack extends StatelessWidget {
                 width: size,
                 height: size,
                 decoration: ShapeDecoration(
-                  color: DashboardColors.of(context).tone,
+                  color: DashboardColors.of(context).tone2,
                   shape: AppShape.all(DashboardCorner.badge).copyWith(
                     side: BorderSide(
                       color: ring,
@@ -408,12 +410,12 @@ class _IconStack extends StatelessWidget {
                     style: AppTextStyle.caption1
                         .of(context, emphasized: true)
                         .toTabular
-                        // The counter is painted on the same block tone as the
-                        // badge above, so its ink resolves against that fill.
+                        // The counter sits on the same chip fill as the badge
+                        // above, so its ink resolves against that inset tone.
                         .copyWith(
                           color: readableForeground(
                             context.colorScheme.onSurfaceVariant,
-                            DashboardColors.of(context).tone,
+                            DashboardColors.of(context).tone2,
                           ),
                         ),
                   ),

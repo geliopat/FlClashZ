@@ -242,6 +242,7 @@ on:
       - 'lib/models/additional_mihomo_settings.dart'
       - 'test/models/additional_mihomo_settings_test.dart'
       - 'test/common/task_tun_override_test.dart'
+      - 'lib/views/dashboard/widgets/proxy_groups.dart'
   pull_request:
     branches: [develop]
     paths:
@@ -422,6 +423,7 @@ on:
       - 'lib/models/additional_mihomo_settings.dart'
       - 'test/models/additional_mihomo_settings_test.dart'
       - 'test/common/task_tun_override_test.dart'
+      - 'lib/views/dashboard/widgets/proxy_groups.dart'
 
 permissions:
   contents: read
@@ -770,7 +772,7 @@ jobs:
         run: flutter test --timeout 2m test/views/dashboard/layout_test.dart
 
       - name: Analyze the dashboard widgets this change touches
-        run: dart analyze lib/views/dashboard/widgets/zapret_strategy_sheet.dart lib/views/dashboard/widgets/memory_info.dart lib/views/dashboard/widgets/profile_detail.dart
+        run: dart analyze lib/views/dashboard/widgets/zapret_strategy_sheet.dart lib/views/dashboard/widgets/memory_info.dart lib/views/dashboard/widgets/profile_detail.dart lib/views/dashboard/widgets/proxy_groups.dart lib/views/dashboard/widgets/connections_table.dart lib/views/dashboard/widgets/server_location.dart test/views/dashboard/proxy_groups_card_test.dart
   settings-recovery-regressions:
     if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[settings-recovery]') }}
     name: Settings persistence, migration and recovery regressions
