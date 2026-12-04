@@ -43,18 +43,18 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(PageTitleTabs), findsNothing);
+
+    // Only the shared diagnostics actions stay in the toolbar, in this order.
     final toolbarLabels = [
-      'Watchdog Mihomo',
-      'Watchdog Zapret',
-      'Reinstall Helper',
       'Run diagnostics',
-      'Save diagnostic report',
+      'Copy report',
+      'Open logs folder',
     ];
     final toolbarRects = [
       for (final label in toolbarLabels)
         tester.getRect(find.byTooltip(label)),
     ];
-    expect(toolbarRects, hasLength(5));
+    expect(toolbarRects, hasLength(3));
     for (var index = 1; index < toolbarRects.length; index++) {
       expect(toolbarRects[index].top, closeTo(toolbarRects.first.top, 2));
       expect(
@@ -68,8 +68,28 @@ void main() {
         tester.view.physicalSize.width / tester.view.devicePixelRatio,
       ),
     );
+
     final results = tester.getTopLeft(find.text('Results'));
     expect(results.dy, greaterThan(toolbarRects.first.bottom));
+
+    // The service controls are full rows in the list above the results, not
+    // compact toolbar icons, and they keep one label per control.
+    final listControls = [
+      'Watchdog Mihomo',
+      'Watchdog Zapret',
+      'Reinstall Helper',
+      'Save diagnostic report',
+    ];
+    for (final control in listControls) {
+      expect(find.text(control), findsOneWidget);
+      expect(tester.getTopLeft(find.text(control)).dy, lessThan(results.dy));
+      expect(find.byTooltip(control), findsNothing);
+    }
+
+    // The retired duplicate rows are gone: the log folder and the report copy
+    // exist only once, in the toolbar.
+    expect(find.text('Application journal'), findsNothing);
+    expect(find.text('Copy report'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

@@ -123,31 +123,6 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
       isLoading: diagnostics.isRunning,
       actions: [
         IconButton(
-          tooltip: 'Watchdog Mihomo',
-          onPressed: () => ref
-              .read(mihomoWatchdogProvider.notifier)
-              .setEnabled(!mihomoWatchdog),
-          icon: GlyphIcon(
-            mihomoWatchdog ? AppGlyphs.eye : AppGlyphs.eyeOff,
-          ),
-        ),
-        IconButton(
-          tooltip: 'Watchdog Zapret',
-          onPressed: zapret.busy
-              ? null
-              : () => ref
-                  .read(zapretControllerProvider.notifier)
-                  .setWatchdog(!zapret.watchdog),
-          icon: GlyphIcon(zapret.watchdog ? AppGlyphs.eye : AppGlyphs.eyeOff),
-        ),
-        IconButton(
-          tooltip: l.forkReinstallHelper,
-          onPressed: zapret.busy || helperReinstalling
-              ? null
-              : _updateHelperService,
-          icon: const GlyphIcon(AppGlyphs.vpn),
-        ),
-        IconButton(
           tooltip: l.forkRunDiagnostics,
           onPressed: diagnostics.isRunning
               ? null
@@ -155,11 +130,17 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
           icon: const GlyphIcon(AppGlyphs.playCircle),
         ),
         IconButton(
-          tooltip: l.forkSaveDiagnosticReport,
+          tooltip: l.forkCopyReport,
           onPressed: diagnostics.isRunning || diagnostics.results.isEmpty
               ? null
-              : _saveReport,
-          icon: const GlyphIcon(AppGlyphs.download),
+              : _copyReport,
+          icon: const GlyphIcon(AppGlyphs.copy),
+        ),
+        IconButton(
+          tooltip: l.openLogsFolder,
+          onPressed: () async =>
+              system.openDirectory(await appFileLogger.directoryPath),
+          icon: const GlyphIcon(AppGlyphs.openExternal),
         ),
       ],
       body: ListView(
@@ -169,25 +150,46 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
         ),
         children: [
           generateSection(
-            title: l.forkResults,
             items: [
               ListItem(
-                title: Text(
-                  Localizations.localeOf(context).languageCode == 'ru'
-                      ? 'Журнал приложения'
-                      : 'Application journal',
+                title: const Text('Watchdog Mihomo'),
+                leading: GlyphIcon(
+                  mihomoWatchdog ? AppGlyphs.eye : AppGlyphs.eyeOff,
                 ),
-                leading: const GlyphIcon(AppGlyphs.openExternal),
-                onTap: () async =>
-                    system.openDirectory(await appFileLogger.directoryPath),
+                onTap: () => ref
+                    .read(mihomoWatchdogProvider.notifier)
+                    .setEnabled(!mihomoWatchdog),
               ),
               ListItem(
-                title: Text(l.forkCopyReport),
-                leading: const GlyphIcon(AppGlyphs.copy),
-                onTap: diagnostics.results.isEmpty || diagnostics.isRunning
+                title: const Text('Watchdog Zapret'),
+                leading: GlyphIcon(
+                  zapret.watchdog ? AppGlyphs.eye : AppGlyphs.eyeOff,
+                ),
+                onTap: zapret.busy
                     ? null
-                    : _copyReport,
+                    : () => ref
+                        .read(zapretControllerProvider.notifier)
+                        .setWatchdog(!zapret.watchdog),
               ),
+              ListItem(
+                title: Text(l.forkReinstallHelper),
+                leading: const GlyphIcon(AppGlyphs.vpn),
+                onTap: zapret.busy || helperReinstalling
+                    ? null
+                    : _updateHelperService,
+              ),
+              ListItem(
+                title: Text(l.forkSaveDiagnosticReport),
+                leading: const GlyphIcon(AppGlyphs.download),
+                onTap: diagnostics.isRunning || diagnostics.results.isEmpty
+                    ? null
+                    : _saveReport,
+              ),
+            ],
+          ),
+          generateSection(
+            title: l.forkResults,
+            items: [
               if (diagnostics.observedAt != null)
                 ListItem(
                   title: Text(
