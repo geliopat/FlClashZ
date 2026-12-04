@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/config/override.dart';
@@ -38,7 +39,7 @@ class AdditionalMihomoEditor {
   final int profileId;
   final AdditionalMihomoSection section;
 
-  String description(String path, bool ru) => switch (path) {
+  String description(String path, bool ru, AppLocalizations l) => switch (path) {
     'geodata-mode' => ru ? 'Использовать базы DAT вместо MMDB' : 'Use DAT databases instead of MMDB',
     'profile.store-fake-ip' => ru ? 'Сохранять Fake IP между перезапусками' : 'Retain fake IP mappings across restarts',
     'geosite-matcher' => ru ? 'Алгоритм сопоставления доменов' : 'Domain matching algorithm',
@@ -54,6 +55,7 @@ class AdditionalMihomoEditor {
     'tun.loopback-address' => ru ? 'Адреса loopback для TUN' : 'TUN loopback addresses',
     'tun.endpoint-independent-nat' => ru ? 'NAT UDP независимо от адреса назначения' : 'Endpoint-independent UDP NAT',
     'tun.icmp-timeout' => ru ? 'Время ожидания ICMP' : 'ICMP timeout',
+    'tun.dns-mode' => l.dnsMode,
     _ => path,
   };
 
@@ -228,7 +230,7 @@ class AdditionalMihomoEditor {
           final row = ListItem(
             leading: const GlyphIcon(AppGlyphs.sliders),
             title: Text(path),
-            subtitle: Text(description(path, ru)),
+            subtitle: Text(description(path, ru, context.appLocalizations)),
             trailing: SettingValue(value: value, label: label),
             onTap: source.present && !owned
                 ? () => _takeOver(context, ref, path)

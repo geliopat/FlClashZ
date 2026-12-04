@@ -513,7 +513,7 @@ class TunSection extends ConsumerWidget {
     final extraEntries = {
       if (additional != null && additionalState != null)
         for (final path in additionalState.absent)
-          path: additional.description(path, ru),
+          path: additional.description(path, ru, appLocalizations),
     };
     void handleAdd() => showOverrideAddSheet(context, ref, spec,
       alreadyDisplayed: {if (defaultHijackVisible) TunOverrideKey.dnsHijack},
