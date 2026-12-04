@@ -57,6 +57,11 @@ class _LogsViewState extends ConsumerState<LogsView>
   bool _pageActive = true;
   bool? _sectionActive;
   LogLevel? _level;
+  // The end anchor only pays off while the list is longer than the viewport;
+  // a shorter list would otherwise hang at the trailing edge and leave the whole
+  // body above it empty. Sibling record lists (requests, DNS queries) already
+  // hug their content, so this page follows the same rule once measured.
+  bool _overflows = true;
   static const _levels = <LogLevel?>[null, LogLevel.info, LogLevel.warning, LogLevel.error, LogLevel.debug];
 
   List<Log> _visibleLogs(LogsState state) => _level == null
@@ -104,6 +109,13 @@ class _LogsViewState extends ConsumerState<LogsView>
         if (mounted && _pageActive) updateLogsThrottler();
       });
     }
+  }
+
+  bool _handleMetrics(ScrollMetricsNotification message) {
+    final overflows = message.metrics.maxScrollExtent > 1;
+    if (overflows == _overflows) return false;
+    setState(() => _overflows = overflows);
+    return false;
   }
 
   List<IconButtonData> _buildActions() {
@@ -206,7 +218,10 @@ class _LogsViewState extends ConsumerState<LogsView>
       body: ValueListenableBuilder<LogsState>(
         valueListenable: _listController,
         builder: (context, state, _) {
-          final logs = _visibleLogs(state);
+          final all = _visibleLogs(state);
+          // Same newest-first reading order either way: the reversed layout is
+          // only what makes end following possible once there is an end to follow.
+          final logs = _overflows ? all : all.reversed.toList(growable: false);
           return NullStatusSwitcher(
             isEmpty: logs.isEmpty,
             isSearching: state.isSearching,
@@ -233,28 +248,31 @@ class _LogsViewState extends ConsumerState<LogsView>
                   },
                   controller: _scrollController,
                   enable: state.autoScrollToEnd,
-                  child: SuperListView.separated(
-                    physics: _physics,
-                    reverse: true,
-                    shrinkWrap: false,
-                    controller: _scrollController,
-                    padding: EdgeInsets.only(
-                      top: context.contentTopPadding,
-                      bottom: 16 + context.bottomInset,
+                  child: NotificationListener<ScrollMetricsNotification>(
+                    onNotification: _handleMetrics,
+                    child: SuperListView.separated(
+                      physics: _physics,
+                      reverse: _overflows,
+                      shrinkWrap: false,
+                      controller: _scrollController,
+                      padding: EdgeInsets.only(
+                        top: context.contentTopPadding,
+                        bottom: 16 + context.bottomInset,
+                      ),
+                      itemCount: logs.length,
+                      extentEstimation: recordListExtentEstimation,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(height: recordListGap),
+                      itemBuilder: (_, index) {
+                        final log = logs[index];
+                        return LogItem(
+                          log: log,
+                          onClick: (value) {
+                            context.commonScaffoldState?.addKeyword(value);
+                          },
+                        );
+                      },
                     ),
-                    itemCount: logs.length,
-                    extentEstimation: recordListExtentEstimation,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: recordListGap),
-                    itemBuilder: (_, index) {
-                      final log = logs[index];
-                      return LogItem(
-                        log: log,
-                        onClick: (value) {
-                          context.commonScaffoldState?.addKeyword(value);
-                        },
-                      );
-                    },
                   ),
                 ),
               ),

@@ -246,9 +246,7 @@ void main() {
     });
   });
 
-  testWidgets('GEOMETRY: the Warnings tab and the first row it owns', (
-    tester,
-  ) async {
+  Future<void> pumpShortWarningTab(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1400, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -281,6 +279,12 @@ void main() {
     await tester.tap(find.text('Warnings'));
     await tester.pump(const Duration(milliseconds: 301));
     await tester.pumpAndSettle();
+  }
+
+  testWidgets('a log list shorter than the viewport is anchored to the top', (
+    tester,
+  ) async {
+    await pumpShortWarningTab(tester);
 
     final rows = find.byType(LogItem);
     expect(rows, findsNWidgets(3));
@@ -291,12 +295,39 @@ void main() {
     for (var index = 0; index < 3; index = index + 1) {
       final rect = tester.getRect(rows.at(index));
       if (rect.top < firstTop) firstTop = rect.top;
-      print('BAND row' + '$index' + ' top=${rect.top} bottom=${rect.bottom}');
+      print('SHORT row' + '$index' + ' top=${rect.top} bottom=${rect.bottom}');
     }
     print(
-      'BAND tabTop=${tab.top} tabBottom=${tab.bottom} '
-      'barTop=${bar.top} barBottom=${bar.bottom} firstTop=$firstTop',
+      'SHORT tabBottom=${tab.bottom} barBottom=${bar.bottom} firstTop=$firstTop',
     );
+
+    // Three rows fit the body, so the band of about 786px measured in the probe
+    // run must be gone: the list starts under the bar with only the shared gap.
     expect(firstTop - bar.bottom, lessThanOrEqualTo(24));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a log list longer than the viewport still follows its end', (
+    tester,
+  ) async {
+    await pumpLogsView(tester);
+
+    final rows = find.byType(LogItem);
+    final built = tester.count(rows);
+    expect(built, isGreaterThan(0));
+
+    final bar = tester.getRect(find.byType(AppBar));
+    var firstTop = double.maxFinite;
+    for (var index = 0; index < built; index = index + 1) {
+      final rect = tester.getRect(rows.at(index));
+      if (rect.top < firstTop) firstTop = rect.top;
+    }
+    print('LONG built=$built barBottom=${bar.bottom} firstTop=$firstTop');
+
+    // 200 rows overflow the body, so end following is still what runs, and the
+    // body stays filled rather than showing a band above the content.
+    expect(firstTop - bar.bottom, lessThanOrEqualTo(24));
+    expect(built, lessThan(logCount));
+    expect(tester.takeException(), isNull);
   });
 }
