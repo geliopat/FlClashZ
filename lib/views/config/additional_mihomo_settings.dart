@@ -92,8 +92,6 @@ class AdditionalMihomoEditor {
       if (selected != null && context.mounted) _save(ref, path, selected);
       return;
     }
-    if (path == 'geosite-matcher') {
-
     if (path == 'tun.dns-mode') {
       final selected = await showDialog<String>(context: context, builder: (ctx) =>
         SimpleDialog(title: Text(path), children: [
@@ -104,6 +102,8 @@ class AdditionalMihomoEditor {
       if (selected != null && context.mounted) _save(ref, path, selected);
       return;
     }
+
+    if (path == 'geosite-matcher') {
       final selected = await showDialog<String>(context: context, builder: (ctx) =>
         SimpleDialog(title: Text(path), children: [
           for (final option in ['succinct', 'mph'])
