@@ -155,7 +155,7 @@ void main() {
       return null;
     }
 
-    final GlyphIcon? markOf(String name) {
+    GlyphIcon? markOf(String name) {
       final row = rowNamed(name);
       if (row == null) return null;
       final leading = row.leading;
@@ -174,9 +174,9 @@ void main() {
     final passing = markOf('Network')!.color!;
     final failing = markOf('Helper / IPC')!.color!;
     final informational = markOf('TUN')!.color!;
-    expect(passing, not(equals(failing)));
-    expect(failing, not(equals(informational)));
-    expect(passing, not(equals(informational)));
+    expect(passing == failing, isFalse);
+    expect(failing == informational, isFalse);
+    expect(passing == informational, isFalse);
 
     // The meaning stays reachable for anyone who cannot read the shape.
     expect(find.byTooltip('Check failed'), findsOneWidget);

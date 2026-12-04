@@ -129,14 +129,14 @@ class AppDiagnosticsController extends Notifier<AppDiagnosticsState> {
 
     Future<void> check(
       String name,
-      Future<String> Function() task,
+      Future<DiagnosticResult> Function() task,
     ) async {
       if (!ref.mounted) return;
-      String result;
+      late DiagnosticResult result;
       try {
         result = await task();
       } catch (_) {
-        result = l.forkCheckFailed;
+        result = DiagnosticResult(DiagnosticTone.fail, l.forkCheckFailed);
       }
       if (!ref.mounted) return;
       state = state.copyWith(results: {...state.results, name: result});
@@ -144,6 +144,7 @@ class AppDiagnosticsController extends Notifier<AppDiagnosticsState> {
 
     final ok = l.forkPassed;
     final unavailable = l.forkUnavailable;
+    final gone = DiagnosticResult(DiagnosticTone.muted, unavailable);
     try {
       await check('Mihomo', () async {
         if (ref.read(coreStatusProvider) != CoreStatus.connected) {
