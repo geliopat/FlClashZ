@@ -245,4 +245,55 @@ void main() {
       expect(controller.value.logs, logs.sublist(30, 130));
     });
   });
+
+  testWidgets('GEOMETRY: the Warnings tab and the first row it owns', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1400, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    container = ProviderContainer();
+    addTearDown(container.dispose);
+    globalState.container = container;
+    container.read(logsProvider.notifier).value = FixedList<Log>(
+      3,
+      list: [
+        for (var i = 0; i < 3; i++)
+          Log(
+            logLevel: LogLevel.warning,
+            payload: '[TCP] dial Proxy 10.0.0.1:1 --> a.example:443 error: EOF',
+            dateTime: '2024-01-01 12:00:0$i',
+          ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: LogsView()),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 301));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Warnings'));
+    await tester.pump(const Duration(milliseconds: 301));
+    await tester.pumpAndSettle();
+
+    final rows = find.byType(LogItem);
+    expect(rows, findsNWidgets(3));
+
+    final tab = tester.getRect(find.text('Warnings'));
+    final bar = tester.getRect(find.byType(AppBar));
+    final first = tester.getRect(rows.first);
+    print(
+      'BAND tabTop=${tab.top} tabBottom=${tab.bottom} '
+      'barTop=${bar.top} barBottom=${bar.bottom} '
+      'firstTop=${first.top} firstBottom=${first.bottom} '
+      'gapTabToRow=${first.top - tab.bottom} gapBarToRow=${first.top - bar.bottom}',
+    );
+    expect(first.top - bar.bottom, lessThanOrEqualTo(24));
+  });
 }
