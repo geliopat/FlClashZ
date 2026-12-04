@@ -38,28 +38,31 @@ const _allowedSources = [
   'SizedBox',
 ];
 
-bool _isLetter(int code) =>
-    (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
+bool _isLetter(String char) =>
+    (char.compareTo('a') >= 0 && char.compareTo('z') <= 0) ||
+    (char.compareTo('A') >= 0 && char.compareTo('Z') <= 0);
 
-bool _isWordChar(int code) => _isLetter(code) || (code >= 48 && code <= 57);
+bool _isDigit(String char) => char.compareTo('0') >= 0 && char.compareTo('9') <= 0;
+
+bool _isWordChar(String char) => _isLetter(char) || _isDigit(char);
+
+String _char(String line, int index) => line.substring(index, index + 1);
 
 // The scanning below deliberately walks characters instead of using a pattern:
 // `icon:` is also a field name and a size in this codebase, so only an
 // argument that names a widget counts.
 String? _iconSourceAt(String line, int index) {
   if (!line.startsWith('icon: ', index)) return null;
-  if (index > 0) {
-    final before = line.codePointAt(index - 1)!;
-    if (_isWordChar(before) || before == 95) return null;
-  }
+  if (index > 0 && _isWordChar(_char(line, index - 1))) return null;
+  if (index > 0 && _char(line, index - 1) == '_') return null;
   var cursor = index + 6;
   if (line.startsWith('const ', cursor)) cursor += 6;
-  if (cursor >= line.length || !_isLetter(line.codePointAt(cursor)!)) return null;
-  if (line.codePointAt(cursor)! > 90) return null; // lower case: a field, not a widget
+  if (cursor >= line.length) return null;
+  if (!_isLetter(_char(line, cursor))) return null;
+  if (_isDigit(_char(line, cursor))) return null; // a field or a size, not a widget
   final start = cursor;
   while (cursor < line.length &&
-      (_isLetter(line.codePointAt(cursor)!) ||
-       line.codePointAt(cursor)! >= 48 && line.codePointAt(cursor)! <= 57)) {
+      (_isLetter(_char(line, cursor)) || _isDigit(_char(line, cursor)))) {
     cursor++;
   }
   return line.substring(start, cursor);
@@ -67,14 +70,11 @@ String? _iconSourceAt(String line, int index) {
 
 String? _foreignIconAt(String line, int index) {
   if (!line.startsWith('Icons.', index)) return null;
-  if (index > 0) {
-    final before = line.codePointAt(index - 1)!;
-    if (_isWordChar(before) || before == 95) return null;
-  }
+  if (index > 0 && _isWordChar(_char(line, index - 1))) return null;
+  if (index > 0 && _char(line, index - 1) == '_') return null;
   final after = index + 6;
   if (after >= line.length) return null;
-  final code = line.codePointAt(after)!;
-  if (code < 97 || code > 122) return null;
+  if (!_isLetter(_char(line, after))) return null;
   return line.substring(index, after + 1);
 }
 
