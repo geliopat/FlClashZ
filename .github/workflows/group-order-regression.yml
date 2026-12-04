@@ -244,6 +244,7 @@ on:
       - 'test/common/task_tun_override_test.dart'
       - 'lib/views/dashboard/widgets/proxy_groups.dart'
       - 'lib/views/dashboard/widgets/current_outbound.dart'
+      - 'test/lint/icon_language_test.dart'
   pull_request:
     branches: [develop]
     paths:
@@ -426,6 +427,7 @@ on:
       - 'test/common/task_tun_override_test.dart'
       - 'lib/views/dashboard/widgets/proxy_groups.dart'
       - 'lib/views/dashboard/widgets/current_outbound.dart'
+      - 'test/lint/icon_language_test.dart'
 
 permissions:
   contents: read
@@ -1032,6 +1034,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m test/views/dashboard/connections_table_test.dart --plain-name "dashboard stripes expose their actual fill to semantic text"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify one icon language across every surface people see
+        if: ${{ contains(github.event.head_commit.message, '[semantic-contrast]') }}
+        run: flutter test --timeout 2m test/lint/icon_language_test.dart
       - name: Verify traffic foregrounds on cards and compact blocks
         if: ${{ contains(github.event.head_commit.message, '[traffic-palette]') }}
         run: flutter test --timeout 2m test/views/traffic_palette_test.dart

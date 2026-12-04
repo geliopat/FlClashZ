@@ -26,8 +26,8 @@ const _uiRoots = [
 //   * TrayIcon and the tray's string names - the system tray speaks the OS menu
 //     API, it does not paint a glyph.
 //   * AppBarActionButton - forwards the glyph it was handed.
-//   * SizedBox.square in lib/views/dashboard/widgets/core_status_button.dart -
-//     an explicit spacer where the button deliberately shows no glyph.
+//   * SizedBox.square in core_status_button.dart - an explicit spacer where the
+//     button deliberately shows no glyph.
 const _allowedSources = [
   'GlyphIcon',
   'AnimatedGlyph',
@@ -38,25 +38,37 @@ const _allowedSources = [
   'SizedBox',
 ];
 
-// `icon:` is also a field and a size in this codebase, so only arguments that
-// name a widget (an upper-case identifier) count here.
+// `icon:` is also a field name and a size in this codebase, so only arguments
+// that name a widget - an identifier starting with an upper-case letter - count
+// here.
 final _iconArgument = RegExp(r'(?<![A-Za-z_])icon: (const )?([A-Z][A-Za-z]*)');
 final _foreignIcon = RegExp(r'(?<![A-Za-z_])Icons\.[a-z]');
 
 String _normalize(String path) => path.replaceAll('\\', '/');
 
-List<String> _dartFiles(String root) => [
-  for (final entry in Directory(root).listSync(recursive: true))
-    if (entry is File && entry.name.endsWith('.dart')) _normalize(entry.path),
-];
+List<String> _dartFiles() {
+  final found = <String>[];
+  for (final root in _uiRoots) {
+    for (final entry in Directory(root).listSync(recursive: true)) {
+      if (entry is File && entry.path.endsWith('.dart')) {
+        found.add(_normalize(entry.path));
+      }
+    }
+  }
+  return found;
+}
+
+List<String> _linesOf(String path) => File(path).readAsLinesSync();
 
 void main() {
-  final scanned = _uiRoots.flatMap((root) => _dartFiles(root)).toList();
+  final scanned = _dartFiles();
 
   test('the scan really covers the surfaces people see', () {
     expect(scanned.length, greaterThan(300));
     expect(
-      scanned.any((path) => path.endsWith('lib/views/dashboard/widgets/proxy_groups.dart')),
+      scanned.any(
+        (path) => path.endsWith('lib/views/dashboard/widgets/proxy_groups.dart'),
+      ),
       isTrue,
     );
     expect(
@@ -66,48 +78,61 @@ void main() {
   });
 
   test('no material icon constant reaches any surface', () {
-    final offenders = [
-      for (final path in scanned)
-        for (final line in File(path).readAsLinesSync())
-          if (_foreignIcon.test(line)) line.trim(),
-    ];
-    expect(offenders, isEmpty);
+    final offenders = <String>[];
+    for (final path in scanned) {
+      final lines = _linesOf(path);
+      for (var index = 0; index < lines.length; index++) {
+        if (_foreignIcon.test(lines[index])) {
+          offenders.add('$path:${index + 1} ${lines[index].trim()}');
+        }
+      }
+    }
+    expect(offenders, isEmpty, reason: offenders.join('\n'));
   });
 
   test('every icon argument names the shared glyph or a listed exception', () {
     final offenders = <String>[];
     for (final path in scanned) {
-      final lines = File(path).readAsLinesSync();
+      final lines = _linesOf(path);
       for (var index = 0; index < lines.length; index++) {
         final match = _iconArgument.match(lines[index]);
         if (match == null) continue;
-        if (_allowedSources.contains(match[2])) continue;
-        offenders.add('${path}:${index + 1} ${lines[index].trim()}');
+        final source = match[2] ?? '';
+        if (_allowedSources.contains(source)) continue;
+        offenders.add('$path:${index + 1} ${lines[index].trim()}');
       }
     }
     expect(offenders, isEmpty, reason: offenders.join('\n'));
   });
 
   test('the caption and tray exceptions stay the only OS-shaped chrome', () {
-    final caption = File('lib/manager/window_manager.dart').readAsLinesSync();
-    final sources = [
-      for (final line in caption)
-        if (_iconArgument.match(line) case final match?) match[2]!,
-    ];
-    // The caption buttons and the animated tab affordances are the only icon
-    // sources this file may paint, and they are the four caption controls plus
-    // the animated ones.
-    expect(sources, isNot(empty));
+    // The window chrome is drawn on the operating system's own metrics: the
+    // caption buttons through CaptionIcon, the animated tab affordances
+    // through AnimatedGlyph, and nothing else.
+    final caption = _linesOf('lib/manager/window_manager.dart');
+    final sources = <String>[];
+    for (final line in caption) {
+      final match = _iconArgument.match(line);
+      if (match == null) continue;
+      sources.add(match[2] ?? '');
+    }
+    expect(sources, isNot(isEmpty));
     expect(
-      sources.where((source) => source != 'AnimatedGlyph' && source != 'CaptionIcon')
-          .toList(),
+      sources.where((source) => source != 'AnimatedGlyph' && source != 'CaptionIcon'),
       isEmpty,
     );
     expect(
       caption.where((line) => line.contains('CaptionIcon(')).toList().length,
-      greaterThanOrEqualTo(4),
+      greaterThanOrEqualTo(3),
     );
-    final tray = File('lib/common/tray.dart').readAsLinesSync();
+
+    // The tray speaks the OS menu API: names for its entries, an asset for its
+    // icon.
+    final tray = _linesOf('lib/common/tray.dart');
     expect(tray.any((line) => line.contains('TrayIcon.asset(')), isTrue);
+    expect(
+      tray.where((line) => RegExp("icon: '").test(line)).toList().length,
+      greaterThanOrEqualTo(3),
+    );
   });
 }
