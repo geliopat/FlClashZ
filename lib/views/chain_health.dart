@@ -165,6 +165,7 @@ class _ChainHealthViewState extends ConsumerState<ChainHealthView> {
           if (index == 0) {
             return generateSection(items: [
               ListItem(
+                leading: const GlyphIcon(AppGlyphs.refresh),
                 title: Text(_tr('Обновить список и результаты', 'Refresh owners and results')),
                 subtitle: Text(_error ?? (_available
                     ? _tr('Проверка по HTTPS 204 через выбранный каскад. Один выходной узел на группу; только новые TCP-соединения.',
@@ -174,7 +175,9 @@ class _ChainHealthViewState extends ConsumerState<ChainHealthView> {
                 onTap: connected && !_busy ? () => _refresh() : null,
               ),
               if (_available && owners.isEmpty)
-                ListItem(title: Text(_tr('Нет подходящих каскадов', 'No eligible cascades')),
+                ListItem(
+                  leading: const GlyphIcon(AppGlyphs.info),
+                  title: Text(_tr('Нет подходящих каскадов', 'No eligible cascades')),
                     subtitle: Text(_tr('Ядро не сообщило о поддерживаемых цепочках для этого выбора.',
                         'The core reported no supported chains for this selection.'))) ,
             ]);
@@ -183,6 +186,7 @@ class _ChainHealthViewState extends ConsumerState<ChainHealthView> {
           final job = _jobFor(owner['group'] as String);
           final active = (job?['owner'] as Map?)?['identity'] == owner['identity'];
           return ListItem(
+            leading: const GlyphIcon(AppGlyphs.layers),
             title: Text('${owner['name']}'),
             subtitle: Text('${owner['group']}${(owner['provider'] as String).isEmpty ? '' : ' · ${owner['provider']}'}'
                 '${active && job != null ? '\n${_results(job)}' : job != null ? '\n${_tr('Занято другим выходом', 'Another owner is active')}' : ''}'),

@@ -4,6 +4,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/config/override.dart';
 import 'package:fl_clash/widgets/widgets.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -200,7 +201,9 @@ class AdditionalMihomoEditor {
   List<Widget> rows(BuildContext context, WidgetRef ref, AdditionalMihomoSnapshot state) {
     final ru = Localizations.localeOf(context).languageCode == 'ru';
     if (state.invalid) {
-      return [ListItem(title: Text(ru
+      return [ListItem(
+        leading: const GlyphIcon(AppGlyphs.warning),
+        title: Text(ru
           ? 'Сохранённые переопределения не прочитаны. Данные сохранены.'
           : 'Saved overrides could not be read. Data has been retained.'))];
     }
@@ -212,6 +215,7 @@ class AdditionalMihomoEditor {
           final value = owned ? state.local[path] : source.value;
           final label = inheritedOverrideValueLabel(value, russian: ru);
           final row = ListItem(
+            leading: const GlyphIcon(AppGlyphs.sliders),
             title: Text(path),
             subtitle: Text(description(path, ru)),
             trailing: SettingValue(value: value, label: label),
@@ -242,9 +246,13 @@ class AdditionalMihomoEditor {
           generateSection(items: [
             ...rows(context, ref, state),
             if (state.sourcePending)
-              ListItem(title: Text(ru ? 'Параметры подписки пока недоступны' : 'Subscription settings are not available yet')),
+              ListItem(
+                leading: const GlyphIcon(AppGlyphs.info),
+                title: Text(ru ? 'Параметры подписки пока недоступны' : 'Subscription settings are not available yet')),
             if (!state.invalid && state.absent.isNotEmpty)
-              ListItem(title: Text(ru ? 'Добавить параметр' : 'Add parameter'),
+              ListItem(
+                leading: const GlyphIcon(AppGlyphs.add),
+                title: Text(ru ? 'Добавить параметр' : 'Add parameter'),
                 onTap: () async {
                   final selected = await showDialog<String>(context: context, builder: (ctx) => SimpleDialog(
                     title: Text(ru ? 'Добавить параметр' : 'Add parameter'),
