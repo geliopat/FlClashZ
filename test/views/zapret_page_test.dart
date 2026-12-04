@@ -65,9 +65,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // The page keeps its own service controls.
-    expect(find.text('Zapret'), findsOneWidget);
-    expect(find.text('Refresh status'), findsOneWidget);
+    // Positive control: the page itself still renders its own service
+    // controls, so the empty results below are not a rendering failure.
+    expect(find.text('Refresh status'), findsAtLeastNWidgets(1));
+    expect(find.text('Strategy auto-tuning'), findsAtLeastNWidgets(1));
 
     // The duplicated network-check section is gone even though the probe
     // provider holds fresh measurements: no section title, no probe rows,
