@@ -658,7 +658,7 @@ void main() {
       card: const CompactServerGroupsCard(),
     );
 
-    final surface = tester.element(find.byType(ButtonMaterialSurface));
+    final surface = tester.element(find.byType(ButtonMaterialSurface).first);
     final row = DashboardColors.of(surface).tone;
     final chip = DashboardColors.of(surface).tone2;
     expect(row, isNot(chip), reason: 'the two surfaces must stay distinguishable');
