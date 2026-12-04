@@ -3,6 +3,8 @@ name: Focused Windows UI regressions
 # The [flowseal2] push job validates packaging without building or testing the core.
 # The [startup] push job disables setup/rust_api native assets in its CI-only pubspec.
 # The [speed-first-load] push job checks persisted settings readiness and synchronous cancellation without native assets.
+# The [dashboard-adaptive] push job runs test/views/dashboard/layout_test.dart with native assets disabled.
+# The [settings-ownership] push job covers settings navigation ownership, including the retired separate TUN entry.
 
 on:
   workflow_dispatch:
