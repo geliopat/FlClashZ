@@ -595,7 +595,10 @@ class _Source extends StatelessWidget {
               letter,
               style: AppTextStyle.caption2
                   .of(context, emphasized: true)
-                  .copyWith(color: context.colorScheme.onSurfaceVariant),
+                  .copyWith(color: readableForeground(
+                      context.colorScheme.onSurfaceVariant,
+                      DashboardColors.of(context).tone2,
+                    ))
             ),
           ),
         ),

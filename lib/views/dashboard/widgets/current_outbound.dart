@@ -10,6 +10,7 @@ import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/probe_start_hold.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
@@ -616,7 +617,7 @@ class _CountryBadgeState extends State<CountryBadge>
     final codeStyle = AppTextStyle.footnote
         .of(context, emphasized: true)
         .copyWith(
-          color: foreground,
+          color: readableForeground(foreground, color),
           letterSpacing: 0.04 * AppTextStyle.footnote.size,
         );
     final badge = AnimatedBuilder(
@@ -633,7 +634,7 @@ class _CountryBadgeState extends State<CountryBadge>
       child: flag != null
           ? null
           : code == null || code.isEmpty
-          ? GlyphIcon(AppGlyphs.globe, size: size * 0.42, color: foreground)
+          ? GlyphIcon(AppGlyphs.globe, size: size * 0.42, color: readableForeground(foreground, color))
           : Text(code.toUpperCase(), maxLines: 1, style: codeStyle),
     );
     if (onRefresh == null) {
@@ -754,7 +755,9 @@ class _StartToggleState extends ConsumerState<_StartToggle>
     final fill = enabled
         ? colorScheme.primary
         : DashboardColors.of(context).tone2;
-    final ink = enabled ? colorScheme.onPrimary : colorScheme.onSurfaceVariant;
+    final ink = enabled
+        ? colorScheme.onPrimary
+        : readableForeground(colorScheme.onSurfaceVariant, fill);
     final tooltip = widget.suspended
         ? appLocalizations.suspended
         : widget.running
