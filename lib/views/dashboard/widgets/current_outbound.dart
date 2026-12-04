@@ -714,7 +714,6 @@ class _StartToggleState extends ConsumerState<_StartToggle>
     reverseCurve: Curves.easeInCubic,
   );
   var _hovered = false;
-  var _pressed = false;
   var _focused = false;
 
   /// The M3 state layer, painted inside the shape: the card's decoration
@@ -777,7 +776,6 @@ class _StartToggleState extends ConsumerState<_StartToggle>
             mouseCursor: clickableCursor,
             onTap: enabled ? _toggle : null,
             onHover: (value) => setState(() => _hovered = value),
-            onHighlightChanged: (value) => setState(() => _pressed = value),
             onFocusChange: (value) => setState(() => _focused = value),
             overlayColor: const WidgetStatePropertyAll(Colors.transparent),
             splashFactory: NoSplash.splashFactory,
@@ -913,22 +911,3 @@ class _MorphPainter extends CustomPainter {
       oldDelegate.ring != ring;
 }
 
-class _MorphClipper extends CustomClipper<Path> {
-  const _MorphClipper(this.progress);
-
-  final double progress;
-
-  @override
-  Path getClip(Size size) {
-    final transform =
-        Matrix4.translationValues(size.width / 2, size.height / 2, 0)
-          ..rotateZ(_morphTurn(progress))
-          ..scaleByDouble(size.width, size.height, 1, 1)
-          ..translateByDouble(-0.5, -0.5, 0, 1);
-    return _morphPath(progress).transform(transform.storage);
-  }
-
-  @override
-  bool shouldReclip(_MorphClipper oldClipper) =>
-      oldClipper.progress != progress;
-}

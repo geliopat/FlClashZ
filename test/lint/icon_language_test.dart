@@ -38,11 +38,45 @@ const _allowedSources = [
   'SizedBox',
 ];
 
-// `icon:` is also a field name and a size in this codebase, so only arguments
-// that name a widget - an identifier starting with an upper-case letter - count
-// here.
-final _iconArgument = RegExp(r'(?<![A-Za-z_])icon: (const )?([A-Z][A-Za-z]*)');
-final _foreignIcon = RegExp(r'(?<![A-Za-z_])Icons\.[a-z]');
+bool _isLetter(int code) =>
+    (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
+
+bool _isWordChar(int code) => _isLetter(code) || (code >= 48 && code <= 57);
+
+// The scanning below deliberately walks characters instead of using a pattern:
+// `icon:` is also a field name and a size in this codebase, so only an
+// argument that names a widget counts.
+String? _iconSourceAt(String line, int index) {
+  if (!line.startsWith('icon: ', index)) return null;
+  if (index > 0) {
+    final before = line.codePointAt(index - 1)!;
+    if (_isWordChar(before) || before == 95) return null;
+  }
+  var cursor = index + 6;
+  if (line.startsWith('const ', cursor)) cursor += 6;
+  if (cursor >= line.length || !_isLetter(line.codePointAt(cursor)!)) return null;
+  if (line.codePointAt(cursor)! > 90) return null; // lower case: a field, not a widget
+  final start = cursor;
+  while (cursor < line.length &&
+      (_isLetter(line.codePointAt(cursor)!) ||
+       line.codePointAt(cursor)! >= 48 && line.codePointAt(cursor)! <= 57)) {
+    cursor++;
+  }
+  return line.substring(start, cursor);
+}
+
+String? _foreignIconAt(String line, int index) {
+  if (!line.startsWith('Icons.', index)) return null;
+  if (index > 0) {
+    final before = line.codePointAt(index - 1)!;
+    if (_isWordChar(before) || before == 95) return null;
+  }
+  final after = index + 6;
+  if (after >= line.length) return null;
+  final code = line.codePointAt(after)!;
+  if (code < 97 || code > 122) return null;
+  return line.substring(index, after + 1);
+}
 
 String _normalize(String path) => path.replaceAll('\\', '/');
 
@@ -66,15 +100,10 @@ void main() {
   test('the scan really covers the surfaces people see', () {
     expect(scanned.length, greaterThan(300));
     expect(
-      scanned.any(
-        (path) => path.endsWith('lib/views/dashboard/widgets/proxy_groups.dart'),
-      ),
+      scanned.any((path) => path.endsWith('lib/views/dashboard/widgets/proxy_groups.dart')),
       isTrue,
     );
-    expect(
-      scanned.any((path) => path.endsWith('lib/ui/title_tabs.dart')),
-      isTrue,
-    );
+    expect(scanned.any((path) => path.endsWith('lib/ui/title_tabs.dart')), isTrue);
   });
 
   test('no material icon constant reaches any surface', () {
@@ -82,8 +111,13 @@ void main() {
     for (final path in scanned) {
       final lines = _linesOf(path);
       for (var index = 0; index < lines.length; index++) {
-        if (_foreignIcon.test(lines[index])) {
-          offenders.add('$path:${index + 1} ${lines[index].trim()}');
+        var cursor = lines[index].indexOf('Icons.');
+        while (cursor >= 0) {
+          if (_foreignIconAt(lines[index], cursor) != null) {
+            offenders.add('${path}:${index + 1} ${lines[index].trim()}');
+            break;
+          }
+          cursor = lines[index].indexOf('Icons.', cursor + 1);
         }
       }
     }
@@ -95,11 +129,14 @@ void main() {
     for (final path in scanned) {
       final lines = _linesOf(path);
       for (var index = 0; index < lines.length; index++) {
-        final match = _iconArgument.match(lines[index]);
-        if (match == null) continue;
-        final source = match[2] ?? '';
-        if (_allowedSources.contains(source)) continue;
-        offenders.add('$path:${index + 1} ${lines[index].trim()}');
+        var cursor = lines[index].indexOf('icon: ');
+        while (cursor >= 0) {
+          final source = _iconSourceAt(lines[index], cursor);
+          if (source != null && !_allowedSources.contains(source)) {
+            offenders.add('${path}:${index + 1} ${lines[index].trim()}');
+          }
+          cursor = lines[index].indexOf('icon: ', cursor + 1);
+        }
       }
     }
     expect(offenders, isEmpty, reason: offenders.join('\n'));
@@ -112,11 +149,14 @@ void main() {
     final caption = _linesOf('lib/manager/window_manager.dart');
     final sources = <String>[];
     for (final line in caption) {
-      final match = _iconArgument.match(line);
-      if (match == null) continue;
-      sources.add(match[2] ?? '');
+      var cursor = line.indexOf('icon: ');
+      while (cursor >= 0) {
+        final source = _iconSourceAt(line, cursor);
+        if (source != null) sources.add(source);
+        cursor = line.indexOf('icon: ', cursor + 1);
+      }
     }
-    expect(sources, isNot(isEmpty));
+    expect(sources.isEmpty, isFalse);
     expect(
       sources.where((source) => source != 'AnimatedGlyph' && source != 'CaptionIcon'),
       isEmpty,
@@ -131,7 +171,7 @@ void main() {
     final tray = _linesOf('lib/common/tray.dart');
     expect(tray.any((line) => line.contains('TrayIcon.asset(')), isTrue);
     expect(
-      tray.where((line) => RegExp("icon: '").test(line)).toList().length,
+      tray.where((line) => line.contains("icon: '")).toList().length,
       greaterThanOrEqualTo(3),
     );
   });
