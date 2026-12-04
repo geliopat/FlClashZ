@@ -622,7 +622,7 @@ jobs:
       - name: Verify settings navigation owns one entry per subsystem with TUN inside the network screen
         run: flutter test --timeout 2m test/views/settings_navigation_ownership_test.dart
       - name: Analyze the settings screens this change touches
-        run: dart analyze lib/views/config/smart_hosts.dart test/views/hosts_settings_test.dart
+        run: dart analyze lib/views/config/smart_hosts.dart lib/views/config/general.dart lib/views/config/on_demand.dart lib/views/config/network.dart lib/views/config/network_tests.dart test/views/hosts_settings_test.dart
 
   component-update-regressions:
     if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[component-updates]') }}

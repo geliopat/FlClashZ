@@ -306,6 +306,7 @@ class LoopbackItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListItem(
+      leading: const GlyphIcon(AppGlyphs.lockOpen),
       title: Text(context.appLocalizations.loopback),
       onTap: () {
         windows?.runas(

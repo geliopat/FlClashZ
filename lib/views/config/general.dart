@@ -27,6 +27,7 @@ class LogLevelItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     return ConfigOptionsItem<LogLevel>(
+      leading: const GlyphIcon(AppGlyphs.logs),
       title: (l) => l.logLevel,
       managedKey: 'clash.log-level',
       options: LogLevel.values,
@@ -50,6 +51,7 @@ class TestUrlItem extends ConsumerWidget {
     final chosen = delayTestPresets.entries
         .where((entry) => entry.value == url).firstOrNull?.key ?? 'custom';
     return ListItem<String>.options(
+      leading: const GlyphIcon(AppGlyphs.link),
       title: Text(l.testUrl),
       subtitle: Text(url),
       options: choices,
@@ -70,6 +72,7 @@ class CustomDelayUrlItem extends ConsumerWidget {
     final l = context.appLocalizations;
     final url = ref.watch(appSettingProvider.select((state) => state.testUrl));
     return ListItem.input(
+      leading: const GlyphIcon(AppGlyphs.edit),
       title: Text('${l.testUrl} · ${l.custom}'),
       subtitle: Text(url),
       resetValue: defaultTestUrl,
@@ -98,6 +101,7 @@ class SpeedTestUrlItem extends ConsumerWidget {
     final settings = ref.watch(speedTestSettingsProvider);
     final action = ref.read(speedTestSettingsProvider.notifier);
     return ListItem<SpeedTestService>.options(
+      leading: const GlyphIcon(AppGlyphs.speed),
       title: Text(l.forkSpeedTestUrl),
       subtitle: Text(l.forkDirectYandex),
       options: const [SpeedTestService.cloudflare, SpeedTestService.cachefly, SpeedTestService.custom],
@@ -124,6 +128,7 @@ class CustomSpeedUrlItem extends ConsumerWidget {
     final value = upload ? settings.uploadUrl : settings.downloadUrl;
     final title = upload ? l.forkSpeedUploadUrl : l.forkSpeedDownloadUrl;
     return ListItem.input(
+      leading: GlyphIcon(upload ? AppGlyphs.upload : AppGlyphs.download),
       title: Text(title),
       subtitle: Text(value),
       dialogTitle: title,
@@ -149,6 +154,7 @@ class DelayTestTimeoutItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     return ConfigOptionsItem<int>(
+      leading: const GlyphIcon(AppGlyphs.latency),
       title: (l) => l.delayTestTimeout,
       options: delayTestTimeoutOptions,
       textBuilder: (value) => '$value ms',
@@ -177,6 +183,7 @@ class PortItem extends ConsumerWidget {
       patchClashConfigProvider.select((state) => state.mixedPort),
     );
     return ListItem(
+      leading: const GlyphIcon(AppGlyphs.target),
       title: Text(appLocalizations.port),
       subtitle: Text('$mixedPort'),
       onTap: () {
@@ -196,6 +203,7 @@ class HostsItem extends ConsumerWidget {
       patchClashConfigProvider.select((state) => state.hosts),
     );
     return ListItem.open(
+      leading: const GlyphIcon(AppGlyphs.link),
       title: const Text('Hosts'),
       subtitle: Text(
         hosts.isEmpty
@@ -228,6 +236,7 @@ class AuthenticationItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     return ConfigToggleItem(
+      leading: const GlyphIcon(AppGlyphs.lock),
       title: (l) => l.authentication,
       managedKey: 'clash.authentication',
       selector: networkSettingProvider.select(
@@ -254,6 +263,7 @@ class AuthenticationAccountItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     return ConfigTextItem(
+      leading: const GlyphIcon(AppGlyphs.account),
       title: (l) => l.account,
       maxLength: TextInputLimits.userName,
       managedKey: 'clash.authentication',
@@ -276,6 +286,7 @@ class AuthenticationPasswordItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     return ConfigTextItem(
+      leading: const GlyphIcon(AppGlyphs.key),
       title: (l) => l.password,
       maxLength: TextInputLimits.password,
       managedKey: 'clash.authentication',
@@ -296,6 +307,7 @@ class ExternalControllerSecretItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     return ConfigTextItem(
+      leading: const GlyphIcon(AppGlyphs.devices),
       title: (l) => l.externalControllerSecret,
       managedKey: 'clash.secret',
       maxLength: TextInputLimits.password,
@@ -519,12 +531,14 @@ class ResetAppItem extends ConsumerWidget {
 
 ConfigToggleItem _clashToggle({
   required ConfigLabel title,
+    Widget? leading,
   required bool Function(PatchClashConfig state) select,
   required PatchClashConfig Function(PatchClashConfig state, bool value) update,
   String? managedKey,
 }) {
   return ConfigToggleItem(
     title: title,
+      leading: leading,
     managedKey: managedKey,
     selector: patchClashConfigProvider.select(select),
     onChanged: (ref, value) => ref
@@ -535,12 +549,14 @@ ConfigToggleItem _clashToggle({
 
 ConfigToggleItem _appSettingToggle({
   required ConfigLabel title,
+    Widget? leading,
   required bool Function(AppSettingProps state) select,
   required AppSettingProps Function(AppSettingProps state, bool value) update,
   String? managedKey,
 }) {
   return ConfigToggleItem(
     title: title,
+      leading: leading,
     managedKey: managedKey,
     selector: appSettingProvider.select(select),
     onChanged: (ref, value) => ref
@@ -567,12 +583,14 @@ class ProviderModeItem extends ConsumerWidget {
         badge: const SettingLock(locked: true),
         caption: context.appLocalizations.managedByProvider,
         child: ListItem(
+          leading: const GlyphIcon(AppGlyphs.lock),
           title: Text(label),
           trailing: SettingValue(value: enabled, label: label),
         ),
       );
     }
     return ListItem.toggle(
+      leading: const GlyphIcon(AppGlyphs.lockOpen),
       title: Text(label),
       value: enabled,
       onChanged: (value) {
@@ -597,12 +615,14 @@ class GeneralView extends ConsumerWidget {
     return [
       if (system.isDesktop) ...[
         _appSettingToggle(
+          leading: const GlyphIcon(AppGlyphs.playCircle),
           title: (l) => l.autoLaunch,
           managedKey: 'app.autoLaunch',
           select: (state) => state.autoLaunch,
           update: (state, value) => state.copyWith(autoLaunch: value),
         ),
         _appSettingToggle(
+          leading: const GlyphIcon(AppGlyphs.eyeOff),
           title: (l) => l.silentLaunch,
           managedKey: 'app.silentLaunch',
           select: (state) => state.silentLaunch,
@@ -611,11 +631,13 @@ class GeneralView extends ConsumerWidget {
       ],
       if (system.isMacOS)
         _appSettingToggle(
+          leading: const GlyphIcon(AppGlyphs.iconTile),
           title: (l) => l.menuBarMode,
           select: (state) => state.menuBarMode,
           update: (state, value) => state.copyWith(menuBarMode: value),
         ),
       _appSettingToggle(
+        leading: const GlyphIcon(AppGlyphs.vpn),
         title: (l) => l.autoRun,
         managedKey: 'app.autoRun',
         select: (state) => state.autoRun,
@@ -623,10 +645,12 @@ class GeneralView extends ConsumerWidget {
       ),
       if (!simple)
         ListItem.open(
+          leading: const GlyphIcon(AppGlyphs.bolt),
           title: Text(appLocalizations.onDemand),
           widget: const OnDemandView(),
         ),
       _appSettingToggle(
+        leading: const GlyphIcon(AppGlyphs.arrowDown),
         title: (l) => l.minimizeOnExit,
         managedKey: 'app.minimizeOnExit',
         select: (state) => state.minimizeOnExit,
@@ -634,11 +658,13 @@ class GeneralView extends ConsumerWidget {
       ),
       if (system.isAndroid) ...[
         _appSettingToggle(
+          leading: const GlyphIcon(AppGlyphs.deselect),
           title: (l) => l.exclude,
           select: (state) => state.hidden,
           update: (state, value) => state.copyWith(hidden: value),
         ),
         _appSettingToggle(
+          leading: const GlyphIcon(AppGlyphs.stopCircle),
           title: (l) => l.showNotificationStopAction,
           select: (state) => state.showNotificationStopAction,
           update: (state, value) =>
@@ -656,12 +682,14 @@ class GeneralView extends ConsumerWidget {
     return [
       if (!androidSecure) const PortItem(),
       _clashToggle(
+        leading: const GlyphIcon(AppGlyphs.wifi),
         title: (l) => l.allowLan,
         managedKey: 'clash.allow-lan',
         select: (state) => state.allowLan,
         update: (state, value) => state.copyWith(allowLan: value),
       ),
       _clashToggle(
+        leading: const GlyphIcon(AppGlyphs.send),
         title: (l) => l.externalController,
         managedKey: 'clash.external-controller',
         select: (state) => state.externalController.isNotEmpty,
@@ -685,6 +713,7 @@ class GeneralView extends ConsumerWidget {
         const CustomDelayUrlItem(),
         const DelayTestTimeoutItem(),
         _clashToggle(
+          leading: const GlyphIcon(AppGlyphs.latency),
           title: (l) => l.unifiedDelay,
           managedKey: 'clash.unified-delay',
           select: (state) => state.unifiedDelay,
@@ -692,6 +721,7 @@ class GeneralView extends ConsumerWidget {
         ),
       ],
       _clashToggle(
+        leading: const GlyphIcon(AppGlyphs.split),
         title: (l) => l.tcpConcurrent,
         managedKey: 'clash.tcp-concurrent',
         select: (state) => state.tcpConcurrent,
@@ -710,12 +740,14 @@ class GeneralView extends ConsumerWidget {
             .update((state) => state.copyWith(findProcessMode: value)),
       ),
       _appSettingToggle(
+        leading: const GlyphIcon(AppGlyphs.connections),
         title: (l) => l.autoCloseConnections,
         managedKey: 'app.closeConnections',
         select: (state) => state.closeConnections,
         update: (state, value) => state.copyWith(closeConnections: value),
       ),
       _appSettingToggle(
+        leading: const GlyphIcon(AppGlyphs.dataUsage),
         title: (l) => l.onlyStatisticsProxy,
         select: (state) => state.onlyStatisticsProxy,
         update: (state, value) => state.copyWith(onlyStatisticsProxy: value),
@@ -726,6 +758,7 @@ class GeneralView extends ConsumerWidget {
   List<Widget> _requestItems() {
     return [
       _appSettingToggle(
+        leading: const GlyphIcon(AppGlyphs.cloudSync),
         title: (l) => l.autoCheckUpdate,
         managedKey: 'app.autoCheckUpdate',
         select: (state) => state.autoCheckUpdate,
@@ -737,6 +770,7 @@ class GeneralView extends ConsumerWidget {
   List<Widget> _coreItems(BuildContext context) {
     return [
       _clashToggle(
+        leading: const GlyphIcon(AppGlyphs.network),
         title: (l) => 'IPv6',
         managedKey: 'clash.ipv6',
         select: (state) => state.ipv6,
@@ -744,12 +778,14 @@ class GeneralView extends ConsumerWidget {
       ),
       if (system.isWindows)
         ListItem.open(
+          leading: const GlyphIcon(AppGlyphs.link),
           title: const Text('Hosts'),
           widget: const SmartHostsView(),
         )
       else
         const HostsItem(),
       ConfigToggleItem(
+        leading: const GlyphIcon(AppGlyphs.dns),
         title: (l) => l.appendSystemDns,
         selector: networkSettingProvider.select(
           (state) => state.appendSystemDns,
@@ -759,6 +795,7 @@ class GeneralView extends ConsumerWidget {
             .update((state) => state.copyWith(appendSystemDns: value)),
       ),
       _clashToggle(
+        leading: const GlyphIcon(AppGlyphs.memory),
         title: (l) => l.geodataLoader,
         managedKey: 'clash.geodata-loader',
         select: (state) => state.geodataLoader == GeodataLoader.memconservative,
@@ -775,6 +812,7 @@ class GeneralView extends ConsumerWidget {
     return [
       if (!simple) const LogLevelItem(),
       _appSettingToggle(
+        leading: const GlyphIcon(AppGlyphs.logs),
         title: (l) => l.logcat,
         managedKey: 'app.openLogs',
         select: (state) => state.openLogs,
@@ -858,6 +896,7 @@ class GeneralView extends ConsumerWidget {
               title: '${appLocalizations.logs} Zapret',
               items: [
                 ListItem(
+                  leading: const GlyphIcon(AppGlyphs.logs),
                   title: Text(AppLocalizations.of(context).forkVerboseEngine),
                   subtitle: Text(AppLocalizations.of(context).forkNextZapretStart),
                   trailing: Switch(
@@ -899,6 +938,7 @@ class ZapretProbeIntervalItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ListItem<int>.options(
+      leading: const GlyphIcon(AppGlyphs.clock),
       title: Text(AppLocalizations.of(context).forkHttpsInterval),
       options: ZapretProbeInterval.values,
       value: ref.watch(zapretProbeIntervalProvider),
@@ -913,6 +953,7 @@ class MihomoWatchdogItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ListItem(
+      leading: const GlyphIcon(AppGlyphs.heartPulse),
       title: const Text('Watchdog Mihomo'),
       subtitle: Text(AppLocalizations.of(context).forkCoreRecovery),
       trailing: Switch(
@@ -931,6 +972,7 @@ class AutoDelayIntervalItem extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final intervals = ref.watch(autoDelayProvider);
     return ListItem<int>.options(
+      leading: const GlyphIcon(AppGlyphs.clock),
       title: Text(active ? AppLocalizations.of(context).forkSelectedPingInterval : AppLocalizations.of(context).forkOtherPingInterval),
       options: AutoDelayController.values,
       value: active ? intervals.active : intervals.others,

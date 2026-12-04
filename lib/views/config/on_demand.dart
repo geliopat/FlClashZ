@@ -257,9 +257,14 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
   }
   Widget _buildPrerequisiteItem({
     required String title,
+    required Widget leading,
     required Widget action,
   }) {
-    return DecorationListItem(title: TooltipLabel(title), trailing: action);
+    return DecorationListItem(
+      title: TooltipLabel(title),
+      leading: leading,
+      trailing: action,
+    );
   }
 
   Widget _buildBatteryOptimizationItem() {
@@ -268,6 +273,7 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
     final isLoading = ignored.isLoading;
     return _buildPrerequisiteItem(
       title: appLocalizations.ignoreBatteryOptimization,
+      leading: const GlyphIcon(AppGlyphs.bolt),
       action: Stack(
         alignment: Alignment.centerRight,
         children: [
@@ -296,6 +302,7 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
     );
     return _buildPrerequisiteItem(
       title: appLocalizations.locationPermission,
+      leading: const GlyphIcon(AppGlyphs.locate),
       action: _buildAuthorizeButton(
         authorized: granted,
         onPressed: _handleRequestLocationPermission,

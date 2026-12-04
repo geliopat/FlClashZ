@@ -2,6 +2,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/service_probe.dart';
 import 'package:fl_clash/providers/network_probe_settings.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/config/general.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -48,23 +49,33 @@ class NetworkTestsView extends ConsumerWidget {
           generateSection(
             title: ru ? 'Скорость' : 'Speed',
             items: [
-              const ListItem(title: Text('DIRECT'),
+              const ListItem(
+                leading: const GlyphIcon(AppGlyphs.target),
+                title: Text('DIRECT'),
                 subtitle: Text('Yandex Internetometer')),
               const SpeedTestUrlItem(),
               if (speedService == SpeedTestService.custom) ...const [
                 CustomSpeedUrlItem(upload: false),
                 CustomSpeedUrlItem(upload: true),
               ],
-              ListItem<int>.options(title: Text(ru ? 'Параллельные потоки' : 'Parallel streams'),
+              ListItem<int>.options(
+                leading: const GlyphIcon(AppGlyphs.split),
+                title: Text(ru ? 'Параллельные потоки' : 'Parallel streams'),
                 options: SpeedTestSettings.streamOptions, value: speed.streams,
                 textBuilder: (v) => '$v', onChanged: (v) => speedAction.update((current) => current.copyWith(streams: v))),
-              ListItem<int>.options(title: Text(ru ? 'Тайм-аут направления' : 'Timeout per direction'),
+              ListItem<int>.options(
+                leading: const GlyphIcon(AppGlyphs.latency),
+                title: Text(ru ? 'Тайм-аут направления' : 'Timeout per direction'),
                 options: SpeedTestSettings.timeOptions, value: speed.seconds,
                 textBuilder: seconds, onChanged: (v) => speedAction.update((current) => current.copyWith(seconds: v))),
-              ListItem<int>.options(title: Text(ru ? 'Лимит данных на направление' : 'Data cap per direction'),
+              ListItem<int>.options(
+                leading: const GlyphIcon(AppGlyphs.dataUsage),
+                title: Text(ru ? 'Лимит данных на направление' : 'Data cap per direction'),
                 options: SpeedTestSettings.volumeOptions, value: speed.maxMB,
                 textBuilder: (v) => '$v MB', onChanged: (v) => speedAction.update((current) => current.copyWith(maxMB: v))),
-              ListItem<String>.options(title: Text(ru ? 'Направление' : 'Direction'),
+              ListItem<String>.options(
+                leading: const GlyphIcon(AppGlyphs.send),
+                title: Text(ru ? 'Направление' : 'Direction'),
                 options: const ['both', 'download', 'upload'], value: speed.direction,
                 textBuilder: (v) => switch(v) {
                   'download' => ru ? 'Загрузка' : 'Download',
@@ -78,6 +89,7 @@ class NetworkTestsView extends ConsumerWidget {
             title: ru ? 'Внешний IP' : 'Outbound IP',
             items: [
               ListItem<String>.options(
+                leading: const GlyphIcon(AppGlyphs.globe),
                 title: Text(ru ? 'Источник IP' : 'IP source'),
                 options: ['auto', ...selectableIpSources.keys, 'custom'],
                 value: probes.ipSource,
@@ -90,6 +102,7 @@ class NetworkTestsView extends ConsumerWidget {
               ),
               if (probes.ipSource == 'custom')
                 ListItem.input(
+                  leading: const GlyphIcon(AppGlyphs.link),
                   title: Text(ru ? 'Свой URL' : 'Custom URL'),
                   dialogTitle: ru ? 'Свой URL' : 'Custom URL',
                   value: probes.customIpUrl,
@@ -106,11 +119,13 @@ class NetworkTestsView extends ConsumerWidget {
                 ),
               if (probes.ipSource != 'auto')
                 ListItem(
+                  leading: const GlyphIcon(AppGlyphs.swap),
                   title: Text(ru ? 'Резервные источники' : 'Fallback sources'),
                   trailing: Switch(value: probes.ipFallback,
                     onChanged: (value) => probeAction.update((current) => current.copyWith(ipFallback: value))),
                 ),
               ListItem<int>.options(
+                leading: const GlyphIcon(AppGlyphs.clock),
                 title: Text(ru ? 'Тайм-аут IP' : 'IP timeout'),
                 options: NetworkProbeSettings.timeouts,
                 value: probes.ipTimeout, textBuilder: seconds,
@@ -123,6 +138,7 @@ class NetworkTestsView extends ConsumerWidget {
             items: [
               const ZapretProbeIntervalItem(),
               ListItem<int>.options(
+                leading: const GlyphIcon(AppGlyphs.clock),
                 title: Text(ru ? 'Тайм-аут проверки' : 'Probe timeout'),
                 options: NetworkProbeSettings.timeouts,
                 value: probes.serviceTimeout, textBuilder: seconds,
