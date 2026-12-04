@@ -313,8 +313,8 @@ void main() {
     await pumpLogsView(tester);
 
     final rows = find.byType(LogItem);
-    final built = tester.count(rows);
-    expect(built, isGreaterThan(0));
+    final built = rows.evaluate().expensiveIterator.all.toList().length;
+    expect(built, greaterThan(0));
 
     final bar = tester.getRect(find.byType(AppBar));
     var firstTop = double.maxFinite;
