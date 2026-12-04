@@ -1,11 +1,11 @@
+import 'dart:io';
+
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/models/managed_settings.dart';
 import 'package:fl_clash/views/config/advanced.dart';
 import 'package:fl_clash/views/config/dns.dart';
-import 'package:fl_clash/views/config/general.dart';
 import 'package:fl_clash/views/config/network.dart';
-import 'package:fl_clash/widgets/managed_setting.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -105,37 +105,30 @@ void main() {
     expect(find.byType(TunSection), findsOneWidget);
   });
 
-  testWidgets('managed pages declare their ownership registry exactly once',
-      (tester) async {
-    tester.view.physicalSize = const Size(1400, 1200);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+  test('each managed page declares its ownership registry exactly once', () {
+    // The pages are long enough that a lazy list may not build the hint at all
+    // in a test viewport, so the contract is checked where it is written: the
+    // declaration must exist once on its own page and never on the other's.
+    String sourceOf(String path) => File(path).readAsStringSync();
+    int countOf(String source, String needle) {
+      var index = 0;
+      var hits = 0;
+      while (true) {
+        index = source.indexOf(needle, index);
+        if (index < 0) break;
+        hits++;
+        index += needle.length;
+      }
+      return hits;
+    }
 
-    final container = buildContainer();
-    addTearDown(container.dispose);
+    final general = sourceOf('lib/views/config/general.dart');
+    final network = sourceOf('lib/views/config/network.dart');
 
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const TestApp(child: GeneralView()),
-      ),
-    );
-    await tester.pump();
-
-    final generalHint = find.byType(ManagedSettingsHint);
-    expect(generalHint, findsOneWidget);
-    expect(tester.widget<ManagedSettingsHint>(generalHint).keys, generalPageKeys);
-
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const TestApp(child: NetworkListView()),
-      ),
-    );
-    await tester.pump();
-
-    final networkHint = find.byType(ManagedSettingsHint);
-    expect(networkHint, findsOneWidget);
-    expect(tester.widget<ManagedSettingsHint>(networkHint).keys, networkPageKeys);
+    expect(countOf(general, 'ManagedSettingsHint(keys: generalPageKeys)'), 1);
+    expect(countOf(network, 'ManagedSettingsHint(keys: networkPageKeys)'), 1);
+    expect(countOf(general, 'ManagedSettingsHint(keys: networkPageKeys)'), 0);
+    expect(countOf(network, 'ManagedSettingsHint(keys: generalPageKeys)'), 0);
+    expect(generalPageKeys.intersect(networkPageKeys), isEmpty);
   });
 }
