@@ -3,6 +3,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/views/proxies/proxies.dart';
@@ -178,7 +179,12 @@ class _GroupsEmpty extends ConsumerWidget {
             child: GlyphIcon(
               AppGlyphs.layers,
               size: 26,
-              color: colorScheme.onSurfaceVariant,
+              // The glyph is painted on the block tone rather than on the card
+              // surface, so its ink is resolved against that fill.
+              color: readableForeground(
+                colorScheme.onSurfaceVariant,
+                DashboardColors.of(context).tone,
+              ),
             ),
           ),
           const SizedBox(height: 6),
@@ -402,7 +408,14 @@ class _IconStack extends StatelessWidget {
                     style: AppTextStyle.caption1
                         .of(context, emphasized: true)
                         .toTabular
-                        .copyWith(color: context.colorScheme.onSurfaceVariant),
+                        // The counter is painted on the same block tone as the
+                        // badge above, so its ink resolves against that fill.
+                        .copyWith(
+                          color: readableForeground(
+                            context.colorScheme.onSurfaceVariant,
+                            DashboardColors.of(context).tone,
+                          ),
+                        ),
                   ),
                 ),
               ),

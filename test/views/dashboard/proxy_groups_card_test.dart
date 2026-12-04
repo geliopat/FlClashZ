@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/ui/icons/glyph_icon.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/action.dart';
@@ -612,5 +613,41 @@ void main() {
 
     await pumpCard(tester, density: DashboardDensity.mobile);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the monogram glyph keeps WCAG AA on its own tone fill', (
+    tester,
+  ) async {
+    container.read(groupsProvider.notifier).value = [
+      _group('G0', ['N0'], now: 'N0'),
+    ];
+    await pumpCard(tester);
+
+    final badge = tester.widget<ShapeBadge>(
+      find
+          .descendant(
+            of: find.byType(GroupMonogram),
+            matching: find.byType(ShapeBadge),
+          )
+          .first,
+    );
+    final glyph = tester.widget<GlyphIcon>(
+      find
+          .descendant(
+            of: find.byType(GroupMonogram),
+            matching: find.byType(GlyphIcon),
+          )
+          .first,
+    );
+    final ink = glyph.color ?? const Color(0xFFFFFFFF);
+
+    // Both colours come from the widget tree, so this measures the actual
+    // pairing with the app's own AA resolver: the glyph must clear 4.5:1 on
+    // the tone fill it is drawn on.
+    expect(
+      foregroundContrast(ink, badge.color),
+      greaterThanOrEqualTo(4.5),
+      reason: 'monogram ink must keep AA 4.5:1 on the block tone fill',
+    );
   });
 }
