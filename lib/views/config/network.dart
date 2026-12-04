@@ -507,7 +507,8 @@ class TunSection extends ConsumerWidget {
     // additional editor instead, where it locks, takes over and hands back.
     final dnsModeStated =
         (rawTun is Map && rawTun.containsKey('dns-mode')) ||
-            additionalState?.local?.containsKey('tun.dns-mode') == true;
+            (additionalState != null &&
+                additionalState.local.containsKey('tun.dns-mode'));
     final dnsModeDefaultVisible = isWindows && !dnsModeStated;
     final extraEntries = {
       if (additional != null && additionalState != null)
