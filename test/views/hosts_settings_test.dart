@@ -99,8 +99,8 @@ void main() {
       findsAtLeastNWidgets(1),
     );
 
-    final manualTop = tester.box(addRecords)!.top;
-    final managementTop = tester.box(find.text('Management'))!.top;
+    final manualTop = tester.getRect(addRecords).top;
+    final managementTop = tester.getRect(find.text('Management')).top;
     expect(manualTop, lessThan(managementTop));
 
     container.read(patchClashConfigProvider.notifier).update(
