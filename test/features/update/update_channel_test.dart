@@ -94,7 +94,7 @@ void main() {
     }
   });
 
-  test('a chosen series replaces the build's, not the whole build', () {
+  test('a chosen series replaces the build series, not the whole build', () {
     expect(
       updateRoute(appEnv: 'dev', channel: UpdateChannel.stable),
       (pre: false, dev: false),
@@ -157,7 +157,7 @@ void main() {
       ..httpClientAdapter = _Adapter(
         ResponseBody.fromString(jsonEncode(await _signed('v1.3.1-dev')), 200),
       );
-    expect(
+    await expectLater(
       fetchManifestUpdate(
         dio,
         Uri.parse(_url),
