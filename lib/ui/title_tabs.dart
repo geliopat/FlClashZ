@@ -4,6 +4,7 @@ import 'package:fl_clash/ui/context.dart';
 import 'package:fl_clash/ui/hover_glow.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/popup.dart';
+import 'package:fl_clash/ui/scaffold.dart';
 import 'package:fl_clash/ui/typography.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -135,12 +136,25 @@ class _PageTitleTabsState extends State<PageTitleTabs> {
   Widget build(BuildContext context) {
     final colors = context.colorScheme;
     final glow = HoverGlowTheme.of(context);
+    final reclaim = appBarActionInsetFor(context);
     return SizedBox(
       height: 40,
-      child: Row(
-        children: [
-          Expanded(
-            child: NotificationListener<ScrollMetricsNotification>(
+      child: LayoutBuilder(
+        builder: (_, constraints) {
+          final bounded = constraints.hasBoundedWidth;
+          final width = bounded ? constraints.maxWidth + reclaim : constraints.maxWidth;
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: UnconstrainedBox(
+                  // The tabs keep their leading origin and grow toward the
+                  // trailing edge, where the pinned action buttons sit.
+                  alignment: AlignmentDirectional.centerStart,
+                  child: SizedBox(
+                    width: width,
+                    height: 40,
+                    child: NotificationListener<ScrollMetricsNotification>(
               onNotification: _handleMetrics,
               child: ShaderMask(
                 blendMode: BlendMode.dstIn,
@@ -221,12 +235,21 @@ class _PageTitleTabsState extends State<PageTitleTabs> {
                 ),
               ),
             ),
-          ),
-          if (_hasOverflow) ...[
-            const SizedBox(width: 2),
-            _overflowMenu(context),
+            ),
+            ),
+            // The overflow menu only answers for tabs that cannot fit even at
+            // the full width, and it keeps the trailing position it has today:
+            // inside the row, never under the pinned action buttons.
+            if (_hasOverflow)
+              Positioned(
+                top: 0,
+                bottom: 0,
+                end: 0,
+                child: _overflowMenu(context),
+              ),
           ],
-        ],
+        );
+      },
       ),
     );
   }

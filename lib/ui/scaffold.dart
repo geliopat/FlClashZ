@@ -817,9 +817,7 @@ class CommonScaffoldState extends State<CommonScaffold>
     // Keep the Windows title origin even in a narrow window using the
     // responsive mobile layout. Compact sheets retain their own toolbar.
     final fixedDesktopTitle = !isCompact && (windows || !isMobileView);
-    final titleEndInset = appBarActionInset(
-      _isCompactBar(context, isMobileView),
-    );
+    final titleEndInset = appBarActionInsetFor(context);
     // Under a sheet the bar drops its actions, so none reads as the sheet's.
     final uncovered = ReverseAnimation(sheetCoverOf(context));
     return PreferredSize(
@@ -2291,6 +2289,13 @@ const double _iconButtonTapPadding = 4;
 /// Where a filled button sits from the app bar edge, leading included: the
 /// layout margin iOS gives a compact and a regular width.
 double appBarActionInset(bool compact) => compact ? 16 : 20;
+
+/// That inset for the current route: the number the pinned action buttons
+/// reserve at the trailing edge of the bar, and the amount a title row may
+/// reclaim when its own content would otherwise overflow. Both sides read this
+/// one function so they cannot drift apart.
+double appBarActionInsetFor(BuildContext context) =>
+    appBarActionInset(_isCompactBar(context, ViewScope.isMobileOf(context)));
 
 double _iconActionInset(bool isMobileView) => isMobileView ? 4 : 8;
 

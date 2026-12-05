@@ -3,11 +3,12 @@ import 'dart:ui' show PointerDeviceKind;
 import 'package:fl_clash/ui/hover_glow.dart';
 import 'package:fl_clash/ui/material_appearance.dart' show LocalMaterialPane;
 import 'package:fl_clash/ui/popup.dart';
+import 'package:fl_clash/ui/scaffold.dart';
 import 'package:fl_clash/ui/segmented_control.dart';
 import 'package:fl_clash/ui/title_tabs.dart';
 import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter/rendering.dart' show RenderParagraph;
-import 'package:flutter/widgets.dart' show Scrollable, ScrollableState;
+import 'package:flutter/widgets.dart' show Row, Scrollable, ScrollableState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -250,6 +251,75 @@ void main() {
     await tester.tap(finalLabel);
     await tester.pumpAndSettle();
     expect(selected, 'custom');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'title tabs reclaim the pinned action inset before offering the submenu',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const labels = ['Overview', 'Requests', 'Transport', 'Protocols'];
+    final selected = ValueNotifier<int>(0);
+    addTearDown(selected.dispose);
+    Widget scene(double width) => MaterialApp(
+      theme: ThemeData(extensions: [HoverGlowTheme(0)]),
+      home: Scaffold(
+        body: SizedBox(
+          width: width,
+          child: ValueListenableBuilder<int>(
+            valueListenable: selected,
+            builder: (context, index, _) => PageTitleTabs(
+              labels: labels,
+              selectedIndex: index,
+              onSelected: (value) => selected.value = value,
+            ),
+          ),
+        ),
+      ),
+    );
+    final strip = find.descendant(
+      of: find.byType(SingleChildScrollView),
+      matching: find.byType(Row),
+    );
+
+    // Measure the tabs' own width where nothing constrains them.
+    await tester.pumpWidget(scene(1600));
+    await tester.pumpAndSettle();
+    final natural = tester.getSize(strip).width;
+    final inset = appBarActionInsetFor(
+      tester.element(find.byType(PageTitleTabs)),
+    );
+    expect(natural, greaterThan(0));
+    expect(inset, greaterThan(0));
+
+    // A row wider than the width left for it, but not wider than that width
+    // plus the inset the pinned buttons reserve: the submenu stays away and
+    // the scroll viewport is the reclaimed one, so the tabs run under where
+    // those buttons sit.
+    final tight = natural - inset / 2;
+    await tester.pumpWidget(scene(tight));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('More tabs'), findsNothing);
+    var viewport = tester.getRect(find.byType(SingleChildScrollView));
+    expect(viewport.width, closeTo(tight + inset, 1));
+    expect(tester.takeException(), isNull);
+
+    // A row that cannot fit even with the inset reclaimed gets the submenu
+    // back, and that control keeps the trailing edge of the row rather than
+    // moving under the pinned buttons.
+    await tester.pumpWidget(scene(natural - inset * 6));
+    await tester.pumpAndSettle();
+    final more = find.byTooltip('More tabs');
+    expect(more, findsOneWidget);
+    viewport = tester.getRect(find.byType(SingleChildScrollView));
+    final menu = tester.getRect(more);
+    final box = tester.getRect(find.byType(PageTitleTabs));
+    expect(menu.right, closeTo(box.right, 1));
+    expect(viewport.right, greaterThan(box.right));
     expect(tester.takeException(), isNull);
   });
 }
