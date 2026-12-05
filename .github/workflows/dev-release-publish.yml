@@ -33,18 +33,21 @@ jobs:
       contents: write
       actions: read
     env:
-      # Measured on 2026-12-05 rather than assumed: releases v1.0.1, v1.1.0, v1.1.1,
-      # v1.1.4, v1.2.0, v1.2.1 and v1.3.0-dev all have `author` and asset `uploader`
-      # of `github-actions[bot]`, which is what a workflow declaring `contents: write`
-      # produces (flclashz-release.yml:26-27 publishes exactly that way), so release
-      # management in this repository does work for the Actions integration token.
-      # The one release managed with a repository secret, v1.3.1-dev, carries
-      # `geliopat` as author and uploader because it was cut with the owner's own
-      # `gh` after the hosted attempts, and the OWNER_GH_TOKEN secret this repository
-      # has now returns HTTP 401 for release listing with `permissions: {}`, so it is
-      # not a usable credential at all. The publisher therefore publishes with the
-      # Actions token, and every release API answer is still reported by code below.
-      GH_TOKEN: ${{ github.token }}
+      # Measured on 2026-12-05, both credentials probed in hosted runs:
+      # - OWNER_GH_TOKEN as this repository has it now: HTTP 401 for release listing
+      #   and `permissions: {}` from the repository endpoint, so it is not a usable
+      #   credential at all (run 47552073676).
+      # - The Actions integration token: `permissions` all false and POST /releases
+      #   answered `403 Resource not accessible by integration` (run 47555319761),
+      #   which matches the five refusals recorded for v1.3.1-dev.
+      # Release management therefore needs an owner PAT in OWNER_GH_TOKEN; if you do
+      # not store one, the verified artifacts stay unpublishable from CI and are
+      # cut with the owner's own `gh` instead, as `v1.3.1-dev` was: its `author`
+      # and asset `uploader` are `geliopat`, while v1.0.1..v1.3.0-dev carry
+      # `github-actions[bot]`, which is what a `contents: write` workflow produced
+      # before those refusals began. An unset secret is reported as such rather
+      # than surfacing later as an opaque gh failure.
+      GH_TOKEN: ${{ secrets.OWNER_GH_TOKEN }}
     steps:
       - name: Confirm exact successful candidate and signed manifest job
         shell: bash
@@ -136,12 +139,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # Release management here runs with the Actions integration token (see the
-          # measured note on the job env above). What the API actually grants that
-          # credential is reported first, so a later 403 is distinguishable from an
-          # authentication problem, and the empty-token guard stays as a cheap stop.
+          # Release management here runs with the owner PAT stored in OWNER_GH_TOKEN;
+          # what the API actually grants that credential is reported first, so a
+          # refusal is distinguishable from an unconfigured secret, and the empty-token
+          # guard stays as a cheap stop.
           if [ -z "${GH_TOKEN:-}" ]; then
-            echo "::error::GH_TOKEN is empty, so no release API call can be authenticated in this run"
+            echo "::error::OWNER_GH_TOKEN is not configured for this repository, so release management cannot be authenticated"
             exit 1
           fi
           # What the publishing credential is actually allowed to do in this repository:
@@ -188,14 +191,15 @@ jobs:
           # release first, and listing is exactly the call the five v1.3.1-dev attempts
           # died on (403 Resource not accessible by integration, runs
           # 47213779236..47217681665), while create and upload need only contents:write.
-          # The Actions integration token is used here because the existing release
-          # metadata proves it can manage releases in this repository: v1.0.1, v1.1.0,
-          # v1.1.1, v1.1.4, v1.2.0, v1.2.1 and v1.3.0-dev all carry `author` and asset
-          # `uploader` `github-actions[bot]`, created by flclashz-release.yml line 195
-          # which sets GH_TOKEN to the integration token. Only v1.3.1-dev carries
-          # `geliopat`, because it was cut with the owner's own `gh` after those
-          # refusals. If a call is refused anyway, the annotations below name the HTTP
-          # code and the API message instead of dying with a bare exit code.
+          # A hosted run on 2026-12-05 measured the Actions integration token directly:
+          # the repository endpoint answered `permissions` with every flag false and
+          # POST /releases answered `403 Resource not accessible by integration` (run
+          # 47555319761), so the refusal is the token's reach and not a missing
+          # permissions block. The older releases that carry `github-actions[bot]` as
+          # author and uploader, v1.0.1 through v1.3.0-dev, predate that state, which
+          # is why v1.3.1-dev carries `geliopat`: it was cut with the owner's own `gh`.
+          # If a call is refused anyway, the annotations below name the HTTP code and
+          # the API message instead of dying with a bare exit code.
           python3 - <<'PY'
           import json, os
           notes = open(os.environ["RUNNER_TEMP"] + "/notes.md", encoding="utf-8").read()
