@@ -6,7 +6,11 @@ import 'package:fl_clash/ui/dialog.dart';
 import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/card.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
+import 'package:fl_clash/ui/chip.dart';
+import 'package:fl_clash/ui/context.dart';
+import 'package:fl_clash/ui/input.dart';
 import 'package:fl_clash/ui/segmented_control.dart';
+import 'package:fl_clash/ui/surface.dart';
 import 'package:fl_clash/views/dashboard/widgets/card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fl_clash/widgets/record.dart';
@@ -730,4 +734,125 @@ void main() {
     final pane = decodePane({'effect': 'acrylic', 'opacity': .4})!;
     expect(paneColor(scheme.surface, scheme, pane).a, closeTo(.4, .0001));
   });
+
+  // The row and field controls the settings menus carry are one surface class,
+  // so the material setting has to answer for them the way it answers for the
+  // card on the Theme page. They take the sampled colour of that class instead
+  // of a pane of their own: they already sit on a surface the material frosts,
+  // and a pane inside that pane is the retired behaviour.
+  testWidgets(
+    'menu row and field controls follow the card material setting',
+    (tester) async {
+      final scheme = ColorScheme.fromSeed(seedColor: Colors.indigo);
+      final appearance = decodeMaterialAppearance({
+        'card': {'effect': 'mica', 'opacity': .65, 'blur': 10, 'tint': .5},
+      });
+      Color? base;
+      Color? fieldFill;
+
+      Future<Map<String, Color>> fillsFor(
+        MaterialAppearance? settings,
+      ) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(
+              colorScheme: scheme,
+              extensions: [
+                if (settings != null) MaterialAppearanceTheme(settings),
+              ],
+            ),
+            home: Scaffold(
+              body: Center(
+                child: Column(
+                  children: [
+                    const CommonChip(label: 'Row chip'),
+                    const MetaChip(label: 'Meta'),
+                    SegmentedControl<String>(
+                      segments: const [('one', 'One'), ('two', 'Two')],
+                      value: 'one',
+                      onChanged: (_) {},
+                    ),
+                    FilledInputTheme(
+                      child: Builder(
+                        builder: (context) {
+                          fieldFill = InputDecorationTheme.of(context).fillColor;
+                          return const SizedBox();
+                        },
+                      ),
+                    ),
+                    Builder(
+                      builder: (context) {
+                        base = context.raisedSurfaceLevel.colorOf(
+                          context.colorScheme,
+                        );
+                        return const SizedBox();
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final chip = tester.widget<Material>(
+          find.descendant(
+            of: find.byType(CommonChip),
+            matching: find.byType(Material),
+          ),
+        ).color;
+        final meta = (tester.widget<DecoratedBox>(
+          find.descendant(
+            of: find.byType(MetaChip),
+            matching: find.byType(DecoratedBox),
+          ).first,
+        ).decoration as ShapeDecoration).color;
+        final control = (tester.widget<DecoratedBox>(
+          find.descendant(
+            of: find.byType(SegmentedControl<String>),
+            matching: find.byType(DecoratedBox),
+          ).first,
+        ).decoration as ShapeDecoration).color;
+        return {
+          'base': base!,
+          'chip': chip,
+          'meta': meta,
+          'control': control,
+          'field': fieldFill!,
+        };
+      }
+
+      final plain = await fillsFor(null);
+      expect(base, isNotNull);
+      for (final key in ['chip', 'meta', 'control', 'field']) {
+        expect(
+          plain[key]!,
+          plain['base']!,
+          reason: '$key does not start on its layer colour',
+        );
+      }
+
+      final governed = await fillsFor(appearance);
+      final expected = paneColor(plain['base']!, scheme, appearance.card!);
+      expect(expected, isNot(plain['base']!));
+      for (final key in ['chip', 'meta', 'control', 'field']) {
+        expect(
+          governed[key]!,
+          expected,
+          reason: '$key ignores the card material setting',
+        );
+      }
+      expect(
+        governed['base']!,
+        plain['base']!,
+        reason: 'the class must still be measured from the same layer',
+      );
+      expect(
+        find.byType(LocalMaterialPane),
+        findsNothing,
+        reason: 'a governed row must not stack a pane inside the menu pane',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

@@ -4,6 +4,7 @@ import 'package:fl_clash/ui/context.dart';
 import 'package:fl_clash/ui/hover_glow.dart';
 import 'package:fl_clash/ui/shape.dart';
 import 'package:fl_clash/ui/surface.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/typography.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -49,7 +50,11 @@ class SegmentedControl<T> extends StatelessWidget {
     final windows = Theme.of(context).platform == TargetPlatform.windows;
     final count = segments.length;
     final index = segments.indexWhere((segment) => segment.$1 == value);
-    final background = context.raisedSurfaceLevel.colorOf(colorScheme);
+    final background = governedFill(
+      context,
+      context.raisedSurfaceLevel.colorOf(colorScheme),
+      surface: AppearanceSurface.card,
+    );
     final unselectedForeground = colorScheme.onSurfaceVariant;
     if (count == 0) return const SizedBox(height: _height);
 

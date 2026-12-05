@@ -156,6 +156,25 @@ Color estimatedBackdrop(ColorScheme scheme, Color surface) =>
     Color.alphaBlend(surface, scheme.brightness == Brightness.dark
         ? const Color(0xFF181818) : const Color(0xFFF5F5F5));
 
+/// The fill a surface of this class takes when the material setting governs it:
+/// the colour the settings sample shows for that class, sampled rather than a
+/// pane of its own, because these surfaces sit on a surface the material already
+/// frosts and a pane inside that pane is the retired behaviour. With no material
+/// configured the surface keeps its plain layer colour, as in the approved Stable
+/// 1.2.1 rollback, so an equivalent row in any menu agrees with the card on the
+/// Theme page either way.
+Color governedFill(
+  BuildContext context,
+  Color base, {
+  required AppearanceSurface surface,
+}) {
+  final theme = MaterialAppearanceTheme.of(context);
+  if (theme == null) return base;
+  final pane = theme.pane(surface);
+  if (pane == null || pane.effect == MaterialEffect.none) return base;
+  return paneColor(base, Theme.of(context).colorScheme, pane);
+}
+
 /// Estimated effective pane color for semantic labels. DWM pixels are
 /// deliberately not represented as measured values.
 class PaneBackdropEstimate extends InheritedWidget {

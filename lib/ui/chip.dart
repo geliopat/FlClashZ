@@ -5,6 +5,7 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/measure.dart';
 import 'package:fl_clash/ui/shape.dart';
 import 'package:fl_clash/ui/surface.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/typography.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
@@ -56,7 +57,11 @@ class CommonChip extends StatelessWidget {
       ),
     );
     return Material(
-      color: context.raisedSurfaceLevel.colorOf(colorScheme),
+      color: governedFill(
+        context,
+        context.raisedSurfaceLevel.colorOf(colorScheme),
+        surface: AppearanceSurface.card,
+      ),
       shape: AppShape.sm,
       clipBehavior: Clip.antiAlias,
       child: content,
@@ -216,7 +221,11 @@ class MetaChip extends StatelessWidget {
     final colorScheme = context.colorScheme;
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: context.raisedSurfaceLevel.colorOf(colorScheme),
+        color: governedFill(
+          context,
+          context.raisedSurfaceLevel.colorOf(colorScheme),
+          surface: AppearanceSurface.card,
+        ),
         shape: AppShape.sm,
       ),
       child: Padding(

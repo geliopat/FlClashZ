@@ -4,6 +4,7 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/l10n.dart';
 import 'package:fl_clash/ui/shape.dart';
 import 'package:fl_clash/ui/surface.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -333,7 +334,11 @@ class FilledInputTheme extends StatelessWidget {
     return InputDecorationTheme(
       data: InputDecorationTheme.of(context).copyWith(
         filled: true,
-        fillColor: fillColor ?? context.raisedSurfaceLevel.colorOf(colorScheme),
+        fillColor: fillColor ?? governedFill(
+          context,
+          context.raisedSurfaceLevel.colorOf(colorScheme),
+          surface: AppearanceSurface.card,
+        ),
         hoverColor: Colors.transparent,
         floatingLabelBehavior: FloatingLabelBehavior.never,
         contentPadding: contentPadding,
