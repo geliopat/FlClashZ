@@ -1327,7 +1327,15 @@ jobs:
         run: flutter pub get
 
       - name: Analyze the menu row material sweep and its regression
-        run: dart analyze lib/ui/chip.dart lib/ui/input.dart lib/ui/segmented_control.dart lib/ui/material_appearance.dart test/ui/material_appearance_test.dart
+        shell: pwsh
+        run: |
+          $lines = dart analyze --format=machine lib/ui/chip.dart lib/ui/input.dart lib/ui/segmented_control.dart lib/ui/material_appearance.dart test/ui/material_appearance_test.dart 2>&1
+          foreach ($line in @($lines)) {
+            if (-not $line) { continue }
+            $severity = ($line -split '\|')[0]
+            if ($severity -eq 'ERROR' -or $severity -eq 'WARNING') { Write-Output "::error::$line" } else { Write-Output "::warning::$line" }
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Analyzer exited $LASTEXITCODE" }
 
       - name: Verify card and menu material foundations in the shared material test
         run: flutter test --timeout 2m test/ui/material_appearance_test.dart
