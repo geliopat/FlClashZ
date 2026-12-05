@@ -47,7 +47,7 @@ Finder _row(Glyph glyph) => find.byWidgetPredicate(
 Widget _scene({
   required bool expanded,
   required int selectedIndex,
-  required void onSelected(int index),
+  required void Function(int index) onSelected,
   VoidCallback? onToggle,
 }) {
   return TestApp(
@@ -194,7 +194,7 @@ void main() {
       // The 4 px pitch left between two boxes is recorded rather than asserted:
       // whether it answers at all is part of the reported complaint's shape.
       final first = tester.getRect(_row(painted[0].glyph));
-      final second = tester.getRect(_row(painted[1].glyph));
+      debugPrint('collapsed row 1 ink ${tester.getRect(_row(painted[1].glyph))}');
       for (final dy in [-_gapOfRow, _gapOfRow]) {
         selected = -1;
         await tester.tapAt(first.center + Offset(0, dy));
