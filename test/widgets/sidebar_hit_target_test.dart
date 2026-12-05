@@ -99,21 +99,23 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      // The two footer destinations leave the list; the pinned last one stays.
+      // The two footer destinations leave the list, and the pinned destination
+      // is painted once more, after the statistics block: six rows in all.
       final painted = tester
           .widgetList<AnimatedGlyph>(find.byType(AnimatedGlyph))
           .toList();
-      expect(painted.length, 5);
+      expect(painted.length, 6);
       expect(painted.map((row) => row.glyph), [
         AppGlyphs.dashboard,
         AppGlyphs.proxies,
         AppGlyphs.profiles,
         AppGlyphs.fileText,
+        AppGlyphs.resources,
         AppGlyphs.target,
       ]);
 
       // Index of each destination that is still painted, in that painted order.
-      const expected = [0, 1, 2, 3, 7];
+      const expected = [0, 1, 2, 3, 5, 7];
       for (var slot = 0; slot < painted.length; slot++) {
         final glyph = painted[slot].glyph;
         selected = -1;
@@ -154,12 +156,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      // Nothing folds away while the pane is collapsed: every destination
-      // except the pinned one keeps its place in the strip.
+      // Nothing folds away while the pane is collapsed: every destination keeps
+      // its place, the pinned one still last, so the strip paints all eight.
       final painted = tester
           .widgetList<AnimatedGlyph>(find.byType(AnimatedGlyph))
           .toList();
-      expect(painted.length, 7);
+      expect(painted.length, 8);
       for (var slot = 0; slot < painted.length; slot++) {
         final glyph = painted[slot].glyph;
         selected = -1;
