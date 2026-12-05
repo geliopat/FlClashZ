@@ -265,17 +265,21 @@ void main() {
     const labels = ['Overview', 'Requests', 'Transport', 'Protocols'];
     final selected = ValueNotifier<int>(0);
     addTearDown(selected.dispose);
-    Widget scene(double width) => MaterialApp(
+    const inset = 20.0;
+    Widget scene(double width, double reserved) => MaterialApp(
       theme: ThemeData(extensions: [HoverGlowTheme(0)]),
       home: Scaffold(
         body: SizedBox(
           width: width,
           child: ValueListenableBuilder<int>(
             valueListenable: selected,
-            builder: (context, index, _) => PageTitleTabs(
-              labels: labels,
-              selectedIndex: index,
-              onSelected: (value) => selected.value = value,
+            builder: (context, index, _) => AppBarTitleInsetScope(
+              inset: reserved,
+              child: PageTitleTabs(
+                labels: labels,
+                selectedIndex: index,
+                onSelected: (value) => selected.value = value,
+              ),
             ),
           ),
         ),
@@ -287,31 +291,33 @@ void main() {
     );
 
     // Measure the tabs' own width where nothing constrains them.
-    await tester.pumpWidget(scene(1600));
+    await tester.pumpWidget(scene(1600, inset));
     await tester.pumpAndSettle();
     final natural = tester.getSize(strip).width;
-    final inset = appBarActionInsetFor(
-      tester.element(find.byType(PageTitleTabs)),
-    );
-    expect(natural, greaterThan(0));
-    expect(inset, greaterThan(0));
+    expect(natural, greaterThan(inset * 4));
 
     // A row wider than the width left for it, but not wider than that width
     // plus the inset the pinned buttons reserve: the submenu stays away and
     // the scroll viewport is the reclaimed one, so the tabs run under where
     // those buttons sit.
     final tight = natural - inset / 2;
-    await tester.pumpWidget(scene(tight));
+    await tester.pumpWidget(scene(tight, inset));
     await tester.pumpAndSettle();
     expect(find.byTooltip('More tabs'), findsNothing);
     var viewport = tester.getRect(find.byType(SingleChildScrollView));
     expect(viewport.width, closeTo(tight + inset, 1));
     expect(tester.takeException(), isNull);
 
+    // The same width with nothing reserved for the buttons still overflows, so
+    // what disappeared above is the reclaimed inset rather than a new rule.
+    await tester.pumpWidget(scene(tight, 0));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('More tabs'), findsOneWidget);
+
     // A row that cannot fit even with the inset reclaimed gets the submenu
     // back, and that control keeps the trailing edge of the row rather than
     // moving under the pinned buttons.
-    await tester.pumpWidget(scene(natural - inset * 6));
+    await tester.pumpWidget(scene(natural - inset * 6, inset));
     await tester.pumpAndSettle();
     final more = find.byTooltip('More tabs');
     expect(more, findsOneWidget);

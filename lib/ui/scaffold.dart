@@ -817,7 +817,9 @@ class CommonScaffoldState extends State<CommonScaffold>
     // Keep the Windows title origin even in a narrow window using the
     // responsive mobile layout. Compact sheets retain their own toolbar.
     final fixedDesktopTitle = !isCompact && (windows || !isMobileView);
-    final titleEndInset = appBarActionInsetFor(context);
+    final titleEndInset = appBarActionInset(
+      _isCompactBar(context, isMobileView),
+    );
     // Under a sheet the bar drops its actions, so none reads as the sheet's.
     final uncovered = ReverseAnimation(sheetCoverOf(context));
     return PreferredSize(
@@ -885,11 +887,14 @@ class CommonScaffoldState extends State<CommonScaffold>
                     : underField(
                         (!fixedDesktopTitle && leading == null) || isCompact
                             ? _buildTitle(compact: compactTitle)
-                            : Padding(
-                                padding: EdgeInsetsDirectional.only(
-                                  end: titleEndInset,
+                            : AppBarTitleInsetScope(
+                                inset: titleEndInset,
+                                child: Padding(
+                                  padding: EdgeInsetsDirectional.only(
+                                    end: titleEndInset,
+                                  ),
+                                  child: _buildTitle(compact: compactTitle),
                                 ),
-                                child: _buildTitle(compact: compactTitle),
                               ),
                         _titleUnderSearch,
                       ),
@@ -2290,12 +2295,26 @@ const double _iconButtonTapPadding = 4;
 /// layout margin iOS gives a compact and a regular width.
 double appBarActionInset(bool compact) => compact ? 16 : 20;
 
-/// That inset for the current route: the number the pinned action buttons
-/// reserve at the trailing edge of the bar, and the amount a title row may
-/// reclaim when its own content would otherwise overflow. Both sides read this
-/// one function so they cannot drift apart.
-double appBarActionInsetFor(BuildContext context) =>
-    appBarActionInset(_isCompactBar(context, ViewScope.isMobileOf(context)));
+/// The inset the pinned action buttons reserve at the trailing edge of the
+/// bar, told to the title row underneath it. The bar pads itself by this
+/// number and hands the same number down, so a title row that needs the
+/// width back can reclaim exactly what was reserved and nothing more.
+class AppBarTitleInsetScope extends InheritedWidget {
+  const AppBarTitleInsetScope({
+    super.key,
+    required this.inset,
+    required super.child,
+  });
+
+  final double inset;
+
+  static AppBarTitleInsetScope? maybeOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<AppBarTitleInsetScope>();
+
+  @override
+  bool updateShouldNotify(AppBarTitleInsetScope oldWidget) =>
+      inset != oldWidget.inset;
+}
 
 double _iconActionInset(bool isMobileView) => isMobileView ? 4 : 8;
 

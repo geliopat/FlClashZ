@@ -136,7 +136,7 @@ class _PageTitleTabsState extends State<PageTitleTabs> {
   Widget build(BuildContext context) {
     final colors = context.colorScheme;
     final glow = HoverGlowTheme.of(context);
-    final reclaim = appBarActionInsetFor(context);
+    final reclaim = AppBarTitleInsetScope.maybeOf(context)?.inset ?? 0.0;
     return SizedBox(
       height: 40,
       child: LayoutBuilder(
