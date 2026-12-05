@@ -25,13 +25,15 @@ void main() {
     // The control is part of the top row, ahead of the delay and speed tests
     // the row already had, so the row reads search, sort, then page actions.
     final row = page.substring(page.indexOf('final barActions = ['));
-    expect(row, contains('glyph: AppGlyphs.sort'));
+    expect(row, contains('glyph: AppGlyphs.sort'),
+        reason: 'the action row has no sort button');
     // The delay test button was already the row's first action, so the sort
     // control sitting ahead of it is evidence of the order, not of a match
     // somewhere later in the file.
     expect(row.indexOf('AppGlyphs.sort') < row.indexOf('AppGlyphs.latency'),
-        isTrue);
-    expect(row, contains('nextSortType(state.sortType)'));
+        isTrue, reason: 'the sort button is not ahead of the delay test');
+    expect(row, contains('nextSortType(state.sortType)'),
+        reason: 'the row does not advance the order it writes');
 
     // One setting, one write path: the same provider and field the settings
     // page already writes, so both screens agree on what sorting means here.
@@ -39,21 +41,25 @@ void main() {
       'proxiesStyleSettingProvider.notifier',
       'copyWith(sortType:',
     ]) {
-      expect(page, contains(needle));
-      expect(settings, contains(needle));
+      expect(page, contains(needle), reason: 'the page lacks ' + needle);
+      expect(settings, contains(needle),
+          reason: 'the settings page lacks ' + needle);
     }
 
-    // The row names the control with the settings page's label, and the page's
-    // menu names each order with the labels that page shows for them.
+    // Each screen names the orders with the labels it already shows for them.
     for (final needle in [
-      'appLocalizations.sort',
       'appLocalizations.defaultText',
       'appLocalizations.delay',
       'appLocalizations.name',
     ]) {
-      expect(page, contains(needle));
-      expect(settings, contains(needle));
+      expect(page, contains(needle), reason: 'the page menu lacks ' + needle);
+      expect(settings, contains(needle),
+          reason: 'the settings page lacks ' + needle);
     }
+    // The control itself carries the same word on both screens, spelled with
+    // each file's own way of reaching the localization object.
+    expect(page, contains('appLocalizations.sort'));
+    expect(settings, contains('l.sort'));
 
     // Every order is reachable by name as well as by advancing, and only the
     // one in effect is offered as already chosen.
