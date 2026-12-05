@@ -1,5 +1,6 @@
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/sidebar.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,7 +8,8 @@ import '../helpers/test_app.dart';
 
 // The Windows desktop shape the report is about: the statistics footer is
 // present, two destinations move into it, and the last destination is pinned
-// below it. A click on a row must select that row, never its neighbour.
+// below it. A click anywhere on a row must select that row, never its
+// neighbour, which is what "the one below got chosen" would look like.
 const _glyphs = [
   AppGlyphs.dashboard,
   AppGlyphs.proxies,
@@ -31,6 +33,12 @@ const _labels = [
 ];
 
 const _footerDestinations = {4, 6};
+
+// The row pitch the pane measures, from the printed run: ink at 66-90, 110-134,
+// so the tappable box is 40 tall over a 44 pitch. A quarter of the box inside
+// its own row is 19 px from the ink centre.
+const _insideRow = 19.0;
+const _gapOfRow = 23.0;
 
 Finder _row(Glyph glyph) => find.byWidgetPredicate(
   (widget) => widget is AnimatedGlyph && widget.glyph == glyph,
@@ -79,7 +87,7 @@ Widget _scene({
 
 void main() {
   testWidgets(
-    'expanded left menu rows select the destination their icon sits in',
+    'every point of a left menu row selects that destination',
     (tester) async {
       tester.view
         ..devicePixelRatio = 1
@@ -99,44 +107,43 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      // The two footer destinations leave the list, and the pinned destination
-      // is painted once more, after the statistics block: six rows in all.
+      // The two footer destinations leave the list and the pinned destination
+      // is painted once more after the statistics block: six rows in all.
       final painted = tester
           .widgetList<AnimatedGlyph>(find.byType(AnimatedGlyph))
           .toList();
       expect(painted.length, 6);
-      expect(painted.map((row) => row.glyph), [
-        AppGlyphs.dashboard,
-        AppGlyphs.proxies,
-        AppGlyphs.profiles,
-        AppGlyphs.fileText,
-        AppGlyphs.resources,
-        AppGlyphs.target,
-      ]);
-
-      // Index of each destination that is still painted, in that painted order.
       const expected = [0, 1, 2, 3, 5, 7];
+
       for (var slot = 0; slot < painted.length; slot++) {
         final glyph = painted[slot].glyph;
-        selected = -1;
-        debugPrint(
-          'expanded row ${expected[slot]} ink ${tester.getRect(_row(glyph))}',
-        );
-        await tester.tap(_row(glyph));
-        await tester.pump();
-        expect(
-          selected,
-          expected[slot],
-          reason:
-              'tapping the ${_labels[expected[slot]]} icon selected $selected',
-        );
+        final ink = tester.getRect(_row(glyph));
+        debugPrint('expanded row ${expected[slot]} ink $ink');
+        // The point above the first destination belongs to the pane's expand
+        // control rather than to another destination, so that probe is left out
+        // for the first row.
+        final offsets = slot == 0
+            ? [0.0, _insideRow]
+            : [-_insideRow, 0.0, _insideRow];
+        for (final dy in offsets) {
+          selected = -1;
+          await tester.tapAt(ink.center + Offset(0, dy));
+          await tester.pump();
+          expect(
+            selected,
+            expected[slot],
+            reason:
+                'expanded row ${expected[slot]} tapped at dy $dy on ink $ink '
+                'selected $selected',
+          );
+        }
       }
       expect(tester.takeException(), isNull);
     },
   );
 
   testWidgets(
-    'collapsed left menu strip selects the destination its icon sits in',
+    'the collapsed strip selects the destination under every point of its row',
     (tester) async {
       tester.view
         ..devicePixelRatio = 1
@@ -156,24 +163,44 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      // Nothing folds away while the pane is collapsed: every destination keeps
-      // its place, the pinned one still last, so the strip paints all eight.
       final painted = tester
           .widgetList<AnimatedGlyph>(find.byType(AnimatedGlyph))
           .toList();
+      // Nothing folds away while the pane is collapsed: all eight destinations
+      // keep their place, the pinned one still last.
       expect(painted.length, 8);
+
       for (var slot = 0; slot < painted.length; slot++) {
         final glyph = painted[slot].glyph;
+        final ink = tester.getRect(_row(glyph));
+        debugPrint('collapsed row $slot ink $ink');
+        // Same guard as above: the point over the first destination belongs to
+        // the pane's expand control, not to another destination.
+        final offsets = slot == 0
+            ? [0.0, _insideRow]
+            : [-_insideRow, 0.0, _insideRow];
+        for (final dy in offsets) {
+          selected = -1;
+          await tester.tapAt(ink.center + Offset(0, dy));
+          await tester.pump();
+          expect(
+            selected,
+            slot,
+            reason: 'collapsed row $slot tapped at dy $dy selected $selected',
+          );
+        }
+      }
+
+      // The 4 px pitch left between two boxes is recorded rather than asserted:
+      // whether it answers at all is part of the reported complaint's shape.
+      final first = tester.getRect(_row(painted[0].glyph));
+      final second = tester.getRect(_row(painted[1].glyph));
+      for (final dy in [-_gapOfRow, _gapOfRow]) {
         selected = -1;
-        debugPrint(
-          'collapsed row $slot ink ${tester.getRect(_row(glyph))}',
-        );
-        await tester.tap(_row(glyph));
+        await tester.tapAt(first.center + Offset(0, dy));
         await tester.pump();
-        expect(
-          selected,
-          slot,
-          reason: 'tapping the ${_labels[slot]} icon selected $selected',
+        debugPrint(
+          'gap tap dy $dy between rows 0 and 1 selected $selected',
         );
       }
       expect(tester.takeException(), isNull);
