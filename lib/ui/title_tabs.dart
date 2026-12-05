@@ -237,6 +237,7 @@ class _PageTitleTabsState extends State<PageTitleTabs> {
             ),
             ),
             ),
+            ),
             // The overflow menu only answers for tabs that cannot fit even at
             // the full width, and it keeps the trailing position it has today:
             // inside the row, never under the pinned action buttons.
