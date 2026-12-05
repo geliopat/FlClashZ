@@ -183,9 +183,9 @@ class Request {
     return hasUpdate ? release : null;
   }
 
-  /// A pre-release installs as its own app, which a stable release would not
-  /// upgrade, so it only hears of newer pre-releases.
-  @visibleForTesting
+  /// Production code uses this too: the actions layer asks GitHub for this
+  /// build's newest pre-release when a profile header names no manifest, so
+  /// the member is not test-only and carries no test-only marker.
   Future<Map<String, dynamic>?> latestPrerelease({bool dev = false}) async {
     try {
       final releases = <dynamic>[];

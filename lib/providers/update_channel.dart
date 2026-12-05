@@ -49,8 +49,8 @@ class UpdateChannelController extends Notifier<UpdateChannel> {
   }
 
   UpdateChannel _decode(String raw) => switch (raw) {
-    UpdateChannel.stable.name => UpdateChannel.stable,
-    UpdateChannel.dev.name => UpdateChannel.dev,
+    'stable' => UpdateChannel.stable,
+    'dev' => UpdateChannel.dev,
     _ => UpdateChannel.followBuild,
   };
 }

@@ -77,7 +77,7 @@ Future<Map<String, dynamic>?> offer(
 void main() {
   late List<String> keys;
 
-  setUpAll(async () {
+  setUpAll(() async {
     keys = [(await signUpdateManifest(const [], _seed)).publicKey];
   });
 
@@ -112,23 +112,23 @@ void main() {
   test('the picked series offers its newest release, an older one included',
       () async {
     expect(
-      await offer(
+      (await offer(
         'v1.2.1',
         current: '1.3.1-dev',
         pre: false,
         allowOlder: true,
         keys: keys,
-      )?['tag_name'],
+      ))?['tag_name'],
       'v1.2.1',
     );
     expect(
-      await offer(
+      (await offer(
         'v1.4.0-dev',
         current: '1.2.1',
         pre: true,
         dev: true,
         keys: keys,
-      )?['tag_name'],
+      ))?['tag_name'],
       'v1.4.0-dev',
     );
   });
@@ -136,18 +136,18 @@ void main() {
   test('a switch is what makes an older release installable, never a stale offer',
       () async {
     expect(
-      await offer('v1.2.1', current: '1.3.1-dev', pre: false, keys: keys),
+      (await offer('v1.2.1', current: '1.3.1-dev', pre: false, keys: keys)),
       isNull,
     );
     expect(
-      await offer(
+      (await offer(
         'v1.3.1-dev',
         current: '1.3.1-dev',
         pre: true,
         dev: true,
         allowOlder: true,
         keys: keys,
-      ),
+      )),
       isNull,
     );
   });
