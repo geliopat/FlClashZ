@@ -40,12 +40,13 @@ jobs:
     steps:
       - name: Confirm exact successful candidate and signed manifest job
         shell: bash
+        env:
+          # Provenance is only read here, and the Actions integration token can
+          # read runs, jobs and artifacts; the owner token stays reserved for the
+          # release-management steps below, which is where this fork refuses it.
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if [ -z "${GH_TOKEN:-}" ]; then
-            echo "::error::OWNER_GH_TOKEN is not configured for this repository, so release management cannot be authenticated"
-            exit 1
-          fi
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CANDIDATE_RUN" > "$RUNNER_TEMP/candidate-run.json"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREFLIGHT_RUN" > "$RUNNER_TEMP/preflight-run.json"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREFLIGHT_RUN/jobs" > "$RUNNER_TEMP/preflight-jobs.json"
@@ -57,27 +58,31 @@ jobs:
           p = pathlib.Path(os.environ["RUNNER_TEMP"])
           def read(name): return json.loads((p/name).read_text())
           candidate, preflight = read("candidate-run.json"), read("preflight-run.json")
-          assert candidate["conclusion"] == "success" and candidate["head_sha"] == os.environ["CANDIDATE_SHA"]
-          assert preflight["status"] == "completed" and preflight["head_sha"] == os.environ["PREFLIGHT_SHA"]
+          assert candidate["conclusion"] == "success" and candidate["head_sha"] == os.environ["CANDIDATE_SHA"], "candidate run is not the pinned successful build"
+          assert preflight["status"] == "completed" and preflight["head_sha"] == os.environ["PREFLIGHT_SHA"], "preflight run is not the pinned completed build"
           jobs = {j["name"]: j["conclusion"] for j in read("preflight-jobs.json")["jobs"]}
-          assert jobs.get("manifest") == "success"
+          assert jobs.get("manifest") == "success", "preflight manifest job did not succeed: " + json.dumps(jobs)
           # The owner explicitly approved the existing Stable unsigned-PE policy
           # after inspection of the Authenticode report. No claim of PE signing.
-          assert jobs.get("authenticode") == "failure"
+          assert jobs.get("authenticode") == "failure", "preflight authenticode job did not fail as the unsigned-PE policy expects: " + json.dumps(jobs)
           for name, run, sha, digest, aid in [
               ("candidate-artifact.json", "CANDIDATE_RUN", "CANDIDATE_SHA", "CANDIDATE_DIGEST", "CANDIDATE_ARTIFACT"),
               ("manifest-artifact.json", "PREFLIGHT_RUN", "PREFLIGHT_SHA", "MANIFEST_DIGEST", "MANIFEST_ARTIFACT"),
           ]:
               a = read(name)
-              assert str(a["id"]) == os.environ[aid]
-              assert str(a["workflow_run"]["id"]) == os.environ[run]
-              assert a["workflow_run"]["head_sha"] == os.environ[sha]
-              assert not a["expired"] and a["digest"] == "sha256:" + os.environ[digest]
+              assert str(a["id"]) == os.environ[aid], name + " artifact id does not match the pin: " + str(a["id"])
+              assert str(a["workflow_run"]["id"]) == os.environ[run], name + " artifact was not produced by the pinned run: " + str(a["workflow_run"]["id"])
+              assert a["workflow_run"]["head_sha"] == os.environ[sha], name + " artifact run head sha mismatch: " + a["workflow_run"]["head_sha"]
+              assert not a["expired"] and a["digest"] == "sha256:" + os.environ[digest], name + " artifact digest does not match the pin: " + a["digest"]
           latest = read("latest-before.json")
-          assert latest["tag_name"] == "v1.2.1" and not latest["draft"] and not latest["prerelease"]
+          assert latest["tag_name"] == "v1.2.1" and not latest["draft"] and not latest["prerelease"], "Stable v1.2.1 is no longer the Latest release: " + latest["tag_name"]
           PY
       - name: Download original candidate and already signed manifest
         shell: bash
+        env:
+          # Artifact downloads need Actions read access only, so they use the
+          # integration token as well; the digests below are what bind the bytes.
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$CANDIDATE_ARTIFACT/zip" > "$RUNNER_TEMP/candidate.zip"
@@ -128,6 +133,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Release management on this fork needs the owner token: GitHub refuses
+          # release listing, creation and editing to the Actions integration token.
+          # An unset or empty secret is named here instead of surfacing as a 401.
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::error::OWNER_GH_TOKEN is not configured for this repository, so release management cannot be authenticated"
+            exit 1
+          fi
           # Refuse to overwrite any existing release or tag. API errors other
           # than 404 also stop publication.
           for endpoint in "releases/tags/$TAG" "git/ref/tags/$TAG"; do
