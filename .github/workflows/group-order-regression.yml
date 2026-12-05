@@ -1337,14 +1337,21 @@ jobs:
           }
           if ($LASTEXITCODE -ne 0) { throw "Analyzer exited $LASTEXITCODE" }
 
+      - name: Verify menu row and field controls follow the card material setting
+        shell: pwsh
+        run: |
+          $out = flutter test --timeout 2m --plain-name "menu row and field controls follow the card material setting" test/ui/material_appearance_test.dart 2>&1 | Out-String
+          Write-Output $out
+          if ($LASTEXITCODE -ne 0) {
+            $out -split "`r?`n" | Where-Object { $_ -match 'Expected|Actual|Which|reason|material:|Expected' } | ForEach-Object { Write-Output "::error::$($_.Trim())" }
+            throw "focused row material case failed"
+          }
+
       - name: Verify card and menu material foundations in the shared material test
         run: flutter test --timeout 2m test/ui/material_appearance_test.dart
 
       - name: Verify card, sheet, popup, core status and provider material regressions
         run: flutter test --timeout 2m test/widgets/core_status_button_test.dart test/widgets/sheet_theme_test.dart test/widgets/popup_theme_test.dart test/providers/material_appearance_test.dart
-
-      - name: Verify menu row and field controls follow the card material setting
-        run: flutter test --timeout 2m --plain-name "menu row and field controls follow the card material setting" test/ui/material_appearance_test.dart
 
       - name: Verify segmented controls keep their feedback and focus ring after the row sweep
         run: flutter test --timeout 2m test/ui/shared_tab_feedback_test.dart test/widgets/focus_ring_test.dart
