@@ -823,6 +823,7 @@ void main() {
       }
 
       final plain = await fillsFor(null);
+      debugPrint('no material: $plain');
       expect(base, isNotNull);
       for (final key in ['chip', 'meta', 'control', 'field']) {
         expect(
@@ -833,6 +834,8 @@ void main() {
       }
 
       final governed = await fillsFor(appearance);
+      debugPrint('card material: $governed');
+      debugPrint('expected: ${paneColor(plain['base']!, scheme, appearance.card!)}');
       final expected = paneColor(plain['base']!, scheme, appearance.card!);
       expect(expected, isNot(plain['base']!));
       for (final key in ['chip', 'meta', 'control', 'field']) {
