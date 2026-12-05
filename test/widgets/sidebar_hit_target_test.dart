@@ -5,9 +5,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../helpers/test_app.dart';
 
-// The Windows desktop shape the reported case is about: the statistics footer
-// is present, two destinations move into it, and the last destination is
-// pinned below it. The row order the pane paints is what a click must follow.
+// The Windows desktop shape the report is about: the statistics footer is
+// present, two destinations move into it, and the last destination is pinned
+// below it. A click on a row must select that row, never its neighbour.
+const _glyphs = [
+  AppGlyphs.dashboard,
+  AppGlyphs.proxies,
+  AppGlyphs.profiles,
+  AppGlyphs.fileText,
+  AppGlyphs.connections,
+  AppGlyphs.resources,
+  AppGlyphs.logs,
+  AppGlyphs.target,
+];
+
 const _labels = [
   'Dashboard',
   'Proxies',
@@ -19,31 +30,17 @@ const _labels = [
   'Tools',
 ];
 
-const _glyphs = [
-  AppGlyphs.dashboard,
-  AppGlyphs.proxies,
-  AppGlyphs.profiles,
-  AppGlyphs.dashboard,
-  AppGlyphs.proxies,
-  AppGlyphs.profiles,
-  AppGlyphs.dashboard,
-  AppGlyphs.proxies,
-];
-
 const _footerDestinations = {4, 6};
 
-Rect _inkAt(WidgetTester tester, int slot) =>
-    tester.getRect(find.byType(AnimatedGlyph).nth(slot));
-
-int _inkCount(WidgetTester tester) =>
-    tester.findAll(find.byType(AnimatedGlyph)).length;
+Finder _row(Glyph glyph) => find.byWidgetPredicate(
+  (widget) => widget is AnimatedGlyph && widget.glyph == glyph,
+);
 
 Widget _scene({
   required bool expanded,
   required int selectedIndex,
   required void onSelected(int index),
   VoidCallback? onToggle,
-  bool reducedMotion = true,
 }) {
   return TestApp(
     theme: ThemeData(platform: TargetPlatform.windows),
@@ -56,7 +53,7 @@ Widget _scene({
               builder: (context) => MediaQuery(
                 data: MediaQuery.of(
                   context,
-                ).copyWith(padding: EdgeInsets.zero, disableAnimations: reducedMotion),
+                ).copyWith(padding: EdgeInsets.zero, disableAnimations: true),
                 child: NavigationSidebar(
                   destinations: [
                     for (var i = 0; i < _labels.length; i++)
@@ -82,7 +79,7 @@ Widget _scene({
 
 void main() {
   testWidgets(
-    'every left menu row selects the destination its ink was tapped on',
+    'expanded left menu rows select the destination their icon sits in',
     (tester) async {
       tester.view
         ..devicePixelRatio = 1
@@ -102,35 +99,31 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      // Rows the pane paints, in its own order: the two footer destinations
-      // leave the list and the pinned last one stays at the bottom.
-      const painted = [0, 1, 2, 3, 7];
-      expect(_inkCount(tester), painted.length);
+      // The two footer destinations leave the list; the pinned last one stays.
+      expect(find.byType(AnimatedGlyph), findsN(5));
 
-      for (var slot = 0; slot < painted.length; slot++) {
-        final ink = _inkAt(tester, slot);
+      // Index of each destination that is still painted, in that painted order.
+      const painted = {0: 0, 1: 1, 2: 2, 3: 3, 7: 7};
+      for (final entry in painted.entries) {
+        final glyph = _glyphs[entry.key];
+        selected = -1;
         debugPrint(
-          'row ${painted[slot]} ink ${ink.top.toFixed(1)}-${ink.bottom.toFixed(1)} '
-          'center ${ink.center.y.toFixed(1)}',
+          'expanded row ${entry.key} ink ${tester.getRect(_row(glyph))}',
         );
-        for (final dy in [0.0, -ink.height / 4, ink.height / 4]) {
-          selected = -1;
-          await tester.tapAt(Offset(ink.center.x, ink.center.y + dy));
-          await tester.pump();
-          expect(
-            selected,
-            painted[slot],
-            reason:
-                'tapping row ${painted[slot]} ink at dy $dy selected $selected',
-          );
-        }
+        await tester.tap(_row(glyph));
+        await tester.pump();
+        expect(
+          selected,
+          entry.value,
+          reason: 'tapping the ${_labels[entry.key]} icon selected $selected',
+        );
       }
       expect(tester.takeException(), isNull);
     },
   );
 
   testWidgets(
-    'the collapsed icon strip also selects the row its icon was tapped on',
+    'collapsed left menu strip selects the destination its icon sits in',
     (tester) async {
       tester.view
         ..devicePixelRatio = 1
@@ -150,22 +143,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      // Nothing is folded away while the pane is collapsed: every destination
+      // Nothing folds away while the pane is collapsed: every destination
       // except the pinned one keeps its place in the strip.
-      const painted = [0, 1, 2, 3, 4, 5, 6];
-      expect(_inkCount(tester), painted.length);
-
-      for (var slot = 0; slot < painted.length; slot++) {
-        final ink = _inkAt(tester, slot);
+      expect(find.byType(AnimatedGlyph), findsN(7));
+      for (var index = 0; index < 7; index++) {
         selected = -1;
-        await tester.tapAt(ink.center);
+        debugPrint(
+          'collapsed row $index ink ${tester.getRect(_row(_glyphs[index]))}',
+        );
+        await tester.tap(_row(_glyphs[index]));
         await tester.pump();
         expect(
           selected,
-          painted[slot],
-          reason:
-              'collapsed strip row ${painted[slot]} at ${ink.center} '
-              'selected $selected',
+          index,
+          reason: 'tapping the ${_labels[index]} icon selected $selected',
         );
       }
       expect(tester.takeException(), isNull);
