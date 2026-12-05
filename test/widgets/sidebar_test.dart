@@ -37,7 +37,6 @@ Widget _sidebar({
   Size windowControls = Size.zero,
   bool pinLastDestination = false,
   Widget? footer,
-  Set<int> footerDestinations = const {},
   double height = 400,
   ThemeData? theme,
   EdgeInsets safePadding = EdgeInsets.zero,
@@ -64,7 +63,6 @@ Widget _sidebar({
                   windowControls: windowControls,
                   pinLastDestination: pinLastDestination,
                   footer: footer,
-                  footerDestinations: footerDestinations,
                 ),
               ),
             ),
@@ -114,13 +112,31 @@ Finder _rowTooltip(String message) => find.byWidgetPredicate(
 );
 
 void main() {
-  testWidgets('expanded statistics replace the duplicate destination but compact keeps it', (tester) async {
-    await tester.pumpWidget(_sidebar(height: 550, footer: const Text('Traffic'), footerDestinations: {1}));
+  testWidgets(
+    'the statistics block leaves every destination row in its own place',
+    (tester) async {
+    await tester.pumpWidget(
+      _sidebar(height: 550, footer: const Text('Traffic')),
+    );
     await tester.pumpAndSettle();
-    expect(find.text(_destinations[1].label), findsNothing);
-    await tester.pumpWidget(_sidebar(height: 550, expanded: false, footer: const Text('Traffic'), footerDestinations: {1}));
+    final expandedInk = tester.getRect(_glyph(_destinations[1].glyph));
+    expect(find.text(_destinations[1].label), findsOneWidget);
+
+    await tester.pumpWidget(
+      _sidebar(height: 550, expanded: false, footer: const Text('Traffic')),
+    );
     await tester.pumpAndSettle();
-    expect(_glyph(_destinations[1].glyph), findsOneWidget);
+    final compactInk = tester.getRect(_glyph(_destinations[1].glyph));
+
+    // The block reports these destinations, it no longer removes their rows:
+    // a destination must not slide into the place of the row above it when the
+    // pane expands, which is what made a click land on the wrong destination.
+    expect(expandedInk.top, compactInk.top);
+    expect(
+      find.text(_destinations[1].label),
+      findsOneWidget,
+      reason: 'the collapsed strip lost a destination row',
+    );
   });
   testWidgets('statistics sidebar fits labels instead of a fixed width', (tester) async {
     await tester.pumpWidget(_sidebar(

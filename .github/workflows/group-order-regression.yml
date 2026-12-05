@@ -1421,6 +1421,10 @@ jobs:
         if: ${{ contains(github.event.head_commit.message, '[sidebar-hit-target]') }}
         run: flutter test --timeout 2m test/widgets/sidebar_hit_target_test.dart
 
+      - name: Verify the statistics block leaves every destination row in place
+        if: ${{ contains(github.event.head_commit.message, '[sidebar-hit-target]') }}
+        run: flutter test --timeout 2m --plain-name "the statistics block leaves every destination row in its own place" test/widgets/sidebar_test.dart
+
       - name: Analyze the sidebar row hit target and its regression
         if: ${{ contains(github.event.head_commit.message, '[sidebar-hit-target]') }}
         run: dart analyze lib/ui/sidebar.dart test/widgets/sidebar_hit_target_test.dart

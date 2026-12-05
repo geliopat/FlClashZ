@@ -7,9 +7,11 @@ import 'package:material_ui/material_ui.dart';
 import '../helpers/test_app.dart';
 
 // The Windows desktop shape the report is about: the statistics footer is
-// present, two destinations move into it, and the last destination is pinned
-// below it. A click anywhere on a row must select that row, never its
-// neighbour, which is what "the one below got chosen" would look like.
+// present, the last destination is pinned below it, and the block reports some
+// of the same destinations the list carries. A click anywhere on a row must
+// select that row, and the same destination must keep the same place whether
+// or not the pane is expanded, which is what "the one below got chosen" looks
+// like when it does not.
 const _glyphs = [
   AppGlyphs.dashboard,
   AppGlyphs.proxies,
@@ -32,11 +34,8 @@ const _labels = [
   'Tools',
 ];
 
-const _footerDestinations = {4, 6};
-
-// The row pitch the pane measures, from the printed run: ink at 66-90, 110-134,
-// so the tappable box is 40 tall over a 44 pitch. A quarter of the box inside
-// its own row is 19 px from the ink centre.
+// The row pitch the pane measures: ink at 66-90, 110-134, so a 40 px box on a
+// 44 px pitch. 19 px from the ink centre is still inside that row.
 const _insideRow = 19.0;
 const _gapOfRow = 23.0;
 
@@ -73,7 +72,6 @@ Widget _scene({
                   onToggle: onToggle,
                   pinLastDestination: true,
                   footer: const Text('statistics'),
-                  footerDestinations: _footerDestinations,
                 ),
               ),
             ),
@@ -87,7 +85,7 @@ Widget _scene({
 
 void main() {
   testWidgets(
-    'every point of a left menu row selects that destination',
+    'every point of a left menu row selects that destination, expanded or not',
     (tester) async {
       tester.view
         ..devicePixelRatio = 1
@@ -96,111 +94,91 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       var selected = -1;
-      await tester.pumpWidget(
-        _scene(
-          expanded: true,
-          selectedIndex: 0,
-          onSelected: (index) => selected = index,
-          onToggle: () {},
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
+      final expandedTops = <String, double>{};
+      final compactTops = <String, double>{};
 
-      // The two footer destinations leave the list and the pinned destination
-      // is painted once more after the statistics block: six rows in all.
-      final painted = tester
-          .widgetList<AnimatedGlyph>(find.byType(AnimatedGlyph))
-          .toList();
-      expect(painted.length, 6);
-      const expected = [0, 1, 2, 3, 5, 7];
+      for (final expanded in [true, false]) {
+        await tester.pumpWidget(
+          _scene(
+            expanded: expanded,
+            selectedIndex: 0,
+            onSelected: (index) => selected = index,
+            onToggle: () {},
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
 
-      for (var slot = 0; slot < painted.length; slot++) {
-        final glyph = painted[slot].glyph;
-        final ink = tester.getRect(_row(glyph));
-        debugPrint('expanded row ${expected[slot]} ink $ink');
-        // The point above the first destination belongs to the pane's expand
-        // control rather than to another destination, so that probe is left out
-        // for the first row.
-        final offsets = slot == 0
-            ? [0.0, _insideRow]
-            : [-_insideRow, 0.0, _insideRow];
-        for (final dy in offsets) {
-          selected = -1;
-          await tester.tapAt(ink.center + Offset(0, dy));
-          await tester.pump();
-          expect(
-            selected,
-            expected[slot],
-            reason:
-                'expanded row ${expected[slot]} tapped at dy $dy on ink $ink '
-                'selected $selected',
-          );
+        final painted = tester
+            .widgetList<AnimatedGlyph>(find.byType(AnimatedGlyph))
+            .toList();
+        // The statistics block reports destinations without removing their
+        // rows, and the pinned destination is painted once more at the bottom.
+        expect(painted.length, 8);
+        for (var index = 0; index < painted.length; index++) {
+          final ink = tester.getRect(_row(painted[index].glyph));
+          debugPrint('${expanded ? 'expanded' : 'collapsed'} row $index ink $ink');
+          if (expanded) {
+            expandedTops[_labels[index]] = ink.top;
+          } else {
+            compactTops[_labels[index]] = ink.top;
+          }
+
+          // The point above the first destination belongs to the pane's expand
+          // control, so that probe is left out for the first row only.
+          final offsets = index == 0
+              ? [0.0, _insideRow]
+              : [-_insideRow, 0.0, _insideRow];
+          for (final dy in offsets) {
+            selected = -1;
+            await tester.tapAt(ink.center + Offset(0, dy));
+            await tester.pump();
+            expect(
+              selected,
+              index,
+              reason:
+                  '${expanded ? 'expanded' : 'collapsed'} row $index tapped at '
+                  'dy $dy on ink $ink selected $selected',
+            );
+          }
         }
-      }
-      expect(tester.takeException(), isNull);
-    },
-  );
 
-  testWidgets(
-    'the collapsed strip selects the destination under every point of its row',
-    (tester) async {
-      tester.view
-        ..devicePixelRatio = 1
-        ..physicalSize = const Size(1400, 1000);
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      var selected = -1;
-      await tester.pumpWidget(
-        _scene(
-          expanded: false,
-          selectedIndex: 0,
-          onSelected: (index) => selected = index,
-          onToggle: () {},
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-
-      final painted = tester
-          .widgetList<AnimatedGlyph>(find.byType(AnimatedGlyph))
-          .toList();
-      // Nothing folds away while the pane is collapsed: all eight destinations
-      // keep their place, the pinned one still last.
-      expect(painted.length, 8);
-
-      for (var slot = 0; slot < painted.length; slot++) {
-        final glyph = painted[slot].glyph;
-        final ink = tester.getRect(_row(glyph));
-        debugPrint('collapsed row $slot ink $ink');
-        // Same guard as above: the point over the first destination belongs to
-        // the pane's expand control, not to another destination.
-        final offsets = slot == 0
-            ? [0.0, _insideRow]
-            : [-_insideRow, 0.0, _insideRow];
-        for (final dy in offsets) {
+        // The 4 px pitch between two boxes is recorded, not asserted: whether
+        // it answers at all belongs to the shape of the complaint.
+        final first = tester.getRect(_row(painted[0].glyph));
+        for (final dy in [-_gapOfRow, _gapOfRow]) {
           selected = -1;
-          await tester.tapAt(ink.center + Offset(0, dy));
+          await tester.tapAt(first.center + Offset(0, dy));
           await tester.pump();
-          expect(
-            selected,
-            slot,
-            reason: 'collapsed row $slot tapped at dy $dy selected $selected',
+          debugPrint(
+            '${expanded ? 'expanded' : 'collapsed'} gap tap dy $dy '
+            'selected $selected',
           );
         }
       }
 
-      // The 4 px pitch left between two boxes is recorded rather than asserted:
-      // whether it answers at all is part of the reported complaint's shape.
-      final first = tester.getRect(_row(painted[0].glyph));
-      debugPrint('collapsed row 1 ink ${tester.getRect(_row(painted[1].glyph))}');
-      for (final dy in [-_gapOfRow, _gapOfRow]) {
-        selected = -1;
-        await tester.tapAt(first.center + Offset(0, dy));
-        await tester.pump();
-        debugPrint(
-          'gap tap dy $dy between rows 0 and 1 selected $selected',
+      // Same destination, same place: expanding the pane must not slide a row
+      // into the position another row was aimed at, which is the shape the
+      // reported misfire has.
+      expect(expandedTops.length, 8);
+      expect(compactTops.length, 8);
+      for (final entry in compactTops.entries) {
+        // The pinned destination is painted after the statistics block, so it
+        // legitimately sits lower while the block is shown: only the rows of
+        // the scrolling list must hold their place.
+        if (entry.key == 'Tools') {
+          debugPrint(
+            'pinned destination tops expanded ${expandedTops[entry.key]} '
+            'collapsed ${entry.value}',
+          );
+          continue;
+        }
+        expect(
+          expandedTops[entry.key],
+          entry.value,
+          reason: '${entry.key} sits at a different height once the pane is '
+              'expanded: expanded ${expandedTops[entry.key]} against '
+              'collapsed ${entry.value}',
         );
       }
       expect(tester.takeException(), isNull);

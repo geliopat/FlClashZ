@@ -192,8 +192,6 @@ class _Sidebar extends ConsumerWidget {
         connectionsSelected: connectionsIndex >= 0 && currentIndex == connectionsIndex,
         resourcesSelected: resourcesIndex >= 0 && currentIndex == resourcesIndex,
       ) : null,
-      footerDestinations: system.isWindows ? {if (connectionsIndex >= 0) connectionsIndex,
-        if (resourcesIndex >= 0) resourcesIndex} : const {},
       pinLastDestination: system.isWindows && items.isNotEmpty &&
           items.last.label == PageLabel.tools,
       selectedIndex: currentIndex,

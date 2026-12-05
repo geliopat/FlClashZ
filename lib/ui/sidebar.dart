@@ -51,7 +51,6 @@ class NavigationSidebar extends StatefulWidget {
     this.windowControls = Size.zero,
     this.pinLastDestination = false,
     this.footer,
-    this.footerDestinations = const {},
   });
 
   final List<SidebarDestination> destinations;
@@ -62,7 +61,6 @@ class NavigationSidebar extends StatefulWidget {
   final Size windowControls;
   final bool pinLastDestination;
   final Widget? footer;
-  final Set<int> footerDestinations;
 
   @override
   State<NavigationSidebar> createState() => _NavigationSidebarState();
@@ -178,7 +176,6 @@ class _NavigationSidebarState extends State<NavigationSidebar>
               selectedIndex: widget.selectedIndex,
               pinLastDestination: widget.pinLastDestination,
               footer: widget.footer,
-              footerDestinations: widget.footerDestinations,
               onSelected: (index) {
                 widget.onSelected(index);
                 _closeOverlay();
@@ -201,7 +198,6 @@ class _NavigationSidebarState extends State<NavigationSidebar>
             selectedIndex: widget.selectedIndex,
             pinLastDestination: widget.pinLastDestination,
             footer: widget.footer,
-            footerDestinations: widget.footerDestinations,
             onSelected: widget.onSelected,
             onToggle: _handleToggle,
           ),
@@ -319,7 +315,6 @@ class _SidebarPane extends StatelessWidget {
     required this.onToggle,
     required this.pinLastDestination,
     required this.footer,
-    required this.footerDestinations,
   });
 
   final double progress;
@@ -331,7 +326,6 @@ class _SidebarPane extends StatelessWidget {
   final VoidCallback onToggle;
   final bool pinLastDestination;
   final Widget? footer;
-  final Set<int> footerDestinations;
 
   @override
   Widget build(BuildContext context) {
@@ -435,10 +429,12 @@ class _SidebarPane extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // Every destination keeps its own row while the statistics
+                    // block is shown: the block reports the same destinations,
+                    // and removing one here would move every row below it up
+                    // into the place the reader already aims at.
                     for (var index = 0; index < menuCount; index++)
-                      if (!(footer != null && expanded && progress >= .999 &&
-                          constraints.maxHeight >= 420 && footerDestinations.contains(index)))
-                        destinationRow(index),
+                      destinationRow(index),
                   ],
                 ),
               ),
