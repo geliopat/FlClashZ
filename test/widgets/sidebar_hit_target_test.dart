@@ -100,22 +100,33 @@ void main() {
       expect(tester.takeException(), isNull);
 
       // The two footer destinations leave the list; the pinned last one stays.
-      expect(find.byType(AnimatedGlyph), findsN(5));
+      final painted = tester
+          .widgetList<AnimatedGlyph>(find.byType(AnimatedGlyph))
+          .toList();
+      expect(painted.length, 5);
+      expect(painted.map((row) => row.glyph), [
+        AppGlyphs.dashboard,
+        AppGlyphs.proxies,
+        AppGlyphs.profiles,
+        AppGlyphs.fileText,
+        AppGlyphs.target,
+      ]);
 
       // Index of each destination that is still painted, in that painted order.
-      const painted = {0: 0, 1: 1, 2: 2, 3: 3, 7: 7};
-      for (final entry in painted.entries) {
-        final glyph = _glyphs[entry.key];
+      const expected = [0, 1, 2, 3, 7];
+      for (var slot = 0; slot < painted.length; slot++) {
+        final glyph = painted[slot].glyph;
         selected = -1;
         debugPrint(
-          'expanded row ${entry.key} ink ${tester.getRect(_row(glyph))}',
+          'expanded row ${expected[slot]} ink ${tester.getRect(_row(glyph))}',
         );
         await tester.tap(_row(glyph));
         await tester.pump();
         expect(
           selected,
-          entry.value,
-          reason: 'tapping the ${_labels[entry.key]} icon selected $selected',
+          expected[slot],
+          reason:
+              'tapping the ${_labels[expected[slot]]} icon selected $selected',
         );
       }
       expect(tester.takeException(), isNull);
@@ -145,18 +156,22 @@ void main() {
 
       // Nothing folds away while the pane is collapsed: every destination
       // except the pinned one keeps its place in the strip.
-      expect(find.byType(AnimatedGlyph), findsN(7));
-      for (var index = 0; index < 7; index++) {
+      final painted = tester
+          .widgetList<AnimatedGlyph>(find.byType(AnimatedGlyph))
+          .toList();
+      expect(painted.length, 7);
+      for (var slot = 0; slot < painted.length; slot++) {
+        final glyph = painted[slot].glyph;
         selected = -1;
         debugPrint(
-          'collapsed row $index ink ${tester.getRect(_row(_glyphs[index]))}',
+          'collapsed row $slot ink ${tester.getRect(_row(glyph))}',
         );
-        await tester.tap(_row(_glyphs[index]));
+        await tester.tap(_row(glyph));
         await tester.pump();
         expect(
           selected,
-          index,
-          reason: 'tapping the ${_labels[index]} icon selected $selected',
+          slot,
+          reason: 'tapping the ${_labels[slot]} icon selected $selected',
         );
       }
       expect(tester.takeException(), isNull);
