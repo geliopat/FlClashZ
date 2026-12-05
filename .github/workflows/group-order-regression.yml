@@ -1326,6 +1326,9 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
+      - name: Analyze the menu row material sweep and its regression
+        run: dart analyze lib/ui/chip.dart lib/ui/input.dart lib/ui/segmented_control.dart lib/ui/material_appearance.dart test/ui/material_appearance_test.dart
+
       - name: Verify card and menu material foundations in the shared material test
         run: flutter test --timeout 2m test/ui/material_appearance_test.dart
 
@@ -1385,9 +1388,6 @@ jobs:
 
       - name: Verify compact group actions keep Stable 1.2.1 appearance
         run: flutter test --timeout 2m --plain-name "compact group actions keep Stable 1.2.1 button appearance" test/views/dashboard/proxy_groups_card_test.dart
-
-      - name: Analyze the menu row material sweep and its regression
-        run: dart analyze lib/ui/chip.dart lib/ui/input.dart lib/ui/segmented_control.dart lib/ui/material_appearance.dart test/ui/material_appearance_test.dart
 
   content-top-inset-regressions:
     if: ${{ github.event_name == 'push' && (contains(github.event.head_commit.message, '[content-top-inset]') || contains(github.event.head_commit.message, '[sidebar-hit-target]')) }}
