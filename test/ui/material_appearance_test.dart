@@ -800,7 +800,7 @@ void main() {
             of: find.byType(CommonChip),
             matching: find.byType(Material),
           ),
-        ).color;
+        ).color!;
         final meta = (tester.widget<DecoratedBox>(
           find.descendant(
             of: find.byType(MetaChip),
@@ -816,8 +816,8 @@ void main() {
         return {
           'base': base!,
           'chip': chip,
-          'meta': meta,
-          'control': control,
+          'meta': meta!,
+          'control': control!,
           'field': fieldFill!,
         };
       }
