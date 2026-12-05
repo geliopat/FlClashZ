@@ -26,8 +26,11 @@ void main() {
     // the row already had, so the row reads search, sort, then page actions.
     final row = page.substring(page.indexOf('final barActions = ['));
     expect(row, contains('glyph: AppGlyphs.sort'));
-    expect(row.indexOf('AppGlyphs.sort'),
-        isLessThan(row.indexOf('AppGlyphs.latency')));
+    // The delay test button was already the row's first action, so the sort
+    // control sitting ahead of it is evidence of the order, not of a match
+    // somewhere later in the file.
+    expect(row.indexOf('AppGlyphs.sort') < row.indexOf('AppGlyphs.latency'),
+        isTrue);
     expect(row, contains('nextSortType(state.sortType)'));
 
     // One setting, one write path: the same provider and field the settings
