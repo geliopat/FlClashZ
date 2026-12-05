@@ -130,11 +130,8 @@ class _LogsViewState extends ConsumerState<LogsView>
     }
     final ru = Localizations.localeOf(context).languageCode == 'ru';
     return [
-      IconButtonData(
-        glyph: AppGlyphs.openExternal,
-        tooltip: context.appLocalizations.openLogsFolder,
-        onPressed: () async => system.openDirectory(await fileLogger.directoryPath),
-      ),
+      IconButtonData(glyph: AppGlyphs.refresh, tooltip: context.appLocalizations.update,
+        onPressed: () => _listController.setLogs(ref.read(logsProvider).list)),
       IconButtonData(
         glyph: AppGlyphs.clearAll,
         tooltip: ru ? 'Очистить отображаемый журнал' : 'Clear displayed log',
@@ -144,8 +141,11 @@ class _LogsViewState extends ConsumerState<LogsView>
           _listController.resumeAutoScrollToEnd(ref.read(logsProvider).list);
         },
       ),
-      IconButtonData(glyph: AppGlyphs.refresh, tooltip: context.appLocalizations.update,
-        onPressed: () => _listController.setLogs(ref.read(logsProvider).list)),
+      IconButtonData(
+        glyph: AppGlyphs.openExternal,
+        tooltip: context.appLocalizations.openLogsFolder,
+        onPressed: () async => system.openDirectory(await fileLogger.directoryPath),
+      ),
       IconButtonData(
         glyph: AppGlyphs.copy,
         tooltip: ru ? 'Копировать весь журнал' : 'Copy entire log',

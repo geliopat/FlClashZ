@@ -107,6 +107,16 @@ class _RequestsViewState extends ConsumerState<RequestsView>
       titleWidget: widget.titleWidget,
       searchState: AppBarSearchState(onSearch: _listController.search),
       onKeywordsUpdate: _listController.updateKeywords,
+      // Re-read only: this tab lists finished request records, so it has nothing to close and no journal file to clear.
+      iconActions: [
+        IconButtonData(
+          glyph: AppGlyphs.refresh,
+          tooltip: appLocalizations.update,
+          onPressed: () => _listController.setTrackerInfos(
+            ref.read(requestsProvider).list,
+          ),
+        ),
+      ],
       body: ValueListenableBuilder<TrackerInfosState>(
         valueListenable: _listController,
         builder: (context, state, _) {

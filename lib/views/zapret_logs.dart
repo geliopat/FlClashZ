@@ -380,6 +380,11 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
       ),
       groupActions: true,
       iconActions: [
+        IconButtonData(glyph: AppGlyphs.refresh, tooltip: l.update,
+          onPressed: () {
+            if (_tab == 0) { unawaited(poll(() => mounted)); }
+            else { _reloadArchive(); }
+          }),
         if (_tab == 0)
           IconButtonData(
             glyph: AppGlyphs.clearAll,
@@ -389,6 +394,8 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
             onPressed: _clearing ? null : _clearLive,
             isLoading: _clearing,
           ),
+        IconButtonData(glyph: AppGlyphs.openExternal, tooltip: l.openLogsFolder,
+          onPressed: () async => system.openDirectory(await (widget.crashOnly ? crashFileLogger : zapretFileLogger).directoryPath)),
         IconButtonData(glyph: AppGlyphs.copy,
           tooltip: Localizations.localeOf(context).languageCode == 'ru' ? 'Копировать весь журнал' : 'Copy entire log',
           onPressed: () async {
@@ -409,13 +416,6 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
               }
             }
           }),
-        IconButtonData(glyph: AppGlyphs.refresh, tooltip: l.update,
-          onPressed: () {
-            if (_tab == 0) { unawaited(poll(() => mounted)); }
-            else { _reloadArchive(); }
-          }),
-        IconButtonData(glyph: AppGlyphs.openExternal, tooltip: l.openLogsFolder,
-          onPressed: () async => system.openDirectory(await (widget.crashOnly ? crashFileLogger : zapretFileLogger).directoryPath)),
       ],
       searchState: AppBarSearchState(onSearch: (query) => setState(() => _query = query)),
       body: Builder(
