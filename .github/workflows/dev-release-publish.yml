@@ -33,12 +33,19 @@ jobs:
       contents: write
       actions: read
     env:
-      GH_TOKEN: ${{ github.token }}
+      # This fork's Actions token is refused release management, so the release
+      # is managed with the owner token instead; an unset secret is reported as
+      # such rather than surfacing later as an opaque gh failure.
+      GH_TOKEN: ${{ secrets.OWNER_GH_TOKEN }}
     steps:
       - name: Confirm exact successful candidate and signed manifest job
         shell: bash
         run: |
           set -euo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::error::OWNER_GH_TOKEN is not configured for this repository, so release management cannot be authenticated"
+            exit 1
+          fi
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CANDIDATE_RUN" > "$RUNNER_TEMP/candidate-run.json"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREFLIGHT_RUN" > "$RUNNER_TEMP/preflight-run.json"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREFLIGHT_RUN/jobs" > "$RUNNER_TEMP/preflight-jobs.json"
