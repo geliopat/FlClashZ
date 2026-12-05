@@ -139,22 +139,19 @@ class _PageTitleTabsState extends State<PageTitleTabs> {
     final reclaim = AppBarTitleInsetScope.maybeOf(context)?.inset ?? 0.0;
     return SizedBox(
       height: 40,
-      child: LayoutBuilder(
-        builder: (_, constraints) {
-          final bounded = constraints.hasBoundedWidth;
-          final width = bounded ? constraints.maxWidth + reclaim : constraints.maxWidth;
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned.fill(
-                child: UnconstrainedBox(
-                  // The tabs keep their leading origin and grow toward the
-                  // trailing edge, where the pinned action buttons sit.
-                  alignment: AlignmentDirectional.centerStart,
-                  child: SizedBox(
-                    width: width,
-                    height: 40,
-                    child: NotificationListener<ScrollMetricsNotification>(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          PositionedDirectional(
+            top: 0,
+            bottom: 0,
+            start: 0,
+            // The bar pads itself by this much at the trailing edge for the
+            // pinned action buttons. The tab row takes that width back, so the
+            // tabs run under the space those buttons sit in and only start to
+            // overflow once even the full width is not enough.
+            end: -reclaim,
+            child: NotificationListener<ScrollMetricsNotification>(
               onNotification: _handleMetrics,
               child: ShaderMask(
                 blendMode: BlendMode.dstIn,
@@ -235,22 +232,18 @@ class _PageTitleTabsState extends State<PageTitleTabs> {
                 ),
               ),
             ),
+          ),
+          // The submenu answers only for tabs that cannot fit even at the full
+          // width, and it stays on the trailing edge of the row the bar left
+          // for it: never out under the pinned action buttons.
+          if (_hasOverflow)
+            PositionedDirectional(
+              top: 0,
+              bottom: 0,
+              end: 0,
+              child: _overflowMenu(context),
             ),
-            ),
-            ),
-            // The overflow menu only answers for tabs that cannot fit even at
-            // the full width, and it keeps the trailing position it has today:
-            // inside the row, never under the pinned action buttons.
-            if (_hasOverflow)
-              PositionedDirectional(
-                top: 0,
-                bottom: 0,
-                end: 0,
-                child: _overflowMenu(context),
-              ),
-          ],
-        );
-      },
+        ],
       ),
     );
   }
