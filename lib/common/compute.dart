@@ -2,6 +2,13 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 
+/// The order the Proxies page's sort control advances to: none, then delay,
+/// then name, then none again, so one button reaches every order the visible
+/// list can have and the list is never left in an order it cannot leave.
+ProxiesSortType nextSortType(ProxiesSortType current) => ProxiesSortType
+    .values[(ProxiesSortType.values.indexOf(current) + 1) %
+        ProxiesSortType.values.length];
+
 /// Lets the dashboard's flag count walk groups instead of every membership.
 List<Group> indexGroupMembers(List<Group> groups) {
   final names = {for (final group in groups) group.name};

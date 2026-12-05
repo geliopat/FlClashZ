@@ -21,6 +21,8 @@ on:
       - 'lib/views/proxies/list.dart'
       - 'lib/common/compute.dart'
       - 'test/common/compute_test.dart'
+      - 'lib/views/proxies/setting.dart'
+      - 'test/views/proxies_sort_control_test.dart'
       - 'test/common/task_test.dart'
       - 'lib/widgets/sidebar_statistics.dart'
       - 'lib/providers/window_material.dart'
@@ -265,6 +267,8 @@ on:
       - 'lib/views/proxies/list.dart'
       - 'lib/common/compute.dart'
       - 'test/common/compute_test.dart'
+      - 'lib/views/proxies/setting.dart'
+      - 'test/views/proxies_sort_control_test.dart'
       - 'test/common/task_test.dart'
       - 'lib/widgets/sidebar_statistics.dart'
       - 'lib/providers/window_material.dart'
@@ -1471,7 +1475,7 @@ jobs:
         run: dart analyze lib/ui/sidebar.dart test/widgets/sidebar_hit_target_test.dart
 
   windows:
-    if: ${{ github.event_name != 'workflow_dispatch' && (github.event_name != 'push' || (!contains(github.event.head_commit.message, '[flowseal2]') && !contains(github.event.head_commit.message, '[startup]') && !contains(github.event.head_commit.message, '[settings-ownership]') && !contains(github.event.head_commit.message, '[component-updates]') && !contains(github.event.head_commit.message, '[about-page]') && !contains(github.event.head_commit.message, '[dashboard-groups]') && !contains(github.event.head_commit.message, '[settings-recovery]') && !contains(github.event.head_commit.message, '[network-stats]') && !contains(github.event.head_commit.message, '[list-performance]') && !contains(github.event.head_commit.message, '[visibility-glow]') && !contains(github.event.head_commit.message, '[semantic-contrast]') && !contains(github.event.head_commit.message, '[traffic-palette]') && !contains(github.event.head_commit.message, '[perf-sampler]') && !contains(github.event.head_commit.message, '[shared-tabs]') && !contains(github.event.head_commit.message, '[diagnostics]') && !contains(github.event.head_commit.message, '[nested-contrast]') && !contains(github.event.head_commit.message, '[clear-toolbar]') && !contains(github.event.head_commit.message, '[provider-mode-setting]') && !contains(github.event.head_commit.message, '[solid-card-contrast]') && !contains(github.event.head_commit.message, '[snap-sheet-mouse]') && !contains(github.event.head_commit.message, '[dock-mouse]') && !contains(github.event.head_commit.message, '[zapret-result-material]') && !contains(github.event.head_commit.message, '[card-shadow]') && !contains(github.event.head_commit.message, '[menu-contrast]') && !contains(github.event.head_commit.message, '[tonal-contrast]') && !contains(github.event.head_commit.message, '[speed-settings]') && !contains(github.event.head_commit.message, '[probe-settings]') && !contains(github.event.head_commit.message, '[network-edit-merge]') && !contains(github.event.head_commit.message, '[section-sort-reset]') && !contains(github.event.head_commit.message, '[section-scroll-reset]') && !contains(github.event.head_commit.message, '[startup-task-policy]') && !contains(github.event.head_commit.message, '[startup-core-status]') && !contains(github.event.head_commit.message, '[startup-ipc-retry]') && !contains(github.event.head_commit.message, '[startup-watchdog-autorun]') && !contains(github.event.head_commit.message, '[startup-stop-intent]') && !contains(github.event.head_commit.message, '[engine-material-contrast]') && !contains(github.event.head_commit.message, '[sidebar-backdrop]') && !contains(github.event.head_commit.message, '[windows-title-origin]') && !contains(github.event.head_commit.message, '[override-picker-source]') && !contains(github.event.head_commit.message, '[quick-edit-merge]') && !contains(github.event.head_commit.message, '[speed-first-load]') && !contains(github.event.head_commit.message, '[proxy-card-menu]') && !contains(github.event.head_commit.message, '[proxy-list-unfold]') && !contains(github.event.head_commit.message, '[dev-update-channel]') && !contains(github.event.head_commit.message, '[material-appearance]') && !contains(github.event.head_commit.message, '[sidebar-hit-target]') && !contains(github.event.head_commit.message, '[content-top-inset]') && !contains(github.event.head_commit.message, '[dashboard-adaptive]'))) }}
+    if: ${{ github.event_name != 'workflow_dispatch' && (github.event_name != 'push' || (!contains(github.event.head_commit.message, '[flowseal2]') && !contains(github.event.head_commit.message, '[startup]') && !contains(github.event.head_commit.message, '[settings-ownership]') && !contains(github.event.head_commit.message, '[component-updates]') && !contains(github.event.head_commit.message, '[about-page]') && !contains(github.event.head_commit.message, '[dashboard-groups]') && !contains(github.event.head_commit.message, '[settings-recovery]') && !contains(github.event.head_commit.message, '[network-stats]') && !contains(github.event.head_commit.message, '[list-performance]') && !contains(github.event.head_commit.message, '[visibility-glow]') && !contains(github.event.head_commit.message, '[semantic-contrast]') && !contains(github.event.head_commit.message, '[traffic-palette]') && !contains(github.event.head_commit.message, '[perf-sampler]') && !contains(github.event.head_commit.message, '[shared-tabs]') && !contains(github.event.head_commit.message, '[diagnostics]') && !contains(github.event.head_commit.message, '[nested-contrast]') && !contains(github.event.head_commit.message, '[clear-toolbar]') && !contains(github.event.head_commit.message, '[provider-mode-setting]') && !contains(github.event.head_commit.message, '[solid-card-contrast]') && !contains(github.event.head_commit.message, '[snap-sheet-mouse]') && !contains(github.event.head_commit.message, '[dock-mouse]') && !contains(github.event.head_commit.message, '[zapret-result-material]') && !contains(github.event.head_commit.message, '[card-shadow]') && !contains(github.event.head_commit.message, '[menu-contrast]') && !contains(github.event.head_commit.message, '[tonal-contrast]') && !contains(github.event.head_commit.message, '[speed-settings]') && !contains(github.event.head_commit.message, '[probe-settings]') && !contains(github.event.head_commit.message, '[network-edit-merge]') && !contains(github.event.head_commit.message, '[section-sort-reset]') && !contains(github.event.head_commit.message, '[section-scroll-reset]') && !contains(github.event.head_commit.message, '[startup-task-policy]') && !contains(github.event.head_commit.message, '[startup-core-status]') && !contains(github.event.head_commit.message, '[startup-ipc-retry]') && !contains(github.event.head_commit.message, '[startup-watchdog-autorun]') && !contains(github.event.head_commit.message, '[startup-stop-intent]') && !contains(github.event.head_commit.message, '[engine-material-contrast]') && !contains(github.event.head_commit.message, '[sidebar-backdrop]') && !contains(github.event.head_commit.message, '[windows-title-origin]') && !contains(github.event.head_commit.message, '[override-picker-source]') && !contains(github.event.head_commit.message, '[quick-edit-merge]') && !contains(github.event.head_commit.message, '[speed-first-load]') && !contains(github.event.head_commit.message, '[proxy-card-menu]') && !contains(github.event.head_commit.message, '[proxy-list-unfold]') && !contains(github.event.head_commit.message, '[dev-update-channel]') && !contains(github.event.head_commit.message, '[material-appearance]') && !contains(github.event.head_commit.message, '[sidebar-hit-target]') && !contains(github.event.head_commit.message, '[content-top-inset]') && !contains(github.event.head_commit.message, '[dashboard-adaptive]') && !contains(github.event.head_commit.message, '[proxies-sort-control]'))) }}
     runs-on: windows-2022
     timeout-minutes: 20
     steps:
@@ -1640,3 +1644,56 @@ jobs:
 
       - name: Verify release discovery keeps offering only its own series
         run: flutter test --timeout 2m test/common/request_test.dart
+
+  proxies-sort-control-regressions:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[proxies-sort-control]') }}
+    name: Windows proxies sort control regressions
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      FLCLASH_SKIP_NATIVE_ASSETS: 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Disable native assets for focused client tests
+        shell: pwsh
+        run: |
+          $path = 'pubspec.yaml'
+          $content = Get-Content -Path $path -Raw
+          $enabled = [regex]::Matches($content, '(?m)^\s+build_assets:\s*true\s*$').Count
+          if ($enabled -ne 2) { throw "Expected two enabled native asset flags, found $enabled" }
+          $updated = $content.Replace('build_assets: true', 'build_assets: false')
+          $disabled = [regex]::Matches($updated, '(?m)^\s+build_assets:\s*false\s*$').Count
+          if ($disabled -ne 2) { throw "Expected both setup and rust_api native assets to be disabled, found $disabled" }
+          [System.IO.File]::WriteAllText($path, $updated, [System.Text.UTF8Encoding]::new($false))
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Analyze the sort control and the order it writes
+        shell: pwsh
+        run: |
+          $lines = dart analyze --format=machine lib/common/compute.dart lib/views/proxies/proxies.dart lib/views/proxies/setting.dart test/views/proxies_sort_control_test.dart 2>&1
+          foreach ($line in @($lines)) {
+            if (-not $line) { continue }
+            $severity = ($line -split '\|')[0]
+            if ($severity -eq 'ERROR' -or $severity -eq 'WARNING') { Write-Output "::error::$line" } else { Write-Output "::warning::$line" }
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Analyzer exited $LASTEXITCODE" }
+
+      - name: Verify one sort control reaches every order the visible list has
+        run: flutter test --timeout 2m test/views/proxies_sort_control_test.dart
+
+      - name: Verify the order that control writes is still the order groups are built with
+        run: flutter test --timeout 2m test/common/compute_test.dart

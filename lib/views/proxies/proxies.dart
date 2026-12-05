@@ -127,6 +127,9 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
         system.isWindows &&
         !ref.watch(speedTestProvider.select((s) => s.busy)) &&
         ref.watch(coreStatusProvider) == CoreStatus.connected;
+    final currentSort = ref.watch(
+      proxiesStyleSettingProvider.select((state) => state.sortType),
+    );
     final ru = Localizations.localeOf(context).languageCode == 'ru';
     final result = system.isWindows && group != null
         ? ref.watch(speedTestProvider.select((s) => s.results[group]))
@@ -137,6 +140,19 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
         ? error
         : '—';
     return [
+      for (final order in ProxiesSortType.values)
+        CommonPopupMenuItem(
+          glyph: AppGlyphs.sort,
+          label: switch (order) {
+            ProxiesSortType.none => appLocalizations.defaultText,
+            ProxiesSortType.delay => appLocalizations.delay,
+            ProxiesSortType.name => appLocalizations.name,
+          },
+          checked: currentSort == order,
+          onPressed: () => ref
+              .read(proxiesStyleSettingProvider.notifier)
+              .update((state) => state.copyWith(sortType: order)),
+        ),
       if (system.isWindows && _isTab && group != null && !widget.picker) ...[
         CommonPopupMenuItem(
           glyph: AppGlyphs.speed,
@@ -319,6 +335,18 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
         ref.read(coreActionProvider.notifier).supportsSpeedTestCancel;
     final barActions = [
       if (!picker) ...[
+        // One control for the whole visible list: the order it names is the
+        // order the cards are drawn in, and the menu offers the three orders
+        // by name, so the person can pick one instead of advancing.
+        IconButtonData(
+          glyph: AppGlyphs.sort,
+          tooltip: appLocalizations.sort,
+          onPressed: () => ref
+              .read(proxiesStyleSettingProvider.notifier)
+              .update(
+                (state) => state.copyWith(sortType: nextSortType(state.sortType)),
+              ),
+        ),
         if (ref.watch(globalModeAllowedProvider))
           IconButtonData(
             glyph: mode == Mode.global ? AppGlyphs.globe : AppGlyphs.rules,
