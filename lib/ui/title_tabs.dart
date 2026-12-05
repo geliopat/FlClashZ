@@ -242,7 +242,7 @@ class _PageTitleTabsState extends State<PageTitleTabs> {
             // the full width, and it keeps the trailing position it has today:
             // inside the row, never under the pinned action buttons.
             if (_hasOverflow)
-              Positioned(
+              PositionedDirectional(
                 top: 0,
                 bottom: 0,
                 end: 0,
