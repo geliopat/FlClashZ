@@ -179,28 +179,50 @@ class CommonAction extends _$CommonAction {
     }
   }
 
-  /// The provider's update manifest for this channel, when its header names
+  /// The series to update from, and whether that is a deliberate move away
+  /// from the one this build was cut from.
+  ({UpdateRoute route, bool switched}) _updateSeries() {
+    final route = updateRoute(
+      appEnv: globalState.appEnv,
+      channel: ref.read(updateChannelProvider),
+    );
+    return (
+      route: route,
+      switched: route != routeOfBuild(globalState.appEnv),
+    );
+  }
+
+  /// The provider's update manifest for this series, when its header names
   /// one; it then stands in for GitHub as the update source.
   Future<Map<String, dynamic>?> checkForUpdate({bool reportFailure = false}) {
     final headers = ref.read(currentProfileProvider)?.headers;
-    return _checkClientSource(globalState.isPre ? headers?.preUpdateManifestUrl
-        : headers?.updateManifestUrl, reportFailure: reportFailure);
+    final series = _updateSeries();
+    return _checkClientSource(
+      series.route.pre
+          ? headers?.preUpdateManifestUrl
+          : headers?.updateManifestUrl,
+      series: series,
+      reportFailure: reportFailure,
+    );
   }
 
-  Future<Map<String, dynamic>?> _checkClientSource(String? manifestUrl,
-      {required bool reportFailure}) async {
+  Future<Map<String, dynamic>?> _checkClientSource(
+    String? manifestUrl, {
+    required ({UpdateRoute route, bool switched}) series,
+    required bool reportFailure,
+  }) async {
     // Windows fork releases require our signed manifest. Do not fall back
     // to an unsigned GitHub release when the signing key is not configured.
     if (manifestUrl == null && !Platform.isWindows) {
-      return request.checkForUpdate();
+      return request.checkForUpdate(route: series.route);
     }
     try {
-      final dev = globalState.appEnv == 'dev';
+      final route = series.route;
       String? source = manifestUrl;
-      if (source == null && globalState.isPre) {
-        final release = await request.latestPrerelease(dev: dev);
+      if (source == null && route.pre) {
+        final release = await request.latestPrerelease(dev: route.dev);
         final tag = release?['tag_name'];
-        final channelTag = dev
+        final channelTag = route.dev
             ? RegExp(r'^v\d+\.\d+\.\d+-dev$')
             : RegExp(r'^v\d+\.\d+\.\d+-pre\.\d+$');
         if (tag is! String || !channelTag.hasMatch(tag)) {
@@ -212,8 +234,9 @@ class CommonAction extends _$CommonAction {
         request.dio,
         Uri.parse(source ?? 'https://github.com/$repository/releases/latest/download/manifest.json'),
         currentVersion: globalState.packageInfo.displayVersion,
-        pre: globalState.isPre,
-        dev: dev,
+        pre: route.pre,
+        dev: route.dev,
+        allowOlder: series.switched,
       );
     } catch (error) {
       commonPrint.log(
@@ -293,8 +316,12 @@ class CommonAction extends _$CommonAction {
     CoreReleaseOffer? core;
     String? clientError, coreError;
     Future<void> clientCheck() async {
+      final series = _updateSeries();
       final result = await checkComponent(() => _checkClientSource(
-        globalState.isPre ? sources.$2 : sources.$1, reportFailure: true));
+        series.route.pre ? sources.$2 : sources.$1,
+        series: series,
+        reportFailure: true,
+      ));
       client = result.offer;
       if (result.error != null) clientError = compactError(result.error!);
       if (!current()) return;
@@ -564,7 +591,11 @@ class CommonAction extends _$CommonAction {
               platform: platform,
               downloader: downloader,
               repository: repository,
-              pre: globalState.isPre,
+              // The series of the offer, read from the tag it names, not from
+              // what this build was cut from: a switch makes those differ, and
+              // asset selection accepts a release only when this flag agrees
+              // with the tag's own shape.
+              pre: (data['tag_name'] as String).contains('-'),
               manifest: data['_isManifest'] == true,
               installBlocker: () {
                 if (isCurrent?.call() == false) {

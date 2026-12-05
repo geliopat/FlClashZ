@@ -165,6 +165,11 @@ on:
       - 'lib/providers/network_probe_settings.dart'
       - 'lib/providers/route_state.dart'
       - 'lib/providers/actions/common.dart'
+      - 'lib/common/request.dart'
+      - 'lib/common/update_route.dart'
+      - 'lib/features/update/manifest.dart'
+      - 'lib/providers/update_channel.dart'
+      - 'test/features/update/update_channel_test.dart'
       - 'lib/providers/actions/setup.dart'
       - 'lib/views/connection/connections.dart'
       - 'lib/views/dashboard/widgets/connection_stats.dart'
@@ -377,6 +382,11 @@ on:
       - 'lib/providers/network_probe_settings.dart'
       - 'lib/providers/route_state.dart'
       - 'lib/providers/actions/common.dart'
+      - 'lib/common/request.dart'
+      - 'lib/common/update_route.dart'
+      - 'lib/features/update/manifest.dart'
+      - 'lib/providers/update_channel.dart'
+      - 'test/features/update/update_channel_test.dart'
       - 'lib/providers/actions/setup.dart'
       - 'lib/views/connection/connections.dart'
       - 'lib/views/dashboard/widgets/connection_stats.dart'
@@ -1574,3 +1584,59 @@ jobs:
 
       - name: Analyze dashboard layout changes
         run: dart analyze lib/views/dashboard/dashboard.dart lib/views/dashboard/layout.dart test/views/dashboard/layout_test.dart
+
+  update-release-series:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[update-release-series]') }}
+    name: Windows update release series regressions
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      FLCLASH_SKIP_NATIVE_ASSETS: 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Disable native assets for focused client tests
+        shell: pwsh
+        run: |
+          $path = 'pubspec.yaml'
+          $content = Get-Content -Path $path -Raw
+          $enabled = [regex]::Matches($content, '(?m)^\s+build_assets:\s*true\s*$').Count
+          if ($enabled -ne 2) { throw "Expected two enabled native asset flags, found $enabled" }
+          $updated = $content.Replace('build_assets: true', 'build_assets: false')
+          $disabled = [regex]::Matches($updated, '(?m)^\s+build_assets:\s*false\s*$').Count
+          if ($disabled -ne 2) { throw "Expected both setup and rust_api native assets to be disabled, found $disabled" }
+          [System.IO.File]::WriteAllText($path, $updated, [System.Text.UTF8Encoding]::new($false))
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Analyze the release series switch and its regression
+        shell: pwsh
+        run: |
+          $lines = dart analyze --format=machine lib/common/update_route.dart lib/common/request.dart lib/providers/update_channel.dart lib/providers/actions/common.dart lib/features/update/manifest.dart lib/views/config/general.dart test/features/update/update_channel_test.dart 2>&1
+          foreach ($line in @($lines)) {
+            if (-not $line) { continue }
+            $severity = ($line -split '\|')[0]
+            if ($severity -eq 'ERROR' -or $severity -eq 'WARNING') { Write-Output "::error::$line" } else { Write-Output "::warning::$line" }
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Analyzer exited $LASTEXITCODE" }
+
+      - name: Verify the release series a build follows and the one a person picks
+        run: flutter test --timeout 2m test/features/update/update_channel_test.dart
+
+      - name: Verify signed manifests still isolate the series they were cut for
+        run: flutter test --timeout 2m test/features/update/manifest_test.dart
+
+      - name: Verify release discovery keeps offering only its own series
+        run: flutter test --timeout 2m test/common/request_test.dart

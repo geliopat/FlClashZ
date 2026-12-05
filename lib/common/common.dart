@@ -49,6 +49,7 @@ export 'proxy.dart';
 export 'punycode.dart';
 export 'qr_image.dart';
 export 'request.dart';
+export 'update_route.dart';
 export 'russian_packages.dart';
 export 'search.dart';
 export 'snowflake.dart';

@@ -159,17 +159,27 @@ class Request {
   }
 
   /// Null when this build is current; throws when GitHub cannot be asked.
-  Future<Map<String, dynamic>?> checkForUpdate() async {
-    final release = globalState.isPre
-        ? await latestPrerelease(dev: globalState.appEnv == 'dev')
+  /// [route] is the series the person using the app chose to follow; omitted,
+  /// this build's own series is used, which is what an untouched installation
+  /// does.
+  Future<Map<String, dynamic>?> checkForUpdate({UpdateRoute? route}) async {
+    final chosen = route ?? updateRoute(
+      appEnv: globalState.appEnv,
+      channel: UpdateChannel.followBuild,
+    );
+    final release = chosen.pre
+        ? await latestPrerelease(dev: chosen.dev)
         : await latestRelease();
     if (release == null) {
       return null;
     }
     final remoteVersion = release['tag_name'] as String;
     final version = globalState.packageInfo.displayVersion;
+    // A chosen series other than this build's is an explicit request to leave
+    // this position, so its newest release counts even when it is older.
+    final switched = route != null && route != routeOfBuild(globalState.appEnv);
     final hasUpdate =
-        compareVersions(_versionOfTag(remoteVersion), version) > 0;
+        compareVersions(_versionOfTag(remoteVersion), version) > 0 || switched;
     return hasUpdate ? release : null;
   }
 

@@ -207,6 +207,11 @@ enum NavigationItemMode { mobile, desktop, more, moreFull }
 
 enum ProxiesSortType { none, delay, name }
 
+/// Which release series this app should update from. `followBuild` keeps the
+/// series the binary was cut from, so an installation that never touches the
+/// setting behaves exactly as before.
+enum UpdateChannel { followBuild, stable, dev }
+
 enum TunStack { gvisor, system, mixed, mips }
 
 enum AccessControlMode { acceptSelected, rejectSelected }

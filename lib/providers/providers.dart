@@ -12,3 +12,4 @@ export 'smart_hosts.dart';
 export 'mihomo_watchdog.dart';
 export 'auto_delay.dart';
 export 'speed_test.dart';
+export 'update_channel.dart';

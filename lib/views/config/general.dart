@@ -765,6 +765,27 @@ class GeneralView extends ConsumerWidget {
         select: (state) => state.autoCheckUpdate,
         update: (state, value) => state.copyWith(autoCheckUpdate: value),
       ),
+      // Which release series this installation follows. `As installed` is the
+      // default and keeps the behaviour of an untouched installation; the
+      // labels are technical series names, so they stay untranslated until
+      // the translation pass adds them to every locale's contract.
+      ConfigOptionsItem<UpdateChannel>(
+        leading: const GlyphIcon(AppGlyphs.swap),
+        title: (l) => 'Update release series',
+        selector: updateChannelProvider,
+        options: const [
+          UpdateChannel.followBuild,
+          UpdateChannel.stable,
+          UpdateChannel.dev,
+        ],
+        textBuilder: (channel) => switch (channel) {
+          UpdateChannel.followBuild => 'As installed',
+          UpdateChannel.stable => 'Stable',
+          UpdateChannel.dev => 'Dev',
+        },
+        onChanged: (ref, value) =>
+            ref.read(updateChannelProvider.notifier).set(value),
+      ),
     ];
   }
 

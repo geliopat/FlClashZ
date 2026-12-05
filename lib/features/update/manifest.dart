@@ -28,13 +28,16 @@ final class UpdateManifestException implements Exception {
 
 /// Null when the manifest offers nothing newer than [currentVersion]. An
 /// app older than the manifest's `minVersion` gets the update as required
-/// (`_required`), which it may not hide.
+/// (`_required`), which it may not hide. `allowOlder` is set only when the
+/// person using the app chose a release series other than this build's, which
+/// is a deliberate move to that series' newest release, older or not.
 Future<Map<String, dynamic>?> fetchManifestUpdate(
   Dio dio,
   Uri url, {
   required String currentVersion,
   required bool pre,
   bool dev = false,
+  bool allowOlder = false,
   List<String> keys = updateManifestKeys,
   Duration deadline = _manifestDeadline,
 }) async {
@@ -45,7 +48,8 @@ Future<Map<String, dynamic>?> fetchManifestUpdate(
     keys: keys,
   );
   final version = manifest['version'] as String;
-  if (compareVersions(version.substring(1), currentVersion) <= 0) {
+  final order = compareVersions(version.substring(1), currentVersion);
+  if (order == 0 || (order < 0 && !allowOlder)) {
     return null;
   }
   final minVersion = manifest['minVersion'] as String?;
@@ -58,9 +62,13 @@ Future<Map<String, dynamic>?> fetchManifestUpdate(
   };
 }
 
-/// The version must be one of this channel's own tags: a pre-release installs
-/// as a separate app, so neither channel may hand the other a build. Only
-/// the signed fields, the asset URLs and a well-formed `minVersion` are
+/// The version must be one of the series the update was asked for: the tag shape
+/// is checked before anything is signed or downloaded, so a manifest cannot
+/// install a build of another series behind the person's back. This fork's stable
+/// and Dev builds replace one and the same Windows installation (`C:\Program
+/// Files\FlClashZ`), which is why switching series is possible at all; a FlClashX
+/// `-pre` release is a separate app and never sees the other series.
+/// Only the signed fields, the asset URLs and a well-formed `minVersion` are
 /// passed on. `minVersion` is unsigned: it can only make a signed update
 /// harder to put off, never change what gets installed.
 Future<Map<String, dynamic>> verifyUpdateManifest(
