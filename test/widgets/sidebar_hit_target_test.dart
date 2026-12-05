@@ -32,6 +32,12 @@ const _glyphs = [
 
 const _footerDestinations = {4, 6};
 
+Rect _inkAt(WidgetTester tester, int slot) =>
+    tester.getRect(find.byType(AnimatedGlyph).nth(slot));
+
+int _inkCount(WidgetTester tester) =>
+    tester.findAll(find.byType(AnimatedGlyph)).length;
+
 Widget _scene({
   required bool expanded,
   required int selectedIndex,
@@ -99,11 +105,10 @@ void main() {
       // Rows the pane paints, in its own order: the two footer destinations
       // leave the list and the pinned last one stays at the bottom.
       const painted = [0, 1, 2, 3, 7];
-      final inks = tester.getAllRect(find.byType(AnimatedGlyph));
-      expect(inks.length, painted.length);
+      expect(_inkCount(tester), painted.length);
 
       for (var slot = 0; slot < painted.length; slot++) {
-        final ink = inks[slot];
+        final ink = _inkAt(tester, slot);
         debugPrint(
           'row ${painted[slot]} ink ${ink.top.toFixed(1)}-${ink.bottom.toFixed(1)} '
           'center ${ink.center.y.toFixed(1)}',
@@ -148,11 +153,10 @@ void main() {
       // Nothing is folded away while the pane is collapsed: every destination
       // except the pinned one keeps its place in the strip.
       const painted = [0, 1, 2, 3, 4, 5, 6];
-      final inks = tester.getAllRect(find.byType(AnimatedGlyph));
-      expect(inks.length, painted.length);
+      expect(_inkCount(tester), painted.length);
 
       for (var slot = 0; slot < painted.length; slot++) {
-        final ink = inks[slot];
+        final ink = _inkAt(tester, slot);
         selected = -1;
         await tester.tapAt(ink.center);
         await tester.pump();
