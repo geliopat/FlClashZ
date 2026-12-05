@@ -13,14 +13,14 @@ concurrency:
 
 env:
   TAG: v1.3.2-dev
-  CANDIDATE_SHA: '8533e34d929c73b9585058a71615729e019fe3d6'
-  CANDIDATE_RUN: '47547295737'
-  CANDIDATE_ARTIFACT: '15944687234'
-  CANDIDATE_DIGEST: '34e912d00c510bd3d89f09bf0d3a492c4b0913be68323853ec72f6dacaa5a5f2'
-  PREFLIGHT_RUN: '47548840585'
-  PREFLIGHT_SHA: 'b23c467651a52dddd0e17fed5859d90f1a88607e'
-  MANIFEST_ARTIFACT: '15944866361'
-  MANIFEST_DIGEST: 'c1269d466baf5b976fc641d9fefd622a71735eb86191dfe7525fc6401f409211'
+  CANDIDATE_SHA: '38cfd7b27a90c17d42132a16b263b084afa50716'
+  CANDIDATE_RUN: '47552788031'
+  CANDIDATE_ARTIFACT: '15946369188'
+  CANDIDATE_DIGEST: 'cc51d1fb26453658906ec88a3b831d4f3ad77edf07fbebcf3c04c25a9ca15c92'
+  PREFLIGHT_RUN: '47554470946'
+  PREFLIGHT_SHA: 'e1f08b7870c53db4b7d31925827ca47335188a6d'
+  MANIFEST_ARTIFACT: '15946948386'
+  MANIFEST_DIGEST: 'ef941f57c6ed51784f79dcd4479a8899a4ff72cf3c43b6b0a2262278abb7aff7'
   CORE_SHA: '011696b9b9d13bf6eda352036859f63fb81d7558aecd2ef21b67bd0e8c607563'
   UPDATE_PIN: '+TapdmU2HmgjH7pUORc89ZJXUlhFQGHwuXEYIhg5wjk='
 
@@ -33,18 +33,21 @@ jobs:
       contents: write
       actions: read
     env:
-      # This fork's Actions token is refused release management, so the release
-      # is managed with the owner token instead; an unset secret is reported as
-      # such rather than surfacing later as an opaque gh failure.
-      GH_TOKEN: ${{ secrets.OWNER_GH_TOKEN }}
+      # Measured on 2026-12-05 rather than assumed: releases v1.0.1, v1.1.0, v1.1.1,
+      # v1.1.4, v1.2.0, v1.2.1 and v1.3.0-dev all have `author` and asset `uploader`
+      # of `github-actions[bot]`, which is what a workflow declaring `contents: write`
+      # produces (flclashz-release.yml:26-27 publishes exactly that way), so release
+      # management in this repository does work for the Actions integration token.
+      # The one release managed with a repository secret, v1.3.1-dev, carries
+      # `geliopat` as author and uploader because it was cut with the owner's own
+      # `gh` after the hosted attempts, and the OWNER_GH_TOKEN secret this repository
+      # has now returns HTTP 401 for release listing with `permissions: {}`, so it is
+      # not a usable credential at all. The publisher therefore publishes with the
+      # Actions token, and every release API answer is still reported by code below.
+      GH_TOKEN: ${{ github.token }}
     steps:
       - name: Confirm exact successful candidate and signed manifest job
         shell: bash
-        env:
-          # Provenance is only read here, and the Actions integration token can
-          # read runs, jobs and artifacts; the owner token stays reserved for the
-          # release-management steps below, which is where this fork refuses it.
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CANDIDATE_RUN" > "$RUNNER_TEMP/candidate-run.json"
@@ -133,17 +136,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # Release management on this fork needs the owner token: GitHub refuses
-          # release listing, creation and editing to the Actions integration token.
-          # An unset or empty secret is named here instead of surfacing as a 401.
+          # Release management here runs with the Actions integration token (see the
+          # measured note on the job env above). What the API actually grants that
+          # credential is reported first, so a later 403 is distinguishable from an
+          # authentication problem, and the empty-token guard stays as a cheap stop.
           if [ -z "${GH_TOKEN:-}" ]; then
-            echo "::error::OWNER_GH_TOKEN is not configured for this repository, so release management cannot be authenticated"
+            echo "::error::GH_TOKEN is empty, so no release API call can be authenticated in this run"
             exit 1
           fi
-          # What the owner token is actually allowed to do in this repository:
+          # What the publishing credential is actually allowed to do in this repository:
           # the permission flags the API derives for the authenticated caller.
           perm=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY" | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin).get("permissions", {})))')
-          echo "::notice::owner token permissions in this repository: $perm"
+          echo "::notice::publishing credential permissions in this repository: $perm"
           # Refuse to overwrite any existing release or tag. API errors other
           # than 404 also stop publication.
           for endpoint in "releases/tags/$TAG" "git/ref/tags/$TAG"; do
@@ -176,19 +180,22 @@ jobs:
           - TUN dns-mode follows the subscription and stays overridable.
           - Still open for a manual Windows pass, and not claimed by this build: materials and acrylic rendering plus the performance samples (items 35, 36, 58, 61), sidebar row geometry (124, 125), the Mica defect after unexpected shutdown (128), the sheet half of item 162, and the icon-style judgement (175).
 
-          Candidate: 8533e34d929c73b9585058a71615729e019fe3d6
-          CI: 47547295737; manifest preflight: 47548840585 (manifest job green, the Authenticode refusal is kept as the standing unsigned-PE policy).
+          Candidate: 38cfd7b27a90c17d42132a16b263b084afa50716
+          CI: 47552788031; manifest preflight: 47554470946 (manifest job green, the Authenticode refusal is kept as the standing unsigned-PE policy).
           The bullets above are English only: the Russian notes pass for them is still pending.
           NOTES
-          # gh release create first lists every release, an action the
-          # fine-grained Actions token is not permitted; create the draft and
-          # upload assets through direct API calls that only need contents:write.
-          # NOTE: this repository is a fork, and GitHub refuses ALL release
-          # management (list, create, edit) to the Actions integration token
-          # regardless of the permissions block (observed 403 in runs
-          # 47213779236..47217681665). Hosted publication therefore requires a
-          # owner-provided PAT repository secret; until then the verified
-          # artifacts from this run are published with the owner token.
+          # Direct API calls instead of `gh release create`: that command lists every
+          # release first, and listing is exactly the call the five v1.3.1-dev attempts
+          # died on (403 Resource not accessible by integration, runs
+          # 47213779236..47217681665), while create and upload need only contents:write.
+          # The Actions integration token is used here because the existing release
+          # metadata proves it can manage releases in this repository: v1.0.1, v1.1.0,
+          # v1.1.1, v1.1.4, v1.2.0, v1.2.1 and v1.3.0-dev all carry `author` and asset
+          # `uploader` `github-actions[bot]`, created by flclashz-release.yml line 195
+          # which sets GH_TOKEN to the integration token. Only v1.3.1-dev carries
+          # `geliopat`, because it was cut with the owner's own `gh` after those
+          # refusals. If a call is refused anyway, the annotations below name the HTTP
+          # code and the API message instead of dying with a bare exit code.
           python3 - <<'PY'
           import json, os
           notes = open(os.environ["RUNNER_TEMP"] + "/notes.md", encoding="utf-8").read()
