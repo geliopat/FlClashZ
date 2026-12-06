@@ -331,7 +331,27 @@ hooks:
       expect(script, isNot(contains('RetireLegacyInstall')));
       expect(script, isNot(contains('RetireLegacyHelpers')));
       expect(script, isNot(contains('LegacyUninstallKey')));
-      expect(script, isNot(contains('[InstallDelete]')));
+      // `[InstallDelete]` earns its place here only to retire the engine
+      // images a pre-Flowseal-2 install left behind (`059d747f`,
+      // "feat(zapret): package Flowseal 2 as the only DPI engine", 2026-12-02,
+      // an ancestor of the `8533e34d` baseline). The guarantee this test owes
+      // is that no upstream client, its service or anything outside the zapret
+      // folder is deleted on install, so the section is read and every path it
+      // names has to sit under `{app}\zapret\`.
+      final installDelete = script.indexOf('[InstallDelete]');
+      final section = installDelete == -1
+          ? ''
+          : script
+                .substring(installDelete + '[InstallDelete]'.length)
+                .split(RegExp(r'^\[', multiLine: true))
+                .first;
+      final deleted = RegExp(
+        r'^Type:\s*files;\s*Name:\s*"([^"]+)"',
+        multiLine: true,
+      ).allMatches(section).map((match) => match.group(1)!).toList();
+      expect(deleted, contains(r'{app}\zapret\winws.exe'));
+      expect(deleted, contains(r'{app}\zapret\winws2-split.exe'));
+      expect(deleted, everyElement(startsWith(r'{app}\zapret\')));
       expect(script, isNot(contains('uninsneveruninstall')));
       expect(script, isNot(contains('ClearStaleProxy')));
       expect(script, contains("FileExists(ExpandConstant('{app}\\FlClashX.exe'))"));

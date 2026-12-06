@@ -782,32 +782,50 @@ void main() {
     // card is in platter mode `_paintFrame` pushes the content clip
     // (`lib/ui/popup.dart:778-787`), and once a sub level has unfolded
     // (`:368` turning `_platter` off at `:231`) the frame takes the plain
-    // `pushTransform` branch (`:759-767`) and that clip is gone. The sub menu
-    // is an inline `CommonPopupMenu` inside the same route (`:1901`), so it
-    // adds no second morph and no second card clip of its own; the clip count
-    // therefore has to drop, and what the tree holds is named if it does not.
-    int clips() => tester.layers.whereType<ClipPathLayer>().length;
-    String layersNow() => tester.layers
-        .map((layer) => layer.runtimeType)
-        .join(', ');
+    // `pushTransform` branch (`:759-767`) instead.
+    //
+    // The clip *count* in the layer tree cannot show that: every menu level is
+    // a `_RenderPopupMenuCard`, which pushes a clip of its own at `:2792`, so
+    // opening a sub level retires the morph's clip and adds a level's in the
+    // same frame. Run `47698961974` measured exactly that — two clips before
+    // and two after, with one more `TransformLayer` — so the probe reads the
+    // morph's own canvas instead of the whole tree, and names every recording
+    // it made if the expectation misses.
+    final morph = find.byWidgetPredicate(
+      (widget) => widget.runtimeType.toString() == '_PopupMorph',
+    );
+    List<Symbol> morphOps(WidgetTester tester) {
+      final ops = <Symbol>[];
+      expect(
+        tester.renderObject(morph),
+        paints..everything((method, _) {
+          ops.add(method);
+          return true;
+        }),
+        reason: 'the popup morph is not on screen',
+      );
+      return ops;
+    }
 
     open();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    final opening = clips();
+    final opening = morphOps(tester);
     expect(
-      opening,
-      greaterThan(0),
-      reason: 'the morph is not clipping its content: ${layersNow()}',
+      opening.where((method) => method == #clipPath),
+      isNotEmpty,
+      reason: 'the morph is not clipping its content: ${opening.join(', ')}',
     );
 
     await tester.tap(find.text('parent'), warnIfMissed: false);
     await tester.pump();
 
+    final unfolded = morphOps(tester);
     expect(
-      clips(),
-      lessThan(opening),
-      reason: 'the sub menu is still held in the platter: ${layersNow()}',
+      unfolded.where((method) => method == #clipPath),
+      isEmpty,
+      reason: 'the sub menu is still held in the platter: '
+          '${unfolded.join(', ')}',
     );
     await tester.pumpAndSettle();
   });
