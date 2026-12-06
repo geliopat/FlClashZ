@@ -758,7 +758,7 @@ void main() {
       // transform drives.
       final transform =
           tester.renderObject<RenderProxyBox>(press).child! as RenderProxyBox;
-      final content = transform.child! as RenderBox;
+      final content = transform.child!;
       final rest = Offset.zero & content.size;
       final swelled = ElasticPress.paintBoundsOf(content);
       expect(swelled.width, greaterThan(rest.width));
