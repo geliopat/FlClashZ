@@ -129,6 +129,11 @@ void main() {
       globalState.container = container;
       container.listen(appSettingProvider, (_, _) {});
       container.listen(profileHeadersActionProvider, (_, _) {});
+      // The proxies style is an autoDispose provider. With nothing listening,
+      // the value the header lands is dropped with the provider and the next
+      // read hands back the defaults, so the lock below would be tested
+      // against a page that never saw the subscription.
+      container.listen(proxiesStyleSettingProvider, (_, _) {});
       await tester.pump();
       await tester.pumpAndSettle();
 

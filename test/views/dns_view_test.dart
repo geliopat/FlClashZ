@@ -328,17 +328,20 @@ void main() {
       'out hosts', (tester) async {
     await pumpView(tester);
     setKeys({DnsOverrideKey.enhancedMode});
-    await tester.pump();
+    // A key joining the list enters through an entry transition that starts
+    // collapsed, so one frame leaves the row at zero height and the finders
+    // cannot see it yet. Let the section open before tapping it.
+    await tester.pumpAndSettle();
 
     // TEMPORARY DIAGNOSTIC. The hosted run on the round branch cannot find the
-    // row this test taps and the cause is not visible by reading: dump what the
-    // page actually rendered, then let the tap fail as before.
+    // row this test taps and the cause is not visible by reading: print what
+    // the page renders on stage, then let the tap fail as before.
     debugPrint('DNS DIAG platform=${Platform.isWindows} locale='
         '${Localizations.localeOf(tester.element(find.byType(DnsView)))} '
-        'expected="${currentAppLocalizations.dnsMode}"');
+        'expected="${currentAppLocalizations.dnsMode}" '
+        'found=${find.text(currentAppLocalizations.dnsMode).evaluate().length}');
     debugPrint('DNS DIAG texts='
         '${tester.widgetList<Text>(find.byType(Text)).map((text) => text.data).join(' | ')}');
-    debugDumpApp();
 
     await tester.tap(find.text(currentAppLocalizations.dnsMode));
     await tester.pumpAndSettle();
