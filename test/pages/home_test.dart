@@ -260,8 +260,11 @@ void main() {
         of: find.byType(NavigationSidebar),
         matching: _glyph(glyph),
       ).hitTestable();
+      // Windows reaches Connections from the statistics footer rather than
+      // from a menu row, so the row is absent there and the footer block is
+      // the target; every other platform still lists the row.
       final target = label == PageLabel.connections && icon.evaluate().isEmpty
-          ? find.byKey(const ValueKey('sidebar-traffic')).hitTestable()
+          ? find.byKey(const ValueKey('sidebar-connections')).hitTestable()
           : icon;
       await tester.tap(target);
       await tester.pumpAndSettle();

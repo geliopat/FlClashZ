@@ -5,6 +5,7 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/pages/editor.dart';
 import 'package:fl_clash/providers/state.dart';
+import 'package:fl_clash/views/config/additional_mihomo_settings.dart';
 import 'package:fl_clash/views/config/override.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/foundation.dart' show mapEquals;
@@ -118,9 +119,18 @@ ProfileOverrides _setProfileDns(ProfileOverrides overrides, _DnsState state) =>
 
 String _patchDnsDescription(AppLocalizations l) => l.dnsOverrideDesc;
 
+/// The core fields the DNS model does not describe still need a home on the
+/// page that owns their subject. They exist only where the app owns a Mihomo
+/// core, so elsewhere the page keeps its plain empty state.
+List<Widget> _dnsCoreFields() => system.isWindows
+    ? const [
+        AdditionalMihomoSection(destination: AdditionalMihomoDestination.dns),
+      ]
+    : const [];
+
 class DnsView extends OverrideView<DnsOverrideKey, Dns> {
   /// The keys written over the DNS of every subscription and file profile.
-  const DnsView({super.key})
+  DnsView({super.key})
     : super(
         spec: const _DnsOverrideSpec(
           PatchOverrideTarget(
@@ -130,6 +140,7 @@ class DnsView extends OverrideView<DnsOverrideKey, Dns> {
           ),
           keys: DnsOverrideKey.normalProfileKeys,
         ),
+        extra: _dnsCoreFields(),
       );
 
   DnsView.profile(int profileId, {super.key, bool preserveEmpty = false})

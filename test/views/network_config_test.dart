@@ -337,8 +337,9 @@ void main() {
       await tester.tap(find.text(currentAppLocalizations.addOverrideEntry));
       await tester.pumpAndSettle();
       expect(find.text('MTU'), findsOneWidget);
-      expect(find.text('tun.endpoint-independent-nat'), findsOneWidget);
-      await tester.tap(find.text('tun.endpoint-independent-nat'));
+      // The picker names the field in plain language.
+      expect(find.text('Endpoint-independent NAT'), findsOneWidget);
+      await tester.tap(find.text('Endpoint-independent NAT'));
       await tester.pumpAndSettle();
       final saved = container.read(profilesProvider).getProfile(1)!;
       expect(decodeAdditionalSettings(saved.overrides.additionalSettingsYaml),
@@ -364,7 +365,8 @@ void main() {
       // The application only speaks for an unstated key, so its protected row
       // must be gone while the subscription value is displayed instead.
       expect(find.byKey(const ValueKey('protected-dns-mode')), findsNothing);
-      expect(find.text('tun.dns-mode'), findsOneWidget);
+      // The additional row carries a plain-language name, not the core path.
+      expect(find.text(currentAppLocalizations.dnsMode), findsOneWidget);
       // SettingValue paints its label twice, in a Text and in the tooltip message,
       // so the inherited value is checked inside that widget rather than globally.
       expect(
@@ -372,7 +374,7 @@ void main() {
         findsAtLeastNWidgets(1),
       );
       final locked = find.ancestor(
-        of: find.text('tun.dns-mode'),
+        of: find.text(currentAppLocalizations.dnsMode),
         matching: find.byType(TitleBadge),
       ).first;
       expect(tester.widget<TitleBadge>(locked).badge, isA<SettingLock>());
@@ -383,7 +385,7 @@ void main() {
         isEmpty,
       );
 
-      await tester.tap(find.text('tun.dns-mode'));
+      await tester.tap(find.text(currentAppLocalizations.dnsMode));
       await tester.pumpAndSettle();
       await tester.tap(find.text(currentAppLocalizations.takeOver));
       await tester.pumpAndSettle();

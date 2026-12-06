@@ -151,22 +151,21 @@ class _WindowMaterialItem extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final preference = ref.watch(windowMaterialPreferenceProvider);
     final actual = ref.watch(windowMaterialProvider);
-    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    final l = context.appLocalizations;
     final selected = preference.value ?? WindowEffect.none;
     String label(WindowEffect effect) => switch (effect) {
       WindowEffect.mica => 'Mica',
       WindowEffect.micaAlt => 'Mica Alt',
       WindowEffect.acrylic => 'Acrylic',
-      _ => ru ? 'Без прозрачности' : 'Opaque',
+      _ => l.forkMaterialOpaque,
     };
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: ListItem<WindowEffect>.options(
         leading: const GlyphIcon(AppGlyphs.layers),
-        title: Text(ru ? 'Материал окна' : 'Window material'),
+        title: Text(l.forkWindowMaterial),
         subtitle: actual.hasValue && actual.value != selected
-            ? Text(ru ? 'Эффект недоступен: непрозрачный фон' :
-                'Effect unavailable: opaque fallback')
+            ? Text(l.forkEffectUnavailableOpaque)
             : null,
         options: windowMaterials,
         value: selected,
@@ -194,7 +193,7 @@ class _SurfaceAppearanceItem extends ConsumerWidget {
     final settings = ref.watch(materialAppearanceProvider);
     final controller = ref.read(materialAppearanceProvider.notifier);
     final window = surface == AppearanceSurface.window;
-    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    final l = context.appLocalizations;
     final stored = switch (surface) {
       AppearanceSurface.window => null,
       AppearanceSurface.card => settings.card,
@@ -209,7 +208,7 @@ class _SurfaceAppearanceItem extends ConsumerWidget {
       MaterialEffect.mica => 'Mica',
       MaterialEffect.micaAlt => 'Mica Alt',
       MaterialEffect.acrylic => 'Acrylic',
-      _ => ru ? 'Без прозрачности' : 'Opaque',
+      _ => l.forkMaterialOpaque,
     };
     MaterialAppearance updatePane(PaneAppearance? value) => (
       windowOpacity: settings.windowOpacity,
@@ -245,10 +244,10 @@ class _SurfaceAppearanceItem extends ConsumerWidget {
         ),
       ]);
     final heading = switch (surface) {
-      AppearanceSurface.window => ru ? 'Параметры окна' : 'Window parameters',
-      AppearanceSurface.card => ru ? 'Материал карточек' : 'Card material',
-      AppearanceSurface.button => ru ? 'Материал кнопок' : 'Button material',
-      AppearanceSurface.menu => ru ? 'Материал меню' : 'Menu material',
+      AppearanceSurface.window => l.forkWindowParameters,
+      AppearanceSurface.card => l.forkCardMaterial,
+      AppearanceSurface.button => l.forkButtonMaterial,
+      AppearanceSurface.menu => l.forkMenuMaterial,
     };
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -262,42 +261,38 @@ class _SurfaceAppearanceItem extends ConsumerWidget {
         if (!window)
           ListItem<MaterialEffect>.options(
             leading: const GlyphIcon(AppGlyphs.motion),
-            title: Text(ru ? 'Материал' : 'Material'),
-            subtitle: stored == null ? Text(ru ? 'Исходное оформление' : 'Original appearance') : null,
+            title: Text(l.forkMaterial),
+            subtitle: stored == null ? Text(l.forkOriginalAppearance) : null,
             options: MaterialEffect.values, value: pane.effect, textBuilder: label,
             onChanged: (effect) => unawaited(save(updatePane((
               effect: effect, opacity: pane.opacity, blur: pane.blur, tint: pane.tint,
             )))),
           ),
         if (native != MaterialEffect.none) ...[
-          control(window ? (ru ? 'Непрозрачность слоя окна' : 'Window overlay opacity')
-            : (ru ? 'Непрозрачность' : 'Opacity'),
+          control(window ? l.forkWindowOverlayOpacity : l.forkOpacity,
             window ? windowOverlayOpacity(native, settings) : pane.opacity, 1,
             (v) => window ? updateWindow(opacity: v) : updatePane((
               effect: pane.effect, opacity: v, blur: pane.blur, tint: pane.tint,
             ))),
           if (!window)
-            control(ru ? 'Интенсивность акцентного цвета' : 'Accent color intensity',
+            control(l.forkAccentColorIntensity,
               pane.tint, 1,
               (v) => updatePane((
                 effect: pane.effect, opacity: pane.opacity, blur: pane.blur, tint: v,
               ))),
           if (!window && native == MaterialEffect.acrylic)
-            control(ru ? 'Размытие' : 'Blur', pane.blur, 24,
+            control(l.forkBlur, pane.blur, 24,
               (v) => updatePane((
                 effect: pane.effect, opacity: pane.opacity, blur: v, tint: pane.tint,
               ))),
         ],
         if (!window && native != MaterialEffect.none)
           Text(
-            ru
-                ? 'Сила подмешивания акцентного цвета темы к фону материала.'
-                : 'Controls how strongly the theme accent color is blended into the material background.',
+            l.forkAccentBlendNote,
             style: context.listCaptionStyle,
           ),
         if (window)
-          Text(ru ? 'При 0% виден только системный материал. Его цвет, размытие и резервный фон задаёт Windows.'
-              : 'At 0%, only the native material is visible. Windows controls its color, blur and fallback background.', style: context.listCaptionStyle),
+          Text(l.forkWindowNativeMaterialNote, style: context.listCaptionStyle),
       ]),
     );
   }
@@ -313,7 +308,7 @@ class _MaterialAppearancePreview extends ConsumerWidget {
         WindowEffect.none;
     final glow = ref.watch(glowIntensityProvider);
     final scheme = context.colorScheme;
-    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    final l = context.appLocalizations;
     final windowPane = (
       effect: paneEffect(windowEffect.name),
       opacity: windowOverlayOpacity(paneEffect(windowEffect.name), settings),
@@ -327,7 +322,7 @@ class _MaterialAppearancePreview extends ConsumerWidget {
       MaterialEffect.mica => 'Mica',
       MaterialEffect.micaAlt => 'Mica Alt',
       MaterialEffect.acrylic => 'Acrylic',
-      MaterialEffect.none => ru ? 'Непрозрачный' : 'Opaque',
+      MaterialEffect.none => l.forkEffectOpaque,
     };
     final buttonFill = paneColor(scheme.primary, scheme, buttonPane);
     final buttonForeground = readableForeground(
@@ -339,12 +334,10 @@ class _MaterialAppearancePreview extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(ru ? 'Предпросмотр материалов' : 'Material preview'),
+          Text(l.forkMaterialPreview),
           const SizedBox(height: 8),
           Text(
-            ru
-                ? 'Предпросмотр локальных слоёв приблизительный. Реальный материал окна формирует Windows.'
-                : 'Local pane previews are illustrative. Windows renders the actual native window material.',
+            l.forkMaterialPreviewNote,
             style: context.listCaptionStyle,
           ),
           const SizedBox(height: 12),
@@ -363,7 +356,7 @@ class _MaterialAppearancePreview extends ConsumerWidget {
                     width: width,
                     child: _MaterialPreviewTile(
                       key: const ValueKey('theme-preview-window'),
-                      title: ru ? 'Окно' : 'Window',
+                      title: l.forkPreviewWindow,
                       effect: effectLabel(windowPane.effect),
                       appearance: windowPane,
                       color: SurfaceLevel.page.colorOf(scheme),
@@ -379,7 +372,7 @@ class _MaterialAppearancePreview extends ConsumerWidget {
                             ),
                           ),
                           Text(
-                            ru ? 'Подключено' : 'Connected',
+                            l.connected,
                             style: AppTextStyle.caption1.of(context).copyWith(
                               color: scheme.success,
                             ),
@@ -394,7 +387,7 @@ class _MaterialAppearancePreview extends ConsumerWidget {
                     width: width,
                     child: _MaterialPreviewTile(
                       key: const ValueKey('theme-preview-card'),
-                      title: ru ? 'Карточка' : 'Card',
+                      title: l.forkPreviewCard,
                       effect: effectLabel(cardPane.effect),
                       appearance: cardPane,
                       color: SurfaceLevel.card.colorOf(scheme),
@@ -403,14 +396,14 @@ class _MaterialAppearancePreview extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            ru ? 'Профиль' : 'Profile',
+                            l.profile,
                             style: AppTextStyle.subheadline.of(
                               context,
                               emphasized: true,
                             ),
                           ),
                           Text(
-                            ru ? '15 групп · 7 прокси' : '15 groups · 7 proxies',
+                            l.forkPreviewTrafficSample,
                             style: AppTextStyle.caption1.of(context),
                           ),
                           const SizedBox(height: 8),
@@ -423,7 +416,7 @@ class _MaterialAppearancePreview extends ConsumerWidget {
                     width: width,
                     child: _MaterialPreviewTile(
                       key: const ValueKey('theme-preview-button'),
-                      title: ru ? 'Кнопка' : 'Button',
+                      title: l.forkPreviewButton,
                       effect: effectLabel(buttonPane.effect),
                       appearance: buttonPane,
                       color: scheme.primary,
@@ -431,7 +424,7 @@ class _MaterialAppearancePreview extends ConsumerWidget {
                       foreground: buttonForeground,
                       child: Center(
                         child: _MaterialPreviewHoverLabel(
-                          label: ru ? 'Перезапустить ядро' : 'Restart core',
+                          label: l.forkPreviewRestartCore,
                           color: buttonForeground,
                           glow: glow,
                         ),
@@ -442,7 +435,7 @@ class _MaterialAppearancePreview extends ConsumerWidget {
                     width: width,
                     child: _MaterialPreviewTile(
                       key: const ValueKey('theme-preview-menu'),
-                      title: ru ? 'Меню' : 'Menu',
+                      title: l.forkPreviewMenu,
                       effect: effectLabel(menuPane.effect),
                       appearance: menuPane,
                       color: SurfaceLevel.page.colorOf(scheme),
@@ -451,13 +444,13 @@ class _MaterialAppearancePreview extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           _MaterialPreviewHoverLabel(
-                            label: ru ? 'Профиль' : 'Profile',
+                            label: l.profile,
                             color: scheme.onSurface,
                             glow: glow,
                           ),
                           const SizedBox(height: 8),
                           _MaterialPreviewHoverLabel(
-                            label: ru ? 'Ресурсы' : 'Resources',
+                            label: l.resources,
                             color: scheme.onSurface,
                             glow: glow,
                           ),
@@ -603,7 +596,7 @@ class _GlowIntensityItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final value = ref.watch(glowIntensityProvider);
-    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    final l = context.appLocalizations;
     Future<void> save(double value) async {
       try {
         await ref.read(glowIntensityProvider.notifier).save(value);
@@ -619,7 +612,7 @@ class _GlowIntensityItem extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(children: [
-            Expanded(child: Text(ru ? 'Интенсивность свечения' : 'Glow intensity')),
+            Expanded(child: Text(l.forkGlowIntensity)),
             Text('${(value * 100).round()}%'),
             _ResetButton(onPressed: () => unawaited(save(defaultGlowIntensity))),
           ]),
@@ -633,9 +626,7 @@ class _GlowIntensityItem extends ConsumerWidget {
               onChangeEnd: (value) => unawaited(save(value)),
             ),
           ),
-          Text(ru ? '0% — без свечения. Клавиатурный фокус сохраняется.'
-              : '0% disables glow. Keyboard focus remains visible.',
-              style: context.listCaptionStyle),
+          Text(l.forkGlowNote, style: context.listCaptionStyle),
         ],
       ),
     );

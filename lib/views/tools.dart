@@ -336,8 +336,7 @@ class _NetworkTestsItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListItem.open(
     leading: const GlyphIcon(AppGlyphs.heartPulse),
-    title: Text(Localizations.localeOf(context).languageCode == 'ru'
-        ? 'Сетевые тесты' : 'Network tests'),
+    title: Text(context.appLocalizations.forkNetworkTests),
     widget: const NetworkTestsView(),
   );
 }

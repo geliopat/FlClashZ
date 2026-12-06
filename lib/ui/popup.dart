@@ -8,6 +8,7 @@ import 'package:fl_clash/ui/hover_glow.dart';
 import 'package:fl_clash/ui/context.dart';
 import 'package:fl_clash/ui/cursor.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/inherited.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/metrics.dart';
 import 'package:fl_clash/ui/motion.dart';
@@ -1181,6 +1182,35 @@ class _CommonPopupBoxState extends State<CommonPopupBox> {
   int? _pointer;
   Offset _pressOrigin = Offset.zero;
   bool _pressMoved = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _closeForInactivePage();
+  }
+
+  /// A page switch leaves a press-opened menu standing over the page that
+  /// replaced it. The window shell is transparent while the two pages
+  /// cross-fade, so that leftover composites as a menu flashing in the
+  /// background of the window. Context menus already withdraw when their page
+  /// goes inactive (`lib/ui/context_menu.dart`); this is the same rule for the
+  /// press-opened ones.
+  void _closeForInactivePage() {
+    if (PageActivityScope.isActiveOf(context)) {
+      return;
+    }
+    final route = _route;
+    if (route == null) {
+      return;
+    }
+    _route = null;
+    // This runs while the tree builds, when nothing may pop.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (route.isCurrent) {
+        route.navigator?.pop();
+      }
+    });
+  }
 
   @override
   void dispose() {

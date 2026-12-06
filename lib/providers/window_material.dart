@@ -119,7 +119,15 @@ class WindowMaterialRecovery with WindowListener {
           _schedule();
         }
       case WindowEvent.show:
+        final wasHidden = _hidden;
         _hidden = false;
+        // A window this class hid itself is being presented again, which is
+        // the moment to put the material back. `hide` clears `_focused`, and
+        // on the tray path the order of `WM_SHOWWINDOW` against `WM_NCACTIVATE`
+        // is not guaranteed, so waiting for a separate focus event can leave
+        // the opaque fallback in place with nothing left to reapply it. A show
+        // that did not follow our own hide keeps waiting for focus.
+        if (wasHidden) _focused = true;
         _schedule();
       case WindowEvent.backdropChanged:
         _schedule();

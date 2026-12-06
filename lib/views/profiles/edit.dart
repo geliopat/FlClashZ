@@ -13,6 +13,7 @@ import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/views/config/additional_mihomo_settings.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -459,6 +460,12 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
             onUpload: _uploadProfileFile,
           ),
         ],
+      ),
+      const ListSectionGap(),
+      // Remote-resource checking is a core field of this profile; the editor
+      // owns its subject, so the row lives here.
+      const AdditionalMihomoSection(
+        destination: AdditionalMihomoDestination.profiles,
       ),
     ];
     return FocusTraversalGroup(

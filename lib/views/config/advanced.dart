@@ -4,7 +4,6 @@ import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/config/dns.dart';
 import 'package:fl_clash/views/config/sniffer.dart';
 import 'package:fl_clash/views/config/ntp.dart';
-import 'package:fl_clash/views/config/additional_mihomo_settings.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_clash/views/config/network.dart';
@@ -32,7 +31,7 @@ class AdvancedConfigView extends ConsumerWidget {
       ListItem.open(
         title: const Text('DNS'),
         leading: const GlyphIcon(AppGlyphs.dns),
-        widget: const DnsView(),
+        widget: DnsView(),
       ),
       if (system.isWindows && activeId != null)
         ListItem.open(
@@ -40,13 +39,10 @@ class AdvancedConfigView extends ConsumerWidget {
           leading: const GlyphIcon(AppGlyphs.target),
           widget: SnifferView(activeId, preserveEmpty: true),
         ),
-      if (system.isWindows && activeId != null) ...[
+      // The relocated core fields live on the pages that own their subject;
+      // there is no standalone list to open from here any more.
+      if (system.isWindows && activeId != null)
         ListItem.open(title: const Text('NTP'), leading: const GlyphIcon(AppGlyphs.clock), widget: NtpView(activeId, preserveEmpty: true)),
-        ListItem.open(title: Text(Localizations.localeOf(context).languageCode == 'ru'
-            ? 'Дополнительные параметры Mihomo' : 'Additional Mihomo settings'),
-          leading: const GlyphIcon(AppGlyphs.sliders),
-          widget: AdditionalMihomoSettingsView(profileId: activeId)),
-      ],
       ListItem.open(
         title: Text(appLocalizations.addedRules),
         leading: const GlyphIcon(AppGlyphs.rules),

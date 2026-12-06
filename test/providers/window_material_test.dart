@@ -71,6 +71,39 @@ void main() {
     expect(refreshes, 5);
   });
 
+  testWidgets('a tray round trip reapplies the material without a focus event', (
+    tester,
+  ) async {
+    var refreshes = 0;
+    final recovery = WindowMaterialRecovery(() => refreshes++);
+    addTearDown(recovery.dispose);
+
+    // The tray hides the window, which clears the focus flag, and shows it
+    // again. `lib/common/window.dart` follows its show with a focus call, but
+    // the two native notifications are not ordered here, so the restore has to
+    // stand on its own: without it the effect that failed while hidden is
+    // never reapplied and the window keeps the opaque fallback.
+    recovery.onWindowEvent(WindowEvent.hide);
+    recovery.onWindowEvent(WindowEvent.backdropChanged);
+    await tester.pump(const Duration(seconds: 1));
+    expect(refreshes, 0);
+
+    recovery.onWindowEvent(WindowEvent.show);
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(refreshes, 1, reason: 'the tray restore reappplies nothing');
+    expect(recovery.canApply, isTrue);
+
+    // A show that did not follow our own hide still waits for the window to be
+    // active, so a window revealed behind a game is left alone.
+    recovery.onWindowEvent(WindowEvent.blur);
+    recovery.onWindowEvent(WindowEvent.show);
+    await tester.pump(const Duration(seconds: 1));
+    expect(refreshes, 1);
+    recovery.onWindowEvent(WindowEvent.focus);
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(refreshes, 2);
+  });
+
   test('retries transient native material failures while the window is active', () async {
     var attempts = 0;
     final waits = <Duration>[];

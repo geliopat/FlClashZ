@@ -3,6 +3,7 @@ import 'package:fl_clash/common/service_probe.dart';
 import 'package:fl_clash/providers/network_probe_settings.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/views/config/additional_mihomo_settings.dart';
 import 'package:fl_clash/views/config/general.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -146,6 +147,11 @@ class NetworkTestsView extends ConsumerWidget {
                 onChanged: (value) => probeAction.update((current) => current.copyWith(serviceTimeout: value)),
               ),
             ],
+          ),
+          // The core's ICMP timeout is a network-test field; the probe
+          // settings above do not carry it.
+          const AdditionalMihomoSection(
+            destination: AdditionalMihomoDestination.tests,
           ),
         ],
       ),

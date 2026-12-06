@@ -3,6 +3,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/title_tabs.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/list.dart';
+import 'package:fl_clash/ui/switch.dart';
 import 'package:fl_clash/views/diagnostics.dart';
 import 'package:fl_clash/views/zapret.dart';
 import 'package:fl_clash/providers/zapret.dart';
@@ -224,6 +225,64 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('watchdog state rows carry the shared switch on the right', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'mihomo.watchdog': false});
+    tester.view.physicalSize = const Size(1280, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final container = ProviderContainer(
+      overrides: [zapretControllerProvider.overrideWith(IdleZapret.new)],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TestApp(
+          locale: const Locale('en'),
+          theme: ThemeData(platform: TargetPlatform.windows),
+          child: const DiagnosticsView(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    Finder rowOf(String name) => find
+        .ancestor(of: find.text(name), matching: find.byType(ListItem))
+        .first;
+    Finder switchOf(String name) => find.descendant(
+      of: rowOf(name),
+      matching: find.byType(CommonSwitch),
+    );
+
+    // The state lives in a switch on the right of the row, as on every other
+    // state row in the app, and no longer in a leading glyph that only a tap
+    // would have explained.
+    for (final name in ['Watchdog Mihomo', 'Watchdog Zapret']) {
+      expect(rowOf(name), findsOneWidget);
+      expect(switchOf(name), findsOneWidget, reason: '$name carries no switch');
+      final control = tester.widget<CommonSwitch>(switchOf(name));
+      expect(control.onChanged, isNotNull, reason: '$name switch is dead');
+      // The switch stands where the row ends, not among the row's labels.
+      expect(
+        tester.getTopLeft(switchOf(name)).dx,
+        greaterThan(tester.getTopLeft(find.text(name)).dx),
+      );
+    }
+
+    // The Mihomo switch writes the preference it stands for.
+    expect(container.read(mihomoWatchdogProvider), isFalse);
+    await tester.tap(switchOf('Watchdog Mihomo'));
+    await tester.pumpAndSettle();
+    expect(container.read(mihomoWatchdogProvider), isTrue);
+
+    expect(tester.takeException(), isNull);
+  });
 }
 
 class _RunningZapret extends ZapretController {

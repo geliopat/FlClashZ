@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/inherited.dart';
 import 'package:fl_clash/ui/navigation_dock.dart';
 import 'package:fl_clash/ui/popup.dart';
 import 'package:fl_clash/ui/surface.dart';
@@ -150,6 +151,48 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('popup')), findsOneWidget);
+  });
+
+  testWidgets('a page switch withdraws the menu it leaves standing', (
+    tester,
+  ) async {
+    // The window shell is transparent while two pages cross-fade, so a menu
+    // the page switch did not withdraw composites over the page behind it.
+    final active = ValueNotifier<bool>(true);
+    addTearDown(active.dispose);
+    late PopupOpen open;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: ValueListenableBuilder<bool>(
+              valueListenable: active,
+              builder: (_, value, child) => PageActivityScope(
+                isActive: value,
+                child: child!,
+              ),
+              child: CommonPopupBox(
+                targetBuilder: (value) {
+                  open = value;
+                  return const SizedBox(width: 40, height: 40);
+                },
+                popupBuilder: (_) =>
+                    const SizedBox(width: 80, height: 80, key: Key('popup')),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    open();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('popup')), findsOneWidget);
+
+    active.value = false;
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('popup')), findsNothing);
   });
 
   testWidgets('a menu over a button at the top covers the bar it stands in', (

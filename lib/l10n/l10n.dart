@@ -58,6 +58,339 @@ class AppLocalizations {
   String get forkOriginalGeoResources => Intl.message('Original geodata files', name: 'forkOriginalGeoResources', desc: '', args: []);
   String get forkGeoPendingRestart => Intl.message('Applied after core restart', name: 'forkGeoPendingRestart', desc: '', args: []);
   String get forkProfileResourcesUnavailable => Intl.message('Profile resources are available after the profile is applied', name: 'forkProfileResourcesUnavailable', desc: '', args: []);
+  /// `Order of the servers inside every group`
+  String get forkSortServersDesc => Intl.message('Order of the servers inside every group', name: 'forkSortServersDesc', desc: '', args: []);
+
+  /// `Controls how strongly the theme accent color is blended into the material background.`
+  String get forkAccentBlendNote => Intl.message('Controls how strongly the theme accent color is blended into the material background.', name: 'forkAccentBlendNote', desc: '', args: []);
+
+  /// `Recorded core events only. Missed events and earlier traffic are not reconstructed.`
+  String get forkRecordedCoreEventsOnly => Intl.message('Recorded core events only. Missed events and earlier traffic are not reconstructed.', name: 'forkRecordedCoreEventsOnly', desc: '', args: []);
+
+  /// `Active drivers: {count} · FlClashZ ownership unconfirmed`
+  String forkDriverOwnership(Object count) {
+    return Intl.message(
+      'Active drivers: $count · FlClashZ ownership unconfirmed',
+      name: 'forkDriverOwnership',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Current settings not confirmed applied`
+  String get forkSettingsNotConfirmed => Intl.message('Current settings not confirmed applied', name: 'forkSettingsNotConfirmed', desc: '', args: []);
+
+  /// `Accent color intensity`
+  String get forkAccentColorIntensity => Intl.message('Accent color intensity', name: 'forkAccentColorIntensity', desc: '', args: []);
+
+  /// `Applied configuration`
+  String get forkAppliedConfiguration => Intl.message('Applied configuration', name: 'forkAppliedConfiguration', desc: '', args: []);
+
+  /// `Blur`
+  String get forkBlur => Intl.message('Blur', name: 'forkBlur', desc: '', args: []);
+
+  /// `Button material`
+  String get forkButtonMaterial => Intl.message('Button material', name: 'forkButtonMaterial', desc: '', args: []);
+
+  /// `Card material`
+  String get forkCardMaterial => Intl.message('Card material', name: 'forkCardMaterial', desc: '', args: []);
+
+  /// `Clear`
+  String get forkClear => Intl.message('Clear', name: 'forkClear', desc: '', args: []);
+
+  /// `Clear crash history`
+  String get forkClearCrashHistory => Intl.message('Clear crash history', name: 'forkClearCrashHistory', desc: '', args: []);
+
+  /// `The crash history and its local Mihomo crash files are deleted and cannot be restored.`
+  String get forkClearCrashHistoryTip => Intl.message('The crash history and its local Mihomo crash files are deleted and cannot be restored.', name: 'forkClearCrashHistoryTip', desc: '', args: []);
+
+  /// `Clear displayed log`
+  String get forkClearDisplayedLog => Intl.message('Clear displayed log', name: 'forkClearDisplayedLog', desc: '', args: []);
+
+  /// `Clear history`
+  String get forkClearHistory => Intl.message('Clear history', name: 'forkClearHistory', desc: '', args: []);
+
+  /// `Clear journal`
+  String get forkClearJournal => Intl.message('Clear journal', name: 'forkClearJournal', desc: '', args: []);
+
+  /// `The retained journal is deleted and cannot be restored.`
+  String get forkClearJournalTip => Intl.message('The retained journal is deleted and cannot be restored.', name: 'forkClearJournalTip', desc: '', args: []);
+
+  /// `The journal could not be cleared.`
+  String get forkClearJournalUnavailable => Intl.message('The journal could not be cleared.', name: 'forkClearJournalUnavailable', desc: '', args: []);
+
+  /// `Stored history will be removed. The current session counter is unchanged.`
+  String get forkClearTrafficHistoryBody => Intl.message('Stored history will be removed. The current session counter is unchanged.', name: 'forkClearTrafficHistoryBody', desc: '', args: []);
+
+  /// `Clear traffic history?`
+  String get forkClearTrafficHistoryTitle => Intl.message('Clear traffic history?', name: 'forkClearTrafficHistoryTitle', desc: '', args: []);
+
+  /// `Confirmed results`
+  String get forkConfirmedResults => Intl.message('Confirmed results', name: 'forkConfirmedResults', desc: '', args: []);
+
+  /// `Copy entire log`
+  String get forkCopyEntireLog => Intl.message('Copy entire log', name: 'forkCopyEntireLog', desc: '', args: []);
+
+  /// `Could not copy the entire log`
+  String get forkCopyEntireLogFailed => Intl.message('Could not copy the entire log', name: 'forkCopyEntireLogFailed', desc: '', args: []);
+
+  /// `Daily history`
+  String get forkDailyHistory => Intl.message('Daily history', name: 'forkDailyHistory', desc: '', args: []);
+
+  /// `* DIRECT is the difference between total and proxied core traffic. Only recorded observations are included.`
+  String get forkDirectDifferenceNote => Intl.message('* DIRECT is the difference between total and proxied core traffic. Only recorded observations are included.', name: 'forkDirectDifferenceNote', desc: '', args: []);
+
+  /// `Opaque`
+  String get forkEffectOpaque => Intl.message('Opaque', name: 'forkEffectOpaque', desc: '', args: []);
+
+  /// `Effect unavailable: opaque fallback`
+  String get forkEffectUnavailableOpaque => Intl.message('Effect unavailable: opaque fallback', name: 'forkEffectUnavailableOpaque', desc: '', args: []);
+
+  /// `Export CSV`
+  String get forkExportCsv => Intl.message('Export CSV', name: 'forkExportCsv', desc: '', args: []);
+
+  /// `Glow intensity`
+  String get forkGlowIntensity => Intl.message('Glow intensity', name: 'forkGlowIntensity', desc: '', args: []);
+
+  /// `0% disables glow. Keyboard focus remains visible.`
+  String get forkGlowNote => Intl.message('0% disables glow. Keyboard focus remains visible.', name: 'forkGlowNote', desc: '', args: []);
+
+  /// `Helper / Zapret recoveries`
+  String get forkHelperRecoveries => Intl.message('Helper / Zapret recoveries', name: 'forkHelperRecoveries', desc: '', args: []);
+
+  /// `Up to {count} recent entries. Disk archives are unchanged.`
+  String forkJournalArchiveFooter(Object count) {
+    return Intl.message(
+      'Up to $count recent entries. Disk archives are unchanged.',
+      name: 'forkJournalArchiveFooter',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Last {count} days`
+  String forkLastDays(Object count) {
+    return Intl.message(
+      'Last $count days',
+      name: 'forkLastDays',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Level`
+  String get forkLevel => Intl.message('Level', name: 'forkLevel', desc: '', args: []);
+
+  /// `Live speed`
+  String get forkLiveSpeed => Intl.message('Live speed', name: 'forkLiveSpeed', desc: '', args: []);
+
+  /// `Material`
+  String get forkMaterial => Intl.message('Material', name: 'forkMaterial', desc: '', args: []);
+
+  /// `Opaque`
+  String get forkMaterialOpaque => Intl.message('Opaque', name: 'forkMaterialOpaque', desc: '', args: []);
+
+  /// `Material preview`
+  String get forkMaterialPreview => Intl.message('Material preview', name: 'forkMaterialPreview', desc: '', args: []);
+
+  /// `Local pane previews are illustrative. Windows renders the actual native window material.`
+  String get forkMaterialPreviewNote => Intl.message('Local pane previews are illustrative. Windows renders the actual native window material.', name: 'forkMaterialPreviewNote', desc: '', args: []);
+
+  /// `Menu material`
+  String get forkMenuMaterial => Intl.message('Menu material', name: 'forkMenuMaterial', desc: '', args: []);
+
+  /// `Network tests`
+  String get forkNetworkTests => Intl.message('Network tests', name: 'forkNetworkTests', desc: '', args: []);
+
+  /// `No recorded data`
+  String get forkNoRecordedData => Intl.message('No recorded data', name: 'forkNoRecordedData', desc: '', args: []);
+
+  /// `Not measured yet`
+  String get forkNotMeasuredYet => Intl.message('Not measured yet', name: 'forkNotMeasuredYet', desc: '', args: []);
+
+  /// `Opacity`
+  String get forkOpacity => Intl.message('Opacity', name: 'forkOpacity', desc: '', args: []);
+
+  /// `Original appearance`
+  String get forkOriginalAppearance => Intl.message('Original appearance', name: 'forkOriginalAppearance', desc: '', args: []);
+
+  /// `Button`
+  String get forkPreviewButton => Intl.message('Button', name: 'forkPreviewButton', desc: '', args: []);
+
+  /// `Card`
+  String get forkPreviewCard => Intl.message('Card', name: 'forkPreviewCard', desc: '', args: []);
+
+  /// `Menu`
+  String get forkPreviewMenu => Intl.message('Menu', name: 'forkPreviewMenu', desc: '', args: []);
+
+  /// `Restart core`
+  String get forkPreviewRestartCore => Intl.message('Restart core', name: 'forkPreviewRestartCore', desc: '', args: []);
+
+  /// `15 groups · 7 proxies`
+  String get forkPreviewTrafficSample => Intl.message('15 groups · 7 proxies', name: 'forkPreviewTrafficSample', desc: '', args: []);
+
+  /// `Window`
+  String get forkPreviewWindow => Intl.message('Window', name: 'forkPreviewWindow', desc: '', args: []);
+
+  /// `State changed during checks. Run diagnostics again.`
+  String get forkReportStale => Intl.message('State changed during checks. Run diagnostics again.', name: 'forkReportStale', desc: '', args: []);
+
+  /// `Report validity`
+  String get forkReportValidity => Intl.message('Report validity', name: 'forkReportValidity', desc: '', args: []);
+
+  /// `Session: all core traffic`
+  String get forkSessionAllCoreTraffic => Intl.message('Session: all core traffic', name: 'forkSessionAllCoreTraffic', desc: '', args: []);
+
+  /// `Session: PROXY only`
+  String get forkSessionProxyOnly => Intl.message('Session: PROXY only', name: 'forkSessionProxyOnly', desc: '', args: []);
+
+  /// `7 days`
+  String get forkSevenDays => Intl.message('7 days', name: 'forkSevenDays', desc: '', args: []);
+
+  /// `30 days`
+  String get forkThirtyDays => Intl.message('30 days', name: 'forkThirtyDays', desc: '', args: []);
+
+  /// `Today`
+  String get forkToday => Intl.message('Today', name: 'forkToday', desc: '', args: []);
+
+  /// `Applications`
+  String get forkTrafficApplications => Intl.message('Applications', name: 'forkTrafficApplications', desc: '', args: []);
+
+  /// `History`
+  String get forkTrafficHistoryTab => Intl.message('History', name: 'forkTrafficHistoryTab', desc: '', args: []);
+
+  /// `Overview`
+  String get forkTrafficOverview => Intl.message('Overview', name: 'forkTrafficOverview', desc: '', args: []);
+
+  /// `Traffic statistics`
+  String get forkTrafficStatistics => Intl.message('Traffic statistics', name: 'forkTrafficStatistics', desc: '', args: []);
+
+  /// `Traffic volume`
+  String get forkTrafficVolume => Intl.message('Traffic volume', name: 'forkTrafficVolume', desc: '', args: []);
+
+  /// `Unknown / other`
+  String get forkUnknownOther => Intl.message('Unknown / other', name: 'forkUnknownOther', desc: '', args: []);
+
+  /// `Window material`
+  String get forkWindowMaterial => Intl.message('Window material', name: 'forkWindowMaterial', desc: '', args: []);
+
+  /// `At 0%, only the native material is visible. Windows controls its color, blur and fallback background.`
+  String get forkWindowNativeMaterialNote => Intl.message('At 0%, only the native material is visible. Windows controls its color, blur and fallback background.', name: 'forkWindowNativeMaterialNote', desc: '', args: []);
+
+  /// `Window overlay opacity`
+  String get forkWindowOverlayOpacity => Intl.message('Window overlay opacity', name: 'forkWindowOverlayOpacity', desc: '', args: []);
+
+  /// `Window parameters`
+  String get forkWindowParameters => Intl.message('Window parameters', name: 'forkWindowParameters', desc: '', args: []);
+
+  /// `Additional core parameters`
+  String get forkAdditionalCoreSettings => Intl.message('Additional core parameters', name: 'forkAdditionalCoreSettings', desc: '', args: []);
+
+  /// `Listener bind address`
+  String get forkBindAddress => Intl.message('Listener bind address', name: 'forkBindAddress', desc: '', args: []);
+
+  /// `Address the local listeners bind to`
+  String get forkBindAddressDesc => Intl.message('Address the local listeners bind to', name: 'forkBindAddressDesc', desc: '', args: []);
+
+  /// `Convert IP4P addresses`
+  String get forkDialerIp4pConvert => Intl.message('Convert IP4P addresses', name: 'forkDialerIp4pConvert', desc: '', args: []);
+
+  /// `Convert IP4P addresses when dialling`
+  String get forkDialerIp4pConvertDesc => Intl.message('Convert IP4P addresses when dialling', name: 'forkDialerIp4pConvertDesc', desc: '', args: []);
+
+  /// `Check remote resources`
+  String get forkEtagSupport => Intl.message('Check remote resources', name: 'forkEtagSupport', desc: '', args: []);
+
+  /// `Check whether remote resources changed`
+  String get forkEtagSupportDesc => Intl.message('Check whether remote resources changed', name: 'forkEtagSupportDesc', desc: '', args: []);
+
+  /// `Domain matching algorithm`
+  String get forkGeositeMatcher => Intl.message('Domain matching algorithm', name: 'forkGeositeMatcher', desc: '', args: []);
+
+  /// `Algorithm used to match domain rules`
+  String get forkGeositeMatcherDesc => Intl.message('Algorithm used to match domain rules', name: 'forkGeositeMatcherDesc', desc: '', args: []);
+
+  /// `TCP Fast Open`
+  String get forkInboundTfo => Intl.message('TCP Fast Open', name: 'forkInboundTfo', desc: '', args: []);
+
+  /// `TCP Fast Open for inbound connections`
+  String get forkInboundTfoDesc => Intl.message('TCP Fast Open for inbound connections', name: 'forkInboundTfoDesc', desc: '', args: []);
+
+  /// `Invalid value`
+  String get forkInvalidValue => Intl.message('Invalid value', name: 'forkInvalidValue', desc: '', args: []);
+
+  /// `Allowed LAN addresses`
+  String get forkLanAllowedIps => Intl.message('Allowed LAN addresses', name: 'forkLanAllowedIps', desc: '', args: []);
+
+  /// `Addresses the local network may reach`
+  String get forkLanAllowedIpsDesc => Intl.message('Addresses the local network may reach', name: 'forkLanAllowedIpsDesc', desc: '', args: []);
+
+  /// `Blocked LAN addresses`
+  String get forkLanDisallowedIps => Intl.message('Blocked LAN addresses', name: 'forkLanDisallowedIps', desc: '', args: []);
+
+  /// `Addresses the local network may not reach`
+  String get forkLanDisallowedIpsDesc => Intl.message('Addresses the local network may not reach', name: 'forkLanDisallowedIpsDesc', desc: '', args: []);
+
+  /// `Add parameter`
+  String get forkMihomoAddParameter => Intl.message('Add parameter', name: 'forkMihomoAddParameter', desc: '', args: []);
+
+  /// `Saved overrides could not be read. The data has been retained.`
+  String get forkMihomoInvalidNote => Intl.message('Saved overrides could not be read. The data has been retained.', name: 'forkMihomoInvalidNote', desc: '', args: []);
+
+  /// `Subscription settings are not available yet`
+  String get forkMihomoPendingNote => Intl.message('Subscription settings are not available yet', name: 'forkMihomoPendingNote', desc: '', args: []);
+
+  /// `These values are stored in the selected profile only. Application-managed, platform-specific and secret fields are not edited here.`
+  String get forkMihomoProfileNote => Intl.message('These values are stored in the selected profile only. Application-managed, platform-specific and secret fields are not edited here.', name: 'forkMihomoProfileNote', desc: '', args: []);
+
+  /// `QUIC GSO and ECN: changing a profile does not reset the options already set in the running core process. Restart the core, not only the VPN, to apply them reliably.`
+  String get forkMihomoRestartNote => Intl.message('QUIC GSO and ECN: changing a profile does not reset the options already set in the running core process. Restart the core, not only the VPN, to apply them reliably.', name: 'forkMihomoRestartNote', desc: '', args: []);
+
+  /// `Disable QUIC ECN`
+  String get forkQuicDisableEcn => Intl.message('Disable QUIC ECN', name: 'forkQuicDisableEcn', desc: '', args: []);
+
+  /// `Disable QUIC ECN; a core restart is required`
+  String get forkQuicDisableEcnDesc => Intl.message('Disable QUIC ECN; a core restart is required', name: 'forkQuicDisableEcnDesc', desc: '', args: []);
+
+  /// `Disable QUIC GSO`
+  String get forkQuicDisableGso => Intl.message('Disable QUIC GSO', name: 'forkQuicDisableGso', desc: '', args: []);
+
+  /// `Disable QUIC GSO; a core restart is required`
+  String get forkQuicDisableGsoDesc => Intl.message('Disable QUIC GSO; a core restart is required', name: 'forkQuicDisableGsoDesc', desc: '', args: []);
+
+  /// `Keep fake IP mappings`
+  String get forkStoreFakeIp => Intl.message('Keep fake IP mappings', name: 'forkStoreFakeIp', desc: '', args: []);
+
+  /// `Retain fake IP mappings across restarts`
+  String get forkStoreFakeIpDesc => Intl.message('Retain fake IP mappings across restarts', name: 'forkStoreFakeIpDesc', desc: '', args: []);
+
+  /// `How the TUN listener takes over DNS`
+  String get forkTunDnsModeDesc => Intl.message('How the TUN listener takes over DNS', name: 'forkTunDnsModeDesc', desc: '', args: []);
+
+  /// `Endpoint-independent NAT`
+  String get forkTunEndpointIndependentNat => Intl.message('Endpoint-independent NAT', name: 'forkTunEndpointIndependentNat', desc: '', args: []);
+
+  /// `Endpoint-independent UDP NAT mapping`
+  String get forkTunEndpointIndependentNatDesc => Intl.message('Endpoint-independent UDP NAT mapping', name: 'forkTunEndpointIndependentNatDesc', desc: '', args: []);
+
+  /// `ICMP timeout`
+  String get forkTunIcmpTimeout => Intl.message('ICMP timeout', name: 'forkTunIcmpTimeout', desc: '', args: []);
+
+  /// `How long the core waits for an ICMP reply`
+  String get forkTunIcmpTimeoutDesc => Intl.message('How long the core waits for an ICMP reply', name: 'forkTunIcmpTimeoutDesc', desc: '', args: []);
+
+  /// `TUN IPv6 addresses`
+  String get forkTunInet6Address => Intl.message('TUN IPv6 addresses', name: 'forkTunInet6Address', desc: '', args: []);
+
+  /// `IPv6 addresses of the TUN interface`
+  String get forkTunInet6AddressDesc => Intl.message('IPv6 addresses of the TUN interface', name: 'forkTunInet6AddressDesc', desc: '', args: []);
+
+  /// `TUN loopback addresses`
+  String get forkTunLoopbackAddress => Intl.message('TUN loopback addresses', name: 'forkTunLoopbackAddress', desc: '', args: []);
+
+  /// `Loopback addresses of the TUN interface`
+  String get forkTunLoopbackAddressDesc => Intl.message('Loopback addresses of the TUN interface', name: 'forkTunLoopbackAddressDesc', desc: '', args: []);
+
 
   String get forkSpeedTest => Intl.message('Test speed', name: 'forkSpeedTest', desc: '', args: []);
   String get forkSpeedTestAll => Intl.message('Test speed of all nodes', name: 'forkSpeedTestAll', desc: '', args: []);

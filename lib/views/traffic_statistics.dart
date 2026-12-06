@@ -70,14 +70,14 @@ class _TrafficStatisticsViewState extends ConsumerState<TrafficStatisticsView> {
     }
   }
 
-  Future<void> _clear(BuildContext context, TrafficHistory history, bool ru) async {
+  Future<void> _clear(BuildContext context, TrafficHistory history) async {
+    final l = context.appLocalizations;
     final confirmed = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
-      title: Text(ru ? 'Очистить историю трафика?' : 'Clear traffic history?'),
-      content: Text(ru ? 'История за 30 дней будет удалена. Счётчик текущей сессии останется.' :
-        'Stored history will be removed. The current session counter is unchanged.'),
+      title: Text(l.forkClearTrafficHistoryTitle),
+      content: Text(l.forkClearTrafficHistoryBody),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.appLocalizations.cancel)),
-        TextButton(onPressed: () => Navigator.pop(context, true), child: Text(ru ? 'Очистить' : 'Clear')),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.cancel)),
+        TextButton(onPressed: () => Navigator.pop(context, true), child: Text(l.forkClear)),
       ],
     ));
     if (confirmed == true) await history.clearHistory();
@@ -85,7 +85,6 @@ class _TrafficStatisticsViewState extends ConsumerState<TrafficStatisticsView> {
 
   @override
   Widget build(BuildContext context) {
-    final ru = Localizations.localeOf(context).languageCode == 'ru';
     final l = context.appLocalizations;
     final history = ref.watch(trafficHistoryProvider);
     final speeds = ref.watch(trafficsProvider);
@@ -94,10 +93,14 @@ class _TrafficStatisticsViewState extends ConsumerState<TrafficStatisticsView> {
     final running = ref.watch(runTimeProvider) != null &&
       ref.watch(coreStatusProvider) == CoreStatus.connected;
     final latest = running ? speeds.list.safeLast(const Traffic()) : const Traffic();
-    final labels = ru ? ['Обзор', 'Приложения', 'Прокси', 'История']
-      : ['Overview', 'Applications', 'Proxies', 'History'];
+    final labels = [
+      l.forkTrafficOverview,
+      l.forkTrafficApplications,
+      l.proxies,
+      l.forkTrafficHistoryTab,
+    ];
     return CommonScaffold(
-      title: ru ? 'Статистика трафика' : 'Traffic statistics',
+      title: l.forkTrafficStatistics,
       backAction: widget.onBack,
       titleWidget: PageTitleTabs(labels: labels, selectedIndex: _tab,
         onSelected: (index) => setState(() => _tab = index)),
@@ -109,9 +112,9 @@ class _TrafficStatisticsViewState extends ConsumerState<TrafficStatisticsView> {
               child: AppBarActionButton(
                 data: IconButtonData(
                   glyph: AppGlyphs.clearAll,
-                  tooltip: ru ? 'Очистить историю' : 'Clear history',
+                  tooltip: l.forkClearHistory,
                   onPressed: history.loaded
-                      ? () => _clear(context, history, ru)
+                      ? () => _clear(context, history)
                       : null,
                 ),
               ),
@@ -122,7 +125,7 @@ class _TrafficStatisticsViewState extends ConsumerState<TrafficStatisticsView> {
         key: ValueKey('traffic-tab-$_tab'),
         padding: EdgeInsets.fromLTRB(16, context.appBarInset + 16, 16, 24 + context.bottomInset),
         children: [
-          if (_tab == 0) _section(ru ? 'Скорость в реальном времени' : 'Live speed', (context) => Column(children: [
+          if (_tab == 0) _section(l.forkLiveSpeed, (context) => Column(children: [
             Row(children: [
               Expanded(child: Text('↓ ${_format(latest.down)}/s',
                 style: TextStyle(color: NetworkTone.download.of(context)))),
@@ -148,53 +151,49 @@ class _TrafficStatisticsViewState extends ConsumerState<TrafficStatisticsView> {
             Traffic difference(Traffic a, Traffic b) => Traffic(
               up: math.max(0, a.up - b.up), down: math.max(0, a.down - b.down));
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              if (_tab == 0) _section(ru ? 'Объём трафика' : 'Traffic volume', (context) => Column(children: [
+              if (_tab == 0) _section(l.forkTrafficVolume, (context) => Column(children: [
                 _row(context, l.forkSidebarSession, session),
-                Text(onlyProxy ? (ru ? 'Сессия: только PROXY' : 'Session: PROXY only')
-                  : (ru ? 'Сессия: весь трафик ядра' : 'Session: all core traffic')),
+                Text(onlyProxy ? l.forkSessionProxyOnly : l.forkSessionAllCoreTraffic),
                 if (!history.loaded) const CommonCircleLoading(size: 24)
                 else for (final days in [1, 7, 30]) ...[
                   const SizedBox(height: 12),
-                  Align(alignment: Alignment.centerLeft, child: Text(days == 1 ? l.forkSidebar24Hours
-                    : ru ? 'За $days дней' : 'Last $days days')),
-                  _row(context, ru ? 'Всего' : 'Total', history.window.total(now, onlyProxy: false, days: days)),
+                  Align(alignment: Alignment.centerLeft, child: Text(
+                      days == 1 ? l.forkSidebar24Hours : l.forkLastDays(days))),
+                  _row(context, l.total, history.window.total(now, onlyProxy: false, days: days)),
                   _row(context, 'PROXY', history.window.total(now, onlyProxy: true, days: days)),
                   _row(context, 'DIRECT*', difference(history.window.total(now, onlyProxy: false, days: days),
                     history.window.total(now, onlyProxy: true, days: days))),
                 ],
-                Text(ru ? '* DIRECT — разница между общим и проксированным трафиком ядра. Только сохранённые наблюдения; пропущенные данные не восстанавливаются.'
-                  : '* DIRECT is the difference between total and proxied core traffic. Only recorded observations are included.'),
+                Text(l.forkDirectDifferenceNote),
               ])),
-              if (_tab == 3) _section(ru ? 'История по дням' : 'Daily history', (context) => Column(children: [
-                if (daily.isEmpty) Text(ru ? 'Нет сохранённых данных' : 'No recorded data'),
+              if (_tab == 3) _section(l.forkDailyHistory, (context) => Column(children: [
+                if (daily.isEmpty) Text(l.forkNoRecordedData),
                 for (final entry in daily.entries)
                   _row(context, entry.key.toIso8601String().split('T').first, entry.value.all),
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   TextButton(onPressed: history.loaded ? () => _export(context, history) : null,
-                    child: Text(ru ? 'Экспорт CSV' : 'Export CSV')),
+                    child: Text(l.forkExportCsv)),
                 ]),
               ])),
               if (_tab == 1 || _tab == 2)
                 _section(labels[_tab], (context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   SegmentedControl<int>(
                     segments: [
-                      (1, ru ? 'Сегодня' : 'Today'),
-                      (7, ru ? '7 дней' : '7 days'),
-                      (30, ru ? '30 дней' : '30 days'),
+                      (1, l.forkToday),
+                      (7, l.forkSevenDays),
+                      (30, l.forkThirtyDays),
                     ],
                     value: _days,
                     onChanged: (days) => setState(() => _days = days),
                   ),
                   const SizedBox(height: 12),
-                  Text(ru
-                    ? 'Накопленные данные по событиям ядра. Пропущенные события и трафик до начала сбора не учитываются.'
-                    : 'Recorded core events only. Missed events and earlier traffic are not reconstructed.'),
+                  Text(l.forkRecordedCoreEventsOnly),
                   if (!history.loaded) const CommonCircleLoading(size: 24)
                   else ...[
                     if (categoryTotals.isEmpty)
-                      Text(ru ? 'Нет сохранённых данных' : 'No recorded data'),
+                      Text(l.forkNoRecordedData),
                     for (final row in categoryTotals.entries)
-                      _row(context, row.key.isEmpty ? (ru ? 'Не определено / прочее' : 'Unknown / other') : row.key, row.value),
+                      _row(context, row.key.isEmpty ? l.forkUnknownOther : row.key, row.value),
                   ],
                 ])),
             ]);

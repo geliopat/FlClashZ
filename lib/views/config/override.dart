@@ -474,6 +474,9 @@ void showOverrideAddSheet<K extends OverrideKey, M>(
   OverrideSpec<K, M> spec, {
   Set<K> alreadyDisplayed = const {},
   Map<String, String> additionalEntries = const {},
+  /// Plain-language names for the string keys of [additionalEntries]. Without
+  /// them the sheet would list raw core paths as the row titles.
+  Map<String, String> additionalLabels = const {},
   ValueChanged<String>? onAdditionalSelected,
 }) {
   final appLocalizations = context.appLocalizations;
@@ -518,7 +521,10 @@ void showOverrideAddSheet<K extends OverrideKey, M>(
                 key is String ? additionalEntries[key] : null,
           ),
         ],
-        labelBuilder: (key) => key is K ? spec.label(key, appLocalizations) : key.toString(),
+        labelBuilder: (key) {
+          if (key is String) return additionalLabels[key] ?? key;
+          return key is K ? spec.label(key, appLocalizations) : key.toString();
+        },
         selectedOf: (_) => null,
         removeOnSelect: true,
         onSelected: (key) {
@@ -558,9 +564,17 @@ void showOverrideAddSheet<K extends OverrideKey, M>(
 }
 
 class OverrideView<K extends OverrideKey, M> extends ConsumerWidget {
-  const OverrideView({super.key, required this.spec});
+  const OverrideView({
+    super.key,
+    required this.spec,
+    this.extra = const [],
+  });
 
   final OverrideSpec<K, M> spec;
+
+  /// Widgets that follow the override list: a page may own core fields the
+  /// override model does not describe, and they must stay on this page.
+  final List<Widget> extra;
 
   void _handleAdd(BuildContext context, WidgetRef ref) =>
       showOverrideAddSheet(context, ref, spec);
@@ -646,10 +660,11 @@ class OverrideView<K extends OverrideKey, M> extends ConsumerWidget {
     final spec = this.spec;
     final target = spec.target;
     final listed = spec.listedKeys(ref, watch: true);
-    final isEmpty = !spec.values.any(listed.contains);
-    final sourcePending = spec.sourcePending(ref, watch: true);
     final canAdd = !sourcePending && spec.values.any((key) => !listed.contains(key));
     final addEntry = target.addEntry(appLocalizations);
+    // Fields hosted beside the list keep the page from going empty.
+    final isEmpty = !spec.values.any(listed.contains) && extra.isEmpty;
+    final sourcePending = spec.sourcePending(ref, watch: true);
     return CommonScaffold(
       title: spec.title(appLocalizations),
       iconActions: [
@@ -681,16 +696,19 @@ class OverrideView<K extends OverrideKey, M> extends ConsumerWidget {
             onPressed: canAdd ? () => _handleAdd(context, ref) : null,
           ),
         ),
-        child: _OverrideList(spec: spec),
+        child: _OverrideList(spec: spec, extra: extra),
       ),
     );
   }
 }
 
 class _OverrideList<K extends OverrideKey, M> extends ConsumerWidget {
-  const _OverrideList({required this.spec});
+  const _OverrideList({required this.spec, this.extra = const []});
 
   final OverrideSpec<K, M> spec;
+
+  /// Hosted widgets shown under the override list, on the same page.
+  final List<Widget> extra;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -728,6 +746,8 @@ class _OverrideList<K extends OverrideKey, M> extends ConsumerWidget {
               ),
           ],
         ),
+        if (extra.isNotEmpty) const ListSectionGap(),
+        ...extra,
         Padding(
           padding: EdgeInsets.only(top: 16.mAp(context)),
           child: ListFooter(text: spec.target.description(appLocalizations)),

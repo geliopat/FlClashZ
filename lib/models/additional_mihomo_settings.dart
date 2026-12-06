@@ -27,6 +27,40 @@ const additionalMihomoKeys = <String, MihomoValueKind>{
   'tun.dns-mode': MihomoValueKind.string,
 };
 
+/// The page each relocated core field is edited on. The standalone "Additional
+/// Mihomo settings" page is gone: every key moved onto the page that already
+/// owns its subject, which you settled for all sixteen on 2026-12-06.
+enum AdditionalMihomoDestination { network, dns, profiles, tun, ports, tests }
+
+/// Where each relocated key lives. `geodata-mode` is deliberately absent: it is
+/// already edited per profile by `ProfileGeoModeItem` in Resources, writing the
+/// same `additionalSettingsYaml` key, so a second home would list it twice.
+const additionalMihomoDestinations = <String, AdditionalMihomoDestination>{
+  'inbound-tfo': AdditionalMihomoDestination.network,
+  'lan-allowed-ips': AdditionalMihomoDestination.network,
+  'lan-disallowed-ips': AdditionalMihomoDestination.network,
+  'experimental.quic-go-disable-gso': AdditionalMihomoDestination.network,
+  'experimental.quic-go-disable-ecn': AdditionalMihomoDestination.network,
+  'experimental.dialer-ip4p-convert': AdditionalMihomoDestination.network,
+  'geosite-matcher': AdditionalMihomoDestination.dns,
+  'profile.store-fake-ip': AdditionalMihomoDestination.dns,
+  'etag-support': AdditionalMihomoDestination.profiles,
+  'tun.inet6-address': AdditionalMihomoDestination.tun,
+  'tun.loopback-address': AdditionalMihomoDestination.tun,
+  'tun.endpoint-independent-nat': AdditionalMihomoDestination.tun,
+  'tun.dns-mode': AdditionalMihomoDestination.tun,
+  'bind-address': AdditionalMihomoDestination.ports,
+  'tun.icmp-timeout': AdditionalMihomoDestination.tests,
+};
+
+/// The keys [destination] owns, in the declaration order of
+/// [additionalMihomoKeys]. This is the only predicate the editors use, so a key
+/// can never be reachable from two pages at once.
+List<String> additionalMihomoKeysOf(AdditionalMihomoDestination destination) =>
+    additionalMihomoKeys.keys
+        .where((path) => additionalMihomoDestinations[path] == destination)
+        .toList();
+
 /// The pinned sing-tun listener validates this key itself:
 /// `listener/sing_tun/server.go` accepts only `""`, `disabled`, `native` and
 /// `hijack`, and an empty value keeps its older behaviour. The Windows

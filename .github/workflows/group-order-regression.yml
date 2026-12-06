@@ -5,6 +5,7 @@ name: Focused Windows UI regressions
 # The [speed-first-load] push job checks persisted settings readiness and synchronous cancellation without native assets.
 # The [dashboard-adaptive] push job runs test/views/dashboard/layout_test.dart with native assets disabled.
 # The [settings-ownership] push job covers settings navigation ownership, including the retired separate TUN entry.
+# The [interface-settings-round] push job analyzes the whole client, re-runs the engine and Helper tests and runs the round's gates.
 
 on:
   workflow_dispatch:
@@ -449,6 +450,28 @@ on:
       - 'lib/views/dashboard/widgets/proxy_groups.dart'
       - 'lib/views/dashboard/widgets/current_outbound.dart'
       - 'test/lint/icon_language_test.dart'
+      # The interface settings round: journal clear, the relocated Mihomo
+      # fields, the inline label migration and their gates.
+      - 'lib/common/file_logger.dart'
+      - 'lib/core/desktop/helper_client.dart'
+      - 'lib/manager/app_manager.dart'
+      - 'lib/views/config/advanced.dart'
+      - 'lib/views/config/general/port_form.dart'
+      - 'lib/views/config/network_tests.dart'
+      - 'lib/views/config/override.dart'
+      - 'lib/views/profiles/edit.dart'
+      - 'lib/l10n/l10n.dart'
+      - 'lib/l10n/intl/messages_en.dart'
+      - 'lib/l10n/intl/messages_es.dart'
+      - 'lib/l10n/intl/messages_fr.dart'
+      - 'lib/l10n/intl/messages_ja.dart'
+      - 'lib/l10n/intl/messages_ko.dart'
+      - 'lib/l10n/intl/messages_ru.dart'
+      - 'lib/l10n/intl/messages_zh_CN.dart'
+      - 'test/widgets/views_smoke_test.dart'
+      - 'test/l10n/inline_label_gate_test.dart'
+      - 'test/manager/sidebar_menu_rows_test.dart'
+      - 'test/widgets/proxies_page_lock_test.dart'
 
 permissions:
   contents: read
@@ -1755,3 +1778,87 @@ jobs:
 
       - name: Verify the record feeds mount with the requests tab's new row
         run: flutter test --timeout 2m test/views/hidden_record_feeds_test.dart
+
+  # The interface settings round rewrote the Mihomo field destinations, moved
+  # the inline bilingual labels into the catalog and added gates of its own.
+  # Nothing on this branch has been compiled anywhere else, so this job is the
+  # only place the whole change set meets an analyzer, the engine and the
+  # Helper at the same time.
+  interface-settings-round:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[interface-settings-round]') }}
+    name: Interface settings round analysis, engine order and gates
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          submodules: true
+
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.1'
+          cache: true
+          cache-dependency-path: |
+            core/go.sum
+            core/third_party/mihomo/go.sum
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Analyze every Dart source the round touched
+        run: flutter analyze --no-fatal-infos lib test
+
+      - name: Re-verify the engine group order the proxies screen inherits
+        working-directory: core
+        shell: pwsh
+        run: |
+          go test -mod=readonly -count=1 -tags with_gvisor -timeout 15m -run 'Group|Order|Hold|Pick' ./...
+          if ($LASTEXITCODE -ne 0) { throw 'Engine group order tests failed' }
+
+      - name: Re-verify the upstream provider and outbound group adapters
+        working-directory: core/third_party/mihomo
+        shell: pwsh
+        run: |
+          go test -mod=readonly -count=1 -tags with_gvisor -timeout 10m ./adapter/provider ./adapter/outboundgroup
+          if ($LASTEXITCODE -ne 0) { throw 'Upstream adapter tests failed' }
+
+      - name: Re-verify the Helper journal clear and the hub routes
+        timeout-minutes: 20
+        run: cargo test --locked --manifest-path services/helper/Cargo.toml --features windows-service
+
+      - name: Run the round's own gates
+        shell: pwsh
+        run: |
+          $tests = @(
+            'test/l10n/inline_label_gate_test.dart',
+            'test/manager/sidebar_menu_rows_test.dart',
+            'test/widgets/proxies_page_lock_test.dart',
+            'test/common/task_test.dart',
+            'test/models/additional_mihomo_settings_test.dart',
+            'test/views/proxies_sort_control_test.dart',
+            'test/widgets/proxy_card_oneline_test.dart',
+            'test/widgets/popup_test.dart',
+            'test/providers/window_material_test.dart',
+            'test/views/diagnostics_view_test.dart'
+          )
+          foreach ($test in $tests) {
+            flutter test --timeout 2m $test
+            if ($LASTEXITCODE -ne 0) { throw "$test failed" }
+          }
+
+      - name: Smoke every view after the Mihomo fields moved
+        run: flutter test --timeout 5m test/widgets/views_smoke_test.dart

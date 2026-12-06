@@ -477,7 +477,7 @@ class TunSection extends ConsumerWidget {
     final activeId = isWindows ? ref.watch(currentProfileIdProvider) : null;
     final rawTun = sources?.profileId == activeId ? sources?.explicit['tun'] : null;
     final additional = activeId == null ? null : AdditionalMihomoEditor(
-      profileId: activeId, section: AdditionalMihomoSection.tun);
+      profileId: activeId, destination: AdditionalMihomoDestination.tun);
     final additionalState = additional?.snapshot(ref, watch: true);
     final ru = Localizations.localeOf(context).languageCode == 'ru';
     Widget protectedRow(String field, Object effective) {
@@ -513,11 +513,18 @@ class TunSection extends ConsumerWidget {
     final extraEntries = {
       if (additional != null && additionalState != null)
         for (final path in additionalState.absent)
-          path: additional.description(path, ru, appLocalizations),
+          path: '${additional.description(path, appLocalizations)} '
+              '${additional.identifierOf(path)}',
+    };
+    final extraLabels = {
+      if (additional != null && additionalState != null)
+        for (final path in additionalState.absent)
+          path: additional.title(path, appLocalizations),
     };
     void handleAdd() => showOverrideAddSheet(context, ref, spec,
       alreadyDisplayed: {if (defaultHijackVisible) TunOverrideKey.dnsHijack},
       additionalEntries: extraEntries,
+      additionalLabels: extraLabels,
       onAdditionalSelected: additional == null ? null :
           (path) => additional.addDefault(context, ref, path),
     );
@@ -558,7 +565,14 @@ class TunSection extends ConsumerWidget {
         for (final key in listed)
           OverrideEntry(key: ValueKey(key), spec: spec, overrideKey: key),
         if (additional != null && additionalState != null)
-          ...additional.rows(context, ref, additionalState),
+          ...additional.rows(
+            context,
+            ref,
+            additionalState,
+            // This section owns both the add sheet and the pending note.
+            addRow: false,
+            pendingRow: false,
+          ),
         if (!sourcePending &&
             (listed.length + (defaultHijackVisible ? 1 : 0) < spec.values.length ||
                 extraEntries.isNotEmpty))
@@ -742,6 +756,10 @@ class NetworkListView extends StatelessWidget {
         if (system.isAndroid) const VpnSections(),
         if (system.isDesktop) const SystemProxySection(),
         const NetworkOptionsSection(),
+        // The core's transport and LAN-ACL fields belong to the network page.
+        const AdditionalMihomoSection(
+          destination: AdditionalMihomoDestination.network,
+        ),
         TunSection(
           isDesktop: system.isDesktop,
           isLinux: system.isLinux,

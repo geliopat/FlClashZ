@@ -153,6 +153,23 @@ class AppEnvManager extends ConsumerWidget {
   }
 }
 
+/// Pages the statistics footer opens itself. On Windows they are reached from
+/// the footer's own blocks, so the left menu does not repeat them; the pages
+/// stay in the item list, because that list is what builds the pages and what
+/// the footer's indices point into. Off Windows there is no footer, so the
+/// rows stay and remain the only way in.
+const _footerOwnedPages = {PageLabel.connections, PageLabel.resources};
+
+/// The indices into [items] the left menu lists, in menu order. A destination
+/// the footer already carries is left out; every other page keeps its row.
+@visibleForTesting
+List<int> sidebarMenuRows(List<NavigationItem> items, {required bool windows}) {
+  return [
+    for (final (index, item) in items.indexed)
+      if (!windows || !_footerOwnedPages.contains(item.label)) index,
+  ];
+}
+
 class _Sidebar extends ConsumerWidget {
   const _Sidebar({
     required this.items,
@@ -179,10 +196,14 @@ class _Sidebar extends ConsumerWidget {
     final version = ref.watch(versionProvider);
     final connectionsIndex = items.indexWhere((item) => item.label == PageLabel.connections);
     final resourcesIndex = items.indexWhere((item) => item.label == PageLabel.resources);
+    final rows = sidebarMenuRows(items, windows: system.isWindows);
     return NavigationSidebar(
       destinations: [
-        for (final item in items)
-          SidebarDestination(glyph: item.glyph, label: item.label.label),
+        for (final index in rows)
+          SidebarDestination(
+            glyph: items[index].glyph,
+            label: items[index].label.label,
+          ),
       ],
       footer: system.isWindows ? SidebarStatistics(
         onTraffic: onTraffic,
@@ -194,9 +215,9 @@ class _Sidebar extends ConsumerWidget {
       ) : null,
       pinLastDestination: system.isWindows && items.isNotEmpty &&
           items.last.label == PageLabel.tools,
-      selectedIndex: currentIndex,
+      selectedIndex: rows.indexOf(currentIndex),
       expanded: canExpand && sidebarExpanded,
-      onSelected: onSelected,
+      onSelected: (row) => onSelected(rows[row]),
       onToggle: canExpand
           ? () {
               ref

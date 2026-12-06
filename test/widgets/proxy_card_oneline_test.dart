@@ -3,6 +3,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/selection_mark.dart';
 import 'package:fl_clash/ui/card.dart';
 import 'package:fl_clash/ui/network_palette.dart';
@@ -17,6 +18,12 @@ import '../helpers/test_profiles.dart';
 
 const _testUrl = 'https://example.com/generate_204';
 const _pinned = 'A pinned proxy with a name far too long for one line';
+
+/// The control that starts a throughput test, which stands in the card's
+/// speed corner until a measurement takes its place.
+Finder speedAffordance() => find.byWidgetPredicate(
+  (widget) => widget is GlyphIcon && widget.glyph == AppGlyphs.speed,
+);
 
 class _CardSpeedController extends SpeedTestController {
   @override
@@ -84,10 +91,22 @@ void main() {
     expect(commonCard.outlinesSelection, isTrue);
     expect(find.textContaining('↓'), findsNothing);
     expect(find.textContaining('↑'), findsNothing);
+    // The corner holds the control that starts a test until there is a
+    // measurement to put there instead.
+    final affordance = speedAffordance();
+    expect(affordance, findsOneWidget);
+    final cardRect = tester.getRect(card);
+    final affordanceRect = tester.getRect(affordance);
+    expect(affordanceRect.left, greaterThan(cardRect.left));
+    expect(affordanceRect.right, lessThanOrEqualTo(cardRect.right));
+    // First row, where the measured speed goes once there is one.
+    expect(affordanceRect.bottom, lessThan(originalDelay.top));
+    expect(tester.getSize(card).height, height);
 
     (container.read(speedTestProvider.notifier) as _CardSpeedController)
         .showResult();
     await tester.pumpAndSettle();
+    expect(speedAffordance(), findsNothing);
     final down = find.textContaining('↓ 12.0');
     final up = find.textContaining('↑ 5.0');
     expect(down, findsOneWidget);
@@ -103,6 +122,75 @@ void main() {
         NetworkTone.upload.of(tester.element(up)));
     expect(tester.takeException(), isNull);
   }, skip: !Platform.isWindows);
+
+  // The card redesign is scoped to the standard card. This walks the whole
+  // card enum so a shape change reaching another type cannot pass unnoticed.
+  testWidgets('only the standard card loses the check mark and lifts the '
+      'speed onto the name row', (tester) async {
+    final container = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        delayDataSourceProvider.overrideWithBuild(
+          (_, _) => {_testUrl: {_pinned: 123}},
+        ),
+        selectedProxyNameProvider('group').overrideWithValue(_pinned),
+        speedTestProvider.overrideWith(_CardSpeedController.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    globalState.container = container;
+    (container.read(speedTestProvider.notifier) as _CardSpeedController)
+        .showResult();
+
+    for (final type in ProxyCardType.values) {
+      final reason = '${type.name} card';
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: TestApp(
+            homeBuilder: (child) => Scaffold(body: child),
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 320,
+                height: getItemHeight(type),
+                child: ProxyCard(
+                  groupName: 'group',
+                  testUrl: _testUrl,
+                  proxy: const Proxy(name: _pinned, type: 'Shadowsocks'),
+                  groupType: GroupType.Selector,
+                  type: type,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final delay = find.text('123 ms');
+      final speed = find.textContaining('↓ 12.0');
+      expect(delay, findsOneWidget, reason: reason);
+      expect(speed, findsOneWidget, reason: reason);
+      final badge = find.byType(SelectionBadge);
+      if (type == ProxyCardType.standard) {
+        // The card tints and outlines the selection instead of marking it.
+        expect(badge, findsNothing, reason: reason);
+        expect(
+          tester.getRect(speed).bottom,
+          lessThan(tester.getRect(delay).top),
+          reason: reason,
+        );
+      } else {
+        expect(badge, findsOneWidget, reason: reason);
+        expect(
+          tester.getRect(speed).top,
+          greaterThan(tester.getRect(delay).top),
+          reason: reason,
+        );
+      }
+      expect(tester.takeException(), isNull);
+    }
+  });
 
   testWidgets('a pinned one-line fallback card keeps the delay and the pin '
       'on the name line', (tester) async {

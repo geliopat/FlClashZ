@@ -775,6 +775,29 @@ final class HelperClient {
     );
   }
 
+  /// Drop the persistent journal the journal tabs read. The Helper owns the
+  /// directory, so nothing here names a path.
+  ///
+  /// Returns `false` when this Helper simply has no journal to drop: a
+  /// non-service host answers `unsupportedPlatform` and an unreadable service
+  /// directory answers `journalUnavailable`. Both are expected outcomes the
+  /// caller reports, not transport failures, so they are not thrown.
+  Future<bool> clearZapretArchive() async {
+    try {
+      await _dio.delete<Object?>(
+        '$baseUrl/zapret/logs/archive',
+        options: _options(ResponseType.json, receiveTimeout: const Duration(seconds: 15)),
+      );
+      return true;
+    } on DioException catch (error) {
+      final failure = _mapDioException(error, operation: 'clear journal');
+      if (failure.code == 'unsupportedPlatform' || failure.code == 'journalUnavailable') {
+        return false;
+      }
+      throw failure;
+    }
+  }
+
   /// Reads the Helper-owned Zapret process, regardless of which engine the
   /// selected profile uses. The Helper keeps it in a kill-on-close Job Object.
   Future<HelperZapretStatus> zapretStatus() async {

@@ -55,7 +55,7 @@ void main() {
     'logs': const LogsView(),
     'tools': const ToolsView(),
     'general settings': const GeneralView(),
-    'dns config': const DnsView(),
+    'dns config': DnsView(),
     'ntp config': NtpView(1),
     'sniffer config': SnifferView(1),
     'tun config': TunView(1),

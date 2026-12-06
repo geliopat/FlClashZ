@@ -103,6 +103,25 @@ void main() {
     }
     expect(() => decodeAdditionalSettings('tun.icmp-timeout: -1'), throwsFormatException);
   });
+  test('every relocated core field has exactly one page', () {
+    // `geodata-mode` is the one exception: Resources already edits it per
+    // profile through `ProfileGeoModeItem`, writing the same YAML key.
+    final homeless = additionalMihomoKeys.keys
+        .where((path) => path != 'geodata-mode')
+        .where((path) => !additionalMihomoDestinations.containsKey(path));
+    expect(homeless, isEmpty);
+    for (final destination in AdditionalMihomoDestination.values) {
+      expect(additionalMihomoKeysOf(destination), isNotEmpty,
+          reason: '$destination hosts no field');
+    }
+    // No key may be reachable from two pages at once.
+    final placed = additionalMihomoDestinations.keys.toList();
+    expect(placed.toSet().length, placed.length);
+    expect(
+      placed.where((path) => path != 'geodata-mode').toSet(),
+      additionalMihomoKeys.keys.where((path) => path != 'geodata-mode').toSet(),
+    );
+  });
   test('profile persistence and release are independent', () {
     const initial = ProfileOverrides(additionalSettingsYaml: 'geodata-mode: false');
     final restored = ProfileOverrides.fromJson(jsonDecode(jsonEncode(initial)) as Map<String, dynamic>);

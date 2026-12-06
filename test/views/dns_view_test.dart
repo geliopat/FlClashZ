@@ -55,7 +55,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: TestApp(
-          child: profile ? DnsView.profile(_profileId) : const DnsView(),
+          child: profile ? DnsView.profile(_profileId) : DnsView(),
         ),
       ),
     );
@@ -110,7 +110,10 @@ void main() {
     tester,
   ) async {
     await pumpView(tester);
-    expect(find.text(emptyLabel()), findsOneWidget);
+    // The page hosts core DNS fields beside the override list, so it never
+    // falls back to the empty illustration; what is checked here is that no
+    // override row is listed yet.
+    expect(find.byTooltip(currentAppLocalizations.remove), findsNothing);
 
     await openAddSheet(tester);
     expect(inSheet(currentAppLocalizations.addOverrideEntry), findsOneWidget);

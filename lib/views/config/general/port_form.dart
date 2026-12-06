@@ -249,6 +249,12 @@ class _PortFormState extends ConsumerState<_PortForm> {
           ],
         ),
         const ListSectionGap(),
+        // The listener bind address is a core field the port form's typed
+        // model does not carry, but the port page owns its subject.
+        const AdditionalMihomoSection(
+          destination: AdditionalMihomoDestination.ports,
+        ),
+        const ListSectionGap(),
         generateSection(
           items: [
             FormRow(title: appLocalizations.reset, onPressed: _handleReset),

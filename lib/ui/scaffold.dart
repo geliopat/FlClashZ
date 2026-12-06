@@ -58,6 +58,12 @@ class CommonScaffold extends StatefulWidget {
   final List<IconButtonData> iconActions;
   final List<CommonPopupMenuItem> menuItems;
 
+  /// Whole widgets that join the bar's first button group ahead of
+  /// [iconActions], for an action that has to open a menu of its own rather
+  /// than run on press. They never fold, and [actions] stays for a button that
+  /// stands outside the group.
+  final List<Widget> leadingActions;
+
   /// Keeps every icon action in the bar, in one group with search; the page
   /// puts the rest in [menuItems] itself.
   final bool groupActions;
@@ -99,6 +105,7 @@ class CommonScaffold extends StatefulWidget {
     this.primaryAction,
     this.iconActions = const [],
     this.menuItems = const [],
+    this.leadingActions = const [],
     this.groupActions = false,
     this.confirmationAction,
     this.onKeywordsUpdate,
@@ -647,7 +654,8 @@ class CommonScaffoldState extends State<CommonScaffold>
         ...widget.iconActions,
       ],
       confirmation: atFoot ? null : widget.confirmationAction,
-      widgetCount: widgets.length + selection.slots,
+      widgetCount:
+          widgets.length + widget.leadingActions.length + selection.slots,
       menuItems: widget.menuItems,
     );
     final shown = [?lead, ...fold.shown];
@@ -655,17 +663,18 @@ class CommonScaffoldState extends State<CommonScaffold>
         ? null
         : shown.take(widget.groupActions ? shown.length : _maxGroupedActions);
     final actions = [
-      if (grouped != null)
+      if (grouped != null || widget.leadingActions.isNotEmpty)
         TonalButtonGroup(
           children: [
-            for (final data in grouped)
-              identical(data, lead)
-                  ? _SearchLead(
-                      key: _searchLeadKey,
-                      motion: _searchMotion,
-                      child: AppBarActionButton(data: data),
-                    )
-                  : AppBarActionButton(data: data),
+            if (grouped != null && lead != null)
+              _SearchLead(
+                key: _searchLeadKey,
+                motion: _searchMotion,
+                child: AppBarActionButton(data: lead),
+              ),
+            ...widget.leadingActions,
+            for (final data in grouped ?? const <IconButtonData>[])
+              if (!identical(data, lead)) AppBarActionButton(data: data),
           ],
         ),
       for (final data in shown.skip(grouped?.length ?? 0))

@@ -68,6 +68,33 @@ pub(super) fn append(line: &[u8]) -> io::Result<()> {
     append_at(dir, line, MAX_BYTES)
 }
 
+/// Drop the retained journal. The directory belongs to the service and its
+/// owner SID, so no path is taken from IPC. The active file is truncated
+/// rather than removed: a concurrent append then writes into a file that
+/// still exists, and `read()` never races a missing handle.
+fn clear_at(dir: &Path) -> io::Result<()> {
+    for index in 1..FILE_COUNT {
+        match fs::remove_file(file_path(dir, index)) {
+            Ok(()) => {}
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+            Err(error) => return Err(error),
+        }
+    }
+    match OpenOptions::new().write(true).truncate(true).open(file_path(dir, 0)) {
+        Ok(file) => file.flush(),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(error),
+    }
+}
+
+pub(super) fn clear() -> io::Result<()> {
+    let dir = DIRECTORY
+        .get()
+        .ok_or_else(|| io::Error::other("Journal unavailable"))?;
+    let _guard = IO_LOCK.lock().unwrap_or_else(|error| error.into_inner());
+    clear_at(dir)
+}
+
 pub(super) fn read() -> io::Result<String> {
     let dir = DIRECTORY
         .get()
@@ -119,6 +146,40 @@ mod tests {
         for entry in fs::read_dir(&dir).unwrap() {
             assert!(entry.unwrap().metadata().unwrap().len() <= 16);
         }
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn clear_drops_every_retained_file_and_keeps_the_active_one_writable() {
+        let dir = std::env::temp_dir().join(format!(
+            "flclashz-journal-clear-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        for _ in 0..12 {
+            append_at(&dir, b"123456789", 16).unwrap();
+        }
+        assert_eq!(fs::read_dir(&dir).unwrap().count(), FILE_COUNT);
+
+        clear_at(&dir).unwrap();
+
+        // Only the active file remains, empty, and appends continue in it.
+        let remaining: Vec<_> = fs::read_dir(&dir).unwrap()
+            .map(|entry| entry.unwrap())
+            .collect();
+        assert_eq!(remaining.len(), 1);
+        assert_eq!(remaining[0].file_name(), "events-0.jsonl");
+        assert_eq!(remaining[0].metadata().unwrap().len(), 0);
+
+        append_at(&dir, b"after-clear", 16).unwrap();
+        assert_eq!(fs::read(file_path(&dir, 0)).unwrap(), b"after-clear\n");
+
+        // Clearing an empty or never-created directory stays a no-op.
+        clear_at(&dir).unwrap();
         fs::remove_dir_all(dir).unwrap();
     }
 }

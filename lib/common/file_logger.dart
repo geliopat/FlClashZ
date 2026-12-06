@@ -132,6 +132,29 @@ class FileLogger {
   /// How long [archiveToday] keeps an archive for the app still reading it.
   static const shareRetention = Duration(days: 1);
 
+  /// Drop every retained file this logger owns and forget the cached handle,
+  /// so the next line reopens a fresh file. Unrelated files in the directory
+  /// are never touched. Returns how many files were removed; a file held by
+  /// another process is left for the next clear.
+  Future<int> clearRetained() async {
+    await flush();
+    final snapshot = await retainedFiles();
+    var removed = 0;
+    for (final file in snapshot.files) {
+      try {
+        await file.delete();
+        removed++;
+      } on FileSystemException {
+        // Held or already gone; the next clear retries.
+      }
+    }
+    // The cached target may be one of the deleted files. `_target` measures
+    // the file again, so clearing the cache is enough to start clean.
+    _file = null;
+    _size = 0;
+    return removed;
+  }
+
   /// Zips today's files, written lines included, into [directory]; null when
   /// today has none.
   Future<String?> archiveToday(String directory) {

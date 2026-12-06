@@ -152,25 +152,23 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
         children: [
           generateSection(
             items: [
-              ListItem(
+              ListItem.toggle(
+                leading: const GlyphIcon(AppGlyphs.heartPulse),
                 title: const Text('Watchdog Mihomo'),
-                leading: GlyphIcon(
-                  mihomoWatchdog ? AppGlyphs.eye : AppGlyphs.eyeOff,
-                ),
-                onTap: () => ref
+                value: mihomoWatchdog,
+                onChanged: ref
                     .read(mihomoWatchdogProvider.notifier)
-                    .setEnabled(!mihomoWatchdog),
+                    .setEnabled,
               ),
-              ListItem(
+              ListItem.toggle(
+                leading: const GlyphIcon(AppGlyphs.heartPulse),
                 title: const Text('Watchdog Zapret'),
-                leading: GlyphIcon(
-                  zapret.watchdog ? AppGlyphs.eye : AppGlyphs.eyeOff,
-                ),
-                onTap: zapret.busy
+                value: zapret.watchdog,
+                onChanged: zapret.busy
                     ? null
-                    : () => ref
-                        .read(zapretControllerProvider.notifier)
-                        .setWatchdog(!zapret.watchdog),
+                    : (value) => ref
+                          .read(zapretControllerProvider.notifier)
+                          .setWatchdog(value),
               ),
               ListItem(
                 title: Text(l.forkReinstallHelper),

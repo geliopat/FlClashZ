@@ -791,22 +791,31 @@ void main() {
           container: container,
           child: TestApp(
             child: Consumer(
-              builder: (context, ref, _) =>
-                  AdditionalMihomoEditor(
-                    profileId: managed.id,
-                    section: AdditionalMihomoSection.tun,
-                  ).buildPage(context, ref),
+              builder: (context, ref, _) {
+                final editor = AdditionalMihomoEditor(
+                  profileId: managed.id,
+                  destination: AdditionalMihomoDestination.tun,
+                );
+                final state = editor.snapshot(ref, watch: true);
+                return app_ui.generateSection(items: editor.rows(context, ref, state));
+              },
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
 
+      // The row is named in plain language; the core path travels in its
+      // description line, not as the title.
       final row = find.widgetWithText(
         ListTile,
-        'tun.endpoint-independent-nat',
+        'Endpoint-independent NAT',
       );
       expect(row, findsOneWidget);
+      expect(
+        find.textContaining('(tun.endpoint-independent-nat)'),
+        findsOneWidget,
+      );
 
       Map<String, Object> saved() =>
           decodeAdditionalSettings(

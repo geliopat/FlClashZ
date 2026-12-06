@@ -2086,6 +2086,29 @@ fn clear_zapret_logs() -> warp::reply::Response {
     json_response(&true, StatusCode::OK)
 }
 
+/// Clear the persistent journal the journal tabs read. This is destructive
+/// and irreversible, so the app confirms before calling it; the Helper only
+/// ever touches its own service directory.
+fn clear_zapret_archive() -> warp::reply::Response {
+    #[cfg(all(feature = "windows-service", target_os = "windows"))]
+    {
+        match super::journal::clear() {
+            Ok(()) => json_response(&true, StatusCode::OK),
+            Err(_) => error_response(
+                "journalUnavailable",
+                "Persistent journal unavailable",
+                StatusCode::SERVICE_UNAVAILABLE,
+            ),
+        }
+    }
+    #[cfg(not(all(feature = "windows-service", target_os = "windows")))]
+    error_response(
+        "unsupportedPlatform",
+        "Persistent journal is available only in Windows service",
+        StatusCode::NOT_IMPLEMENTED,
+    )
+}
+
 /// Report only the Helper and its own managed children; callers cannot
 /// supply arbitrary PIDs. Existing child handles avoid PID recycling.
 #[cfg(windows)]
@@ -2476,12 +2499,17 @@ pub(super) fn routes() -> impl Filter<Extract = (impl Reply,), Error = Infallibl
         .and(warp::get())
         .map(get_zapret_logs);
     let api_zapret_logs_clear = zapret_logs_path.and(warp::delete()).map(clear_zapret_logs);
-    let api_zapret_archive = warp::path("zapret")
+    let api_zapret_archive_path = warp::path("zapret")
         .and(warp::path("logs"))
         .and(warp::path("archive"))
-        .and(warp::path::end())
+        .and(warp::path::end());
+    let api_zapret_archive = api_zapret_archive_path
+        .clone()
         .and(warp::get())
         .map(get_zapret_archive);
+    let api_zapret_archive_clear = api_zapret_archive_path
+        .and(warp::delete())
+        .map(clear_zapret_archive);
 
     let api_zapret_strategies = warp::path("zapret")
         .and(warp::path("strategies"))
@@ -2570,6 +2598,7 @@ pub(super) fn routes() -> impl Filter<Extract = (impl Reply,), Error = Infallibl
                 .or(api_zapret_logs)
                 .or(api_zapret_logs_clear)
                 .or(api_zapret_archive)
+                .or(api_zapret_archive_clear)
                 .or(api_zapret_strategies)
                 .or(api_zapret_status)
                 .or(api_zapret_lists)

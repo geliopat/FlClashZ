@@ -265,14 +265,20 @@ class ProxyCard extends ConsumerWidget {
                           spacing: 4,
                           children: [
                             Expanded(flex: 3, child: proxyNameText),
-                            if (hasMeasuredSpeed)
-                              Flexible(
-                                flex: 2,
-                                child: _ProxySpeedText(
-                                  proxyName: proxy.name,
-                                  measuredOnly: true,
-                                ),
-                              ),
+                            if (showSpeed)
+                              hasMeasuredSpeed
+                                  ? Flexible(
+                                    flex: 2,
+                                    child: _ProxySpeedText(
+                                      proxyName: proxy.name,
+                                      measuredOnly: true,
+                                    ),
+                                  )
+                                  // Before the first measurement the same
+                                  // corner holds the control that starts one,
+                                  // so the row says what it can do instead of
+                                  // leaving the corner empty.
+                                  : _SpeedTestAction(proxy: proxy),
                             ?badge,
                           ],
                         ),
@@ -322,6 +328,43 @@ class ProxyCard extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// The control that starts a throughput test for one proxy, drawn where the
+/// measured speed goes once there is one.
+class _SpeedTestAction extends ConsumerWidget {
+  const _SpeedTestAction({required this.proxy});
+
+  final Proxy proxy;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final size = globalState.measure.textHeight(AppTextStyle.caption2);
+    final pending = ref.watch(
+      speedTestProvider.select((state) => state.pending.contains(proxy.name)),
+    );
+    final running = pending &&
+        ref.watch(speedTestProvider.select((state) => state.running == proxy.name));
+    final ready =
+        !ref.watch(speedTestProvider.select((state) => state.busy)) &&
+        ref.watch(coreStatusProvider) == CoreStatus.connected;
+    return Tooltip(
+      message: context.appLocalizations.forkSpeedTest,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: ready && !pending
+            ? () => ref.read(speedTestProvider.notifier).testProxy(proxy)
+            : null,
+        child: running
+            ? CommonCircleLoading(size: size)
+            : GlyphIcon(
+                AppGlyphs.speed,
+                size: size,
+                color: context.colorScheme.onSurfaceVariant.opacity38,
+              ),
+      ),
     );
   }
 }

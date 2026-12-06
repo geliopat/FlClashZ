@@ -14,7 +14,6 @@ import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/providers/state.dart' show isStartProvider;
 import 'package:fl_clash/providers/zapret_diagnostics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show Intl;
 import 'package:path/path.dart' as p;
 
 final appDiagnosticsProvider =
@@ -118,7 +117,6 @@ class AppDiagnosticsController extends Notifier<AppDiagnosticsState> {
     if (!Platform.isWindows || state.isRunning) return;
 
     final l = currentAppLocalizations;
-    final ru = Intl.getCurrentLocale().toLowerCase().startsWith('ru');
     final profileId = ref.read(currentProfileIdProvider);
     final pushes = ref.read(setupActionProvider.notifier).pushes;
     final coreStatus = ref.read(coreStatusProvider);
@@ -156,16 +154,14 @@ class AppDiagnosticsController extends Notifier<AppDiagnosticsState> {
         return version.trim().isEmpty ? gone : DiagnosticResult(DiagnosticTone.pass, ok, '$version');
       });
       await check(
-        ru ? 'Применённая конфигурация' : 'Applied configuration',
+        l.forkAppliedConfiguration,
         () async {
           if (ref.read(coreStatusProvider) != CoreStatus.connected) {
             return gone;
           }
           return await ref.read(setupActionProvider.notifier).inputsApplied()
               ? DiagnosticResult(DiagnosticTone.pass, ok)
-              : DiagnosticResult(DiagnosticTone.warn, (ru
-                  ? 'Применение текущих настроек не подтверждено'
-                  : 'Current settings not confirmed applied'));
+              : DiagnosticResult(DiagnosticTone.warn, l.forkSettingsNotConfirmed);
         },
       );
       await check('Core identity', () async {
@@ -268,9 +264,8 @@ class AppDiagnosticsController extends Notifier<AppDiagnosticsState> {
             .where((driverState) => driverState == 'Running')
             .length;
         if (active > 0) {
-          return DiagnosticResult(DiagnosticTone.warn, ru
-              ? 'Активных драйверов: $active · принадлежность FlClashZ не подтверждена'
-              : 'Active drivers: $active · FlClashZ ownership unconfirmed');
+          return DiagnosticResult(
+              DiagnosticTone.warn, l.forkDriverOwnership(active));
         }
         return running
             ? DiagnosticResult(DiagnosticTone.fail, l.forkDriverNotFound)
@@ -283,7 +278,7 @@ class AppDiagnosticsController extends Notifier<AppDiagnosticsState> {
       await check(l.forkNetworkChecks, () async {
         final results = ref.read(zapretDiagnosticsProvider);
         if (results.checkedAt == null) {
-          return DiagnosticResult(DiagnosticTone.info, ru ? 'Ещё не измерено' : 'Not measured yet');
+          return DiagnosticResult(DiagnosticTone.info, l.forkNotMeasuredYet);
         }
         final accepted = ZapretProbeTarget.values
             .where((target) => results.resultOf(target).accepted)
@@ -293,7 +288,7 @@ class AppDiagnosticsController extends Notifier<AppDiagnosticsState> {
                 results.resultOf(target).status != ZapretProbeStatus.checking)
             .length;
         return DiagnosticResult(DiagnosticTone.pass, ok, '$accepted/${ZapretProbeTarget.values.length} HTTPS · ${l.forkLatestDirect}'
-            ' · ${ru ? 'Подтверждённых результатов' : 'Confirmed results'}: $confirmed'
+            ' · ${l.forkConfirmedResults}: $confirmed'
             ' · ${results.checkedAt!.toLocal().toString().split('.').first}');
       });
     } finally {
@@ -302,9 +297,8 @@ class AppDiagnosticsController extends Notifier<AppDiagnosticsState> {
         if (profileId != ref.read(currentProfileIdProvider) ||
             pushes != ref.read(setupActionProvider.notifier).pushes ||
             coreStatus != ref.read(coreStatusProvider)) {
-          results[ru ? 'Актуальность отчёта' : 'Report validity'] = DiagnosticResult(DiagnosticTone.warn, ru
-              ? 'Состояние изменилось во время проверки. Повтори диагностику.'
-              : 'State changed during checks. Run diagnostics again.');
+          results[l.forkReportValidity] = DiagnosticResult(
+              DiagnosticTone.warn, l.forkReportStale);
         }
         state = state.copyWith(isRunning: false, results: results);
       }

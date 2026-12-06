@@ -131,6 +131,51 @@ void main() {
     expect(proxies['Selector']['all'], ['Beta']);
   });
 
+  // The provider section declares the group order; the app may reorder the
+  // servers inside a group but never the groups themselves. `buildGroups` is
+  // the only place the group list is assembled, so this pins the contract for
+  // every sort the settings can ask for.
+  test('buildGroups returns the declared group order for every sort type', () async {
+    // Declared last-to-first, and each group's servers are named so that a
+    // name or rank sort would reorder them differently.
+    const declared = ['Zebra', 'Alpha', 'Middle'];
+    final proxies = <String, dynamic>{
+      for (final name in declared)
+        name: {
+          'name': name,
+          'type': 'Selector',
+          'all': ['$name-b', '$name-a'],
+        },
+      for (final name in declared) ...[
+        '$name-a': {'name': '$name-a', 'type': 'Direct'},
+        '$name-b': {'name': '$name-b', 'type': 'Direct'},
+      ],
+      // A proxy that is not a group must not leak into the list.
+      'stray': {'name': 'stray', 'type': 'Direct'},
+      // A name that is declared but has no group body is skipped.
+      'Ghost': {'name': 'Ghost', 'type': 'SS'},
+    };
+    for (final sortType in ProxiesSortType.values) {
+      final groups = await buildGroups(
+        ComputeGroupsState(
+          proxiesData: ProxiesData(
+            all: [...declared, 'Ghost', 'stray'],
+            proxies: proxies,
+          ),
+          sortType: sortType,
+          delayMap: const {},
+          selectedMap: const {},
+          defaultTestUrl: '',
+        ),
+      );
+      expect(
+        groups.map((group) => group.name).toList(),
+        declared,
+        reason: 'the declared group order must survive ${sortType.name}',
+      );
+    }
+  });
+
   test('toGroupsTask returns empty data without proxies', () async {
     final groups = await toGroupsTask(
       const ComputeGroupsState(

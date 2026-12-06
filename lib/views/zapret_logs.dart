@@ -236,14 +236,48 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
       entry.log.message.toLowerCase().contains('watchdog') ||
       entry.log.message.toLowerCase().contains('engine exited');
 
-  Future<void> _clearLive() async {
-    if (_clearing || _tab != 0) return;
+  /// Drop what the current tab shows. Only the live tab is transient, so it
+  /// clears on a single tap; the journal-backed tabs destroy records that no
+  /// other copy holds and confirm first.
+  Future<void> _clearTab() async {
+    if (_clearing) return;
+    final l = AppLocalizations.of(context);
+    if (_tab != 0) {
+      final confirmed = await dialogs.showMessage(
+        title: l.tip,
+        message: TextSpan(
+          text: _tab == 1 ? l.forkClearCrashHistoryTip : l.forkClearJournalTip,
+        ),
+        destructive: true,
+        confirmText: l.delete,
+      );
+      if (confirmed != true || !mounted) return;
+    }
     setState(() => _clearing = true);
     _logGeneration++;
     try {
-      // Helper clears only ZAPRET_LOGS (the live ring), not the disk journal.
-      await helperClient.clearZapretLogs();
-      if (mounted) setState(() { _logs = const []; _error = null; });
+      if (_tab == 0) {
+        // Helper clears only ZAPRET_LOGS (the live ring), not the disk journal.
+        await helperClient.clearZapretLogs();
+        if (mounted) setState(() { _logs = const []; _error = null; });
+        return;
+      }
+      var dropped = false;
+      try {
+        dropped = await helperClient.clearZapretArchive();
+      } on HelperException {
+        // A Helper that cannot be reached must not hide what the app owns.
+      }
+      // Crash history also lists the app-owned Mihomo crash files, which live
+      // outside the Helper journal.
+      final local = _tab == 1 ? await crashFileLogger.clearRetained() : 0;
+      if (!mounted) return;
+      if (!dropped && local == 0) {
+        setState(() => _error = l.forkClearJournalUnavailable);
+        return;
+      }
+      setState(() => _error = null);
+      _reloadArchive();
     } catch (error) {
       if (mounted) setState(() => _error = error.toString());
     } finally {
@@ -296,7 +330,7 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
               onTap: () async => system.openDirectory(await crashFileLogger.directoryPath),
             ),
           ListItem<String>.options(
-            title: Text(Localizations.localeOf(context).languageCode == 'ru' ? 'Уровень' : 'Level'),
+            title: Text(l.forkLevel),
             options: _filters,
             value: _filter,
             textBuilder: (level) => level == 'all' ? l.forkAllEvents : _levelLabel(l, level),
@@ -308,8 +342,9 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
             leading: const GlyphIcon(AppGlyphs.warning),
             title: Text(l.forkLogReadError), subtitle: Text(error)),
       ],
-      footer: _tab == 0 ? l.forkLogFooter :
-          (Localizations.localeOf(context).languageCode == 'ru' ? 'До $journalViewLimit последних записей. Архив на диске не изменяется.' : 'Up to $journalViewLimit recent entries. Disk archives are unchanged.'),
+      footer: _tab == 0
+          ? l.forkLogFooter
+          : l.forkJournalArchiveFooter(journalViewLimit),
     );
   }
 
@@ -364,7 +399,7 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
     return CommonScaffold(
       title: widget.journalOnly ? l.forkServiceJournal
           : widget.crashOnly ? l.forkCrashHistory
-          : widget.recoveryOnly ? (Localizations.localeOf(context).languageCode == 'ru' ? 'Восстановления Helper / Zapret' : 'Helper / Zapret recoveries')
+          : widget.recoveryOnly ? l.forkHelperRecoveries
           : l.forkZapretLogs,
       titleWidget: PageTitleTabs(
         labels: [
@@ -388,16 +423,23 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
         if (_tab == 0)
           IconButtonData(
             glyph: AppGlyphs.clearAll,
-            tooltip: Localizations.localeOf(context).languageCode == 'ru'
-                ? 'Очистить отображаемый журнал'
-                : 'Clear displayed log',
-            onPressed: _clearing ? null : _clearLive,
+            tooltip: l.forkClearDisplayedLog,
+            onPressed: _clearing ? null : _clearTab,
+            isLoading: _clearing,
+          )
+        else
+          IconButtonData(
+            glyph: AppGlyphs.clearAll,
+            tooltip: _tab == 1
+                ? l.forkClearCrashHistory
+                : l.forkClearJournal,
+            onPressed: _clearing ? null : _clearTab,
             isLoading: _clearing,
           ),
         IconButtonData(glyph: AppGlyphs.openExternal, tooltip: l.openLogsFolder,
           onPressed: () async => system.openDirectory(await (widget.crashOnly ? crashFileLogger : zapretFileLogger).directoryPath)),
         IconButtonData(glyph: AppGlyphs.copy,
-          tooltip: Localizations.localeOf(context).languageCode == 'ru' ? 'Копировать весь журнал' : 'Copy entire log',
+          tooltip: l.forkCopyEntireLog,
           onPressed: () async {
             try {
               final archive = await helperClient.zapretLogArchive();
@@ -410,8 +452,7 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
             } catch (_) {
               if (context.mounted) {
                 dialogs.showNotifier(
-                  Localizations.localeOf(context).languageCode == 'ru'
-                    ? 'Не удалось скопировать весь журнал' : 'Could not copy the entire log',
+                  AppLocalizations.of(context).forkCopyEntireLogFailed,
                   level: MessageLevel.error);
               }
             }

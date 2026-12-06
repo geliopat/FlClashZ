@@ -7,6 +7,7 @@ import 'package:fl_clash/ui/context.dart';
 import 'package:fl_clash/ui/cursor.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/l10n.dart';
+import 'package:fl_clash/ui/motion.dart';
 import 'package:fl_clash/ui/scroll_behavior.dart';
 import 'package:fl_clash/ui/shape.dart';
 import 'package:fl_clash/ui/surface.dart';
@@ -84,10 +85,19 @@ class _NavigationSidebarState extends State<NavigationSidebar>
     WidgetsBinding.instance.addObserver(this);
   }
 
+  /// The pane's own out-animation, kept so a close shortened for a page
+  /// switch can hand it back.
+  Duration _overlayCollapse = _expandDuration;
+
+  /// The page cross-fade, which a page-switch close ends with.
+  Duration _overlayPageFade = fadeTabDuration;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _overlayExpansion.duration = context.motionDuration(_expandDuration);
+    _overlayCollapse = context.motionDuration(_expandDuration);
+    _overlayPageFade = context.motionDuration(fadeTabDuration);
   }
 
   // A portal must never keep its modal hit-test barrier after the window
@@ -114,7 +124,7 @@ class _NavigationSidebarState extends State<NavigationSidebar>
   void didUpdateWidget(covariant NavigationSidebar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.selectedIndex != widget.selectedIndex && _overlayController.isShowing) {
-      _closeOverlay();
+      _closeOverlayForPageSwitch();
     }
     if (widget.onToggle != null && _overlayController.isShowing) {
       _overlayExpansion.value = 0;
@@ -136,6 +146,21 @@ class _NavigationSidebarState extends State<NavigationSidebar>
 
   void _closeOverlay() {
     _overlayExpansion.reverse().whenCompleteOrCancel(_hideIfDismissed);
+  }
+
+  /// The pane slides out over the content. A page switch closes it while the
+  /// new page is cross-fading in, and the pane's own out-animation outlives
+  /// the 220 ms page fade, so both surfaces move over the transparent window
+  /// shell for the difference. Ending the pane with the fade keeps one motion
+  /// on screen at a time.
+  void _closeOverlayForPageSwitch() {
+    _overlayExpansion.reverseDuration = _overlayPageFade;
+    _overlayExpansion.reverse().whenCompleteOrCancel(() {
+      if (mounted) {
+        _overlayExpansion.reverseDuration = _overlayCollapse;
+      }
+      _hideIfDismissed();
+    });
   }
 
   void _hideIfDismissed() {
