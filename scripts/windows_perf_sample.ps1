@@ -7,17 +7,40 @@ param(
   [Parameter(Mandatory)][string]$Output,
   [string]$WorkloadId = '',
   [ValidateRange(10,1800)][int]$Seconds = 60,
-  [ValidateRange(250,10000)][int]$IntervalMs = 1000
+  [ValidateRange(250,10000)][int]$IntervalMs = 1000,
+  # An installed build often runs at a higher integrity level than the shell
+  # taking the sample, and then Process.Path, MainModule and Win32_Process
+  # ExecutablePath all come back empty. The bundle is then named by hand and
+  # the processes by PID, the executable is hashed and versioned from disk,
+  # and every row says the link is unverified rather than pretending it was
+  # checked through the process.
+  [string]$BundleDir = '',
+  [int[]]$IncludePids = @()
 )
 $ErrorActionPreference = 'Stop'
 $gui = Get-Process -Id $GuiPid
-if ($gui.ProcessName -ne 'FlClashZ' -or !$gui.Path) { throw 'Select the exact FlClashZ GUI PID' }
-$bundle = Split-Path -Parent $gui.Path
-$guiPath = $gui.Path
+if ($gui.ProcessName -ne 'FlClashZ') { throw 'Select the exact FlClashZ GUI PID' }
+$pathVerified = [bool]$gui.Path
+if (!$pathVerified) {
+  if (!$BundleDir) {
+    throw ('Process ' + $GuiPid + ' exposes no executable path from this shell; ' +
+      'pass -BundleDir with the install directory and -IncludePids with the PIDs to sample')
+  }
+  $bundle = (Resolve-Path -LiteralPath $BundleDir).Path
+  $guiPath = Join-Path $bundle 'FlClashZ.exe'
+  if (!(Test-Path -LiteralPath $guiPath -PathType Leaf)) { throw "No FlClashZ.exe under $bundle" }
+} else {
+  $bundle = Split-Path -Parent $gui.Path
+  $guiPath = $gui.Path
+}
 $guiStart = $gui.StartTime.Ticks
 $gui.Dispose()
+if (!(Test-Path -LiteralPath $guiPath -PathType Leaf)) { throw "No executable at $guiPath" }
 $hash = (Get-FileHash -LiteralPath $guiPath -Algorithm SHA256).Hash
 $versionInfo = (Get-Item -LiteralPath $guiPath).VersionInfo
+$targets = @($IncludePids | Where-Object { $_ -gt 0 })
+if ($targets -notcontains $GuiPid) { $targets = @($GuiPid) + $targets }
+$targets = @($targets | Select-Object -Unique)
 $names = @{'FlClashZ'='GUI';'FlClashCore'='Mihomo';'FlClashZHelperService'='Helper';'winws'='Zapret';'winws2'='Zapret'}
 $cpuCount = [int](Get-CimInstance Win32_ComputerSystem).NumberOfLogicalProcessors
 if ($cpuCount -lt 1) { throw 'Unable to determine machine logical processor count' }
@@ -29,9 +52,17 @@ $readFailures = 0
 while ($clock.Elapsed.TotalSeconds -lt $Seconds) {
   $sampleCount++
   $guiSeen = $false
-  foreach ($process in Get-Process -Name @($names.Keys) -ErrorAction SilentlyContinue) {
+  foreach ($process in $(if ($pathVerified) {
+        Get-Process -Name @($names.Keys) -ErrorAction SilentlyContinue
+      } else {
+        foreach ($target in $targets) { Get-Process -Id $target -ErrorAction SilentlyContinue }
+      })) {
     try {
-      if (!$process.Path -or !$process.Path.StartsWith($bundle + '\', [StringComparison]::OrdinalIgnoreCase)) { continue }
+      if (!$pathVerified) {
+        if (!$process -or $process.ProcessName -notin $names.Keys) { continue }
+      } elseif (!$process.Path -or !$process.Path.StartsWith($bundle + '\', [StringComparison]::OrdinalIgnoreCase)) {
+        continue
+      }
       if ($process.ProcessName -eq 'FlClashZ' -and $process.Id -ne $GuiPid) { continue }
       $start = $process.StartTime.Ticks
       if ($process.Id -eq $GuiPid -and $start -ne $guiStart) {
@@ -48,7 +79,7 @@ while ($clock.Elapsed.TotalSeconds -lt $Seconds) {
       $prev[$identity] = @{At=$at;Cpu=$cpu}
       $rows.Add([pscustomobject]@{
         version=$Version;commit=$Commit;guiSha256=$hash;scenario=$Scenario;workloadId=$WorkloadId
-        sample=$sampleCount;seconds=[Math]::Round($at,3);component=$names[$process.ProcessName];pid=$process.Id;processStartTicks=$start
+        sample=$sampleCount;seconds=[Math]::Round($at,3);component=$names[$process.ProcessName];pid=$process.Id;processStartTicks=$start;processPathVerified=$pathVerified
         cpuPercentOfMachine=$percent;workingSetBytes=$process.WorkingSet64;privateBytes=$process.PrivateMemorySize64
       })
       if ($process.Id -eq $GuiPid) { $guiSeen = $true }
@@ -70,6 +101,7 @@ $cpuInfo = Get-CimInstance Win32_Processor
 [pscustomobject]@{
   version=$Version;commit=$Commit;scenario=$Scenario;guiSha256=$hash;workloadId=$WorkloadId
   fileVersion=$versionInfo.FileVersion;productVersion=$versionInfo.ProductVersion
+  bundle=$bundle;guiPath=$guiPath;processPathVerified=$pathVerified;sampledPids=$targets
   os=$os.Caption;osBuild=$os.BuildNumber;cpu=@($cpuInfo.Name);logicalProcessors=$cpuCount
   memoryBytes=[long]$os.TotalVisibleMemorySize * 1024
   durationSeconds=$Seconds;actualDurationSeconds=[Math]::Round($clock.Elapsed.TotalSeconds,3);intervalMs=$IntervalMs

@@ -81,7 +81,7 @@ fn clear_at(dir: &Path) -> io::Result<()> {
         }
     }
     match OpenOptions::new().write(true).truncate(true).open(file_path(dir, 0)) {
-        Ok(file) => file.flush(),
+        Ok(mut file) => file.flush(),
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
         Err(error) => Err(error),
     }

@@ -660,11 +660,11 @@ class OverrideView<K extends OverrideKey, M> extends ConsumerWidget {
     final spec = this.spec;
     final target = spec.target;
     final listed = spec.listedKeys(ref, watch: true);
+    final sourcePending = spec.sourcePending(ref, watch: true);
     final canAdd = !sourcePending && spec.values.any((key) => !listed.contains(key));
     final addEntry = target.addEntry(appLocalizations);
     // Fields hosted beside the list keep the page from going empty.
     final isEmpty = !spec.values.any(listed.contains) && extra.isEmpty;
-    final sourcePending = spec.sourcePending(ref, watch: true);
     return CommonScaffold(
       title: spec.title(appLocalizations),
       iconActions: [

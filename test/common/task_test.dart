@@ -146,10 +146,9 @@ void main() {
           'type': 'Selector',
           'all': ['$name-b', '$name-a'],
         },
-      for (final name in declared) ...[
-        '$name-a': {'name': '$name-a', 'type': 'Direct'},
-        '$name-b': {'name': '$name-b', 'type': 'Direct'},
-      ],
+      for (final name in declared)
+        for (final suffix in ['a', 'b'])
+          '$name-$suffix': {'name': '$name-$suffix', 'type': 'Direct'},
       // A proxy that is not a group must not leak into the list.
       'stray': {'name': 'stray', 'type': 'Direct'},
       // A name that is declared but has no group body is skipped.
