@@ -585,10 +585,7 @@ impl StrategyBuilder {
 
     /// Parse only the pinned winws2 command from an upstream profile. The batch
     /// file is data, never executed by the Helper or passed to a shell.
-    fn parse_flowseal2_batch_args(
-        profile: &str,
-        mode: TunnelMode,
-    ) -> Result<Vec<String>, Error> {
+    fn parse_flowseal2_batch_args(profile: &str, mode: TunnelMode) -> Result<Vec<String>, Error> {
         let mut command = String::new();
         let mut collecting = false;
         let mut continued = false;
@@ -1178,8 +1175,17 @@ mod tests {
     fn catalog_contains_all_builtin_gui_profiles() {
         let items = strategies();
         assert_eq!(items.len(), 62);
-        assert_eq!(items.iter().filter(|s| s.category == "flowseal2").count(), 26);
-        assert_eq!(items.iter().filter(|s| s.id.starts_with("kinlay0-")).count(), 26);
+        assert_eq!(
+            items.iter().filter(|s| s.category == "flowseal2").count(),
+            26
+        );
+        assert_eq!(
+            items
+                .iter()
+                .filter(|s| s.id.starts_with("kinlay0-"))
+                .count(),
+            26
+        );
         assert_eq!(items.iter().filter(|s| s.engine == "winws2").count(), 62);
         assert!(items.iter().all(|strategy| strategy.engine == "winws2"));
         for id in [
@@ -1189,7 +1195,10 @@ mod tests {
             "flowseal-fake-tls-auto",
             "flowseal-simple-fake",
         ] {
-            assert!(items.iter().any(|strategy| strategy.id == id), "missing stable ID {id}");
+            assert!(
+                items.iter().any(|strategy| strategy.id == id),
+                "missing stable ID {id}"
+            );
         }
     }
 
@@ -1205,10 +1214,16 @@ start "zapret: %~n0" /min "%BIN%winws2.exe" --wf-tcp-out=80,443,%GameFilterTCP% 
 --hostlist="%LISTS%list-google.txt"
 "#;
         let args = StrategyBuilder::parse_flowseal2_batch_args(profile, TunnelMode::Full).unwrap();
-        assert!(args.iter().any(|arg| arg == "--wf-tcp-out=80,443,1024-65535"));
+        assert!(args
+            .iter()
+            .any(|arg| arg == "--wf-tcp-out=80,443,1024-65535"));
         assert!(args.iter().any(|arg| arg == "--lua-init=@lua/blobs.lua"));
-        assert!(args.iter().any(|arg| arg == "--hostlist=lists/list-general.txt"));
-        assert!(args.iter().any(|arg| arg == "--hostlist=lists/list-google.txt"));
+        assert!(args
+            .iter()
+            .any(|arg| arg == "--hostlist=lists/list-general.txt"));
+        assert!(args
+            .iter()
+            .any(|arg| arg == "--hostlist=lists/list-google.txt"));
         assert!(!args.iter().any(|arg| arg.contains("winws.exe")));
     }
 
@@ -1221,10 +1236,13 @@ start "zapret" /min "%BIN%winws2.exe" --wf-tcp-out=80,443 ^
 --ipset="%LISTS%ipset-all.txt" ^
 --hostlist="%LISTS%list-google.txt"
 "#;
-        let args = StrategyBuilder::parse_flowseal2_batch_args(profile, TunnelMode::Strict).unwrap();
+        let args =
+            StrategyBuilder::parse_flowseal2_batch_args(profile, TunnelMode::Strict).unwrap();
         assert!(!args.iter().any(|arg| arg.contains("list-general")));
         assert!(!args.iter().any(|arg| arg.contains("ipset-all.txt")));
-        assert!(args.iter().any(|arg| arg == "--hostlist=lists/list-google.txt"));
+        assert!(args
+            .iter()
+            .any(|arg| arg == "--hostlist=lists/list-google.txt"));
     }
 
     #[test]
@@ -1242,7 +1260,10 @@ start "zapret" /min "%BIN%winws2.exe" --wf-tcp-out=80,443 ^
         for strategy in FLOWSEAL2 {
             for mode in [ZapretLaunchMode::FullBypass, ZapretLaunchMode::StrictSplit] {
                 let launch = build_launch(bin_dir, strategy.id, mode).unwrap_or_else(|error| {
-                    panic!("{} failed to parse against staged Flowseal 2 assets: {error}", strategy.id)
+                    panic!(
+                        "{} failed to parse against staged Flowseal 2 assets: {error}",
+                        strategy.id
+                    )
                 });
                 assert_eq!(launch.executable, "winws2.exe", "{}", strategy.id);
                 assert_eq!(launch.strategy.engine, "winws2", "{}", strategy.id);

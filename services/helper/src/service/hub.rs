@@ -347,8 +347,11 @@ impl VerifiedCore {
     #[cfg(windows)]
     fn open_release(hash: &str) -> Result<Self, Error> {
         let verified = super::core_store::open_release(hash)?;
-        let directory = verified.path.parent()
-            .ok_or_else(|| Error::other("Missing core release directory"))?.to_path_buf();
+        let directory = verified
+            .path
+            .parent()
+            .ok_or_else(|| Error::other("Missing core release directory"))?
+            .to_path_buf();
         Ok(Self {
             path: verified.path,
             directory,
@@ -1171,7 +1174,10 @@ fn stop_managed_zapret(managed: &mut Option<ManagedZapret>) -> Result<(), Error>
     let pid = zapret.child.id();
     let strategy = zapret.strategy_id.clone();
     if wait_for_child_exit(&mut zapret.child, Duration::ZERO)? {
-        zapret_log("info", format!("Process already exited: strategy {strategy}, PID {pid}"));
+        zapret_log(
+            "info",
+            format!("Process already exited: strategy {strategy}, PID {pid}"),
+        );
         *managed = None;
         return Ok(());
     }
@@ -1181,7 +1187,10 @@ fn stop_managed_zapret(managed: &mut Option<ManagedZapret>) -> Result<(), Error>
             "Flowseal 2 engine did not exit after termination",
         ));
     }
-    zapret_log("info", format!("Process stopped: strategy {strategy}, PID {pid}"));
+    zapret_log(
+        "info",
+        format!("Process stopped: strategy {strategy}, PID {pid}"),
+    );
     *managed = None;
     Ok(())
 }
@@ -1361,7 +1370,10 @@ fn launch_zapret(
     }
     infrastructure.apply(&mut args);
     if let Some(previous) = managed.as_ref() {
-        zapret_log("info", format!("Replacing PID {}: {reason}", previous.child.id()));
+        zapret_log(
+            "info",
+            format!("Replacing PID {}: {reason}", previous.child.id()),
+        );
     }
     if let Err(error) = stop_managed_zapret(&mut managed) {
         return error_response(
@@ -1440,7 +1452,9 @@ fn launch_zapret(
     };
     zapret_log(
         "info",
-        format!("Started {engine}, strategy {strategy_id}, mode {mode:?}, PID {pid}; reason: {reason}"),
+        format!(
+            "Started {engine}, strategy {strategy_id}, mode {mode:?}, PID {pid}; reason: {reason}"
+        ),
     );
     *managed = Some(ManagedZapret {
         child,
@@ -1783,14 +1797,30 @@ fn launch_selected(start_params: StartParams, release: Option<String>) -> warp::
     }
     // Validate an independent candidate before disturbing a working core.
     #[cfg(windows)]
-    let selected = match release.as_deref().map(VerifiedCore::open_release).transpose() {
+    let selected = match release
+        .as_deref()
+        .map(VerifiedCore::open_release)
+        .transpose()
+    {
         Ok(value) => value,
-        Err(error) => return error_response("coreReleaseVerificationFailed", error.to_string(), StatusCode::CONFLICT),
+        Err(error) => {
+            return error_response(
+                "coreReleaseVerificationFailed",
+                error.to_string(),
+                StatusCode::CONFLICT,
+            )
+        }
     };
     #[cfg(not(windows))]
     let selected: Option<VerifiedCore> = if release.is_some() {
-        return error_response("invalidRequest", "Independent core releases require Windows", StatusCode::BAD_REQUEST);
-    } else { None };
+        return error_response(
+            "invalidRequest",
+            "Independent core releases require Windows",
+            StatusCode::BAD_REQUEST,
+        );
+    } else {
+        None
+    };
     if let Err(error) = release_managed_core(&mut managed) {
         log_message(format!(
             "Helper could not release the managed Core: {error}"
@@ -2077,7 +2107,9 @@ fn get_zapret_archive() -> warp::reply::Response {
 
 fn get_zapret_logs() -> warp::reply::Response {
     let snapshot: Vec<_> = lock_surviving_poison(&ZAPRET_LOGS)
-        .iter().cloned().collect();
+        .iter()
+        .cloned()
+        .collect();
     json_response(&snapshot, StatusCode::OK)
 }
 
@@ -2140,9 +2172,8 @@ fn read_process_stats(handle: HANDLE, pid: u32) -> ProcessStats {
         K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS,
     };
     use windows_sys::Win32::System::Threading::GetProcessTimes;
-    let filetime = |value: FILETIME| {
-        (u64::from(value.dwHighDateTime) << 32) | u64::from(value.dwLowDateTime)
-    };
+    let filetime =
+        |value: FILETIME| (u64::from(value.dwHighDateTime) << 32) | u64::from(value.dwLowDateTime);
     // SAFETY: these are initialized POD output buffers. The caller owns
     // the process handle for the duration of the read.
     unsafe {
@@ -2150,13 +2181,8 @@ fn read_process_stats(handle: HANDLE, pid: u32) -> ProcessStats {
         let mut exited: FILETIME = std::mem::zeroed();
         let mut kernel: FILETIME = std::mem::zeroed();
         let mut user: FILETIME = std::mem::zeroed();
-        let times_ok = GetProcessTimes(
-            handle,
-            &mut created,
-            &mut exited,
-            &mut kernel,
-            &mut user,
-        ) != 0;
+        let times_ok =
+            GetProcessTimes(handle, &mut created, &mut exited, &mut kernel, &mut user) != 0;
         let mut memory: PROCESS_MEMORY_COUNTERS = std::mem::zeroed();
         let size = std::mem::size_of::<PROCESS_MEMORY_COUNTERS>() as u32;
         memory.cb = size;
@@ -2215,7 +2241,9 @@ fn get_process_stats() -> warp::reply::Response {
 
 fn get_logs() -> impl Reply {
     let snapshot = lock_surviving_poison(&LOGS)
-        .iter().cloned().collect::<Vec<String>>();
+        .iter()
+        .cloned()
+        .collect::<Vec<String>>();
     let value = snapshot.join("\n");
     warp::reply::with_header(
         warp::reply::with_header(value, "Content-Type", "text/plain; charset=utf-8"),
@@ -2292,10 +2320,26 @@ async fn start_request(start_params: StartParams) -> Result<warp::reply::Respons
 }
 
 #[cfg(windows)]
-async fn start_release_request(params: ReleaseStartParams) -> Result<warp::reply::Response, Infallible> {
+async fn start_release_request(
+    params: ReleaseStartParams,
+) -> Result<warp::reply::Response, Infallible> {
     Ok(tokio::task::spawn_blocking(move || {
-        start_selected(StartParams { address: params.address, session_id: params.session_id }, Some(params.core_sha256))
-    }).await.unwrap_or_else(|error| error_response("internalError", format!("Core release start task failed: {error}"), StatusCode::INTERNAL_SERVER_ERROR)))
+        start_selected(
+            StartParams {
+                address: params.address,
+                session_id: params.session_id,
+            },
+            Some(params.core_sha256),
+        )
+    })
+    .await
+    .unwrap_or_else(|error| {
+        error_response(
+            "internalError",
+            format!("Core release start task failed: {error}"),
+            StatusCode::INTERNAL_SERVER_ERROR,
+        )
+    }))
 }
 
 #[cfg(windows)]
@@ -2310,21 +2354,43 @@ impl warp::reject::Reject for CoreStageBusy {}
 
 #[cfg(windows)]
 async fn acquire_core_stage() -> Result<tokio::sync::OwnedSemaphorePermit, Rejection> {
-    CORE_STAGE_LIMIT.clone().try_acquire_owned().map_err(|_| warp::reject::custom(CoreStageBusy))
+    CORE_STAGE_LIMIT
+        .clone()
+        .try_acquire_owned()
+        .map_err(|_| warp::reject::custom(CoreStageBusy))
 }
 
 #[cfg(windows)]
-async fn stage_core_request(permit: tokio::sync::OwnedSemaphorePermit, bytes: bytes::Bytes) -> Result<warp::reply::Response, Infallible> {
+async fn stage_core_request(
+    permit: tokio::sync::OwnedSemaphorePermit,
+    bytes: bytes::Bytes,
+) -> Result<warp::reply::Response, Infallible> {
     Ok(tokio::task::spawn_blocking(move || {
         let _permit = permit;
         if SHUTTING_DOWN.load(Ordering::SeqCst) {
-            return error_response("helperStopping", "Helper is stopping", StatusCode::SERVICE_UNAVAILABLE);
+            return error_response(
+                "helperStopping",
+                "Helper is stopping",
+                StatusCode::SERVICE_UNAVAILABLE,
+            );
         }
         match super::core_store::stage(&bytes) {
             Ok(hash) => warp::reply::json(&serde_json::json!({"coreSha256": hash})).into_response(),
-            Err(error) => error_response("coreReleaseVerificationFailed", error.to_string(), StatusCode::CONFLICT),
+            Err(error) => error_response(
+                "coreReleaseVerificationFailed",
+                error.to_string(),
+                StatusCode::CONFLICT,
+            ),
         }
-    }).await.unwrap_or_else(|error| error_response("internalError", format!("Core stage task failed: {error}"), StatusCode::INTERNAL_SERVER_ERROR)))
+    })
+    .await
+    .unwrap_or_else(|error| {
+        error_response(
+            "internalError",
+            format!("Core stage task failed: {error}"),
+            StatusCode::INTERNAL_SERVER_ERROR,
+        )
+    }))
 }
 
 async fn stop_request(stop_params: StopParams) -> Result<warp::reply::Response, Infallible> {
@@ -2420,7 +2486,11 @@ async fn handle_rejection(rejection: Rejection) -> Result<warp::reply::Response,
     }
     #[cfg(windows)]
     if rejection.find::<CoreStageBusy>().is_some() {
-        return Ok(error_response("coreStageBusy", "A core package is already being staged", StatusCode::CONFLICT));
+        return Ok(error_response(
+            "coreStageBusy",
+            "A core package is already being staged",
+            StatusCode::CONFLICT,
+        ));
     }
     if rejection.find::<warp::reject::MethodNotAllowed>().is_some() {
         return Ok(error_response(
@@ -2591,33 +2661,43 @@ pub(super) fn routes() -> impl Filter<Extract = (impl Reply,), Error = Infallibl
         .and_then(stop_zapret_request);
 
     let api = api_ping
-                .or(api_start)
-                .or(api_stop)
-                .or(api_logs)
-                .or(api_process_stats)
-                .or(api_zapret_logs)
-                .or(api_zapret_logs_clear)
-                .or(api_zapret_archive)
-                .or(api_zapret_archive_clear)
-                .or(api_zapret_strategies)
-                .or(api_zapret_status)
-                .or(api_zapret_lists)
-                .or(api_zapret_list_get)
-                .or(api_zapret_list_put)
-                .or(api_zapret_list_restore)
-                .or(api_zapret_watchdog)
-                .or(api_zapret_start)
-                .or(api_zapret_restart)
-                .or(api_zapret_stop);
+        .or(api_start)
+        .or(api_stop)
+        .or(api_logs)
+        .or(api_process_stats)
+        .or(api_zapret_logs)
+        .or(api_zapret_logs_clear)
+        .or(api_zapret_archive)
+        .or(api_zapret_archive_clear)
+        .or(api_zapret_strategies)
+        .or(api_zapret_status)
+        .or(api_zapret_lists)
+        .or(api_zapret_list_get)
+        .or(api_zapret_list_put)
+        .or(api_zapret_list_restore)
+        .or(api_zapret_watchdog)
+        .or(api_zapret_start)
+        .or(api_zapret_restart)
+        .or(api_zapret_stop);
     #[cfg(windows)]
     let api = api
-        .or(warp::path("core").and(warp::path("stage")).and(warp::path::end())
-            .and(warp::post()).and(warp::any().and_then(acquire_core_stage))
-            .and(warp::body::content_length_limit(super::core_store::MAX_PACKAGE))
-            .and(warp::body::bytes()).and_then(stage_core_request))
-        .or(warp::path("core").and(warp::path("start")).and(warp::path::end())
-            .and(warp::post()).and(warp::body::content_length_limit(MAX_REQUEST_BODY_BYTES))
-            .and(warp::body::json()).and_then(start_release_request));
+        .or(warp::path("core")
+            .and(warp::path("stage"))
+            .and(warp::path::end())
+            .and(warp::post())
+            .and(warp::any().and_then(acquire_core_stage))
+            .and(warp::body::content_length_limit(
+                super::core_store::MAX_PACKAGE,
+            ))
+            .and(warp::body::bytes())
+            .and_then(stage_core_request))
+        .or(warp::path("core")
+            .and(warp::path("start"))
+            .and(warp::path::end())
+            .and(warp::post())
+            .and(warp::body::content_length_limit(MAX_REQUEST_BODY_BYTES))
+            .and(warp::body::json())
+            .and_then(start_release_request));
     native_client.and(api).recover(handle_rejection)
 }
 
@@ -2761,10 +2841,8 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn legacy_engine_paths_remain_recognizable_after_upgrade_deletes_executable() {
-        let path = std::env::temp_dir().join(format!(
-            "flclashz-zapret-path-{}",
-            std::process::id()
-        ));
+        let path =
+            std::env::temp_dir().join(format!("flclashz-zapret-path-{}", std::process::id()));
         let _ = fs::remove_dir_all(&path);
         fs::create_dir_all(&path).unwrap();
         let root = fs::canonicalize(&path).unwrap();
@@ -2832,10 +2910,15 @@ mod tests {
     #[cfg(windows)]
     #[tokio::test]
     async fn published_z3_system_stage_launch_and_loopback() {
-        use tokio::io::{AsyncReadExt, AsyncWriteExt};
-        use tokio::net::{windows::named_pipe::{NamedPipeServer, ServerOptions}, TcpListener, TcpStream};
         use serde_json::{json, Value};
-        let Some(directory) = std::env::var_os("FLCLASHZ_SYSTEM_CORE_TEST_DIR") else { return; };
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        use tokio::net::{
+            windows::named_pipe::{NamedPipeServer, ServerOptions},
+            TcpListener, TcpStream,
+        };
+        let Some(directory) = std::env::var_os("FLCLASHZ_SYSTEM_CORE_TEST_DIR") else {
+            return;
+        };
         let directory = PathBuf::from(directory);
         let manifest = std::fs::read(directory.join("core-manifest.json")).unwrap();
         let binary = std::fs::read(directory.join("FlClashCore.exe")).unwrap();
@@ -2855,25 +2938,42 @@ mod tests {
         drop(binary);
         let id = "fdce123456789abcdef0123456789abc";
         let address = format!(r"\\.\pipe\FlClashCore_{id}");
-        let mut pipe = ServerOptions::new().first_pipe_instance(true).create(&address).unwrap();
-        let response = start_selected(StartParams {
-            address: address.clone(), session_id: id.to_owned(),
-        }, Some(hash.to_owned()));
+        let mut pipe = ServerOptions::new()
+            .first_pipe_instance(true)
+            .create(&address)
+            .unwrap();
+        let response = start_selected(
+            StartParams {
+                address: address.clone(),
+                session_id: id.to_owned(),
+            },
+            Some(hash.to_owned()),
+        );
         assert_eq!(response.status(), StatusCode::OK);
         struct Cleanup(String);
         impl Drop for Cleanup {
             fn drop(&mut self) {
-                let _ = stop_core(StopParams { session_id: self.0.clone() });
+                let _ = stop_core(StopParams {
+                    session_id: self.0.clone(),
+                });
             }
         }
         let _cleanup = Cleanup(id.to_owned());
-        tokio::time::timeout(Duration::from_secs(15), pipe.connect()).await.unwrap().unwrap();
+        tokio::time::timeout(Duration::from_secs(15), pipe.connect())
+            .await
+            .unwrap()
+            .unwrap();
 
         async fn rpc(pipe: &mut NamedPipeServer, id: u32, method: &str, args: Value) -> Value {
             tokio::time::timeout(Duration::from_secs(30), async {
                 let request_id = id.to_string();
-                let body = serde_json::to_vec(&json!({"id": request_id, "method": method, "arguments": args})).unwrap();
-                pipe.write_all(&(body.len() as u32).to_le_bytes()).await.unwrap();
+                let body = serde_json::to_vec(
+                    &json!({"id": request_id, "method": method, "arguments": args}),
+                )
+                .unwrap();
+                pipe.write_all(&(body.len() as u32).to_le_bytes())
+                    .await
+                    .unwrap();
                 pipe.write_all(&body).await.unwrap();
                 for _ in 0..100 {
                     let size = pipe.read_u32_le().await.unwrap() as usize;
@@ -2881,13 +2981,17 @@ mod tests {
                     let mut body = vec![0; size];
                     pipe.read_exact(&mut body).await.unwrap();
                     let value: Value = serde_json::from_slice(&body).unwrap();
-                    if value["method"] == "message" { continue; }
+                    if value["method"] == "message" {
+                        continue;
+                    }
                     assert_eq!(value["id"], request_id);
                     assert!(value["error"].is_null(), "{method}: {value}");
                     return value["result"].clone();
                 }
                 panic!("No response to {method}");
-            }).await.unwrap()
+            })
+            .await
+            .unwrap()
         }
         let identity = rpc(&mut pipe, 1, "getCoreIdentity", Value::Null).await;
         // Compare the live identity with the already signature-verified package.
@@ -2895,16 +2999,33 @@ mod tests {
         let expected: Value = serde_json::from_slice(&manifest).unwrap();
         for field in ["version", "hostRevision", "engineRevision"] {
             assert!(expected[field].as_str().is_some_and(|s| !s.is_empty()));
-            assert_eq!(identity[field], expected[field], "live core identity mismatch: {field}");
+            assert_eq!(
+                identity[field], expected[field],
+                "live core identity mismatch: {field}"
+            );
         }
         let capabilities = rpc(&mut pipe, 2, "getCoreCapabilities", Value::Null).await;
-        assert!(capabilities.as_array().unwrap().contains(&json!("chain-health-v1")));
-        assert!(capabilities.as_array().unwrap().contains(&json!("atomic-profile-apply-v1")));
+        assert!(capabilities
+            .as_array()
+            .unwrap()
+            .contains(&json!("chain-health-v1")));
+        assert!(capabilities
+            .as_array()
+            .unwrap()
+            .contains(&json!("atomic-profile-apply-v1")));
         // An invalid slot must never interrupt the already running signed core.
-        let rejected = start_selected(StartParams { address, session_id: id.to_owned() },
-            Some("0".repeat(64)));
+        let rejected = start_selected(
+            StartParams {
+                address,
+                session_id: id.to_owned(),
+            },
+            Some("0".repeat(64)),
+        );
         assert_eq!(rejected.status(), StatusCode::CONFLICT);
-        assert_eq!(rpc(&mut pipe, 3, "getCoreIdentity", Value::Null).await, identity);
+        assert_eq!(
+            rpc(&mut pipe, 3, "getCoreIdentity", Value::Null).await,
+            identity
+        );
 
         let home = directory.join("runtime");
         std::fs::create_dir_all(&home).unwrap();
@@ -2916,30 +3037,54 @@ mod tests {
         std::fs::write(home.join("config.yaml"), format!(
             "mixed-port: {mixed_port}\nallow-lan: false\nmode: rule\nlog-level: error\ngeo-auto-update: false\ndns:\n  enable: false\ntun:\n  enable: false\nrules:\n  - MATCH,DIRECT\n"
         )).unwrap();
-        assert_eq!(rpc(&mut pipe, 4, "initClash", json!({"home-dir":home.to_str().unwrap(),"version":1})).await, true);
+        assert_eq!(
+            rpc(
+                &mut pipe,
+                4,
+                "initClash",
+                json!({"home-dir":home.to_str().unwrap(),"version":1})
+            )
+            .await,
+            true
+        );
         assert_eq!(rpc(&mut pipe, 9, "startListener", Value::Null).await, false);
-        assert_eq!(rpc(&mut pipe, 5, "setupConfig", json!({"selected-map":{},"test-url":"https://example.com","skip-cert-verify":false})).await, "");
+        assert_eq!(
+            rpc(
+                &mut pipe,
+                5,
+                "setupConfig",
+                json!({"selected-map":{},"test-url":"https://example.com","skip-cert-verify":false})
+            )
+            .await,
+            ""
+        );
         assert_eq!(rpc(&mut pipe, 6, "startListener", Value::Null).await, true);
         // The failed apply must not replace the live profile or listener.
         let accepted_config = std::fs::read(home.join("config.yaml")).unwrap();
         std::fs::write(home.join("config.yaml"), b"proxies: [").unwrap();
         let rejected_profile = rpc(&mut pipe, 10, "setupConfig", json!({"selected-map":{},"test-url":"https://rejected.example","skip-cert-verify":true})).await;
-        assert!(rejected_profile.as_str().is_some_and(|error| !error.is_empty()));
+        assert!(rejected_profile
+            .as_str()
+            .is_some_and(|error| !error.is_empty()));
         std::fs::write(home.join("config.yaml"), accepted_config).unwrap();
         let origin = tokio::spawn(async move {
             for _ in 0..2 {
-            let (mut peer, _) = target.accept().await.unwrap();
-            let mut request = Vec::new();
-            while !request.ends_with(b"\r\n\r\n") {
-                assert!(request.len() < 16384);
-                request.push(peer.read_u8().await.unwrap());
-            }
-            assert!(String::from_utf8_lossy(&request).starts_with("GET /core-smoke "));
-            peer.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 7\r\nConnection: close\r\n\r\nz3-pass").await.unwrap();
+                let (mut peer, _) = target.accept().await.unwrap();
+                let mut request = Vec::new();
+                while !request.ends_with(b"\r\n\r\n") {
+                    assert!(request.len() < 16384);
+                    request.push(peer.read_u8().await.unwrap());
+                }
+                assert!(String::from_utf8_lossy(&request).starts_with("GET /core-smoke "));
+                peer.write_all(
+                    b"HTTP/1.1 200 OK\r\nContent-Length: 7\r\nConnection: close\r\n\r\nz3-pass",
+                )
+                .await
+                .unwrap();
             }
         });
         async fn smoke_request(mixed_port: u16, target_port: u16) {
-        tokio::time::timeout(Duration::from_secs(15), async {
+            tokio::time::timeout(Duration::from_secs(15), async {
             let mut client = TcpStream::connect(("127.0.0.1", mixed_port)).await.unwrap();
             client.write_all(format!("GET http://127.0.0.1:{target_port}/core-smoke HTTP/1.1\r\nHost: 127.0.0.1:{target_port}\r\nConnection: close\r\n\r\n").as_bytes()).await.unwrap();
             let mut reply = Vec::new();
@@ -2957,7 +3102,13 @@ mod tests {
         assert_eq!(rpc(&mut pipe, 7, "stopListener", Value::Null).await, true);
         assert_eq!(rpc(&mut pipe, 8, "shutdown", Value::Null).await, true);
         drop(pipe);
-        assert_eq!(stop_core(StopParams { session_id: id.to_owned() }).status(), StatusCode::OK);
+        assert_eq!(
+            stop_core(StopParams {
+                session_id: id.to_owned()
+            })
+            .status(),
+            StatusCode::OK
+        );
         println!("SYSTEM protected slot, tamper rejection, managed launch, live IPC and loopback proxy passed.");
     }
 
@@ -3443,10 +3594,8 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn pending_driver_update_blocks_zapret_until_expected_bytes_arrive() {
-        let path = std::env::temp_dir().join(format!(
-            "flclashz-pending-driver-{}",
-            std::process::id()
-        ));
+        let path =
+            std::env::temp_dir().join(format!("flclashz-pending-driver-{}", std::process::id()));
         fs::create_dir_all(&path).unwrap();
         let marker = path.join("driver-restart.sha256");
         let driver = path.join("WinDivert64.sys");
@@ -3659,10 +3808,15 @@ mod tests {
         let mut input = vec![b'x'; MAX_CHILD_LOG_LINE_BYTES * 3];
         input.extend_from_slice(b"\nnormal\r\n\nlast");
         let mut output = Vec::new();
-        read_child_logs(io::BufReader::with_capacity(127, input.as_slice()),
-            |line| output.push(line));
+        read_child_logs(
+            io::BufReader::with_capacity(127, input.as_slice()),
+            |line| output.push(line),
+        );
         assert_eq!(output.len(), 4);
-        assert_eq!(output[0].len(), MAX_CHILD_LOG_LINE_BYTES + " [truncated]".len());
+        assert_eq!(
+            output[0].len(),
+            MAX_CHILD_LOG_LINE_BYTES + " [truncated]".len()
+        );
         assert!(output[0].ends_with(" [truncated]"));
         assert_eq!(&output[1..], &["normal", "", "last"]);
     }
@@ -3671,8 +3825,9 @@ mod tests {
     fn child_log_reader_preserves_utf8_and_drains_invalid_bytes() {
         let input = b"\xd0\x90\n\xff\nok\n";
         let mut output = Vec::new();
-        read_child_logs(io::BufReader::with_capacity(1, input.as_slice()),
-            |line| output.push(line));
+        read_child_logs(io::BufReader::with_capacity(1, input.as_slice()), |line| {
+            output.push(line)
+        });
         assert_eq!(output, vec!["А", "\u{fffd}", "ok"]);
     }
 
@@ -3733,9 +3888,18 @@ mod zapret_log_reason_tests {
 
     #[test]
     fn reason_labels_are_bounded_and_legacy_clients_work() {
-        assert_eq!(zapret_reason(Some("trial_screen"), true), "auto-tune screening");
-        assert_eq!(zapret_reason(Some("infrastructure_changed"), true), "infrastructure changed");
+        assert_eq!(
+            zapret_reason(Some("trial_screen"), true),
+            "auto-tune screening"
+        );
+        assert_eq!(
+            zapret_reason(Some("infrastructure_changed"), true),
+            "infrastructure changed"
+        );
         assert_eq!(zapret_reason(None, false), "start (unspecified)");
-        assert_eq!(zapret_reason(Some("arbitrary\nmessage"), true), "restart (unspecified)");
+        assert_eq!(
+            zapret_reason(Some("arbitrary\nmessage"), true),
+            "restart (unspecified)"
+        );
     }
 }

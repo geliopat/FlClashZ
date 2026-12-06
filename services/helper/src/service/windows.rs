@@ -39,9 +39,10 @@ static OWNER_SID: OnceCell<String> = OnceCell::new();
 
 pub fn main() -> Result<()> {
     let args: Vec<OsString> = std::env::args_os().skip(1).collect();
-    if args.first().is_some_and(|arg| {
-        arg.as_os_str() == OsStr::new("--verify-core-release-manifest")
-    }) {
+    if args
+        .first()
+        .is_some_and(|arg| arg.as_os_str() == OsStr::new("--verify-core-release-manifest"))
+    {
         // Read-only verification of the actual compiled trust root. No
         // service installation, executable launch, or privileged staging.
         use std::io::Read;
@@ -153,8 +154,16 @@ fn run_windows_service() -> Result<()> {
         },
     ));
     super::hub::record_service_event(
-        if service_result.is_err() { "error" } else { "info" },
-        if service_result.is_err() { "Helper service failed" } else { "Helper service stopped" },
+        if service_result.is_err() {
+            "error"
+        } else {
+            "info"
+        },
+        if service_result.is_err() {
+            "Helper service failed"
+        } else {
+            "Helper service stopped"
+        },
     );
     let exit_code = u32::from(service_result.is_err());
     let status_result = status_handle.set_service_status(service_status(

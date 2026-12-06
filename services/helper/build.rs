@@ -11,7 +11,10 @@ fn main() {
     } else {
         configured_key.trim()
     };
-    println!("cargo:rustc-env=FLCLASHZ_CORE_UPDATE_PUBLIC_KEY={}", core_public_key.trim());
+    println!(
+        "cargo:rustc-env=FLCLASHZ_CORE_UPDATE_PUBLIC_KEY={}",
+        core_public_key.trim()
+    );
     println!("cargo:rerun-if-env-changed=FLCLASHZ_UPDATE_PUBLIC_KEY");
     println!("cargo:rustc-env=CORE_SHA256={}", core_sha256);
     println!("cargo:rustc-env=CORE_NAME={}", core_name);

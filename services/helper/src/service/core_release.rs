@@ -34,11 +34,15 @@ pub struct Manifest {
 }
 
 pub fn valid_hash(value: &str, length: usize) -> bool {
-    value.len() == length && value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    value.len() == length
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
 fn valid_number(value: &str) -> bool {
-    !value.is_empty() && value.bytes().all(|b| b.is_ascii_digit())
+    !value.is_empty()
+        && value.bytes().all(|b| b.is_ascii_digit())
         && (value == "0" || !value.starts_with('0'))
 }
 
@@ -48,8 +52,11 @@ fn upstream_version(value: &str) -> Option<&str> {
     }
     let (upstream, revision) = value.split_once("-z.")?;
     let numbers: Vec<_> = upstream.strip_prefix('v')?.split('.').collect();
-    if numbers.len() != 3 || !numbers.iter().all(|x| valid_number(x))
-        || !valid_number(revision) || revision == "0" {
+    if numbers.len() != 3
+        || !numbers.iter().all(|x| valid_number(x))
+        || !valid_number(revision)
+        || revision == "0"
+    {
         return None;
     }
     Some(upstream)
@@ -66,35 +73,56 @@ impl Manifest {
         }
         let manifest: Self = serde_json::from_slice(bytes)
             .map_err(|_| io::Error::other("Invalid core manifest JSON"))?;
-        if manifest.schema != 1 || manifest.product != "FlClashZ-core"
+        if manifest.schema != 1
+            || manifest.product != "FlClashZ-core"
             || upstream_version(&manifest.version) != Some(manifest.mihomo_version.as_str())
-            || manifest.ipc_revision != IPC_REVISION || manifest.os != "windows"
-            || manifest.arch != "amd64" || manifest.name != CORE_NAME
+            || manifest.ipc_revision != IPC_REVISION
+            || manifest.os != "windows"
+            || manifest.arch != "amd64"
+            || manifest.name != CORE_NAME
             || !valid_hash(&manifest.engine_revision, 40)
             || !valid_hash(&manifest.host_revision, 40)
             || !valid_hash(&manifest.sha256, 64)
-            || manifest.size == 0 || manifest.size > MAX_BINARY {
+            || manifest.size == 0
+            || manifest.size > MAX_BINARY
+        {
             return Err(io::Error::other("Incompatible core manifest identity"));
         }
-        let public_bytes: [u8; 32] = STANDARD.decode(public_key.trim())
-            .ok().and_then(|x| x.try_into().ok())
+        let public_bytes: [u8; 32] = STANDARD
+            .decode(public_key.trim())
+            .ok()
+            .and_then(|x| x.try_into().ok())
             .ok_or_else(|| io::Error::other("Core release public key is not configured"))?;
         let key = VerifyingKey::from_bytes(&public_bytes)
             .map_err(|_| io::Error::other("Invalid core release public key"))?;
-        let signature_bytes: [u8; 64] = STANDARD.decode(&manifest.signature)
-            .ok().and_then(|x| x.try_into().ok())
+        let signature_bytes: [u8; 64] = STANDARD
+            .decode(&manifest.signature)
+            .ok()
+            .and_then(|x| x.try_into().ok())
             .ok_or_else(|| io::Error::other("Invalid core release signature encoding"))?;
-        key.verify_strict(manifest.signing_bytes().as_bytes(), &Signature::from_bytes(&signature_bytes))
-            .map_err(|_| io::Error::other("Core release signature mismatch"))?;
+        key.verify_strict(
+            manifest.signing_bytes().as_bytes(),
+            &Signature::from_bytes(&signature_bytes),
+        )
+        .map_err(|_| io::Error::other("Core release signature mismatch"))?;
         Ok(manifest)
     }
 
     fn signing_bytes(&self) -> String {
         format!(
             "flclashz-core-manifest-v1\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n",
-            self.schema, self.product, self.version, self.mihomo_version,
-            self.engine_revision, self.host_revision, self.ipc_revision, self.os,
-            self.arch, self.name, self.size, self.sha256
+            self.schema,
+            self.product,
+            self.version,
+            self.mihomo_version,
+            self.engine_revision,
+            self.host_revision,
+            self.ipc_revision,
+            self.os,
+            self.arch,
+            self.name,
+            self.size,
+            self.sha256
         )
     }
 
@@ -119,7 +147,8 @@ impl Manifest {
             hasher.update(&buffer[..count]);
             remaining -= count as u64;
         }
-        if reader.read(&mut buffer[..1])? != 0 || format!("{:x}", hasher.finalize()) != self.sha256 {
+        if reader.read(&mut buffer[..1])? != 0 || format!("{:x}", hasher.finalize()) != self.sha256
+        {
             return Err(io::Error::other("Core release hash or size mismatch"));
         }
         Ok(())
@@ -152,9 +181,21 @@ mod tests {
         let directory = std::path::PathBuf::from(directory);
         let bytes = std::fs::read(directory.join("core-manifest.json")).unwrap();
         let manifest = Manifest::verify(&bytes).unwrap();
-        assert_eq!(manifest.version, std::env::var("FLCLASHZ_TEST_CORE_VERSION").unwrap_or_else(|_| "v1.19.34-z.3".to_owned()));
-        assert_eq!(manifest.engine_revision, std::env::var("FLCLASHZ_TEST_ENGINE_REVISION").unwrap_or_else(|_| "d6f29e555e63906208d9b5cba098af802126ba24".to_owned()));
-        assert_eq!(manifest.host_revision, std::env::var("FLCLASHZ_TEST_HOST_REVISION").unwrap_or_else(|_| "03c93c9adf1d847be367f1ecd1f3381d6bb25183".to_owned()));
+        assert_eq!(
+            manifest.version,
+            std::env::var("FLCLASHZ_TEST_CORE_VERSION")
+                .unwrap_or_else(|_| "v1.19.34-z.3".to_owned())
+        );
+        assert_eq!(
+            manifest.engine_revision,
+            std::env::var("FLCLASHZ_TEST_ENGINE_REVISION")
+                .unwrap_or_else(|_| "d6f29e555e63906208d9b5cba098af802126ba24".to_owned())
+        );
+        assert_eq!(
+            manifest.host_revision,
+            std::env::var("FLCLASHZ_TEST_HOST_REVISION")
+                .unwrap_or_else(|_| "03c93c9adf1d847be367f1ecd1f3381d6bb25183".to_owned())
+        );
         let file = std::fs::File::open(directory.join(CORE_NAME)).unwrap();
         manifest.verify_reader(file).unwrap();
     }
@@ -171,6 +212,10 @@ mod tests {
         ] {
             assert!(Manifest::verify_with_key(modified.as_bytes(), KEY).is_err());
         }
-        assert!(Manifest::verify_with_key(JSON.replace("example.com", "mirror.example.com").as_bytes(), KEY).is_ok());
+        assert!(Manifest::verify_with_key(
+            JSON.replace("example.com", "mirror.example.com").as_bytes(),
+            KEY
+        )
+        .is_ok());
     }
 }

@@ -57,7 +57,9 @@ fn directory_handle(path: &Path) -> io::Result<File> {
         .open(path)?;
     let metadata = file.metadata()?;
     if !metadata.is_dir() || metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
-        return Err(io::Error::other("Core store directory is not a real directory"));
+        return Err(io::Error::other(
+            "Core store directory is not a real directory",
+        ));
     }
     Ok(file)
 }
@@ -81,9 +83,13 @@ fn security_descriptor() -> io::Result<LocalAllocation> {
     // SAFETY: SDDL is NUL-terminated and the output is LocalFree-owned.
     if unsafe {
         ConvertStringSecurityDescriptorToSecurityDescriptorW(
-            sddl.as_ptr(), SDDL_REVISION_1, &mut descriptor, null_mut(),
+            sddl.as_ptr(),
+            SDDL_REVISION_1,
+            &mut descriptor,
+            null_mut(),
         )
-    } == 0 {
+    } == 0
+    {
         return Err(io::Error::last_os_error());
     }
     Ok(LocalAllocation(descriptor))
@@ -95,10 +101,14 @@ fn descriptor_string(descriptor: *mut c_void) -> io::Result<String> {
     // SAFETY: descriptor is live and output buffer is owned by LocalFree.
     if unsafe {
         ConvertSecurityDescriptorToStringSecurityDescriptorW(
-            descriptor, SDDL_REVISION_1, OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION,
-            &mut value, &mut length,
+            descriptor,
+            SDDL_REVISION_1,
+            OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION,
+            &mut value,
+            &mut length,
         )
-    } == 0 {
+    } == 0
+    {
         return Err(io::Error::last_os_error());
     }
     let _guard = LocalAllocation(value.cast());
@@ -106,9 +116,8 @@ fn descriptor_string(descriptor: *mut c_void) -> io::Result<String> {
         return Err(io::Error::other("Invalid core store security descriptor"));
     }
     // The reported length includes the terminal NUL.
-    let text = String::from_utf16_lossy(unsafe {
-        std::slice::from_raw_parts(value, length as usize)
-    });
+    let text =
+        String::from_utf16_lossy(unsafe { std::slice::from_raw_parts(value, length as usize) });
     Ok(text.trim_end_matches('\0').replace("D:PAI", "D:P"))
 }
 
@@ -117,9 +126,14 @@ fn verify_store_security(handle: &File) -> io::Result<()> {
     // SAFETY: open handle is kept alive, output descriptor is LocalFree-owned.
     let error = unsafe {
         GetSecurityInfo(
-            handle.as_raw_handle() as HANDLE, SE_FILE_OBJECT,
+            handle.as_raw_handle() as HANDLE,
+            SE_FILE_OBJECT,
             OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION,
-            null_mut(), null_mut(), null_mut(), null_mut(), &mut actual,
+            null_mut(),
+            null_mut(),
+            null_mut(),
+            null_mut(),
+            &mut actual,
         )
     };
     if error != 0 {
@@ -128,7 +142,9 @@ fn verify_store_security(handle: &File) -> io::Result<()> {
     let actual = LocalAllocation(actual);
     let expected = security_descriptor()?;
     if descriptor_string(actual.0)? != descriptor_string(expected.0)? {
-        return Err(io::Error::other("Core store ACL/owner mismatch; no unsafe fallback"));
+        return Err(io::Error::other(
+            "Core store ACL/owner mismatch; no unsafe fallback",
+        ));
     }
     Ok(())
 }
@@ -161,12 +177,16 @@ struct Store {
 impl Store {
     fn open(create: bool) -> io::Result<Self> {
         let exe = std::env::current_exe()?;
-        let parent = exe.parent().ok_or_else(|| io::Error::other("Missing Helper directory"))?;
+        let parent = exe
+            .parent()
+            .ok_or_else(|| io::Error::other("Missing Helper directory"))?;
         if !matches!(parent.components().next(), Some(Component::Prefix(p))
             if matches!(p.kind(), Prefix::Disk(_) | Prefix::VerbatimDisk(_)))
             || !parent.is_absolute()
         {
-            return Err(io::Error::other("Independent core store requires a local drive"));
+            return Err(io::Error::other(
+                "Independent core store requires a local drive",
+            ));
         }
         let mut ancestors: Vec<_> = parent.ancestors().collect();
         ancestors.reverse();
@@ -206,7 +226,9 @@ fn open_in_store(mut store: Store, hash: &str) -> io::Result<VerifiedRelease> {
     store.guards.push(directory_handle(&dir)?);
     let mut manifest_file = file_handle(&dir.join(MANIFEST_NAME))?;
     let mut bytes = Vec::new();
-    (&mut manifest_file).take((MAX_MANIFEST + 1) as u64).read_to_end(&mut bytes)?;
+    (&mut manifest_file)
+        .take((MAX_MANIFEST + 1) as u64)
+        .read_to_end(&mut bytes)?;
     let manifest = Manifest::verify(&bytes)?;
     if manifest.hash() != hash {
         return Err(io::Error::other("Core store identity mismatch"));
@@ -219,13 +241,20 @@ fn open_in_store(mut store: Store, hash: &str) -> io::Result<VerifiedRelease> {
     manifest.verify_reader(&mut file)?;
     // Keep both the immutable manifest and binary locked through launch.
     store.guards.push(manifest_file);
-    Ok(VerifiedRelease { path, file, guards: store.guards })
+    Ok(VerifiedRelease {
+        path,
+        file,
+        guards: store.guards,
+    })
 }
 
 fn write_new(path: &Path, bytes: &[u8]) -> io::Result<()> {
     let mut file = OpenOptions::new()
-        .write(true).create_new(true).share_mode(0)
-        .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT).open(path)?;
+        .write(true)
+        .create_new(true)
+        .share_mode(0)
+        .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT)
+        .open(path)?;
     file.write_all(bytes)?;
     file.sync_all()
 }
@@ -247,10 +276,14 @@ pub fn stage(package: &[u8]) -> io::Result<String> {
     // A new directory, under a verified protected parent. Never overwrite
     // an existing slot. If interrupted before rename the incomplete slot
     // remains invisible to the launch path.
-    let stamp = SystemTime::now().duration_since(UNIX_EPOCH)
-        .map_err(io::Error::other)?.as_nanos();
+    let stamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_err(io::Error::other)?
+        .as_nanos();
     let sequence = STAGE_SEQ.fetch_add(1, Ordering::Relaxed);
-    let staged = store.path.join(format!(".stage-{}-{stamp}-{sequence}", std::process::id()));
+    let staged = store
+        .path
+        .join(format!(".stage-{}-{stamp}-{sequence}", std::process::id()));
     fs::create_dir(&staged)?;
     let result = (|| {
         write_new(&staged.join(MANIFEST_NAME), manifest_bytes)?;

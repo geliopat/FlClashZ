@@ -80,7 +80,11 @@ fn clear_at(dir: &Path) -> io::Result<()> {
             Err(error) => return Err(error),
         }
     }
-    match OpenOptions::new().write(true).truncate(true).open(file_path(dir, 0)) {
+    match OpenOptions::new()
+        .write(true)
+        .truncate(true)
+        .open(file_path(dir, 0))
+    {
         Ok(mut file) => file.flush(),
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
         Err(error) => Err(error),
@@ -168,7 +172,8 @@ mod tests {
         clear_at(&dir).unwrap();
 
         // Only the active file remains, empty, and appends continue in it.
-        let remaining: Vec<_> = fs::read_dir(&dir).unwrap()
+        let remaining: Vec<_> = fs::read_dir(&dir)
+            .unwrap()
             .map(|entry| entry.unwrap())
             .collect();
         assert_eq!(remaining.len(), 1);
