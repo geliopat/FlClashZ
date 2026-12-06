@@ -2,7 +2,6 @@ import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/context.dart';
 import 'package:fl_clash/ui/inherited.dart';
 import 'package:fl_clash/ui/navigation_dock.dart';
-import 'package:fl_clash/ui/outer_shadow.dart';
 import 'package:fl_clash/ui/shape.dart';
 import 'package:fl_clash/ui/surface.dart';
 import 'package:material_ui/material_ui.dart';

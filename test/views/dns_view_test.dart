@@ -330,6 +330,16 @@ void main() {
     setKeys({DnsOverrideKey.enhancedMode});
     await tester.pump();
 
+    // TEMPORARY DIAGNOSTIC. The hosted run on the round branch cannot find the
+    // row this test taps and the cause is not visible by reading: dump what the
+    // page actually rendered, then let the tap fail as before.
+    debugPrint('DNS DIAG platform=${Platform.isWindows} locale='
+        '${Localizations.localeOf(tester.element(find.byType(DnsView)))} '
+        'expected="${currentAppLocalizations.dnsMode}"');
+    debugPrint('DNS DIAG texts='
+        '${tester.widgetList<Text>(find.byType(Text), skipOffstage: false).map((text) => text.data).join(' | ')}');
+    debugDumpApp();
+
     await tester.tap(find.text(currentAppLocalizations.dnsMode));
     await tester.pumpAndSettle();
 

@@ -1781,53 +1781,36 @@ class _RenderLensTint extends RenderProxyBox {
       lensBounds.right - _barPadding,
       lensBounds.bottom,
     );
-    const outside = true;
-    const inside = true;
     if (!reached.overlaps(moved(rest)) && !reached.overlaps(moved(magnified))) {
       _outside.layer = null;
       _inside.layer = null;
       _tint.layer = null;
       _insideMotion.layer = null;
-      if (outside) {
-        _paintMoved(context, offset, rest, _outsideMotion);
-      } else {
-        _outsideMotion.layer = null;
-      }
+      _paintMoved(context, offset, rest, _outsideMotion);
       return;
     }
     final reach = moved(rest).expandToInclude(bounds).inflate(_labelInset);
     final lens = AppShape.full.getOuterPath(lensBounds);
-    if (outside) {
-      _outside.layer = context.pushClipPath(
-        needsCompositing,
-        offset,
-        reach,
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRect(reach)
-          ..addPath(lens, Offset.zero),
-        (context, offset) => _paintMoved(context, offset, rest, _outsideMotion),
-        oldLayer: _outside.layer,
-      );
-    } else {
-      _outside.layer = null;
-      _outsideMotion.layer = null;
-    }
-    if (inside) {
-      _inside.layer = context.pushClipPath(
-        needsCompositing,
-        offset,
-        lensBounds,
-        lens,
-        (context, offset) =>
-            _paintTinted(context, offset, lensBounds, magnified),
-        oldLayer: _inside.layer,
-      );
-    } else {
-      _inside.layer = null;
-      _tint.layer = null;
-      _insideMotion.layer = null;
-    }
+    _outside.layer = context.pushClipPath(
+      needsCompositing,
+      offset,
+      reach,
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(reach)
+        ..addPath(lens, Offset.zero),
+      (context, offset) => _paintMoved(context, offset, rest, _outsideMotion),
+      oldLayer: _outside.layer,
+    );
+    _inside.layer = context.pushClipPath(
+      needsCompositing,
+      offset,
+      lensBounds,
+      lens,
+      (context, offset) =>
+          _paintTinted(context, offset, lensBounds, magnified),
+      oldLayer: _inside.layer,
+    );
   }
 
   void _paintTinted(

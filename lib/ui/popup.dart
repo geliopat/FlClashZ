@@ -2371,9 +2371,14 @@ class _CommonPopupMenuState extends State<CommonPopupMenu>
     final windows = Theme.of(context).platform == TargetPlatform.windows;
     final menuAppearance = MaterialAppearanceTheme.of(context)
         ?.pane(AppearanceSurface.menu);
-    final usesMenuMaterial = menuAppearance != null &&
-        menuAppearance.effect != MaterialEffect.none;
-    final fill = usesMenuMaterial
+    // The pane is used only when the theme names a real effect for it. The
+    // local keeps the null check and the use in one place, so the pane below
+    // needs no assertion about a value the check already proved.
+    final menuMaterial = menuAppearance != null &&
+        menuAppearance.effect != MaterialEffect.none
+        ? menuAppearance
+        : null;
+    final fill = menuMaterial != null
         ? Colors.transparent
         : popupSurfaceOf(context);
     // A card behind a sub menu takes a tap as one outside that sub menu.
@@ -2436,14 +2441,14 @@ class _CommonPopupMenuState extends State<CommonPopupMenu>
                       alpha: math.min(0.4, _levelFadeStep * distance),
                     ),
                     morphing: platter,
-                    child: usesMenuMaterial
-                        ? LocalMaterialPane(
-                            appearance: menuAppearance!,
+                    child: menuMaterial == null
+                        ? menuContent
+                        : LocalMaterialPane(
+                            appearance: menuMaterial,
                             color: popupSurfaceOf(context),
                             shape: AppShape.all(_cardRadius),
                             child: menuContent,
-                          )
-                        : menuContent,
+                          ),
                   ),
                 ),
               );
