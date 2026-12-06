@@ -337,7 +337,7 @@ void main() {
         '${Localizations.localeOf(tester.element(find.byType(DnsView)))} '
         'expected="${currentAppLocalizations.dnsMode}"');
     debugPrint('DNS DIAG texts='
-        '${tester.widgetList<Text>(find.byType(Text), skipOffstage: false).map((text) => text.data).join(' | ')}');
+        '${tester.widgetList<Text>(find.byType(Text)).map((text) => text.data).join(' | ')}');
     debugDumpApp();
 
     await tester.tap(find.text(currentAppLocalizations.dnsMode));
