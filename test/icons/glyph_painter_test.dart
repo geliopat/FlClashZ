@@ -119,7 +119,12 @@ final _glyphs = {
   'eyedropper': AppGlyphs.eyedropper,
   'motion': AppGlyphs.motion,
   'blur': AppGlyphs.blur,
-  'liquidGlass': AppGlyphs.liquidGlass,
+  // `liquidGlass` is not here because the glyph itself is gone: the Liquid
+  // Glass removal took `AppGlyphs.liquidGlass` out of the catalog, so there is
+  // nothing left to render, and a name kept in this map would only stop the
+  // file compiling. Run `47700751488` is the evidence — step `Run FlClashZ UI
+  // regression tests` of `zapret-windows-validation.yml` failed to load this
+  // file at line 122 while 154 tests around it passed.
   'font': AppGlyphs.font,
   'textSize': AppGlyphs.textSize,
   'language': AppGlyphs.language,

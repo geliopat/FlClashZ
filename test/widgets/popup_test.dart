@@ -779,18 +779,23 @@ void main() {
       ),
     ]);
     // The platter holds the menu inside the morph's own clip: while the root
-    // card is in platter mode `_paintFrame` pushes the content clip
-    // (`lib/ui/popup.dart:778-787`), and once a sub level has unfolded
-    // (`:368` turning `_platter` off at `:231`) the frame takes the plain
-    // `pushTransform` branch (`:759-767`) instead.
+    // card is in platter mode `_paintFrame` paints its shadows and fill on the
+    // canvas and then pushes the content clip (`lib/ui/popup.dart:768-787`),
+    // and once a sub level has unfolded (`:368` turning `_platter` off at
+    // `:231`) the frame takes the plain `pushTransform` branch (`:759-767`)
+    // and pushes no clip at all.
     //
-    // The clip *count* in the layer tree cannot show that: every menu level is
-    // a `_RenderPopupMenuCard`, which pushes a clip of its own at `:2792`, so
+    // Counting clips cannot show that. Every menu level is a
+    // `_RenderPopupMenuCard`, which pushes a clip of its own at `:2792`, so
     // opening a sub level retires the morph's clip and adds a level's in the
-    // same frame. Run `47698961974` measured exactly that — two clips before
-    // and two after, with one more `TransformLayer` — so the probe reads the
-    // morph's own canvas instead of the whole tree, and names every recording
-    // it made if the expectation misses.
+    // same frame: run `47698961974` measured two clips before and two after.
+    // What does separate the two frames is *what the morph paints first*. In
+    // platter mode its own `drawRSuperellipse`/`drawPath` come before any
+    // transform; on the plain branch the transform is pushed before anything
+    // is drawn. Run `47700720550` recorded exactly that after the unfold —
+    // `save, transform, drawRSuperellipse, drawPath, save, clipPath, …` with
+    // the two clips belonging to the two level cards, and the child's
+    // `drawParagraph` among them.
     final morph = find.byWidgetPredicate(
       (widget) => widget.runtimeType.toString() == '_PopupMorph',
     );
@@ -804,7 +809,14 @@ void main() {
         }),
         reason: 'the popup morph is not on screen',
       );
+      debugPrint('POPUP MORPH OPS ${ops.join(', ')}');
       return ops;
+    }
+
+    bool handedOverToThePlainBranch(List<Symbol> ops) {
+      final drawn = ops.indexOf(#drawRSuperellipse);
+      final transformed = ops.indexOf(#transform);
+      return transformed != -1 && (drawn == -1 || transformed < drawn);
     }
 
     open();
@@ -822,10 +834,15 @@ void main() {
 
     final unfolded = morphOps(tester);
     expect(
-      unfolded.where((method) => method == #clipPath),
-      isEmpty,
+      handedOverToThePlainBranch(unfolded),
+      isTrue,
       reason: 'the sub menu is still held in the platter: '
           '${unfolded.join(', ')}',
+    );
+    expect(
+      unfolded,
+      contains(#drawParagraph),
+      reason: 'the sub menu is not painted: ${unfolded.join(', ')}',
     );
     await tester.pumpAndSettle();
   });
