@@ -246,15 +246,17 @@ void main() {
 
       expect(tester.binding.hasScheduledFrame, isTrue);
       // The field's own fade (the `fieldOpacity` drive wrapping the search
-      // GooSurface) is already fully out while the buttons keep morphing.
+      // GooSurface) is the closest FadeTransition to the field and is
+      // already fully out while the buttons keep morphing.
       expect(
         tester
-            .widget<FadeTransition>(
+            .widgetList<FadeTransition>(
               find.ancestor(
                 of: find.byType(TextField),
                 matching: find.byType(FadeTransition),
               ),
             )
+            .first
             .opacity
             .value,
         0,

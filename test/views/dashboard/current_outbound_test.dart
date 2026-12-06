@@ -752,10 +752,17 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
-      expect(
-        tester.renderObject<RenderProxyBox>(press).child!.debugLayer,
-        isA<TransformLayer>(),
-      );
+      // The swell is the press transform painting its own scale, and a
+      // plain tree has no reason to composite, so no layer exists to
+      // inspect; measure the painted bounds instead, which the same
+      // transform drives.
+      final transform =
+          tester.renderObject<RenderProxyBox>(press).child! as RenderProxyBox;
+      final content = transform.child! as RenderBox;
+      final rest = Offset.zero & content.size;
+      final swelled = ElasticPress.paintBoundsOf(content);
+      expect(swelled.width, greaterThan(rest.width));
+      expect(swelled.height, greaterThan(rest.height));
       await gesture.cancel();
       await tester.pumpAndSettle();
     });
