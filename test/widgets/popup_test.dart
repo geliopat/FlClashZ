@@ -70,9 +70,23 @@ void main() {
     surface,
   ).shadows.fold(0.0, (sum, shadow) => sum + shadow.color.a);
 
+  /// TEMPORARY: the morph used to wrap its content in the frosted blur that
+  /// `lib/ui/frosted_surface.dart` owned, and `3cd1c4d2` ("ui: remove Liquid
+  /// Glass and reuse shared card surfaces") deleted that file, so the
+  /// `ImageFilterLayer` this helper keyed on is gone. The transform the card
+  /// pushes around its content is still part of the morph, so the helper now
+  /// takes the transform layer directly; until a hosted run confirms it, a
+  /// miss names every layer that is actually present instead of throwing
+  /// `Bad state: No element`.
   Rect shrinkingContent(WidgetTester tester) {
-    final content = tester.layers.whereType<ImageFilterLayer>().last;
-    final transform = content.firstChild! as TransformLayer;
+    final transforms = tester.layers.whereType<TransformLayer>().toList();
+    expect(
+      transforms,
+      isNotEmpty,
+      reason: 'layers present: '
+          '${tester.layers.map((layer) => layer.runtimeType).join(', ')}',
+    );
+    final transform = transforms.last;
     final popup = tester.getRect(find.byKey(const Key('popup')));
     return MatrixUtils.transformRect(
       transform.transform!,
@@ -767,15 +781,22 @@ void main() {
     ]);
     bool inPlatter() => tester.layers.whereType<ImageFilterLayer>().isNotEmpty;
 
+    // TEMPORARY: the same removed frosted blur this file's helper keyed on.
+    // Name what is painted instead of asserting on a layer that no longer
+    // exists, until a hosted run says what the morph carries now.
+    String layersNow() => tester.layers
+        .map((layer) => layer.runtimeType)
+        .join(', ');
+
     open();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    expect(inPlatter(), isTrue);
+    expect(inPlatter(), isTrue, reason: 'opening layers: ${layersNow()}');
 
     await tester.tap(find.text('parent'), warnIfMissed: false);
     await tester.pump();
 
-    expect(inPlatter(), isFalse);
+    expect(inPlatter(), isFalse, reason: 'sub menu layers: ${layersNow()}');
     await tester.pumpAndSettle();
   });
 

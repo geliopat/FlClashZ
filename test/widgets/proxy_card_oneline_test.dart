@@ -151,15 +151,21 @@ void main() {
             homeBuilder: (child) => Scaffold(body: child),
             child: Align(
               alignment: Alignment.topLeft,
-              child: SizedBox(
-                width: 320,
-                height: getItemHeight(type),
-                child: ProxyCard(
-                  groupName: 'group',
-                  testUrl: _testUrl,
-                  proxy: const Proxy(name: _pinned, type: 'Shadowsocks'),
-                  groupType: GroupType.Selector,
-                  type: type,
+              // Measured inside the tree: `getItemHeight` reads
+              // `globalState.measure`, which `TestApp` initializes while it
+              // builds, and this workflow runs the file with `--plain-name`,
+              // so no earlier test has set it up yet.
+              child: Builder(
+                builder: (_) => SizedBox(
+                  width: 320,
+                  height: getItemHeight(type),
+                  child: ProxyCard(
+                    groupName: 'group',
+                    testUrl: _testUrl,
+                    proxy: const Proxy(name: _pinned, type: 'Shadowsocks'),
+                    groupType: GroupType.Selector,
+                    type: type,
+                  ),
                 ),
               ),
             ),
