@@ -16,9 +16,22 @@ SETUP = pathlib.Path("scripts/setup_zapret.ps1")
 VERSIONS = pathlib.Path("lib/providers/zapret_components.dart")
 STRATEGIES = pathlib.Path("services/helper/strategies")
 SOURCES = {
-    "Zapret2": ("bol-van/zapret2", "Zapret2", "zapret2-{tag}.zip"),
-    "Flowseal": ("Flowseal/zapret-discord-youtube", "Flowseal",
-                 "zapret-discord-youtube-{tag}.zip"),
+    # Flowseal 2 is the only DPI engine. `059d747f` ("package Flowseal 2 as
+    # the only DPI engine") dropped the standalone bol-van/zapret2 archive and
+    # the WinDivert/nfqueue binaries that reach the bundle now arrive inside
+    # the Flowseal release, so there is no second engine to pin. Every field
+    # below names something the tree actually has: the PowerShell pin names in
+    # `scripts/setup_zapret.ps1`, the key `lib/providers/zapret_components.dart`
+    # shows the user, and the `-Label` of the staged-archive call.
+    "Flowseal": {
+        "repo": "Flowseal/zapret-discord-youtube",
+        "asset": "zapret-discord-youtube-{tag}.zip",
+        "url": "FlowsealUrl",
+        "sha256": "FlowsealSha256",
+        "version": "Flowseal 2",
+        "display": "Flowseal",
+        "staged": r'-Label "Flowseal [^"]+"',
+    },
 }
 
 
@@ -48,10 +61,27 @@ def ps_set(text, name, value):
 
 
 def semver(tag):
-    match = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", tag)
+    """Order a version tag.
+
+    A pre-release suffix sorts below the plain release, because the pin the
+    tree carries today is one (`2.0.0-rc2`) and it has to be comparable with
+    the stable tag it is being advanced to.
+    """
+    match = re.fullmatch(
+        r"v?(\d+)\.(\d+)\.(\d+)(?:[-.]([0-9A-Za-z][0-9A-Za-z.]*))?", tag
+    )
     if not match:
+        raise ValueError(f"not a version tag: {tag}")
+    major, minor, patch, pre = match.groups()
+    return (int(major), int(minor), int(patch), 0 if pre is None else -1)
+
+
+def stable_semver(tag):
+    """The version of a release we are willing to pin."""
+    version = semver(tag)
+    if version[-1] != 0:
         raise ValueError(f"not a stable release: {tag}")
-    return tuple(map(int, match.groups()))
+    return version
 
 
 def latest_release(repo):
@@ -84,26 +114,35 @@ def select_asset(repo, tag, filename, release):
 
 
 def update_engine(setup, versions, label, release):
-    repo, prefix, template = SOURCES[label]
+    source = SOURCES[label]
+    repo = source["repo"]
     tag = release["tag_name"]
-    current = re.findall(rf"(?m)^  '{label}': '([^']+)',$", versions)
+    key = re.escape(source["version"])
+    current = re.findall(rf"(?m)^  '{key}': '([^']+)',$", versions)
     if len(current) != 1:
         raise ValueError(f"invalid version metadata: {label}")
     old = current[0]
-    if semver(tag) < semver(old):
+    advanced = stable_semver(tag)
+    if advanced < semver(old):
         raise ValueError(f"{label}: refusing downgrade {old} -> {tag}")
-    url, sha = select_asset(repo, tag, template.format(tag=tag), release)
-    if semver(tag) == semver(old):
-        if (ps_value(setup, prefix + "Url") != url
-                or ps_value(setup, prefix + "Sha256") != sha):
+    url, sha = select_asset(
+        repo, tag, source["asset"].format(tag=tag), release
+    )
+    if advanced == semver(old):
+        if (ps_value(setup, source["url"]) != url
+                or ps_value(setup, source["sha256"]) != sha):
             raise ValueError(f"{label}: same version changed its URL or digest")
         return setup, versions, f"{label}: {old} (unchanged)"
-    setup = ps_set(setup, prefix + "Url", url)
-    setup = ps_set(setup, prefix + "Sha256", sha)
-    setup = replace_once(setup, rf'-Label "{re.escape(repo)} [^"]+"',
-                         f'-Label "{repo} {tag}"')
-    versions = replace_once(versions, rf"(?m)^  '{label}': '[^']+',$",
-                            f"  '{label}': '{tag}',")
+    setup = ps_set(setup, source["url"], url)
+    setup = ps_set(setup, source["sha256"], sha)
+    setup = replace_once(
+        setup, source["staged"],
+        f'-Label "{source["display"]} {tag.lstrip("v")}"',
+    )
+    versions = replace_once(
+        versions, rf"(?m)^  '{key}': '[^']+',$",
+        f"  '{source['version']}': '{tag}',",
+    )
     return setup, versions, f"{label}: {old} -> {tag}"
 
 
@@ -226,9 +265,11 @@ def main():
     args = parser.parse_args()
     setup, versions = SETUP.read_text(encoding="utf-8"), VERSIONS.read_text(encoding="utf-8")
     lines = []
-    for label, (repo, _, _) in SOURCES.items():
+    for label, source in SOURCES.items():
         try:
-            setup, versions, message = update_engine(setup, versions, label, latest_release(repo))
+            setup, versions, message = update_engine(
+                setup, versions, label, latest_release(source["repo"])
+            )
             lines.append(message)
         except Exception as error:
             lines.append(f"BLOCKED {label}: {error}")

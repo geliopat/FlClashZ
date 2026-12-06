@@ -6,7 +6,7 @@
 | --- | --- |
 | FlClashX | Fast-forward зеркала и трёхстороннее слияние исходников |
 | Mihomo | Только в составе FlClashX, включая патчи ядра и зависимости; самостоятельного обновления нет |
-| bol-van/zapret2 | Стабильный release, точный тег, ZIP, SHA-256 |
+| bol-van/zapret2 | Отдельного пина нет: с `059d747f` единственный движок — Flowseal 2, а бинарники bol-van приезжают внутри его релиза |
 | Flowseal/zapret-discord-youtube | Стабильный release, точный тег, ZIP, SHA-256 |
 | mqclass/zapret2-gui | Отслеживание upstream; импорт только из geliopat/zapret2-gui |
 | geliopat/zapret2-gui | Фиксированный commit; трёхстороннее обновление Lua/BAT с сохранением локальных изменений |

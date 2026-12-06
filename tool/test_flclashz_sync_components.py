@@ -1,14 +1,26 @@
+import pathlib
+import re
 import unittest
 from flclashz_sync_components import (
-    merge_bytes, require_catalog_review, semver, update_engine,
+    SOURCES, merge_bytes, ps_value, require_catalog_review, semver,
+    stable_semver, update_engine,
 )
+
+REPO = pathlib.Path(__file__).resolve().parents[1]
 
 
 class SyncTests(unittest.TestCase):
     def test_semver(self):
         self.assertLess(semver("v1.9.9"), semver("1.10.0"))
+        # The pin the tree carries is a pre-release, so it has to be orderable
+        # against the stable tag it advances to; what stays rejected is a
+        # pre-release *release* being pinned.
+        self.assertLess(semver("2.0.0-rc2"), semver("2.0.0"))
+        self.assertEqual(stable_semver("2.0.0"), (2, 0, 0, 0))
         with self.assertRaises(ValueError):
-            semver("v1.2.3-rc1")
+            stable_semver("v1.2.3-rc1")
+        with self.assertRaises(ValueError):
+            semver("2.0")
 
     def test_merge_preserves_independent_local_patch(self):
         self.assertEqual(merge_bytes(
@@ -52,31 +64,61 @@ class SyncTests(unittest.TestCase):
                 require_catalog_review(old, new)
 
     def test_release_pin(self):
-        old = ('$Zapret2Url = "https://github.com/bol-van/zapret2/releases/download/v1.0.8/zapret2-v1.0.8.zip"\n'
-               '$Zapret2Sha256 = "' + 'a' * 64 + '"\n'
-               'Get-PinnedArchive -Label "bol-van/zapret2 v1.0.8"\n')
-        versions = "  'Zapret2': 'v1.0.8',\n"
-        release = {"tag_name": "v1.0.9", "draft": False, "prerelease": False,
-                   "assets": [{"name": "zapret2-v1.0.9.zip", "size": 10,
+        old = ('$FlowsealUrl = "https://github.com/Flowseal/zapret-discord-youtube/releases/download/2.0.0-rc2/zapret-discord-youtube-2.0.0-rc2.zip"\n'
+               '$FlowsealSha256 = "' + 'a' * 64 + '"\n'
+               'Get-PinnedArchive -Url $FlowsealUrl -Label "Flowseal 2.0.0-rc2"\n')
+        versions = "  'Flowseal 2': '2.0.0-rc2',\n"
+        release = {"tag_name": "2.0.0", "draft": False, "prerelease": False,
+                   "assets": [{"name": "zapret-discord-youtube-2.0.0.zip", "size": 10,
                                "digest": "sha256:" + "b" * 64,
-                               "browser_download_url": "https://github.com/bol-van/zapret2/releases/download/v1.0.9/zapret2-v1.0.9.zip"}]}
-        setup, new, _ = update_engine(old, versions, "Zapret2", release)
-        self.assertIn("v1.0.9", setup)
+                               "browser_download_url": "https://github.com/Flowseal/zapret-discord-youtube/releases/download/2.0.0/zapret-discord-youtube-2.0.0.zip"}]}
+        setup, new, _ = update_engine(old, versions, "Flowseal", release)
+        self.assertIn("2.0.0.zip", setup)
         self.assertIn("b" * 64, setup)
-        self.assertIn("'v1.0.9'", new)
+        self.assertIn('-Label "Flowseal 2.0.0"', setup)
+        self.assertIn("'Flowseal 2': '2.0.0',", new)
         release["assets"][0]["digest"] = None
         with self.assertRaises(ValueError):
-            update_engine(old, versions, "Zapret2", release)
+            update_engine(old, versions, "Flowseal", release)
 
     def test_same_version_changed_digest_blocks(self):
         old = ('$FlowsealUrl = "https://github.com/Flowseal/zapret-discord-youtube/releases/download/1.10.4/zapret-discord-youtube-1.10.4.zip"\n'
                '$FlowsealSha256 = "' + 'a' * 64 + '"\n')
-        versions = "  'Flowseal': '1.10.4',\n"
+        versions = "  'Flowseal 2': '1.10.4',\n"
         release = {"tag_name": "1.10.4", "assets": [{"name": "zapret-discord-youtube-1.10.4.zip",
                    "size": 10, "digest": "sha256:" + "b" * 64,
                    "browser_download_url": "https://github.com/Flowseal/zapret-discord-youtube/releases/download/1.10.4/zapret-discord-youtube-1.10.4.zip"}]}
         with self.assertRaises(ValueError):
             update_engine(old, versions, "Flowseal", release)
+
+    def test_the_tool_reads_the_pins_the_tree_actually_has(self):
+        """`059d747f` renamed the pins and left one engine.
+
+        The tool still listed a `Zapret2` engine with `$Zapret2Url`/
+        `$Zapret2Sha256` pins the setup script no longer defines and looked for
+        a `'Flowseal'` version key the metadata does not carry, so every run of
+        `flclashz-upstream-sync.yml` reported BLOCKED for both components
+        instead of advancing either. This reads the real tree so the next
+        rename cannot strand the tool again.
+        """
+        setup = (REPO / "scripts/setup_zapret.ps1").read_text(encoding="utf-8")
+        versions = (REPO / "lib/providers/zapret_components.dart").read_text(
+            encoding="utf-8"
+        )
+        self.assertEqual(list(SOURCES), ["Flowseal"])
+        for source in SOURCES.values():
+            self.assertNotIn("Zapret2", source["repo"])
+            self.assertRegex(ps_value(setup, source["sha256"]), r"^[0-9a-f]{64}$")
+            url = ps_value(setup, source["url"])
+            self.assertEqual(len(re.findall(source["staged"], setup)), 1)
+            current = re.findall(
+                rf"(?m)^  '{re.escape(source['version'])}': '([^']+)',$", versions
+            )
+            self.assertEqual(len(current), 1)
+            # The staged URL, the displayed version and the version shown to
+            # the user are one fact written in three places.
+            self.assertIn(f"/releases/download/{current[0]}/", url)
+            semver(current[0])
 
 
 if __name__ == "__main__":
