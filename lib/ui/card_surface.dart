@@ -1,4 +1,5 @@
 import 'package:fl_clash/ui/material_appearance.dart';
+import 'package:fl_clash/ui/outer_shadow.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A solid shared card surface with the app's shape and shadow.
