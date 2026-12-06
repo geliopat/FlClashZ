@@ -3550,7 +3550,9 @@ mod tests {
 
         assert_eq!(response.status(), StatusCode::OK);
         let strategies: Vec<serde_json::Value> = serde_json::from_slice(response.body()).unwrap();
-        assert_eq!(strategies.len(), 62);
+        // 60, not 62: Flowseal 2.0.0 dropped the two YouTube WebSocket
+        // profiles from the archive, and the catalog follows the archive.
+        assert_eq!(strategies.len(), 60);
         assert_eq!(
             strategies
                 .iter()
@@ -3563,7 +3565,7 @@ mod tests {
                 .iter()
                 .filter(|item| item["engine"] == "winws2")
                 .count(),
-            62
+            60
         );
         assert_eq!(
             strategies

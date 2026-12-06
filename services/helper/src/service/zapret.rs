@@ -45,7 +45,7 @@ const FLOWSEAL2: &[ZapretStrategy] = &[
         id: "flowseal-alt",
         name: "Flowseal 2 ALT — основной профиль",
         filename: "general (ALT).bat",
-        description: "Основной рабочий профиль Flowseal 2 из каталога 2.0.0-rc2.",
+        description: "Основной рабочий профиль Flowseal 2 из каталога 2.0.0.",
         engine: "winws2",
         category: "flowseal2",
     },
@@ -85,7 +85,7 @@ const FLOWSEAL2: &[ZapretStrategy] = &[
         id: "flowseal-alt2",
         name: "Flowseal 2 ALT2",
         filename: "general (ALT2).bat",
-        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        description: "Официальный профиль Flowseal 2.0.0.",
         engine: "winws2",
         category: "flowseal2",
     },
@@ -93,7 +93,7 @@ const FLOWSEAL2: &[ZapretStrategy] = &[
         id: "flowseal-alt3",
         name: "Flowseal 2 ALT3",
         filename: "general (ALT3).bat",
-        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        description: "Официальный профиль Flowseal 2.0.0.",
         engine: "winws2",
         category: "flowseal2",
     },
@@ -101,7 +101,7 @@ const FLOWSEAL2: &[ZapretStrategy] = &[
         id: "flowseal-alt4",
         name: "Flowseal 2 ALT4",
         filename: "general (ALT4).bat",
-        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        description: "Официальный профиль Flowseal 2.0.0.",
         engine: "winws2",
         category: "flowseal2",
     },
@@ -109,7 +109,7 @@ const FLOWSEAL2: &[ZapretStrategy] = &[
         id: "flowseal-alt5",
         name: "Flowseal 2 ALT5",
         filename: "general (ALT5).bat",
-        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        description: "Официальный профиль Flowseal 2.0.0.",
         engine: "winws2",
         category: "flowseal2",
     },
@@ -117,7 +117,7 @@ const FLOWSEAL2: &[ZapretStrategy] = &[
         id: "flowseal-alt6",
         name: "Flowseal 2 ALT6",
         filename: "general (ALT6).bat",
-        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        description: "Официальный профиль Flowseal 2.0.0.",
         engine: "winws2",
         category: "flowseal2",
     },
@@ -125,7 +125,7 @@ const FLOWSEAL2: &[ZapretStrategy] = &[
         id: "flowseal-alt7",
         name: "Flowseal 2 ALT7",
         filename: "general (ALT7).bat",
-        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        description: "Официальный профиль Flowseal 2.0.0.",
         engine: "winws2",
         category: "flowseal2",
     },
@@ -133,7 +133,7 @@ const FLOWSEAL2: &[ZapretStrategy] = &[
         id: "flowseal-alt8",
         name: "Flowseal 2 ALT8",
         filename: "general (ALT8).bat",
-        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        description: "Официальный профиль Flowseal 2.0.0.",
         engine: "winws2",
         category: "flowseal2",
     },
@@ -141,7 +141,7 @@ const FLOWSEAL2: &[ZapretStrategy] = &[
         id: "flowseal-alt9",
         name: "Flowseal 2 ALT9",
         filename: "general (ALT9).bat",
-        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        description: "Официальный профиль Flowseal 2.0.0.",
         engine: "winws2",
         category: "flowseal2",
     },
@@ -149,7 +149,7 @@ const FLOWSEAL2: &[ZapretStrategy] = &[
         id: "flowseal-alt10",
         name: "Flowseal 2 ALT10",
         filename: "general (ALT10).bat",
-        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        description: "Официальный профиль Flowseal 2.0.0.",
         engine: "winws2",
         category: "flowseal2",
     },
@@ -157,7 +157,7 @@ const FLOWSEAL2: &[ZapretStrategy] = &[
         id: "flowseal-alt12",
         name: "Flowseal 2 ALT12",
         filename: "general (ALT12).bat",
-        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        description: "Официальный профиль Flowseal 2.0.0.",
         engine: "winws2",
         category: "flowseal2",
     },
@@ -165,7 +165,7 @@ const FLOWSEAL2: &[ZapretStrategy] = &[
         id: "flowseal-alt13",
         name: "Flowseal 2 ALT13",
         filename: "general (ALT13).bat",
-        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        description: "Официальный профиль Flowseal 2.0.0.",
         engine: "winws2",
         category: "flowseal2",
     },
@@ -173,7 +173,7 @@ const FLOWSEAL2: &[ZapretStrategy] = &[
         id: "flowseal-alt14",
         name: "Flowseal 2 ALT14",
         filename: "general (ALT14).bat",
-        description: "Официальный профиль Flowseal 2.0.0-rc2.",
+        description: "Официальный профиль Flowseal 2.0.0.",
         engine: "winws2",
         category: "flowseal2",
     },
@@ -181,7 +181,7 @@ const FLOWSEAL2: &[ZapretStrategy] = &[
         id: "flowseal-exp",
         name: "Flowseal 2 EXP",
         filename: "general (EXP).bat",
-        description: "Экспериментальный профиль Flowseal 2.0.0-rc2.",
+        description: "Экспериментальный профиль Flowseal 2.0.0.",
         engine: "winws2",
         category: "flowseal2",
     },
@@ -233,22 +233,11 @@ const FLOWSEAL2: &[ZapretStrategy] = &[
         engine: "winws2",
         category: "flowseal2",
     },
-    ZapretStrategy {
-        id: "flowseal-youtube-ws",
-        name: "Flowseal 2 YouTube WS",
-        filename: "general (YouTube WS).bat",
-        description: "Профиль Flowseal 2 с WebSocket-стратегией YouTube.",
-        engine: "winws2",
-        category: "flowseal2",
-    },
-    ZapretStrategy {
-        id: "flowseal-youtube-ws2",
-        name: "Flowseal 2 YouTube WS2",
-        filename: "general (YouTube WS2).bat",
-        description: "Профиль Flowseal 2 с альтернативной WebSocket-стратегией YouTube.",
-        engine: "winws2",
-        category: "flowseal2",
-    },
+    // The two YouTube WebSocket profiles are gone with Flowseal 2.0.0: the
+    // archive carries 24 `general*.bat` where the 2.0.0-rc2 one carried 26, and
+    // `general (YouTube WS).bat` and `general (YouTube WS2).bat` are the two
+    // it dropped. A catalog entry naming a file that is never staged would
+    // fail at launch, so they go with the archive.
 ];
 const LUA_STRATEGIES: &[ZapretStrategy] = &[
     ZapretStrategy { id: "antidpi", name: "zapret2 Универсальный Lua", filename: "zapret-antidpi.lua", description: "Официальная базовая библиотека Lua-стратегий zapret2", engine: "winws2", category: "zapret2" },
@@ -1174,10 +1163,12 @@ mod tests {
     #[test]
     fn catalog_contains_all_builtin_gui_profiles() {
         let items = strategies();
-        assert_eq!(items.len(), 62);
+        // 24 Flowseal 2 profiles (2.0.0 dropped the two YouTube WebSocket
+        // ones), 9 Lua and 1 Ultimate here, plus the 26 imported kinlay0.
+        assert_eq!(items.len(), 60);
         assert_eq!(
             items.iter().filter(|s| s.category == "flowseal2").count(),
-            26
+            24
         );
         assert_eq!(
             items
@@ -1186,7 +1177,7 @@ mod tests {
                 .count(),
             26
         );
-        assert_eq!(items.iter().filter(|s| s.engine == "winws2").count(), 62);
+        assert_eq!(items.iter().filter(|s| s.engine == "winws2").count(), 60);
         assert!(items.iter().all(|strategy| strategy.engine == "winws2"));
         for id in [
             "flowseal-alt",

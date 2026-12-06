@@ -5,8 +5,8 @@ $AssetDir = Join-Path $Root "windows\zapret"
 $TempRoot = Join-Path $env:TEMP ("flclashz-zapret-" + [Guid]::NewGuid().ToString("N"))
 $FlowsealZip = Join-Path $TempRoot "flowseal2.zip"
 $FlowsealExtract = Join-Path $TempRoot "flowseal2"
-$FlowsealUrl = "https://github.com/Flowseal/zapret-discord-youtube/releases/download/2.0.0-rc2/zapret-discord-youtube-2.0.0-rc2.zip"
-$FlowsealSha256 = "fcb3588a679413db96793e731cea8762bdd509e9991949dee552732b4228e3cc"
+$FlowsealUrl = "https://github.com/Flowseal/zapret-discord-youtube/releases/download/2.0.0/zapret-discord-youtube-2.0.0.zip"
+$FlowsealSha256 = "d684dd566ff286a4c4fc5615e06455058859f01e98142e2853468a9509ac3d70"
 $ZapretSourceCommit = "8dd17fcbcca405a50f497a6e2346ca263901d775"
 $ZapretSourceBase = "https://raw.githubusercontent.com/geliopat/zapret2-gui/$ZapretSourceCommit"
 
@@ -90,7 +90,7 @@ try {
     New-Item -ItemType Directory -Path $AssetDir -Force | Out-Null
     Get-ChildItem -Path $AssetDir -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
 
-    Get-PinnedArchive -Url $FlowsealUrl -Path $FlowsealZip -ExpectedSha256 $FlowsealSha256 -Label "Flowseal 2.0.0-rc2"
+    Get-PinnedArchive -Url $FlowsealUrl -Path $FlowsealZip -ExpectedSha256 $FlowsealSha256 -Label "Flowseal 2.0.0"
     Expand-Archive -Path $FlowsealZip -DestinationPath $FlowsealExtract -Force
 
     $FlowsealEngine = Get-ChildItem -Path $FlowsealExtract -Recurse -File -Filter "winws2.exe" | Select-Object -First 1
@@ -123,8 +123,10 @@ try {
     }
 
     $FlowsealProfileFiles = @(Get-ChildItem -LiteralPath $FlowsealRoot.FullName -File -Filter "general*.bat" | Sort-Object Name)
-    if ($FlowsealProfileFiles.Count -ne 26) {
-        throw "Expected 26 Flowseal 2 profiles, found $($FlowsealProfileFiles.Count)."
+    # 24, not 26: Flowseal 2.0.0 dropped `general (YouTube WS).bat` and
+    # `general (YouTube WS2).bat`, and the Helper catalog follows the archive.
+    if ($FlowsealProfileFiles.Count -ne 24) {
+        throw "Expected 24 Flowseal 2 profiles, found $($FlowsealProfileFiles.Count)."
     }
     $FlowsealProfileDir = Join-Path $AssetDir "strategies\flowseal2"
     New-Item -ItemType Directory -Path $FlowsealProfileDir -Force | Out-Null
@@ -202,7 +204,7 @@ try {
         }
     }
     $PackagedProfiles = @(Get-ChildItem -LiteralPath $FlowsealProfileDir -File -Filter "general*.bat")
-    if ($PackagedProfiles.Count -ne 26) { throw "Expected 26 packaged Flowseal 2 profiles, found $($PackagedProfiles.Count)." }
+    if ($PackagedProfiles.Count -ne 24) { throw "Expected 24 packaged Flowseal 2 profiles, found $($PackagedProfiles.Count)." }
     foreach ($Profile in $PackagedProfiles) {
         $ProfileText = Get-Content -LiteralPath $Profile.FullName -Raw
         foreach ($Match in [regex]::Matches($ProfileText, '%LUA%([^"\s^]+)')) {
@@ -224,7 +226,7 @@ try {
         $Hashes[$Relative] = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
     }
     $Hashes | ConvertTo-Json -Depth 3 | Set-Content -Path (Join-Path $AssetDir 'integrity.json') -Encoding utf8
-    Write-Host "Flowseal 2.0.0-rc2 and compatible supplemental strategies staged in $AssetDir"
+    Write-Host "Flowseal 2.0.0 and compatible supplemental strategies staged in $AssetDir"
 } finally {
     if (Test-Path $TempRoot) { Remove-Item -Path $TempRoot -Recurse -Force -ErrorAction SilentlyContinue }
 }
