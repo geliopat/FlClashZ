@@ -183,29 +183,25 @@ void main() {
   Future<void> openModalSheet(
     WidgetTester tester, {
     Widget? body,
-    bool glass = false,
   }) async {
     await tester.pumpWidget(
-      LiquidGlassScope(
-        enabled: glass,
-        child: TestApp(
-          wrapInProviderScope: true,
-          child: Builder(
-            builder: (context) => TextButton(
-              onPressed: () => showModalBottomSheet<void>(
-                context: context,
-                isScrollControlled: true,
-                builder: (_) => SheetProvider(
-                  type: SheetType.bottomSheet,
-                  child: CommonScaffold(
-                    title: 'title',
-                    searchState: AppBarSearchState(onSearch: queries.add),
-                    body: body ?? const SizedBox(height: 200),
-                  ),
+      TestApp(
+        wrapInProviderScope: true,
+        child: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              builder: (_) => SheetProvider(
+                type: SheetType.bottomSheet,
+                child: CommonScaffold(
+                  title: 'title',
+                  searchState: AppBarSearchState(onSearch: queries.add),
+                  body: body ?? const SizedBox(height: 200),
                 ),
               ),
-              child: const Text('open'),
             ),
+            child: const Text('open'),
           ),
         ),
       ),
@@ -252,7 +248,6 @@ void main() {
     final colorScheme = Theme.of(field).colorScheme;
     final dock = dockOf(tester);
 
-    expect(dock.glass, isNull);
     expect(
       dock.color,
       SurfaceLevel.floatingOf(colorScheme).colorOf(colorScheme),
@@ -273,14 +268,6 @@ void main() {
           .first,
     );
     expect(material.type, MaterialType.transparency);
-  });
-
-  testWidgets('a docked field stands on glass in place of its fill', (
-    tester,
-  ) async {
-    await openModalSheet(tester, glass: true);
-
-    expect(dockOf(tester).glass, isNotNull);
   });
 
   Future<void> openSnapSheet(WidgetTester tester) async {

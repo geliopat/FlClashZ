@@ -245,9 +245,16 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
 
       expect(tester.binding.hasScheduledFrame, isTrue);
+      // The field's own fade (the `fieldOpacity` drive wrapping the search
+      // GooSurface) is already fully out while the buttons keep morphing.
       expect(
         tester
-            .widget<LiquidGlassFade>(find.byType(LiquidGlassFade))
+            .widget<FadeTransition>(
+              find.ancestor(
+                of: find.byType(TextField),
+                matching: find.byType(FadeTransition),
+              ),
+            )
             .opacity
             .value,
         0,

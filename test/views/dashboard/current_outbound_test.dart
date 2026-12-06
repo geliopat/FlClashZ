@@ -684,18 +684,12 @@ void main() {
     Future<void> pumpCard(
       WidgetTester tester, {
       DashboardDensity density = DashboardDensity.standard,
-      bool glass = false,
     }) async {
       globalState.container = container;
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
-          child: TestApp(
-            child: LiquidGlassScope(
-              enabled: glass,
-              child: _card(density: density),
-            ),
-          ),
+          child: TestApp(child: _card(density: density)),
         ),
       );
       await tester.pump();
@@ -743,17 +737,11 @@ void main() {
       expect(find.byGlyph(AppGlyphs.wifiOff), findsOneWidget);
     });
 
-    testWidgets('swells under a press and on glass bends within its shape', (
-      tester,
-    ) async {
+    testWidgets('swells under a press', (tester) async {
       container = containerWith();
       container.read(runTimeProvider.notifier).value = 1;
-      await pumpCard(tester, glass: true);
+      await pumpCard(tester);
       await tester.pumpAndSettle();
-      final glass = tester.widget<LiquidGlass>(
-        find.descendant(of: startButton(), matching: find.byType(LiquidGlass)),
-      );
-      expect(glass.clipper, isNotNull);
 
       final press = find.descendant(
         of: startButton(),

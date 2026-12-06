@@ -5,7 +5,6 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/proxies/card.dart';
 import 'package:fl_clash/views/proxies/list.dart';
-import 'package:fl_clash/views/proxies/proxies.dart';
 import 'package:fl_clash/widgets/widgets.dart' hide ListHeader;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -213,18 +212,6 @@ void main() {
           cardSpacingOf(tester.element(headerOf('G1')), ViewMode.mobile),
     );
     expect(surfaceOf(tester, 'G0').shadows, isNull);
-  });
-
-  testWidgets('the bar of the proxies page is glass with glass on', (
-    tester,
-  ) async {
-    await pumpList(
-      tester,
-      list: const LiquidGlassScope(enabled: true, child: ProxiesView()),
-    );
-
-    expect(find.byType(ProxiesListView), findsOneWidget);
-    expect(find.byType(LiquidGlass), findsWidgets);
   });
 
   testWidgets('a header covers nothing at rest, so no square shows behind '

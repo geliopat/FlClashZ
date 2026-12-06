@@ -200,16 +200,15 @@ void main() {
     expect(bar.right - tester.getRect(group).right, appBarActionInset(false));
   });
 
-  testWidgets('on glass a group is one pane, and a lone button its own', (
-    tester,
-  ) async {
+  testWidgets('under a shared surface a group is one pane and the bar keeps '
+      'pressing without a fault', (tester) async {
     await _pumpBar(
       tester,
       view: _desktop,
       platform: TargetPlatform.android,
-      child: const LiquidGlassScope(
-        enabled: true,
-        child: CommonScaffold(
+      child: GooSurface(
+        color: Colors.white,
+        child: const CommonScaffold(
           title: 'Title',
           iconActions: [
             IconButtonData(glyph: AppGlyphs.sync, onPressed: _noop),
@@ -220,15 +219,15 @@ void main() {
       ),
     );
 
-    for (final button in [
-      find.byType(TonalButtonGroup),
-      find.byType(BackButton),
-    ]) {
-      expect(
-        find.descendant(of: button, matching: find.byType(LiquidGlass)),
-        findsOneWidget,
-      );
-    }
+    // Inside a GooSurface the group draws as a single goo pane, as
+    // TonalButtonGroup does when the surface above claims it.
+    expect(
+      find.descendant(
+        of: find.byType(TonalButtonGroup),
+        matching: find.byType(GooPane),
+      ),
+      findsOneWidget,
+    );
 
     final gesture = await tester.startGesture(
       tester.getCenter(find.byType(BackButton)),
