@@ -227,7 +227,16 @@ void main() {
     expect(glyphs[PageLabel.tools], AppGlyphs.settings);
     if (Platform.isWindows) {
       expect(glyphs[PageLabel.zapret], AppGlyphs.shieldOff);
-      expect(glyphs[PageLabel.zapretLogs], AppGlyphs.fileText);
+      // There is no second Zapret logs row any more: `81b460a4` ("ui: remove
+      // duplicate Zapret logs navigation entry", 2026-12-03, an ancestor of
+      // the `8533e34d` baseline) took it out of `Navigation.getItems`, and
+      // `shownPageLabelOf` names the journal for the label instead — asserted
+      // in `test/views/dns_navigation_test.dart:34`, so it is not repeated
+      // here. This file stopped compiling with the Liquid Glass removal and
+      // only loads again since `efa57107`, which is why run `47702564201`
+      // (step `Run FlClashZ UI regression tests`) is the first hosted evidence
+      // of the stale expectation.
+      expect(glyphs.containsKey(PageLabel.zapretLogs), isFalse);
       expect(glyphs[PageLabel.serviceJournal], AppGlyphs.clipboardList);
     }
   });
