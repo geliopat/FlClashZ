@@ -215,15 +215,27 @@ class CommonCard extends StatelessWidget {
     OutlinedBorder shape,
   ) {
     final appearance = MaterialAppearanceTheme.of(context)?.pane(AppearanceSurface.card);
-    if (appearance != null && !isError && !_filled && frosts) {
+    if (appearance != null && !isError && !_filled) {
+      if (frosts) {
+        return (
+          fill: Colors.transparent,
+          builder: (context, states, child) => LocalMaterialPane(
+            appearance: appearance,
+            color: background,
+            shape: shape,
+            child: child ?? const SizedBox.shrink(),
+          ),
+        );
+      }
+      // A group's row is still a card, so the card material setting answers
+      // for it too. It takes the sampled colour of the card pane instead of a
+      // pane of its own: rows sit side by side, and a pane per row would part
+      // the group into tiles, while a pane inside the surface the material
+      // already frosts is the retired behaviour. With no material configured
+      // this is the plain layer colour of the approved Stable 1.2.1 rollback.
       return (
-        fill: Colors.transparent,
-        builder: (context, states, child) => LocalMaterialPane(
-          appearance: appearance,
-          color: background,
-          shape: shape,
-          child: child ?? const SizedBox.shrink(),
-        ),
+        fill: governedFill(context, background, surface: AppearanceSurface.card),
+        builder: null,
       );
     }
     return (fill: background, builder: null);

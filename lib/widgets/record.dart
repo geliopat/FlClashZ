@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,7 +62,15 @@ class RecordListItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: CardSurface(
-        color: level.colorOf(context.colorScheme),
+        // A record card is a card: its fill follows the card material setting
+        // like every other card, sampled through the card pane instead of a
+        // pane of its own. With no material it keeps the plain layer colour of
+        // the approved Stable 1.2.1 rollback.
+        color: governedFill(
+          context,
+          level.colorOf(context.colorScheme),
+          surface: AppearanceSurface.card,
+        ),
         radius: AppRadius.xl,
         child: SurfaceScope(
           level: level,

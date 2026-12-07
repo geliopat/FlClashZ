@@ -9,6 +9,7 @@ import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/chip.dart';
 import 'package:fl_clash/ui/context.dart';
 import 'package:fl_clash/ui/input.dart';
+import 'package:fl_clash/ui/list.dart';
 import 'package:fl_clash/ui/segmented_control.dart';
 import 'package:fl_clash/ui/surface.dart';
 import 'package:fl_clash/views/dashboard/widgets/card.dart';
@@ -355,7 +356,10 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('settings groups and diagnostic records keep solid Stable 1.2.1 surfaces', (tester) async {
+  // Governance of the card-classified surfaces samples the card pane colour;
+  // it must never stack a pane or a backdrop filter inside the surface the
+  // window material already frosts, and the rows must stay tappable.
+  testWidgets('settings groups and diagnostic records never stack a material pane', (tester) async {
     var taps = 0;
     Widget app(MaterialAppearance appearance) => MaterialApp(
       theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
@@ -386,6 +390,71 @@ void main() {
       await tester.tap(find.text('Log record'));
     }
     expect(taps, 4);
+    expect(tester.takeException(), isNull);
+  });
+
+  // The classification the user supplied on 2026-12-07: the rows of a settings
+  // section and the record cards of a journal are cards, so the card material
+  // setting has to answer for them the way it answers for the dashboard cards.
+  // They take the sampled colour of the card pane, and with no material they
+  // keep the plain layer colour of the approved Stable 1.2.1 rollback.
+  testWidgets('card-classified row and record surfaces follow the card material', (tester) async {
+    final scheme = ColorScheme.fromSeed(seedColor: Colors.indigo);
+    final appearance = decodeMaterialAppearance({
+      'card': {'effect': 'mica', 'opacity': .65, 'blur': 10, 'tint': .5},
+    });
+
+    Widget app(MaterialAppearance? settings) => MaterialApp(
+      theme: ThemeData(
+        colorScheme: scheme,
+        extensions: [
+          if (settings != null) MaterialAppearanceTheme(settings),
+        ],
+      ),
+      home: Scaffold(
+        body: ListView(
+          children: [
+            generateSection(
+              items: const [ListItem(title: Text('Setting row'))],
+            ),
+            const RecordListItem(
+              header: Text('Log record'),
+              body: Text('Details'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    // The row card fill is the colour CommonCard paints into its button; the
+    // record fill is the colour its CardSurface resolves.
+    Color rowFill() => tester.widget<FilledButton>(
+      find.descendant(
+        of: find.byType(DecorationListItem),
+        matching: find.byType(FilledButton),
+      ).first,
+    ).style!.backgroundColor!.resolve({})!;
+    Color recordFill() => tester.widget<CardSurface>(
+      find.descendant(
+        of: find.byType(RecordListItem),
+        matching: find.byType(CardSurface),
+      ),
+    ).color;
+
+    await tester.pumpWidget(app(null));
+    await tester.pumpAndSettle();
+    final plainRow = rowFill();
+    final plainRecord = recordFill();
+    expect(plainRow, plainRecord, reason: 'both start on the same layer colour');
+
+    await tester.pumpWidget(app(appearance));
+    await tester.pumpAndSettle();
+    final expected = paneColor(plainRow, scheme, appearance.card!);
+    expect(expected, isNot(plainRow), reason: 'the test material must move the fill');
+    expect(rowFill(), expected, reason: 'the row card ignores the card material setting');
+    expect(recordFill(), expected, reason: 'the record card ignores the card material setting');
+    expect(find.byType(LocalMaterialPane), findsNothing,
+        reason: 'a governed row must not stack a pane inside the menu pane');
     expect(tester.takeException(), isNull);
   });
 
