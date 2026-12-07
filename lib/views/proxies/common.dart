@@ -39,7 +39,10 @@ double getItemHeight(
         measure.textHeight(AppTextStyle.footnote) +
         8 + 4;
   }
-  final speedHeight = showProxySpeedMetrics(layout, isWindows: system.isWindows)
+  // The loose card carries its speed in the name row's corner, next to the
+  // name, so no row of its own is reserved for it.
+  final speedHeight = showProxySpeedMetrics(layout, isWindows: system.isWindows) &&
+          proxyCardType != ProxyCardType.loose
       ? measure.textHeight(AppTextStyle.caption2) + 10 : 0.0;
   return speedHeight + (switch (proxyCardType) {
     ProxyCardType.loose =>

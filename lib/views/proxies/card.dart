@@ -63,29 +63,24 @@ class ProxyCard extends ConsumerWidget {
   Measure get measure => globalState.measure;
 
   Widget _buildProxyNameText(BuildContext context) {
-    if (type == ProxyCardType.compact ||
+    final singleLine = type == ProxyCardType.compact ||
         type == ProxyCardType.oneline ||
-        (system.isWindows && type == ProxyCardType.standard)) {
-      return SizedBox(
-        height: measure.textHeight(AppTextStyle.subheadline) * 1,
+        (system.isWindows && type == ProxyCardType.standard);
+    // A name too long for its slot is ellipsized, and the tooltip is the one
+    // place the full name can still be read.
+    return Tooltip(
+      message: proxy.name,
+      child: SizedBox(
+        height: measure.textHeight(AppTextStyle.subheadline) *
+            (singleLine ? 1 : 2),
         child: EmojiText(
           proxy.name,
-          maxLines: 1,
+          maxLines: singleLine ? 1 : 2,
           overflow: TextOverflow.ellipsis,
           style: AppTextStyle.subheadline.of(context),
         ),
-      );
-    } else {
-      return SizedBox(
-        height: measure.textHeight(AppTextStyle.subheadline) * 2,
-        child: EmojiText(
-          proxy.name,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: AppTextStyle.subheadline.of(context),
-        ),
-      );
-    }
+      ),
+    );
   }
 
   void _handleSelect(WidgetRef ref) {
@@ -173,7 +168,10 @@ class ProxyCard extends ConsumerWidget {
       ref.watch(proxiesStyleSettingProvider.select((state) => state.layout)),
       isWindows: system.isWindows,
     ) && (speedTestableProxy(proxy) || ref.watch(groupsProvider.select((groups) => groups.getGroup(proxy.name) != null)));
-    final hasMeasuredSpeed = windowsStandard && showSpeed &&
+    // The Windows standard card and the loose card carry the speed in the
+    // name row's corner; the other cards keep it on a row of its own below.
+    final speedOnNameRow = windowsStandard || isLoose;
+    final hasMeasuredSpeed = speedOnNameRow && showSpeed &&
         ref.watch(speedTestProvider.select(
           (state) => state.results.containsKey(proxy.name),
         ));
@@ -312,13 +310,33 @@ class ProxyCard extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           spacing: 4,
                           children: [
-                            Expanded(child: proxyNameText),
+                            Expanded(
+                              // The loose card splits its name row with the
+                              // speed corner like the Windows standard card
+                              // does; the other cards leave the name the whole
+                              // row.
+                              flex: isLoose && showSpeed ? 3 : 1,
+                              child: proxyNameText,
+                            ),
+                            if (isLoose && showSpeed)
+                              hasMeasuredSpeed
+                                  ? Flexible(
+                                      flex: 2,
+                                      child: _ProxySpeedText(
+                                        proxyName: proxy.name,
+                                        measuredOnly: true,
+                                      ),
+                                    )
+                                  // Before the first measurement the same
+                                  // corner holds the control that starts one,
+                                  // exactly like the standard card's.
+                                  : _SpeedTestAction(proxy: proxy),
                             ?badge,
                           ],
                         ),
                         const SizedBox(height: 8),
                         details,
-                        if (showSpeed) ...[
+                        if (showSpeed && !isLoose) ...[
                           const SizedBox(height: 6),
                           _ProxySpeedText(proxyName: proxy.name),
                         ],
@@ -385,12 +403,16 @@ class _ProxyDesc extends ConsumerWidget {
             ).select((state) => state.proxyName),
           )
         : proxy.name;
-    return EmojiText(
-      _describe(nodeName, isGroup: isGroup),
+    final description = _describe(nodeName, isGroup: isGroup);
+    // The description is ellipsized like the name, so it gets the same
+    // escape hatch: a tooltip carrying the full text.
+    final text = EmojiText(
+      description,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: style,
     );
+    return description.isEmpty ? text : Tooltip(message: description, child: text);
   }
 
   // A nested group reads as the host it resolves to, not its bare type, unless

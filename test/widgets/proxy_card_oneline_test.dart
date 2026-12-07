@@ -25,6 +25,11 @@ Finder speedAffordance() => find.byWidgetPredicate(
   (widget) => widget is GlyphIcon && widget.glyph == AppGlyphs.speed,
 );
 
+/// A tooltip carrying exactly the given message.
+Finder tooltipWith(String message) => find.byWidgetPredicate(
+  (widget) => widget is Tooltip && widget.message == message,
+);
+
 class _CardSpeedController extends SpeedTestController {
   @override
   SpeedTestState build() => const SpeedTestState();
@@ -123,10 +128,14 @@ void main() {
     expect(tester.takeException(), isNull);
   }, skip: !Platform.isWindows);
 
-  // The card redesign is scoped to the standard card. This walks the whole
-  // card enum so a shape change reaching another type cannot pass unnoticed.
-  testWidgets('only the standard card loses the check mark and lifts the '
-      'speed onto the name row', (tester) async {
+  // The speed corner and the name tooltip are no longer scoped to the
+  // standard card alone: the user's 2026-12-07 request moved the speed onto
+  // the name row of the loose card as well. This walks the whole card enum so
+  // a shape change reaching another type cannot pass unnoticed.
+  testWidgets('the standard card alone loses the check mark, while the '
+      'standard and loose cards lift the speed onto the name row', (
+    tester,
+  ) async {
     final container = ProviderContainer(
       overrides: [
         profilesProvider.overrideWith(TestProfiles.new),
@@ -177,10 +186,21 @@ void main() {
       final speed = find.textContaining('↓ 12.0');
       expect(delay, findsOneWidget, reason: reason);
       expect(speed, findsOneWidget, reason: reason);
+      // Every card offers the full name on hover, however long it is.
+      expect(tooltipWith(_pinned), findsOneWidget, reason: reason);
       final badge = find.byType(SelectionBadge);
       if (type == ProxyCardType.standard) {
         // The card tints and outlines the selection instead of marking it.
         expect(badge, findsNothing, reason: reason);
+        expect(
+          tester.getRect(speed).bottom,
+          lessThan(tester.getRect(delay).top),
+          reason: reason,
+        );
+      } else if (type == ProxyCardType.loose) {
+        // The loose card keeps its check mark but lifts the speed onto the
+        // name row like the standard card does.
+        expect(badge, findsOneWidget, reason: reason);
         expect(
           tester.getRect(speed).bottom,
           lessThan(tester.getRect(delay).top),
@@ -196,6 +216,56 @@ void main() {
       }
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('the description row offers its full text in a tooltip', (
+    tester,
+  ) async {
+    const description = 'A provider description far too long for one row';
+    final container = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        delayDataSourceProvider.overrideWithBuild(
+          (_, _) => {_testUrl: {_pinned: 123}},
+        ),
+        selectedProxyNameProvider('group').overrideWithValue(_pinned),
+      ],
+    );
+    addTearDown(container.dispose);
+    globalState.container = container;
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TestApp(
+          homeBuilder: (child) => Scaffold(body: child),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: Builder(
+              builder: (_) => SizedBox(
+                width: 320,
+                height: getItemHeight(ProxyCardType.standard),
+                child: const ProxyCard(
+                  groupName: 'group',
+                  testUrl: _testUrl,
+                  proxy: Proxy(
+                    name: _pinned,
+                    type: 'Shadowsocks',
+                    serverDescription: description,
+                  ),
+                  groupType: GroupType.Selector,
+                  type: ProxyCardType.standard,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // The name and the description each carry their own full text.
+    expect(tooltipWith(_pinned), findsOneWidget);
+    expect(tooltipWith(description), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a pinned one-line fallback card keeps the delay and the pin '
