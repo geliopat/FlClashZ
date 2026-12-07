@@ -393,7 +393,22 @@ class _CompactGroupRow extends ConsumerWidget {
     final balancer = terminal == GroupType.LoadBalance;
     final fixed = connected && name.isNotEmpty && terminal == null;
     final resolved = connected && (fixed || balancer);
-    final flag = fixed ? serverFlagCode(group, name, leaf) : null;
+    // The flag follows the exit address this row already resolves for its IP
+    // line, with the precedence the sibling cards use: the looked-up country
+    // first, the name's flag when the lookup has no answer. Scoped to a fixed
+    // pick - a load balancer has no permanent exit to show a country for (the
+    // card's own comment above) - and gated on [showIp], the same condition
+    // that paints the IP line, so a hidden IP or a stopped core never paints a
+    // country out of a cached lookup. The probe read stays unconditional to
+    // keep the subscription set stable across rebuilds; an unwatched or empty
+    // target reads back an empty entry, and the name flag then carries the row.
+    final exitIp = ref.watch(
+      outboundIpProbeProvider.select((s) => s.entryOf(name).value),
+    );
+    final flag = fixed
+        ? (exitCountryCode(showIp ? exitIp : null) ??
+            serverFlagCode(group, name, leaf))
+        : null;
     final delay = !resolved ? null : ref.watch(delayProvider(proxyName: group.name, testUrl: group.testUrl));
     final phase = !resolved ? null : ref.watch(delayTestPhaseProvider(proxyName: group.name, testUrl: group.testUrl));
     final canTest = resolved && phase == null;

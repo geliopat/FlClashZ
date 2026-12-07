@@ -201,6 +201,54 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('compact group flag takes the exit IP country first, the name second, and none for a balancer', (tester) async {
+    // A live, visible, unhidden row is what lets the looked-up country paint;
+    // runTimeProvider drives isStartProvider, the card's `running` gate.
+    container.listen(runTimeProvider, (_, _) {});
+    container.read(runTimeProvider.notifier).value = 1;
+    container.read(appSettingProvider.notifier).update(
+      (state) => state.copyWith(hideIp: false),
+    );
+    container.read(groupsProvider.notifier).value = [
+      // _CompactIps answers 'Node' with GB, so the country must come from the
+      // lookup even though the proxy's own description says Japan.
+      Group(
+        type: GroupType.Selector,
+        name: 'IPWins',
+        hidden: false,
+        now: 'Node',
+        testUrl: _testUrl,
+        all: [Proxy(name: 'Node', type: 'ss', serverDescription: '🇯🇵 Tokyo')],
+      ),
+      // Nothing answers 'Lonely', so the name's flag carries this row.
+      Group(
+        type: GroupType.Selector,
+        name: 'NameFallback',
+        hidden: false,
+        now: 'Lonely',
+        testUrl: _testUrl,
+        all: [Proxy(name: 'Lonely', type: 'ss', serverDescription: '🇫🇷 Paris')],
+      ),
+      // A balancer has no fixed leaf, so it shows no country at all.
+      const Group(name: 'Pool', type: GroupType.LoadBalance,
+        hidden: false, now: 'Never a fixed leaf', testUrl: _testUrl,
+        all: [Proxy(name: 'Never a fixed leaf', type: 'ss')]),
+    ];
+    await pumpCard(tester, density: DashboardDensity.mobile,
+      card: const CompactServerGroupsCard());
+
+    final flags = tester.widgetList<CountryFlag>(find.byType(CountryFlag)).toList();
+    // Only the two fixed groups carry a flag; the balancer falls back to a globe.
+    expect(flags, hasLength(2));
+    final countries = flags.map((flag) => flag.countryCode).toSet();
+    // The looked-up country wins over the name's flag...
+    expect(countries, contains('GB'));
+    expect(countries, isNot(contains('JP')));
+    // ...and the name's flag carries the row when the lookup has no answer.
+    expect(countries, contains('FR'));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('compact group actions keep Stable 1.2.1 button appearance', (tester) async {
     container.read(groupsProvider.notifier).value = [
       _group('Auto', ['HK-01'], now: 'HK-01'),
