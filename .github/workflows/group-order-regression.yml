@@ -1758,6 +1758,11 @@ jobs:
           # either; whole file, it belongs to the menu item it proves.
           flutter test --timeout 2m test/widgets/page_switch_frame_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # The DNS key drift gate had no push gate at all, and an engine
+          # update once added a key the model never learned without anything
+          # on a push noticing.
+          flutter test --timeout 2m test/models/dns_override_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   dashboard-adaptive-regressions:
     if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[dashboard-adaptive]') }}

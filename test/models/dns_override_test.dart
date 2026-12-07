@@ -82,6 +82,7 @@ void main() {
       expect(stringsOf('NameServer'), isNot(defaultDns.nameserver));
       expect(body, isNot(contains('Listen:')));
       expect(body, isNot(contains('FakeIPRange6:')));
+      expect(body, isNot(contains('FakeIPDisableMapping:')));
       expect(
         defaultDns.overrideJson({
           DnsOverrideKey.listen,
@@ -307,6 +308,7 @@ fallback-filter:
 ipv6-timeout: 300
 cache-algorithm: arc
 fake-ip-filter-mode: whitelist
+fake-ip-disable-mapping: true
 direct-nameserver-follow-policy: true
 proxy-server-nameserver-policy:
   node.example: [1.1.1.1, 8.8.8.8]
@@ -315,6 +317,7 @@ proxy-server-nameserver-policy:
       expect(result.dns.ipv6Timeout, 300);
       expect(result.dns.cacheAlgorithm, DnsCacheAlgorithm.arc);
       expect(result.dns.fakeIpFilterMode, FakeIpFilterMode.whitelist);
+      expect(result.dns.fakeIpDisableMapping, isTrue);
       expect(result.dns.directNameserverFollowPolicy, isTrue);
       expect(result.dns.proxyServerNameserverPolicy, {
         'node.example': '1.1.1.1, 8.8.8.8',

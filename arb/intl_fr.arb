@@ -309,6 +309,7 @@
   "fakeipFilterMode": "Mode du filtre Fake-IP",
   "fakeipFilterModeDesc": "En mode filtre Fake-IP, la liste noire exclut les correspondances, la liste blanche ne falsifie que les correspondances, et « rule » les traite comme des règles.",
   "fakeipTtl": "TTL Fake-IP",
+  "fakeipDisableMapping": "Désactiver le mappage Fake-IP",
   "reset": "Réinitialiser",
   "actionView": "Afficher/Masquer",
   "actionStart": "Démarrer/Arrêter",

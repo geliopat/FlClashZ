@@ -309,6 +309,7 @@
   "fakeipFilterMode": "Fake-IPフィルターモード",
   "fakeipFilterModeDesc": "Fake-IP フィルターモードでは、blacklist は一致を除外、whitelist は一致のみ、rule はルールで判定します。",
   "fakeipTtl": "Fake-IP TTL",
+  "fakeipDisableMapping": "Fake-IP マッピングの無効化",
   "reset": "リセット",
   "actionView": "表示/非表示",
   "actionStart": "開始/停止",

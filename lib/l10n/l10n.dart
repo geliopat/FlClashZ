@@ -2471,6 +2471,16 @@ class AppLocalizations {
     return Intl.message('Fake-IP TTL', name: 'fakeipTtl', desc: '', args: []);
   }
 
+  /// `Fake-IP Disable Mapping`
+  String get fakeipDisableMapping {
+    return Intl.message(
+      'Fake-IP Disable Mapping',
+      name: 'fakeipDisableMapping',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Reset`
   String get reset {
     return Intl.message('Reset', name: 'reset', desc: '', args: []);
