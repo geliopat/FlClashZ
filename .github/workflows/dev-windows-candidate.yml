@@ -59,7 +59,7 @@ jobs:
     timeout-minutes: 90
     env:
       FLCLASHZ_UPDATE_PUBLIC_KEY: ${{ needs.public-key.outputs.key }}
-      CORE_SHA: '011696b9b9d13bf6eda352036859f63fb81d7558aecd2ef21b67bd0e8c607563'
+      CORE_SHA: '96b984f7834867c6cfd1787ad500cc66b8b08462eab5fc736a3cb16f0b99f18c'
       CARGO_INCREMENTAL: '0'
     steps:
       - uses: actions/checkout@v5
@@ -68,7 +68,7 @@ jobs:
           persist-credentials: false
           submodules: true
 
-      - name: Confirm exact Dev source and stage pinned Z6
+      - name: Confirm exact Dev source and stage pinned z.7
         shell: pwsh
         run: |
           if ((git rev-parse HEAD).Trim() -cne $env:GITHUB_SHA) { throw 'Unexpected source SHA' }
@@ -86,7 +86,7 @@ jobs:
           $nl = if ($entry.Value.Contains("`r`n")) { "`r`n" } else { "`n" }
           $updated = $yaml.Remove($entry.Index, $entry.Length).Insert($entry.Index, $entry.Value + $nl + "      prebuilt_windows_core_sha256: '$env:CORE_SHA'")
           [IO.File]::WriteAllText($path, $updated, [Text.UTF8Encoding]::new($false))
-          "Source: $env:GITHUB_SHA; bundled Z6: $env:CORE_SHA" >> $env:GITHUB_STEP_SUMMARY
+          "Source: $env:GITHUB_SHA; bundled z.7: $env:CORE_SHA" >> $env:GITHUB_STEP_SUMMARY
 
       - name: Setup Rust toolchain for Helper and native client
         uses: dtolnay/rust-toolchain@stable
@@ -116,7 +116,7 @@ jobs:
             if ($LASTEXITCODE -ne 0 -or !(Test-Path $iscc)) { throw 'Inno Setup 6 is unavailable' }
           }
 
-      - name: Build Windows Dev client and installer using prebuilt Z6
+      - name: Build Windows Dev client and installer using prebuilt z.7
         shell: pwsh
         run: |
           dart setup.dart windows --env dev --arch amd64 --targets zip,exe -v
@@ -137,7 +137,7 @@ jobs:
           $bundle = Join-Path $env:RUNNER_TEMP 'flclashz-dev-portable'
           Expand-Archive -LiteralPath $zip -DestinationPath $bundle -Force
           $core = Join-Path $bundle 'FlClashCore.exe'
-          if ((Get-FileHash -LiteralPath $core -Algorithm SHA256).Hash -ine $env:CORE_SHA) { throw 'Packaged core differs from Z6' }
+          if ((Get-FileHash -LiteralPath $core -Algorithm SHA256).Hash -ine $env:CORE_SHA) { throw 'Packaged core differs from z.7' }
           $manifest = Get-Content -LiteralPath (Join-Path $bundle 'manifest.json') -Raw | ConvertFrom-Json
           if ($manifest.coreSha256 -cne $env:CORE_SHA) { throw 'Bundled manifest does not match pinned core' }
           $app = Join-Path $bundle 'FlClashZ.exe'
