@@ -13,15 +13,15 @@ concurrency:
 
 env:
   TAG: v1.4.0-dev
-  CANDIDATE_SHA: '38cfd7b27a90c17d42132a16b263b084afa50716'
-  CANDIDATE_RUN: '47552788031'
-  CANDIDATE_ARTIFACT: '15946369188'
-  CANDIDATE_DIGEST: 'cc51d1fb26453658906ec88a3b831d4f3ad77edf07fbebcf3c04c25a9ca15c92'
-  PREFLIGHT_RUN: '47554470946'
-  PREFLIGHT_SHA: 'e1f08b7870c53db4b7d31925827ca47335188a6d'
-  MANIFEST_ARTIFACT: '15946948386'
-  MANIFEST_DIGEST: 'ef941f57c6ed51784f79dcd4479a8899a4ff72cf3c43b6b0a2262278abb7aff7'
-  CORE_SHA: '011696b9b9d13bf6eda352036859f63fb81d7558aecd2ef21b67bd0e8c607563'
+  CANDIDATE_SHA: '544ce84f0a0b0e785a2d717914b64c65795e3476'
+  CANDIDATE_RUN: '47901240949'
+  CANDIDATE_ARTIFACT: '16097965254'
+  CANDIDATE_DIGEST: '5695b0224ddc473a81e7ea3f831e4d997ce605c7f54e9467746255f9e5baa42d'
+  PREFLIGHT_RUN: '47904077637'
+  PREFLIGHT_SHA: '8713ca8586f12f7a97847e35893959167c8bab77'
+  MANIFEST_ARTIFACT: '16096783437'
+  MANIFEST_DIGEST: '7eea1f4ae249c12b87bdc90944e08d36cf73114c3b512994afe772faef7337b0'
+  CORE_SHA: '96b984f7834867c6cfd1787ad500cc66b8b08462eab5fc736a3cb16f0b99f18c'
   UPDATE_PIN: '+TapdmU2HmgjH7pUORc89ZJXUlhFQGHwuXEYIhg5wjk='
 
 jobs:
@@ -100,7 +100,7 @@ jobs:
           unzip -q "$RUNNER_TEMP/manifest.zip" -d signed
           test -s signed/manifest.json
           cp signed/manifest.json dist/manifest.json
-      - name: Independently verify signed assets and unchanged Z6
+      - name: Independently verify signed assets and the pinned z.7 core
         shell: bash
         run: |
           set -euo pipefail
@@ -158,34 +158,32 @@ jobs:
             test "$code" = 404 || { echo "::error::Refusing publication: $endpoint returned $code"; exit 1; }
           done
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
-          ## FlClashZ 1.3.2-dev — предварительная версия
+          ## FlClashZ 1.4.0-dev — предварительная версия
 
           Сборка для ручной проверки Windows. Не является Stable-релизом.
 
-          - Интеграция применимых изменений upstream 0.5.10.
-          - Flowseal 2.0.0; сохранение пользовательских списков при обновлении.
-          - Исправлены запуск Helper и обновление при занятом WinDivert64.sys.
-          - Обновления интерфейса, материалов, настроек и управления провайдером.
-          - Используется неизменённое ядро Z6 из Stable 1.2.1.
-          - Windows CI: сборка, запуск, установка, обновление и удаление пройдены.
+          - Новое ядро z.7 вместо Z6 из Stable 1.2.1: движок собран из mihomo fa3e0d51, опубликован как core flclashz-core-v1.19.34-z.7.
+          - Killswitch: переключатель в захвате сети; TUN-only блокировка через Helper — WFP-правило, согласуется при старте службы и включается только пока поднят TUN.
+          - Переработка карточек прокси: три композиции и три плотности; галочка убрана всюду, скорость остаётся на строке имени обычной карточки, подсказки только по наведению.
+          - DNS-ключ fake-ip-disable-mapping из движка z.7 — в модели DNS, редакторе и всех семи локалях.
+          - Flowseal 2: переход с 2.0.0-rc2 на 2.0.0 final; два YouTube WS-профиля убраны вместе с upstream-архивом 2.0.0 (решение принято 2026-12-07).
+          - Журнал служб: значимые события Helper под компонентом Helper, мёртвая вкладка отладки убрана, stderr движка свёрнут под ошибки.
+          - Переименования: диагностика и её страница — «Состояние»; страницы прокси и профилей — «Серверы» и «Подписки».
           - Манифест обновления подписан Ed25519; SHA-256 файлов проверены.
           - EXE не имеют подписи Authenticode, как в существующем Stable.
-          - Ручная проверка автозапуска VPN, материалов, интерфейса и работы после перезагрузки ещё необходима.
+          - Ручная проверка на Windows ещё необходима.
 
           What this build carries in addition to the previous Dev build:
-          - The Proxies list is sorted by one control on its own page, covering all three orders the visible list has.
-          - One shared action row on the record pages: search, refresh, clear, open log folder. The Latest requests tab gained its first row control, refresh only.
-          - Release channel choice: As installed, Stable, Dev. Switching replaces the same Windows install in place and may install the other channel's newest release, older or newer.
-          - Provider config order: proxy groups keep the declared proxy-groups order; servers keep the declared sequence inside the rank buckets.
-          - Diagnostics page without tabs, direct toolbar actions, Zapret logs only in the Service Journal, outcomes shown as marks.
-          - The Closed connections tab is retired; About shows version identity with component pills.
-          - The left menu keeps its own destination rows while statistics are shown; one icon style and one row material across menus.
-          - TUN dns-mode follows the subscription and stays overridable.
-          - Still open for a manual Windows pass, and not claimed by this build: materials and acrylic rendering plus the performance samples (items 35, 36, 58, 61), sidebar row geometry (124, 125), the Mica defect after unexpected shutdown (128), the sheet half of item 162, and the icon-style judgement (175).
+          - The engine is the published z.7 core, built from mihomo fa3e0d51, replacing the unchanged Z6 this client carried since Stable 1.2.1.
+          - A client killswitch: a Helper-backed toggle in the network takeover that reads the live rule state and re-reports every TUN transition, enforced as a TUN-only WFP block rule reconciled at service start and armed only while TUN is up.
+          - The proxy cards are reworked into three compositions and three densities; the check mark is gone everywhere, speed stays on the normal card's name row only, and tooltips are hover-only so they stop winning the gesture arena against the card's long-press menu.
+          - The DNS model, the editor and all seven locales name the fake-ip-disable-mapping key the z.7 engine added.
+          - Flowseal 2 moves from 2.0.0-rc2 to the 2.0.0 final; the two YouTube WebSocket profiles the 2.0.0 archive dropped are gone from the Helper catalog.
+          - The service journal surfaces the Helper significant events under a Helper component so they survive a restart, drops the dead debug tab and folds the engine stderr under errors.
+          - The diagnostics block and its page are renamed to state (Состояние), and the proxies and profiles pages are renamed to servers and subscriptions.
 
-          Candidate: 38cfd7b27a90c17d42132a16b263b084afa50716
-          CI: 47552788031; manifest preflight: 47554470946 (manifest job green, the Authenticode refusal is kept as the standing unsigned-PE policy).
-          The bullets above are English only: the Russian notes pass for them is still pending.
+          Candidate: 544ce84f0a0b0e785a2d717914b64c65795e3476
+          CI: 47901240949; manifest preflight: 47904077637 (manifest job green, the Authenticode refusal is kept as the standing unsigned-PE policy).
           NOTES
           # Direct API calls instead of `gh release create`: that command lists every
           # release first, and listing is exactly the call the five v1.3.1-dev attempts
