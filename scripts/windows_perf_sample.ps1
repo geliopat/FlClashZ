@@ -1,8 +1,10 @@
-# Run in a dedicated Windows test VM. No processes are started or stopped.
+# Run in a dedicated Windows test VM. With -Launch the script starts the GUI
+# itself, so the sampled PID is bound to the hashed executable by construction;
+# otherwise no processes are started or stopped.
 param(
   [Parameter(Mandatory)][ValidatePattern('^v?[0-9]+\.[0-9]+\.[0-9]+(-dev)?$')] [string]$Version,
   [Parameter(Mandatory)][ValidatePattern('^[0-9a-fA-F]{40}$')] [string]$Commit,
-  [Parameter(Mandatory)][int]$GuiPid,
+  [int]$GuiPid,
   [Parameter(Mandatory)][string]$Scenario,
   [Parameter(Mandatory)][string]$Output,
   [string]$WorkloadId = '',
@@ -15,9 +17,28 @@ param(
   # and every row says the link is unverified rather than pretending it was
   # checked through the process.
   [string]$BundleDir = '',
-  [int[]]$IncludePids = @()
+  [int[]]$IncludePids = @(),
+  # Start the GUI from -BundleDir and sample the process this script created:
+  # the PID-to-executable link is proven by construction, not read through the
+  # process. The launched process is stopped when sampling ends.
+  [switch]$Launch
 )
 $ErrorActionPreference = 'Stop'
+# Numbers must not depend on the shell locale: a ru-RU reader turns 3.8141 into
+# 3,8141 and every downstream parser has to guess. Invariant from the first row.
+[System.Threading.Thread]::CurrentThread.CurrentCulture = [System.Globalization.CultureInfo]::InvariantCulture
+if (!$Launch -and $GuiPid -le 0) {
+  throw '-GuiPid is required unless -Launch starts the GUI itself'
+}
+$launched = $null
+if ($Launch) {
+  if (!$BundleDir) { throw '-Launch needs -BundleDir naming the install directory' }
+  $bundleRoot = (Resolve-Path -LiteralPath $BundleDir).Path
+  $launchPath = Join-Path $bundleRoot 'FlClashZ.exe'
+  if (!(Test-Path -LiteralPath $launchPath -PathType Leaf)) { throw "No FlClashZ.exe under $bundleRoot" }
+  $launched = Start-Process -FilePath $launchPath -PassThru
+  $GuiPid = $launched.Id
+}
 $gui = Get-Process -Id $GuiPid
 if ($gui.ProcessName -ne 'FlClashZ') { throw 'Select the exact FlClashZ GUI PID' }
 $pathVerified = [bool]$gui.Path
@@ -93,6 +114,11 @@ while ($clock.Elapsed.TotalSeconds -lt $Seconds) {
   if ($remainingMs -gt 0) { Start-Sleep -Milliseconds ([int][Math]::Min($IntervalMs, $remainingMs)) }
 }
 $clock.Stop()
+if ($launched) {
+  # The process this script started is done; leave nothing of it behind. If a
+  # check below throws, the launched GUI is already gone with it.
+  Stop-Process -Id $launched.Id -Force -ErrorAction SilentlyContinue
+}
 if (@($rows | Where-Object { $_.component -eq 'GUI' -and $null -ne $_.cpuPercentOfMachine }).Count -lt 1) { throw 'No comparable GUI CPU intervals' }
 if ((Get-FileHash -LiteralPath $guiPath -Algorithm SHA256).Hash -ne $hash) { throw 'GUI executable changed during sampling' }
 $rows | Export-Csv -LiteralPath $Output -NoTypeInformation -Encoding UTF8
@@ -102,6 +128,7 @@ $cpuInfo = Get-CimInstance Win32_Processor
   version=$Version;commit=$Commit;scenario=$Scenario;guiSha256=$hash;workloadId=$WorkloadId
   fileVersion=$versionInfo.FileVersion;productVersion=$versionInfo.ProductVersion
   bundle=$bundle;guiPath=$guiPath;processPathVerified=$pathVerified;sampledPids=$targets
+  pidBinding=$(if ($launched) { 'launched-by-script' } elseif ($pathVerified) { 'process-path' } else { 'bundle-dir' })
   os=$os.Caption;osBuild=$os.BuildNumber;cpu=@($cpuInfo.Name);logicalProcessors=$cpuCount
   memoryBytes=[long]$os.TotalVisibleMemorySize * 1024
   durationSeconds=$Seconds;actualDurationSeconds=[Math]::Round($clock.Elapsed.TotalSeconds,3);intervalMs=$IntervalMs

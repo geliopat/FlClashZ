@@ -1910,7 +1910,11 @@ jobs:
             'test/widgets/popup_test.dart',
             'test/providers/window_material_test.dart',
             'test/views/diagnostics_view_test.dart',
-            'test/views/access_test.dart'
+            'test/views/access_test.dart',
+            'test/views/about_test.dart',
+            'test/common/build_identity_test.dart',
+            'test/widgets/option_rows_naming_test.dart',
+            'test/l10n/localization_contract_test.dart'
           )
           foreach ($test in $tests) {
             flutter test --timeout 2m $test

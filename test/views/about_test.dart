@@ -204,6 +204,7 @@ void main() {
     // Both the fill and the ink are read back out of the widget tree, so this
     // measures the actual pairing rather than a palette guess: each pill's text
     // has to clear WCAG AA against the surface the pill paints behind it.
+    final fills = <String, Color>{};
     for (final label in [
       'GPL-3.0',
       'Flowseal 2: ${installedZapretComponents['Flowseal 2']}',
@@ -216,12 +217,35 @@ void main() {
           matching: find.byType(ButtonMaterialSurface),
         ),
       );
+      fills[label] = surface.color;
       expect(
         foregroundContrast(text.style!.color!, surface.color),
         greaterThanOrEqualTo(4.5),
         reason: label,
       );
     }
+    // The version pill stands with the licence and component pills beside it:
+    // one neutral fill for the whole hero row, so no pill resolves its ink
+    // against a fill the page never paints.
+    expect(fills.values.toSet(), hasLength(1), reason: '$fills');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the hero shows the installed core digest once recorded', (
+    tester,
+  ) async {
+    // The startup identity record lands in globalState; the About page must
+    // tie the installation to the release by showing the core digest.
+    globalState.buildIdentity = BuildIdentity(
+      appVersion: '1.2.3',
+      buildNumber: '7',
+      guiSha256: 'a' * 64,
+      coreSha256: 'b' * 64,
+    );
+    addTearDown(() => globalState.buildIdentity = null);
+    await pump(tester);
+
+    expect(find.text('Core sha256: ${'b' * 64}'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

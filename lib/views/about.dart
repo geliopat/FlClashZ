@@ -208,6 +208,9 @@ class _AboutHero extends ConsumerWidget {
             ? (ru ? ' · ревизия неизвестна' : ' · revision unknown')
             : bundled ? (ru ? ' · встроенное' : ' · bundled') : '';
     final raised = context.raisedSurfaceLevel.colorOf(colorScheme);
+    // The core digest ties this installation to the release it came from.
+    // It appears once the startup hashes land; the log carries the same line.
+    final buildIdentity = globalState.buildIdentity;
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
       child: Column(
@@ -233,19 +236,24 @@ class _AboutHero extends ConsumerWidget {
             runSpacing: 8,
             alignment: WrapAlignment.center,
             children: [
+              // The version and core pills carry the same neutral fill and
+              // ink as the licence and component pills beside them: the
+              // accent pairing resolved its ink against the flat accent fill,
+              // while a live material setting leaves the pill unpainted, so
+              // dark accent ink vanished into the dark page.
               _Pill(
                 label: 'FlClashZ v${globalState.packageInfo.displayVersion}',
                 url: 'https://github.com/$repository',
-                color: colorScheme.primary,
-                foregroundColor: colorScheme.onPrimary,
+                color: raised,
+                foregroundColor: colorScheme.onSurfaceVariant,
               ),
               _Pill(
                 label: 'FlClashZ Core'
                     '${coreRevision == null ? '' : ' ${coreRevision.value}'}'
                     '$coreStatus',
                 url: 'https://github.com/geliopat/Clash.Meta/releases',
-                color: colorScheme.primary,
-                foregroundColor: colorScheme.onPrimary,
+                color: raised,
+                foregroundColor: colorScheme.onSurfaceVariant,
               ),
               _Pill(
                 label: 'GPL-3.0',
@@ -255,6 +263,18 @@ class _AboutHero extends ConsumerWidget {
               ),
             ],
           ),
+          if (buildIdentity != null && buildIdentity.coreSha256.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: SelectableText(
+                '${appLocalizations.aboutCoreSha256}: '
+                '${buildIdentity.coreSha256}',
+                textAlign: TextAlign.center,
+                style: AppTextStyle.caption1
+                    .of(context)
+                    .copyWith(color: colorScheme.onSurfaceVariant),
+              ),
+            ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,

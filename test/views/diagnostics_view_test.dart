@@ -94,8 +94,8 @@ void main() {
     // The service controls are full rows in the list above the results, not
     // compact toolbar icons, and they keep one label per control.
     final listControls = [
-      'Watchdog Mihomo',
-      'Watchdog Zapret',
+      'Auto-restart Mihomo',
+      'Auto-restart Zapret',
       'Reinstall Helper',
       'Save diagnostic report',
     ];
@@ -263,7 +263,7 @@ void main() {
     // The state lives in a switch on the right of the row, as on every other
     // state row in the app, and no longer in a leading glyph that only a tap
     // would have explained.
-    for (final name in ['Watchdog Mihomo', 'Watchdog Zapret']) {
+    for (final name in ['Auto-restart Mihomo', 'Auto-restart Zapret']) {
       expect(rowOf(name), findsOneWidget);
       expect(switchOf(name), findsOneWidget, reason: '$name carries no switch');
       final control = tester.widget<CommonSwitch>(switchOf(name));
@@ -277,7 +277,7 @@ void main() {
 
     // The Mihomo switch writes the preference it stands for.
     expect(container.read(mihomoWatchdogProvider), isFalse);
-    await tester.tap(switchOf('Watchdog Mihomo'));
+    await tester.tap(switchOf('Auto-restart Mihomo'));
     await tester.pumpAndSettle();
     expect(container.read(mihomoWatchdogProvider), isTrue);
 

@@ -1,0 +1,46 @@
+import 'dart:ui' show Locale;
+
+import 'package:fl_clash/l10n/l10n.dart';
+import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/views/config/additional_mihomo_settings.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Gate for the option-row naming rule: every option carries a plain-language
+/// name, a description as the smaller second line, and the setting's own
+/// identifier in parentheses at the end of that line. The enumeration is the
+/// canonical destination map — the same one the editors filter by — so a key
+/// cannot gain a home without being named here.
+void main() {
+  test('every relocated option row carries name, description and identifier',
+      () async {
+    final l = await AppLocalizations.delegate.load(const Locale('en'));
+
+    // The enumeration itself: the canonical map of every relocated field.
+    expect(additionalMihomoDestinations, hasLength(15));
+
+    for (final entry in additionalMihomoDestinations.entries) {
+      final path = entry.key;
+      final editor = AdditionalMihomoEditor(
+        profileId: 0,
+        destination: entry.value,
+      );
+
+      // The name is a catalogued plain-language string, never the raw path.
+      final title = editor.title(path, l);
+      expect(title, isNotEmpty, reason: '$path has no name');
+      expect(title, isNot(path), reason: '$path has no plain-language name');
+
+      // The second line is a catalogued description, never the raw path.
+      final description = editor.description(path, l);
+      expect(description, isNotEmpty, reason: '$path has no description');
+      expect(description, isNot(path),
+          reason: '$path has no catalogued description');
+
+      // The identifier is the setting's own YAML path, in parentheses, and
+      // the composed line the row paints ends with it.
+      expect(editor.identifierOf(path), '($path)');
+      final line = '$description ${editor.identifierOf(path)}';
+      expect(line, endsWith('($path)'), reason: '$path identifier misplaced');
+    }
+  });
+}

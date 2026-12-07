@@ -1,5 +1,6 @@
 export 'app_localizations.dart';
 export 'app_ports.dart';
+export 'build_identity.dart';
 export 'changelog.dart';
 export 'channel_import.dart';
 export 'desktop_channel.dart';

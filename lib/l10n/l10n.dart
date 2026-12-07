@@ -473,7 +473,7 @@ class AppLocalizations {
 
   String get forkExportTodayLogs => Intl.message("Export today's logs (ZIP)", name: 'forkExportTodayLogs', desc: '', args: []);
 
-  String get forkCrashHistory => Intl.message('Crash and watchdog history', name: 'forkCrashHistory', desc: '', args: []);
+  String get forkCrashHistory => Intl.message('Crash and recovery history', name: 'forkCrashHistory', desc: '', args: []);
 
   String get forkEvents => Intl.message('Events', name: 'forkEvents', desc: '', args: []);
 
@@ -755,6 +755,8 @@ class AppLocalizations {
   String get forkReinstallHelperHint => Intl.message('The service will be replaced with the version in the current FlClashZ folder. Helper will stop Mihomo Core and Zapret during reinstallation; VPN and bypass will be temporarily interrupted. Start them again after the update. Do not move or delete the FlClashZ folder after reinstalling the service.', name: 'forkReinstallHelperHint', desc: '', args: []);
   String get forkHelperReinstalled => Intl.message('Helper service reinstalled. Zapret2 catalog loaded.', name: 'forkHelperReinstalled', desc: '', args: []);
   String get forkWatchdogHint => Intl.message('Helper restores the process, up to three attempts', name: 'forkWatchdogHint', desc: '', args: []);
+  String get autoRestartMihomo => Intl.message('Auto-restart Mihomo', name: 'autoRestartMihomo', desc: '', args: []);
+  String get autoRestartZapret => Intl.message('Auto-restart Zapret', name: 'autoRestartZapret', desc: '', args: []);
   String get forkStartWithMihomo => Intl.message('Start Zapret with Mihomo', name: 'forkStartWithMihomo', desc: '', args: []);
   String get forkStopWithMihomo => Intl.message('Zapret also stops when Mihomo stops', name: 'forkStopWithMihomo', desc: '', args: []);
   String get forkReinstallHelperDesc => Intl.message('Update the shared Mihomo and Zapret service from the current FlClashZ folder', name: 'forkReinstallHelperDesc', desc: '', args: []);
@@ -1121,6 +1123,9 @@ class AppLocalizations {
   /// `About`
   String get about {
     return Intl.message('About', name: 'about', desc: '', args: []);
+  }
+  String get aboutCoreSha256 {
+    return Intl.message('Core sha256', name: 'aboutCoreSha256', desc: '', args: []);
   }
 
   /// `English`

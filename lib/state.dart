@@ -47,6 +47,11 @@ class GlobalState {
   /// The running core's version once asked, else the one the build was made with.
   String coreVersion = '';
 
+  /// The installed build's identity, recorded once at startup off the boot
+  /// path; null until the digests land. The About page reads it, and the
+  /// application log carries the same line.
+  BuildIdentity? buildIdentity;
+
   String get ua => packageInfo.uaWith(
     coreVersion.isNotEmpty ? coreVersion : coreVersionDefine,
     tv: system.isTV,

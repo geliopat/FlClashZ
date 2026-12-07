@@ -98,6 +98,29 @@ class Bootstrap {
     );
   }
 
+  /// Records the installed build's identity once: the GUI and core digests
+  /// go to the application log as a single line, and the About page reads
+  /// them back from [GlobalState.buildIdentity]. A failure here is logged
+  /// and never blocks startup.
+  Future<void> _recordBuildIdentity() async {
+    try {
+      final packageInfo = globalState.packageInfo;
+      final identity = await computeBuildIdentity(
+        appVersion: packageInfo.displayVersion,
+        buildNumber: packageInfo.buildNumber,
+        guiPath: Platform.resolvedExecutable,
+        corePath: appPath.corePath,
+      );
+      globalState.buildIdentity = identity;
+      commonPrint.log(identity.toLogLine());
+    } catch (error, stack) {
+      commonPrint.log(
+        'build identity ===> ${compactError(error)}, $stack',
+        logLevel: LogLevel.warning,
+      );
+    }
+  }
+
   Future<ProviderContainer> _initData(
     int version,
     DynamicColorSeeds dynamicColor,
@@ -109,6 +132,9 @@ class Bootstrap {
       abandon: abandonStableImport,
     );
     globalState.packageInfo = await PackageInfo.fromPlatform();
+    // Off the boot path: the digests land in the application log and in
+    // globalState.buildIdentity, and a slow hash never delays the first frame.
+    unawaited(_recordBuildIdentity());
     var config = await migration.run();
     _bootDecision = await preferences.isInit
         ? await bootGuard.evaluate(profileId: config.currentProfileId)

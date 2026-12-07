@@ -154,7 +154,7 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
             items: [
               ListItem.toggle(
                 leading: const GlyphIcon(AppGlyphs.heartPulse),
-                title: const Text('Watchdog Mihomo'),
+                title: Text(l.autoRestartMihomo),
                 value: mihomoWatchdog,
                 onChanged: ref
                     .read(mihomoWatchdogProvider.notifier)
@@ -162,7 +162,7 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
               ),
               ListItem.toggle(
                 leading: const GlyphIcon(AppGlyphs.heartPulse),
-                title: const Text('Watchdog Zapret'),
+                title: Text(l.autoRestartZapret),
                 value: zapret.watchdog,
                 onChanged: zapret.busy
                     ? null
