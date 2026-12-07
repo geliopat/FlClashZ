@@ -109,7 +109,7 @@ Map<String, dynamic> _$TrackerInfoToJson(_TrackerInfo instance) =>
       'downloadSpeed': instance.downloadSpeed,
       'uploadSpeed': instance.uploadSpeed,
       'closedAt': instance.closedAt?.toIso8601String(),
-      'failure': instance.failure,
+      'failure': RequestFailure.encodeFailure(instance.failure),
     };
 
 _Log _$LogFromJson(Map<String, dynamic> json) => _Log(

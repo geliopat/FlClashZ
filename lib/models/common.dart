@@ -118,6 +118,13 @@ class RequestFailure {
 
   Map<String, dynamic> toJson() => {'kind': kind, 'message': message};
 
+  /// The explicit encoder [TrackerInfo.failure] points at. A plain class with
+  /// a no-argument `toJson` is serialized as the object itself unless the
+  /// field names an encoder, and the IPC contract promises a map in its
+  /// place: readers of a decoded `toJson` see the map, not an instance.
+  static Map<String, dynamic>? encodeFailure(RequestFailure? failure) =>
+      failure?.toJson();
+
   @override
   bool operator ==(Object other) =>
       other is RequestFailure && other.kind == kind && other.message == message;
@@ -140,6 +147,7 @@ abstract class TrackerInfo with _$TrackerInfo {
     int? downloadSpeed,
     int? uploadSpeed,
     DateTime? closedAt,
+    @JsonKey(toJson: RequestFailure.encodeFailure)
     RequestFailure? failure,
   }) = _TrackerInfo;
 
