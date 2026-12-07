@@ -23,6 +23,21 @@ String _levelLabel(AppLocalizations l, String level) => switch (level) {
   _ => level,
 };
 
+/// The journal's level tabs. `stderr` is not a tab of its own: the engine's
+/// stderr stream is a diagnostic channel that stays silent in normal operation,
+/// so those records ride under `error` instead of sitting in an always-empty
+/// tab. `debug` is not offered either: no launch path pipes the engine's
+/// stdout, so those records can never appear.
+const journalLevelFilters = ['all', 'info', 'error'];
+
+/// Whether a journal record of [level] is shown under the [filter] tab. The
+/// `error` tab carries the `stderr` records with it; `all` carries everything,
+/// including any historical `debug` records the journal may still hold.
+bool journalEntryMatchesLevel(String level, String filter) =>
+    filter == 'all' ||
+    level == filter ||
+    (filter == 'error' && level == 'stderr');
+
 /// The legacy journal has free-text messages, not structured recovery outcomes.
 bool isRecoveryJournalMessage(String message) {
   final text = message.toLowerCase();
@@ -144,7 +159,6 @@ class ZapretLogsView extends StatefulWidget {
 class _ZapretLogsViewState extends State<ZapretLogsView>
     with WidgetsBindingObserver, ActivePollingMixin<ZapretLogsView> {
   late final int _tab = widget.recoveryOnly ? 3 : widget.journalOnly ? 2 : widget.crashOnly ? 1 : 0;
-  static const _filters = ['all', 'info', 'error', 'stderr', 'debug'];
   bool _loading = false;
   bool _clearing = false;
   int _logGeneration = 0;
@@ -291,7 +305,7 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
       return false;
     }
     if (_tab == 3 && !isRecoveryJournalMessage(log.message)) return false;
-    return (_filter == 'all' || log.level == _filter) &&
+    return journalEntryMatchesLevel(log.level, _filter) &&
         '${entry.component} ${log.level} ${log.message}'
             .toLowerCase().contains(_query.toLowerCase());
   }
@@ -332,7 +346,7 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
           ListItem<String>.options(
             leading: const GlyphIcon(AppGlyphs.filter),
             title: Text(l.forkLevel),
-            options: _filters,
+            options: journalLevelFilters,
             value: _filter,
             textBuilder: (level) => level == 'all' ? l.forkAllEvents : _levelLabel(l, level),
             onChanged: (level) => setState(() => _filter = level),
@@ -404,15 +418,15 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
           : l.forkZapretLogs,
       titleWidget: PageTitleTabs(
         labels: [
-          for (final level in _filters)
+          for (final level in journalLevelFilters)
             switch (level) {
               'all' => l.forkAllEvents,
               'error' => l.forkErrors,
               _ => _levelLabel(l, level),
             },
         ],
-        selectedIndex: _filters.indexOf(_filter),
-        onSelected: (index) => setState(() => _filter = _filters[index]),
+        selectedIndex: journalLevelFilters.indexOf(_filter),
+        onSelected: (index) => setState(() => _filter = journalLevelFilters[index]),
       ),
       groupActions: true,
       iconActions: [
