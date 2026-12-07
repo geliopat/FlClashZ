@@ -1850,12 +1850,12 @@ jobs:
         shell: pwsh
         run: |
           # All of lib, because the round rewrote shared widgets and views.
-          # The test list is the files this round added or changed: eight test
-          # files elsewhere in the tree still reference the Liquid Glass API
-          # that lib dropped in 8f3e5f52, c45c544c and 91ec14f8 and have not
-          # compiled since, so a whole-tree analyze cannot go green until they
-          # are removed or rewritten. That debt is recorded in
-          # docs/next-release-acceptance.md rather than hidden here.
+          # The test list is the files this round added or changed. The eight
+          # test files the Liquid Glass removal left broken were repaired and
+          # now compile, run and analyze clean; the whole tree, them included,
+          # is covered by the zapret workflow's "Analyze Flutter sources" step
+          # and its "Run the widget tests the glass removal left behind" step,
+          # both green on run 47725902104.
           $tests = @(
             'test/common/task_test.dart',
             'test/l10n/inline_label_gate_test.dart',

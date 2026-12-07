@@ -8,6 +8,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/context_menu.dart';
 import 'package:fl_clash/ui/list.dart' as app_ui;
+import 'package:fl_clash/ui/switch.dart';
 import 'package:fl_clash/views/config/additional_mihomo_settings.dart';
 import 'package:fl_clash/views/config/general.dart';
 import 'package:fl_clash/views/proxies/setting.dart';
@@ -851,6 +852,81 @@ void main() {
       await tester.tap(find.text('Hand back to provider'));
       await tester.pumpAndSettle();
       expect(saved(), isEmpty);
+    },
+  );
+
+  testManagedWidgets(
+    'an owned boolean Mihomo row flips in place with the shared switch',
+    (tester) async {
+      const owned = Profile(
+        id: 62,
+        label: 'Owned',
+        type: ProfileType.url,
+        autoUpdateDuration: Duration.zero,
+        overrides: ProfileOverrides(
+          additionalSettingsYaml: 'tun.endpoint-independent-nat: true',
+        ),
+      );
+      container = ProviderContainer(
+        overrides: [
+          profilesProvider.overrideWith(() => TestProfiles([owned])),
+          currentProfileIdProvider.overrideWithBuild((_, _) => owned.id),
+        ],
+      );
+      activeContainer = container;
+      globalState.container = container;
+      container.read(viewSizeProvider.notifier).value = const Size(1000, 1000);
+      container.read(yamlSectionSourcesProvider.notifier).set(
+        yamlSectionSourcesOf(owned.id, const {}),
+      );
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: TestApp(
+            child: Consumer(
+              builder: (context, ref, _) {
+                final editor = AdditionalMihomoEditor(
+                  profileId: owned.id,
+                  destination: AdditionalMihomoDestination.tun,
+                );
+                final state = editor.snapshot(ref, watch: true);
+                return app_ui.generateSection(items: editor.rows(context, ref, state));
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final row = find.widgetWithText(
+        ListTile,
+        'Endpoint-independent NAT',
+      );
+      expect(row, findsOneWidget);
+      // The owned row carries an enabled switch, not the disabled read-out
+      // a tap had to answer with a two-option dialog.
+      final switchFinder = find.descendant(
+        of: row,
+        matching: find.byType(CommonSwitch),
+      );
+      expect(switchFinder, findsOneWidget);
+      expect(tester.widget<CommonSwitch>(switchFinder).value, isTrue);
+      expect(tester.widget<CommonSwitch>(switchFinder).onChanged, isNotNull);
+
+      await tester.tap(switchFinder);
+      await tester.pumpAndSettle();
+      expect(
+        decodeAdditionalSettings(
+          container
+              .read(profilesProvider)
+              .getProfile(owned.id)!
+              .overrides
+              .additionalSettingsYaml,
+        ),
+        {'tun.endpoint-independent-nat': false},
+      );
+      expect(find.byType(SimpleDialog), findsNothing);
     },
   );
 

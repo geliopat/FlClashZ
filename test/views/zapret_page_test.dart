@@ -2,6 +2,8 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/zapret_diagnostics.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/list.dart';
+import 'package:fl_clash/ui/switch.dart';
 import 'package:fl_clash/views/dashboard/widgets/card.dart';
 import 'package:fl_clash/views/dashboard/widgets/zapret_diagnostics.dart';
 import 'package:fl_clash/views/zapret.dart';
@@ -42,7 +44,70 @@ class _MeasuredProbes extends ZapretDiagnosticsController {
   }
 }
 
+/// A Zapret service that is available but stopped, records the enable flips
+/// instead of reaching for the Helper, and never refreshes.
+class _SwitchableZapret extends IdleZapret {
+  final enabled = <bool>[];
+
+  @override
+  ZapretState build() => const ZapretState(available: true);
+
+  @override
+  Future<void> setEnabled(bool enable, {String reason = 'manual'}) async {
+    enabled.add(enable);
+  }
+
+  @override
+  Future<void> refresh() async {}
+}
+
 void main() {
+  testWidgets('the Zapret status row carries the shared switch on the right', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final controller = _SwitchableZapret();
+    final container = ProviderContainer(overrides: [
+      zapretControllerProvider.overrideWith(() => controller),
+      zapretDiagnosticsProvider.overrideWith(_MeasuredProbes.new),
+    ]);
+    addTearDown(container.dispose);
+    globalState.container = container;
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TestApp(
+          locale: const Locale('en'),
+          child: const ZapretView(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // The fork-state row shows the engine state in its subtitle and flips
+    // it with the shared switch on the right, not with a bare tap whose
+    // state is only a leading glyph.
+    final row = find
+        .ancestor(of: find.text('Zapret'), matching: find.byType(ListItem))
+        .first;
+    expect(row, findsOneWidget);
+    final switchFinder = find.descendant(
+      of: row,
+      matching: find.byType(CommonSwitch),
+    );
+    expect(switchFinder, findsOneWidget);
+    expect(tester.widget<CommonSwitch>(switchFinder).value, isFalse);
+    expect(tester.widget<CommonSwitch>(switchFinder).onChanged, isNotNull);
+
+    await tester.tap(switchFinder);
+    await tester.pumpAndSettle();
+    expect(controller.enabled, [true]);
+  });
+
   testWidgets('the standalone Zapret page does not repeat the probe rows', (
     tester,
   ) async {
