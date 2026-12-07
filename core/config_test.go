@@ -921,15 +921,39 @@ func TestTimeoutFromMillisFallsBackWhenUnset(t *testing.T) {
 	}
 }
 
-func TestTestDelayQueuesWhenTheTimeoutIsUnset(t *testing.T) {
+// fillDelaySlots saturates the shared probe semaphore so a queued probe has
+// nowhere to go. The bounded send turns a slot leaked by an earlier test into
+// this one failing with a reason, instead of a send that blocks forever and
+// hangs the package until the go test timeout panics the whole run.
+func fillDelaySlots(t *testing.T) {
+	t.Helper()
 	for i := 0; i < delayTestConcurrency; i++ {
-		delayTestSlots <- struct{}{}
-	}
-	t.Cleanup(func() {
-		for i := 0; i < delayTestConcurrency; i++ {
-			<-delayTestSlots
+		select {
+		case delayTestSlots <- struct{}{}:
+		case <-time.After(5 * time.Second):
+			t.Fatalf("saturating delayTestSlots stalled at %d of %d tokens: an earlier test leaked a slot", i, delayTestConcurrency)
 		}
-	})
+	}
+}
+
+// drainDelaySlots empties the shared probe semaphore again. Bounded like the
+// fill, and reporting with Errorf rather than Fatalf, because a cleanup that
+// Goexits mid-loop would skip every cleanup registered after it.
+func drainDelaySlots(t *testing.T) {
+	t.Helper()
+	for i := 0; i < delayTestConcurrency; i++ {
+		select {
+		case <-delayTestSlots:
+		case <-time.After(5 * time.Second):
+			t.Errorf("draining delayTestSlots stalled at %d of %d tokens: a slot leaked inside this test", i, delayTestConcurrency)
+			return
+		}
+	}
+}
+
+func TestTestDelayQueuesWhenTheTimeoutIsUnset(t *testing.T) {
+	fillDelaySlots(t)
+	t.Cleanup(func() { drainDelaySlots(t) })
 
 	tunnel.UpdateProxies(map[string]constant.Proxy{"queued": namedProxy("queued")}, nil)
 	t.Cleanup(func() { tunnel.UpdateProxies(nil, nil) })
@@ -1007,20 +1031,19 @@ func blackHoleServer(t *testing.T) net.Addr {
 // back of the queue.
 func TestTestDelayDoesNotSpendTheProbeBudgetQueueing(t *testing.T) {
 	const (
-		timeout  = 200 * time.Millisecond
+		// The queueing wait carries the probe timeout as its deadline, so a
+		// runner too loaded to hand the slot over within the timeout has the
+		// probe give up in the queue instead of proving the budget: the gap
+		// between queueFor and timeout is the slack that noise spends, and it
+		// has to stay wide enough for a loaded hosted runner.
+		timeout  = time.Second
 		queueFor = 150 * time.Millisecond
 	)
 
 	addr := blackHoleServer(t)
 
-	for i := 0; i < delayTestConcurrency; i++ {
-		delayTestSlots <- struct{}{}
-	}
-	t.Cleanup(func() {
-		for i := 0; i < delayTestConcurrency; i++ {
-			<-delayTestSlots
-		}
-	})
+	fillDelaySlots(t)
+	t.Cleanup(func() { drainDelaySlots(t) })
 
 	tunnel.UpdateProxies(map[string]constant.Proxy{"queued": namedProxy("queued")}, nil)
 	t.Cleanup(func() { tunnel.UpdateProxies(nil, nil) })
@@ -1064,14 +1087,8 @@ func TestTestDelayDoesNotSpendTheProbeBudgetQueueing(t *testing.T) {
 }
 
 func TestTestDelayStopsQueueingOnceTheTimeoutIsSpent(t *testing.T) {
-	for i := 0; i < delayTestConcurrency; i++ {
-		delayTestSlots <- struct{}{}
-	}
-	t.Cleanup(func() {
-		for i := 0; i < delayTestConcurrency; i++ {
-			<-delayTestSlots
-		}
-	})
+	fillDelaySlots(t)
+	t.Cleanup(func() { drainDelaySlots(t) })
 
 	// A proxy the lookup actually resolves, so the call reaches the semaphore
 	// instead of bailing out on an unknown name.
