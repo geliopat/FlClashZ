@@ -44,6 +44,19 @@ bool _isAddableToLocal(Proxy proxy, {required bool isCustomProfile}) {
       GroupTypeExtension.getGroupType(proxy.type) == null;
 }
 
+/// A tooltip that reveals itself on hover only. The default RawTooltip trigger
+/// mode is long-press, and its gesture recognizer wins the arena against the
+/// card's touch long-press context menu, swallowing the menu gesture whole.
+/// Hover is the desktop way to read a tooltip; manual mode leaves the touch
+/// long-press free for the menu instead.
+Widget _hoverTooltip({required String message, required Widget child}) {
+  return Tooltip(
+    message: message,
+    triggerMode: TooltipTriggerMode.manual,
+    child: child,
+  );
+}
+
 class ProxyCard extends ConsumerWidget {
   final String groupName;
   final Proxy proxy;
@@ -68,7 +81,7 @@ class ProxyCard extends ConsumerWidget {
         (system.isWindows && type == ProxyCardType.standard);
     // A name too long for its slot is ellipsized, and the tooltip is the one
     // place the full name can still be read.
-    return Tooltip(
+    return _hoverTooltip(
       message: proxy.name,
       child: SizedBox(
         height: measure.textHeight(AppTextStyle.subheadline) *
@@ -368,7 +381,7 @@ class _SpeedTestAction extends ConsumerWidget {
     final ready =
         !ref.watch(speedTestProvider.select((state) => state.busy)) &&
         ref.watch(coreStatusProvider) == CoreStatus.connected;
-    return Tooltip(
+    return _hoverTooltip(
       message: context.appLocalizations.forkSpeedTest,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -412,7 +425,7 @@ class _ProxyDesc extends ConsumerWidget {
       overflow: TextOverflow.ellipsis,
       style: style,
     );
-    return description.isEmpty ? text : Tooltip(message: description, child: text);
+    return description.isEmpty ? text : _hoverTooltip(message: description, child: text);
   }
 
   // A nested group reads as the host it resolves to, not its bare type, unless
@@ -541,7 +554,7 @@ class _DelayTextState extends ConsumerState<_DelayText> {
                         size: measure.textHeight(AppTextStyle.caption2),
                         color: context.colorScheme.onSurfaceVariant.opacity38,
                       ),
-                      null => Tooltip(
+                      null => _hoverTooltip(
                         message: context.appLocalizations.delayTest,
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
@@ -604,7 +617,7 @@ class _ProxySpeedText extends ConsumerWidget {
     Widget metric(String arrow, String label, double? value, String error,
         NetworkTone tone) =>
         Expanded(
-          child: Tooltip(
+          child: _hoverTooltip(
             message: error.isEmpty ? label : '$label: ${l.forkSpeedFailed} ($error)',
             child: Align(
               alignment: Alignment.centerLeft,
