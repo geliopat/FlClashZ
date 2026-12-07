@@ -95,8 +95,10 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
       proxies: group.all,
       selectedProxyName: ref.read(selectedProxyNameProvider(group.name)),
       columns: _columns,
-      rowExtent: getRowExtent(cardType,
-        layout: ref.read(proxiesStyleSettingProvider).layout),
+      rowExtent: getRowExtent(
+        cardType,
+        ref.read(proxiesStyleSettingProvider).layout,
+      ),
     );
     if (rowOffset == null) {
       return;
@@ -295,9 +297,9 @@ class ProxyGroupView extends ConsumerWidget {
         ),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: columns,
-          mainAxisSpacing: proxyGridSpacing,
-          crossAxisSpacing: 8,
-          mainAxisExtent: getItemHeight(cardType, layout: layout),
+          mainAxisSpacing: proxyGridSpacingOf(layout),
+          crossAxisSpacing: proxyGridSpacingOf(layout),
+          mainAxisExtent: getItemHeight(cardType),
         ),
         itemCount: proxies.length,
         addAutomaticKeepAlives: false,

@@ -85,438 +85,163 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m29(label, message) => "${label}: ${message}";
 
-  static String m30(name) => "${name}: 이미 최신 상태입니다";
+  static String m30(count) => "활성 드라이버: ${count}개 · FlClashZ 소유 미확인";
 
-  static String m31(name) => "${name}: 업데이트됨";
+  static String m31(count) => "최신 ${count}개 항목까지 표시됩니다. 디스크 아카이브는 변하지 않습니다.";
 
-  static String m32(count) => "${Intl.plural(count, other: '그룹 ${count}개')}";
+  static String m32(count) => "최근 ${count}일";
 
-  static String m33(count) => "${count}개 시간 초과";
+  static String m33(name) => "${name}: 이미 최신 상태입니다";
 
-  static String m34(action) => "이미 “${action}”에서 사용 중입니다. 저장하면 이쪽으로 옮겨집니다.";
+  static String m34(name) => "${name}: 업데이트됨";
 
-  static String m35(modifiers) => "${modifiers} 중 하나 이상을 포함하세요";
+  static String m35(count) => "${Intl.plural(count, other: '그룹 ${count}개')}";
 
-  static String m36(count) => "${Intl.plural(count, other: '${count}시간 전')}";
+  static String m36(count) => "${count}개 시간 초과";
 
-  static String m37(count) => "${Intl.plural(count, other: '${count}시간 전')}";
+  static String m37(action) => "이미 “${action}”에서 사용 중입니다. 저장하면 이쪽으로 옮겨집니다.";
 
-  static String m38(target) => "올바르지 않은 정책: ${target}";
+  static String m38(modifiers) => "${modifiers} 중 하나 이상을 포함하세요";
 
-  static String m39(proxyName) => "올바르지 않은 프록시: ${proxyName}";
+  static String m39(count) => "${Intl.plural(count, other: '${count}시간 전')}";
 
-  static String m40(providerName) => "올바르지 않은 프록시 공급자: ${providerName}";
+  static String m40(count) => "${Intl.plural(count, other: '${count}시간 전')}";
 
-  static String m41(ruleSet) => "올바르지 않은 규칙 세트: ${ruleSet}";
+  static String m41(target) => "올바르지 않은 정책: ${target}";
 
-  static String m42(subRule) => "올바르지 않은 SUB_RULE: ${subRule}";
+  static String m42(proxyName) => "올바르지 않은 프록시: ${proxyName}";
 
-  static String m43(count) => "${Intl.plural(count, other: '항목 ${count}개')}";
+  static String m43(providerName) => "올바르지 않은 프록시 공급자: ${providerName}";
 
-  static String m44(line, message) => "${line}행: ${message}";
+  static String m44(ruleSet) => "올바르지 않은 규칙 세트: ${ruleSet}";
 
-  static String m45(appName) =>
+  static String m45(subRule) => "올바르지 않은 SUB_RULE: ${subRule}";
+
+  static String m46(count) => "${Intl.plural(count, other: '항목 ${count}개')}";
+
+  static String m47(line, message) => "${line}행: ${message}";
+
+  static String m48(appName) =>
       "1. 시스템 설정 > 개인정보 보호 및 보안을 엽니다\n2. 위치 서비스를 선택합니다\n3. 목록에서 ${appName}을(를) 찾아 체크합니다\n\n완료되면 앱으로 돌아와 계속하세요. 협조해 주셔서 감사합니다.";
 
-  static String m46(label, max) => "${label}은(는) 최대 ${max}자까지 입력할 수 있습니다";
+  static String m49(label, max) => "${label}은(는) 최대 ${max}자까지 입력할 수 있습니다";
 
-  static String m47(size) => "${size} 해제됨";
+  static String m50(size) => "${size} 해제됨";
 
-  static String m48(count) => "${Intl.plural(count, other: '${count}분 전')}";
+  static String m51(count) => "${Intl.plural(count, other: '${count}분 전')}";
 
-  static String m49(count) => "${Intl.plural(count, other: '${count}분 전')}";
+  static String m52(count) => "${Intl.plural(count, other: '${count}분 전')}";
 
-  static String m50(count) => "${Intl.plural(count, other: '${count}개월 전')}";
+  static String m53(count) => "${Intl.plural(count, other: '${count}개월 전')}";
 
-  static String m51(count) => "${Intl.plural(count, other: '${count}개월 전')}";
+  static String m54(count) => "${Intl.plural(count, other: '${count}개월 전')}";
 
-  static String m52(code) =>
+  static String m55(code) =>
       "서버가 접근을 거부했습니다(HTTP ${code}). 링크가 만료되었거나 자격 증명이 잘못되었을 수 있습니다";
 
-  static String m53(code) => "서버가 요청을 거부했습니다(HTTP ${code})";
+  static String m56(code) => "서버가 요청을 거부했습니다(HTTP ${code})";
 
-  static String m54(code) =>
+  static String m57(code) =>
       "이 주소에서 아무것도 찾지 못했습니다(HTTP ${code}). URL이 올바른지 확인하세요";
 
-  static String m55(detail) => "네트워크 요청 실패: ${detail}";
+  static String m58(detail) => "네트워크 요청 실패: ${detail}";
 
-  static String m56(code) => "서버에 문제가 발생했습니다(HTTP ${code}). 나중에 다시 시도하세요";
+  static String m59(code) => "서버에 문제가 발생했습니다(HTTP ${code}). 나중에 다시 시도하세요";
 
-  static String m57(label) => "${label}이(가) 아직 없습니다";
+  static String m60(label) => "${label}이(가) 아직 없습니다";
 
-  static String m58(label, min, max) => "${label}은(는) ${min}에서 ${max} 사이여야 합니다";
+  static String m61(label, min, max) => "${label}은(는) ${min}에서 ${max} 사이여야 합니다";
 
-  static String m59(label) => "${label}은(는) 숫자여야 합니다";
+  static String m62(label) => "${label}은(는) 숫자여야 합니다";
 
-  static String m60(label) => "${label}은(는) 1024에서 49151 사이여야 합니다";
+  static String m63(label) => "${label}은(는) 1024에서 49151 사이여야 합니다";
 
-  static String m61(port) => "포트 ${port}";
+  static String m64(port) => "포트 ${port}";
 
-  static String m62(name) => "프로필 ${name}을(를) 추가했습니다";
+  static String m65(name) => "프로필 ${name}을(를) 추가했습니다";
 
-  static String m63(days) => "${days}일";
+  static String m66(days) => "${days}일";
 
-  static String m64(hours) => "${hours}시간";
+  static String m67(hours) => "${hours}시간";
 
-  static String m65(total) => "남음 / ${total}";
+  static String m68(total) => "남음 / ${total}";
 
-  static String m66(minutes) => "${minutes}분";
+  static String m69(minutes) => "${minutes}분";
 
-  static String m67(date) => "${date}까지";
+  static String m70(date) => "${date}까지";
 
-  static String m68(label, profiles) =>
+  static String m71(label, profiles) =>
       "${label}은(는) 아직 ${profiles}에서 사용 중이며, 삭제하면 해당 프로필이 제대로 작동하지 않습니다. 삭제하시겠습니까?";
 
-  static String m69(count, label) =>
+  static String m72(count, label) =>
       "${Intl.plural(count, other: '프록시 ${label}개')}";
 
-  static String m70(name, count) => "${name} 외 (프록시 ${count}개)";
+  static String m73(name, count) => "${name} 외 (프록시 ${count}개)";
 
-  static String m71(removed) =>
+  static String m74(removed) =>
       "다음 프록시가 삭제됩니다: ${removed}. 이름이 바뀐 줄은 새 프록시로 간주되며, 삭제된 프록시를 지정한 사용자 지정 프로필에는 누락으로 표시됩니다. 그래도 적용하시겠습니까?";
 
-  static String m72(removed, added) =>
+  static String m75(removed, added) =>
       "다음 프록시가 삭제됩니다: ${removed}. 다음 프록시가 추가됩니다: ${added}. 이름이 바뀐 줄은 새 프록시로 간주되며, 삭제된 프록시를 지정한 사용자 지정 프로필에는 누락으로 표시됩니다. 그래도 적용하시겠습니까?";
 
-  static String m73(name) =>
+  static String m76(name) =>
       "${name}은(는) MATCH 대상입니다. 끄거나 삭제하기 전에 다른 대상을 선택하세요";
 
-  static String m74(name) =>
+  static String m77(name) =>
       "${name}은(는) 추가한 규칙의 대상입니다. 끄거나 삭제하기 전에 규칙의 대상을 바꾸세요";
 
-  static String m75(name) => "이 프로필에 ${name}이(가) 없습니다";
+  static String m78(name) => "이 프로필에 ${name}이(가) 없습니다";
 
-  static String m76(name) => "${name}은(는) 이 프로필에서 이미 사용 중인 이름입니다";
+  static String m79(name) => "${name}은(는) 이 프로필에서 이미 사용 중인 이름입니다";
 
-  static String m77(name) =>
+  static String m80(name) =>
       "${name}은(는) 프로바이더에서 노드를 가져오며, 체인은 아직 이를 지원하지 않습니다";
 
-  static String m78(name) => "${name}에는 direct처럼 다른 홉을 거쳐 연결할 수 없는 프록시가 있습니다";
+  static String m81(name) => "${name}에는 direct처럼 다른 홉을 거쳐 연결할 수 없는 프록시가 있습니다";
 
-  static String m79(name) => "${name}의 필터에 이 앱이 아직 읽지 못하는 구문이 사용되었습니다";
+  static String m82(name) => "${name}의 필터에 이 앱이 아직 읽지 못하는 구문이 사용되었습니다";
 
-  static String m80(label) =>
+  static String m83(label) =>
       "${label}은(는) 이 프로필의 규칙, 프록시 그룹, 다이얼러 프록시, DNS 또는 NTP에서 아직 참조 중이며, 삭제하면 작동하지 않게 됩니다. 삭제하시겠습니까?";
 
-  static String m81(count, label) =>
+  static String m84(count, label) =>
       "${Intl.plural(count, other: '프록시 그룹 ${label}개')}";
 
-  static String m82(count, label) =>
+  static String m85(count, label) =>
       "${Intl.plural(count, other: '규칙 ${label}개')}";
 
-  static String m83(appName) => "${appName} (안전 모드)";
+  static String m86(appName) => "${appName} (안전 모드)";
 
-  static String m84(count) => "${Intl.plural(count, other: '${count}초')}";
+  static String m87(count) => "${Intl.plural(count, other: '${count}초')}";
 
-  static String m85(count) => "${count}개 적용 중";
+  static String m88(count) => "${count}개 적용 중";
 
-  static String m86(count) => "${Intl.plural(count, other: '문제 ${count}건')}";
+  static String m89(count) => "${Intl.plural(count, other: '문제 ${count}건')}";
 
-  static String m87(count) => "${Intl.plural(count, other: '설정 ${count}개')}";
+  static String m90(count) => "${Intl.plural(count, other: '설정 ${count}개')}";
 
-  static String m88(link) => "읽을 수 있는 프록시가 없습니다: ${link}";
+  static String m91(link) => "읽을 수 있는 프록시가 없습니다: ${link}";
 
-  static String m89(label) => "${label}은(는) 하나만 입력해야 합니다";
+  static String m92(label) => "${label}은(는) 하나만 입력해야 합니다";
 
-  static String m90(days) => "구독이 ${days}일 후에 만료됩니다";
+  static String m93(days) => "구독이 ${days}일 후에 만료됩니다";
 
-  static String m91(value) => "최고 ${value}";
+  static String m94(value) => "최고 ${value}";
 
-  static String m92(value) => "합계 ${value}";
+  static String m95(value) => "합계 ${value}";
 
-  static String m93(transport) => "${transport} 요청 헤더";
+  static String m96(transport) => "${transport} 요청 헤더";
 
-  static String m94(label) => "${label}은(는) URL이어야 합니다";
+  static String m97(label) => "${label}은(는) URL이어야 합니다";
 
-  static String m95(appName) => "${appName}의 VPN 연결을 허용하지 않았습니다";
+  static String m98(appName) => "${appName}의 VPN 연결을 허용하지 않았습니다";
 
-  static String m96(count) => "${Intl.plural(count, other: '${count}년 전')}";
+  static String m99(count) => "${Intl.plural(count, other: '${count}년 전')}";
 
-  static String m97(count) => "${Intl.plural(count, other: '${count}년 전')}";
-
-
-  static String m98(count) => "최신 ${count}개 항목까지 표시됩니다. 디스크 아카이브는 변하지 않습니다.";
-  static String m99(count) => "최근 ${count}일";
-
-  static String m100(count) => "활성 드라이버: ${count}개 · FlClashZ 소유 미확인";
-
-
+  static String m100(count) => "${Intl.plural(count, other: '${count}년 전')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
-    "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage("원본 지리 데이터 파일"),
-    "forkGeoPendingRestart": MessageLookupByLibrary.simpleMessage("코어 재시작 후 적용"),
-    "forkProfileResourcesUnavailable": MessageLookupByLibrary.simpleMessage("프로필 적용 후 리소스를 사용할 수 있습니다"),
-    "forkSpeedTest": MessageLookupByLibrary.simpleMessage("속도 테스트"),
-    "forkSpeedTestAll": MessageLookupByLibrary.simpleMessage("모든 노드 속도 테스트"),
-    "forkSpeedTestUrl": MessageLookupByLibrary.simpleMessage("속도 테스트 서비스"),
-    "forkDirectYandex": MessageLookupByLibrary.simpleMessage("DIRECT는 항상 Yandex Internetometer 사용"),
-    "forkSpeedDownloadUrl": MessageLookupByLibrary.simpleMessage("다운로드 URL (GET)"),
-    "forkSpeedUploadUrl": MessageLookupByLibrary.simpleMessage("업로드 URL (POST)"),
-    "forkSpeedMbps": MessageLookupByLibrary.simpleMessage("Mbps"),
-    "forkSpeedFailed": MessageLookupByLibrary.simpleMessage("테스트 실패"),
-    "forkVeryFast": MessageLookupByLibrary.simpleMessage("매우 빠름"),
-    "forkFast": MessageLookupByLibrary.simpleMessage("빠름"),
-    "forkFull": MessageLookupByLibrary.simpleMessage("전체"),
-    "forkVeryFastDesc": MessageLookupByLibrary.simpleMessage("YouTube 선별, 최대 5개 후보, 6/6에서 종료"),
-    "forkFastDesc": MessageLookupByLibrary.simpleMessage("YouTube 선별, 최대 5개 후보, 검증 2회"),
-    "forkFullDesc": MessageLookupByLibrary.simpleMessage("모든 전략, 각각 전체 검사 2회"),
-    "forkTrialError": MessageLookupByLibrary.simpleMessage("시작 또는 검사 오류"),
-    "forkSuccess": MessageLookupByLibrary.simpleMessage("성공"),
-    "forkScreenFailed": MessageLookupByLibrary.simpleMessage("선별 실패"),
-    "forkScreenOnly": MessageLookupByLibrary.simpleMessage("선별만 완료"),
-    "forkPartialSuccess": MessageLookupByLibrary.simpleMessage("부분 성공"),
-    "forkTestFailed": MessageLookupByLibrary.simpleMessage("검사 실패"),
-    "forkDegraded": MessageLookupByLibrary.simpleMessage("제한됨 / 높은 지연"),
-    "forkNoConnection": MessageLookupByLibrary.simpleMessage("연결 없음"),
-    "forkUnconfirmed": MessageLookupByLibrary.simpleMessage("미확인"),
-    "forkNoResponse": MessageLookupByLibrary.simpleMessage("서버 응답 없음"),
-    "forkHighLatency": MessageLookupByLibrary.simpleMessage("높은 지연"),
-    "forkReachable": MessageLookupByLibrary.simpleMessage("연결 가능"),
-    "forkCoreUnavailable": MessageLookupByLibrary.simpleMessage("Mihomo 코어 사용 불가"),
-    "forkNoCoreResponse": MessageLookupByLibrary.simpleMessage("코어 응답 없음"),
-    "forkNoVerifiedResult": MessageLookupByLibrary.simpleMessage("검증된 결과 없음"),
-    "forkActiveStrategy": MessageLookupByLibrary.simpleMessage("활성 전략"),
-    "forkSelectedStrategy": MessageLookupByLibrary.simpleMessage("선택한 전략"),
-    "forkUndefined": MessageLookupByLibrary.simpleMessage("미정"),
-    "forkNotSelected": MessageLookupByLibrary.simpleMessage("선택 안 됨"),
-    "forkHttpsLatency": MessageLookupByLibrary.simpleMessage("네트워크 지연 · HTTPS"),
-    "forkChooseStrategy": MessageLookupByLibrary.simpleMessage("Zapret 전략 선택"),
-    "forkChecking": MessageLookupByLibrary.simpleMessage("검사 중"),
-    "forkSlow": MessageLookupByLibrary.simpleMessage("느림"),
-    "forkNoReply": MessageLookupByLibrary.simpleMessage("응답 없음"),
-    "forkUseCache": MessageLookupByLibrary.simpleMessage("캐시 또는 내장 목록 사용 중"),
-    "forkFallbackDownloaded": MessageLookupByLibrary.simpleMessage("예비 소스에서 다운로드됨"),
-    "forkRetryInterval": MessageLookupByLibrary.simpleMessage("15분마다 자동 재시도"),
-    "forkNoUpdate": MessageLookupByLibrary.simpleMessage("아직 업데이트되지 않음"),
-    "forkDailyOff": MessageLookupByLibrary.simpleMessage("매일, 기본적으로 비활성화"),
-    "forkRealDirect": MessageLookupByLibrary.simpleMessage("DIRECT를 통한 실제 비디오 스트림"),
-    "forkExcludeAuto": MessageLookupByLibrary.simpleMessage("자동으로 추가하지 않음"),
-    "forkAllApplied": MessageLookupByLibrary.simpleMessage("Mihomo에 적용된 모든 항목"),
-    "forkConflict": MessageLookupByLibrary.simpleMessage("충돌"),
-    "forkConflicts": MessageLookupByLibrary.simpleMessage("충돌 수"),
-    "forkSourceMatches": MessageLookupByLibrary.simpleMessage("일치하는 소스"),
-    "forkNextZapretStart": MessageLookupByLibrary.simpleMessage("다음 Zapret 시작 시 적용"),
-    "forkEngineDebugTip": MessageLookupByLibrary.simpleMessage("디버그는 winws/winws2의 원시 출력을 표시합니다."),
-    "forkHttpsInterval": MessageLookupByLibrary.simpleMessage("Zapret HTTPS 검사 간격"),
-    "forkCoreRecovery": MessageLookupByLibrary.simpleMessage("충돌 후 코어 복구"),
-    "forkSelectedPingInterval": MessageLookupByLibrary.simpleMessage("선택된 서버 검사 간격"),
-    "forkOtherPingInterval": MessageLookupByLibrary.simpleMessage("기타 서버 검사 간격"),
-    "forkDisabled": MessageLookupByLibrary.simpleMessage("비활성화"),
-    "forkLogFooter": MessageLookupByLibrary.simpleMessage("최근 500개 이벤트. 앱 실행 중 로컬 기록을 수집합니다."),
-    "forkNoTodayLogs": MessageLookupByLibrary.simpleMessage("오늘 저장된 로그 없음"),
-    "forkExportLogsFailed": MessageLookupByLibrary.simpleMessage("로그 내보내기 실패"),
-    "forkTunNotRequested": MessageLookupByLibrary.simpleMessage("요청되지 않음 / VPN 꺼짐"),
-    "forkTunFailure": MessageLookupByLibrary.simpleMessage("코어에서 TUN 오류 보고"),
-    "forkTunNoFailure": MessageLookupByLibrary.simpleMessage("코어에서 TUN 오류를 보고하지 않음(트래픽 테스트 아님)"),
-    "forkDriverNotFound": MessageLookupByLibrary.simpleMessage("실행 중인 서비스에서 드라이버를 찾을 수 없음"),
-    "forkLatestDirect": MessageLookupByLibrary.simpleMessage("최근 DIRECT 결과. WinDivert 가로채기 증거는 아님"),
-    "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage("WinDivert 필터"),
-    "forkTrafficLists": MessageLookupByLibrary.simpleMessage("트래픽 처리 목록"),
-    "forkTuneModesHint": MessageLookupByLibrary.simpleMessage("매우 빠름, 빠름 또는 전체 · Mihomo DIRECT"),
-    "forkFallbackHint": MessageLookupByLibrary.simpleMessage("검사 3회 실패, 확인된 후보만 사용, 실패 시 롤백"),
-    "forkNoFinalists": MessageLookupByLibrary.simpleMessage("양의 점수를 받은 최종 후보가 없습니다. 사전 선별 결과는 별도로 표시됩니다."),
-    "forkLiveTopFive": MessageLookupByLibrary.simpleMessage("상위 5개 전략이 강조 표시되고 순위가 매겨집니다. 확인된 전략을 적용할 수 있습니다."),
-    "forkHistoryTopFive": MessageLookupByLibrary.simpleMessage("상위 5개 전략이 강조 표시되고 순위가 매겨집니다. 기록은 읽기 전용입니다."),
-    "forkScoringHint": MessageLookupByLibrary.simpleMessage("점수: 작동 = 2, 제한됨 = 1, 응답 없음 = 0. 전체 테스트: 0–6, 사전 선별: YouTube만, 0–2. GoogleVideo는 추가 항목입니다. Discord Voice API는 음성 UDP를 테스트하지 않습니다."),
-    "forkScreeningHint": MessageLookupByLibrary.simpleMessage("Discord와 GoogleVideo는 테스트하지 않았습니다."),
-    "forkModeRestartHint": MessageLookupByLibrary.simpleMessage("Zapret이 실행 중이면 재시작하여 모드를 즉시 적용합니다."),
-    "forkAverage": MessageLookupByLibrary.simpleMessage("평균"),
-    "forkEmptySourceFile": MessageLookupByLibrary.simpleMessage("소스가 비어 있거나 너무 짧은 파일을 반환했습니다"),
-    "forkSourceNoEntries": MessageLookupByLibrary.simpleMessage("업데이트 거부: 소스에 항목이 없습니다"),
-    "forkKeepEmptyTemplate": MessageLookupByLibrary.simpleMessage("빈 템플릿이므로 로컬 파일을 유지합니다"),
-    "forkListSizeLimit": MessageLookupByLibrary.simpleMessage("업데이트 파일이 2 MiB 제한을 초과합니다"),
-    "forkConcurrentEdit": MessageLookupByLibrary.simpleMessage("다운로드 중 파일이 변경되어 동시 편집을 보존하기 위해 업데이트를 중단했습니다"),
-    "forkFilesUpdated": MessageLookupByLibrary.simpleMessage("업데이트된 파일 수"),
-    "forkUserFilesKept": MessageLookupByLibrary.simpleMessage("사용자 파일 (*-user.txt)을 덮어쓰지 않았습니다."),
-    "forkRollbackConcurrent": MessageLookupByLibrary.simpleMessage("동시 편집이 감지되어 편집을 보존하기 위해 자동 롤백을 건너뜁니다"),
-    "forkWriteVerificationFailed": MessageLookupByLibrary.simpleMessage("쓰기 결과를 확인할 수 없습니다"),
-    "forkRollbackUnconfirmed": MessageLookupByLibrary.simpleMessage("결과를 확인하거나 완전히 롤백할 수 없습니다"),
-    "forkRollbackRestored": MessageLookupByLibrary.simpleMessage("업데이트가 완료되지 않았습니다. 변경된 파일을 .bak에서 자동으로 복원했습니다."),
-    "forkReinstallHelperQuestion": MessageLookupByLibrary.simpleMessage("Helper 서비스를 다시 설치하시겠습니까?"),
-    "forkReinstallHelperHint": MessageLookupByLibrary.simpleMessage("현재 FlClashZ 폴더의 버전으로 서비스를 교체합니다. 재설치 중 Helper가 Mihomo Core와 Zapret을 중지하므로 VPN과 우회가 일시 중단됩니다. 업데이트 후 다시 시작하세요. 서비스 재설치 후 FlClashZ 폴더를 이동하거나 삭제하지 마세요."),
-    "forkHelperReinstalled": MessageLookupByLibrary.simpleMessage("Helper 서비스를 재설치했습니다. Zapret2 카탈로그를 불러왔습니다."),
-    "forkWatchdogHint": MessageLookupByLibrary.simpleMessage("Helper가 프로세스를 복구합니다 (최대 3회)"),
-    "autoRestartMihomo": MessageLookupByLibrary.simpleMessage("Mihomo 자동 재시작"),
-    "autoRestartZapret": MessageLookupByLibrary.simpleMessage("Zapret 자동 재시작"),
-    "forkStartWithMihomo": MessageLookupByLibrary.simpleMessage("Mihomo와 함께 Zapret 시작"),
-    "forkStopWithMihomo": MessageLookupByLibrary.simpleMessage("Mihomo가 중지되면 Zapret도 중지됩니다"),
-    "forkReinstallHelperDesc": MessageLookupByLibrary.simpleMessage("현재 FlClashZ 폴더에서 Mihomo 및 Zapret 공유 서비스 업데이트"),
-    "forkAutomaticFromProfile": MessageLookupByLibrary.simpleMessage("프로필에서 자동으로 가져옴"),
-    "forkProtectionHint": MessageLookupByLibrary.simpleMessage("hosts, proxies, DNS, fake-ip, route-exclude-address. 목록은 별도로 생성되며 프로필 설정은 변경되지 않습니다."),
-    "forkUpdateListsHint": MessageLookupByLibrary.simpleMessage("로컬 항목을 유지하면서 최신 목록 다운로드"),
-    "forkReloadListsHint": MessageLookupByLibrary.simpleMessage("디스크에서 파일 다시 불러오기"),
-    "forkListsFooter": MessageLookupByLibrary.simpleMessage("주요 목록 4개를 업데이트합니다. 사용자 파일 (*-user.txt)은 유지됩니다. 쓰기 전에 .bak를 생성합니다. 변경 후 Zapret을 다시 시작하세요. youtube-bad-nodes.txt 및 list-auto.txt는 업데이트하지 않습니다."),
-    "forkSmartHostsHint": MessageLookupByLibrary.simpleMessage("Mihomo Hosts를 사용합니다. Windows hosts와 DNS 설정은 변경되지 않습니다. 프로필 및 수동 항목이 우선합니다."),
-    "forkMalwHint": MessageLookupByLibrary.simpleMessage("IP 차단 대상 서비스용 DNS + SNI 프록시 (ChatGPT, Spotify, Twitch 등)"),
-    "forkGeoHideHint": MessageLookupByLibrary.simpleMessage("GeoHide Hosts: 차단된 서비스용 IP 및 프록시"),
-    "forkYoutubeListHint": MessageLookupByLibrary.simpleMessage("Zapret2 GUI 목록의 문제가 있는 CDN을 127.0.0.2로 리디렉션합니다"),
-    "forkCdnFast": MessageLookupByLibrary.simpleMessage("빠름"),
-    "forkCdnHint": MessageLookupByLibrary.simpleMessage("측정은 서명된 동영상 URL과 노드당 최대 3 MiB를 사용합니다. 알 수 없는 결과는 차단하지 않습니다. 이전 측정은 자동으로 만료됩니다."),
-    "forkCdnProcessChanged": MessageLookupByLibrary.simpleMessage("검사 중 전략이 변경되어 결과를 폐기했습니다"),
-    "forkCdnCheckBusy": MessageLookupByLibrary.simpleMessage("검사가 이미 실행 중입니다"),
-    "forkCdnProbeBusy": MessageLookupByLibrary.simpleMessage("사용 가능한 슬롯이 없거나 시간 초과"),
-    "forkDirectUnconfirmed": MessageLookupByLibrary.simpleMessage("DIRECT 경로가 확인되지 않았습니다"),
-    "forkCdnWatchHttp": MessageLookupByLibrary.simpleMessage("YouTube 페이지 오류"),
-    "forkCdnNoStreamUrls": MessageLookupByLibrary.simpleMessage("YouTube에서 직접 동영상 URL을 제공하지 않았습니다"),
-    "forkCdnStreamUrls": MessageLookupByLibrary.simpleMessage("동영상 URL을 받았습니다"),
-    "forkCdnLocalMapping": MessageLookupByLibrary.simpleMessage("노드가 이미 로컬 주소에 매핑되어 있습니다"),
-    "forkCdnRedirectRejected": MessageLookupByLibrary.simpleMessage("CDN 리디렉션이 거부되었습니다"),
-    "forkCdnStreamHttp": MessageLookupByLibrary.simpleMessage("CDN 응답 오류"),
-    "forkCdnNotMedia": MessageLookupByLibrary.simpleMessage("CDN이 미디어를 반환하지 않았습니다"),
-    "forkCdnInsufficientSample": MessageLookupByLibrary.simpleMessage("측정 샘플 부족"),
-    "forkCdnBudgetExhausted": MessageLookupByLibrary.simpleMessage("전체 검사 시간 초과"),
-    "forkCdnNoMeasurements": MessageLookupByLibrary.simpleMessage("신뢰할 수 있는 측정 없음; 목록 변경 없음"),
-    "forkCdnMeasured": MessageLookupByLibrary.simpleMessage("측정됨"),
-    "forkControlRun": MessageLookupByLibrary.simpleMessage("검증"),
-    "forkTuneRequirements": MessageLookupByLibrary.simpleMessage("연결된 Mihomo 코어와 전략 카탈로그가 필요합니다."),
-    "forkPreparing": MessageLookupByLibrary.simpleMessage("준비 중"),
-    "forkEngineChanged": MessageLookupByLibrary.simpleMessage("검사 중 엔진이 중지되거나 PID가 변경되었습니다"),
-    "forkEngineExited": MessageLookupByLibrary.simpleMessage("검사 중 엔진이 종료되었습니다"),
-    "forkTuneInterrupted": MessageLookupByLibrary.simpleMessage("테스트 중단; 이전 결과 유지"),
-    "forkTuneEarlyStop": MessageLookupByLibrary.simpleMessage("6/6 달성으로 테스트 조기 종료"),
-    "forkHistorySaveFailed": MessageLookupByLibrary.simpleMessage("자동 조정 기록을 저장할 수 없습니다"),
-    "forkTuneSaveFailed": MessageLookupByLibrary.simpleMessage("자동 조정 결과를 저장할 수 없습니다"),
-    "forkRestoreStateFailed": MessageLookupByLibrary.simpleMessage("원래 상태를 복원할 수 없습니다"),
-    "forkAdditional": MessageLookupByLibrary.simpleMessage("추가"),
-    "forkLastError": MessageLookupByLibrary.simpleMessage("마지막 오류"),
-    "forkStrategyLaunchFailed": MessageLookupByLibrary.simpleMessage("전략을 시작하지 못했습니다"),
-    "forkHelperBusy": MessageLookupByLibrary.simpleMessage("Zapret 작업 중 Helper를 사용할 수 없습니다. 완료 후 다시 시도하세요"),
-    "forkCoreNotApplied": MessageLookupByLibrary.simpleMessage("Mihomo 구성이 아직 적용되지 않았습니다"),
-    "forkCoreProtectionMissing": MessageLookupByLibrary.simpleMessage("Zapret 보호를 위한 확인된 Mihomo 구성이 없습니다"),
-    "forkStopUnconfirmed": MessageLookupByLibrary.simpleMessage("Helper를 사용할 수 없음: Zapret 중지가 확인되지 않았습니다"),
-    "forkStopPending": MessageLookupByLibrary.simpleMessage("중지 후 Zapret 작업이 완료되지 않았습니다"),
-    "forkStillRunning": MessageLookupByLibrary.simpleMessage("Zapret이 계속 실행 중입니다"),
-    "forkCoreBusy": MessageLookupByLibrary.simpleMessage("현재 Mihomo 작업이 끝날 때까지 기다리세요"),
-    "forkCoreRecoveryFailed": MessageLookupByLibrary.simpleMessage("Helper 확인 또는 업데이트 후 Mihomo를 복구하지 못했습니다"),
-    "forkCoreRecoveredZapretStopped": MessageLookupByLibrary.simpleMessage("Mihomo를 복구했지만 Zapret이 시작되지 않았습니다"),
-    "forkHelperCheckedZapretStopped": MessageLookupByLibrary.simpleMessage("Helper를 확인했지만 Zapret이 시작되지 않았습니다"),
-    "forkHelperCheckedStartCore": MessageLookupByLibrary.simpleMessage("Helper를 확인했습니다. Zapret 전에 Mihomo를 시작하세요"),
-    "forkLaunchUnavailable": MessageLookupByLibrary.simpleMessage("현재 Zapret을 시작할 수 없습니다"),
-    "forkHelperUpdatedCatalogMissing": MessageLookupByLibrary.simpleMessage("Helper를 업데이트했지만 Zapret2 카탈로그를 아직 사용할 수 없습니다"),
-    "forkHelperUnavailableReinstall": MessageLookupByLibrary.simpleMessage("Helper를 사용할 수 없습니다. 클라이언트를 다시 시작하고 서비스 설치를 확인하세요."),
-    "forkInvalidGithubResponse": MessageLookupByLibrary.simpleMessage("잘못된 GitHub 응답"),
-    "forkInvalidSourceEntries": MessageLookupByLibrary.simpleMessage("소스에 유효한 항목이 없습니다"),
-    "forkPrimarySource": MessageLookupByLibrary.simpleMessage("기본"),
-    "forkBackupSource": MessageLookupByLibrary.simpleMessage("예비"),
-    "forkCustomSourceValidation": MessageLookupByLibrary.simpleMessage("고유한 이름과 자격 증명 없는 HTTPS URL이 필요합니다"),
-    "forkHttpsOnly": MessageLookupByLibrary.simpleMessage("HTTPS 소스만 허용됩니다"),
-    "forkEmptyResponse": MessageLookupByLibrary.simpleMessage("빈 응답"),
-    "forkInvalidRedirect": MessageLookupByLibrary.simpleMessage("잘못된 리디렉션"),
-    "forkSourceTooLarge": MessageLookupByLibrary.simpleMessage("소스가 10 MiB를 초과합니다"),
-    "forkTooManyRedirects": MessageLookupByLibrary.simpleMessage("리디렉션이 너무 많습니다"),
-    "forkArchiveSaved": MessageLookupByLibrary.simpleMessage("보관 파일 저장됨"),
-    "forkExportServiceJournal": MessageLookupByLibrary.simpleMessage("서비스 로그 내보내기"),
-    "forkJournalUnavailable": MessageLookupByLibrary.simpleMessage("서비스 로그를 사용할 수 없습니다"),
-    "forkSaveDiagnosticReport": MessageLookupByLibrary.simpleMessage("진단 보고서 저장"),
-    "forkReportSaveFailed": MessageLookupByLibrary.simpleMessage("보고서를 저장하지 못했습니다"),
-    "forkRestartAll": MessageLookupByLibrary.simpleMessage("모두 다시 시작"),
-    "forkRestartAllTip": MessageLookupByLibrary.simpleMessage("Helper를 확인하고 Mihomo와 Zapret을 다시 시작할까요? 이전 상태 및 연동 시작 설정에 따라 복원합니다."),
-    "forkDiagnostics": MessageLookupByLibrary.simpleMessage("상태"),
-    "forkRunDiagnostics": MessageLookupByLibrary.simpleMessage("진단 실행"),
-    "forkCopyReport": MessageLookupByLibrary.simpleMessage("보고서 복사"),
-    "forkResults": MessageLookupByLibrary.simpleMessage("결과"),
-    "forkCheckFailed": MessageLookupByLibrary.simpleMessage("검사 실패"),
-    "forkPassed": MessageLookupByLibrary.simpleMessage("확인됨"),
-    "forkUnavailable": MessageLookupByLibrary.simpleMessage("사용 불가"),
-    "forkRunning": MessageLookupByLibrary.simpleMessage("실행 중"),
-    "forkStopped": MessageLookupByLibrary.simpleMessage("중지됨"),
-    "forkStrategies": MessageLookupByLibrary.simpleMessage("전략"),
-    "forkComponentIntegrity": MessageLookupByLibrary.simpleMessage("구성 요소 무결성 / WinDivert"),
-    "forkMissingDamaged": MessageLookupByLibrary.simpleMessage("누락 또는 손상"),
-    "forkSettingsJson": MessageLookupByLibrary.simpleMessage("설정 (JSON)"),
-    "forkSystemProxy": MessageLookupByLibrary.simpleMessage("시스템 프록시"),
-    "forkServiceJournal": MessageLookupByLibrary.simpleMessage("서비스 로그"),
-    "forkNetworkChecks": MessageLookupByLibrary.simpleMessage("네트워크 검사"),
-    "forkZapretLogs": MessageLookupByLibrary.simpleMessage("Zapret 로그"),
-    "forkHelperJournal": MessageLookupByLibrary.simpleMessage("Helper 로그"),
-    "forkFilter": MessageLookupByLibrary.simpleMessage("필터"),
-    "forkAllEvents": MessageLookupByLibrary.simpleMessage("모든 이벤트"),
-    "forkInfo": MessageLookupByLibrary.simpleMessage("정보"),
-    "forkErrors": MessageLookupByLibrary.simpleMessage("오류"),
-    "forkStderr": MessageLookupByLibrary.simpleMessage("stderr 출력"),
-    "forkDebug": MessageLookupByLibrary.simpleMessage("디버그"),
-    "forkLogReadError": MessageLookupByLibrary.simpleMessage("로그 읽기 실패"),
-    "forkLocalLogs": MessageLookupByLibrary.simpleMessage("로컬 로그"),
-    "forkOpenZapretLogs": MessageLookupByLibrary.simpleMessage("Zapret 로그 폴더 열기"),
-    "forkExportTodayLogs": MessageLookupByLibrary.simpleMessage("오늘 로그 내보내기 (ZIP)"),
-    "forkSidebarSpeed": MessageLookupByLibrary.simpleMessage("속도"),
-    "forkSidebarSession": MessageLookupByLibrary.simpleMessage("세션"),
-    "forkSidebar24Hours": MessageLookupByLibrary.simpleMessage("최근 24시간"),
-    "forkCrashHistory": MessageLookupByLibrary.simpleMessage("충돌 및 복구 기록"),
-    "forkEvents": MessageLookupByLibrary.simpleMessage("이벤트"),
-    "forkNoEvents": MessageLookupByLibrary.simpleMessage("이벤트 없음"),
-    "forkAutoTuneOnFailureWithoutResults": MessageLookupByLibrary.simpleMessage("확인된 결과가 없을 때 자동 조정"),
-    "forkRetuneOnFailure": MessageLookupByLibrary.simpleMessage("실패 시 자동 조정 반복"),
-    "forkAutoTuneMode": MessageLookupByLibrary.simpleMessage("자동 조정 모드"),
-    "forkState": MessageLookupByLibrary.simpleMessage("상태"),
-    "forkStateZapret": MessageLookupByLibrary.simpleMessage("상태"),
-    "forkStarted": MessageLookupByLibrary.simpleMessage("시작됨"),
-    "forkStopZapret": MessageLookupByLibrary.simpleMessage("Zapret 중지"),
-    "forkStartZapret": MessageLookupByLibrary.simpleMessage("Zapret 시작"),
-    "forkRestartZapret": MessageLookupByLibrary.simpleMessage("Zapret 다시 시작"),
-    "forkStrategy": MessageLookupByLibrary.simpleMessage("전략"),
-    "forkSelectedMode": MessageLookupByLibrary.simpleMessage("선택된 모드"),
-    "forkEngineProcess": MessageLookupByLibrary.simpleMessage("엔진 및 프로세스"),
-    "forkHelperError": MessageLookupByLibrary.simpleMessage("Helper 오류"),
-    "forkRefreshStatus": MessageLookupByLibrary.simpleMessage("상태 새로 고침"),
-    "forkAutoTune": MessageLookupByLibrary.simpleMessage("전략 자동 조정"),
-    "forkStartAutoTune": MessageLookupByLibrary.simpleMessage("자동 조정 시작"),
-    "forkCancelTest": MessageLookupByLibrary.simpleMessage("테스트 취소"),
-    "forkTestResult": MessageLookupByLibrary.simpleMessage("테스트 결과"),
-    "forkAutoTuneHistory": MessageLookupByLibrary.simpleMessage("자동 조정 기록"),
-    "forkLastThirtyRuns": MessageLookupByLibrary.simpleMessage("최근 완료된 테스트 30개"),
-    "forkAutoFallback": MessageLookupByLibrary.simpleMessage("예비 전략 자동 전환"),
-    "forkCheckNow": MessageLookupByLibrary.simpleMessage("지금 검사"),
-    "forkEmptyHistory": MessageLookupByLibrary.simpleMessage("기록 없음"),
-    "forkPreviousRun": MessageLookupByLibrary.simpleMessage("이전에 저장한 테스트"),
-    "forkCompletedWithError": MessageLookupByLibrary.simpleMessage("오류와 함께 완료됨"),
-    "forkApplyStrategy": MessageLookupByLibrary.simpleMessage("전략을 적용할까요?"),
-    "forkTuneResults": MessageLookupByLibrary.simpleMessage("자동 조정 결과"),
-    "forkSmartHosts": MessageLookupByLibrary.simpleMessage("스마트 Hosts"),
-    "forkManagement": MessageLookupByLibrary.simpleMessage("관리"),
-    "forkEnableSmartHosts": MessageLookupByLibrary.simpleMessage("스마트 Hosts 활성화"),
-    "forkAutoUpdate": MessageLookupByLibrary.simpleMessage("자동 업데이트"),
-    "forkUpdateInterval": MessageLookupByLibrary.simpleMessage("업데이트 간격"),
-    "forkUpdateNow": MessageLookupByLibrary.simpleMessage("지금 업데이트"),
-    "forkSources": MessageLookupByLibrary.simpleMessage("소스"),
-    "forkAdBlock": MessageLookupByLibrary.simpleMessage("광고 차단"),
-    "forkCustomHttpsSources": MessageLookupByLibrary.simpleMessage("사용자 지정 HTTPS 소스"),
-    "forkYouTubeOptimization": MessageLookupByLibrary.simpleMessage("YouTube 최적화"),
-    "forkCommunityList": MessageLookupByLibrary.simpleMessage("커뮤니티 목록 사용"),
-    "forkSlowCdn": MessageLookupByLibrary.simpleMessage("측정된 느린 CDN 차단"),
-    "forkAutoCdn": MessageLookupByLibrary.simpleMessage("CDN 속도 자동 검사"),
-    "forkSpeedThreshold": MessageLookupByLibrary.simpleMessage("속도 임계값"),
-    "forkRetention": MessageLookupByLibrary.simpleMessage("측정 기록 보관 기간"),
-    "forkCheckCdn": MessageLookupByLibrary.simpleMessage("CDN 속도 검사"),
-    "forkResetMeasurements": MessageLookupByLibrary.simpleMessage("측정 기록 초기화"),
-    "forkReceivedHosts": MessageLookupByLibrary.simpleMessage("받은 Hosts"),
-    "forkExclusions": MessageLookupByLibrary.simpleMessage("제외"),
-    "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage("자동 항목 보기"),
-    "forkViewAppliedHosts": MessageLookupByLibrary.simpleMessage("적용된 Hosts 보기"),
-    "forkAppliedHosts": MessageLookupByLibrary.simpleMessage("적용된 Hosts"),
-    "forkOnlyConflicts": MessageLookupByLibrary.simpleMessage("충돌만"),
-    "forkUnknownSource": MessageLookupByLibrary.simpleMessage("소스 미확인"),
-    "forkManualHosts": MessageLookupByLibrary.simpleMessage("수동 Hosts"),
-    "forkProfileScript": MessageLookupByLibrary.simpleMessage("프로필 / 스크립트"),
-    "forkHelperService": MessageLookupByLibrary.simpleMessage("Helper 서비스"),
-    "forkReinstallHelper": MessageLookupByLibrary.simpleMessage("Helper 다시 설치"),
-    "forkMihomoProtection": MessageLookupByLibrary.simpleMessage("Mihomo 연결 보호"),
-    "forkExcludedIps": MessageLookupByLibrary.simpleMessage("제외된 IP 및 서브넷"),
-    "forkExcludedDomains": MessageLookupByLibrary.simpleMessage("제외된 도메인"),
-    "forkRefreshExclusions": MessageLookupByLibrary.simpleMessage("제외 새로 고침"),
-    "forkZapretLists": MessageLookupByLibrary.simpleMessage("Zapret 목록"),
-    "forkListFile": MessageLookupByLibrary.simpleMessage("목록 파일"),
-    "forkEditList": MessageLookupByLibrary.simpleMessage("목록 편집"),
-    "forkUpdateLists": MessageLookupByLibrary.simpleMessage("목록 업데이트"),
-    "forkReloadLists": MessageLookupByLibrary.simpleMessage("목록 다시 읽기"),
-    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage("엔진 상세 출력"),
-    "forkResetSettings": MessageLookupByLibrary.simpleMessage("설정 초기화"),
-    "forkMode": MessageLookupByLibrary.simpleMessage("모드"),
-    "forkProcessingMode": MessageLookupByLibrary.simpleMessage("처리 모드"),
-    "forkZapretStrategies": MessageLookupByLibrary.simpleMessage("Zapret 전략"),
-    "forkCatalogUnavailable": MessageLookupByLibrary.simpleMessage("전략 카탈로그를 사용할 수 없습니다"),
-    "forkSaveSettingsFailed": MessageLookupByLibrary.simpleMessage("설정을 저장하지 못했습니다"),
     "about": MessageLookupByLibrary.simpleMessage("정보"),
     "aboutCoreSha256": MessageLookupByLibrary.simpleMessage("코어 SHA256"),
     "accessControl": MessageLookupByLibrary.simpleMessage("접근 제어"),
@@ -609,6 +334,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "autoInclude": MessageLookupByLibrary.simpleMessage("자동 포함"),
     "autoLaunch": MessageLookupByLibrary.simpleMessage("자동 실행"),
+    "autoRestartMihomo": MessageLookupByLibrary.simpleMessage("Mihomo 자동 재시작"),
+    "autoRestartZapret": MessageLookupByLibrary.simpleMessage("Zapret 자동 재시작"),
     "autoRun": MessageLookupByLibrary.simpleMessage("자동 시작"),
     "autoRunDesc": MessageLookupByLibrary.simpleMessage(
       "자동 시작은 앱을 열 때 프록시를 시작합니다.",
@@ -663,6 +390,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "cancel": MessageLookupByLibrary.simpleMessage("취소"),
     "cancelSelectAll": MessageLookupByLibrary.simpleMessage("모두 선택 해제"),
     "cannotSave": MessageLookupByLibrary.simpleMessage("저장할 수 없음"),
+    "cardNormal": MessageLookupByLibrary.simpleMessage("일반"),
+    "cardRow": MessageLookupByLibrary.simpleMessage("한 줄"),
     "changeProxyFailedTip": MessageLookupByLibrary.simpleMessage(
       "프록시를 전환하지 못해 이전 선택을 복원했습니다",
     ),
@@ -850,7 +579,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
       "앱에는 내장 분석 시스템, 원격 측정, 광고 모듈 또는 개발자에게 충돌 보고서를 자동으로 전송하는 기능이 포함되어 있지 않습니다.\n\n구독 URL, 구성 내용, 서버, 방문한 사이트, 연결, 트래픽에 관한 정보 및 로그는 앱 개발자가 수집하지 않습니다.",
     ),
-    "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage("개인정보 보호 및 데이터"),
+    "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage(
+      "개인정보 보호 및 데이터",
+    ),
     "disclaimerResponsibilityContent": MessageLookupByLibrary.simpleMessage(
       "거주 국가에서 이 앱의 사용이 합법인지는 사용자가 직접 판단하며, 앱으로 하는 행위에 대한 책임도 사용자에게 있습니다.\n\n이 앱은 어떠한 보증도 없이 “있는 그대로” 제공됩니다. 개발자는 앱의 사용 또는 사용 불가로 인한 손해, 제3자의 구독, 설정, 링크에 대해 책임지지 않습니다.",
     ),
@@ -977,15 +708,702 @@ class MessageLookup extends MessageLookupByLibrary {
     "forceRestartCoreTip": MessageLookupByLibrary.simpleMessage(
       "코어를 강제로 다시 시작하시겠습니까?",
     ),
+    "forkAccentBlendNote": MessageLookupByLibrary.simpleMessage(
+      "테마 강조 색이 재료 배경에 얼마나 강하게 섞이는지 제어합니다.",
+    ),
+    "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage("강조 색 강도"),
+    "forkActiveStrategy": MessageLookupByLibrary.simpleMessage("활성 전략"),
+    "forkAdBlock": MessageLookupByLibrary.simpleMessage("광고 차단"),
+    "forkAdditional": MessageLookupByLibrary.simpleMessage("추가"),
+    "forkAdditionalCoreSettings": MessageLookupByLibrary.simpleMessage(
+      "추가 코어 매개변수",
+    ),
+    "forkAllApplied": MessageLookupByLibrary.simpleMessage("Mihomo에 적용된 모든 항목"),
+    "forkAllEvents": MessageLookupByLibrary.simpleMessage("모든 이벤트"),
+    "forkAppliedConfiguration": MessageLookupByLibrary.simpleMessage("적용된 구성"),
+    "forkAppliedHosts": MessageLookupByLibrary.simpleMessage("적용된 Hosts"),
+    "forkApplyStrategy": MessageLookupByLibrary.simpleMessage("전략을 적용할까요?"),
+    "forkArchiveSaved": MessageLookupByLibrary.simpleMessage("보관 파일 저장됨"),
     "forkAuthor": MessageLookupByLibrary.simpleMessage("포크 작성자"),
+    "forkAutoCdn": MessageLookupByLibrary.simpleMessage("CDN 속도 자동 검사"),
+    "forkAutoFallback": MessageLookupByLibrary.simpleMessage("예비 전략 자동 전환"),
+    "forkAutoTune": MessageLookupByLibrary.simpleMessage("전략 자동 조정"),
+    "forkAutoTuneHistory": MessageLookupByLibrary.simpleMessage("자동 조정 기록"),
+    "forkAutoTuneMode": MessageLookupByLibrary.simpleMessage("자동 조정 모드"),
+    "forkAutoTuneOnFailureWithoutResults": MessageLookupByLibrary.simpleMessage(
+      "확인된 결과가 없을 때 자동 조정",
+    ),
+    "forkAutoUpdate": MessageLookupByLibrary.simpleMessage("자동 업데이트"),
+    "forkAutomaticFromProfile": MessageLookupByLibrary.simpleMessage(
+      "프로필에서 자동으로 가져옴",
+    ),
+    "forkAverage": MessageLookupByLibrary.simpleMessage("평균"),
+    "forkBackupSource": MessageLookupByLibrary.simpleMessage("예비"),
+    "forkBindAddress": MessageLookupByLibrary.simpleMessage("수신 주소"),
+    "forkBindAddressDesc": MessageLookupByLibrary.simpleMessage(
+      "로컬 수신자가 바인딩할 주소",
+    ),
+    "forkBlur": MessageLookupByLibrary.simpleMessage("흐림"),
+    "forkButtonMaterial": MessageLookupByLibrary.simpleMessage("버튼 재료"),
+    "forkCancelTest": MessageLookupByLibrary.simpleMessage("테스트 취소"),
+    "forkCardMaterial": MessageLookupByLibrary.simpleMessage("카드 재료"),
+    "forkCatalogUnavailable": MessageLookupByLibrary.simpleMessage(
+      "전략 카탈로그를 사용할 수 없습니다",
+    ),
+    "forkCdnBudgetExhausted": MessageLookupByLibrary.simpleMessage(
+      "전체 검사 시간 초과",
+    ),
+    "forkCdnCheckBusy": MessageLookupByLibrary.simpleMessage("검사가 이미 실행 중입니다"),
+    "forkCdnFast": MessageLookupByLibrary.simpleMessage("빠름"),
+    "forkCdnHint": MessageLookupByLibrary.simpleMessage(
+      "측정은 서명된 동영상 URL과 노드당 최대 3 MiB를 사용합니다. 알 수 없는 결과는 차단하지 않습니다. 이전 측정은 자동으로 만료됩니다.",
+    ),
+    "forkCdnInsufficientSample": MessageLookupByLibrary.simpleMessage(
+      "측정 샘플 부족",
+    ),
+    "forkCdnLocalMapping": MessageLookupByLibrary.simpleMessage(
+      "노드가 이미 로컬 주소에 매핑되어 있습니다",
+    ),
+    "forkCdnMeasured": MessageLookupByLibrary.simpleMessage("측정됨"),
+    "forkCdnNoMeasurements": MessageLookupByLibrary.simpleMessage(
+      "신뢰할 수 있는 측정 없음; 목록 변경 없음",
+    ),
+    "forkCdnNoStreamUrls": MessageLookupByLibrary.simpleMessage(
+      "YouTube에서 직접 동영상 URL을 제공하지 않았습니다",
+    ),
+    "forkCdnNotMedia": MessageLookupByLibrary.simpleMessage(
+      "CDN이 미디어를 반환하지 않았습니다",
+    ),
+    "forkCdnProbeBusy": MessageLookupByLibrary.simpleMessage(
+      "사용 가능한 슬롯이 없거나 시간 초과",
+    ),
+    "forkCdnProcessChanged": MessageLookupByLibrary.simpleMessage(
+      "검사 중 전략이 변경되어 결과를 폐기했습니다",
+    ),
+    "forkCdnRedirectRejected": MessageLookupByLibrary.simpleMessage(
+      "CDN 리디렉션이 거부되었습니다",
+    ),
+    "forkCdnStreamHttp": MessageLookupByLibrary.simpleMessage("CDN 응답 오류"),
+    "forkCdnStreamUrls": MessageLookupByLibrary.simpleMessage("동영상 URL을 받았습니다"),
+    "forkCdnWatchHttp": MessageLookupByLibrary.simpleMessage("YouTube 페이지 오류"),
+    "forkCheckCdn": MessageLookupByLibrary.simpleMessage("CDN 속도 검사"),
+    "forkCheckFailed": MessageLookupByLibrary.simpleMessage("검사 실패"),
+    "forkCheckNow": MessageLookupByLibrary.simpleMessage("지금 검사"),
+    "forkChecking": MessageLookupByLibrary.simpleMessage("검사 중"),
+    "forkChooseStrategy": MessageLookupByLibrary.simpleMessage("Zapret 전략 선택"),
+    "forkClear": MessageLookupByLibrary.simpleMessage("지우기"),
+    "forkClearCrashHistory": MessageLookupByLibrary.simpleMessage("크래시 기록 지우기"),
+    "forkClearCrashHistoryTip": MessageLookupByLibrary.simpleMessage(
+      "크래시 기록과 로컬 Mihomo 크래시 파일이 삭제되며 복원할 수 없습니다.",
+    ),
+    "forkClearDisplayedLog": MessageLookupByLibrary.simpleMessage("표시된 로그 지우기"),
+    "forkClearHistory": MessageLookupByLibrary.simpleMessage("기록 지우기"),
+    "forkClearJournal": MessageLookupByLibrary.simpleMessage("저널 지우기"),
+    "forkClearJournalTip": MessageLookupByLibrary.simpleMessage(
+      "보존된 저널이 삭제되며 복원할 수 없습니다.",
+    ),
+    "forkClearJournalUnavailable": MessageLookupByLibrary.simpleMessage(
+      "저널을 지우지 못했습니다.",
+    ),
+    "forkClearTrafficHistoryBody": MessageLookupByLibrary.simpleMessage(
+      "저장된 기록이 삭제됩니다. 현재 세션 카운터는 변하지 않습니다.",
+    ),
+    "forkClearTrafficHistoryTitle": MessageLookupByLibrary.simpleMessage(
+      "트래픽 기록을 지울까요?",
+    ),
+    "forkCommunityList": MessageLookupByLibrary.simpleMessage("커뮤니티 목록 사용"),
+    "forkCompletedWithError": MessageLookupByLibrary.simpleMessage(
+      "오류와 함께 완료됨",
+    ),
+    "forkComponentIntegrity": MessageLookupByLibrary.simpleMessage(
+      "구성 요소 무결성 / WinDivert",
+    ),
+    "forkConcurrentEdit": MessageLookupByLibrary.simpleMessage(
+      "다운로드 중 파일이 변경되어 동시 편집을 보존하기 위해 업데이트를 중단했습니다",
+    ),
+    "forkConfirmedResults": MessageLookupByLibrary.simpleMessage("확인된 결과"),
+    "forkConflict": MessageLookupByLibrary.simpleMessage("충돌"),
+    "forkConflicts": MessageLookupByLibrary.simpleMessage("충돌 수"),
+    "forkControlRun": MessageLookupByLibrary.simpleMessage("검증"),
+    "forkCopyEntireLog": MessageLookupByLibrary.simpleMessage("로그 전체 복사"),
+    "forkCopyEntireLogFailed": MessageLookupByLibrary.simpleMessage(
+      "로그 전체를 복사하지 못했습니다",
+    ),
+    "forkCopyReport": MessageLookupByLibrary.simpleMessage("보고서 복사"),
+    "forkCoreBusy": MessageLookupByLibrary.simpleMessage(
+      "현재 Mihomo 작업이 끝날 때까지 기다리세요",
+    ),
+    "forkCoreNotApplied": MessageLookupByLibrary.simpleMessage(
+      "Mihomo 구성이 아직 적용되지 않았습니다",
+    ),
+    "forkCoreProtectionMissing": MessageLookupByLibrary.simpleMessage(
+      "Zapret 보호를 위한 확인된 Mihomo 구성이 없습니다",
+    ),
+    "forkCoreRecoveredZapretStopped": MessageLookupByLibrary.simpleMessage(
+      "Mihomo를 복구했지만 Zapret이 시작되지 않았습니다",
+    ),
+    "forkCoreRecovery": MessageLookupByLibrary.simpleMessage("충돌 후 코어 복구"),
+    "forkCoreRecoveryFailed": MessageLookupByLibrary.simpleMessage(
+      "Helper 확인 또는 업데이트 후 Mihomo를 복구하지 못했습니다",
+    ),
+    "forkCoreUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Mihomo 코어 사용 불가",
+    ),
+    "forkCrashHistory": MessageLookupByLibrary.simpleMessage("충돌 및 복구 기록"),
+    "forkCustomHttpsSources": MessageLookupByLibrary.simpleMessage(
+      "사용자 지정 HTTPS 소스",
+    ),
+    "forkCustomSourceValidation": MessageLookupByLibrary.simpleMessage(
+      "고유한 이름과 자격 증명 없는 HTTPS URL이 필요합니다",
+    ),
+    "forkDailyHistory": MessageLookupByLibrary.simpleMessage("일별 기록"),
+    "forkDailyOff": MessageLookupByLibrary.simpleMessage("매일, 기본적으로 비활성화"),
+    "forkDebug": MessageLookupByLibrary.simpleMessage("디버그"),
+    "forkDegraded": MessageLookupByLibrary.simpleMessage("제한됨 / 높은 지연"),
+    "forkDiagnostics": MessageLookupByLibrary.simpleMessage("상태"),
+    "forkDialerIp4pConvert": MessageLookupByLibrary.simpleMessage("IP4P 주소 변환"),
+    "forkDialerIp4pConvertDesc": MessageLookupByLibrary.simpleMessage(
+      "연결할 때 IP4P 주소를 변환합니다",
+    ),
+    "forkDirectDifferenceNote": MessageLookupByLibrary.simpleMessage(
+      "* DIRECT는 전체 트래픽과 코어의 프록시 트래픽 차이입니다. 기록된 관측만 포함됩니다.",
+    ),
+    "forkDirectUnconfirmed": MessageLookupByLibrary.simpleMessage(
+      "DIRECT 경로가 확인되지 않았습니다",
+    ),
+    "forkDirectYandex": MessageLookupByLibrary.simpleMessage(
+      "DIRECT는 항상 Yandex Internetometer 사용",
+    ),
+    "forkDisabled": MessageLookupByLibrary.simpleMessage("비활성화"),
+    "forkDriverNotFound": MessageLookupByLibrary.simpleMessage(
+      "실행 중인 서비스에서 드라이버를 찾을 수 없음",
+    ),
+    "forkDriverOwnership": m30,
+    "forkEditList": MessageLookupByLibrary.simpleMessage("목록 편집"),
+    "forkEffectOpaque": MessageLookupByLibrary.simpleMessage("불투명"),
+    "forkEffectUnavailableOpaque": MessageLookupByLibrary.simpleMessage(
+      "효과를 사용할 수 없음: 불투명 대체",
+    ),
+    "forkEmptyHistory": MessageLookupByLibrary.simpleMessage("기록 없음"),
+    "forkEmptyResponse": MessageLookupByLibrary.simpleMessage("빈 응답"),
+    "forkEmptySourceFile": MessageLookupByLibrary.simpleMessage(
+      "소스가 비어 있거나 너무 짧은 파일을 반환했습니다",
+    ),
+    "forkEnableSmartHosts": MessageLookupByLibrary.simpleMessage(
+      "스마트 Hosts 활성화",
+    ),
+    "forkEngineChanged": MessageLookupByLibrary.simpleMessage(
+      "검사 중 엔진이 중지되거나 PID가 변경되었습니다",
+    ),
+    "forkEngineDebugTip": MessageLookupByLibrary.simpleMessage(
+      "디버그는 winws/winws2의 원시 출력을 표시합니다.",
+    ),
+    "forkEngineExited": MessageLookupByLibrary.simpleMessage(
+      "검사 중 엔진이 종료되었습니다",
+    ),
+    "forkEngineProcess": MessageLookupByLibrary.simpleMessage("엔진 및 프로세스"),
+    "forkErrors": MessageLookupByLibrary.simpleMessage("오류"),
+    "forkEtagSupport": MessageLookupByLibrary.simpleMessage("원격 리소스 확인"),
+    "forkEtagSupportDesc": MessageLookupByLibrary.simpleMessage(
+      "원격 리소스의 변경 여부 확인",
+    ),
+    "forkEvents": MessageLookupByLibrary.simpleMessage("이벤트"),
+    "forkExcludeAuto": MessageLookupByLibrary.simpleMessage("자동으로 추가하지 않음"),
+    "forkExcludedDomains": MessageLookupByLibrary.simpleMessage("제외된 도메인"),
+    "forkExcludedIps": MessageLookupByLibrary.simpleMessage("제외된 IP 및 서브넷"),
+    "forkExclusions": MessageLookupByLibrary.simpleMessage("제외"),
+    "forkExportCsv": MessageLookupByLibrary.simpleMessage("CSV 내보내기"),
+    "forkExportLogsFailed": MessageLookupByLibrary.simpleMessage("로그 내보내기 실패"),
+    "forkExportServiceJournal": MessageLookupByLibrary.simpleMessage(
+      "서비스 로그 내보내기",
+    ),
+    "forkExportTodayLogs": MessageLookupByLibrary.simpleMessage(
+      "오늘 로그 내보내기 (ZIP)",
+    ),
+    "forkFallbackDownloaded": MessageLookupByLibrary.simpleMessage(
+      "예비 소스에서 다운로드됨",
+    ),
+    "forkFallbackHint": MessageLookupByLibrary.simpleMessage(
+      "검사 3회 실패, 확인된 후보만 사용, 실패 시 롤백",
+    ),
+    "forkFast": MessageLookupByLibrary.simpleMessage("빠름"),
+    "forkFastDesc": MessageLookupByLibrary.simpleMessage(
+      "YouTube 선별, 최대 5개 후보, 검증 2회",
+    ),
+    "forkFilesUpdated": MessageLookupByLibrary.simpleMessage("업데이트된 파일 수"),
+    "forkFilter": MessageLookupByLibrary.simpleMessage("필터"),
+    "forkFull": MessageLookupByLibrary.simpleMessage("전체"),
+    "forkFullDesc": MessageLookupByLibrary.simpleMessage("모든 전략, 각각 전체 검사 2회"),
+    "forkGeoHideHint": MessageLookupByLibrary.simpleMessage(
+      "GeoHide Hosts: 차단된 서비스용 IP 및 프록시",
+    ),
+    "forkGeoPendingRestart": MessageLookupByLibrary.simpleMessage(
+      "코어 재시작 후 적용",
+    ),
+    "forkGeositeMatcher": MessageLookupByLibrary.simpleMessage("도메인 일치 알고리즘"),
+    "forkGeositeMatcherDesc": MessageLookupByLibrary.simpleMessage(
+      "도메인 규칙 일치는 데 쓰는 알고리즘",
+    ),
+    "forkGlowIntensity": MessageLookupByLibrary.simpleMessage("발광 강도"),
+    "forkGlowNote": MessageLookupByLibrary.simpleMessage(
+      "0%이면 발광이 꺼집니다. 키보드 포커스는 계속 표시됩니다.",
+    ),
+    "forkHelperBusy": MessageLookupByLibrary.simpleMessage(
+      "Zapret 작업 중 Helper를 사용할 수 없습니다. 완료 후 다시 시도하세요",
+    ),
+    "forkHelperCheckedStartCore": MessageLookupByLibrary.simpleMessage(
+      "Helper를 확인했습니다. Zapret 전에 Mihomo를 시작하세요",
+    ),
+    "forkHelperCheckedZapretStopped": MessageLookupByLibrary.simpleMessage(
+      "Helper를 확인했지만 Zapret이 시작되지 않았습니다",
+    ),
+    "forkHelperError": MessageLookupByLibrary.simpleMessage("Helper 오류"),
+    "forkHelperJournal": MessageLookupByLibrary.simpleMessage("Helper 로그"),
+    "forkHelperRecoveries": MessageLookupByLibrary.simpleMessage(
+      "Helper / Zapret 복구",
+    ),
+    "forkHelperReinstalled": MessageLookupByLibrary.simpleMessage(
+      "Helper 서비스를 재설치했습니다. Zapret2 카탈로그를 불러왔습니다.",
+    ),
+    "forkHelperService": MessageLookupByLibrary.simpleMessage("Helper 서비스"),
+    "forkHelperUnavailableReinstall": MessageLookupByLibrary.simpleMessage(
+      "Helper를 사용할 수 없습니다. 클라이언트를 다시 시작하고 서비스 설치를 확인하세요.",
+    ),
+    "forkHelperUpdatedCatalogMissing": MessageLookupByLibrary.simpleMessage(
+      "Helper를 업데이트했지만 Zapret2 카탈로그를 아직 사용할 수 없습니다",
+    ),
+    "forkHighLatency": MessageLookupByLibrary.simpleMessage("높은 지연"),
+    "forkHistorySaveFailed": MessageLookupByLibrary.simpleMessage(
+      "자동 조정 기록을 저장할 수 없습니다",
+    ),
+    "forkHistoryTopFive": MessageLookupByLibrary.simpleMessage(
+      "상위 5개 전략이 강조 표시되고 순위가 매겨집니다. 기록은 읽기 전용입니다.",
+    ),
+    "forkHttpsInterval": MessageLookupByLibrary.simpleMessage(
+      "Zapret HTTPS 검사 간격",
+    ),
+    "forkHttpsLatency": MessageLookupByLibrary.simpleMessage("네트워크 지연 · HTTPS"),
+    "forkHttpsOnly": MessageLookupByLibrary.simpleMessage("HTTPS 소스만 허용됩니다"),
+    "forkInboundTfo": MessageLookupByLibrary.simpleMessage("TCP Fast Open"),
+    "forkInboundTfoDesc": MessageLookupByLibrary.simpleMessage(
+      "인바운드 연결용 TCP Fast Open",
+    ),
+    "forkInfo": MessageLookupByLibrary.simpleMessage("정보"),
+    "forkInvalidGithubResponse": MessageLookupByLibrary.simpleMessage(
+      "잘못된 GitHub 응답",
+    ),
+    "forkInvalidRedirect": MessageLookupByLibrary.simpleMessage("잘못된 리디렉션"),
+    "forkInvalidSourceEntries": MessageLookupByLibrary.simpleMessage(
+      "소스에 유효한 항목이 없습니다",
+    ),
+    "forkInvalidValue": MessageLookupByLibrary.simpleMessage("잘못된 값"),
+    "forkJournalArchiveFooter": m31,
+    "forkJournalUnavailable": MessageLookupByLibrary.simpleMessage(
+      "서비스 로그를 사용할 수 없습니다",
+    ),
+    "forkKeepEmptyTemplate": MessageLookupByLibrary.simpleMessage(
+      "빈 템플릿이므로 로컬 파일을 유지합니다",
+    ),
+    "forkLanAllowedIps": MessageLookupByLibrary.simpleMessage("허용된 LAN 주소"),
+    "forkLanAllowedIpsDesc": MessageLookupByLibrary.simpleMessage(
+      "로컬 네트워크가 접근할 수 있는 주소",
+    ),
+    "forkLanDisallowedIps": MessageLookupByLibrary.simpleMessage("차단된 LAN 주소"),
+    "forkLanDisallowedIpsDesc": MessageLookupByLibrary.simpleMessage(
+      "로컬 네트워크가 접근할 수 없는 주소",
+    ),
+    "forkLastDays": m32,
+    "forkLastError": MessageLookupByLibrary.simpleMessage("마지막 오류"),
+    "forkLastThirtyRuns": MessageLookupByLibrary.simpleMessage(
+      "최근 완료된 테스트 30개",
+    ),
+    "forkLatestDirect": MessageLookupByLibrary.simpleMessage(
+      "최근 DIRECT 결과. WinDivert 가로채기 증거는 아님",
+    ),
+    "forkLaunchUnavailable": MessageLookupByLibrary.simpleMessage(
+      "현재 Zapret을 시작할 수 없습니다",
+    ),
+    "forkLevel": MessageLookupByLibrary.simpleMessage("수준"),
+    "forkListFile": MessageLookupByLibrary.simpleMessage("목록 파일"),
+    "forkListSizeLimit": MessageLookupByLibrary.simpleMessage(
+      "업데이트 파일이 2 MiB 제한을 초과합니다",
+    ),
+    "forkListsFooter": MessageLookupByLibrary.simpleMessage(
+      "주요 목록 4개를 업데이트합니다. 사용자 파일 (*-user.txt)은 유지됩니다. 쓰기 전에 .bak를 생성합니다. 변경 후 Zapret을 다시 시작하세요. youtube-bad-nodes.txt 및 list-auto.txt는 업데이트하지 않습니다.",
+    ),
+    "forkLiveSpeed": MessageLookupByLibrary.simpleMessage("실시간 속도"),
+    "forkLiveTopFive": MessageLookupByLibrary.simpleMessage(
+      "상위 5개 전략이 강조 표시되고 순위가 매겨집니다. 확인된 전략을 적용할 수 있습니다.",
+    ),
+    "forkLocalLogs": MessageLookupByLibrary.simpleMessage("로컬 로그"),
+    "forkLogFooter": MessageLookupByLibrary.simpleMessage(
+      "최근 500개 이벤트. 앱 실행 중 로컬 기록을 수집합니다.",
+    ),
+    "forkLogReadError": MessageLookupByLibrary.simpleMessage("로그 읽기 실패"),
+    "forkMalwHint": MessageLookupByLibrary.simpleMessage(
+      "IP 차단 대상 서비스용 DNS + SNI 프록시 (ChatGPT, Spotify, Twitch 등)",
+    ),
+    "forkManagement": MessageLookupByLibrary.simpleMessage("관리"),
+    "forkManualHosts": MessageLookupByLibrary.simpleMessage("수동 Hosts"),
+    "forkMaterial": MessageLookupByLibrary.simpleMessage("재료"),
+    "forkMaterialOpaque": MessageLookupByLibrary.simpleMessage("불투명"),
+    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage("재료 미리보기"),
+    "forkMaterialPreviewNote": MessageLookupByLibrary.simpleMessage(
+      "로컬 레이어 미리보기는 대략적입니다. 실제 창 재료는 Windows가 합성합니다.",
+    ),
+    "forkMenuMaterial": MessageLookupByLibrary.simpleMessage("메뉴 재료"),
+    "forkMihomoAddParameter": MessageLookupByLibrary.simpleMessage("매개변수 추가"),
+    "forkMihomoInvalidNote": MessageLookupByLibrary.simpleMessage(
+      "저장된 재정의를 읽을 수 없습니다. 데이터는 보존되었습니다.",
+    ),
+    "forkMihomoPendingNote": MessageLookupByLibrary.simpleMessage(
+      "구독 설정을 아직 사용할 수 없습니다",
+    ),
+    "forkMihomoProfileNote": MessageLookupByLibrary.simpleMessage(
+      "이 값은 선택한 프로필에만 저장됩니다. 앱이 관리하거나 플랫폼별·비밀 필드는 여기서 편집하지 않습니다.",
+    ),
+    "forkMihomoProtection": MessageLookupByLibrary.simpleMessage(
+      "Mihomo 연결 보호",
+    ),
+    "forkMihomoRestartNote": MessageLookupByLibrary.simpleMessage(
+      "QUIC GSO와 ECN: 프로필을 바꿔도 실행 중인 코어 프로세스의 설정은 초기화되지 않습니다. 확실하게 적용하려면 VPN만 다시 시작하지 말고 코어를 재시작하세요.",
+    ),
+    "forkMissingDamaged": MessageLookupByLibrary.simpleMessage("누락 또는 손상"),
+    "forkMode": MessageLookupByLibrary.simpleMessage("모드"),
+    "forkModeRestartHint": MessageLookupByLibrary.simpleMessage(
+      "Zapret이 실행 중이면 재시작하여 모드를 즉시 적용합니다.",
+    ),
+    "forkNetworkChecks": MessageLookupByLibrary.simpleMessage("네트워크 검사"),
+    "forkNetworkTests": MessageLookupByLibrary.simpleMessage("네트워크 테스트"),
+    "forkNextZapretStart": MessageLookupByLibrary.simpleMessage(
+      "다음 Zapret 시작 시 적용",
+    ),
+    "forkNoConnection": MessageLookupByLibrary.simpleMessage("연결 없음"),
+    "forkNoCoreResponse": MessageLookupByLibrary.simpleMessage("코어 응답 없음"),
+    "forkNoEvents": MessageLookupByLibrary.simpleMessage("이벤트 없음"),
+    "forkNoFinalists": MessageLookupByLibrary.simpleMessage(
+      "양의 점수를 받은 최종 후보가 없습니다. 사전 선별 결과는 별도로 표시됩니다.",
+    ),
+    "forkNoRecordedData": MessageLookupByLibrary.simpleMessage("저장된 데이터 없음"),
+    "forkNoReply": MessageLookupByLibrary.simpleMessage("응답 없음"),
+    "forkNoResponse": MessageLookupByLibrary.simpleMessage("서버 응답 없음"),
+    "forkNoTodayLogs": MessageLookupByLibrary.simpleMessage("오늘 저장된 로그 없음"),
+    "forkNoUpdate": MessageLookupByLibrary.simpleMessage("아직 업데이트되지 않음"),
+    "forkNoVerifiedResult": MessageLookupByLibrary.simpleMessage("검증된 결과 없음"),
+    "forkNotMeasuredYet": MessageLookupByLibrary.simpleMessage("아직 측정되지 않음"),
+    "forkNotSelected": MessageLookupByLibrary.simpleMessage("선택 안 됨"),
+    "forkOnlyConflicts": MessageLookupByLibrary.simpleMessage("충돌만"),
+    "forkOpacity": MessageLookupByLibrary.simpleMessage("불투명도"),
+    "forkOpenZapretLogs": MessageLookupByLibrary.simpleMessage(
+      "Zapret 로그 폴더 열기",
+    ),
+    "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage("원래 모양"),
+    "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage(
+      "원본 지리 데이터 파일",
+    ),
+    "forkOtherPingInterval": MessageLookupByLibrary.simpleMessage(
+      "기타 서버 검사 간격",
+    ),
+    "forkPartialSuccess": MessageLookupByLibrary.simpleMessage("부분 성공"),
+    "forkPassed": MessageLookupByLibrary.simpleMessage("확인됨"),
+    "forkPreparing": MessageLookupByLibrary.simpleMessage("준비 중"),
+    "forkPreviewButton": MessageLookupByLibrary.simpleMessage("버튼"),
+    "forkPreviewCard": MessageLookupByLibrary.simpleMessage("카드"),
+    "forkPreviewMenu": MessageLookupByLibrary.simpleMessage("메뉴"),
+    "forkPreviewRestartCore": MessageLookupByLibrary.simpleMessage("코어 재시작"),
+    "forkPreviewTrafficSample": MessageLookupByLibrary.simpleMessage(
+      "그룹 15개 · 프록시 7개",
+    ),
+    "forkPreviewWindow": MessageLookupByLibrary.simpleMessage("창"),
+    "forkPreviousRun": MessageLookupByLibrary.simpleMessage("이전에 저장한 테스트"),
+    "forkPrimarySource": MessageLookupByLibrary.simpleMessage("기본"),
+    "forkProcessingMode": MessageLookupByLibrary.simpleMessage("처리 모드"),
+    "forkProfileResourcesUnavailable": MessageLookupByLibrary.simpleMessage(
+      "프로필 적용 후 리소스를 사용할 수 있습니다",
+    ),
+    "forkProfileScript": MessageLookupByLibrary.simpleMessage("프로필 / 스크립트"),
+    "forkProtectionHint": MessageLookupByLibrary.simpleMessage(
+      "hosts, proxies, DNS, fake-ip, route-exclude-address. 목록은 별도로 생성되며 프로필 설정은 변경되지 않습니다.",
+    ),
+    "forkQuicDisableEcn": MessageLookupByLibrary.simpleMessage("QUIC ECN 비활성화"),
+    "forkQuicDisableEcnDesc": MessageLookupByLibrary.simpleMessage(
+      "QUIC ECN을 비활성화합니다. 코어 재시작이 필요합니다",
+    ),
+    "forkQuicDisableGso": MessageLookupByLibrary.simpleMessage("QUIC GSO 비활성화"),
+    "forkQuicDisableGsoDesc": MessageLookupByLibrary.simpleMessage(
+      "QUIC GSO를 비활성화합니다. 코어 재시작이 필요합니다",
+    ),
+    "forkReachable": MessageLookupByLibrary.simpleMessage("연결 가능"),
+    "forkRealDirect": MessageLookupByLibrary.simpleMessage(
+      "DIRECT를 통한 실제 비디오 스트림",
+    ),
+    "forkReceivedHosts": MessageLookupByLibrary.simpleMessage("받은 Hosts"),
+    "forkRecordedCoreEventsOnly": MessageLookupByLibrary.simpleMessage(
+      "기록된 코어 이벤트만 표시됩니다. 놓친 이벤트와 이전 트래픽은 복원되지 않습니다.",
+    ),
+    "forkRefreshExclusions": MessageLookupByLibrary.simpleMessage("제외 새로 고침"),
+    "forkRefreshStatus": MessageLookupByLibrary.simpleMessage("상태 새로 고침"),
+    "forkReinstallHelper": MessageLookupByLibrary.simpleMessage("Helper 다시 설치"),
+    "forkReinstallHelperDesc": MessageLookupByLibrary.simpleMessage(
+      "현재 FlClashZ 폴더에서 Mihomo 및 Zapret 공유 서비스 업데이트",
+    ),
+    "forkReinstallHelperHint": MessageLookupByLibrary.simpleMessage(
+      "현재 FlClashZ 폴더의 버전으로 서비스를 교체합니다. 재설치 중 Helper가 Mihomo Core와 Zapret을 중지하므로 VPN과 우회가 일시 중단됩니다. 업데이트 후 다시 시작하세요. 서비스 재설치 후 FlClashZ 폴더를 이동하거나 삭제하지 마세요.",
+    ),
+    "forkReinstallHelperQuestion": MessageLookupByLibrary.simpleMessage(
+      "Helper 서비스를 다시 설치하시겠습니까?",
+    ),
+    "forkReloadLists": MessageLookupByLibrary.simpleMessage("목록 다시 읽기"),
+    "forkReloadListsHint": MessageLookupByLibrary.simpleMessage(
+      "디스크에서 파일 다시 불러오기",
+    ),
+    "forkReportSaveFailed": MessageLookupByLibrary.simpleMessage(
+      "보고서를 저장하지 못했습니다",
+    ),
+    "forkReportStale": MessageLookupByLibrary.simpleMessage(
+      "확인 중 상태가 변경되었습니다. 진단을 다시 실행하세요.",
+    ),
+    "forkReportValidity": MessageLookupByLibrary.simpleMessage("보고서 유효성"),
+    "forkResetMeasurements": MessageLookupByLibrary.simpleMessage("측정 기록 초기화"),
+    "forkResetSettings": MessageLookupByLibrary.simpleMessage("설정 초기화"),
+    "forkRestartAll": MessageLookupByLibrary.simpleMessage("모두 다시 시작"),
+    "forkRestartAllTip": MessageLookupByLibrary.simpleMessage(
+      "Helper를 확인하고 Mihomo와 Zapret을 다시 시작할까요? 이전 상태 및 연동 시작 설정에 따라 복원합니다.",
+    ),
+    "forkRestartZapret": MessageLookupByLibrary.simpleMessage("Zapret 다시 시작"),
+    "forkRestoreStateFailed": MessageLookupByLibrary.simpleMessage(
+      "원래 상태를 복원할 수 없습니다",
+    ),
+    "forkResults": MessageLookupByLibrary.simpleMessage("결과"),
+    "forkRetention": MessageLookupByLibrary.simpleMessage("측정 기록 보관 기간"),
+    "forkRetryInterval": MessageLookupByLibrary.simpleMessage("15분마다 자동 재시도"),
+    "forkRetuneOnFailure": MessageLookupByLibrary.simpleMessage(
+      "실패 시 자동 조정 반복",
+    ),
+    "forkRollbackConcurrent": MessageLookupByLibrary.simpleMessage(
+      "동시 편집이 감지되어 편집을 보존하기 위해 자동 롤백을 건너뜁니다",
+    ),
+    "forkRollbackRestored": MessageLookupByLibrary.simpleMessage(
+      "업데이트가 완료되지 않았습니다. 변경된 파일을 .bak에서 자동으로 복원했습니다.",
+    ),
+    "forkRollbackUnconfirmed": MessageLookupByLibrary.simpleMessage(
+      "결과를 확인하거나 완전히 롤백할 수 없습니다",
+    ),
+    "forkRunDiagnostics": MessageLookupByLibrary.simpleMessage("진단 실행"),
+    "forkRunning": MessageLookupByLibrary.simpleMessage("실행 중"),
+    "forkSaveDiagnosticReport": MessageLookupByLibrary.simpleMessage(
+      "진단 보고서 저장",
+    ),
+    "forkSaveSettingsFailed": MessageLookupByLibrary.simpleMessage(
+      "설정을 저장하지 못했습니다",
+    ),
+    "forkScoringHint": MessageLookupByLibrary.simpleMessage(
+      "점수: 작동 = 2, 제한됨 = 1, 응답 없음 = 0. 전체 테스트: 0–6, 사전 선별: YouTube만, 0–2. GoogleVideo는 추가 항목입니다. Discord Voice API는 음성 UDP를 테스트하지 않습니다.",
+    ),
+    "forkScreenFailed": MessageLookupByLibrary.simpleMessage("선별 실패"),
+    "forkScreenOnly": MessageLookupByLibrary.simpleMessage("선별만 완료"),
+    "forkScreeningHint": MessageLookupByLibrary.simpleMessage(
+      "Discord와 GoogleVideo는 테스트하지 않았습니다.",
+    ),
+    "forkSelectedMode": MessageLookupByLibrary.simpleMessage("선택된 모드"),
+    "forkSelectedPingInterval": MessageLookupByLibrary.simpleMessage(
+      "선택된 서버 검사 간격",
+    ),
+    "forkSelectedStrategy": MessageLookupByLibrary.simpleMessage("선택한 전략"),
+    "forkServiceJournal": MessageLookupByLibrary.simpleMessage("서비스 로그"),
+    "forkSessionAllCoreTraffic": MessageLookupByLibrary.simpleMessage(
+      "세션: 코어 전체 트래픽",
+    ),
+    "forkSessionProxyOnly": MessageLookupByLibrary.simpleMessage(
+      "세션: PROXY 전용",
+    ),
+    "forkSettingsJson": MessageLookupByLibrary.simpleMessage("설정 (JSON)"),
+    "forkSettingsNotConfirmed": MessageLookupByLibrary.simpleMessage(
+      "현재 설정의 적용이 확인되지 않았습니다",
+    ),
+    "forkSevenDays": MessageLookupByLibrary.simpleMessage("7일"),
+    "forkSidebar24Hours": MessageLookupByLibrary.simpleMessage("최근 24시간"),
+    "forkSidebarSession": MessageLookupByLibrary.simpleMessage("세션"),
+    "forkSidebarSpeed": MessageLookupByLibrary.simpleMessage("속도"),
+    "forkSlow": MessageLookupByLibrary.simpleMessage("느림"),
+    "forkSlowCdn": MessageLookupByLibrary.simpleMessage("측정된 느린 CDN 차단"),
+    "forkSmartHosts": MessageLookupByLibrary.simpleMessage("스마트 Hosts"),
+    "forkSmartHostsHint": MessageLookupByLibrary.simpleMessage(
+      "Mihomo Hosts를 사용합니다. Windows hosts와 DNS 설정은 변경되지 않습니다. 프로필 및 수동 항목이 우선합니다.",
+    ),
+    "forkSortServersDesc": MessageLookupByLibrary.simpleMessage("각 그룹内の 서버 순서"),
+    "forkSourceMatches": MessageLookupByLibrary.simpleMessage("일치하는 소스"),
+    "forkSourceNoEntries": MessageLookupByLibrary.simpleMessage(
+      "업데이트 거부: 소스에 항목이 없습니다",
+    ),
+    "forkSourceTooLarge": MessageLookupByLibrary.simpleMessage(
+      "소스가 10 MiB를 초과합니다",
+    ),
+    "forkSources": MessageLookupByLibrary.simpleMessage("소스"),
+    "forkSpeedDownloadUrl": MessageLookupByLibrary.simpleMessage(
+      "다운로드 URL (GET)",
+    ),
+    "forkSpeedFailed": MessageLookupByLibrary.simpleMessage("테스트 실패"),
+    "forkSpeedMbps": MessageLookupByLibrary.simpleMessage("Mbps"),
+    "forkSpeedTest": MessageLookupByLibrary.simpleMessage("속도 테스트"),
+    "forkSpeedTestAll": MessageLookupByLibrary.simpleMessage("모든 노드 속도 테스트"),
+    "forkSpeedTestUrl": MessageLookupByLibrary.simpleMessage("속도 테스트 서비스"),
+    "forkSpeedThreshold": MessageLookupByLibrary.simpleMessage("속도 임계값"),
+    "forkSpeedUploadUrl": MessageLookupByLibrary.simpleMessage(
+      "업로드 URL (POST)",
+    ),
+    "forkStartAutoTune": MessageLookupByLibrary.simpleMessage("자동 조정 시작"),
+    "forkStartWithMihomo": MessageLookupByLibrary.simpleMessage(
+      "Mihomo와 함께 Zapret 시작",
+    ),
+    "forkStartZapret": MessageLookupByLibrary.simpleMessage("Zapret 시작"),
+    "forkStarted": MessageLookupByLibrary.simpleMessage("시작됨"),
+    "forkState": MessageLookupByLibrary.simpleMessage("상태"),
+    "forkStateZapret": MessageLookupByLibrary.simpleMessage("상태"),
+    "forkStderr": MessageLookupByLibrary.simpleMessage("stderr 출력"),
+    "forkStillRunning": MessageLookupByLibrary.simpleMessage(
+      "Zapret이 계속 실행 중입니다",
+    ),
+    "forkStopPending": MessageLookupByLibrary.simpleMessage(
+      "중지 후 Zapret 작업이 완료되지 않았습니다",
+    ),
+    "forkStopUnconfirmed": MessageLookupByLibrary.simpleMessage(
+      "Helper를 사용할 수 없음: Zapret 중지가 확인되지 않았습니다",
+    ),
+    "forkStopWithMihomo": MessageLookupByLibrary.simpleMessage(
+      "Mihomo가 중지되면 Zapret도 중지됩니다",
+    ),
+    "forkStopZapret": MessageLookupByLibrary.simpleMessage("Zapret 중지"),
+    "forkStopped": MessageLookupByLibrary.simpleMessage("중지됨"),
+    "forkStoreFakeIp": MessageLookupByLibrary.simpleMessage("Fake IP 매핑 유지"),
+    "forkStoreFakeIpDesc": MessageLookupByLibrary.simpleMessage(
+      "재시작에도 Fake IP 매핑을 유지합니다",
+    ),
+    "forkStrategies": MessageLookupByLibrary.simpleMessage("전략"),
+    "forkStrategy": MessageLookupByLibrary.simpleMessage("전략"),
+    "forkStrategyLaunchFailed": MessageLookupByLibrary.simpleMessage(
+      "전략을 시작하지 못했습니다",
+    ),
+    "forkSuccess": MessageLookupByLibrary.simpleMessage("성공"),
+    "forkSystemProxy": MessageLookupByLibrary.simpleMessage("시스템 프록시"),
+    "forkTestFailed": MessageLookupByLibrary.simpleMessage("검사 실패"),
+    "forkTestResult": MessageLookupByLibrary.simpleMessage("테스트 결과"),
+    "forkThirtyDays": MessageLookupByLibrary.simpleMessage("30일"),
+    "forkToday": MessageLookupByLibrary.simpleMessage("오늘"),
+    "forkTooManyRedirects": MessageLookupByLibrary.simpleMessage(
+      "리디렉션이 너무 많습니다",
+    ),
+    "forkTrafficApplications": MessageLookupByLibrary.simpleMessage("앱"),
+    "forkTrafficHistoryTab": MessageLookupByLibrary.simpleMessage("기록"),
+    "forkTrafficLists": MessageLookupByLibrary.simpleMessage("트래픽 처리 목록"),
+    "forkTrafficOverview": MessageLookupByLibrary.simpleMessage("개요"),
+    "forkTrafficStatistics": MessageLookupByLibrary.simpleMessage("트래픽 통계"),
+    "forkTrafficVolume": MessageLookupByLibrary.simpleMessage("트래픽 사용량"),
+    "forkTrialError": MessageLookupByLibrary.simpleMessage("시작 또는 검사 오류"),
+    "forkTunDnsModeDesc": MessageLookupByLibrary.simpleMessage(
+      "TUN 리스너가 DNS를 처리하는 방식",
+    ),
+    "forkTunEndpointIndependentNat": MessageLookupByLibrary.simpleMessage(
+      "엔드포인트 독립 NAT",
+    ),
+    "forkTunEndpointIndependentNatDesc": MessageLookupByLibrary.simpleMessage(
+      "엔드포인트 독립 UDP NAT 매핑",
+    ),
+    "forkTunFailure": MessageLookupByLibrary.simpleMessage("코어에서 TUN 오류 보고"),
+    "forkTunIcmpTimeout": MessageLookupByLibrary.simpleMessage("ICMP 시간 초과"),
+    "forkTunIcmpTimeoutDesc": MessageLookupByLibrary.simpleMessage(
+      "코어가 ICMP 응답을 기다리는 시간",
+    ),
+    "forkTunInet6Address": MessageLookupByLibrary.simpleMessage("TUN IPv6 주소"),
+    "forkTunInet6AddressDesc": MessageLookupByLibrary.simpleMessage(
+      "TUN 인터페이스의 IPv6 주소",
+    ),
+    "forkTunLoopbackAddress": MessageLookupByLibrary.simpleMessage(
+      "TUN 루프백 주소",
+    ),
+    "forkTunLoopbackAddressDesc": MessageLookupByLibrary.simpleMessage(
+      "TUN 인터페이스의 루프백 주소",
+    ),
+    "forkTunNoFailure": MessageLookupByLibrary.simpleMessage(
+      "코어에서 TUN 오류를 보고하지 않음(트래픽 테스트 아님)",
+    ),
+    "forkTunNotRequested": MessageLookupByLibrary.simpleMessage(
+      "요청되지 않음 / VPN 꺼짐",
+    ),
+    "forkTuneEarlyStop": MessageLookupByLibrary.simpleMessage(
+      "6/6 달성으로 테스트 조기 종료",
+    ),
+    "forkTuneInterrupted": MessageLookupByLibrary.simpleMessage(
+      "테스트 중단; 이전 결과 유지",
+    ),
+    "forkTuneModesHint": MessageLookupByLibrary.simpleMessage(
+      "매우 빠름, 빠름 또는 전체 · Mihomo DIRECT",
+    ),
+    "forkTuneRequirements": MessageLookupByLibrary.simpleMessage(
+      "연결된 Mihomo 코어와 전략 카탈로그가 필요합니다.",
+    ),
+    "forkTuneResults": MessageLookupByLibrary.simpleMessage("자동 조정 결과"),
+    "forkTuneSaveFailed": MessageLookupByLibrary.simpleMessage(
+      "자동 조정 결과를 저장할 수 없습니다",
+    ),
+    "forkUnavailable": MessageLookupByLibrary.simpleMessage("사용 불가"),
+    "forkUnconfirmed": MessageLookupByLibrary.simpleMessage("미확인"),
+    "forkUndefined": MessageLookupByLibrary.simpleMessage("미정"),
+    "forkUnknownOther": MessageLookupByLibrary.simpleMessage("미확인 / 기타"),
+    "forkUnknownSource": MessageLookupByLibrary.simpleMessage("소스 미확인"),
+    "forkUpdateInterval": MessageLookupByLibrary.simpleMessage("업데이트 간격"),
+    "forkUpdateLists": MessageLookupByLibrary.simpleMessage("목록 업데이트"),
+    "forkUpdateListsHint": MessageLookupByLibrary.simpleMessage(
+      "로컬 항목을 유지하면서 최신 목록 다운로드",
+    ),
+    "forkUpdateNow": MessageLookupByLibrary.simpleMessage("지금 업데이트"),
+    "forkUseCache": MessageLookupByLibrary.simpleMessage("캐시 또는 내장 목록 사용 중"),
+    "forkUserFilesKept": MessageLookupByLibrary.simpleMessage(
+      "사용자 파일 (*-user.txt)을 덮어쓰지 않았습니다.",
+    ),
+    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage("엔진 상세 출력"),
+    "forkVeryFast": MessageLookupByLibrary.simpleMessage("매우 빠름"),
+    "forkVeryFastDesc": MessageLookupByLibrary.simpleMessage(
+      "YouTube 선별, 최대 5개 후보, 6/6에서 종료",
+    ),
+    "forkViewAppliedHosts": MessageLookupByLibrary.simpleMessage(
+      "적용된 Hosts 보기",
+    ),
+    "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage("자동 항목 보기"),
+    "forkWatchdogHint": MessageLookupByLibrary.simpleMessage(
+      "Helper가 프로세스를 복구합니다 (최대 3회)",
+    ),
+    "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
+      "WinDivert 필터",
+    ),
+    "forkWindowMaterial": MessageLookupByLibrary.simpleMessage("창 재료"),
+    "forkWindowNativeMaterialNote": MessageLookupByLibrary.simpleMessage(
+      "0%에서는 기본 재료만 표시됩니다. 색과 흐림, 대체 배경은 Windows가 제어합니다.",
+    ),
+    "forkWindowOverlayOpacity": MessageLookupByLibrary.simpleMessage(
+      "창 레이어 불투명도",
+    ),
+    "forkWindowParameters": MessageLookupByLibrary.simpleMessage("창 매개변수"),
+    "forkWriteVerificationFailed": MessageLookupByLibrary.simpleMessage(
+      "쓰기 결과를 확인할 수 없습니다",
+    ),
+    "forkYouTubeOptimization": MessageLookupByLibrary.simpleMessage(
+      "YouTube 최적화",
+    ),
+    "forkYoutubeListHint": MessageLookupByLibrary.simpleMessage(
+      "Zapret2 GUI 목록의 문제가 있는 CDN을 127.0.0.2로 리디렉션합니다",
+    ),
+    "forkZapretLists": MessageLookupByLibrary.simpleMessage("Zapret 목록"),
+    "forkZapretLogs": MessageLookupByLibrary.simpleMessage("Zapret 로그"),
+    "forkZapretStrategies": MessageLookupByLibrary.simpleMessage("Zapret 전략"),
     "fr": MessageLookupByLibrary.simpleMessage("프랑스어"),
     "fullSettingsUnlocked": MessageLookupByLibrary.simpleMessage(
       "앱을 다시 시작할 때까지 전체 설정이 열립니다",
     ),
     "general": MessageLookupByLibrary.simpleMessage("일반"),
     "geoResources": MessageLookupByLibrary.simpleMessage("Geo"),
-    "geoSkipped": m30,
-    "geoUpdated": m31,
+    "geoSkipped": m33,
+    "geoUpdated": m34,
     "geodataLoader": MessageLookupByLibrary.simpleMessage("Geo 저메모리 모드"),
     "global": MessageLookupByLibrary.simpleMessage("전역"),
     "go": MessageLookupByLibrary.simpleMessage("이동"),
@@ -995,9 +1413,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "goToConfigureScript": MessageLookupByLibrary.simpleMessage("스크립트 구성으로 이동"),
     "grid": MessageLookupByLibrary.simpleMessage("격자"),
-    "groupCount": m32,
+    "groupCount": m35,
     "groupCountUnit": MessageLookupByLibrary.simpleMessage("개"),
-    "groupTimeoutCount": m33,
+    "groupTimeoutCount": m36,
     "hasCacheChange": MessageLookupByLibrary.simpleMessage("변경 사항을 캐시하시겠습니까?"),
     "hashByInUser": MessageLookupByLibrary.simpleMessage("인바운드 사용자별 해시"),
     "healthCheck": MessageLookupByLibrary.simpleMessage("상태 확인"),
@@ -1020,19 +1438,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "hopInterval": MessageLookupByLibrary.simpleMessage("호핑 간격"),
     "host": MessageLookupByLibrary.simpleMessage("호스트"),
     "hostname": MessageLookupByLibrary.simpleMessage("호스트 이름"),
-    "hotkeyConflictWith": m34,
+    "hotkeyConflictWith": m37,
     "hotkeyDesc": MessageLookupByLibrary.simpleMessage(
       "전역 단축키는 창이 숨겨져 있어도 작동합니다. 동작을 눌러 키 조합을 기록하세요.",
     ),
     "hotkeyManagement": MessageLookupByLibrary.simpleMessage("단축키 관리"),
-    "hotkeyNeedsModifier": m35,
+    "hotkeyNeedsModifier": m38,
     "hotkeyNotSet": MessageLookupByLibrary.simpleMessage("설정 안 됨"),
     "hotkeyUnavailable": MessageLookupByLibrary.simpleMessage(
       "등록되지 않음: 다른 앱이 사용 중일 수 있습니다",
     ),
     "hours": MessageLookupByLibrary.simpleMessage("시간"),
-    "hoursAgo": m36,
-    "hoursAgoShort": m37,
+    "hoursAgo": m39,
+    "hoursAgoShort": m40,
     "hue": MessageLookupByLibrary.simpleMessage("색조"),
     "icon": MessageLookupByLibrary.simpleMessage("아이콘"),
     "iconSets": MessageLookupByLibrary.simpleMessage("아이콘 세트"),
@@ -1117,20 +1535,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidNetworkContent": MessageLookupByLibrary.simpleMessage(
       "tcp 또는 udp만 지원합니다",
     ),
-    "invalidPolicy": m38,
+    "invalidPolicy": m41,
     "invalidPortRangeContent": MessageLookupByLibrary.simpleMessage(
       "443 또는 8000-9000과 같은 포트나 범위를 입력하세요",
     ),
     "invalidProfileQrcode": MessageLookupByLibrary.simpleMessage(
       "이 QR 코드에는 프로필 링크가 없습니다",
     ),
-    "invalidProxy": m39,
-    "invalidProxyProvider": m40,
+    "invalidProxy": m42,
+    "invalidProxyProvider": m43,
     "invalidRangeContent": MessageLookupByLibrary.simpleMessage(
       "80 또는 8000-9000과 같은 숫자나 범위를 /로 구분하여 입력하세요",
     ),
-    "invalidRuleSet": m41,
-    "invalidSubRule": m42,
+    "invalidRuleSet": m44,
+    "invalidSubRule": m45,
     "ipAddress": MessageLookupByLibrary.simpleMessage("IP 주소"),
     "ipAsn": MessageLookupByLibrary.simpleMessage("ASN"),
     "ipFlagAbuser": MessageLookupByLibrary.simpleMessage("악용 이력"),
@@ -1164,7 +1582,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "IPv6를 켜면 VPN이 IPv6 인바운드를 허용합니다.",
     ),
     "ipv6Timeout": MessageLookupByLibrary.simpleMessage("IPv6 타임아웃(ms)"),
-    "itemsCount": m43,
+    "itemsCount": m46,
     "ja": MessageLookupByLibrary.simpleMessage("일본어"),
     "justNow": MessageLookupByLibrary.simpleMessage("방금"),
     "keepAliveIdle": MessageLookupByLibrary.simpleMessage("TCP 킵얼라이브 유휴 시간"),
@@ -1183,7 +1601,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "layout": MessageLookupByLibrary.simpleMessage("레이아웃"),
     "light": MessageLookupByLibrary.simpleMessage("라이트"),
-    "lineIssueTip": m44,
+    "lineIssueTip": m47,
     "lineWrap": MessageLookupByLibrary.simpleMessage("자동 줄 바꿈"),
     "link": MessageLookupByLibrary.simpleMessage("링크"),
     "list": MessageLookupByLibrary.simpleMessage("목록"),
@@ -1207,7 +1625,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "시스템에서 Wi-Fi 이름을 읽으려면 위치 권한이 필요합니다. Android에서는 “항상 허용”을 선택해야 하며, 그렇지 않으면 앱이 백그라운드에 있을 때 Wi-Fi 이름을 읽을 수 없습니다.",
     ),
-    "locationPermissionGuide": m45,
+    "locationPermissionGuide": m48,
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "위치 권한 필요",
     ),
@@ -1236,7 +1654,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "matchSourceIp": MessageLookupByLibrary.simpleMessage("출발지 IP 일치"),
     "matchTarget": MessageLookupByLibrary.simpleMessage("MATCH-TARGET"),
     "maxFailedTimes": MessageLookupByLibrary.simpleMessage("최대 실패 횟수"),
-    "maxLengthTip": m46,
+    "maxLengthTip": m49,
     "maximize": MessageLookupByLibrary.simpleMessage("최대화"),
     "memoryAppResident": MessageLookupByLibrary.simpleMessage("상주 메모리"),
     "memoryAppShared": MessageLookupByLibrary.simpleMessage("앱 및 공유"),
@@ -1256,7 +1674,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "memoryInfo": MessageLookupByLibrary.simpleMessage("메모리 정보"),
     "memoryInfoDesc": MessageLookupByLibrary.simpleMessage("앱과 코어가 사용하는 메모리"),
     "memoryReleased": MessageLookupByLibrary.simpleMessage("메모리를 해제했습니다"),
-    "memoryReleasedSize": m47,
+    "memoryReleasedSize": m50,
     "menuBarMode": MessageLookupByLibrary.simpleMessage("메뉴 막대에 고정"),
     "menuBarModeDesc": MessageLookupByLibrary.simpleMessage(
       "앱이 메뉴 막대에 상주하며 아이콘에서 팝오버로 열립니다. Dock 아이콘은 없습니다. 확대 버튼으로도 고정됩니다.",
@@ -1266,20 +1684,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "minimize": MessageLookupByLibrary.simpleMessage("최소화"),
     "minimizeOnExit": MessageLookupByLibrary.simpleMessage("종료 시 최소화"),
     "minutes": MessageLookupByLibrary.simpleMessage("분"),
-    "minutesAgo": m48,
-    "minutesAgoShort": m49,
+    "minutesAgo": m51,
+    "minutesAgoShort": m52,
     "mixedPort": MessageLookupByLibrary.simpleMessage("혼합 포트"),
     "mode": MessageLookupByLibrary.simpleMessage("모드"),
     "monochromeIcon": MessageLookupByLibrary.simpleMessage("모노크롬 아이콘"),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("모노크롬"),
-    "monthsAgo": m50,
-    "monthsAgoShort": m51,
+    "monthsAgo": m53,
+    "monthsAgoShort": m54,
     "more": MessageLookupByLibrary.simpleMessage("더 보기"),
     "name": MessageLookupByLibrary.simpleMessage("이름"),
     "navigationBarStyle": MessageLookupByLibrary.simpleMessage("하단 바"),
     "network": MessageLookupByLibrary.simpleMessage("네트워크"),
-    "networkAccessDeniedError": m52,
-    "networkBadResponseError": m53,
+    "networkAccessDeniedError": m55,
+    "networkBadResponseError": m56,
     "networkCancelledError": MessageLookupByLibrary.simpleMessage(
       "요청이 취소되었습니다",
     ),
@@ -1290,13 +1708,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "서버 주소를 확인할 수 없습니다. URL이 올바른지, DNS가 정상인지 확인하세요",
     ),
     "networkName": MessageLookupByLibrary.simpleMessage("네트워크 이름"),
-    "networkNotFoundError": m54,
+    "networkNotFoundError": m57,
     "networkRateLimitedError": MessageLookupByLibrary.simpleMessage(
       "요청이 너무 많습니다(HTTP 429). 잠시 후 다시 시도하세요",
     ),
-    "networkRequestFailed": m55,
+    "networkRequestFailed": m58,
     "networkSecret": MessageLookupByLibrary.simpleMessage("네트워크 시크릿"),
-    "networkServerError": m56,
+    "networkServerError": m59,
     "networkSpeed": MessageLookupByLibrary.simpleMessage("네트워크 속도"),
     "networkTakeover": MessageLookupByLibrary.simpleMessage("트래픽 가로채기"),
     "networkTimeoutError": MessageLookupByLibrary.simpleMessage(
@@ -1329,9 +1747,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "NTP는 시스템 시계 대신 NTP 서버에서 시간을 가져옵니다.",
     ),
     "nullProfileDesc": MessageLookupByLibrary.simpleMessage("프로필을 추가하여 시작하세요"),
-    "nullTip": m57,
-    "numberRangeTip": m58,
-    "numberTip": m59,
+    "nullTip": m60,
+    "numberRangeTip": m61,
+    "numberTip": m62,
     "obfs": MessageLookupByLibrary.simpleMessage("난독화"),
     "obfsHost": MessageLookupByLibrary.simpleMessage("난독화 호스트"),
     "obfsMode": MessageLookupByLibrary.simpleMessage("난독화 모드"),
@@ -1384,10 +1802,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "port": MessageLookupByLibrary.simpleMessage("포트"),
     "portConflictTip": MessageLookupByLibrary.simpleMessage("다른 포트를 입력하세요"),
     "portHopping": MessageLookupByLibrary.simpleMessage("포트 호핑"),
-    "portTip": m60,
-    "portValue": m61,
+    "portTip": m63,
+    "portValue": m64,
     "ports": MessageLookupByLibrary.simpleMessage("포트"),
-    "preChannelTip": MessageLookupByLibrary.simpleMessage("이 사전 출시 버전은 별도의 앱입니다. 링크로 구독을 다시 추가하거나 개별 프로필 파일을 가져오세요."),
+    "preChannelTip": MessageLookupByLibrary.simpleMessage(
+      "이 사전 출시 버전은 별도의 앱입니다. 링크로 구독을 다시 추가하거나 개별 프로필 파일을 가져오세요.",
+    ),
     "preChannelTipTitle": MessageLookupByLibrary.simpleMessage("FlClashX Pre"),
     "preSharedKey": MessageLookupByLibrary.simpleMessage("사전 공유 키"),
     "preferred": MessageLookupByLibrary.simpleMessage("우선"),
@@ -1399,20 +1819,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "privateKeyPassphrase": MessageLookupByLibrary.simpleMessage("개인 키 암호"),
     "process": MessageLookupByLibrary.simpleMessage("프로세스"),
     "profile": MessageLookupByLibrary.simpleMessage("프로필"),
-    "profileAddedTip": m62,
+    "profileAddedTip": m65,
     "profileAutoUpdateIntervalInvalidValidationDesc":
         MessageLookupByLibrary.simpleMessage("올바른 간격을 입력하세요"),
     "profileAutoUpdateIntervalNullValidationDesc":
         MessageLookupByLibrary.simpleMessage("자동 업데이트 간격을 입력하세요"),
-    "profileDaysFigure": m63,
+    "profileDaysFigure": m66,
     "profileDetails": MessageLookupByLibrary.simpleMessage("자세히"),
     "profileExpired": MessageLookupByLibrary.simpleMessage("만료됨"),
     "profileHasUpdate": MessageLookupByLibrary.simpleMessage(
       "프로필이 수정되었습니다. 자동 업데이트를 끄시겠습니까?",
     ),
-    "profileHoursFigure": m64,
-    "profileLeftOfTotal": m65,
-    "profileMinutesFigure": m66,
+    "profileHoursFigure": m67,
+    "profileLeftOfTotal": m68,
+    "profileMinutesFigure": m69,
     "profileNameNullValidationDesc": MessageLookupByLibrary.simpleMessage(
       "프로필 이름을 입력하세요",
     ),
@@ -1427,7 +1847,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileTypeCustom": MessageLookupByLibrary.simpleMessage("사용자 지정"),
     "profileTypeFile": MessageLookupByLibrary.simpleMessage("파일"),
     "profileTypeSubscription": MessageLookupByLibrary.simpleMessage("구독"),
-    "profileUntil": m67,
+    "profileUntil": m70,
     "profileUrlInvalidValidationDesc": MessageLookupByLibrary.simpleMessage(
       "올바른 프로필 URL을 입력하세요",
     ),
@@ -1440,17 +1860,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "protocol": MessageLookupByLibrary.simpleMessage("프로토콜"),
     "protocolParam": MessageLookupByLibrary.simpleMessage("프로토콜 매개변수"),
     "protocolVersion": MessageLookupByLibrary.simpleMessage("프로토콜 버전"),
-    "providerInUse": m68,
+    "providerInUse": m71,
     "providerReplacedTip": MessageLookupByLibrary.simpleMessage(
       "편집하는 동안 이 공급자가 교체되었습니다. 현재 공급자를 편집하려면 다시 여세요.",
     ),
     "providerUrlTip": MessageLookupByLibrary.simpleMessage("원격 공급자만 지원합니다"),
     "providers": MessageLookupByLibrary.simpleMessage("외부 리소스"),
     "proxies": MessageLookupByLibrary.simpleMessage("프록시"),
-    "proxiesCount": m69,
-    "proxiesProfileLabel": m70,
-    "proxiesRemovedTip": m71,
-    "proxiesReplacedTip": m72,
+    "proxiesCount": m72,
+    "proxiesProfileLabel": m73,
+    "proxiesRemovedTip": m74,
+    "proxiesReplacedTip": m75,
     "proxyChain": MessageLookupByLibrary.simpleMessage("체인"),
     "proxyChainDevice": MessageLookupByLibrary.simpleMessage("기기"),
     "proxyChainEntry": MessageLookupByLibrary.simpleMessage("입구"),
@@ -1462,27 +1882,29 @@ class MessageLookup extends MessageLookupByLibrary {
       "이름을 입력하고 모든 홉을 선택하세요",
     ),
     "proxyChainInternet": MessageLookupByLibrary.simpleMessage("인터넷"),
-    "proxyChainIsMatchTarget": m73,
-    "proxyChainIsRuleTarget": m74,
+    "proxyChainIsMatchTarget": m76,
+    "proxyChainIsRuleTarget": m77,
     "proxyChainMiddle": MessageLookupByLibrary.simpleMessage("중간"),
-    "proxyChainMissingHop": m75,
-    "proxyChainNameTaken": m76,
-    "proxyChainProviderHop": m77,
+    "proxyChainMissingHop": m78,
+    "proxyChainNameTaken": m79,
+    "proxyChainProviderHop": m80,
     "proxyChainRepeatedHop": MessageLookupByLibrary.simpleMessage(
       "같은 홉이 두 번 선택되었습니다",
     ),
-    "proxyChainUnchainableHop": m78,
-    "proxyChainUnreadableFilter": m79,
+    "proxyChainUnchainableHop": m81,
+    "proxyChainUnreadableFilter": m82,
     "proxyChains": MessageLookupByLibrary.simpleMessage("프록시 체인"),
-    "proxyChainsDesc": MessageLookupByLibrary.simpleMessage("트래픽은 순서대로 각 홉을 거치며, 사이트에는 출구만 보입니다. 체인은 이 기기에 저장됩니다."),
+    "proxyChainsDesc": MessageLookupByLibrary.simpleMessage(
+      "트래픽은 순서대로 각 홉을 거치며, 사이트에는 출구만 보입니다. 체인은 이 기기에 저장됩니다.",
+    ),
     "proxyChainsTitle": MessageLookupByLibrary.simpleMessage("프록시 체인"),
     "proxyGroup": MessageLookupByLibrary.simpleMessage("프록시 그룹"),
     "proxyGroupEmpty": MessageLookupByLibrary.simpleMessage("프록시 그룹이 비어 있습니다"),
-    "proxyGroupInUse": m80,
+    "proxyGroupInUse": m83,
     "proxyGroupsAfterStart": MessageLookupByLibrary.simpleMessage(
       "코어가 시작되면 그룹이 여기에 표시됩니다",
     ),
-    "proxyGroupsCount": m81,
+    "proxyGroupsCount": m84,
     "proxyProviders": MessageLookupByLibrary.simpleMessage("프록시 공급자"),
     "proxyType": MessageLookupByLibrary.simpleMessage("프록시 유형"),
     "pruneCache": MessageLookupByLibrary.simpleMessage("캐시 정리"),
@@ -1692,9 +2114,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "규칙은 DOMAIN,example.com,DIRECT처럼 지원하는 유형으로 시작해야 합니다",
     ),
     "rules": MessageLookupByLibrary.simpleMessage("규칙"),
-    "rulesCount": m82,
+    "rulesCount": m85,
     "runtimeConfig": MessageLookupByLibrary.simpleMessage("런타임 구성"),
-    "safeModeAppTitle": m83,
+    "safeModeAppTitle": m86,
     "saturation": MessageLookupByLibrary.simpleMessage("채도"),
     "save": MessageLookupByLibrary.simpleMessage("저장"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("변경 사항을 저장하시겠습니까?"),
@@ -1705,9 +2127,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "scrollToSelected": MessageLookupByLibrary.simpleMessage("선택 항목으로 스크롤"),
     "search": MessageLookupByLibrary.simpleMessage("검색"),
     "seconds": MessageLookupByLibrary.simpleMessage("초"),
-    "secondsCount": m84,
+    "secondsCount": m87,
     "secretKey": MessageLookupByLibrary.simpleMessage("키"),
-    "sectionsInEffect": m85,
+    "sectionsInEffect": m88,
     "select": MessageLookupByLibrary.simpleMessage("선택"),
     "selectAll": MessageLookupByLibrary.simpleMessage("모두 선택"),
     "selectRuleSet": MessageLookupByLibrary.simpleMessage("규칙 세트를 선택하세요"),
@@ -1737,7 +2159,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "휴대폰 카메라로 코드를 스캔한 뒤 열린 페이지에 링크를 붙여 넣으세요. 두 기기가 같은 네트워크에 연결되어 있어야 합니다. Android 17 이상에서 페이지가 열리지 않으면 휴대폰 브라우저에 \'근처 기기\' 권한을 허용하세요.",
     ),
     "server": MessageLookupByLibrary.simpleMessage("서버"),
-    "serviceAbnormalCount": m86,
+    "serviceAbnormalCount": m89,
     "serviceAllAvailable": MessageLookupByLibrary.simpleMessage("모두 사용 가능"),
     "serviceAvailable": MessageLookupByLibrary.simpleMessage("사용 가능"),
     "serviceBlocked": MessageLookupByLibrary.simpleMessage("차단됨"),
@@ -1759,8 +2181,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "settingEntries": MessageLookupByLibrary.simpleMessage("설정"),
     "settings": MessageLookupByLibrary.simpleMessage("설정"),
-    "settingsCount": m87,
-    "shareLinkUnreadable": m88,
+    "settingsCount": m90,
+    "shareLinkUnreadable": m91,
     "shareLinksInvalid": MessageLookupByLibrary.simpleMessage(
       "링크에서 읽을 수 있는 프록시가 없습니다",
     ),
@@ -1784,7 +2206,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "singleShareLinkOnly": MessageLookupByLibrary.simpleMessage(
       "여기에는 링크를 하나만 입력하세요. 여러 개는 목록의 빠른 편집에서 편집하세요",
     ),
-    "singleValueTip": m89,
+    "singleValueTip": m92,
     "size": MessageLookupByLibrary.simpleMessage("크기"),
     "skipCertVerify": MessageLookupByLibrary.simpleMessage("인증서 검증 건너뛰기"),
     "skipDomain": MessageLookupByLibrary.simpleMessage("건너뛸 도메인"),
@@ -1845,7 +2267,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "style": MessageLookupByLibrary.simpleMessage("스타일"),
     "submit": MessageLookupByLibrary.simpleMessage("제출"),
     "subscriptionExpired": MessageLookupByLibrary.simpleMessage("구독이 만료되었습니다"),
-    "subscriptionExpiresInDays": m90,
+    "subscriptionExpiresInDays": m93,
     "subscriptionExpiresSoon": MessageLookupByLibrary.simpleMessage(
       "구독이 곧 만료됩니다",
     ),
@@ -1896,11 +2318,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "totalUpload": MessageLookupByLibrary.simpleMessage("업로드량"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("TProxy 포트"),
     "traffic": MessageLookupByLibrary.simpleMessage("트래픽"),
-    "trafficPeak": m91,
-    "trafficTotal": m92,
+    "trafficPeak": m94,
+    "trafficTotal": m95,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("트래픽 사용량"),
     "transport": MessageLookupByLibrary.simpleMessage("전송"),
-    "transportHeaders": m93,
+    "transportHeaders": m96,
     "tun": MessageLookupByLibrary.simpleMessage("TUN"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
       "TUN 권한을 얻지 못해 끄기로 되돌렸습니다.",
@@ -1997,7 +2419,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "upload": MessageLookupByLibrary.simpleMessage("업로드"),
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("업로드 대역폭"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
-    "urlTip": m94,
+    "urlTip": m97,
     "useHosts": MessageLookupByLibrary.simpleMessage("hosts 사용"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage("시스템 hosts 사용"),
     "usedTraffic": MessageLookupByLibrary.simpleMessage("사용한 트래픽"),
@@ -2022,7 +2444,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
       "VPN은 VpnService를 통해 모든 시스템 트래픽을 자동으로 라우팅합니다.",
     ),
-    "vpnPermissionNotGranted": m95,
+    "vpnPermissionNotGranted": m98,
     "vpnRestrictedByAdministrator": MessageLookupByLibrary.simpleMessage(
       "이 기기에서는 관리자가 VPN을 제한했습니다",
     ),
@@ -2032,113 +2454,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "시스템에 기록하면 시스템 시계도 설정합니다. Android에서는 무시됩니다.",
     ),
-    "yearsAgo": m96,
-    "yearsAgoShort": m97,
+    "yearsAgo": m99,
+    "yearsAgoShort": m100,
     "yes": MessageLookupByLibrary.simpleMessage("예"),
     "zhCN": MessageLookupByLibrary.simpleMessage("중국어 간체"),
-    "forkAdditionalCoreSettings": MessageLookupByLibrary.simpleMessage("추가 코어 매개변수"),
-    "forkBindAddress": MessageLookupByLibrary.simpleMessage("수신 주소"),
-    "forkBindAddressDesc": MessageLookupByLibrary.simpleMessage("로컬 수신자가 바인딩할 주소"),
-    "forkDialerIp4pConvert": MessageLookupByLibrary.simpleMessage("IP4P 주소 변환"),
-    "forkDialerIp4pConvertDesc": MessageLookupByLibrary.simpleMessage("연결할 때 IP4P 주소를 변환합니다"),
-    "forkEtagSupport": MessageLookupByLibrary.simpleMessage("원격 리소스 확인"),
-    "forkEtagSupportDesc": MessageLookupByLibrary.simpleMessage("원격 리소스의 변경 여부 확인"),
-    "forkGeositeMatcher": MessageLookupByLibrary.simpleMessage("도메인 일치 알고리즘"),
-    "forkGeositeMatcherDesc": MessageLookupByLibrary.simpleMessage("도메인 규칙 일치는 데 쓰는 알고리즘"),
-    "forkInboundTfo": MessageLookupByLibrary.simpleMessage("TCP Fast Open"),
-    "forkInboundTfoDesc": MessageLookupByLibrary.simpleMessage("인바운드 연결용 TCP Fast Open"),
-    "forkInvalidValue": MessageLookupByLibrary.simpleMessage("잘못된 값"),
-    "forkLanAllowedIps": MessageLookupByLibrary.simpleMessage("허용된 LAN 주소"),
-    "forkLanAllowedIpsDesc": MessageLookupByLibrary.simpleMessage("로컬 네트워크가 접근할 수 있는 주소"),
-    "forkLanDisallowedIps": MessageLookupByLibrary.simpleMessage("차단된 LAN 주소"),
-    "forkLanDisallowedIpsDesc": MessageLookupByLibrary.simpleMessage("로컬 네트워크가 접근할 수 없는 주소"),
-    "forkMihomoAddParameter": MessageLookupByLibrary.simpleMessage("매개변수 추가"),
-    "forkMihomoInvalidNote": MessageLookupByLibrary.simpleMessage("저장된 재정의를 읽을 수 없습니다. 데이터는 보존되었습니다."),
-    "forkMihomoPendingNote": MessageLookupByLibrary.simpleMessage("구독 설정을 아직 사용할 수 없습니다"),
-    "forkMihomoProfileNote": MessageLookupByLibrary.simpleMessage("이 값은 선택한 프로필에만 저장됩니다. 앱이 관리하거나 플랫폼별·비밀 필드는 여기서 편집하지 않습니다."),
-    "forkMihomoRestartNote": MessageLookupByLibrary.simpleMessage("QUIC GSO와 ECN: 프로필을 바꿔도 실행 중인 코어 프로세스의 설정은 초기화되지 않습니다. 확실하게 적용하려면 VPN만 다시 시작하지 말고 코어를 재시작하세요."),
-    "forkQuicDisableEcn": MessageLookupByLibrary.simpleMessage("QUIC ECN 비활성화"),
-    "forkQuicDisableEcnDesc": MessageLookupByLibrary.simpleMessage("QUIC ECN을 비활성화합니다. 코어 재시작이 필요합니다"),
-    "forkQuicDisableGso": MessageLookupByLibrary.simpleMessage("QUIC GSO 비활성화"),
-    "forkQuicDisableGsoDesc": MessageLookupByLibrary.simpleMessage("QUIC GSO를 비활성화합니다. 코어 재시작이 필요합니다"),
-    "forkStoreFakeIp": MessageLookupByLibrary.simpleMessage("Fake IP 매핑 유지"),
-    "forkStoreFakeIpDesc": MessageLookupByLibrary.simpleMessage("재시작에도 Fake IP 매핑을 유지합니다"),
-    "forkTunDnsModeDesc": MessageLookupByLibrary.simpleMessage("TUN 리스너가 DNS를 처리하는 방식"),
-    "forkTunEndpointIndependentNat": MessageLookupByLibrary.simpleMessage("엔드포인트 독립 NAT"),
-    "forkTunEndpointIndependentNatDesc": MessageLookupByLibrary.simpleMessage("엔드포인트 독립 UDP NAT 매핑"),
-    "forkTunIcmpTimeout": MessageLookupByLibrary.simpleMessage("ICMP 시간 초과"),
-    "forkTunIcmpTimeoutDesc": MessageLookupByLibrary.simpleMessage("코어가 ICMP 응답을 기다리는 시간"),
-    "forkTunInet6Address": MessageLookupByLibrary.simpleMessage("TUN IPv6 주소"),
-    "forkTunInet6AddressDesc": MessageLookupByLibrary.simpleMessage("TUN 인터페이스의 IPv6 주소"),
-    "forkTunLoopbackAddress": MessageLookupByLibrary.simpleMessage("TUN 루프백 주소"),
-    "forkTunLoopbackAddressDesc": MessageLookupByLibrary.simpleMessage("TUN 인터페이스의 루프백 주소"),
-    "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage("강조 색 강도"),
-    "forkAppliedConfiguration": MessageLookupByLibrary.simpleMessage("적용된 구성"),
-    "forkBlur": MessageLookupByLibrary.simpleMessage("흐림"),
-    "forkButtonMaterial": MessageLookupByLibrary.simpleMessage("버튼 재료"),
-    "forkCardMaterial": MessageLookupByLibrary.simpleMessage("카드 재료"),
-    "forkClear": MessageLookupByLibrary.simpleMessage("지우기"),
-    "forkClearCrashHistory": MessageLookupByLibrary.simpleMessage("크래시 기록 지우기"),
-    "forkClearCrashHistoryTip": MessageLookupByLibrary.simpleMessage("크래시 기록과 로컬 Mihomo 크래시 파일이 삭제되며 복원할 수 없습니다."),
-    "forkClearDisplayedLog": MessageLookupByLibrary.simpleMessage("표시된 로그 지우기"),
-    "forkClearHistory": MessageLookupByLibrary.simpleMessage("기록 지우기"),
-    "forkClearJournal": MessageLookupByLibrary.simpleMessage("저널 지우기"),
-    "forkClearJournalTip": MessageLookupByLibrary.simpleMessage("보존된 저널이 삭제되며 복원할 수 없습니다."),
-    "forkClearJournalUnavailable": MessageLookupByLibrary.simpleMessage("저널을 지우지 못했습니다."),
-    "forkClearTrafficHistoryBody": MessageLookupByLibrary.simpleMessage("저장된 기록이 삭제됩니다. 현재 세션 카운터는 변하지 않습니다."),
-    "forkClearTrafficHistoryTitle": MessageLookupByLibrary.simpleMessage("트래픽 기록을 지울까요?"),
-    "forkConfirmedResults": MessageLookupByLibrary.simpleMessage("확인된 결과"),
-    "forkCopyEntireLog": MessageLookupByLibrary.simpleMessage("로그 전체 복사"),
-    "forkCopyEntireLogFailed": MessageLookupByLibrary.simpleMessage("로그 전체를 복사하지 못했습니다"),
-    "forkDailyHistory": MessageLookupByLibrary.simpleMessage("일별 기록"),
-    "forkDirectDifferenceNote": MessageLookupByLibrary.simpleMessage("* DIRECT는 전체 트래픽과 코어의 프록시 트래픽 차이입니다. 기록된 관측만 포함됩니다."),
-    "forkEffectOpaque": MessageLookupByLibrary.simpleMessage("불투명"),
-    "forkEffectUnavailableOpaque": MessageLookupByLibrary.simpleMessage("효과를 사용할 수 없음: 불투명 대체"),
-    "forkExportCsv": MessageLookupByLibrary.simpleMessage("CSV 내보내기"),
-    "forkGlowIntensity": MessageLookupByLibrary.simpleMessage("발광 강도"),
-    "forkGlowNote": MessageLookupByLibrary.simpleMessage("0%이면 발광이 꺼집니다. 키보드 포커스는 계속 표시됩니다."),
-    "forkHelperRecoveries": MessageLookupByLibrary.simpleMessage("Helper / Zapret 복구"),
-    "forkJournalArchiveFooter": m98,
-    "forkLastDays": m99,
-    "forkLevel": MessageLookupByLibrary.simpleMessage("수준"),
-    "forkLiveSpeed": MessageLookupByLibrary.simpleMessage("실시간 속도"),
-    "forkMaterial": MessageLookupByLibrary.simpleMessage("재료"),
-    "forkMaterialOpaque": MessageLookupByLibrary.simpleMessage("불투명"),
-    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage("재료 미리보기"),
-    "forkMaterialPreviewNote": MessageLookupByLibrary.simpleMessage("로컬 레이어 미리보기는 대략적입니다. 실제 창 재료는 Windows가 합성합니다."),
-    "forkMenuMaterial": MessageLookupByLibrary.simpleMessage("메뉴 재료"),
-    "forkNetworkTests": MessageLookupByLibrary.simpleMessage("네트워크 테스트"),
-    "forkNoRecordedData": MessageLookupByLibrary.simpleMessage("저장된 데이터 없음"),
-    "forkNotMeasuredYet": MessageLookupByLibrary.simpleMessage("아직 측정되지 않음"),
-    "forkOpacity": MessageLookupByLibrary.simpleMessage("불투명도"),
-    "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage("원래 모양"),
-    "forkPreviewButton": MessageLookupByLibrary.simpleMessage("버튼"),
-    "forkPreviewCard": MessageLookupByLibrary.simpleMessage("카드"),
-    "forkPreviewMenu": MessageLookupByLibrary.simpleMessage("메뉴"),
-    "forkPreviewRestartCore": MessageLookupByLibrary.simpleMessage("코어 재시작"),
-    "forkPreviewTrafficSample": MessageLookupByLibrary.simpleMessage("그룹 15개 · 프록시 7개"),
-    "forkPreviewWindow": MessageLookupByLibrary.simpleMessage("창"),
-    "forkReportStale": MessageLookupByLibrary.simpleMessage("확인 중 상태가 변경되었습니다. 진단을 다시 실행하세요."),
-    "forkReportValidity": MessageLookupByLibrary.simpleMessage("보고서 유효성"),
-    "forkSessionAllCoreTraffic": MessageLookupByLibrary.simpleMessage("세션: 코어 전체 트래픽"),
-    "forkSessionProxyOnly": MessageLookupByLibrary.simpleMessage("세션: PROXY 전용"),
-    "forkSevenDays": MessageLookupByLibrary.simpleMessage("7일"),
-    "forkThirtyDays": MessageLookupByLibrary.simpleMessage("30일"),
-    "forkToday": MessageLookupByLibrary.simpleMessage("오늘"),
-    "forkTrafficApplications": MessageLookupByLibrary.simpleMessage("앱"),
-    "forkTrafficHistoryTab": MessageLookupByLibrary.simpleMessage("기록"),
-    "forkTrafficOverview": MessageLookupByLibrary.simpleMessage("개요"),
-    "forkTrafficStatistics": MessageLookupByLibrary.simpleMessage("트래픽 통계"),
-    "forkTrafficVolume": MessageLookupByLibrary.simpleMessage("트래픽 사용량"),
-    "forkUnknownOther": MessageLookupByLibrary.simpleMessage("미확인 / 기타"),
-    "forkWindowMaterial": MessageLookupByLibrary.simpleMessage("창 재료"),
-    "forkWindowNativeMaterialNote": MessageLookupByLibrary.simpleMessage("0%에서는 기본 재료만 표시됩니다. 색과 흐림, 대체 배경은 Windows가 제어합니다."),
-    "forkWindowOverlayOpacity": MessageLookupByLibrary.simpleMessage("창 레이어 불투명도"),
-    "forkWindowParameters": MessageLookupByLibrary.simpleMessage("창 매개변수"),
-    "forkDriverOwnership": m100,
-    "forkSettingsNotConfirmed": MessageLookupByLibrary.simpleMessage("현재 설정의 적용이 확인되지 않았습니다"),
-    "forkRecordedCoreEventsOnly": MessageLookupByLibrary.simpleMessage("기록된 코어 이벤트만 표시됩니다. 놓친 이벤트와 이전 트래픽은 복원되지 않습니다."),
-    "forkAccentBlendNote": MessageLookupByLibrary.simpleMessage("테마 강조 색이 재료 배경에 얼마나 강하게 섞이는지 제어합니다."),
-    "forkSortServersDesc": MessageLookupByLibrary.simpleMessage("각 그룹内の 서버 순서"),
   };
 }

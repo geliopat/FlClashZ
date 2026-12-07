@@ -318,14 +318,14 @@ _ProxiesStyleProps _$ProxiesStylePropsFromJson(Map<String, dynamic> json) =>
       sortType:
           $enumDecodeNullable(_$ProxiesSortTypeEnumMap, json['sortType']) ??
           ProxiesSortType.none,
-      layout:
-          $enumDecodeNullable(_$ProxiesLayoutEnumMap, json['layout']) ??
-          ProxiesLayout.standard,
+      layout: json['layout'] == null
+          ? ProxiesLayout.standard
+          : proxiesLayoutSafeFromJson(json['layout']),
       iconStyle: json['iconStyle'] == null
           ? ProxiesIconStyle.filled
           : proxiesIconStyleSafeFromJson(json['iconStyle']),
       cardType: json['cardType'] == null
-          ? ProxyCardType.standard
+          ? ProxyCardType.normal
           : proxyCardTypeSafeFromJson(json['cardType']),
       hideTimeoutProxies: json['hideTimeoutProxies'] as bool? ?? false,
     );
@@ -349,9 +349,9 @@ const _$ProxiesSortTypeEnumMap = {
 };
 
 const _$ProxiesLayoutEnumMap = {
-  ProxiesLayout.loose: 'loose',
+  ProxiesLayout.dense: 'dense',
   ProxiesLayout.standard: 'standard',
-  ProxiesLayout.tight: 'tight',
+  ProxiesLayout.spacious: 'spacious',
 };
 
 const _$ProxiesIconStyleEnumMap = {
@@ -361,10 +361,9 @@ const _$ProxiesIconStyleEnumMap = {
 };
 
 const _$ProxyCardTypeEnumMap = {
-  ProxyCardType.loose: 'loose',
-  ProxyCardType.standard: 'standard',
   ProxyCardType.compact: 'compact',
-  ProxyCardType.oneline: 'oneline',
+  ProxyCardType.normal: 'normal',
+  ProxyCardType.row: 'row',
 };
 
 _TextScale _$TextScaleFromJson(Map<String, dynamic> json) => _TextScale(

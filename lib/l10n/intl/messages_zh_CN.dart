@@ -84,433 +84,158 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m29(label, message) => "${label}：${message}";
 
-  static String m30(name) => "${name} 已是最新版本";
+  static String m30(count) => "活动驱动: ${count} 个 · 未确认归属 FlClashZ";
 
-  static String m31(name) => "${name} 已更新";
+  static String m31(count) => "最多显示最近 ${count} 条记录。磁盘归档保持不变。";
 
-  static String m32(count) => "${count} 个";
+  static String m32(count) => "最近 ${count} 天";
 
-  static String m33(count) => "${count} 超时";
+  static String m33(name) => "${name} 已是最新版本";
 
-  static String m34(action) => "已被“${action}”使用，保存后将移到这里";
+  static String m34(name) => "${name} 已更新";
 
-  static String m35(modifiers) => "至少包含 ${modifiers} 中的一个";
+  static String m35(count) => "${count} 个";
 
-  static String m36(count) => "${count} 小时前";
+  static String m36(count) => "${count} 超时";
 
-  static String m37(count) => "${count} 小时前";
+  static String m37(action) => "已被“${action}”使用，保存后将移到这里";
 
-  static String m38(target) => "${target} 是一个无效的策略";
+  static String m38(modifiers) => "至少包含 ${modifiers} 中的一个";
 
-  static String m39(proxyName) => "${proxyName} 是一个无效的代理";
+  static String m39(count) => "${count} 小时前";
 
-  static String m40(providerName) => "${providerName} 是一个无效的代理集";
+  static String m40(count) => "${count} 小时前";
 
-  static String m41(ruleSet) => "${ruleSet} 不是有效的规则集";
+  static String m41(target) => "${target} 是一个无效的策略";
 
-  static String m42(subRule) => "${subRule} 是一个无效的SUB_RULE";
+  static String m42(proxyName) => "${proxyName} 是一个无效的代理";
 
-  static String m43(count) => "${count} 项";
+  static String m43(providerName) => "${providerName} 是一个无效的代理集";
 
-  static String m44(line, message) => "第 ${line} 行：${message}";
+  static String m44(ruleSet) => "${ruleSet} 不是有效的规则集";
 
-  static String m45(appName) =>
+  static String m45(subRule) => "${subRule} 是一个无效的SUB_RULE";
+
+  static String m46(count) => "${count} 项";
+
+  static String m47(line, message) => "第 ${line} 行：${message}";
+
+  static String m48(appName) =>
       "1. 打开 系统设置 > 隐私与安全性\n2. 选择 定位服务\n3. 在右侧列表中找到并勾选 ${appName}\n\n完成设置后，返回应用即可正常使用。感谢您的配合。";
 
-  static String m46(label, max) => "${label}最多${max}个字符";
+  static String m49(label, max) => "${label}最多${max}个字符";
 
-  static String m47(size) => "已释放 ${size}";
+  static String m50(size) => "已释放 ${size}";
 
-  static String m48(count) => "${count} 分钟前";
+  static String m51(count) => "${count} 分钟前";
 
-  static String m49(count) => "${count} 分钟前";
+  static String m52(count) => "${count} 分钟前";
 
-  static String m50(count) => "${count} 个月前";
+  static String m53(count) => "${count} 个月前";
 
-  static String m51(count) => "${count} 个月前";
+  static String m54(count) => "${count} 个月前";
 
-  static String m52(code) => "服务器拒绝访问（HTTP ${code}），链接可能已过期或凭据有误";
+  static String m55(code) => "服务器拒绝访问（HTTP ${code}），链接可能已过期或凭据有误";
 
-  static String m53(code) => "服务器拒绝了请求（HTTP ${code}）";
+  static String m56(code) => "服务器拒绝了请求（HTTP ${code}）";
 
-  static String m54(code) => "该地址下没有内容（HTTP ${code}），请确认链接是否正确";
+  static String m57(code) => "该地址下没有内容（HTTP ${code}），请确认链接是否正确";
 
-  static String m55(detail) => "网络请求失败：${detail}";
+  static String m58(detail) => "网络请求失败：${detail}";
 
-  static String m56(code) => "服务器出现问题（HTTP ${code}），请稍后再试";
+  static String m59(code) => "服务器出现问题（HTTP ${code}），请稍后再试";
 
-  static String m57(label) => "暂无${label}";
+  static String m60(label) => "暂无${label}";
 
-  static String m58(label, min, max) => "${label}必须在 ${min} 到 ${max} 之间";
+  static String m61(label, min, max) => "${label}必须在 ${min} 到 ${max} 之间";
 
-  static String m59(label) => "${label}必须为数字";
+  static String m62(label) => "${label}必须为数字";
 
-  static String m60(label) => "${label} 必须在 1024 到 49151 之间";
+  static String m63(label) => "${label} 必须在 1024 到 49151 之间";
 
-  static String m61(port) => "端口 ${port}";
+  static String m64(port) => "端口 ${port}";
 
-  static String m62(name) => "已添加配置 ${name}";
+  static String m65(name) => "已添加配置 ${name}";
 
-  static String m63(days) => "${days} 天";
+  static String m66(days) => "${days} 天";
 
-  static String m64(hours) => "${hours} 小时";
+  static String m67(hours) => "${hours} 小时";
 
-  static String m65(total) => "剩余 / ${total}";
+  static String m68(total) => "剩余 / ${total}";
 
-  static String m66(minutes) => "${minutes} 分钟";
+  static String m69(minutes) => "${minutes} 分钟";
 
-  static String m67(date) => "至 ${date}";
+  static String m70(date) => "至 ${date}";
 
-  static String m68(label, profiles) =>
+  static String m71(label, profiles) =>
       "${label} 仍被 ${profiles} 使用，删除后这些配置会异常。确定删除吗？";
 
-  static String m69(count, label) =>
+  static String m72(count, label) =>
       "${Intl.plural(count, other: '${label} 个代理')}";
 
-  static String m70(name, count) => "${name} 等 ${count} 个代理";
+  static String m73(name, count) => "${name} 等 ${count} 个代理";
 
-  static String m71(removed) =>
+  static String m74(removed) =>
       "以下代理将被删除：${removed}。改了名字的行按新代理处理，自定义配置中对被删除代理的引用会标为缺失。确定应用吗？";
 
-  static String m72(removed, added) =>
+  static String m75(removed, added) =>
       "以下代理将被删除：${removed}。以下代理将新增：${added}。改了名字的行按新代理处理，自定义配置中对被删除代理的引用会标为缺失。确定应用吗？";
 
-  static String m73(name) => "${name} 是 MATCH 目标。请先选择其他目标，再关闭或删除它";
+  static String m76(name) => "${name} 是 MATCH 目标。请先选择其他目标，再关闭或删除它";
 
-  static String m74(name) => "${name} 是已添加规则的目标。请先修改这些规则的目标，再关闭或删除它";
+  static String m77(name) => "${name} 是已添加规则的目标。请先修改这些规则的目标，再关闭或删除它";
 
-  static String m75(name) => "此配置中没有 ${name}";
+  static String m78(name) => "此配置中没有 ${name}";
 
-  static String m76(name) => "名称 ${name} 在此配置中已被使用";
+  static String m79(name) => "名称 ${name} 在此配置中已被使用";
 
-  static String m77(name) => "${name} 的节点来自代理提供者，代理链暂不支持";
+  static String m80(name) => "${name} 的节点来自代理提供者，代理链暂不支持";
 
-  static String m78(name) => "${name} 中有无法经由其他节点连接的代理，例如 direct";
+  static String m81(name) => "${name} 中有无法经由其他节点连接的代理，例如 direct";
 
-  static String m79(name) => "${name} 的过滤器使用了本应用暂不支持的语法";
+  static String m82(name) => "${name} 的过滤器使用了本应用暂不支持的语法";
 
-  static String m80(label) =>
+  static String m83(label) =>
       "${label} 仍被当前配置的规则、策略组、拨号代理、DNS 或 NTP 引用，删除后这些引用会失效。确定删除吗？";
 
-  static String m81(count, label) =>
+  static String m84(count, label) =>
       "${Intl.plural(count, other: '${label} 个策略组')}";
 
-  static String m82(count, label) =>
+  static String m85(count, label) =>
       "${Intl.plural(count, other: '${label} 条规则')}";
 
-  static String m83(appName) => "${appName}（安全模式）";
+  static String m86(appName) => "${appName}（安全模式）";
 
-  static String m84(count) => "${count} 秒";
+  static String m87(count) => "${count} 秒";
 
-  static String m85(count) => "${count} 项生效";
+  static String m88(count) => "${count} 项生效";
 
-  static String m86(count) => "${count} 项异常";
+  static String m89(count) => "${count} 项异常";
 
-  static String m87(count) => "${count} 项设置";
+  static String m90(count) => "${count} 项设置";
 
-  static String m88(link) => "无法从 ${link} 中读取代理";
+  static String m91(link) => "无法从 ${link} 中读取代理";
 
-  static String m89(label) => "${label}只能是一项";
+  static String m92(label) => "${label}只能是一项";
 
-  static String m90(days) => "您的订阅将在 ${days} 天后到期";
+  static String m93(days) => "您的订阅将在 ${days} 天后到期";
 
-  static String m91(value) => "峰值 ${value}";
+  static String m94(value) => "峰值 ${value}";
 
-  static String m92(value) => "累计 ${value}";
+  static String m95(value) => "累计 ${value}";
 
-  static String m93(transport) => "${transport} 请求头";
+  static String m96(transport) => "${transport} 请求头";
 
-  static String m94(label) => "${label}必须为URL";
+  static String m97(label) => "${label}必须为URL";
 
-  static String m95(appName) => "你没有允许 ${appName} 建立 VPN 连接";
+  static String m98(appName) => "你没有允许 ${appName} 建立 VPN 连接";
 
-  static String m96(count) => "${count} 年前";
+  static String m99(count) => "${count} 年前";
 
-  static String m97(count) => "${count} 年前";
-
-
-  static String m98(count) => "最多显示最近 ${count} 条记录。磁盘归档保持不变。";
-  static String m99(count) => "最近 ${count} 天";
-
-  static String m100(count) => "活动驱动: ${count} 个 · 未确认归属 FlClashZ";
-
-
+  static String m100(count) => "${count} 年前";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
-    "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage("原始地理数据文件"),
-    "forkGeoPendingRestart": MessageLookupByLibrary.simpleMessage("核心重启后生效"),
-    "forkProfileResourcesUnavailable": MessageLookupByLibrary.simpleMessage("应用配置后即可使用配置资源"),
-    "forkSpeedTest": MessageLookupByLibrary.simpleMessage("测试速度"),
-    "forkSpeedTestAll": MessageLookupByLibrary.simpleMessage("测试所有节点速度"),
-    "forkSpeedTestUrl": MessageLookupByLibrary.simpleMessage("测速服务"),
-    "forkDirectYandex": MessageLookupByLibrary.simpleMessage("DIRECT 始终使用 Yandex Internetometer"),
-    "forkSpeedDownloadUrl": MessageLookupByLibrary.simpleMessage("下载测试 URL (GET)"),
-    "forkSpeedUploadUrl": MessageLookupByLibrary.simpleMessage("上传测试 URL (POST)"),
-    "forkSpeedMbps": MessageLookupByLibrary.simpleMessage("Mbps"),
-    "forkSpeedFailed": MessageLookupByLibrary.simpleMessage("测试失败"),
-    "forkVeryFast": MessageLookupByLibrary.simpleMessage("极速"),
-    "forkFast": MessageLookupByLibrary.simpleMessage("快速"),
-    "forkFull": MessageLookupByLibrary.simpleMessage("完整"),
-    "forkVeryFastDesc": MessageLookupByLibrary.simpleMessage("YouTube 初筛，最多 5 个候选，达到 6/6 时停止"),
-    "forkFastDesc": MessageLookupByLibrary.simpleMessage("YouTube 初筛，最多 5 个候选，验证两次"),
-    "forkFullDesc": MessageLookupByLibrary.simpleMessage("所有策略，各进行两次完整测试"),
-    "forkTrialError": MessageLookupByLibrary.simpleMessage("启动或测试错误"),
-    "forkSuccess": MessageLookupByLibrary.simpleMessage("成功"),
-    "forkScreenFailed": MessageLookupByLibrary.simpleMessage("初筛失败"),
-    "forkScreenOnly": MessageLookupByLibrary.simpleMessage("仅初筛"),
-    "forkPartialSuccess": MessageLookupByLibrary.simpleMessage("部分成功"),
-    "forkTestFailed": MessageLookupByLibrary.simpleMessage("测试失败"),
-    "forkDegraded": MessageLookupByLibrary.simpleMessage("受限 / 高延迟"),
-    "forkNoConnection": MessageLookupByLibrary.simpleMessage("未连接"),
-    "forkUnconfirmed": MessageLookupByLibrary.simpleMessage("未确认"),
-    "forkNoResponse": MessageLookupByLibrary.simpleMessage("服务器无响应"),
-    "forkHighLatency": MessageLookupByLibrary.simpleMessage("高延迟"),
-    "forkReachable": MessageLookupByLibrary.simpleMessage("连接可用"),
-    "forkCoreUnavailable": MessageLookupByLibrary.simpleMessage("Mihomo 核心不可用"),
-    "forkNoCoreResponse": MessageLookupByLibrary.simpleMessage("核心无响应"),
-    "forkNoVerifiedResult": MessageLookupByLibrary.simpleMessage("暂无已验证结果"),
-    "forkActiveStrategy": MessageLookupByLibrary.simpleMessage("当前策略"),
-    "forkSelectedStrategy": MessageLookupByLibrary.simpleMessage("所选策略"),
-    "forkUndefined": MessageLookupByLibrary.simpleMessage("未确定"),
-    "forkNotSelected": MessageLookupByLibrary.simpleMessage("未选择"),
-    "forkHttpsLatency": MessageLookupByLibrary.simpleMessage("网络延迟 · HTTPS"),
-    "forkChooseStrategy": MessageLookupByLibrary.simpleMessage("选择 Zapret 策略"),
-    "forkChecking": MessageLookupByLibrary.simpleMessage("检查中"),
-    "forkSlow": MessageLookupByLibrary.simpleMessage("速度较慢"),
-    "forkNoReply": MessageLookupByLibrary.simpleMessage("无响应"),
-    "forkUseCache": MessageLookupByLibrary.simpleMessage("使用缓存或内置列表"),
-    "forkFallbackDownloaded": MessageLookupByLibrary.simpleMessage("已从备用来源下载"),
-    "forkRetryInterval": MessageLookupByLibrary.simpleMessage("每 15 分钟自动重试"),
-    "forkNoUpdate": MessageLookupByLibrary.simpleMessage("尚未更新"),
-    "forkDailyOff": MessageLookupByLibrary.simpleMessage("每日一次，默认关闭"),
-    "forkRealDirect": MessageLookupByLibrary.simpleMessage("通过 DIRECT 测试实际视频流"),
-    "forkExcludeAuto": MessageLookupByLibrary.simpleMessage("不自动添加"),
-    "forkAllApplied": MessageLookupByLibrary.simpleMessage("Mihomo 中已应用的全部记录"),
-    "forkConflict": MessageLookupByLibrary.simpleMessage("冲突"),
-    "forkConflicts": MessageLookupByLibrary.simpleMessage("冲突数"),
-    "forkSourceMatches": MessageLookupByLibrary.simpleMessage("匹配来源"),
-    "forkNextZapretStart": MessageLookupByLibrary.simpleMessage("下次启动 Zapret 时生效"),
-    "forkEngineDebugTip": MessageLookupByLibrary.simpleMessage("调试显示 winws/winws2 原始输出。"),
-    "forkHttpsInterval": MessageLookupByLibrary.simpleMessage("Zapret HTTPS 检查间隔"),
-    "forkCoreRecovery": MessageLookupByLibrary.simpleMessage("核心崩溃后恢复"),
-    "forkSelectedPingInterval": MessageLookupByLibrary.simpleMessage("所选服务器检查间隔"),
-    "forkOtherPingInterval": MessageLookupByLibrary.simpleMessage("其他服务器检查间隔"),
-    "forkDisabled": MessageLookupByLibrary.simpleMessage("已禁用"),
-    "forkLogFooter": MessageLookupByLibrary.simpleMessage("最近 500 条事件。应用运行时收集本地归档。"),
-    "forkNoTodayLogs": MessageLookupByLibrary.simpleMessage("今天没有已保存的日志"),
-    "forkExportLogsFailed": MessageLookupByLibrary.simpleMessage("无法导出日志"),
-    "forkTunNotRequested": MessageLookupByLibrary.simpleMessage("未请求 / VPN 已关闭"),
-    "forkTunFailure": MessageLookupByLibrary.simpleMessage("核心报告 TUN 错误"),
-    "forkTunNoFailure": MessageLookupByLibrary.simpleMessage("核心未报告 TUN 错误（非流量测试）"),
-    "forkDriverNotFound": MessageLookupByLibrary.simpleMessage("运行中的服务中未找到驱动"),
-    "forkLatestDirect": MessageLookupByLibrary.simpleMessage("最近 DIRECT 结果，不能证明 WinDivert 拦截"),
-    "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage("WinDivert 过滤器"),
-    "forkTrafficLists": MessageLookupByLibrary.simpleMessage("流量处理列表"),
-    "forkTuneModesHint": MessageLookupByLibrary.simpleMessage("极速、快速或完整 · Mihomo DIRECT"),
-    "forkFallbackHint": MessageLookupByLibrary.simpleMessage("连续三次检查失败，仅使用已确认的候选策略，失败时回滚"),
-    "forkNoFinalists": MessageLookupByLibrary.simpleMessage("没有得分为正的入围策略。初筛结果单独显示。"),
-    "forkLiveTopFive": MessageLookupByLibrary.simpleMessage("前五名以高亮和排名显示。可以应用已确认的策略。"),
-    "forkHistoryTopFive": MessageLookupByLibrary.simpleMessage("前五名以高亮和排名显示。历史记录仅供查看。"),
-    "forkScoringHint": MessageLookupByLibrary.simpleMessage("评分：正常 = 2，受限 = 1，无响应 = 0。完整测试：0–6；初筛：仅 YouTube，0–2。GoogleVideo 为额外测试。Discord Voice API 不测试语音 UDP。"),
-    "forkScreeningHint": MessageLookupByLibrary.simpleMessage("未测试 Discord 和 GoogleVideo。"),
-    "forkModeRestartHint": MessageLookupByLibrary.simpleMessage("Zapret 运行时，模式通过重启立即生效。"),
-    "forkAverage": MessageLookupByLibrary.simpleMessage("平均"),
-    "forkEmptySourceFile": MessageLookupByLibrary.simpleMessage("来源返回空文件或过短的文件"),
-    "forkSourceNoEntries": MessageLookupByLibrary.simpleMessage("更新被拒绝：来源没有条目"),
-    "forkKeepEmptyTemplate": MessageLookupByLibrary.simpleMessage("空模板，保留本地文件"),
-    "forkListSizeLimit": MessageLookupByLibrary.simpleMessage("更新后的文件超过 2 MiB 限制"),
-    "forkConcurrentEdit": MessageLookupByLibrary.simpleMessage("下载期间文件已更改；为保留并发编辑，更新已停止"),
-    "forkFilesUpdated": MessageLookupByLibrary.simpleMessage("已更新文件数"),
-    "forkUserFilesKept": MessageLookupByLibrary.simpleMessage("未覆盖用户文件 (*-user.txt)。"),
-    "forkRollbackConcurrent": MessageLookupByLibrary.simpleMessage("检测到并发编辑；为保留编辑，跳过自动回滚"),
-    "forkWriteVerificationFailed": MessageLookupByLibrary.simpleMessage("无法验证写入结果"),
-    "forkRollbackUnconfirmed": MessageLookupByLibrary.simpleMessage("无法确认或完全回滚结果"),
-    "forkRollbackRestored": MessageLookupByLibrary.simpleMessage("更新未完成。已修改的文件已从 .bak 自动恢复。"),
-    "forkReinstallHelperQuestion": MessageLookupByLibrary.simpleMessage("重新安装 Helper 服务？"),
-    "forkReinstallHelperHint": MessageLookupByLibrary.simpleMessage("将使用当前 FlClashZ 文件夹中的版本替换服务。重新安装期间 Helper 会停止 Mihomo Core 和 Zapret，VPN 和绕过功能将暂时中断。更新后请重新启动。重新安装服务后不要移动或删除 FlClashZ 文件夹。"),
-    "forkHelperReinstalled": MessageLookupByLibrary.simpleMessage("Helper 服务已重新安装。Zapret2 策略目录已加载。"),
-    "forkWatchdogHint": MessageLookupByLibrary.simpleMessage("Helper 恢复进程，最多尝试三次"),
-    "autoRestartMihomo": MessageLookupByLibrary.simpleMessage("Mihomo 自动重启"),
-    "autoRestartZapret": MessageLookupByLibrary.simpleMessage("Zapret 自动重启"),
-    "forkStartWithMihomo": MessageLookupByLibrary.simpleMessage("随 Mihomo 启动 Zapret"),
-    "forkStopWithMihomo": MessageLookupByLibrary.simpleMessage("Mihomo 停止时 Zapret 也会停止"),
-    "forkReinstallHelperDesc": MessageLookupByLibrary.simpleMessage("从当前 FlClashZ 文件夹更新 Mihomo 和 Zapret 的共享服务"),
-    "forkAutomaticFromProfile": MessageLookupByLibrary.simpleMessage("自动从配置文件获取"),
-    "forkProtectionHint": MessageLookupByLibrary.simpleMessage("hosts、proxies、DNS、fake-ip 和 route-exclude-address。列表单独生成；配置文件设置不变。"),
-    "forkUpdateListsHint": MessageLookupByLibrary.simpleMessage("下载最新列表并保留本地条目"),
-    "forkReloadListsHint": MessageLookupByLibrary.simpleMessage("从磁盘重新加载文件"),
-    "forkListsFooter": MessageLookupByLibrary.simpleMessage("更新四个主要列表。保留用户文件 (*-user.txt)。写入前创建 .bak。更改后重启 Zapret。youtube-bad-nodes.txt 和 list-auto.txt 不会更新。"),
-    "forkSmartHostsHint": MessageLookupByLibrary.simpleMessage("使用 Mihomo Hosts。Windows hosts 和 DNS 设置不变。配置文件和手动条目优先。"),
-    "forkMalwHint": MessageLookupByLibrary.simpleMessage("针对 IP 封锁服务的 DNS + SNI 代理（ChatGPT、Spotify、Twitch 等）"),
-    "forkGeoHideHint": MessageLookupByLibrary.simpleMessage("GeoHide Hosts：用于被封锁服务的 IP 和代理"),
-    "forkYoutubeListHint": MessageLookupByLibrary.simpleMessage("Zapret2 GUI 列表中的异常 CDN 将重定向到 127.0.0.2"),
-    "forkCdnFast": MessageLookupByLibrary.simpleMessage("快速"),
-    "forkCdnHint": MessageLookupByLibrary.simpleMessage("测量使用签名视频流 URL，每个节点最多 3 MiB。未知结果不会产生封锁。旧测量结果自动过期。"),
-    "forkCdnProcessChanged": MessageLookupByLibrary.simpleMessage("检查期间策略已更改，结果已丢弃"),
-    "forkCdnCheckBusy": MessageLookupByLibrary.simpleMessage("检查已在运行"),
-    "forkCdnProbeBusy": MessageLookupByLibrary.simpleMessage("没有可用探测槽或已超时"),
-    "forkDirectUnconfirmed": MessageLookupByLibrary.simpleMessage("DIRECT 路由未确认"),
-    "forkCdnWatchHttp": MessageLookupByLibrary.simpleMessage("YouTube 页面错误"),
-    "forkCdnNoStreamUrls": MessageLookupByLibrary.simpleMessage("YouTube 未返回直接视频链接"),
-    "forkCdnStreamUrls": MessageLookupByLibrary.simpleMessage("已获得视频链接"),
-    "forkCdnLocalMapping": MessageLookupByLibrary.simpleMessage("节点已映射到本地地址"),
-    "forkCdnRedirectRejected": MessageLookupByLibrary.simpleMessage("CDN 重定向被拒绝"),
-    "forkCdnStreamHttp": MessageLookupByLibrary.simpleMessage("CDN 响应错误"),
-    "forkCdnNotMedia": MessageLookupByLibrary.simpleMessage("CDN 未返回媒体内容"),
-    "forkCdnInsufficientSample": MessageLookupByLibrary.simpleMessage("测量样本不足"),
-    "forkCdnBudgetExhausted": MessageLookupByLibrary.simpleMessage("总体检查时间已用尽"),
-    "forkCdnNoMeasurements": MessageLookupByLibrary.simpleMessage("没有可靠的测量结果；列表未更改"),
-    "forkCdnMeasured": MessageLookupByLibrary.simpleMessage("已测量"),
-    "forkControlRun": MessageLookupByLibrary.simpleMessage("验证"),
-    "forkTuneRequirements": MessageLookupByLibrary.simpleMessage("需要已连接的 Mihomo 核心和策略目录。"),
-    "forkPreparing": MessageLookupByLibrary.simpleMessage("准备中"),
-    "forkEngineChanged": MessageLookupByLibrary.simpleMessage("检查期间引擎停止或 PID 已更改"),
-    "forkEngineExited": MessageLookupByLibrary.simpleMessage("检查期间引擎已退出"),
-    "forkTuneInterrupted": MessageLookupByLibrary.simpleMessage("测试已中断；保留之前的结果"),
-    "forkTuneEarlyStop": MessageLookupByLibrary.simpleMessage("获得 6/6，测试提前结束"),
-    "forkHistorySaveFailed": MessageLookupByLibrary.simpleMessage("无法保存自动调优历史"),
-    "forkTuneSaveFailed": MessageLookupByLibrary.simpleMessage("无法保存自动调优结果"),
-    "forkRestoreStateFailed": MessageLookupByLibrary.simpleMessage("无法恢复原始状态"),
-    "forkAdditional": MessageLookupByLibrary.simpleMessage("附加"),
-    "forkLastError": MessageLookupByLibrary.simpleMessage("最后的错误"),
-    "forkStrategyLaunchFailed": MessageLookupByLibrary.simpleMessage("策略启动失败"),
-    "forkHelperBusy": MessageLookupByLibrary.simpleMessage("Zapret 操作期间 Helper 不可用；请在操作完成后重试"),
-    "forkCoreNotApplied": MessageLookupByLibrary.simpleMessage("Mihomo 配置尚未应用"),
-    "forkCoreProtectionMissing": MessageLookupByLibrary.simpleMessage("没有用于 Zapret 保护的已确认 Mihomo 配置"),
-    "forkStopUnconfirmed": MessageLookupByLibrary.simpleMessage("Helper 不可用：未确认 Zapret 已停止"),
-    "forkStopPending": MessageLookupByLibrary.simpleMessage("停止后 Zapret 操作仍未完成"),
-    "forkStillRunning": MessageLookupByLibrary.simpleMessage("Zapret 仍在运行"),
-    "forkCoreBusy": MessageLookupByLibrary.simpleMessage("请等待当前 Mihomo 操作完成"),
-    "forkCoreRecoveryFailed": MessageLookupByLibrary.simpleMessage("检查或更新 Helper 后无法恢复 Mihomo"),
-    "forkCoreRecoveredZapretStopped": MessageLookupByLibrary.simpleMessage("Mihomo 已恢复，但 Zapret 未启动"),
-    "forkHelperCheckedZapretStopped": MessageLookupByLibrary.simpleMessage("Helper 已检查，但 Zapret 未启动"),
-    "forkHelperCheckedStartCore": MessageLookupByLibrary.simpleMessage("Helper 已检查。启动 Zapret 前请先启动 Mihomo"),
-    "forkLaunchUnavailable": MessageLookupByLibrary.simpleMessage("当前无法启动 Zapret"),
-    "forkHelperUpdatedCatalogMissing": MessageLookupByLibrary.simpleMessage("Helper 已更新，但 Zapret2 目录尚不可用"),
-    "forkHelperUnavailableReinstall": MessageLookupByLibrary.simpleMessage("Helper 不可用。请重启客户端并检查服务安装。"),
-    "forkInvalidGithubResponse": MessageLookupByLibrary.simpleMessage("无效的 GitHub 响应"),
-    "forkInvalidSourceEntries": MessageLookupByLibrary.simpleMessage("来源没有有效条目"),
-    "forkPrimarySource": MessageLookupByLibrary.simpleMessage("主要"),
-    "forkBackupSource": MessageLookupByLibrary.simpleMessage("备用"),
-    "forkCustomSourceValidation": MessageLookupByLibrary.simpleMessage("需要唯一名称和不含凭据的 HTTPS URL"),
-    "forkHttpsOnly": MessageLookupByLibrary.simpleMessage("仅允许 HTTPS 来源"),
-    "forkEmptyResponse": MessageLookupByLibrary.simpleMessage("空响应"),
-    "forkInvalidRedirect": MessageLookupByLibrary.simpleMessage("无效重定向"),
-    "forkSourceTooLarge": MessageLookupByLibrary.simpleMessage("来源超过 10 MiB"),
-    "forkTooManyRedirects": MessageLookupByLibrary.simpleMessage("重定向次数过多"),
-    "forkArchiveSaved": MessageLookupByLibrary.simpleMessage("归档已保存"),
-    "forkExportServiceJournal": MessageLookupByLibrary.simpleMessage("导出服务日志"),
-    "forkJournalUnavailable": MessageLookupByLibrary.simpleMessage("服务日志不可用"),
-    "forkSaveDiagnosticReport": MessageLookupByLibrary.simpleMessage("保存诊断报告"),
-    "forkReportSaveFailed": MessageLookupByLibrary.simpleMessage("无法保存报告"),
-    "forkRestartAll": MessageLookupByLibrary.simpleMessage("全部重启"),
-    "forkRestartAllTip": MessageLookupByLibrary.simpleMessage("检查 Helper 并重启 Mihomo 和 Zapret？将根据先前状态和联动启动设置恢复 VPN 和 Zapret。"),
-    "forkDiagnostics": MessageLookupByLibrary.simpleMessage("状态"),
-    "forkRunDiagnostics": MessageLookupByLibrary.simpleMessage("运行诊断"),
-    "forkCopyReport": MessageLookupByLibrary.simpleMessage("复制报告"),
-    "forkResults": MessageLookupByLibrary.simpleMessage("结果"),
-    "forkCheckFailed": MessageLookupByLibrary.simpleMessage("检查失败"),
-    "forkPassed": MessageLookupByLibrary.simpleMessage("已检查"),
-    "forkUnavailable": MessageLookupByLibrary.simpleMessage("不可用"),
-    "forkRunning": MessageLookupByLibrary.simpleMessage("运行中"),
-    "forkStopped": MessageLookupByLibrary.simpleMessage("已停止"),
-    "forkStrategies": MessageLookupByLibrary.simpleMessage("策略"),
-    "forkComponentIntegrity": MessageLookupByLibrary.simpleMessage("组件完整性 / WinDivert"),
-    "forkMissingDamaged": MessageLookupByLibrary.simpleMessage("缺失或损坏"),
-    "forkSettingsJson": MessageLookupByLibrary.simpleMessage("设置 (JSON)"),
-    "forkSystemProxy": MessageLookupByLibrary.simpleMessage("系统代理"),
-    "forkServiceJournal": MessageLookupByLibrary.simpleMessage("服务日志"),
-    "forkNetworkChecks": MessageLookupByLibrary.simpleMessage("网络检查"),
-    "forkZapretLogs": MessageLookupByLibrary.simpleMessage("Zapret 日志"),
-    "forkHelperJournal": MessageLookupByLibrary.simpleMessage("Helper 日志"),
-    "forkFilter": MessageLookupByLibrary.simpleMessage("筛选"),
-    "forkAllEvents": MessageLookupByLibrary.simpleMessage("全部事件"),
-    "forkInfo": MessageLookupByLibrary.simpleMessage("信息"),
-    "forkErrors": MessageLookupByLibrary.simpleMessage("错误"),
-    "forkStderr": MessageLookupByLibrary.simpleMessage("stderr 输出"),
-    "forkDebug": MessageLookupByLibrary.simpleMessage("调试"),
-    "forkLogReadError": MessageLookupByLibrary.simpleMessage("读取日志失败"),
-    "forkLocalLogs": MessageLookupByLibrary.simpleMessage("本地日志"),
-    "forkOpenZapretLogs": MessageLookupByLibrary.simpleMessage("打开 Zapret 日志文件夹"),
-    "forkExportTodayLogs": MessageLookupByLibrary.simpleMessage("导出今日日志 (ZIP)"),
-    "forkSidebarSpeed": MessageLookupByLibrary.simpleMessage("速度"),
-    "forkSidebarSession": MessageLookupByLibrary.simpleMessage("本次会话"),
-    "forkSidebar24Hours": MessageLookupByLibrary.simpleMessage("过去24小时"),
-    "forkCrashHistory": MessageLookupByLibrary.simpleMessage("崩溃与恢复历史"),
-    "forkEvents": MessageLookupByLibrary.simpleMessage("事件"),
-    "forkNoEvents": MessageLookupByLibrary.simpleMessage("暂无事件"),
-    "forkAutoTuneOnFailureWithoutResults": MessageLookupByLibrary.simpleMessage("无已确认结果时自动优选"),
-    "forkRetuneOnFailure": MessageLookupByLibrary.simpleMessage("失败时重新自动优选"),
-    "forkAutoTuneMode": MessageLookupByLibrary.simpleMessage("自动调优模式"),
-    "forkState": MessageLookupByLibrary.simpleMessage("状态"),
-    "forkStateZapret": MessageLookupByLibrary.simpleMessage("状态"),
-    "forkStarted": MessageLookupByLibrary.simpleMessage("已启动"),
-    "forkStopZapret": MessageLookupByLibrary.simpleMessage("停止 Zapret"),
-    "forkStartZapret": MessageLookupByLibrary.simpleMessage("启动 Zapret"),
-    "forkRestartZapret": MessageLookupByLibrary.simpleMessage("重启 Zapret"),
-    "forkStrategy": MessageLookupByLibrary.simpleMessage("策略"),
-    "forkSelectedMode": MessageLookupByLibrary.simpleMessage("所选模式"),
-    "forkEngineProcess": MessageLookupByLibrary.simpleMessage("引擎与进程"),
-    "forkHelperError": MessageLookupByLibrary.simpleMessage("Helper 错误"),
-    "forkRefreshStatus": MessageLookupByLibrary.simpleMessage("刷新状态"),
-    "forkAutoTune": MessageLookupByLibrary.simpleMessage("策略自动调优"),
-    "forkStartAutoTune": MessageLookupByLibrary.simpleMessage("开始自动调优"),
-    "forkCancelTest": MessageLookupByLibrary.simpleMessage("取消测试"),
-    "forkTestResult": MessageLookupByLibrary.simpleMessage("测试结果"),
-    "forkAutoTuneHistory": MessageLookupByLibrary.simpleMessage("自动调优历史"),
-    "forkLastThirtyRuns": MessageLookupByLibrary.simpleMessage("最近 30 次已完成测试"),
-    "forkAutoFallback": MessageLookupByLibrary.simpleMessage("自动切换备用策略"),
-    "forkCheckNow": MessageLookupByLibrary.simpleMessage("立即检查"),
-    "forkEmptyHistory": MessageLookupByLibrary.simpleMessage("历史为空"),
-    "forkPreviousRun": MessageLookupByLibrary.simpleMessage("先前保存的测试"),
-    "forkCompletedWithError": MessageLookupByLibrary.simpleMessage("完成但有错误"),
-    "forkApplyStrategy": MessageLookupByLibrary.simpleMessage("应用策略？"),
-    "forkTuneResults": MessageLookupByLibrary.simpleMessage("自动调优结果"),
-    "forkSmartHosts": MessageLookupByLibrary.simpleMessage("智能 Hosts"),
-    "forkManagement": MessageLookupByLibrary.simpleMessage("管理"),
-    "forkEnableSmartHosts": MessageLookupByLibrary.simpleMessage("启用智能 Hosts"),
-    "forkAutoUpdate": MessageLookupByLibrary.simpleMessage("自动更新"),
-    "forkUpdateInterval": MessageLookupByLibrary.simpleMessage("更新间隔"),
-    "forkUpdateNow": MessageLookupByLibrary.simpleMessage("立即更新"),
-    "forkSources": MessageLookupByLibrary.simpleMessage("来源"),
-    "forkAdBlock": MessageLookupByLibrary.simpleMessage("广告拦截"),
-    "forkCustomHttpsSources": MessageLookupByLibrary.simpleMessage("自定义 HTTPS 来源"),
-    "forkYouTubeOptimization": MessageLookupByLibrary.simpleMessage("YouTube 优化"),
-    "forkCommunityList": MessageLookupByLibrary.simpleMessage("使用社区列表"),
-    "forkSlowCdn": MessageLookupByLibrary.simpleMessage("屏蔽已测量的慢速 CDN"),
-    "forkAutoCdn": MessageLookupByLibrary.simpleMessage("自动检测 CDN 速度"),
-    "forkSpeedThreshold": MessageLookupByLibrary.simpleMessage("速度阈值"),
-    "forkRetention": MessageLookupByLibrary.simpleMessage("测量记录保留期限"),
-    "forkCheckCdn": MessageLookupByLibrary.simpleMessage("检测 CDN 速度"),
-    "forkResetMeasurements": MessageLookupByLibrary.simpleMessage("重置测量结果"),
-    "forkReceivedHosts": MessageLookupByLibrary.simpleMessage("已获取的 Hosts"),
-    "forkExclusions": MessageLookupByLibrary.simpleMessage("排除项"),
-    "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage("查看自动记录"),
-    "forkViewAppliedHosts": MessageLookupByLibrary.simpleMessage("查看已应用的 Hosts"),
-    "forkAppliedHosts": MessageLookupByLibrary.simpleMessage("已应用的 Hosts"),
-    "forkOnlyConflicts": MessageLookupByLibrary.simpleMessage("仅显示冲突"),
-    "forkUnknownSource": MessageLookupByLibrary.simpleMessage("来源未确认"),
-    "forkManualHosts": MessageLookupByLibrary.simpleMessage("手动 Hosts"),
-    "forkProfileScript": MessageLookupByLibrary.simpleMessage("配置 / 脚本"),
-    "forkHelperService": MessageLookupByLibrary.simpleMessage("Helper 服务"),
-    "forkReinstallHelper": MessageLookupByLibrary.simpleMessage("重新安装 Helper"),
-    "forkMihomoProtection": MessageLookupByLibrary.simpleMessage("Mihomo 连接保护"),
-    "forkExcludedIps": MessageLookupByLibrary.simpleMessage("排除的 IP 和子网"),
-    "forkExcludedDomains": MessageLookupByLibrary.simpleMessage("排除的域名"),
-    "forkRefreshExclusions": MessageLookupByLibrary.simpleMessage("刷新排除项"),
-    "forkZapretLists": MessageLookupByLibrary.simpleMessage("Zapret 列表"),
-    "forkListFile": MessageLookupByLibrary.simpleMessage("列表文件"),
-    "forkEditList": MessageLookupByLibrary.simpleMessage("编辑列表"),
-    "forkUpdateLists": MessageLookupByLibrary.simpleMessage("更新列表"),
-    "forkReloadLists": MessageLookupByLibrary.simpleMessage("重新加载列表"),
-    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage("引擎详细输出"),
-    "forkResetSettings": MessageLookupByLibrary.simpleMessage("重置设置"),
-    "forkMode": MessageLookupByLibrary.simpleMessage("模式"),
-    "forkProcessingMode": MessageLookupByLibrary.simpleMessage("处理模式"),
-    "forkZapretStrategies": MessageLookupByLibrary.simpleMessage("Zapret 策略"),
-    "forkCatalogUnavailable": MessageLookupByLibrary.simpleMessage("策略目录不可用"),
-    "forkSaveSettingsFailed": MessageLookupByLibrary.simpleMessage("无法保存设置"),
     "about": MessageLookupByLibrary.simpleMessage("关于"),
     "aboutCoreSha256": MessageLookupByLibrary.simpleMessage("核心 SHA256"),
     "accessControl": MessageLookupByLibrary.simpleMessage("访问控制"),
@@ -603,6 +328,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "autoInclude": MessageLookupByLibrary.simpleMessage("自动包含"),
     "autoLaunch": MessageLookupByLibrary.simpleMessage("自启动"),
+    "autoRestartMihomo": MessageLookupByLibrary.simpleMessage("Mihomo 自动重启"),
+    "autoRestartZapret": MessageLookupByLibrary.simpleMessage("Zapret 自动重启"),
     "autoRun": MessageLookupByLibrary.simpleMessage("自动运行"),
     "autoRunDesc": MessageLookupByLibrary.simpleMessage("自动运行会在打开应用时启动代理。"),
     "autoSetSystemDns": MessageLookupByLibrary.simpleMessage("自动设置系统DNS"),
@@ -647,6 +374,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "cancel": MessageLookupByLibrary.simpleMessage("取消"),
     "cancelSelectAll": MessageLookupByLibrary.simpleMessage("取消全选"),
     "cannotSave": MessageLookupByLibrary.simpleMessage("无法保存"),
+    "cardNormal": MessageLookupByLibrary.simpleMessage("普通"),
+    "cardRow": MessageLookupByLibrary.simpleMessage("单行"),
     "changeProxyFailedTip": MessageLookupByLibrary.simpleMessage(
       "切换代理失败，已恢复上一次的选择",
     ),
@@ -931,15 +660,612 @@ class MessageLookup extends MessageLookupByLibrary {
       "强制嗅探域名中的域名同样会被嗅探，其余已有域名的连接不嗅探。",
     ),
     "forceRestartCoreTip": MessageLookupByLibrary.simpleMessage("您确定要强制重启核心吗？"),
+    "forkAccentBlendNote": MessageLookupByLibrary.simpleMessage(
+      "控制主题强调色混入材质背景的强度。",
+    ),
+    "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage("强调色强度"),
+    "forkActiveStrategy": MessageLookupByLibrary.simpleMessage("当前策略"),
+    "forkAdBlock": MessageLookupByLibrary.simpleMessage("广告拦截"),
+    "forkAdditional": MessageLookupByLibrary.simpleMessage("附加"),
+    "forkAdditionalCoreSettings": MessageLookupByLibrary.simpleMessage(
+      "附加核心参数",
+    ),
+    "forkAllApplied": MessageLookupByLibrary.simpleMessage("Mihomo 中已应用的全部记录"),
+    "forkAllEvents": MessageLookupByLibrary.simpleMessage("全部事件"),
+    "forkAppliedConfiguration": MessageLookupByLibrary.simpleMessage("已应用的配置"),
+    "forkAppliedHosts": MessageLookupByLibrary.simpleMessage("已应用的 Hosts"),
+    "forkApplyStrategy": MessageLookupByLibrary.simpleMessage("应用策略？"),
+    "forkArchiveSaved": MessageLookupByLibrary.simpleMessage("归档已保存"),
     "forkAuthor": MessageLookupByLibrary.simpleMessage("分支作者"),
+    "forkAutoCdn": MessageLookupByLibrary.simpleMessage("自动检测 CDN 速度"),
+    "forkAutoFallback": MessageLookupByLibrary.simpleMessage("自动切换备用策略"),
+    "forkAutoTune": MessageLookupByLibrary.simpleMessage("策略自动调优"),
+    "forkAutoTuneHistory": MessageLookupByLibrary.simpleMessage("自动调优历史"),
+    "forkAutoTuneMode": MessageLookupByLibrary.simpleMessage("自动调优模式"),
+    "forkAutoTuneOnFailureWithoutResults": MessageLookupByLibrary.simpleMessage(
+      "无已确认结果时自动优选",
+    ),
+    "forkAutoUpdate": MessageLookupByLibrary.simpleMessage("自动更新"),
+    "forkAutomaticFromProfile": MessageLookupByLibrary.simpleMessage(
+      "自动从配置文件获取",
+    ),
+    "forkAverage": MessageLookupByLibrary.simpleMessage("平均"),
+    "forkBackupSource": MessageLookupByLibrary.simpleMessage("备用"),
+    "forkBindAddress": MessageLookupByLibrary.simpleMessage("监听地址"),
+    "forkBindAddressDesc": MessageLookupByLibrary.simpleMessage("本地监听程序绑定的地址"),
+    "forkBlur": MessageLookupByLibrary.simpleMessage("模糊"),
+    "forkButtonMaterial": MessageLookupByLibrary.simpleMessage("按钮材质"),
+    "forkCancelTest": MessageLookupByLibrary.simpleMessage("取消测试"),
+    "forkCardMaterial": MessageLookupByLibrary.simpleMessage("卡片材质"),
+    "forkCatalogUnavailable": MessageLookupByLibrary.simpleMessage("策略目录不可用"),
+    "forkCdnBudgetExhausted": MessageLookupByLibrary.simpleMessage("总体检查时间已用尽"),
+    "forkCdnCheckBusy": MessageLookupByLibrary.simpleMessage("检查已在运行"),
+    "forkCdnFast": MessageLookupByLibrary.simpleMessage("快速"),
+    "forkCdnHint": MessageLookupByLibrary.simpleMessage(
+      "测量使用签名视频流 URL，每个节点最多 3 MiB。未知结果不会产生封锁。旧测量结果自动过期。",
+    ),
+    "forkCdnInsufficientSample": MessageLookupByLibrary.simpleMessage("测量样本不足"),
+    "forkCdnLocalMapping": MessageLookupByLibrary.simpleMessage("节点已映射到本地地址"),
+    "forkCdnMeasured": MessageLookupByLibrary.simpleMessage("已测量"),
+    "forkCdnNoMeasurements": MessageLookupByLibrary.simpleMessage(
+      "没有可靠的测量结果；列表未更改",
+    ),
+    "forkCdnNoStreamUrls": MessageLookupByLibrary.simpleMessage(
+      "YouTube 未返回直接视频链接",
+    ),
+    "forkCdnNotMedia": MessageLookupByLibrary.simpleMessage("CDN 未返回媒体内容"),
+    "forkCdnProbeBusy": MessageLookupByLibrary.simpleMessage("没有可用探测槽或已超时"),
+    "forkCdnProcessChanged": MessageLookupByLibrary.simpleMessage(
+      "检查期间策略已更改，结果已丢弃",
+    ),
+    "forkCdnRedirectRejected": MessageLookupByLibrary.simpleMessage(
+      "CDN 重定向被拒绝",
+    ),
+    "forkCdnStreamHttp": MessageLookupByLibrary.simpleMessage("CDN 响应错误"),
+    "forkCdnStreamUrls": MessageLookupByLibrary.simpleMessage("已获得视频链接"),
+    "forkCdnWatchHttp": MessageLookupByLibrary.simpleMessage("YouTube 页面错误"),
+    "forkCheckCdn": MessageLookupByLibrary.simpleMessage("检测 CDN 速度"),
+    "forkCheckFailed": MessageLookupByLibrary.simpleMessage("检查失败"),
+    "forkCheckNow": MessageLookupByLibrary.simpleMessage("立即检查"),
+    "forkChecking": MessageLookupByLibrary.simpleMessage("检查中"),
+    "forkChooseStrategy": MessageLookupByLibrary.simpleMessage("选择 Zapret 策略"),
+    "forkClear": MessageLookupByLibrary.simpleMessage("清除"),
+    "forkClearCrashHistory": MessageLookupByLibrary.simpleMessage("清除崩溃历史"),
+    "forkClearCrashHistoryTip": MessageLookupByLibrary.simpleMessage(
+      "崩溃历史及其本地 Mihomo 崩溃文件将被删除且无法恢复。",
+    ),
+    "forkClearDisplayedLog": MessageLookupByLibrary.simpleMessage("清除显示的日志"),
+    "forkClearHistory": MessageLookupByLibrary.simpleMessage("清除历史"),
+    "forkClearJournal": MessageLookupByLibrary.simpleMessage("清除日志"),
+    "forkClearJournalTip": MessageLookupByLibrary.simpleMessage(
+      "已保存的日志将被删除且无法恢复。",
+    ),
+    "forkClearJournalUnavailable": MessageLookupByLibrary.simpleMessage(
+      "无法清除日志。",
+    ),
+    "forkClearTrafficHistoryBody": MessageLookupByLibrary.simpleMessage(
+      "已保存的历史将被删除。当前会话计数器保持不变。",
+    ),
+    "forkClearTrafficHistoryTitle": MessageLookupByLibrary.simpleMessage(
+      "清除流量历史？",
+    ),
+    "forkCommunityList": MessageLookupByLibrary.simpleMessage("使用社区列表"),
+    "forkCompletedWithError": MessageLookupByLibrary.simpleMessage("完成但有错误"),
+    "forkComponentIntegrity": MessageLookupByLibrary.simpleMessage(
+      "组件完整性 / WinDivert",
+    ),
+    "forkConcurrentEdit": MessageLookupByLibrary.simpleMessage(
+      "下载期间文件已更改；为保留并发编辑，更新已停止",
+    ),
+    "forkConfirmedResults": MessageLookupByLibrary.simpleMessage("已确认的结果"),
+    "forkConflict": MessageLookupByLibrary.simpleMessage("冲突"),
+    "forkConflicts": MessageLookupByLibrary.simpleMessage("冲突数"),
+    "forkControlRun": MessageLookupByLibrary.simpleMessage("验证"),
+    "forkCopyEntireLog": MessageLookupByLibrary.simpleMessage("复制完整日志"),
+    "forkCopyEntireLogFailed": MessageLookupByLibrary.simpleMessage("无法复制完整日志"),
+    "forkCopyReport": MessageLookupByLibrary.simpleMessage("复制报告"),
+    "forkCoreBusy": MessageLookupByLibrary.simpleMessage("请等待当前 Mihomo 操作完成"),
+    "forkCoreNotApplied": MessageLookupByLibrary.simpleMessage("Mihomo 配置尚未应用"),
+    "forkCoreProtectionMissing": MessageLookupByLibrary.simpleMessage(
+      "没有用于 Zapret 保护的已确认 Mihomo 配置",
+    ),
+    "forkCoreRecoveredZapretStopped": MessageLookupByLibrary.simpleMessage(
+      "Mihomo 已恢复，但 Zapret 未启动",
+    ),
+    "forkCoreRecovery": MessageLookupByLibrary.simpleMessage("核心崩溃后恢复"),
+    "forkCoreRecoveryFailed": MessageLookupByLibrary.simpleMessage(
+      "检查或更新 Helper 后无法恢复 Mihomo",
+    ),
+    "forkCoreUnavailable": MessageLookupByLibrary.simpleMessage("Mihomo 核心不可用"),
+    "forkCrashHistory": MessageLookupByLibrary.simpleMessage("崩溃与恢复历史"),
+    "forkCustomHttpsSources": MessageLookupByLibrary.simpleMessage(
+      "自定义 HTTPS 来源",
+    ),
+    "forkCustomSourceValidation": MessageLookupByLibrary.simpleMessage(
+      "需要唯一名称和不含凭据的 HTTPS URL",
+    ),
+    "forkDailyHistory": MessageLookupByLibrary.simpleMessage("按日历史"),
+    "forkDailyOff": MessageLookupByLibrary.simpleMessage("每日一次，默认关闭"),
+    "forkDebug": MessageLookupByLibrary.simpleMessage("调试"),
+    "forkDegraded": MessageLookupByLibrary.simpleMessage("受限 / 高延迟"),
+    "forkDiagnostics": MessageLookupByLibrary.simpleMessage("状态"),
+    "forkDialerIp4pConvert": MessageLookupByLibrary.simpleMessage("转换 IP4P 地址"),
+    "forkDialerIp4pConvertDesc": MessageLookupByLibrary.simpleMessage(
+      "拨号时转换 IP4P 地址",
+    ),
+    "forkDirectDifferenceNote": MessageLookupByLibrary.simpleMessage(
+      "* DIRECT 是核心总流量与代理流量之差。仅包含已记录的观测数据。",
+    ),
+    "forkDirectUnconfirmed": MessageLookupByLibrary.simpleMessage(
+      "DIRECT 路由未确认",
+    ),
+    "forkDirectYandex": MessageLookupByLibrary.simpleMessage(
+      "DIRECT 始终使用 Yandex Internetometer",
+    ),
+    "forkDisabled": MessageLookupByLibrary.simpleMessage("已禁用"),
+    "forkDriverNotFound": MessageLookupByLibrary.simpleMessage("运行中的服务中未找到驱动"),
+    "forkDriverOwnership": m30,
+    "forkEditList": MessageLookupByLibrary.simpleMessage("编辑列表"),
+    "forkEffectOpaque": MessageLookupByLibrary.simpleMessage("不透明"),
+    "forkEffectUnavailableOpaque": MessageLookupByLibrary.simpleMessage(
+      "效果不可用：回退为不透明",
+    ),
+    "forkEmptyHistory": MessageLookupByLibrary.simpleMessage("历史为空"),
+    "forkEmptyResponse": MessageLookupByLibrary.simpleMessage("空响应"),
+    "forkEmptySourceFile": MessageLookupByLibrary.simpleMessage(
+      "来源返回空文件或过短的文件",
+    ),
+    "forkEnableSmartHosts": MessageLookupByLibrary.simpleMessage("启用智能 Hosts"),
+    "forkEngineChanged": MessageLookupByLibrary.simpleMessage(
+      "检查期间引擎停止或 PID 已更改",
+    ),
+    "forkEngineDebugTip": MessageLookupByLibrary.simpleMessage(
+      "调试显示 winws/winws2 原始输出。",
+    ),
+    "forkEngineExited": MessageLookupByLibrary.simpleMessage("检查期间引擎已退出"),
+    "forkEngineProcess": MessageLookupByLibrary.simpleMessage("引擎与进程"),
+    "forkErrors": MessageLookupByLibrary.simpleMessage("错误"),
+    "forkEtagSupport": MessageLookupByLibrary.simpleMessage("检查远程资源"),
+    "forkEtagSupportDesc": MessageLookupByLibrary.simpleMessage("检查远程资源是否变化"),
+    "forkEvents": MessageLookupByLibrary.simpleMessage("事件"),
+    "forkExcludeAuto": MessageLookupByLibrary.simpleMessage("不自动添加"),
+    "forkExcludedDomains": MessageLookupByLibrary.simpleMessage("排除的域名"),
+    "forkExcludedIps": MessageLookupByLibrary.simpleMessage("排除的 IP 和子网"),
+    "forkExclusions": MessageLookupByLibrary.simpleMessage("排除项"),
+    "forkExportCsv": MessageLookupByLibrary.simpleMessage("导出 CSV"),
+    "forkExportLogsFailed": MessageLookupByLibrary.simpleMessage("无法导出日志"),
+    "forkExportServiceJournal": MessageLookupByLibrary.simpleMessage("导出服务日志"),
+    "forkExportTodayLogs": MessageLookupByLibrary.simpleMessage("导出今日日志 (ZIP)"),
+    "forkFallbackDownloaded": MessageLookupByLibrary.simpleMessage("已从备用来源下载"),
+    "forkFallbackHint": MessageLookupByLibrary.simpleMessage(
+      "连续三次检查失败，仅使用已确认的候选策略，失败时回滚",
+    ),
+    "forkFast": MessageLookupByLibrary.simpleMessage("快速"),
+    "forkFastDesc": MessageLookupByLibrary.simpleMessage(
+      "YouTube 初筛，最多 5 个候选，验证两次",
+    ),
+    "forkFilesUpdated": MessageLookupByLibrary.simpleMessage("已更新文件数"),
+    "forkFilter": MessageLookupByLibrary.simpleMessage("筛选"),
+    "forkFull": MessageLookupByLibrary.simpleMessage("完整"),
+    "forkFullDesc": MessageLookupByLibrary.simpleMessage("所有策略，各进行两次完整测试"),
+    "forkGeoHideHint": MessageLookupByLibrary.simpleMessage(
+      "GeoHide Hosts：用于被封锁服务的 IP 和代理",
+    ),
+    "forkGeoPendingRestart": MessageLookupByLibrary.simpleMessage("核心重启后生效"),
+    "forkGeositeMatcher": MessageLookupByLibrary.simpleMessage("域名匹配算法"),
+    "forkGeositeMatcherDesc": MessageLookupByLibrary.simpleMessage(
+      "用于匹配域名规则的算法",
+    ),
+    "forkGlowIntensity": MessageLookupByLibrary.simpleMessage("辉光强度"),
+    "forkGlowNote": MessageLookupByLibrary.simpleMessage("0% 时关闭辉光。键盘焦点仍然可见。"),
+    "forkHelperBusy": MessageLookupByLibrary.simpleMessage(
+      "Zapret 操作期间 Helper 不可用；请在操作完成后重试",
+    ),
+    "forkHelperCheckedStartCore": MessageLookupByLibrary.simpleMessage(
+      "Helper 已检查。启动 Zapret 前请先启动 Mihomo",
+    ),
+    "forkHelperCheckedZapretStopped": MessageLookupByLibrary.simpleMessage(
+      "Helper 已检查，但 Zapret 未启动",
+    ),
+    "forkHelperError": MessageLookupByLibrary.simpleMessage("Helper 错误"),
+    "forkHelperJournal": MessageLookupByLibrary.simpleMessage("Helper 日志"),
+    "forkHelperRecoveries": MessageLookupByLibrary.simpleMessage(
+      "Helper / Zapret 恢复",
+    ),
+    "forkHelperReinstalled": MessageLookupByLibrary.simpleMessage(
+      "Helper 服务已重新安装。Zapret2 策略目录已加载。",
+    ),
+    "forkHelperService": MessageLookupByLibrary.simpleMessage("Helper 服务"),
+    "forkHelperUnavailableReinstall": MessageLookupByLibrary.simpleMessage(
+      "Helper 不可用。请重启客户端并检查服务安装。",
+    ),
+    "forkHelperUpdatedCatalogMissing": MessageLookupByLibrary.simpleMessage(
+      "Helper 已更新，但 Zapret2 目录尚不可用",
+    ),
+    "forkHighLatency": MessageLookupByLibrary.simpleMessage("高延迟"),
+    "forkHistorySaveFailed": MessageLookupByLibrary.simpleMessage("无法保存自动调优历史"),
+    "forkHistoryTopFive": MessageLookupByLibrary.simpleMessage(
+      "前五名以高亮和排名显示。历史记录仅供查看。",
+    ),
+    "forkHttpsInterval": MessageLookupByLibrary.simpleMessage(
+      "Zapret HTTPS 检查间隔",
+    ),
+    "forkHttpsLatency": MessageLookupByLibrary.simpleMessage("网络延迟 · HTTPS"),
+    "forkHttpsOnly": MessageLookupByLibrary.simpleMessage("仅允许 HTTPS 来源"),
+    "forkInboundTfo": MessageLookupByLibrary.simpleMessage("TCP Fast Open"),
+    "forkInboundTfoDesc": MessageLookupByLibrary.simpleMessage(
+      "入站连接的 TCP Fast Open",
+    ),
+    "forkInfo": MessageLookupByLibrary.simpleMessage("信息"),
+    "forkInvalidGithubResponse": MessageLookupByLibrary.simpleMessage(
+      "无效的 GitHub 响应",
+    ),
+    "forkInvalidRedirect": MessageLookupByLibrary.simpleMessage("无效重定向"),
+    "forkInvalidSourceEntries": MessageLookupByLibrary.simpleMessage(
+      "来源没有有效条目",
+    ),
+    "forkInvalidValue": MessageLookupByLibrary.simpleMessage("无效值"),
+    "forkJournalArchiveFooter": m31,
+    "forkJournalUnavailable": MessageLookupByLibrary.simpleMessage("服务日志不可用"),
+    "forkKeepEmptyTemplate": MessageLookupByLibrary.simpleMessage("空模板，保留本地文件"),
+    "forkLanAllowedIps": MessageLookupByLibrary.simpleMessage("允许的局域网地址"),
+    "forkLanAllowedIpsDesc": MessageLookupByLibrary.simpleMessage("局域网可以访问的地址"),
+    "forkLanDisallowedIps": MessageLookupByLibrary.simpleMessage("屏蔽的局域网地址"),
+    "forkLanDisallowedIpsDesc": MessageLookupByLibrary.simpleMessage(
+      "局域网不可访问的地址",
+    ),
+    "forkLastDays": m32,
+    "forkLastError": MessageLookupByLibrary.simpleMessage("最后的错误"),
+    "forkLastThirtyRuns": MessageLookupByLibrary.simpleMessage("最近 30 次已完成测试"),
+    "forkLatestDirect": MessageLookupByLibrary.simpleMessage(
+      "最近 DIRECT 结果，不能证明 WinDivert 拦截",
+    ),
+    "forkLaunchUnavailable": MessageLookupByLibrary.simpleMessage(
+      "当前无法启动 Zapret",
+    ),
+    "forkLevel": MessageLookupByLibrary.simpleMessage("级别"),
+    "forkListFile": MessageLookupByLibrary.simpleMessage("列表文件"),
+    "forkListSizeLimit": MessageLookupByLibrary.simpleMessage(
+      "更新后的文件超过 2 MiB 限制",
+    ),
+    "forkListsFooter": MessageLookupByLibrary.simpleMessage(
+      "更新四个主要列表。保留用户文件 (*-user.txt)。写入前创建 .bak。更改后重启 Zapret。youtube-bad-nodes.txt 和 list-auto.txt 不会更新。",
+    ),
+    "forkLiveSpeed": MessageLookupByLibrary.simpleMessage("实时速度"),
+    "forkLiveTopFive": MessageLookupByLibrary.simpleMessage(
+      "前五名以高亮和排名显示。可以应用已确认的策略。",
+    ),
+    "forkLocalLogs": MessageLookupByLibrary.simpleMessage("本地日志"),
+    "forkLogFooter": MessageLookupByLibrary.simpleMessage(
+      "最近 500 条事件。应用运行时收集本地归档。",
+    ),
+    "forkLogReadError": MessageLookupByLibrary.simpleMessage("读取日志失败"),
+    "forkMalwHint": MessageLookupByLibrary.simpleMessage(
+      "针对 IP 封锁服务的 DNS + SNI 代理（ChatGPT、Spotify、Twitch 等）",
+    ),
+    "forkManagement": MessageLookupByLibrary.simpleMessage("管理"),
+    "forkManualHosts": MessageLookupByLibrary.simpleMessage("手动 Hosts"),
+    "forkMaterial": MessageLookupByLibrary.simpleMessage("材质"),
+    "forkMaterialOpaque": MessageLookupByLibrary.simpleMessage("不透明"),
+    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage("材质预览"),
+    "forkMaterialPreviewNote": MessageLookupByLibrary.simpleMessage(
+      "本地图层预览为近似效果。真实窗口材质由 Windows 合成。",
+    ),
+    "forkMenuMaterial": MessageLookupByLibrary.simpleMessage("菜单材质"),
+    "forkMihomoAddParameter": MessageLookupByLibrary.simpleMessage("添加参数"),
+    "forkMihomoInvalidNote": MessageLookupByLibrary.simpleMessage(
+      "无法读取已保存的覆盖项。数据已保留。",
+    ),
+    "forkMihomoPendingNote": MessageLookupByLibrary.simpleMessage("订阅参数暂不可用"),
+    "forkMihomoProfileNote": MessageLookupByLibrary.simpleMessage(
+      "这些值仅保存在所选配置文件中。此处不编辑应用管理、平台特定和机密字段。",
+    ),
+    "forkMihomoProtection": MessageLookupByLibrary.simpleMessage("Mihomo 连接保护"),
+    "forkMihomoRestartNote": MessageLookupByLibrary.simpleMessage(
+      "QUIC GSO 与 ECN：更换配置文件不会重置核心进程中已设置的选项。请重启核心，而不仅仅是 VPN，才能可靠生效。",
+    ),
+    "forkMissingDamaged": MessageLookupByLibrary.simpleMessage("缺失或损坏"),
+    "forkMode": MessageLookupByLibrary.simpleMessage("模式"),
+    "forkModeRestartHint": MessageLookupByLibrary.simpleMessage(
+      "Zapret 运行时，模式通过重启立即生效。",
+    ),
+    "forkNetworkChecks": MessageLookupByLibrary.simpleMessage("网络检查"),
+    "forkNetworkTests": MessageLookupByLibrary.simpleMessage("网络测试"),
+    "forkNextZapretStart": MessageLookupByLibrary.simpleMessage(
+      "下次启动 Zapret 时生效",
+    ),
+    "forkNoConnection": MessageLookupByLibrary.simpleMessage("未连接"),
+    "forkNoCoreResponse": MessageLookupByLibrary.simpleMessage("核心无响应"),
+    "forkNoEvents": MessageLookupByLibrary.simpleMessage("暂无事件"),
+    "forkNoFinalists": MessageLookupByLibrary.simpleMessage(
+      "没有得分为正的入围策略。初筛结果单独显示。",
+    ),
+    "forkNoRecordedData": MessageLookupByLibrary.simpleMessage("没有已保存的数据"),
+    "forkNoReply": MessageLookupByLibrary.simpleMessage("无响应"),
+    "forkNoResponse": MessageLookupByLibrary.simpleMessage("服务器无响应"),
+    "forkNoTodayLogs": MessageLookupByLibrary.simpleMessage("今天没有已保存的日志"),
+    "forkNoUpdate": MessageLookupByLibrary.simpleMessage("尚未更新"),
+    "forkNoVerifiedResult": MessageLookupByLibrary.simpleMessage("暂无已验证结果"),
+    "forkNotMeasuredYet": MessageLookupByLibrary.simpleMessage("尚未测量"),
+    "forkNotSelected": MessageLookupByLibrary.simpleMessage("未选择"),
+    "forkOnlyConflicts": MessageLookupByLibrary.simpleMessage("仅显示冲突"),
+    "forkOpacity": MessageLookupByLibrary.simpleMessage("不透明度"),
+    "forkOpenZapretLogs": MessageLookupByLibrary.simpleMessage(
+      "打开 Zapret 日志文件夹",
+    ),
+    "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage("原始外观"),
+    "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage(
+      "原始地理数据文件",
+    ),
+    "forkOtherPingInterval": MessageLookupByLibrary.simpleMessage("其他服务器检查间隔"),
+    "forkPartialSuccess": MessageLookupByLibrary.simpleMessage("部分成功"),
+    "forkPassed": MessageLookupByLibrary.simpleMessage("已检查"),
+    "forkPreparing": MessageLookupByLibrary.simpleMessage("准备中"),
+    "forkPreviewButton": MessageLookupByLibrary.simpleMessage("按钮"),
+    "forkPreviewCard": MessageLookupByLibrary.simpleMessage("卡片"),
+    "forkPreviewMenu": MessageLookupByLibrary.simpleMessage("菜单"),
+    "forkPreviewRestartCore": MessageLookupByLibrary.simpleMessage("重启核心"),
+    "forkPreviewTrafficSample": MessageLookupByLibrary.simpleMessage(
+      "15 个组 · 7 个代理",
+    ),
+    "forkPreviewWindow": MessageLookupByLibrary.simpleMessage("窗口"),
+    "forkPreviousRun": MessageLookupByLibrary.simpleMessage("先前保存的测试"),
+    "forkPrimarySource": MessageLookupByLibrary.simpleMessage("主要"),
+    "forkProcessingMode": MessageLookupByLibrary.simpleMessage("处理模式"),
+    "forkProfileResourcesUnavailable": MessageLookupByLibrary.simpleMessage(
+      "应用配置后即可使用配置资源",
+    ),
+    "forkProfileScript": MessageLookupByLibrary.simpleMessage("配置 / 脚本"),
+    "forkProtectionHint": MessageLookupByLibrary.simpleMessage(
+      "hosts、proxies、DNS、fake-ip 和 route-exclude-address。列表单独生成；配置文件设置不变。",
+    ),
+    "forkQuicDisableEcn": MessageLookupByLibrary.simpleMessage("禁用 QUIC ECN"),
+    "forkQuicDisableEcnDesc": MessageLookupByLibrary.simpleMessage(
+      "禁用 QUIC ECN；需要重启核心",
+    ),
+    "forkQuicDisableGso": MessageLookupByLibrary.simpleMessage("禁用 QUIC GSO"),
+    "forkQuicDisableGsoDesc": MessageLookupByLibrary.simpleMessage(
+      "禁用 QUIC GSO；需要重启核心",
+    ),
+    "forkReachable": MessageLookupByLibrary.simpleMessage("连接可用"),
+    "forkRealDirect": MessageLookupByLibrary.simpleMessage("通过 DIRECT 测试实际视频流"),
+    "forkReceivedHosts": MessageLookupByLibrary.simpleMessage("已获取的 Hosts"),
+    "forkRecordedCoreEventsOnly": MessageLookupByLibrary.simpleMessage(
+      "仅包含已记录的核心事件。遗漏的事件和更早的流量不会重建。",
+    ),
+    "forkRefreshExclusions": MessageLookupByLibrary.simpleMessage("刷新排除项"),
+    "forkRefreshStatus": MessageLookupByLibrary.simpleMessage("刷新状态"),
+    "forkReinstallHelper": MessageLookupByLibrary.simpleMessage("重新安装 Helper"),
+    "forkReinstallHelperDesc": MessageLookupByLibrary.simpleMessage(
+      "从当前 FlClashZ 文件夹更新 Mihomo 和 Zapret 的共享服务",
+    ),
+    "forkReinstallHelperHint": MessageLookupByLibrary.simpleMessage(
+      "将使用当前 FlClashZ 文件夹中的版本替换服务。重新安装期间 Helper 会停止 Mihomo Core 和 Zapret，VPN 和绕过功能将暂时中断。更新后请重新启动。重新安装服务后不要移动或删除 FlClashZ 文件夹。",
+    ),
+    "forkReinstallHelperQuestion": MessageLookupByLibrary.simpleMessage(
+      "重新安装 Helper 服务？",
+    ),
+    "forkReloadLists": MessageLookupByLibrary.simpleMessage("重新加载列表"),
+    "forkReloadListsHint": MessageLookupByLibrary.simpleMessage("从磁盘重新加载文件"),
+    "forkReportSaveFailed": MessageLookupByLibrary.simpleMessage("无法保存报告"),
+    "forkReportStale": MessageLookupByLibrary.simpleMessage(
+      "检查过程中状态发生变化。请重新运行诊断。",
+    ),
+    "forkReportValidity": MessageLookupByLibrary.simpleMessage("报告有效性"),
+    "forkResetMeasurements": MessageLookupByLibrary.simpleMessage("重置测量结果"),
+    "forkResetSettings": MessageLookupByLibrary.simpleMessage("重置设置"),
+    "forkRestartAll": MessageLookupByLibrary.simpleMessage("全部重启"),
+    "forkRestartAllTip": MessageLookupByLibrary.simpleMessage(
+      "检查 Helper 并重启 Mihomo 和 Zapret？将根据先前状态和联动启动设置恢复 VPN 和 Zapret。",
+    ),
+    "forkRestartZapret": MessageLookupByLibrary.simpleMessage("重启 Zapret"),
+    "forkRestoreStateFailed": MessageLookupByLibrary.simpleMessage("无法恢复原始状态"),
+    "forkResults": MessageLookupByLibrary.simpleMessage("结果"),
+    "forkRetention": MessageLookupByLibrary.simpleMessage("测量记录保留期限"),
+    "forkRetryInterval": MessageLookupByLibrary.simpleMessage("每 15 分钟自动重试"),
+    "forkRetuneOnFailure": MessageLookupByLibrary.simpleMessage("失败时重新自动优选"),
+    "forkRollbackConcurrent": MessageLookupByLibrary.simpleMessage(
+      "检测到并发编辑；为保留编辑，跳过自动回滚",
+    ),
+    "forkRollbackRestored": MessageLookupByLibrary.simpleMessage(
+      "更新未完成。已修改的文件已从 .bak 自动恢复。",
+    ),
+    "forkRollbackUnconfirmed": MessageLookupByLibrary.simpleMessage(
+      "无法确认或完全回滚结果",
+    ),
+    "forkRunDiagnostics": MessageLookupByLibrary.simpleMessage("运行诊断"),
+    "forkRunning": MessageLookupByLibrary.simpleMessage("运行中"),
+    "forkSaveDiagnosticReport": MessageLookupByLibrary.simpleMessage("保存诊断报告"),
+    "forkSaveSettingsFailed": MessageLookupByLibrary.simpleMessage("无法保存设置"),
+    "forkScoringHint": MessageLookupByLibrary.simpleMessage(
+      "评分：正常 = 2，受限 = 1，无响应 = 0。完整测试：0–6；初筛：仅 YouTube，0–2。GoogleVideo 为额外测试。Discord Voice API 不测试语音 UDP。",
+    ),
+    "forkScreenFailed": MessageLookupByLibrary.simpleMessage("初筛失败"),
+    "forkScreenOnly": MessageLookupByLibrary.simpleMessage("仅初筛"),
+    "forkScreeningHint": MessageLookupByLibrary.simpleMessage(
+      "未测试 Discord 和 GoogleVideo。",
+    ),
+    "forkSelectedMode": MessageLookupByLibrary.simpleMessage("所选模式"),
+    "forkSelectedPingInterval": MessageLookupByLibrary.simpleMessage(
+      "所选服务器检查间隔",
+    ),
+    "forkSelectedStrategy": MessageLookupByLibrary.simpleMessage("所选策略"),
+    "forkServiceJournal": MessageLookupByLibrary.simpleMessage("服务日志"),
+    "forkSessionAllCoreTraffic": MessageLookupByLibrary.simpleMessage(
+      "会话：核心全部流量",
+    ),
+    "forkSessionProxyOnly": MessageLookupByLibrary.simpleMessage("会话：仅 PROXY"),
+    "forkSettingsJson": MessageLookupByLibrary.simpleMessage("设置 (JSON)"),
+    "forkSettingsNotConfirmed": MessageLookupByLibrary.simpleMessage(
+      "未确认已应用当前设置",
+    ),
+    "forkSevenDays": MessageLookupByLibrary.simpleMessage("7 天"),
+    "forkSidebar24Hours": MessageLookupByLibrary.simpleMessage("过去24小时"),
+    "forkSidebarSession": MessageLookupByLibrary.simpleMessage("本次会话"),
+    "forkSidebarSpeed": MessageLookupByLibrary.simpleMessage("速度"),
+    "forkSlow": MessageLookupByLibrary.simpleMessage("速度较慢"),
+    "forkSlowCdn": MessageLookupByLibrary.simpleMessage("屏蔽已测量的慢速 CDN"),
+    "forkSmartHosts": MessageLookupByLibrary.simpleMessage("智能 Hosts"),
+    "forkSmartHostsHint": MessageLookupByLibrary.simpleMessage(
+      "使用 Mihomo Hosts。Windows hosts 和 DNS 设置不变。配置文件和手动条目优先。",
+    ),
+    "forkSortServersDesc": MessageLookupByLibrary.simpleMessage("每个组内服务器的顺序"),
+    "forkSourceMatches": MessageLookupByLibrary.simpleMessage("匹配来源"),
+    "forkSourceNoEntries": MessageLookupByLibrary.simpleMessage("更新被拒绝：来源没有条目"),
+    "forkSourceTooLarge": MessageLookupByLibrary.simpleMessage("来源超过 10 MiB"),
+    "forkSources": MessageLookupByLibrary.simpleMessage("来源"),
+    "forkSpeedDownloadUrl": MessageLookupByLibrary.simpleMessage(
+      "下载测试 URL (GET)",
+    ),
+    "forkSpeedFailed": MessageLookupByLibrary.simpleMessage("测试失败"),
+    "forkSpeedMbps": MessageLookupByLibrary.simpleMessage("Mbps"),
+    "forkSpeedTest": MessageLookupByLibrary.simpleMessage("测试速度"),
+    "forkSpeedTestAll": MessageLookupByLibrary.simpleMessage("测试所有节点速度"),
+    "forkSpeedTestUrl": MessageLookupByLibrary.simpleMessage("测速服务"),
+    "forkSpeedThreshold": MessageLookupByLibrary.simpleMessage("速度阈值"),
+    "forkSpeedUploadUrl": MessageLookupByLibrary.simpleMessage(
+      "上传测试 URL (POST)",
+    ),
+    "forkStartAutoTune": MessageLookupByLibrary.simpleMessage("开始自动调优"),
+    "forkStartWithMihomo": MessageLookupByLibrary.simpleMessage(
+      "随 Mihomo 启动 Zapret",
+    ),
+    "forkStartZapret": MessageLookupByLibrary.simpleMessage("启动 Zapret"),
+    "forkStarted": MessageLookupByLibrary.simpleMessage("已启动"),
+    "forkState": MessageLookupByLibrary.simpleMessage("状态"),
+    "forkStateZapret": MessageLookupByLibrary.simpleMessage("状态"),
+    "forkStderr": MessageLookupByLibrary.simpleMessage("stderr 输出"),
+    "forkStillRunning": MessageLookupByLibrary.simpleMessage("Zapret 仍在运行"),
+    "forkStopPending": MessageLookupByLibrary.simpleMessage(
+      "停止后 Zapret 操作仍未完成",
+    ),
+    "forkStopUnconfirmed": MessageLookupByLibrary.simpleMessage(
+      "Helper 不可用：未确认 Zapret 已停止",
+    ),
+    "forkStopWithMihomo": MessageLookupByLibrary.simpleMessage(
+      "Mihomo 停止时 Zapret 也会停止",
+    ),
+    "forkStopZapret": MessageLookupByLibrary.simpleMessage("停止 Zapret"),
+    "forkStopped": MessageLookupByLibrary.simpleMessage("已停止"),
+    "forkStoreFakeIp": MessageLookupByLibrary.simpleMessage("保留 Fake IP 映射"),
+    "forkStoreFakeIpDesc": MessageLookupByLibrary.simpleMessage(
+      "在重启之间保留 Fake IP 映射",
+    ),
+    "forkStrategies": MessageLookupByLibrary.simpleMessage("策略"),
+    "forkStrategy": MessageLookupByLibrary.simpleMessage("策略"),
+    "forkStrategyLaunchFailed": MessageLookupByLibrary.simpleMessage("策略启动失败"),
+    "forkSuccess": MessageLookupByLibrary.simpleMessage("成功"),
+    "forkSystemProxy": MessageLookupByLibrary.simpleMessage("系统代理"),
+    "forkTestFailed": MessageLookupByLibrary.simpleMessage("测试失败"),
+    "forkTestResult": MessageLookupByLibrary.simpleMessage("测试结果"),
+    "forkThirtyDays": MessageLookupByLibrary.simpleMessage("30 天"),
+    "forkToday": MessageLookupByLibrary.simpleMessage("今天"),
+    "forkTooManyRedirects": MessageLookupByLibrary.simpleMessage("重定向次数过多"),
+    "forkTrafficApplications": MessageLookupByLibrary.simpleMessage("应用"),
+    "forkTrafficHistoryTab": MessageLookupByLibrary.simpleMessage("历史"),
+    "forkTrafficLists": MessageLookupByLibrary.simpleMessage("流量处理列表"),
+    "forkTrafficOverview": MessageLookupByLibrary.simpleMessage("概览"),
+    "forkTrafficStatistics": MessageLookupByLibrary.simpleMessage("流量统计"),
+    "forkTrafficVolume": MessageLookupByLibrary.simpleMessage("流量总量"),
+    "forkTrialError": MessageLookupByLibrary.simpleMessage("启动或测试错误"),
+    "forkTunDnsModeDesc": MessageLookupByLibrary.simpleMessage(
+      "TUN 监听程序接管 DNS 的方式",
+    ),
+    "forkTunEndpointIndependentNat": MessageLookupByLibrary.simpleMessage(
+      "端点无关 NAT",
+    ),
+    "forkTunEndpointIndependentNatDesc": MessageLookupByLibrary.simpleMessage(
+      "端点无关的 UDP NAT 映射",
+    ),
+    "forkTunFailure": MessageLookupByLibrary.simpleMessage("核心报告 TUN 错误"),
+    "forkTunIcmpTimeout": MessageLookupByLibrary.simpleMessage("ICMP 超时"),
+    "forkTunIcmpTimeoutDesc": MessageLookupByLibrary.simpleMessage(
+      "核心等待 ICMP 响应的时间",
+    ),
+    "forkTunInet6Address": MessageLookupByLibrary.simpleMessage("TUN IPv6 地址"),
+    "forkTunInet6AddressDesc": MessageLookupByLibrary.simpleMessage(
+      "TUN 接口的 IPv6 地址",
+    ),
+    "forkTunLoopbackAddress": MessageLookupByLibrary.simpleMessage("TUN 环回地址"),
+    "forkTunLoopbackAddressDesc": MessageLookupByLibrary.simpleMessage(
+      "TUN 接口的环回地址",
+    ),
+    "forkTunNoFailure": MessageLookupByLibrary.simpleMessage(
+      "核心未报告 TUN 错误（非流量测试）",
+    ),
+    "forkTunNotRequested": MessageLookupByLibrary.simpleMessage(
+      "未请求 / VPN 已关闭",
+    ),
+    "forkTuneEarlyStop": MessageLookupByLibrary.simpleMessage("获得 6/6，测试提前结束"),
+    "forkTuneInterrupted": MessageLookupByLibrary.simpleMessage(
+      "测试已中断；保留之前的结果",
+    ),
+    "forkTuneModesHint": MessageLookupByLibrary.simpleMessage(
+      "极速、快速或完整 · Mihomo DIRECT",
+    ),
+    "forkTuneRequirements": MessageLookupByLibrary.simpleMessage(
+      "需要已连接的 Mihomo 核心和策略目录。",
+    ),
+    "forkTuneResults": MessageLookupByLibrary.simpleMessage("自动调优结果"),
+    "forkTuneSaveFailed": MessageLookupByLibrary.simpleMessage("无法保存自动调优结果"),
+    "forkUnavailable": MessageLookupByLibrary.simpleMessage("不可用"),
+    "forkUnconfirmed": MessageLookupByLibrary.simpleMessage("未确认"),
+    "forkUndefined": MessageLookupByLibrary.simpleMessage("未确定"),
+    "forkUnknownOther": MessageLookupByLibrary.simpleMessage("未知 / 其他"),
+    "forkUnknownSource": MessageLookupByLibrary.simpleMessage("来源未确认"),
+    "forkUpdateInterval": MessageLookupByLibrary.simpleMessage("更新间隔"),
+    "forkUpdateLists": MessageLookupByLibrary.simpleMessage("更新列表"),
+    "forkUpdateListsHint": MessageLookupByLibrary.simpleMessage(
+      "下载最新列表并保留本地条目",
+    ),
+    "forkUpdateNow": MessageLookupByLibrary.simpleMessage("立即更新"),
+    "forkUseCache": MessageLookupByLibrary.simpleMessage("使用缓存或内置列表"),
+    "forkUserFilesKept": MessageLookupByLibrary.simpleMessage(
+      "未覆盖用户文件 (*-user.txt)。",
+    ),
+    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage("引擎详细输出"),
+    "forkVeryFast": MessageLookupByLibrary.simpleMessage("极速"),
+    "forkVeryFastDesc": MessageLookupByLibrary.simpleMessage(
+      "YouTube 初筛，最多 5 个候选，达到 6/6 时停止",
+    ),
+    "forkViewAppliedHosts": MessageLookupByLibrary.simpleMessage(
+      "查看已应用的 Hosts",
+    ),
+    "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage("查看自动记录"),
+    "forkWatchdogHint": MessageLookupByLibrary.simpleMessage(
+      "Helper 恢复进程，最多尝试三次",
+    ),
+    "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
+      "WinDivert 过滤器",
+    ),
+    "forkWindowMaterial": MessageLookupByLibrary.simpleMessage("窗口材质"),
+    "forkWindowNativeMaterialNote": MessageLookupByLibrary.simpleMessage(
+      "在 0% 时仅显示系统原生材质。其颜色、模糊和回退背景由 Windows 控制。",
+    ),
+    "forkWindowOverlayOpacity": MessageLookupByLibrary.simpleMessage(
+      "窗口覆盖层不透明度",
+    ),
+    "forkWindowParameters": MessageLookupByLibrary.simpleMessage("窗口参数"),
+    "forkWriteVerificationFailed": MessageLookupByLibrary.simpleMessage(
+      "无法验证写入结果",
+    ),
+    "forkYouTubeOptimization": MessageLookupByLibrary.simpleMessage(
+      "YouTube 优化",
+    ),
+    "forkYoutubeListHint": MessageLookupByLibrary.simpleMessage(
+      "Zapret2 GUI 列表中的异常 CDN 将重定向到 127.0.0.2",
+    ),
+    "forkZapretLists": MessageLookupByLibrary.simpleMessage("Zapret 列表"),
+    "forkZapretLogs": MessageLookupByLibrary.simpleMessage("Zapret 日志"),
+    "forkZapretStrategies": MessageLookupByLibrary.simpleMessage("Zapret 策略"),
     "fr": MessageLookupByLibrary.simpleMessage("法语"),
     "fullSettingsUnlocked": MessageLookupByLibrary.simpleMessage(
       "完整设置已开启，直到应用重启",
     ),
     "general": MessageLookupByLibrary.simpleMessage("常规"),
     "geoResources": MessageLookupByLibrary.simpleMessage("Geo"),
-    "geoSkipped": m30,
-    "geoUpdated": m31,
+    "geoSkipped": m33,
+    "geoUpdated": m34,
     "geodataLoader": MessageLookupByLibrary.simpleMessage("Geo低内存模式"),
     "global": MessageLookupByLibrary.simpleMessage("全局"),
     "go": MessageLookupByLibrary.simpleMessage("前往"),
@@ -947,9 +1273,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "goToConfigureAddedRules": MessageLookupByLibrary.simpleMessage("前往配置附加规则"),
     "goToConfigureScript": MessageLookupByLibrary.simpleMessage("前往配置脚本"),
     "grid": MessageLookupByLibrary.simpleMessage("网格"),
-    "groupCount": m32,
+    "groupCount": m35,
     "groupCountUnit": MessageLookupByLibrary.simpleMessage("个"),
-    "groupTimeoutCount": m33,
+    "groupTimeoutCount": m36,
     "hasCacheChange": MessageLookupByLibrary.simpleMessage("是否缓存修改"),
     "hashByInUser": MessageLookupByLibrary.simpleMessage("按入站用户哈希"),
     "healthCheck": MessageLookupByLibrary.simpleMessage("健康检查"),
@@ -968,19 +1294,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "hopInterval": MessageLookupByLibrary.simpleMessage("跳跃间隔"),
     "host": MessageLookupByLibrary.simpleMessage("主机"),
     "hostname": MessageLookupByLibrary.simpleMessage("主机名"),
-    "hotkeyConflictWith": m34,
+    "hotkeyConflictWith": m37,
     "hotkeyDesc": MessageLookupByLibrary.simpleMessage(
       "全局快捷键在窗口隐藏时依然生效，点击操作即可录制组合键。",
     ),
     "hotkeyManagement": MessageLookupByLibrary.simpleMessage("快捷键管理"),
-    "hotkeyNeedsModifier": m35,
+    "hotkeyNeedsModifier": m38,
     "hotkeyNotSet": MessageLookupByLibrary.simpleMessage("未设置"),
     "hotkeyUnavailable": MessageLookupByLibrary.simpleMessage(
       "未能注册，可能已被其他应用占用",
     ),
     "hours": MessageLookupByLibrary.simpleMessage("小时"),
-    "hoursAgo": m36,
-    "hoursAgoShort": m37,
+    "hoursAgo": m39,
+    "hoursAgoShort": m40,
     "hue": MessageLookupByLibrary.simpleMessage("色相"),
     "icon": MessageLookupByLibrary.simpleMessage("图标"),
     "iconSets": MessageLookupByLibrary.simpleMessage("图标集"),
@@ -1055,20 +1381,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidNetworkContent": MessageLookupByLibrary.simpleMessage(
       "仅支持 tcp 或 udp",
     ),
-    "invalidPolicy": m38,
+    "invalidPolicy": m41,
     "invalidPortRangeContent": MessageLookupByLibrary.simpleMessage(
       "请输入端口或范围，如 443 或 8000-9000",
     ),
     "invalidProfileQrcode": MessageLookupByLibrary.simpleMessage(
       "该二维码不包含配置文件链接",
     ),
-    "invalidProxy": m39,
-    "invalidProxyProvider": m40,
+    "invalidProxy": m42,
+    "invalidProxyProvider": m43,
     "invalidRangeContent": MessageLookupByLibrary.simpleMessage(
       "请输入数字或范围，如 80 或 8000-9000，多个用 / 分隔",
     ),
-    "invalidRuleSet": m41,
-    "invalidSubRule": m42,
+    "invalidRuleSet": m44,
+    "invalidSubRule": m45,
     "ipAddress": MessageLookupByLibrary.simpleMessage("IP 地址"),
     "ipAsn": MessageLookupByLibrary.simpleMessage("ASN"),
     "ipFlagAbuser": MessageLookupByLibrary.simpleMessage("滥用记录"),
@@ -1098,7 +1424,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "开启 IPv6 后，VPN 允许 IPv6 入站。",
     ),
     "ipv6Timeout": MessageLookupByLibrary.simpleMessage("IPv6超时（毫秒）"),
-    "itemsCount": m43,
+    "itemsCount": m46,
     "ja": MessageLookupByLibrary.simpleMessage("日语"),
     "justNow": MessageLookupByLibrary.simpleMessage("刚刚"),
     "keepAliveIdle": MessageLookupByLibrary.simpleMessage("TCP 保持活动空闲时间"),
@@ -1115,7 +1441,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "layout": MessageLookupByLibrary.simpleMessage("布局"),
     "light": MessageLookupByLibrary.simpleMessage("浅色"),
-    "lineIssueTip": m44,
+    "lineIssueTip": m47,
     "lineWrap": MessageLookupByLibrary.simpleMessage("自动换行"),
     "link": MessageLookupByLibrary.simpleMessage("链接"),
     "list": MessageLookupByLibrary.simpleMessage("列表"),
@@ -1139,7 +1465,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "根据系统要求，获取Wi-Fi名称需要您授予位置权限。Android 上请选择“始终允许”，否则应用在后台时无法获取 Wi-Fi 名称。",
     ),
-    "locationPermissionGuide": m45,
+    "locationPermissionGuide": m48,
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "需要位置权限",
     ),
@@ -1166,7 +1492,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "matchSourceIp": MessageLookupByLibrary.simpleMessage("匹配来源IP"),
     "matchTarget": MessageLookupByLibrary.simpleMessage("MATCH-TARGET"),
     "maxFailedTimes": MessageLookupByLibrary.simpleMessage("最大失败次数"),
-    "maxLengthTip": m46,
+    "maxLengthTip": m49,
     "maximize": MessageLookupByLibrary.simpleMessage("最大化"),
     "memoryAppResident": MessageLookupByLibrary.simpleMessage("常驻内存"),
     "memoryAppShared": MessageLookupByLibrary.simpleMessage("应用及共享"),
@@ -1184,7 +1510,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "memoryInfo": MessageLookupByLibrary.simpleMessage("内存信息"),
     "memoryInfoDesc": MessageLookupByLibrary.simpleMessage("应用与内核占用的内存"),
     "memoryReleased": MessageLookupByLibrary.simpleMessage("内存已释放"),
-    "memoryReleasedSize": m47,
+    "memoryReleasedSize": m50,
     "menuBarMode": MessageLookupByLibrary.simpleMessage("固定到菜单栏"),
     "menuBarModeDesc": MessageLookupByLibrary.simpleMessage(
       "应用常驻菜单栏：窗口从图标处以弹出面板打开，程序坞中没有图标。缩放按钮同样会固定。",
@@ -1194,20 +1520,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "minimize": MessageLookupByLibrary.simpleMessage("最小化"),
     "minimizeOnExit": MessageLookupByLibrary.simpleMessage("退出时最小化"),
     "minutes": MessageLookupByLibrary.simpleMessage("分钟"),
-    "minutesAgo": m48,
-    "minutesAgoShort": m49,
+    "minutesAgo": m51,
+    "minutesAgoShort": m52,
     "mixedPort": MessageLookupByLibrary.simpleMessage("混合端口"),
     "mode": MessageLookupByLibrary.simpleMessage("模式"),
     "monochromeIcon": MessageLookupByLibrary.simpleMessage("单色图标"),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("单色"),
-    "monthsAgo": m50,
-    "monthsAgoShort": m51,
+    "monthsAgo": m53,
+    "monthsAgoShort": m54,
     "more": MessageLookupByLibrary.simpleMessage("更多"),
     "name": MessageLookupByLibrary.simpleMessage("名称"),
     "navigationBarStyle": MessageLookupByLibrary.simpleMessage("底栏"),
     "network": MessageLookupByLibrary.simpleMessage("网络"),
-    "networkAccessDeniedError": m52,
-    "networkBadResponseError": m53,
+    "networkAccessDeniedError": m55,
+    "networkBadResponseError": m56,
     "networkCancelledError": MessageLookupByLibrary.simpleMessage("请求已取消"),
     "networkConnectionError": MessageLookupByLibrary.simpleMessage(
       "无法连接到服务器，请检查网络连接或代理设置",
@@ -1216,13 +1542,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "无法解析服务器地址，请确认链接正确且 DNS 可用",
     ),
     "networkName": MessageLookupByLibrary.simpleMessage("网络名称"),
-    "networkNotFoundError": m54,
+    "networkNotFoundError": m57,
     "networkRateLimitedError": MessageLookupByLibrary.simpleMessage(
       "请求过于频繁（HTTP 429），请稍后再试",
     ),
-    "networkRequestFailed": m55,
+    "networkRequestFailed": m58,
     "networkSecret": MessageLookupByLibrary.simpleMessage("网络密码"),
-    "networkServerError": m56,
+    "networkServerError": m59,
     "networkSpeed": MessageLookupByLibrary.simpleMessage("网络速度"),
     "networkTakeover": MessageLookupByLibrary.simpleMessage("网络接管"),
     "networkTimeoutError": MessageLookupByLibrary.simpleMessage(
@@ -1251,9 +1577,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "开启 NTP 后从 NTP 服务器获取时间，而非系统时钟。",
     ),
     "nullProfileDesc": MessageLookupByLibrary.simpleMessage("添加一个配置文件后即可开始使用"),
-    "nullTip": m57,
-    "numberRangeTip": m58,
-    "numberTip": m59,
+    "nullTip": m60,
+    "numberRangeTip": m61,
+    "numberTip": m62,
     "obfs": MessageLookupByLibrary.simpleMessage("混淆"),
     "obfsHost": MessageLookupByLibrary.simpleMessage("混淆主机"),
     "obfsMode": MessageLookupByLibrary.simpleMessage("混淆模式"),
@@ -1304,10 +1630,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "port": MessageLookupByLibrary.simpleMessage("端口"),
     "portConflictTip": MessageLookupByLibrary.simpleMessage("请输入不同的端口"),
     "portHopping": MessageLookupByLibrary.simpleMessage("端口跳跃"),
-    "portTip": m60,
-    "portValue": m61,
+    "portTip": m63,
+    "portValue": m64,
     "ports": MessageLookupByLibrary.simpleMessage("端口"),
-    "preChannelTip": MessageLookupByLibrary.simpleMessage("此预发布版是独立的应用。请通过链接重新添加订阅，或导入单独的配置文件。"),
+    "preChannelTip": MessageLookupByLibrary.simpleMessage(
+      "此预发布版是独立的应用。请通过链接重新添加订阅，或导入单独的配置文件。",
+    ),
     "preChannelTipTitle": MessageLookupByLibrary.simpleMessage("FlClashX Pre"),
     "preSharedKey": MessageLookupByLibrary.simpleMessage("预共享密钥"),
     "preferred": MessageLookupByLibrary.simpleMessage("首选"),
@@ -1319,20 +1647,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "privateKeyPassphrase": MessageLookupByLibrary.simpleMessage("私钥密码"),
     "process": MessageLookupByLibrary.simpleMessage("进程"),
     "profile": MessageLookupByLibrary.simpleMessage("配置"),
-    "profileAddedTip": m62,
+    "profileAddedTip": m65,
     "profileAutoUpdateIntervalInvalidValidationDesc":
         MessageLookupByLibrary.simpleMessage("请输入有效间隔时间格式"),
     "profileAutoUpdateIntervalNullValidationDesc":
         MessageLookupByLibrary.simpleMessage("请输入自动更新间隔时间"),
-    "profileDaysFigure": m63,
+    "profileDaysFigure": m66,
     "profileDetails": MessageLookupByLibrary.simpleMessage("详情"),
     "profileExpired": MessageLookupByLibrary.simpleMessage("已到期"),
     "profileHasUpdate": MessageLookupByLibrary.simpleMessage(
       "配置文件已经修改，是否关闭自动更新？",
     ),
-    "profileHoursFigure": m64,
-    "profileLeftOfTotal": m65,
-    "profileMinutesFigure": m66,
+    "profileHoursFigure": m67,
+    "profileLeftOfTotal": m68,
+    "profileMinutesFigure": m69,
     "profileNameNullValidationDesc": MessageLookupByLibrary.simpleMessage(
       "请输入配置名称",
     ),
@@ -1347,7 +1675,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileTypeCustom": MessageLookupByLibrary.simpleMessage("自定义"),
     "profileTypeFile": MessageLookupByLibrary.simpleMessage("文件"),
     "profileTypeSubscription": MessageLookupByLibrary.simpleMessage("订阅"),
-    "profileUntil": m67,
+    "profileUntil": m70,
     "profileUrlInvalidValidationDesc": MessageLookupByLibrary.simpleMessage(
       "请输入有效配置URL",
     ),
@@ -1360,17 +1688,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "protocol": MessageLookupByLibrary.simpleMessage("协议"),
     "protocolParam": MessageLookupByLibrary.simpleMessage("协议参数"),
     "protocolVersion": MessageLookupByLibrary.simpleMessage("协议版本"),
-    "providerInUse": m68,
+    "providerInUse": m71,
     "providerReplacedTip": MessageLookupByLibrary.simpleMessage(
       "编辑期间此提供者已被替换，请重新打开以编辑当前的提供者。",
     ),
     "providerUrlTip": MessageLookupByLibrary.simpleMessage("仅支持远程资源"),
     "providers": MessageLookupByLibrary.simpleMessage("外部资源"),
     "proxies": MessageLookupByLibrary.simpleMessage("代理"),
-    "proxiesCount": m69,
-    "proxiesProfileLabel": m70,
-    "proxiesRemovedTip": m71,
-    "proxiesReplacedTip": m72,
+    "proxiesCount": m72,
+    "proxiesProfileLabel": m73,
+    "proxiesRemovedTip": m74,
+    "proxiesReplacedTip": m75,
     "proxyChain": MessageLookupByLibrary.simpleMessage("代理链"),
     "proxyChainDevice": MessageLookupByLibrary.simpleMessage("设备"),
     "proxyChainEntry": MessageLookupByLibrary.simpleMessage("入口"),
@@ -1382,25 +1710,27 @@ class MessageLookup extends MessageLookupByLibrary {
       "请填写名称并选择所有节点",
     ),
     "proxyChainInternet": MessageLookupByLibrary.simpleMessage("互联网"),
-    "proxyChainIsMatchTarget": m73,
-    "proxyChainIsRuleTarget": m74,
+    "proxyChainIsMatchTarget": m76,
+    "proxyChainIsRuleTarget": m77,
     "proxyChainMiddle": MessageLookupByLibrary.simpleMessage("中转"),
-    "proxyChainMissingHop": m75,
-    "proxyChainNameTaken": m76,
-    "proxyChainProviderHop": m77,
+    "proxyChainMissingHop": m78,
+    "proxyChainNameTaken": m79,
+    "proxyChainProviderHop": m80,
     "proxyChainRepeatedHop": MessageLookupByLibrary.simpleMessage("同一个节点被选了两次"),
-    "proxyChainUnchainableHop": m78,
-    "proxyChainUnreadableFilter": m79,
+    "proxyChainUnchainableHop": m81,
+    "proxyChainUnreadableFilter": m82,
     "proxyChains": MessageLookupByLibrary.simpleMessage("代理链"),
-    "proxyChainsDesc": MessageLookupByLibrary.simpleMessage("流量按顺序经过各个节点，网站只能看到出口。代理链保存在本设备上。"),
+    "proxyChainsDesc": MessageLookupByLibrary.simpleMessage(
+      "流量按顺序经过各个节点，网站只能看到出口。代理链保存在本设备上。",
+    ),
     "proxyChainsTitle": MessageLookupByLibrary.simpleMessage("代理链"),
     "proxyGroup": MessageLookupByLibrary.simpleMessage("策略组"),
     "proxyGroupEmpty": MessageLookupByLibrary.simpleMessage("策略组为空"),
-    "proxyGroupInUse": m80,
+    "proxyGroupInUse": m83,
     "proxyGroupsAfterStart": MessageLookupByLibrary.simpleMessage(
       "启动后在这里显示策略组",
     ),
-    "proxyGroupsCount": m81,
+    "proxyGroupsCount": m84,
     "proxyProviders": MessageLookupByLibrary.simpleMessage("代理集"),
     "proxyType": MessageLookupByLibrary.simpleMessage("代理类型"),
     "pruneCache": MessageLookupByLibrary.simpleMessage("修剪缓存"),
@@ -1586,9 +1916,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "规则必须以受支持的类型开头，例如 DOMAIN,example.com,DIRECT",
     ),
     "rules": MessageLookupByLibrary.simpleMessage("规则"),
-    "rulesCount": m82,
+    "rulesCount": m85,
     "runtimeConfig": MessageLookupByLibrary.simpleMessage("运行时配置"),
-    "safeModeAppTitle": m83,
+    "safeModeAppTitle": m86,
     "saturation": MessageLookupByLibrary.simpleMessage("饱和度"),
     "save": MessageLookupByLibrary.simpleMessage("保存"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("是否保存更改？"),
@@ -1597,9 +1927,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "scrollToSelected": MessageLookupByLibrary.simpleMessage("滚动到已选"),
     "search": MessageLookupByLibrary.simpleMessage("搜索"),
     "seconds": MessageLookupByLibrary.simpleMessage("秒"),
-    "secondsCount": m84,
+    "secondsCount": m87,
     "secretKey": MessageLookupByLibrary.simpleMessage("密钥"),
-    "sectionsInEffect": m85,
+    "sectionsInEffect": m88,
     "select": MessageLookupByLibrary.simpleMessage("选中"),
     "selectAll": MessageLookupByLibrary.simpleMessage("全选"),
     "selectRuleSet": MessageLookupByLibrary.simpleMessage("请选择规则集"),
@@ -1629,7 +1959,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "用手机相机扫描二维码，在打开的页面里粘贴链接。两台设备需要连在同一个网络。如果在 Android 17 及以上版本无法打开页面，请给手机浏览器开启「附近的设备」权限。",
     ),
     "server": MessageLookupByLibrary.simpleMessage("服务器"),
-    "serviceAbnormalCount": m86,
+    "serviceAbnormalCount": m89,
     "serviceAllAvailable": MessageLookupByLibrary.simpleMessage("全部可用"),
     "serviceAvailable": MessageLookupByLibrary.simpleMessage("可用"),
     "serviceBlocked": MessageLookupByLibrary.simpleMessage("已被封禁"),
@@ -1647,8 +1977,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "serviceUnsupportedRegion": MessageLookupByLibrary.simpleMessage("地区不支持"),
     "settingEntries": MessageLookupByLibrary.simpleMessage("设置项"),
     "settings": MessageLookupByLibrary.simpleMessage("设置"),
-    "settingsCount": m87,
-    "shareLinkUnreadable": m88,
+    "settingsCount": m90,
+    "shareLinkUnreadable": m91,
     "shareLinksInvalid": MessageLookupByLibrary.simpleMessage("无法从链接中读取代理"),
     "shareLogs": MessageLookupByLibrary.simpleMessage("分享日志"),
     "shareQrcodeTip": MessageLookupByLibrary.simpleMessage(
@@ -1668,7 +1998,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "singleShareLinkOnly": MessageLookupByLibrary.simpleMessage(
       "这里只能填写一条链接，多条请在列表的快速编辑中填写",
     ),
-    "singleValueTip": m89,
+    "singleValueTip": m92,
     "size": MessageLookupByLibrary.simpleMessage("尺寸"),
     "skipCertVerify": MessageLookupByLibrary.simpleMessage("跳过证书验证"),
     "skipDomain": MessageLookupByLibrary.simpleMessage("跳过域名"),
@@ -1723,7 +2053,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "style": MessageLookupByLibrary.simpleMessage("风格"),
     "submit": MessageLookupByLibrary.simpleMessage("提交"),
     "subscriptionExpired": MessageLookupByLibrary.simpleMessage("您的订阅已到期"),
-    "subscriptionExpiresInDays": m90,
+    "subscriptionExpiresInDays": m93,
     "subscriptionExpiresSoon": MessageLookupByLibrary.simpleMessage("订阅即将到期"),
     "subscriptionExpiresToday": MessageLookupByLibrary.simpleMessage(
       "您的订阅今天到期",
@@ -1768,11 +2098,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "totalUpload": MessageLookupByLibrary.simpleMessage("上传总量"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("Tproxy端口"),
     "traffic": MessageLookupByLibrary.simpleMessage("流量"),
-    "trafficPeak": m91,
-    "trafficTotal": m92,
+    "trafficPeak": m94,
+    "trafficTotal": m95,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("流量统计"),
     "transport": MessageLookupByLibrary.simpleMessage("传输协议"),
-    "transportHeaders": m93,
+    "transportHeaders": m96,
     "tun": MessageLookupByLibrary.simpleMessage("虚拟网卡"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
       "虚拟网卡授权失败，已关闭。",
@@ -1849,7 +2179,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "upload": MessageLookupByLibrary.simpleMessage("上传"),
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("上行带宽"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
-    "urlTip": m94,
+    "urlTip": m97,
     "useHosts": MessageLookupByLibrary.simpleMessage("使用Hosts"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage("使用系统Hosts"),
     "usedTraffic": MessageLookupByLibrary.simpleMessage("已用流量"),
@@ -1872,7 +2202,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
       "VPN 通过 VpnService 自动路由系统所有流量。",
     ),
-    "vpnPermissionNotGranted": m95,
+    "vpnPermissionNotGranted": m98,
     "vpnRestrictedByAdministrator": MessageLookupByLibrary.simpleMessage(
       "此设备的管理员限制了 VPN",
     ),
@@ -1882,113 +2212,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "写入系统会同时设置系统时钟，Android 上不生效。",
     ),
-    "yearsAgo": m96,
-    "yearsAgoShort": m97,
+    "yearsAgo": m99,
+    "yearsAgoShort": m100,
     "yes": MessageLookupByLibrary.simpleMessage("是"),
     "zhCN": MessageLookupByLibrary.simpleMessage("中文简体"),
-    "forkAdditionalCoreSettings": MessageLookupByLibrary.simpleMessage("附加核心参数"),
-    "forkBindAddress": MessageLookupByLibrary.simpleMessage("监听地址"),
-    "forkBindAddressDesc": MessageLookupByLibrary.simpleMessage("本地监听程序绑定的地址"),
-    "forkDialerIp4pConvert": MessageLookupByLibrary.simpleMessage("转换 IP4P 地址"),
-    "forkDialerIp4pConvertDesc": MessageLookupByLibrary.simpleMessage("拨号时转换 IP4P 地址"),
-    "forkEtagSupport": MessageLookupByLibrary.simpleMessage("检查远程资源"),
-    "forkEtagSupportDesc": MessageLookupByLibrary.simpleMessage("检查远程资源是否变化"),
-    "forkGeositeMatcher": MessageLookupByLibrary.simpleMessage("域名匹配算法"),
-    "forkGeositeMatcherDesc": MessageLookupByLibrary.simpleMessage("用于匹配域名规则的算法"),
-    "forkInboundTfo": MessageLookupByLibrary.simpleMessage("TCP Fast Open"),
-    "forkInboundTfoDesc": MessageLookupByLibrary.simpleMessage("入站连接的 TCP Fast Open"),
-    "forkInvalidValue": MessageLookupByLibrary.simpleMessage("无效值"),
-    "forkLanAllowedIps": MessageLookupByLibrary.simpleMessage("允许的局域网地址"),
-    "forkLanAllowedIpsDesc": MessageLookupByLibrary.simpleMessage("局域网可以访问的地址"),
-    "forkLanDisallowedIps": MessageLookupByLibrary.simpleMessage("屏蔽的局域网地址"),
-    "forkLanDisallowedIpsDesc": MessageLookupByLibrary.simpleMessage("局域网不可访问的地址"),
-    "forkMihomoAddParameter": MessageLookupByLibrary.simpleMessage("添加参数"),
-    "forkMihomoInvalidNote": MessageLookupByLibrary.simpleMessage("无法读取已保存的覆盖项。数据已保留。"),
-    "forkMihomoPendingNote": MessageLookupByLibrary.simpleMessage("订阅参数暂不可用"),
-    "forkMihomoProfileNote": MessageLookupByLibrary.simpleMessage("这些值仅保存在所选配置文件中。此处不编辑应用管理、平台特定和机密字段。"),
-    "forkMihomoRestartNote": MessageLookupByLibrary.simpleMessage("QUIC GSO 与 ECN：更换配置文件不会重置核心进程中已设置的选项。请重启核心，而不仅仅是 VPN，才能可靠生效。"),
-    "forkQuicDisableEcn": MessageLookupByLibrary.simpleMessage("禁用 QUIC ECN"),
-    "forkQuicDisableEcnDesc": MessageLookupByLibrary.simpleMessage("禁用 QUIC ECN；需要重启核心"),
-    "forkQuicDisableGso": MessageLookupByLibrary.simpleMessage("禁用 QUIC GSO"),
-    "forkQuicDisableGsoDesc": MessageLookupByLibrary.simpleMessage("禁用 QUIC GSO；需要重启核心"),
-    "forkStoreFakeIp": MessageLookupByLibrary.simpleMessage("保留 Fake IP 映射"),
-    "forkStoreFakeIpDesc": MessageLookupByLibrary.simpleMessage("在重启之间保留 Fake IP 映射"),
-    "forkTunDnsModeDesc": MessageLookupByLibrary.simpleMessage("TUN 监听程序接管 DNS 的方式"),
-    "forkTunEndpointIndependentNat": MessageLookupByLibrary.simpleMessage("端点无关 NAT"),
-    "forkTunEndpointIndependentNatDesc": MessageLookupByLibrary.simpleMessage("端点无关的 UDP NAT 映射"),
-    "forkTunIcmpTimeout": MessageLookupByLibrary.simpleMessage("ICMP 超时"),
-    "forkTunIcmpTimeoutDesc": MessageLookupByLibrary.simpleMessage("核心等待 ICMP 响应的时间"),
-    "forkTunInet6Address": MessageLookupByLibrary.simpleMessage("TUN IPv6 地址"),
-    "forkTunInet6AddressDesc": MessageLookupByLibrary.simpleMessage("TUN 接口的 IPv6 地址"),
-    "forkTunLoopbackAddress": MessageLookupByLibrary.simpleMessage("TUN 环回地址"),
-    "forkTunLoopbackAddressDesc": MessageLookupByLibrary.simpleMessage("TUN 接口的环回地址"),
-    "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage("强调色强度"),
-    "forkAppliedConfiguration": MessageLookupByLibrary.simpleMessage("已应用的配置"),
-    "forkBlur": MessageLookupByLibrary.simpleMessage("模糊"),
-    "forkButtonMaterial": MessageLookupByLibrary.simpleMessage("按钮材质"),
-    "forkCardMaterial": MessageLookupByLibrary.simpleMessage("卡片材质"),
-    "forkClear": MessageLookupByLibrary.simpleMessage("清除"),
-    "forkClearCrashHistory": MessageLookupByLibrary.simpleMessage("清除崩溃历史"),
-    "forkClearCrashHistoryTip": MessageLookupByLibrary.simpleMessage("崩溃历史及其本地 Mihomo 崩溃文件将被删除且无法恢复。"),
-    "forkClearDisplayedLog": MessageLookupByLibrary.simpleMessage("清除显示的日志"),
-    "forkClearHistory": MessageLookupByLibrary.simpleMessage("清除历史"),
-    "forkClearJournal": MessageLookupByLibrary.simpleMessage("清除日志"),
-    "forkClearJournalTip": MessageLookupByLibrary.simpleMessage("已保存的日志将被删除且无法恢复。"),
-    "forkClearJournalUnavailable": MessageLookupByLibrary.simpleMessage("无法清除日志。"),
-    "forkClearTrafficHistoryBody": MessageLookupByLibrary.simpleMessage("已保存的历史将被删除。当前会话计数器保持不变。"),
-    "forkClearTrafficHistoryTitle": MessageLookupByLibrary.simpleMessage("清除流量历史？"),
-    "forkConfirmedResults": MessageLookupByLibrary.simpleMessage("已确认的结果"),
-    "forkCopyEntireLog": MessageLookupByLibrary.simpleMessage("复制完整日志"),
-    "forkCopyEntireLogFailed": MessageLookupByLibrary.simpleMessage("无法复制完整日志"),
-    "forkDailyHistory": MessageLookupByLibrary.simpleMessage("按日历史"),
-    "forkDirectDifferenceNote": MessageLookupByLibrary.simpleMessage("* DIRECT 是核心总流量与代理流量之差。仅包含已记录的观测数据。"),
-    "forkEffectOpaque": MessageLookupByLibrary.simpleMessage("不透明"),
-    "forkEffectUnavailableOpaque": MessageLookupByLibrary.simpleMessage("效果不可用：回退为不透明"),
-    "forkExportCsv": MessageLookupByLibrary.simpleMessage("导出 CSV"),
-    "forkGlowIntensity": MessageLookupByLibrary.simpleMessage("辉光强度"),
-    "forkGlowNote": MessageLookupByLibrary.simpleMessage("0% 时关闭辉光。键盘焦点仍然可见。"),
-    "forkHelperRecoveries": MessageLookupByLibrary.simpleMessage("Helper / Zapret 恢复"),
-    "forkJournalArchiveFooter": m98,
-    "forkLastDays": m99,
-    "forkLevel": MessageLookupByLibrary.simpleMessage("级别"),
-    "forkLiveSpeed": MessageLookupByLibrary.simpleMessage("实时速度"),
-    "forkMaterial": MessageLookupByLibrary.simpleMessage("材质"),
-    "forkMaterialOpaque": MessageLookupByLibrary.simpleMessage("不透明"),
-    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage("材质预览"),
-    "forkMaterialPreviewNote": MessageLookupByLibrary.simpleMessage("本地图层预览为近似效果。真实窗口材质由 Windows 合成。"),
-    "forkMenuMaterial": MessageLookupByLibrary.simpleMessage("菜单材质"),
-    "forkNetworkTests": MessageLookupByLibrary.simpleMessage("网络测试"),
-    "forkNoRecordedData": MessageLookupByLibrary.simpleMessage("没有已保存的数据"),
-    "forkNotMeasuredYet": MessageLookupByLibrary.simpleMessage("尚未测量"),
-    "forkOpacity": MessageLookupByLibrary.simpleMessage("不透明度"),
-    "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage("原始外观"),
-    "forkPreviewButton": MessageLookupByLibrary.simpleMessage("按钮"),
-    "forkPreviewCard": MessageLookupByLibrary.simpleMessage("卡片"),
-    "forkPreviewMenu": MessageLookupByLibrary.simpleMessage("菜单"),
-    "forkPreviewRestartCore": MessageLookupByLibrary.simpleMessage("重启核心"),
-    "forkPreviewTrafficSample": MessageLookupByLibrary.simpleMessage("15 个组 · 7 个代理"),
-    "forkPreviewWindow": MessageLookupByLibrary.simpleMessage("窗口"),
-    "forkReportStale": MessageLookupByLibrary.simpleMessage("检查过程中状态发生变化。请重新运行诊断。"),
-    "forkReportValidity": MessageLookupByLibrary.simpleMessage("报告有效性"),
-    "forkSessionAllCoreTraffic": MessageLookupByLibrary.simpleMessage("会话：核心全部流量"),
-    "forkSessionProxyOnly": MessageLookupByLibrary.simpleMessage("会话：仅 PROXY"),
-    "forkSevenDays": MessageLookupByLibrary.simpleMessage("7 天"),
-    "forkThirtyDays": MessageLookupByLibrary.simpleMessage("30 天"),
-    "forkToday": MessageLookupByLibrary.simpleMessage("今天"),
-    "forkTrafficApplications": MessageLookupByLibrary.simpleMessage("应用"),
-    "forkTrafficHistoryTab": MessageLookupByLibrary.simpleMessage("历史"),
-    "forkTrafficOverview": MessageLookupByLibrary.simpleMessage("概览"),
-    "forkTrafficStatistics": MessageLookupByLibrary.simpleMessage("流量统计"),
-    "forkTrafficVolume": MessageLookupByLibrary.simpleMessage("流量总量"),
-    "forkUnknownOther": MessageLookupByLibrary.simpleMessage("未知 / 其他"),
-    "forkWindowMaterial": MessageLookupByLibrary.simpleMessage("窗口材质"),
-    "forkWindowNativeMaterialNote": MessageLookupByLibrary.simpleMessage("在 0% 时仅显示系统原生材质。其颜色、模糊和回退背景由 Windows 控制。"),
-    "forkWindowOverlayOpacity": MessageLookupByLibrary.simpleMessage("窗口覆盖层不透明度"),
-    "forkWindowParameters": MessageLookupByLibrary.simpleMessage("窗口参数"),
-    "forkDriverOwnership": m100,
-    "forkSettingsNotConfirmed": MessageLookupByLibrary.simpleMessage("未确认已应用当前设置"),
-    "forkRecordedCoreEventsOnly": MessageLookupByLibrary.simpleMessage("仅包含已记录的核心事件。遗漏的事件和更早的流量不会重建。"),
-    "forkAccentBlendNote": MessageLookupByLibrary.simpleMessage("控制主题强调色混入材质背景的强度。"),
-    "forkSortServersDesc": MessageLookupByLibrary.simpleMessage("每个组内服务器的顺序"),
   };
 }

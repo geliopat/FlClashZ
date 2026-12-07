@@ -40,7 +40,7 @@ final class CommonActionProvider extends $NotifierProvider<CommonAction, void> {
   }
 }
 
-String _$commonActionHash() => r'58ebebdb148baf6e72b3b969da3f573d7a570289';
+String _$commonActionHash() => r'7bf79eda15b8a48b24afe2c3721098245cb4706f';
 
 abstract class _$CommonAction extends $Notifier<void> {
   void build();
@@ -93,7 +93,7 @@ final class ManagedSettingsActionProvider
 }
 
 String _$managedSettingsActionHash() =>
-    r'b56fae821bf4a5bd59a14940f1ce7c37c4c562f6';
+    r'a9d01569f23f65b8cb76319ed73eabca0b5464b4';
 
 abstract class _$ManagedSettingsAction extends $Notifier<void> {
   void build();
@@ -150,7 +150,7 @@ final class ProfileHeadersActionProvider
 }
 
 String _$profileHeadersActionHash() =>
-    r'0d1bf23d2c76e3f6099603db9d85f414f56427d9';
+    r'5fea6f857796b72d9d56ccf5a906e9a1896d424e';
 
 /// Lands once per update of, or switch to, a profile; edits in between stay.
 
@@ -215,7 +215,7 @@ final class ProfileSettingsActionProvider
 }
 
 String _$profileSettingsActionHash() =>
-    r'40b94638cb68d399eb5c1cdc48b7d55e5b82fdaf';
+    r'bc72599c760b3ca5b7aa1c081cfbe73d72fb401c';
 
 /// The current subscription's or file's config keys become the app's
 /// settings on every update and switch (see [syncProfileSettings]); a custom
@@ -270,7 +270,7 @@ final class SetupActionProvider extends $NotifierProvider<SetupAction, void> {
   }
 }
 
-String _$setupActionHash() => r'27cde5a835625b25a4473a9e5d76d3cb21df03bd';
+String _$setupActionHash() => r'22be76efe51732b6db3accf8f3d1de68f8f6d0c7';
 
 abstract class _$SetupAction extends $Notifier<void> {
   void build();
@@ -321,7 +321,7 @@ final class CoreActionProvider extends $NotifierProvider<CoreAction, void> {
   }
 }
 
-String _$coreActionHash() => r'28cfd6dac2cd330d62b056a555502f47197af89a';
+String _$coreActionHash() => r'767819e5bb0458c1a4ca70ee2788d1459cff5fa1';
 
 abstract class _$CoreAction extends $Notifier<void> {
   void build();
@@ -372,7 +372,7 @@ final class SystemActionProvider extends $NotifierProvider<SystemAction, void> {
   }
 }
 
-String _$systemActionHash() => r'f038078353be3f6d7365c6692afb330be7a334a1';
+String _$systemActionHash() => r'375ea466db2f5ac9fd807cbcee3bba1a926736c5';
 
 abstract class _$SystemAction extends $Notifier<void> {
   void build();
@@ -423,7 +423,7 @@ final class StoreActionProvider extends $NotifierProvider<StoreAction, void> {
   }
 }
 
-String _$storeActionHash() => r'a41384264ecb60ae26a4169e565c8623bcdf2767';
+String _$storeActionHash() => r'1a983cd1665e56fad2d53b5b7e36f1cbd427a444';
 
 abstract class _$StoreAction extends $Notifier<void> {
   void build();
@@ -526,7 +526,7 @@ final class ProxiesActionProvider
   }
 }
 
-String _$proxiesActionHash() => r'bf67f404dbbde5124acf1b8d5cfafa1a3d2a96ac';
+String _$proxiesActionHash() => r'2b8914407f6a322266c3f3d8645bc4698dee248c';
 
 abstract class _$ProxiesAction extends $Notifier<void> {
   void build();
@@ -578,7 +578,7 @@ final class ProfilesActionProvider
   }
 }
 
-String _$profilesActionHash() => r'03e80fb0286639a329ca384833c4e1a985f50e45';
+String _$profilesActionHash() => r'91fdf80a2b1db570760b2a69dbd688d793ab06f2';
 
 abstract class _$ProfilesAction extends $Notifier<void> {
   void build();
@@ -683,7 +683,7 @@ final class ClashProvidersActionProvider
 }
 
 String _$clashProvidersActionHash() =>
-    r'fcd385392e3d70cebcee8891e3d424ede50829d5';
+    r'e230adf2b7e5797a865c796e37651682775dc3d7';
 
 abstract class _$ClashProvidersAction extends $Notifier<void> {
   void build();
@@ -787,7 +787,7 @@ final class GeoResourceActionProvider
   }
 }
 
-String _$geoResourceActionHash() => r'a825d76d7fd15844ee3fbd182c4be8356e8d594a';
+String _$geoResourceActionHash() => r'974040edefa9f5abfcf9dd186c9e753dc75f1f10';
 
 abstract class _$GeoResourceAction extends $Notifier<void> {
   void build();
@@ -839,7 +839,7 @@ final class ResourcesActionProvider
   }
 }
 
-String _$resourcesActionHash() => r'4789f340b60eadbbc3bc124f296bbeaa35121ba6';
+String _$resourcesActionHash() => r'31ddf0356abb5ac2eba39684f2ff01b68b71b46d';
 
 abstract class _$ResourcesAction extends $Notifier<void> {
   void build();

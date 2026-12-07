@@ -644,7 +644,7 @@ void main() {
     () async {
       container
           .read(proxiesStyleSettingProvider.notifier)
-          .update((state) => state.copyWith(layout: ProxiesLayout.loose));
+          .update((state) => state.copyWith(layout: ProxiesLayout.spacious));
 
       await select(
         _profile(
@@ -657,7 +657,7 @@ void main() {
       expect(style.type, ProxiesType.tab);
       expect(style.sortType, ProxiesSortType.name);
       expect(style.cardType, ProxyCardType.compact);
-      expect(style.layout, ProxiesLayout.loose);
+      expect(style.layout, ProxiesLayout.spacious);
     },
   );
 
@@ -768,24 +768,24 @@ void main() {
       setThemeMode(ThemeMode.light);
       container
           .read(proxiesStyleSettingProvider.notifier)
-          .update((state) => state.copyWith(layout: ProxiesLayout.loose));
+          .update((state) => state.copyWith(layout: ProxiesLayout.spacious));
 
       await select(
         _profile(
           1,
-          view: 'app.theme:dark;proxies.layout:tight;proxies.type:tab',
+          view: 'app.theme:dark;proxies.layout:dense;proxies.type:tab',
         ),
       );
       expect(themeMode(), ThemeMode.dark);
       expect(
         container.read(proxiesStyleSettingProvider).layout,
-        ProxiesLayout.tight,
+        ProxiesLayout.dense,
       );
 
       await select(_profile(2));
       final style = container.read(proxiesStyleSettingProvider);
       expect(themeMode(), ThemeMode.light);
-      expect(style.layout, ProxiesLayout.loose);
+      expect(style.layout, ProxiesLayout.spacious);
       expect(style.type, ProxiesType.list);
       expect(container.read(appSettingProvider).headerBackup, isEmpty);
     });

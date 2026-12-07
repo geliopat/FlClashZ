@@ -201,6 +201,8 @@
   "profileDetails": "Detalles",
   "exclude": "Ocultar de aplicaciones recientes",
   "compact": "Compacto",
+  "cardNormal": "Normal",
+  "cardRow": "Fila",
   "oneline": "Una línea",
   "tab": "Pestaña",
   "list": "Lista",

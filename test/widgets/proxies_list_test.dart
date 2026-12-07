@@ -209,7 +209,7 @@ void main() {
     expect(
       tester.getRect(headerOf('G0')).bottom,
       tester.getRect(headerOf('G1')).top -
-          cardSpacingOf(tester.element(headerOf('G1')), ViewMode.mobile),
+          proxyGridSpacingOf(ProxiesLayout.standard),
     );
     expect(surfaceOf(tester, 'G0').shadows, isNull);
   });
@@ -266,7 +266,7 @@ void main() {
     final sideInset = header.right - card.right;
     expect(
       nextHeader.top -
-          cardSpacingOf(tester.element(headerOf('G1')), ViewMode.mobile) -
+          proxyGridSpacingOf(ProxiesLayout.standard) -
           card.bottom,
       sideInset,
     );
@@ -286,7 +286,7 @@ void main() {
     expect(second.top, first.top);
     expect(
       second.left - first.right,
-      cardSpacingOf(tester.element(headerOf('G1')), ViewMode.desktop),
+      proxyGridSpacingOf(ProxiesLayout.standard),
     );
     expect(third.left, first.left);
     expect(third.top, greaterThan(first.bottom));

@@ -201,6 +201,8 @@
   "profileDetails": "Détails",
   "exclude": "Masquer des tâches récentes",
   "compact": "Compact",
+  "cardNormal": "Normal",
+  "cardRow": "Ligne",
   "oneline": "Une ligne",
   "tab": "Onglet",
   "list": "Liste",

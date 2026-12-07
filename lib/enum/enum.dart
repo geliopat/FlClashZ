@@ -242,9 +242,16 @@ enum InterfaceNameMode { clear, follow, custom }
 
 enum ProxiesType { tab, list }
 
-enum ProxiesLayout { loose, standard, tight }
+/// Density of the proxies grid: spacing plus the column limits of the card
+/// and group grids. `dense` packs three card columns and up to five group
+/// columns, `standard` two and up to four, `spacious` a single card column
+/// and up to three group columns; every limit shrinks with the window width.
+enum ProxiesLayout { dense, standard, spacious }
 
-enum ProxyCardType { loose, standard, compact, oneline }
+/// Composition of a proxy card. `compact` is name over detail+delay with no
+/// speed, `normal` lifts the speed onto the name row's corner (the two-row
+/// card of the acceptance round), `row` is name+delay on a single line.
+enum ProxyCardType { compact, normal, row }
 
 enum DnsMode {
   normal,

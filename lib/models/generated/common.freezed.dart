@@ -1073,7 +1073,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  int upload,  int download,  DateTime start,  Metadata metadata,  List<String> chains,  String rule,  String rulePayload,  int? downloadSpeed,  int? uploadSpeed, DateTime? closedAt, RequestFailure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  int upload,  int download,  DateTime start,  Metadata metadata,  List<String> chains,  String rule,  String rulePayload,  int? downloadSpeed,  int? uploadSpeed,  DateTime? closedAt,  RequestFailure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TrackerInfo() when $default != null:
 return $default(_that.id,_that.upload,_that.download,_that.start,_that.metadata,_that.chains,_that.rule,_that.rulePayload,_that.downloadSpeed,_that.uploadSpeed,_that.closedAt,_that.failure);case _:
@@ -1094,7 +1094,7 @@ return $default(_that.id,_that.upload,_that.download,_that.start,_that.metadata,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  int upload,  int download,  DateTime start,  Metadata metadata,  List<String> chains,  String rule,  String rulePayload,  int? downloadSpeed,  int? uploadSpeed, DateTime? closedAt, RequestFailure? failure)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  int upload,  int download,  DateTime start,  Metadata metadata,  List<String> chains,  String rule,  String rulePayload,  int? downloadSpeed,  int? uploadSpeed,  DateTime? closedAt,  RequestFailure? failure)  $default,) {final _that = this;
 switch (_that) {
 case _TrackerInfo():
 return $default(_that.id,_that.upload,_that.download,_that.start,_that.metadata,_that.chains,_that.rule,_that.rulePayload,_that.downloadSpeed,_that.uploadSpeed,_that.closedAt,_that.failure);case _:
@@ -1114,7 +1114,7 @@ return $default(_that.id,_that.upload,_that.download,_that.start,_that.metadata,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  int upload,  int download,  DateTime start,  Metadata metadata,  List<String> chains,  String rule,  String rulePayload,  int? downloadSpeed,  int? uploadSpeed, DateTime? closedAt, RequestFailure? failure)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  int upload,  int download,  DateTime start,  Metadata metadata,  List<String> chains,  String rule,  String rulePayload,  int? downloadSpeed,  int? uploadSpeed,  DateTime? closedAt,  RequestFailure? failure)?  $default,) {final _that = this;
 switch (_that) {
 case _TrackerInfo() when $default != null:
 return $default(_that.id,_that.upload,_that.download,_that.start,_that.metadata,_that.chains,_that.rule,_that.rulePayload,_that.downloadSpeed,_that.uploadSpeed,_that.closedAt,_that.failure);case _:
@@ -2292,7 +2292,7 @@ return $default(_that.domain,_that.type,_that.initiator,_that.upstream,_that.cac
 @JsonSerializable()
 
 class _DnsQuery implements DnsQuery {
-  const _DnsQuery({required this.domain, required this.type, @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.initiator, this.upstream = '', this.cached = false,  List<String> stages = const [],  List<String> answers = const [], this.rcode = '', this.error = '', this.delay = 0, required this.time}): _stages = stages, _answers = answers;
+  const _DnsQuery({required this.domain, required this.type, @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.initiator, this.upstream = '', this.cached = false,  List<String> stages = const [],  List<String> answers = const [], this.rcode = '', this.error = '', this.delay = 0, required this.time}): _stages = stages,_answers = answers;
   factory _DnsQuery.fromJson(Map<String, dynamic> json) => _$DnsQueryFromJson(json);
 
 @override final  String domain;
@@ -2300,11 +2300,13 @@ class _DnsQuery implements DnsQuery {
 @override@JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) final  DnsQueryInitiator? initiator;
 @override@JsonKey() final  String upstream;
 @override@JsonKey() final  bool cached;
- final List<String> _stages;
+ final  List<String> _stages;
 @override@JsonKey() List<String> get stages {
   if (_stages is EqualUnmodifiableListView) return _stages;
+  // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_stages);
 }
+
  final  List<String> _answers;
 @override@JsonKey() List<String> get answers {
   if (_answers is EqualUnmodifiableListView) return _answers;
@@ -2376,7 +2378,7 @@ as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non
 as String,initiator: freezed == initiator ? _self.initiator : initiator // ignore: cast_nullable_to_non_nullable
 as DnsQueryInitiator?,upstream: null == upstream ? _self.upstream : upstream // ignore: cast_nullable_to_non_nullable
 as String,cached: null == cached ? _self.cached : cached // ignore: cast_nullable_to_non_nullable
-as bool,stages: null == stages ? _self.stages : stages // ignore: cast_nullable_to_non_nullable
+as bool,stages: null == stages ? _self._stages : stages // ignore: cast_nullable_to_non_nullable
 as List<String>,answers: null == answers ? _self._answers : answers // ignore: cast_nullable_to_non_nullable
 as List<String>,rcode: null == rcode ? _self.rcode : rcode // ignore: cast_nullable_to_non_nullable
 as String,error: null == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
@@ -2673,7 +2675,6 @@ as bool,
 
 
 }
-
 
 /// @nodoc
 mixin _$FileInfo {

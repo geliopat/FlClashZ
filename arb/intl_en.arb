@@ -201,6 +201,8 @@
   "profileDetails": "Details",
   "exclude": "Hide from recent tasks",
   "compact": "Compact",
+  "cardNormal": "Normal",
+  "cardRow": "Row",
   "oneline": "Single line",
   "tab": "Tab",
   "list": "List",

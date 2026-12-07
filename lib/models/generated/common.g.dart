@@ -88,8 +88,12 @@ _TrackerInfo _$TrackerInfoFromJson(Map<String, dynamic> json) => _TrackerInfo(
   rulePayload: json['rulePayload'] as String,
   downloadSpeed: (json['downloadSpeed'] as num?)?.toInt(),
   uploadSpeed: (json['uploadSpeed'] as num?)?.toInt(),
-  closedAt: json['closedAt'] == null ? null : DateTime.parse(json['closedAt'] as String),
-  failure: json['failure'] == null ? null : RequestFailure.fromJson(json['failure'] as Map<String, dynamic>),
+  closedAt: json['closedAt'] == null
+      ? null
+      : DateTime.parse(json['closedAt'] as String),
+  failure: json['failure'] == null
+      ? null
+      : RequestFailure.fromJson(json['failure'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$TrackerInfoToJson(_TrackerInfo instance) =>
@@ -105,7 +109,7 @@ Map<String, dynamic> _$TrackerInfoToJson(_TrackerInfo instance) =>
       'downloadSpeed': instance.downloadSpeed,
       'uploadSpeed': instance.uploadSpeed,
       'closedAt': instance.closedAt?.toIso8601String(),
-      'failure': instance.failure?.toJson(),
+      'failure': instance.failure,
     };
 
 _Log _$LogFromJson(Map<String, dynamic> json) => _Log(
@@ -139,7 +143,9 @@ _DnsQuery _$DnsQueryFromJson(Map<String, dynamic> json) => _DnsQuery(
   ),
   upstream: json['upstream'] as String? ?? '',
   cached: json['cached'] as bool? ?? false,
-  stages: (json['stages'] as List<dynamic>?)?.map((e) => e as String).toList() ?? const [],
+  stages:
+      (json['stages'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const [],
   answers:
       (json['answers'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [],

@@ -1,11 +1,9 @@
+import 'package:fl_clash/common/layout.dart';
 import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/common/system.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/typography.dart';
 import 'package:flutter/widgets.dart';
-
-const proxyGridSpacing = 8.0;
 
 double get listHeaderHeight {
   final measure = globalState.measure;
@@ -16,48 +14,25 @@ double get listHeaderHeight {
       2;
 }
 
-/// Dense layout keeps its original dimensions, regardless of card size.
-bool showProxySpeedMetrics(ProxiesLayout layout, {required bool isWindows}) =>
-    isWindows && layout != ProxiesLayout.tight;
-
-double getItemHeight(
-  ProxyCardType proxyCardType, {
-  ProxiesLayout layout = ProxiesLayout.standard,
-}) {
+/// Compact and normal are both two rows — name, then detail/delay — and the
+/// normal card keeps its speed inside the name row's corner, so no third row
+/// is reserved for an unmeasured speed either. `row` is one line.
+double getItemHeight(ProxyCardType proxyCardType) {
   final measure = globalState.measure;
-  final baseHeight =
-      16 +
-      measure.textHeight(AppTextStyle.subheadline) * 2 +
-      measure.textHeight(AppTextStyle.footnote) +
-      8 +
-      4;
-  // The Windows standard card has one name/speed line and one detail/delay
-  // line. Do not reserve a third row for an unmeasured speed.
-  if (system.isWindows && proxyCardType == ProxyCardType.standard) {
+  if (proxyCardType != ProxyCardType.row) {
     return 16 +
         measure.textHeight(AppTextStyle.subheadline) +
         measure.textHeight(AppTextStyle.footnote) +
-        8 + 4;
+        8 +
+        4;
   }
-  // The loose card carries its speed in the name row's corner, next to the
-  // name, so no row of its own is reserved for it.
-  final speedHeight = showProxySpeedMetrics(layout, isWindows: system.isWindows) &&
-          proxyCardType != ProxyCardType.loose
-      ? measure.textHeight(AppTextStyle.caption2) + 10 : 0.0;
-  return speedHeight + (switch (proxyCardType) {
-    ProxyCardType.loose =>
-      baseHeight + measure.textHeight(AppTextStyle.caption2) + 6,
-    ProxyCardType.standard => baseHeight,
-    ProxyCardType.compact =>
-      baseHeight - measure.textHeight(AppTextStyle.subheadline),
-    ProxyCardType.oneline => 20 + measure.textHeight(AppTextStyle.subheadline),
-  });
+  return 20 + measure.textHeight(AppTextStyle.subheadline);
 }
 
 double getRowExtent(
-  ProxyCardType proxyCardType, {
-  ProxiesLayout layout = ProxiesLayout.standard,
-}) => getItemHeight(proxyCardType, layout: layout) + proxyGridSpacing;
+  ProxyCardType proxyCardType,
+  ProxiesLayout layout,
+) => getItemHeight(proxyCardType) + proxyGridSpacingOf(layout);
 
 class GroupOffsets {
   const GroupOffsets(this.groups, this.offsets);

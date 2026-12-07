@@ -99,463 +99,193 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m29(label, message) => "${label}: ${message}";
 
-  static String m30(name) => "${name} ya está actualizado";
+  static String m30(count) =>
+      "Controladores activos: ${count} · propiedad de FlClashZ sin confirmar";
 
-  static String m31(name) => "${name} actualizado";
+  static String m31(count) =>
+      "Hasta ${count} entradas recientes. Los archivos del disco no cambian.";
 
-  static String m32(count) =>
+  static String m32(count) => "Últimos ${count} días";
+
+  static String m33(name) => "${name} ya está actualizado";
+
+  static String m34(name) => "${name} actualizado";
+
+  static String m35(count) =>
       "${Intl.plural(count, one: '1 grupo', other: '${count} grupos')}";
 
-  static String m33(count) => "${count} sin respuesta";
+  static String m36(count) => "${count} sin respuesta";
 
-  static String m34(action) =>
+  static String m37(action) =>
       "Ya lo usa “${action}”. Al guardar, pasará a este.";
 
-  static String m35(modifiers) =>
+  static String m38(modifiers) =>
       "Incluye al menos una de estas teclas: ${modifiers}";
 
-  static String m36(count) =>
+  static String m39(count) =>
       "${Intl.plural(count, one: 'hace 1 hora', other: 'hace ${count} horas')}";
 
-  static String m37(count) => "${Intl.plural(count, other: 'hace ${count} h')}";
+  static String m40(count) => "${Intl.plural(count, other: 'hace ${count} h')}";
 
-  static String m38(target) => "${target} no es una política válida";
+  static String m41(target) => "${target} no es una política válida";
 
-  static String m39(proxyName) => "${proxyName} no es un proxy válido";
+  static String m42(proxyName) => "${proxyName} no es un proxy válido";
 
-  static String m40(providerName) =>
+  static String m43(providerName) =>
       "${providerName} no es un proveedor de proxies válido";
 
-  static String m41(ruleSet) => "${ruleSet} no es un conjunto de reglas válido";
+  static String m44(ruleSet) => "${ruleSet} no es un conjunto de reglas válido";
 
-  static String m42(subRule) => "${subRule} no es una SUB_RULE válida";
+  static String m45(subRule) => "${subRule} no es una SUB_RULE válida";
 
-  static String m43(count) =>
+  static String m46(count) =>
       "${Intl.plural(count, one: '1 elemento', other: '${count} elementos')}";
 
-  static String m44(line, message) => "Línea ${line}: ${message}";
+  static String m47(line, message) => "Línea ${line}: ${message}";
 
-  static String m45(appName) =>
+  static String m48(appName) =>
       "1. Abre Ajustes del sistema > Privacidad y seguridad\n2. Elige Servicios de localización\n3. Busca ${appName} en la lista y márcalo\n\nCuando termines, vuelve a la app para continuar. Gracias por tu colaboración.";
 
-  static String m46(label, max) =>
+  static String m49(label, max) =>
       "${label} debe tener como máximo ${max} caracteres";
 
-  static String m47(size) => "Liberado: ${size}";
+  static String m50(size) => "Liberado: ${size}";
 
-  static String m48(count) =>
+  static String m51(count) =>
       "${Intl.plural(count, one: 'hace 1 minuto', other: 'hace ${count} minutos')}";
 
-  static String m49(count) =>
+  static String m52(count) =>
       "${Intl.plural(count, other: 'hace ${count} min')}";
 
-  static String m50(count) =>
+  static String m53(count) =>
       "${Intl.plural(count, one: 'hace 1 mes', other: 'hace ${count} meses')}";
 
-  static String m51(count) => "${Intl.plural(count, other: 'hace ${count} m')}";
+  static String m54(count) => "${Intl.plural(count, other: 'hace ${count} m')}";
 
-  static String m52(code) =>
+  static String m55(code) =>
       "El servidor denegó el acceso (HTTP ${code}). Puede que el enlace haya caducado o que las credenciales sean incorrectas";
 
-  static String m53(code) => "El servidor rechazó la solicitud (HTTP ${code})";
+  static String m56(code) => "El servidor rechazó la solicitud (HTTP ${code})";
 
-  static String m54(code) =>
+  static String m57(code) =>
       "No se encontró nada en esta dirección (HTTP ${code}). Comprueba que la URL sea correcta";
 
-  static String m55(detail) => "Falló la solicitud de red: ${detail}";
+  static String m58(detail) => "Falló la solicitud de red: ${detail}";
 
-  static String m56(code) =>
+  static String m59(code) =>
       "El servidor tuvo un problema (HTTP ${code}). Inténtalo de nuevo más tarde";
 
-  static String m57(label) => "Aún no hay ningún elemento (${label})";
+  static String m60(label) => "Aún no hay ningún elemento (${label})";
 
-  static String m58(label, min, max) =>
+  static String m61(label, min, max) =>
       "${label} debe estar entre ${min} y ${max}";
 
-  static String m59(label) => "${label} debe ser un número";
+  static String m62(label) => "${label} debe ser un número";
 
-  static String m60(label) => "${label} debe estar entre 1024 y 49151";
+  static String m63(label) => "${label} debe estar entre 1024 y 49151";
 
-  static String m61(port) => "Puerto ${port}";
+  static String m64(port) => "Puerto ${port}";
 
-  static String m62(name) => "Perfil ${name} añadido";
+  static String m65(name) => "Perfil ${name} añadido";
 
-  static String m63(days) =>
+  static String m66(days) =>
       "${Intl.plural(days, one: '1 día', other: '${days} días')}";
 
-  static String m64(hours) =>
+  static String m67(hours) =>
       "${Intl.plural(hours, one: '1 hora', other: '${hours} horas')}";
 
-  static String m65(total) => "restantes de ${total}";
+  static String m68(total) => "restantes de ${total}";
 
-  static String m66(minutes) =>
+  static String m69(minutes) =>
       "${Intl.plural(minutes, one: '1 minuto', other: '${minutes} minutos')}";
 
-  static String m67(date) => "hasta el ${date}";
+  static String m70(date) => "hasta el ${date}";
 
-  static String m68(label, profiles) =>
+  static String m71(label, profiles) =>
       "${label} sigue en uso en ${profiles}, que dejarán de funcionar correctamente si se elimina. ¿Seguro que quieres eliminarlo?";
 
-  static String m69(count, label) =>
+  static String m72(count, label) =>
       "${Intl.plural(count, one: '1 proxy', other: '${label} proxies')}";
 
-  static String m70(name, count) => "${name} y otros (${count} proxies)";
+  static String m73(name, count) => "${name} y otros (${count} proxies)";
 
-  static String m71(removed) =>
+  static String m74(removed) =>
       "Se eliminarán estos proxies: ${removed}. Una línea cuyo nombre cambió cuenta como un proxy nuevo, y los perfiles personalizados que mencionen los eliminados los marcarán como ausentes. ¿Aplicar de todos modos?";
 
-  static String m72(removed, added) =>
+  static String m75(removed, added) =>
       "Se eliminarán estos proxies: ${removed}. Se añadirán estos: ${added}. Una línea cuyo nombre cambió cuenta como un proxy nuevo, y los perfiles personalizados que mencionen los eliminados los marcarán como ausentes. ¿Aplicar de todos modos?";
 
-  static String m73(name) =>
+  static String m76(name) =>
       "${name} es el destino MATCH. Elige otro destino antes de desactivarla o eliminarla";
 
-  static String m74(name) =>
+  static String m77(name) =>
       "${name} es el destino de reglas añadidas. Cámbiales el destino antes de desactivarla o eliminarla";
 
-  static String m75(name) => "${name} no está en este perfil";
+  static String m78(name) => "${name} no está en este perfil";
 
-  static String m76(name) => "${name} ya es un nombre de este perfil";
+  static String m79(name) => "${name} ya es un nombre de este perfil";
 
-  static String m77(name) =>
+  static String m80(name) =>
       "${name} toma sus nodos de un proveedor, algo que las cadenas aún no admiten";
 
-  static String m78(name) =>
+  static String m81(name) =>
       "${name} tiene proxies que no pueden conectarse a través de otro salto, como direct";
 
-  static String m79(name) =>
+  static String m82(name) =>
       "El filtro de ${name} usa una sintaxis que la app aún no puede leer";
 
-  static String m80(label) =>
+  static String m83(label) =>
       "${label} sigue mencionado por reglas, grupos de proxies, proxies de marcación, DNS o NTP de este perfil, que dejarán de funcionar si se elimina. ¿Seguro que quieres eliminarlo?";
 
-  static String m81(count, label) =>
+  static String m84(count, label) =>
       "${Intl.plural(count, one: '1 grupo de proxies', other: '${label} grupos de proxies')}";
 
-  static String m82(count, label) =>
+  static String m85(count, label) =>
       "${Intl.plural(count, one: '1 regla', other: '${label} reglas')}";
 
-  static String m83(appName) => "${appName} (Modo seguro)";
-
-  static String m84(count) =>
-      "${Intl.plural(count, one: '1 segundo', other: '${count} segundos')}";
-
-  static String m85(count) => "${count} en vigor";
-
-  static String m86(count) =>
-      "${Intl.plural(count, one: '1 problema', other: '${count} problemas')}";
+  static String m86(appName) => "${appName} (Modo seguro)";
 
   static String m87(count) =>
+      "${Intl.plural(count, one: '1 segundo', other: '${count} segundos')}";
+
+  static String m88(count) => "${count} en vigor";
+
+  static String m89(count) =>
+      "${Intl.plural(count, one: '1 problema', other: '${count} problemas')}";
+
+  static String m90(count) =>
       "${Intl.plural(count, one: '1 ajuste', other: '${count} ajustes')}";
 
-  static String m88(link) => "No se pudo leer ningún proxy de ${link}";
+  static String m91(link) => "No se pudo leer ningún proxy de ${link}";
 
-  static String m89(label) => "${label} debe ser un solo elemento";
+  static String m92(label) => "${label} debe ser un solo elemento";
 
-  static String m90(days) =>
+  static String m93(days) =>
       "Tu suscripción caduca en ${Intl.plural(days, one: '1 día', other: '${days} días')}";
 
-  static String m91(value) => "Pico: ${value}";
+  static String m94(value) => "Pico: ${value}";
 
-  static String m92(value) => "Total: ${value}";
+  static String m95(value) => "Total: ${value}";
 
-  static String m93(transport) => "Encabezados ${transport}";
+  static String m96(transport) => "Encabezados ${transport}";
 
-  static String m94(label) => "${label} debe ser una URL";
+  static String m97(label) => "${label} debe ser una URL";
 
-  static String m95(appName) =>
+  static String m98(appName) =>
       "No permitiste que ${appName} se conectara como VPN";
 
-  static String m96(count) =>
+  static String m99(count) =>
       "${Intl.plural(count, one: 'hace 1 año', other: 'hace ${count} años')}";
 
-  static String m97(count) => "${Intl.plural(count, other: 'hace ${count} a')}";
-
-
-  static String m98(count) => "Hasta ${count} entradas recientes. Los archivos del disco no cambian.";
-  static String m99(count) => "Últimos ${count} días";
-
-  static String m100(count) => "Controladores activos: ${count} · propiedad de FlClashZ sin confirmar";
-
-
+  static String m100(count) =>
+      "${Intl.plural(count, other: 'hace ${count} a')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
-    "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage("Archivos de geodatos originales"),
-    "forkGeoPendingRestart": MessageLookupByLibrary.simpleMessage("Se aplica al reiniciar el núcleo"),
-    "forkProfileResourcesUnavailable": MessageLookupByLibrary.simpleMessage("Los recursos estarán disponibles después de aplicar el perfil"),
-    "forkSpeedTest": MessageLookupByLibrary.simpleMessage("Comprobar velocidad"),
-    "forkSpeedTestAll": MessageLookupByLibrary.simpleMessage("Comprobar velocidad de todos los nodos"),
-    "forkSpeedTestUrl": MessageLookupByLibrary.simpleMessage("Servicio de prueba de velocidad"),
-    "forkDirectYandex": MessageLookupByLibrary.simpleMessage("DIRECT siempre usa Yandex Internetometer"),
-    "forkSpeedDownloadUrl": MessageLookupByLibrary.simpleMessage("URL de descarga (GET)"),
-    "forkSpeedUploadUrl": MessageLookupByLibrary.simpleMessage("URL de subida (POST)"),
-    "forkSpeedMbps": MessageLookupByLibrary.simpleMessage("Mbps"),
-    "forkSpeedFailed": MessageLookupByLibrary.simpleMessage("Prueba fallida"),
-    "forkVeryFast": MessageLookupByLibrary.simpleMessage("Muy rápido"),
-    "forkFast": MessageLookupByLibrary.simpleMessage("Rápido"),
-    "forkFull": MessageLookupByLibrary.simpleMessage("Completo"),
-    "forkVeryFastDesc": MessageLookupByLibrary.simpleMessage("Selección de YouTube, hasta 5 finalistas, detener al llegar a 6/6"),
-    "forkFastDesc": MessageLookupByLibrary.simpleMessage("Selección de YouTube, hasta 5 finalistas, dos verificaciones"),
-    "forkFullDesc": MessageLookupByLibrary.simpleMessage("Todas las estrategias, dos pruebas completas cada una"),
-    "forkTrialError": MessageLookupByLibrary.simpleMessage("Error de inicio o prueba"),
-    "forkSuccess": MessageLookupByLibrary.simpleMessage("Correcto"),
-    "forkScreenFailed": MessageLookupByLibrary.simpleMessage("Selección fallida"),
-    "forkScreenOnly": MessageLookupByLibrary.simpleMessage("Solo selección"),
-    "forkPartialSuccess": MessageLookupByLibrary.simpleMessage("Parcialmente correcto"),
-    "forkTestFailed": MessageLookupByLibrary.simpleMessage("Prueba fallida"),
-    "forkDegraded": MessageLookupByLibrary.simpleMessage("Limitado / latencia alta"),
-    "forkNoConnection": MessageLookupByLibrary.simpleMessage("Sin conexión"),
-    "forkUnconfirmed": MessageLookupByLibrary.simpleMessage("Sin confirmar"),
-    "forkNoResponse": MessageLookupByLibrary.simpleMessage("El servidor no respondió"),
-    "forkHighLatency": MessageLookupByLibrary.simpleMessage("Latencia alta"),
-    "forkReachable": MessageLookupByLibrary.simpleMessage("Conexión disponible"),
-    "forkCoreUnavailable": MessageLookupByLibrary.simpleMessage("Núcleo Mihomo no disponible"),
-    "forkNoCoreResponse": MessageLookupByLibrary.simpleMessage("Sin respuesta del núcleo"),
-    "forkNoVerifiedResult": MessageLookupByLibrary.simpleMessage("Sin resultado verificado"),
-    "forkActiveStrategy": MessageLookupByLibrary.simpleMessage("Estrategia activa"),
-    "forkSelectedStrategy": MessageLookupByLibrary.simpleMessage("Estrategia seleccionada"),
-    "forkUndefined": MessageLookupByLibrary.simpleMessage("Sin definir"),
-    "forkNotSelected": MessageLookupByLibrary.simpleMessage("No seleccionada"),
-    "forkHttpsLatency": MessageLookupByLibrary.simpleMessage("Latencia de red · HTTPS"),
-    "forkChooseStrategy": MessageLookupByLibrary.simpleMessage("Elegir estrategia Zapret"),
-    "forkChecking": MessageLookupByLibrary.simpleMessage("Comprobando"),
-    "forkSlow": MessageLookupByLibrary.simpleMessage("Lento"),
-    "forkNoReply": MessageLookupByLibrary.simpleMessage("Sin respuesta"),
-    "forkUseCache": MessageLookupByLibrary.simpleMessage("Usando lista guardada o incluida"),
-    "forkFallbackDownloaded": MessageLookupByLibrary.simpleMessage("Descargado de la fuente alternativa"),
-    "forkRetryInterval": MessageLookupByLibrary.simpleMessage("Reintentos automáticos cada 15 minutos"),
-    "forkNoUpdate": MessageLookupByLibrary.simpleMessage("Aún no actualizado"),
-    "forkDailyOff": MessageLookupByLibrary.simpleMessage("Diario, desactivado por defecto"),
-    "forkRealDirect": MessageLookupByLibrary.simpleMessage("Flujo de vídeo real mediante DIRECT"),
-    "forkExcludeAuto": MessageLookupByLibrary.simpleMessage("No añadir automáticamente"),
-    "forkAllApplied": MessageLookupByLibrary.simpleMessage("Todas las entradas aplicadas en Mihomo"),
-    "forkConflict": MessageLookupByLibrary.simpleMessage("Conflicto"),
-    "forkConflicts": MessageLookupByLibrary.simpleMessage("Conflictos"),
-    "forkSourceMatches": MessageLookupByLibrary.simpleMessage("Coincide con"),
-    "forkNextZapretStart": MessageLookupByLibrary.simpleMessage("Se aplica al próximo inicio de Zapret"),
-    "forkEngineDebugTip": MessageLookupByLibrary.simpleMessage("La depuración muestra la salida sin procesar de winws/winws2."),
-    "forkHttpsInterval": MessageLookupByLibrary.simpleMessage("Intervalo de comprobación HTTPS de Zapret"),
-    "forkCoreRecovery": MessageLookupByLibrary.simpleMessage("Recuperar el núcleo tras un fallo"),
-    "forkSelectedPingInterval": MessageLookupByLibrary.simpleMessage("Intervalo de comprobación de servidores seleccionados"),
-    "forkOtherPingInterval": MessageLookupByLibrary.simpleMessage("Intervalo de comprobación de otros servidores"),
-    "forkDisabled": MessageLookupByLibrary.simpleMessage("Desactivado"),
-    "forkLogFooter": MessageLookupByLibrary.simpleMessage("Últimos 500 eventos. El archivo local se recopila mientras la aplicación está activa."),
-    "forkNoTodayLogs": MessageLookupByLibrary.simpleMessage("No hay registros de hoy"),
-    "forkExportLogsFailed": MessageLookupByLibrary.simpleMessage("No se pudieron exportar los registros"),
-    "forkTunNotRequested": MessageLookupByLibrary.simpleMessage("No solicitado / VPN desactivada"),
-    "forkTunFailure": MessageLookupByLibrary.simpleMessage("El núcleo informa de un fallo TUN"),
-    "forkTunNoFailure": MessageLookupByLibrary.simpleMessage("El núcleo no informa de errores TUN (no es una prueba de tráfico)"),
-    "forkDriverNotFound": MessageLookupByLibrary.simpleMessage("Controlador no encontrado entre servicios activos"),
-    "forkLatestDirect": MessageLookupByLibrary.simpleMessage("Últimos resultados DIRECT, no prueban la interceptación de WinDivert"),
-    "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage("Filtros WinDivert"),
-    "forkTrafficLists": MessageLookupByLibrary.simpleMessage("Listas de procesamiento de tráfico"),
-    "forkTuneModesHint": MessageLookupByLibrary.simpleMessage("Muy rápido, rápido o completo · Mihomo DIRECT"),
-    "forkFallbackHint": MessageLookupByLibrary.simpleMessage("Tres comprobaciones fallidas; solo candidatos confirmados; reversión si falla"),
-    "forkNoFinalists": MessageLookupByLibrary.simpleMessage("No hay finalistas con puntuación positiva. La preselección se muestra por separado."),
-    "forkLiveTopFive": MessageLookupByLibrary.simpleMessage("Las cinco mejores estrategias están resaltadas y ordenadas. Las confirmadas se pueden aplicar."),
-    "forkHistoryTopFive": MessageLookupByLibrary.simpleMessage("Las cinco mejores estrategias están resaltadas y ordenadas. El historial es de solo lectura."),
-    "forkScoringHint": MessageLookupByLibrary.simpleMessage("Puntuación: funciona = 2, restringido = 1, sin respuesta = 0. Prueba completa: 0–6; preselección: solo YouTube, 0–2. GoogleVideo es adicional. La API de voz de Discord no comprueba el UDP de voz."),
-    "forkScreeningHint": MessageLookupByLibrary.simpleMessage("Discord y GoogleVideo no se comprobaron."),
-    "forkModeRestartHint": MessageLookupByLibrary.simpleMessage("Si Zapret está en ejecución, el modo se aplica de inmediato mediante un reinicio."),
-    "forkAverage": MessageLookupByLibrary.simpleMessage("media"),
-    "forkEmptySourceFile": MessageLookupByLibrary.simpleMessage("La fuente devolvió un archivo vacío o demasiado corto"),
-    "forkSourceNoEntries": MessageLookupByLibrary.simpleMessage("Actualización rechazada: la fuente no contiene entradas"),
-    "forkKeepEmptyTemplate": MessageLookupByLibrary.simpleMessage("Plantilla vacía; se conserva el archivo local"),
-    "forkListSizeLimit": MessageLookupByLibrary.simpleMessage("El archivo actualizado supera el límite de 2 MiB"),
-    "forkConcurrentEdit": MessageLookupByLibrary.simpleMessage("El archivo cambió durante la descarga; se detuvo la actualización para conservar la edición simultánea"),
-    "forkFilesUpdated": MessageLookupByLibrary.simpleMessage("Archivos actualizados"),
-    "forkUserFilesKept": MessageLookupByLibrary.simpleMessage("No se sobrescribieron los archivos de usuario (*-user.txt)."),
-    "forkRollbackConcurrent": MessageLookupByLibrary.simpleMessage("Edición simultánea detectada; se omitió la reversión automática para conservarla"),
-    "forkWriteVerificationFailed": MessageLookupByLibrary.simpleMessage("No se pudo verificar la escritura"),
-    "forkRollbackUnconfirmed": MessageLookupByLibrary.simpleMessage("No se pudo confirmar ni revertir por completo el resultado"),
-    "forkRollbackRestored": MessageLookupByLibrary.simpleMessage("La actualización no terminó. Los archivos modificados se restauraron automáticamente desde .bak."),
-    "forkReinstallHelperQuestion": MessageLookupByLibrary.simpleMessage("¿Reinstalar el servicio Helper?"),
-    "forkReinstallHelperHint": MessageLookupByLibrary.simpleMessage("El servicio se sustituirá por la versión de la carpeta actual de FlClashZ. Helper detendrá Mihomo Core y Zapret durante la reinstalación; la VPN y el bypass se interrumpirán temporalmente. Vuelve a iniciarlos tras actualizar. No muevas ni elimines la carpeta FlClashZ después de reinstalar el servicio."),
-    "forkHelperReinstalled": MessageLookupByLibrary.simpleMessage("Servicio Helper reinstalado. Catálogo de Zapret2 cargado."),
-    "forkWatchdogHint": MessageLookupByLibrary.simpleMessage("Helper recupera el proceso, hasta tres intentos"),
-    "autoRestartMihomo": MessageLookupByLibrary.simpleMessage("Reinicio automático de Mihomo"),
-    "autoRestartZapret": MessageLookupByLibrary.simpleMessage("Reinicio automático de Zapret"),
-    "forkStartWithMihomo": MessageLookupByLibrary.simpleMessage("Iniciar Zapret con Mihomo"),
-    "forkStopWithMihomo": MessageLookupByLibrary.simpleMessage("Zapret también se detiene al detener Mihomo"),
-    "forkReinstallHelperDesc": MessageLookupByLibrary.simpleMessage("Actualizar el servicio compartido de Mihomo y Zapret desde la carpeta actual de FlClashZ"),
-    "forkAutomaticFromProfile": MessageLookupByLibrary.simpleMessage("Automáticamente desde el perfil"),
-    "forkProtectionHint": MessageLookupByLibrary.simpleMessage("hosts, proxies, DNS, fake-ip y route-exclude-address. Las listas se generan por separado; el perfil no cambia."),
-    "forkUpdateListsHint": MessageLookupByLibrary.simpleMessage("Descargar listas actuales conservando las entradas locales"),
-    "forkReloadListsHint": MessageLookupByLibrary.simpleMessage("Recargar archivos del disco"),
-    "forkListsFooter": MessageLookupByLibrary.simpleMessage("Se actualizan cuatro listas principales. Se conservan los archivos de usuario (*-user.txt). Se crea .bak antes de escribir. Reinicia Zapret después de los cambios. No se actualizan youtube-bad-nodes.txt ni list-auto.txt."),
-    "forkSmartHostsHint": MessageLookupByLibrary.simpleMessage("Usa Hosts de Mihomo. No cambia el archivo hosts de Windows ni la configuración DNS. Las entradas del perfil y manuales tienen prioridad."),
-    "forkMalwHint": MessageLookupByLibrary.simpleMessage("DNS + proxy SNI para servicios con bloqueo por IP (ChatGPT, Spotify, Twitch, etc.)"),
-    "forkGeoHideHint": MessageLookupByLibrary.simpleMessage("Hosts de GeoHide: IP y proxies para servicios bloqueados"),
-    "forkYoutubeListHint": MessageLookupByLibrary.simpleMessage("Las CDN problemáticas de la lista Zapret2 GUI se redirigen a 127.0.0.2"),
-    "forkCdnFast": MessageLookupByLibrary.simpleMessage("Rápido"),
-    "forkCdnHint": MessageLookupByLibrary.simpleMessage("Las mediciones usan URL firmadas de vídeo y hasta 3 MiB por nodo. Los resultados desconocidos no generan bloqueos. Las mediciones antiguas caducan automáticamente."),
-    "forkCdnProcessChanged": MessageLookupByLibrary.simpleMessage("La estrategia cambió durante la comprobación; se descartó el resultado"),
-    "forkCdnCheckBusy": MessageLookupByLibrary.simpleMessage("Comprobación en curso"),
-    "forkCdnProbeBusy": MessageLookupByLibrary.simpleMessage("Sin ranura disponible o tiempo agotado"),
-    "forkDirectUnconfirmed": MessageLookupByLibrary.simpleMessage("Ruta DIRECT no confirmada"),
-    "forkCdnWatchHttp": MessageLookupByLibrary.simpleMessage("Error de la página de YouTube"),
-    "forkCdnNoStreamUrls": MessageLookupByLibrary.simpleMessage("YouTube no devolvió enlaces directos de vídeo"),
-    "forkCdnStreamUrls": MessageLookupByLibrary.simpleMessage("Enlaces de vídeo obtenidos"),
-    "forkCdnLocalMapping": MessageLookupByLibrary.simpleMessage("El nodo ya apunta a una dirección local"),
-    "forkCdnRedirectRejected": MessageLookupByLibrary.simpleMessage("Redirección de CDN rechazada"),
-    "forkCdnStreamHttp": MessageLookupByLibrary.simpleMessage("Error de respuesta de CDN"),
-    "forkCdnNotMedia": MessageLookupByLibrary.simpleMessage("La CDN no devolvió contenido multimedia"),
-    "forkCdnInsufficientSample": MessageLookupByLibrary.simpleMessage("Muestra insuficiente para medir"),
-    "forkCdnBudgetExhausted": MessageLookupByLibrary.simpleMessage("Tiempo total de comprobación agotado"),
-    "forkCdnNoMeasurements": MessageLookupByLibrary.simpleMessage("Sin mediciones fiables; listas sin cambios"),
-    "forkCdnMeasured": MessageLookupByLibrary.simpleMessage("Medidos"),
-    "forkControlRun": MessageLookupByLibrary.simpleMessage("Verificación"),
-    "forkTuneRequirements": MessageLookupByLibrary.simpleMessage("Se requiere el núcleo Mihomo conectado y un catálogo de estrategias."),
-    "forkPreparing": MessageLookupByLibrary.simpleMessage("Preparando"),
-    "forkEngineChanged": MessageLookupByLibrary.simpleMessage("El motor se detuvo o cambió de PID durante la comprobación"),
-    "forkEngineExited": MessageLookupByLibrary.simpleMessage("El motor terminó durante la comprobación"),
-    "forkTuneInterrupted": MessageLookupByLibrary.simpleMessage("Prueba interrumpida; se conservaron los resultados anteriores"),
-    "forkTuneEarlyStop": MessageLookupByLibrary.simpleMessage("Se obtuvo 6/6; la prueba terminó antes de tiempo"),
-    "forkHistorySaveFailed": MessageLookupByLibrary.simpleMessage("No se pudo guardar el historial de autoajuste"),
-    "forkTuneSaveFailed": MessageLookupByLibrary.simpleMessage("No se pudieron guardar los resultados de autoajuste"),
-    "forkRestoreStateFailed": MessageLookupByLibrary.simpleMessage("No se pudo restaurar el estado original"),
-    "forkAdditional": MessageLookupByLibrary.simpleMessage("adicional"),
-    "forkLastError": MessageLookupByLibrary.simpleMessage("Último error"),
-    "forkStrategyLaunchFailed": MessageLookupByLibrary.simpleMessage("No se pudo iniciar la estrategia"),
-    "forkHelperBusy": MessageLookupByLibrary.simpleMessage("Helper no disponible durante una operación de Zapret; vuelve a intentarlo cuando termine"),
-    "forkCoreNotApplied": MessageLookupByLibrary.simpleMessage("La configuración de Mihomo aún no se ha aplicado"),
-    "forkCoreProtectionMissing": MessageLookupByLibrary.simpleMessage("No hay configuración confirmada de Mihomo para proteger Zapret"),
-    "forkStopUnconfirmed": MessageLookupByLibrary.simpleMessage("Helper no disponible: no se confirmó la detención de Zapret"),
-    "forkStopPending": MessageLookupByLibrary.simpleMessage("La operación de Zapret no terminó después de detenerlo"),
-    "forkStillRunning": MessageLookupByLibrary.simpleMessage("Zapret sigue ejecutándose"),
-    "forkCoreBusy": MessageLookupByLibrary.simpleMessage("Espera a que termine la operación actual de Mihomo"),
-    "forkCoreRecoveryFailed": MessageLookupByLibrary.simpleMessage("No se pudo recuperar Mihomo tras comprobar o actualizar Helper"),
-    "forkCoreRecoveredZapretStopped": MessageLookupByLibrary.simpleMessage("Mihomo se recuperó, pero Zapret no arrancó"),
-    "forkHelperCheckedZapretStopped": MessageLookupByLibrary.simpleMessage("Helper comprobado, pero Zapret no arrancó"),
-    "forkHelperCheckedStartCore": MessageLookupByLibrary.simpleMessage("Helper comprobado. Inicia Mihomo antes de Zapret"),
-    "forkLaunchUnavailable": MessageLookupByLibrary.simpleMessage("Zapret no puede iniciarse ahora"),
-    "forkHelperUpdatedCatalogMissing": MessageLookupByLibrary.simpleMessage("Helper actualizado, pero el catálogo Zapret2 aún no está disponible"),
-    "forkHelperUnavailableReinstall": MessageLookupByLibrary.simpleMessage("Helper no disponible. Reinicia el cliente y comprueba la instalación del servicio."),
-    "forkInvalidGithubResponse": MessageLookupByLibrary.simpleMessage("Respuesta de GitHub no válida"),
-    "forkInvalidSourceEntries": MessageLookupByLibrary.simpleMessage("La fuente no contiene entradas válidas"),
-    "forkPrimarySource": MessageLookupByLibrary.simpleMessage("Principal"),
-    "forkBackupSource": MessageLookupByLibrary.simpleMessage("Alternativa"),
-    "forkCustomSourceValidation": MessageLookupByLibrary.simpleMessage("Se necesita un nombre único y una URL HTTPS sin credenciales"),
-    "forkHttpsOnly": MessageLookupByLibrary.simpleMessage("Solo se permiten fuentes HTTPS"),
-    "forkEmptyResponse": MessageLookupByLibrary.simpleMessage("Respuesta vacía"),
-    "forkInvalidRedirect": MessageLookupByLibrary.simpleMessage("Redirección no válida"),
-    "forkSourceTooLarge": MessageLookupByLibrary.simpleMessage("La fuente supera 10 MiB"),
-    "forkTooManyRedirects": MessageLookupByLibrary.simpleMessage("Demasiadas redirecciones"),
-    "forkArchiveSaved": MessageLookupByLibrary.simpleMessage("Archivo guardado"),
-    "forkExportServiceJournal": MessageLookupByLibrary.simpleMessage("Exportar registro del servicio"),
-    "forkJournalUnavailable": MessageLookupByLibrary.simpleMessage("Registro del servicio no disponible"),
-    "forkSaveDiagnosticReport": MessageLookupByLibrary.simpleMessage("Guardar informe de diagnóstico"),
-    "forkReportSaveFailed": MessageLookupByLibrary.simpleMessage("No se pudo guardar el informe"),
-    "forkRestartAll": MessageLookupByLibrary.simpleMessage("Reiniciar todo"),
-    "forkRestartAllTip": MessageLookupByLibrary.simpleMessage("¿Comprobar Helper y reiniciar Mihomo y Zapret? Se restaurarán según el estado anterior y el inicio vinculado."),
-    "forkDiagnostics": MessageLookupByLibrary.simpleMessage("Estado"),
-    "forkRunDiagnostics": MessageLookupByLibrary.simpleMessage("Ejecutar diagnóstico"),
-    "forkCopyReport": MessageLookupByLibrary.simpleMessage("Copiar informe"),
-    "forkResults": MessageLookupByLibrary.simpleMessage("Resultados"),
-    "forkCheckFailed": MessageLookupByLibrary.simpleMessage("Error de comprobación"),
-    "forkPassed": MessageLookupByLibrary.simpleMessage("Verificado"),
-    "forkUnavailable": MessageLookupByLibrary.simpleMessage("No disponible"),
-    "forkRunning": MessageLookupByLibrary.simpleMessage("En ejecución"),
-    "forkStopped": MessageLookupByLibrary.simpleMessage("Detenido"),
-    "forkStrategies": MessageLookupByLibrary.simpleMessage("Estrategias"),
-    "forkComponentIntegrity": MessageLookupByLibrary.simpleMessage("Integridad de componentes / WinDivert"),
-    "forkMissingDamaged": MessageLookupByLibrary.simpleMessage("Faltan o están dañados"),
-    "forkSettingsJson": MessageLookupByLibrary.simpleMessage("Ajustes (JSON)"),
-    "forkSystemProxy": MessageLookupByLibrary.simpleMessage("Proxy del sistema"),
-    "forkServiceJournal": MessageLookupByLibrary.simpleMessage("Registro del servicio"),
-    "forkNetworkChecks": MessageLookupByLibrary.simpleMessage("Comprobaciones de red"),
-    "forkZapretLogs": MessageLookupByLibrary.simpleMessage("Registros de Zapret"),
-    "forkHelperJournal": MessageLookupByLibrary.simpleMessage("Registro de Helper"),
-    "forkFilter": MessageLookupByLibrary.simpleMessage("Filtro"),
-    "forkAllEvents": MessageLookupByLibrary.simpleMessage("Todos los eventos"),
-    "forkInfo": MessageLookupByLibrary.simpleMessage("Información"),
-    "forkErrors": MessageLookupByLibrary.simpleMessage("Errores"),
-    "forkStderr": MessageLookupByLibrary.simpleMessage("Salida stderr"),
-    "forkDebug": MessageLookupByLibrary.simpleMessage("Depuración"),
-    "forkLogReadError": MessageLookupByLibrary.simpleMessage("Error al leer el registro"),
-    "forkLocalLogs": MessageLookupByLibrary.simpleMessage("Registros locales"),
-    "forkOpenZapretLogs": MessageLookupByLibrary.simpleMessage("Abrir carpeta de registros de Zapret"),
-    "forkExportTodayLogs": MessageLookupByLibrary.simpleMessage("Exportar registros de hoy (ZIP)"),
-    "forkSidebarSpeed": MessageLookupByLibrary.simpleMessage("Velocidad"),
-    "forkSidebarSession": MessageLookupByLibrary.simpleMessage("Durante la sesión"),
-    "forkSidebar24Hours": MessageLookupByLibrary.simpleMessage("Últimas 24 horas"),
-    "forkCrashHistory": MessageLookupByLibrary.simpleMessage("Historial de fallos y recuperaciones"),
-    "forkEvents": MessageLookupByLibrary.simpleMessage("Eventos"),
-    "forkNoEvents": MessageLookupByLibrary.simpleMessage("Sin eventos"),
-    "forkAutoTuneOnFailureWithoutResults": MessageLookupByLibrary.simpleMessage("Ajuste automático sin resultados confirmados"),
-    "forkRetuneOnFailure": MessageLookupByLibrary.simpleMessage("Repetir el ajuste automático si falla"),
-    "forkAutoTuneMode": MessageLookupByLibrary.simpleMessage("Modo de ajuste automático"),
-    "forkState": MessageLookupByLibrary.simpleMessage("Estado"),
-    "forkStateZapret": MessageLookupByLibrary.simpleMessage("Estado"),
-    "forkStarted": MessageLookupByLibrary.simpleMessage("Iniciado"),
-    "forkStopZapret": MessageLookupByLibrary.simpleMessage("Detener Zapret"),
-    "forkStartZapret": MessageLookupByLibrary.simpleMessage("Iniciar Zapret"),
-    "forkRestartZapret": MessageLookupByLibrary.simpleMessage("Reiniciar Zapret"),
-    "forkStrategy": MessageLookupByLibrary.simpleMessage("Estrategia"),
-    "forkSelectedMode": MessageLookupByLibrary.simpleMessage("Modo seleccionado"),
-    "forkEngineProcess": MessageLookupByLibrary.simpleMessage("Motor y proceso"),
-    "forkHelperError": MessageLookupByLibrary.simpleMessage("Error de Helper"),
-    "forkRefreshStatus": MessageLookupByLibrary.simpleMessage("Actualizar estado"),
-    "forkAutoTune": MessageLookupByLibrary.simpleMessage("Ajuste automático de estrategias"),
-    "forkStartAutoTune": MessageLookupByLibrary.simpleMessage("Iniciar ajuste automático"),
-    "forkCancelTest": MessageLookupByLibrary.simpleMessage("Cancelar prueba"),
-    "forkTestResult": MessageLookupByLibrary.simpleMessage("Resultado de prueba"),
-    "forkAutoTuneHistory": MessageLookupByLibrary.simpleMessage("Historial de ajuste automático"),
-    "forkLastThirtyRuns": MessageLookupByLibrary.simpleMessage("Últimas 30 pruebas completadas"),
-    "forkAutoFallback": MessageLookupByLibrary.simpleMessage("Estrategia de respaldo automática"),
-    "forkCheckNow": MessageLookupByLibrary.simpleMessage("Comprobar ahora"),
-    "forkEmptyHistory": MessageLookupByLibrary.simpleMessage("El historial está vacío"),
-    "forkPreviousRun": MessageLookupByLibrary.simpleMessage("Prueba guardada anterior"),
-    "forkCompletedWithError": MessageLookupByLibrary.simpleMessage("Completado con error"),
-    "forkApplyStrategy": MessageLookupByLibrary.simpleMessage("¿Aplicar estrategia?"),
-    "forkTuneResults": MessageLookupByLibrary.simpleMessage("Resultados del ajuste automático"),
-    "forkSmartHosts": MessageLookupByLibrary.simpleMessage("Hosts inteligente"),
-    "forkManagement": MessageLookupByLibrary.simpleMessage("Gestión"),
-    "forkEnableSmartHosts": MessageLookupByLibrary.simpleMessage("Activar Hosts inteligente"),
-    "forkAutoUpdate": MessageLookupByLibrary.simpleMessage("Actualización automática"),
-    "forkUpdateInterval": MessageLookupByLibrary.simpleMessage("Intervalo de actualización"),
-    "forkUpdateNow": MessageLookupByLibrary.simpleMessage("Actualizar ahora"),
-    "forkSources": MessageLookupByLibrary.simpleMessage("Fuentes"),
-    "forkAdBlock": MessageLookupByLibrary.simpleMessage("Bloqueo de anuncios"),
-    "forkCustomHttpsSources": MessageLookupByLibrary.simpleMessage("Fuentes HTTPS personalizadas"),
-    "forkYouTubeOptimization": MessageLookupByLibrary.simpleMessage("Optimización de YouTube"),
-    "forkCommunityList": MessageLookupByLibrary.simpleMessage("Usar lista comunitaria"),
-    "forkSlowCdn": MessageLookupByLibrary.simpleMessage("Bloquear CDN lentas medidas"),
-    "forkAutoCdn": MessageLookupByLibrary.simpleMessage("Prueba automática de velocidad CDN"),
-    "forkSpeedThreshold": MessageLookupByLibrary.simpleMessage("Umbral de velocidad"),
-    "forkRetention": MessageLookupByLibrary.simpleMessage("Retención de mediciones"),
-    "forkCheckCdn": MessageLookupByLibrary.simpleMessage("Comprobar velocidad CDN"),
-    "forkResetMeasurements": MessageLookupByLibrary.simpleMessage("Restablecer mediciones"),
-    "forkReceivedHosts": MessageLookupByLibrary.simpleMessage("Hosts recibidos"),
-    "forkExclusions": MessageLookupByLibrary.simpleMessage("Exclusiones"),
-    "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage("Ver entradas automáticas"),
-    "forkViewAppliedHosts": MessageLookupByLibrary.simpleMessage("Ver Hosts aplicados"),
-    "forkAppliedHosts": MessageLookupByLibrary.simpleMessage("Hosts aplicados"),
-    "forkOnlyConflicts": MessageLookupByLibrary.simpleMessage("Solo conflictos"),
-    "forkUnknownSource": MessageLookupByLibrary.simpleMessage("Fuente no confirmada"),
-    "forkManualHosts": MessageLookupByLibrary.simpleMessage("Hosts manuales"),
-    "forkProfileScript": MessageLookupByLibrary.simpleMessage("Perfil / script"),
-    "forkHelperService": MessageLookupByLibrary.simpleMessage("Servicio Helper"),
-    "forkReinstallHelper": MessageLookupByLibrary.simpleMessage("Reinstalar Helper"),
-    "forkMihomoProtection": MessageLookupByLibrary.simpleMessage("Protección de conexiones de Mihomo"),
-    "forkExcludedIps": MessageLookupByLibrary.simpleMessage("IP y subredes excluidas"),
-    "forkExcludedDomains": MessageLookupByLibrary.simpleMessage("Dominios excluidos"),
-    "forkRefreshExclusions": MessageLookupByLibrary.simpleMessage("Actualizar exclusiones"),
-    "forkZapretLists": MessageLookupByLibrary.simpleMessage("Listas de Zapret"),
-    "forkListFile": MessageLookupByLibrary.simpleMessage("Archivo de lista"),
-    "forkEditList": MessageLookupByLibrary.simpleMessage("Editar lista"),
-    "forkUpdateLists": MessageLookupByLibrary.simpleMessage("Actualizar listas"),
-    "forkReloadLists": MessageLookupByLibrary.simpleMessage("Recargar listas"),
-    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage("Salida detallada del motor"),
-    "forkResetSettings": MessageLookupByLibrary.simpleMessage("Restablecer ajustes"),
-    "forkMode": MessageLookupByLibrary.simpleMessage("Modo"),
-    "forkProcessingMode": MessageLookupByLibrary.simpleMessage("Modo de procesamiento"),
-    "forkZapretStrategies": MessageLookupByLibrary.simpleMessage("Estrategias de Zapret"),
-    "forkCatalogUnavailable": MessageLookupByLibrary.simpleMessage("Catálogo de estrategias no disponible"),
-    "forkSaveSettingsFailed": MessageLookupByLibrary.simpleMessage("No se pudieron guardar los ajustes"),
     "about": MessageLookupByLibrary.simpleMessage("Acerca de"),
-    "aboutCoreSha256": MessageLookupByLibrary.simpleMessage("SHA256 del núcleo"),
+    "aboutCoreSha256": MessageLookupByLibrary.simpleMessage(
+      "SHA256 del núcleo",
+    ),
     "accessControl": MessageLookupByLibrary.simpleMessage("Control de acceso"),
     "accessControlAllowDesc": MessageLookupByLibrary.simpleMessage(
       "Solo las apps seleccionadas usan la VPN",
@@ -688,6 +418,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Incluir automáticamente",
     ),
     "autoLaunch": MessageLookupByLibrary.simpleMessage("Inicio automático"),
+    "autoRestartMihomo": MessageLookupByLibrary.simpleMessage(
+      "Reinicio automático de Mihomo",
+    ),
+    "autoRestartZapret": MessageLookupByLibrary.simpleMessage(
+      "Reinicio automático de Zapret",
+    ),
     "autoRun": MessageLookupByLibrary.simpleMessage("Ejecución automática"),
     "autoRunDesc": MessageLookupByLibrary.simpleMessage(
       "La ejecución automática inicia el proxy al abrir la app.",
@@ -762,6 +498,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Deseleccionar todo",
     ),
     "cannotSave": MessageLookupByLibrary.simpleMessage("No se puede guardar"),
+    "cardNormal": MessageLookupByLibrary.simpleMessage("Normal"),
+    "cardRow": MessageLookupByLibrary.simpleMessage("Fila"),
     "changeProxyFailedTip": MessageLookupByLibrary.simpleMessage(
       "No se pudo cambiar de proxy; se ha restaurado la selección anterior",
     ),
@@ -997,7 +735,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
       "La aplicación no incluye sistemas de análisis, telemetría, módulos publicitarios ni envío automático de informes de fallos a sus desarrolladores.\n\nLos desarrolladores de la aplicación no recopilan las URL de suscripciones, el contenido de las configuraciones, información sobre servidores, sitios visitados, conexiones, tráfico ni registros.",
     ),
-    "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage("Privacidad y datos"),
+    "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage(
+      "Privacidad y datos",
+    ),
     "disclaimerResponsibilityContent": MessageLookupByLibrary.simpleMessage(
       "Tú decides si usar la aplicación es legal en tu país y eres responsable de lo que hagas con ella.\n\nLa aplicación se ofrece «tal cual», sin garantía alguna. Los desarrolladores no responden por daños derivados de su uso o de la imposibilidad de usarla, ni por suscripciones, configuraciones y enlaces de terceros.",
     ),
@@ -1168,15 +908,946 @@ class MessageLookup extends MessageLookupByLibrary {
     "forceRestartCoreTip": MessageLookupByLibrary.simpleMessage(
       "¿Seguro que quieres forzar el reinicio del núcleo?",
     ),
+    "forkAccentBlendNote": MessageLookupByLibrary.simpleMessage(
+      "Controla cuánto se mezcla el color de acento del tema en el fondo del material.",
+    ),
+    "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage(
+      "Intensidad del color de acento",
+    ),
+    "forkActiveStrategy": MessageLookupByLibrary.simpleMessage(
+      "Estrategia activa",
+    ),
+    "forkAdBlock": MessageLookupByLibrary.simpleMessage("Bloqueo de anuncios"),
+    "forkAdditional": MessageLookupByLibrary.simpleMessage("adicional"),
+    "forkAdditionalCoreSettings": MessageLookupByLibrary.simpleMessage(
+      "Parámetros adicionales del núcleo",
+    ),
+    "forkAllApplied": MessageLookupByLibrary.simpleMessage(
+      "Todas las entradas aplicadas en Mihomo",
+    ),
+    "forkAllEvents": MessageLookupByLibrary.simpleMessage("Todos los eventos"),
+    "forkAppliedConfiguration": MessageLookupByLibrary.simpleMessage(
+      "Configuración aplicada",
+    ),
+    "forkAppliedHosts": MessageLookupByLibrary.simpleMessage("Hosts aplicados"),
+    "forkApplyStrategy": MessageLookupByLibrary.simpleMessage(
+      "¿Aplicar estrategia?",
+    ),
+    "forkArchiveSaved": MessageLookupByLibrary.simpleMessage(
+      "Archivo guardado",
+    ),
     "forkAuthor": MessageLookupByLibrary.simpleMessage("Autor del fork"),
+    "forkAutoCdn": MessageLookupByLibrary.simpleMessage(
+      "Prueba automática de velocidad CDN",
+    ),
+    "forkAutoFallback": MessageLookupByLibrary.simpleMessage(
+      "Estrategia de respaldo automática",
+    ),
+    "forkAutoTune": MessageLookupByLibrary.simpleMessage(
+      "Ajuste automático de estrategias",
+    ),
+    "forkAutoTuneHistory": MessageLookupByLibrary.simpleMessage(
+      "Historial de ajuste automático",
+    ),
+    "forkAutoTuneMode": MessageLookupByLibrary.simpleMessage(
+      "Modo de ajuste automático",
+    ),
+    "forkAutoTuneOnFailureWithoutResults": MessageLookupByLibrary.simpleMessage(
+      "Ajuste automático sin resultados confirmados",
+    ),
+    "forkAutoUpdate": MessageLookupByLibrary.simpleMessage(
+      "Actualización automática",
+    ),
+    "forkAutomaticFromProfile": MessageLookupByLibrary.simpleMessage(
+      "Automáticamente desde el perfil",
+    ),
+    "forkAverage": MessageLookupByLibrary.simpleMessage("media"),
+    "forkBackupSource": MessageLookupByLibrary.simpleMessage("Alternativa"),
+    "forkBindAddress": MessageLookupByLibrary.simpleMessage(
+      "Dirección de escucha",
+    ),
+    "forkBindAddressDesc": MessageLookupByLibrary.simpleMessage(
+      "Dirección a la que se vinculan los escuchas locales",
+    ),
+    "forkBlur": MessageLookupByLibrary.simpleMessage("Desenfoque"),
+    "forkButtonMaterial": MessageLookupByLibrary.simpleMessage(
+      "Material de los botones",
+    ),
+    "forkCancelTest": MessageLookupByLibrary.simpleMessage("Cancelar prueba"),
+    "forkCardMaterial": MessageLookupByLibrary.simpleMessage(
+      "Material de las tarjetas",
+    ),
+    "forkCatalogUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Catálogo de estrategias no disponible",
+    ),
+    "forkCdnBudgetExhausted": MessageLookupByLibrary.simpleMessage(
+      "Tiempo total de comprobación agotado",
+    ),
+    "forkCdnCheckBusy": MessageLookupByLibrary.simpleMessage(
+      "Comprobación en curso",
+    ),
+    "forkCdnFast": MessageLookupByLibrary.simpleMessage("Rápido"),
+    "forkCdnHint": MessageLookupByLibrary.simpleMessage(
+      "Las mediciones usan URL firmadas de vídeo y hasta 3 MiB por nodo. Los resultados desconocidos no generan bloqueos. Las mediciones antiguas caducan automáticamente.",
+    ),
+    "forkCdnInsufficientSample": MessageLookupByLibrary.simpleMessage(
+      "Muestra insuficiente para medir",
+    ),
+    "forkCdnLocalMapping": MessageLookupByLibrary.simpleMessage(
+      "El nodo ya apunta a una dirección local",
+    ),
+    "forkCdnMeasured": MessageLookupByLibrary.simpleMessage("Medidos"),
+    "forkCdnNoMeasurements": MessageLookupByLibrary.simpleMessage(
+      "Sin mediciones fiables; listas sin cambios",
+    ),
+    "forkCdnNoStreamUrls": MessageLookupByLibrary.simpleMessage(
+      "YouTube no devolvió enlaces directos de vídeo",
+    ),
+    "forkCdnNotMedia": MessageLookupByLibrary.simpleMessage(
+      "La CDN no devolvió contenido multimedia",
+    ),
+    "forkCdnProbeBusy": MessageLookupByLibrary.simpleMessage(
+      "Sin ranura disponible o tiempo agotado",
+    ),
+    "forkCdnProcessChanged": MessageLookupByLibrary.simpleMessage(
+      "La estrategia cambió durante la comprobación; se descartó el resultado",
+    ),
+    "forkCdnRedirectRejected": MessageLookupByLibrary.simpleMessage(
+      "Redirección de CDN rechazada",
+    ),
+    "forkCdnStreamHttp": MessageLookupByLibrary.simpleMessage(
+      "Error de respuesta de CDN",
+    ),
+    "forkCdnStreamUrls": MessageLookupByLibrary.simpleMessage(
+      "Enlaces de vídeo obtenidos",
+    ),
+    "forkCdnWatchHttp": MessageLookupByLibrary.simpleMessage(
+      "Error de la página de YouTube",
+    ),
+    "forkCheckCdn": MessageLookupByLibrary.simpleMessage(
+      "Comprobar velocidad CDN",
+    ),
+    "forkCheckFailed": MessageLookupByLibrary.simpleMessage(
+      "Error de comprobación",
+    ),
+    "forkCheckNow": MessageLookupByLibrary.simpleMessage("Comprobar ahora"),
+    "forkChecking": MessageLookupByLibrary.simpleMessage("Comprobando"),
+    "forkChooseStrategy": MessageLookupByLibrary.simpleMessage(
+      "Elegir estrategia Zapret",
+    ),
+    "forkClear": MessageLookupByLibrary.simpleMessage("Borrar"),
+    "forkClearCrashHistory": MessageLookupByLibrary.simpleMessage(
+      "Borrar el historial de fallos",
+    ),
+    "forkClearCrashHistoryTip": MessageLookupByLibrary.simpleMessage(
+      "El historial de fallos y sus archivos locales de Mihomo se eliminarán y no se podrán restaurar.",
+    ),
+    "forkClearDisplayedLog": MessageLookupByLibrary.simpleMessage(
+      "Borrar el registro mostrado",
+    ),
+    "forkClearHistory": MessageLookupByLibrary.simpleMessage(
+      "Borrar historial",
+    ),
+    "forkClearJournal": MessageLookupByLibrary.simpleMessage(
+      "Borrar el journal",
+    ),
+    "forkClearJournalTip": MessageLookupByLibrary.simpleMessage(
+      "El registro guardado se eliminará y no se podrá restaurar.",
+    ),
+    "forkClearJournalUnavailable": MessageLookupByLibrary.simpleMessage(
+      "No se pudo borrar el registro.",
+    ),
+    "forkClearTrafficHistoryBody": MessageLookupByLibrary.simpleMessage(
+      "El historial guardado se eliminará. El contador de la sesión actual no cambia.",
+    ),
+    "forkClearTrafficHistoryTitle": MessageLookupByLibrary.simpleMessage(
+      "¿Borrar el historial de tráfico?",
+    ),
+    "forkCommunityList": MessageLookupByLibrary.simpleMessage(
+      "Usar lista comunitaria",
+    ),
+    "forkCompletedWithError": MessageLookupByLibrary.simpleMessage(
+      "Completado con error",
+    ),
+    "forkComponentIntegrity": MessageLookupByLibrary.simpleMessage(
+      "Integridad de componentes / WinDivert",
+    ),
+    "forkConcurrentEdit": MessageLookupByLibrary.simpleMessage(
+      "El archivo cambió durante la descarga; se detuvo la actualización para conservar la edición simultánea",
+    ),
+    "forkConfirmedResults": MessageLookupByLibrary.simpleMessage(
+      "Resultados confirmados",
+    ),
+    "forkConflict": MessageLookupByLibrary.simpleMessage("Conflicto"),
+    "forkConflicts": MessageLookupByLibrary.simpleMessage("Conflictos"),
+    "forkControlRun": MessageLookupByLibrary.simpleMessage("Verificación"),
+    "forkCopyEntireLog": MessageLookupByLibrary.simpleMessage(
+      "Copiar todo el registro",
+    ),
+    "forkCopyEntireLogFailed": MessageLookupByLibrary.simpleMessage(
+      "No se pudo copiar todo el registro",
+    ),
+    "forkCopyReport": MessageLookupByLibrary.simpleMessage("Copiar informe"),
+    "forkCoreBusy": MessageLookupByLibrary.simpleMessage(
+      "Espera a que termine la operación actual de Mihomo",
+    ),
+    "forkCoreNotApplied": MessageLookupByLibrary.simpleMessage(
+      "La configuración de Mihomo aún no se ha aplicado",
+    ),
+    "forkCoreProtectionMissing": MessageLookupByLibrary.simpleMessage(
+      "No hay configuración confirmada de Mihomo para proteger Zapret",
+    ),
+    "forkCoreRecoveredZapretStopped": MessageLookupByLibrary.simpleMessage(
+      "Mihomo se recuperó, pero Zapret no arrancó",
+    ),
+    "forkCoreRecovery": MessageLookupByLibrary.simpleMessage(
+      "Recuperar el núcleo tras un fallo",
+    ),
+    "forkCoreRecoveryFailed": MessageLookupByLibrary.simpleMessage(
+      "No se pudo recuperar Mihomo tras comprobar o actualizar Helper",
+    ),
+    "forkCoreUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Núcleo Mihomo no disponible",
+    ),
+    "forkCrashHistory": MessageLookupByLibrary.simpleMessage(
+      "Historial de fallos y recuperaciones",
+    ),
+    "forkCustomHttpsSources": MessageLookupByLibrary.simpleMessage(
+      "Fuentes HTTPS personalizadas",
+    ),
+    "forkCustomSourceValidation": MessageLookupByLibrary.simpleMessage(
+      "Se necesita un nombre único y una URL HTTPS sin credenciales",
+    ),
+    "forkDailyHistory": MessageLookupByLibrary.simpleMessage(
+      "Historial diario",
+    ),
+    "forkDailyOff": MessageLookupByLibrary.simpleMessage(
+      "Diario, desactivado por defecto",
+    ),
+    "forkDebug": MessageLookupByLibrary.simpleMessage("Depuración"),
+    "forkDegraded": MessageLookupByLibrary.simpleMessage(
+      "Limitado / latencia alta",
+    ),
+    "forkDiagnostics": MessageLookupByLibrary.simpleMessage("Estado"),
+    "forkDialerIp4pConvert": MessageLookupByLibrary.simpleMessage(
+      "Convertir direcciones IP4P",
+    ),
+    "forkDialerIp4pConvertDesc": MessageLookupByLibrary.simpleMessage(
+      "Convierte direcciones IP4P al conectar",
+    ),
+    "forkDirectDifferenceNote": MessageLookupByLibrary.simpleMessage(
+      "* DIRECT es la diferencia entre el tráfico total y el proxied del núcleo. Solo se incluyen observaciones registradas.",
+    ),
+    "forkDirectUnconfirmed": MessageLookupByLibrary.simpleMessage(
+      "Ruta DIRECT no confirmada",
+    ),
+    "forkDirectYandex": MessageLookupByLibrary.simpleMessage(
+      "DIRECT siempre usa Yandex Internetometer",
+    ),
+    "forkDisabled": MessageLookupByLibrary.simpleMessage("Desactivado"),
+    "forkDriverNotFound": MessageLookupByLibrary.simpleMessage(
+      "Controlador no encontrado entre servicios activos",
+    ),
+    "forkDriverOwnership": m30,
+    "forkEditList": MessageLookupByLibrary.simpleMessage("Editar lista"),
+    "forkEffectOpaque": MessageLookupByLibrary.simpleMessage("Opaco"),
+    "forkEffectUnavailableOpaque": MessageLookupByLibrary.simpleMessage(
+      "Efecto no disponible: respaldo opaco",
+    ),
+    "forkEmptyHistory": MessageLookupByLibrary.simpleMessage(
+      "El historial está vacío",
+    ),
+    "forkEmptyResponse": MessageLookupByLibrary.simpleMessage(
+      "Respuesta vacía",
+    ),
+    "forkEmptySourceFile": MessageLookupByLibrary.simpleMessage(
+      "La fuente devolvió un archivo vacío o demasiado corto",
+    ),
+    "forkEnableSmartHosts": MessageLookupByLibrary.simpleMessage(
+      "Activar Hosts inteligente",
+    ),
+    "forkEngineChanged": MessageLookupByLibrary.simpleMessage(
+      "El motor se detuvo o cambió de PID durante la comprobación",
+    ),
+    "forkEngineDebugTip": MessageLookupByLibrary.simpleMessage(
+      "La depuración muestra la salida sin procesar de winws/winws2.",
+    ),
+    "forkEngineExited": MessageLookupByLibrary.simpleMessage(
+      "El motor terminó durante la comprobación",
+    ),
+    "forkEngineProcess": MessageLookupByLibrary.simpleMessage(
+      "Motor y proceso",
+    ),
+    "forkErrors": MessageLookupByLibrary.simpleMessage("Errores"),
+    "forkEtagSupport": MessageLookupByLibrary.simpleMessage(
+      "Comprobar recursos remotos",
+    ),
+    "forkEtagSupportDesc": MessageLookupByLibrary.simpleMessage(
+      "Comprobar si los recursos remotos cambiaron",
+    ),
+    "forkEvents": MessageLookupByLibrary.simpleMessage("Eventos"),
+    "forkExcludeAuto": MessageLookupByLibrary.simpleMessage(
+      "No añadir automáticamente",
+    ),
+    "forkExcludedDomains": MessageLookupByLibrary.simpleMessage(
+      "Dominios excluidos",
+    ),
+    "forkExcludedIps": MessageLookupByLibrary.simpleMessage(
+      "IP y subredes excluidas",
+    ),
+    "forkExclusions": MessageLookupByLibrary.simpleMessage("Exclusiones"),
+    "forkExportCsv": MessageLookupByLibrary.simpleMessage("Exportar CSV"),
+    "forkExportLogsFailed": MessageLookupByLibrary.simpleMessage(
+      "No se pudieron exportar los registros",
+    ),
+    "forkExportServiceJournal": MessageLookupByLibrary.simpleMessage(
+      "Exportar registro del servicio",
+    ),
+    "forkExportTodayLogs": MessageLookupByLibrary.simpleMessage(
+      "Exportar registros de hoy (ZIP)",
+    ),
+    "forkFallbackDownloaded": MessageLookupByLibrary.simpleMessage(
+      "Descargado de la fuente alternativa",
+    ),
+    "forkFallbackHint": MessageLookupByLibrary.simpleMessage(
+      "Tres comprobaciones fallidas; solo candidatos confirmados; reversión si falla",
+    ),
+    "forkFast": MessageLookupByLibrary.simpleMessage("Rápido"),
+    "forkFastDesc": MessageLookupByLibrary.simpleMessage(
+      "Selección de YouTube, hasta 5 finalistas, dos verificaciones",
+    ),
+    "forkFilesUpdated": MessageLookupByLibrary.simpleMessage(
+      "Archivos actualizados",
+    ),
+    "forkFilter": MessageLookupByLibrary.simpleMessage("Filtro"),
+    "forkFull": MessageLookupByLibrary.simpleMessage("Completo"),
+    "forkFullDesc": MessageLookupByLibrary.simpleMessage(
+      "Todas las estrategias, dos pruebas completas cada una",
+    ),
+    "forkGeoHideHint": MessageLookupByLibrary.simpleMessage(
+      "Hosts de GeoHide: IP y proxies para servicios bloqueados",
+    ),
+    "forkGeoPendingRestart": MessageLookupByLibrary.simpleMessage(
+      "Se aplica al reiniciar el núcleo",
+    ),
+    "forkGeositeMatcher": MessageLookupByLibrary.simpleMessage(
+      "Algoritmo de coincidencia de dominios",
+    ),
+    "forkGeositeMatcherDesc": MessageLookupByLibrary.simpleMessage(
+      "Algoritmo usado para coincidencia de reglas de dominios",
+    ),
+    "forkGlowIntensity": MessageLookupByLibrary.simpleMessage(
+      "Intensidad del brillo",
+    ),
+    "forkGlowNote": MessageLookupByLibrary.simpleMessage(
+      "El 0% desactiva el brillo. El foco del teclado sigue visible.",
+    ),
+    "forkHelperBusy": MessageLookupByLibrary.simpleMessage(
+      "Helper no disponible durante una operación de Zapret; vuelve a intentarlo cuando termine",
+    ),
+    "forkHelperCheckedStartCore": MessageLookupByLibrary.simpleMessage(
+      "Helper comprobado. Inicia Mihomo antes de Zapret",
+    ),
+    "forkHelperCheckedZapretStopped": MessageLookupByLibrary.simpleMessage(
+      "Helper comprobado, pero Zapret no arrancó",
+    ),
+    "forkHelperError": MessageLookupByLibrary.simpleMessage("Error de Helper"),
+    "forkHelperJournal": MessageLookupByLibrary.simpleMessage(
+      "Registro de Helper",
+    ),
+    "forkHelperRecoveries": MessageLookupByLibrary.simpleMessage(
+      "Recuperaciones de Helper / Zapret",
+    ),
+    "forkHelperReinstalled": MessageLookupByLibrary.simpleMessage(
+      "Servicio Helper reinstalado. Catálogo de Zapret2 cargado.",
+    ),
+    "forkHelperService": MessageLookupByLibrary.simpleMessage(
+      "Servicio Helper",
+    ),
+    "forkHelperUnavailableReinstall": MessageLookupByLibrary.simpleMessage(
+      "Helper no disponible. Reinicia el cliente y comprueba la instalación del servicio.",
+    ),
+    "forkHelperUpdatedCatalogMissing": MessageLookupByLibrary.simpleMessage(
+      "Helper actualizado, pero el catálogo Zapret2 aún no está disponible",
+    ),
+    "forkHighLatency": MessageLookupByLibrary.simpleMessage("Latencia alta"),
+    "forkHistorySaveFailed": MessageLookupByLibrary.simpleMessage(
+      "No se pudo guardar el historial de autoajuste",
+    ),
+    "forkHistoryTopFive": MessageLookupByLibrary.simpleMessage(
+      "Las cinco mejores estrategias están resaltadas y ordenadas. El historial es de solo lectura.",
+    ),
+    "forkHttpsInterval": MessageLookupByLibrary.simpleMessage(
+      "Intervalo de comprobación HTTPS de Zapret",
+    ),
+    "forkHttpsLatency": MessageLookupByLibrary.simpleMessage(
+      "Latencia de red · HTTPS",
+    ),
+    "forkHttpsOnly": MessageLookupByLibrary.simpleMessage(
+      "Solo se permiten fuentes HTTPS",
+    ),
+    "forkInboundTfo": MessageLookupByLibrary.simpleMessage("TCP Fast Open"),
+    "forkInboundTfoDesc": MessageLookupByLibrary.simpleMessage(
+      "TCP Fast Open para conexiones entrantes",
+    ),
+    "forkInfo": MessageLookupByLibrary.simpleMessage("Información"),
+    "forkInvalidGithubResponse": MessageLookupByLibrary.simpleMessage(
+      "Respuesta de GitHub no válida",
+    ),
+    "forkInvalidRedirect": MessageLookupByLibrary.simpleMessage(
+      "Redirección no válida",
+    ),
+    "forkInvalidSourceEntries": MessageLookupByLibrary.simpleMessage(
+      "La fuente no contiene entradas válidas",
+    ),
+    "forkInvalidValue": MessageLookupByLibrary.simpleMessage("Valor no válido"),
+    "forkJournalArchiveFooter": m31,
+    "forkJournalUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Registro del servicio no disponible",
+    ),
+    "forkKeepEmptyTemplate": MessageLookupByLibrary.simpleMessage(
+      "Plantilla vacía; se conserva el archivo local",
+    ),
+    "forkLanAllowedIps": MessageLookupByLibrary.simpleMessage(
+      "Direcciones LAN permitidas",
+    ),
+    "forkLanAllowedIpsDesc": MessageLookupByLibrary.simpleMessage(
+      "Direcciones a las que la red local puede acceder",
+    ),
+    "forkLanDisallowedIps": MessageLookupByLibrary.simpleMessage(
+      "Direcciones LAN bloqueadas",
+    ),
+    "forkLanDisallowedIpsDesc": MessageLookupByLibrary.simpleMessage(
+      "Direcciones a las que la red local no puede acceder",
+    ),
+    "forkLastDays": m32,
+    "forkLastError": MessageLookupByLibrary.simpleMessage("Último error"),
+    "forkLastThirtyRuns": MessageLookupByLibrary.simpleMessage(
+      "Últimas 30 pruebas completadas",
+    ),
+    "forkLatestDirect": MessageLookupByLibrary.simpleMessage(
+      "Últimos resultados DIRECT, no prueban la interceptación de WinDivert",
+    ),
+    "forkLaunchUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Zapret no puede iniciarse ahora",
+    ),
+    "forkLevel": MessageLookupByLibrary.simpleMessage("Nivel"),
+    "forkListFile": MessageLookupByLibrary.simpleMessage("Archivo de lista"),
+    "forkListSizeLimit": MessageLookupByLibrary.simpleMessage(
+      "El archivo actualizado supera el límite de 2 MiB",
+    ),
+    "forkListsFooter": MessageLookupByLibrary.simpleMessage(
+      "Se actualizan cuatro listas principales. Se conservan los archivos de usuario (*-user.txt). Se crea .bak antes de escribir. Reinicia Zapret después de los cambios. No se actualizan youtube-bad-nodes.txt ni list-auto.txt.",
+    ),
+    "forkLiveSpeed": MessageLookupByLibrary.simpleMessage("Velocidad en vivo"),
+    "forkLiveTopFive": MessageLookupByLibrary.simpleMessage(
+      "Las cinco mejores estrategias están resaltadas y ordenadas. Las confirmadas se pueden aplicar.",
+    ),
+    "forkLocalLogs": MessageLookupByLibrary.simpleMessage("Registros locales"),
+    "forkLogFooter": MessageLookupByLibrary.simpleMessage(
+      "Últimos 500 eventos. El archivo local se recopila mientras la aplicación está activa.",
+    ),
+    "forkLogReadError": MessageLookupByLibrary.simpleMessage(
+      "Error al leer el registro",
+    ),
+    "forkMalwHint": MessageLookupByLibrary.simpleMessage(
+      "DNS + proxy SNI para servicios con bloqueo por IP (ChatGPT, Spotify, Twitch, etc.)",
+    ),
+    "forkManagement": MessageLookupByLibrary.simpleMessage("Gestión"),
+    "forkManualHosts": MessageLookupByLibrary.simpleMessage("Hosts manuales"),
+    "forkMaterial": MessageLookupByLibrary.simpleMessage("Material"),
+    "forkMaterialOpaque": MessageLookupByLibrary.simpleMessage("Opaco"),
+    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage(
+      "Vista previa de materiales",
+    ),
+    "forkMaterialPreviewNote": MessageLookupByLibrary.simpleMessage(
+      "La vista previa local de las capas es aproximada. Windows compone el material real de la ventana.",
+    ),
+    "forkMenuMaterial": MessageLookupByLibrary.simpleMessage(
+      "Material del menú",
+    ),
+    "forkMihomoAddParameter": MessageLookupByLibrary.simpleMessage(
+      "Añadir parámetro",
+    ),
+    "forkMihomoInvalidNote": MessageLookupByLibrary.simpleMessage(
+      "No se pudieron leer las anulaciones guardadas. Los datos se han conservado.",
+    ),
+    "forkMihomoPendingNote": MessageLookupByLibrary.simpleMessage(
+      "La configuración de la suscripción aún no está disponible",
+    ),
+    "forkMihomoProfileNote": MessageLookupByLibrary.simpleMessage(
+      "Estos valores se guardan solo en el perfil seleccionado. Aquí no se editan los campos gestionados por la aplicación, específicos de la plataforma ni secretos.",
+    ),
+    "forkMihomoProtection": MessageLookupByLibrary.simpleMessage(
+      "Protección de conexiones de Mihomo",
+    ),
+    "forkMihomoRestartNote": MessageLookupByLibrary.simpleMessage(
+      "QUIC GSO y ECN: cambiar de perfil no reinicia las opciones ya fijadas en el proceso del núcleo. Reinicie el núcleo, no solo la VPN, para aplicarlos con seguridad.",
+    ),
+    "forkMissingDamaged": MessageLookupByLibrary.simpleMessage(
+      "Faltan o están dañados",
+    ),
+    "forkMode": MessageLookupByLibrary.simpleMessage("Modo"),
+    "forkModeRestartHint": MessageLookupByLibrary.simpleMessage(
+      "Si Zapret está en ejecución, el modo se aplica de inmediato mediante un reinicio.",
+    ),
+    "forkNetworkChecks": MessageLookupByLibrary.simpleMessage(
+      "Comprobaciones de red",
+    ),
+    "forkNetworkTests": MessageLookupByLibrary.simpleMessage("Pruebas de red"),
+    "forkNextZapretStart": MessageLookupByLibrary.simpleMessage(
+      "Se aplica al próximo inicio de Zapret",
+    ),
+    "forkNoConnection": MessageLookupByLibrary.simpleMessage("Sin conexión"),
+    "forkNoCoreResponse": MessageLookupByLibrary.simpleMessage(
+      "Sin respuesta del núcleo",
+    ),
+    "forkNoEvents": MessageLookupByLibrary.simpleMessage("Sin eventos"),
+    "forkNoFinalists": MessageLookupByLibrary.simpleMessage(
+      "No hay finalistas con puntuación positiva. La preselección se muestra por separado.",
+    ),
+    "forkNoRecordedData": MessageLookupByLibrary.simpleMessage(
+      "No hay datos guardados",
+    ),
+    "forkNoReply": MessageLookupByLibrary.simpleMessage("Sin respuesta"),
+    "forkNoResponse": MessageLookupByLibrary.simpleMessage(
+      "El servidor no respondió",
+    ),
+    "forkNoTodayLogs": MessageLookupByLibrary.simpleMessage(
+      "No hay registros de hoy",
+    ),
+    "forkNoUpdate": MessageLookupByLibrary.simpleMessage("Aún no actualizado"),
+    "forkNoVerifiedResult": MessageLookupByLibrary.simpleMessage(
+      "Sin resultado verificado",
+    ),
+    "forkNotMeasuredYet": MessageLookupByLibrary.simpleMessage("Aún no medido"),
+    "forkNotSelected": MessageLookupByLibrary.simpleMessage("No seleccionada"),
+    "forkOnlyConflicts": MessageLookupByLibrary.simpleMessage(
+      "Solo conflictos",
+    ),
+    "forkOpacity": MessageLookupByLibrary.simpleMessage("Opacidad"),
+    "forkOpenZapretLogs": MessageLookupByLibrary.simpleMessage(
+      "Abrir carpeta de registros de Zapret",
+    ),
+    "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage(
+      "Apariencia original",
+    ),
+    "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage(
+      "Archivos de geodatos originales",
+    ),
+    "forkOtherPingInterval": MessageLookupByLibrary.simpleMessage(
+      "Intervalo de comprobación de otros servidores",
+    ),
+    "forkPartialSuccess": MessageLookupByLibrary.simpleMessage(
+      "Parcialmente correcto",
+    ),
+    "forkPassed": MessageLookupByLibrary.simpleMessage("Verificado"),
+    "forkPreparing": MessageLookupByLibrary.simpleMessage("Preparando"),
+    "forkPreviewButton": MessageLookupByLibrary.simpleMessage("Botón"),
+    "forkPreviewCard": MessageLookupByLibrary.simpleMessage("Tarjeta"),
+    "forkPreviewMenu": MessageLookupByLibrary.simpleMessage("Menú"),
+    "forkPreviewRestartCore": MessageLookupByLibrary.simpleMessage(
+      "Reiniciar el núcleo",
+    ),
+    "forkPreviewTrafficSample": MessageLookupByLibrary.simpleMessage(
+      "15 grupos · 7 proxies",
+    ),
+    "forkPreviewWindow": MessageLookupByLibrary.simpleMessage("Ventana"),
+    "forkPreviousRun": MessageLookupByLibrary.simpleMessage(
+      "Prueba guardada anterior",
+    ),
+    "forkPrimarySource": MessageLookupByLibrary.simpleMessage("Principal"),
+    "forkProcessingMode": MessageLookupByLibrary.simpleMessage(
+      "Modo de procesamiento",
+    ),
+    "forkProfileResourcesUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Los recursos estarán disponibles después de aplicar el perfil",
+    ),
+    "forkProfileScript": MessageLookupByLibrary.simpleMessage(
+      "Perfil / script",
+    ),
+    "forkProtectionHint": MessageLookupByLibrary.simpleMessage(
+      "hosts, proxies, DNS, fake-ip y route-exclude-address. Las listas se generan por separado; el perfil no cambia.",
+    ),
+    "forkQuicDisableEcn": MessageLookupByLibrary.simpleMessage(
+      "Desactivar QUIC ECN",
+    ),
+    "forkQuicDisableEcnDesc": MessageLookupByLibrary.simpleMessage(
+      "Desactiva QUIC ECN; se requiere reiniciar el núcleo",
+    ),
+    "forkQuicDisableGso": MessageLookupByLibrary.simpleMessage(
+      "Desactivar QUIC GSO",
+    ),
+    "forkQuicDisableGsoDesc": MessageLookupByLibrary.simpleMessage(
+      "Desactiva QUIC GSO; se requiere reiniciar el núcleo",
+    ),
+    "forkReachable": MessageLookupByLibrary.simpleMessage(
+      "Conexión disponible",
+    ),
+    "forkRealDirect": MessageLookupByLibrary.simpleMessage(
+      "Flujo de vídeo real mediante DIRECT",
+    ),
+    "forkReceivedHosts": MessageLookupByLibrary.simpleMessage(
+      "Hosts recibidos",
+    ),
+    "forkRecordedCoreEventsOnly": MessageLookupByLibrary.simpleMessage(
+      "Solo eventos del núcleo registrados. Los eventos perdidos y el tráfico anterior no se reconstruyen.",
+    ),
+    "forkRefreshExclusions": MessageLookupByLibrary.simpleMessage(
+      "Actualizar exclusiones",
+    ),
+    "forkRefreshStatus": MessageLookupByLibrary.simpleMessage(
+      "Actualizar estado",
+    ),
+    "forkReinstallHelper": MessageLookupByLibrary.simpleMessage(
+      "Reinstalar Helper",
+    ),
+    "forkReinstallHelperDesc": MessageLookupByLibrary.simpleMessage(
+      "Actualizar el servicio compartido de Mihomo y Zapret desde la carpeta actual de FlClashZ",
+    ),
+    "forkReinstallHelperHint": MessageLookupByLibrary.simpleMessage(
+      "El servicio se sustituirá por la versión de la carpeta actual de FlClashZ. Helper detendrá Mihomo Core y Zapret durante la reinstalación; la VPN y el bypass se interrumpirán temporalmente. Vuelve a iniciarlos tras actualizar. No muevas ni elimines la carpeta FlClashZ después de reinstalar el servicio.",
+    ),
+    "forkReinstallHelperQuestion": MessageLookupByLibrary.simpleMessage(
+      "¿Reinstalar el servicio Helper?",
+    ),
+    "forkReloadLists": MessageLookupByLibrary.simpleMessage("Recargar listas"),
+    "forkReloadListsHint": MessageLookupByLibrary.simpleMessage(
+      "Recargar archivos del disco",
+    ),
+    "forkReportSaveFailed": MessageLookupByLibrary.simpleMessage(
+      "No se pudo guardar el informe",
+    ),
+    "forkReportStale": MessageLookupByLibrary.simpleMessage(
+      "El estado cambió durante las pruebas. Ejecuta el diagnóstico de nuevo.",
+    ),
+    "forkReportValidity": MessageLookupByLibrary.simpleMessage(
+      "Validez del informe",
+    ),
+    "forkResetMeasurements": MessageLookupByLibrary.simpleMessage(
+      "Restablecer mediciones",
+    ),
+    "forkResetSettings": MessageLookupByLibrary.simpleMessage(
+      "Restablecer ajustes",
+    ),
+    "forkRestartAll": MessageLookupByLibrary.simpleMessage("Reiniciar todo"),
+    "forkRestartAllTip": MessageLookupByLibrary.simpleMessage(
+      "¿Comprobar Helper y reiniciar Mihomo y Zapret? Se restaurarán según el estado anterior y el inicio vinculado.",
+    ),
+    "forkRestartZapret": MessageLookupByLibrary.simpleMessage(
+      "Reiniciar Zapret",
+    ),
+    "forkRestoreStateFailed": MessageLookupByLibrary.simpleMessage(
+      "No se pudo restaurar el estado original",
+    ),
+    "forkResults": MessageLookupByLibrary.simpleMessage("Resultados"),
+    "forkRetention": MessageLookupByLibrary.simpleMessage(
+      "Retención de mediciones",
+    ),
+    "forkRetryInterval": MessageLookupByLibrary.simpleMessage(
+      "Reintentos automáticos cada 15 minutos",
+    ),
+    "forkRetuneOnFailure": MessageLookupByLibrary.simpleMessage(
+      "Repetir el ajuste automático si falla",
+    ),
+    "forkRollbackConcurrent": MessageLookupByLibrary.simpleMessage(
+      "Edición simultánea detectada; se omitió la reversión automática para conservarla",
+    ),
+    "forkRollbackRestored": MessageLookupByLibrary.simpleMessage(
+      "La actualización no terminó. Los archivos modificados se restauraron automáticamente desde .bak.",
+    ),
+    "forkRollbackUnconfirmed": MessageLookupByLibrary.simpleMessage(
+      "No se pudo confirmar ni revertir por completo el resultado",
+    ),
+    "forkRunDiagnostics": MessageLookupByLibrary.simpleMessage(
+      "Ejecutar diagnóstico",
+    ),
+    "forkRunning": MessageLookupByLibrary.simpleMessage("En ejecución"),
+    "forkSaveDiagnosticReport": MessageLookupByLibrary.simpleMessage(
+      "Guardar informe de diagnóstico",
+    ),
+    "forkSaveSettingsFailed": MessageLookupByLibrary.simpleMessage(
+      "No se pudieron guardar los ajustes",
+    ),
+    "forkScoringHint": MessageLookupByLibrary.simpleMessage(
+      "Puntuación: funciona = 2, restringido = 1, sin respuesta = 0. Prueba completa: 0–6; preselección: solo YouTube, 0–2. GoogleVideo es adicional. La API de voz de Discord no comprueba el UDP de voz.",
+    ),
+    "forkScreenFailed": MessageLookupByLibrary.simpleMessage(
+      "Selección fallida",
+    ),
+    "forkScreenOnly": MessageLookupByLibrary.simpleMessage("Solo selección"),
+    "forkScreeningHint": MessageLookupByLibrary.simpleMessage(
+      "Discord y GoogleVideo no se comprobaron.",
+    ),
+    "forkSelectedMode": MessageLookupByLibrary.simpleMessage(
+      "Modo seleccionado",
+    ),
+    "forkSelectedPingInterval": MessageLookupByLibrary.simpleMessage(
+      "Intervalo de comprobación de servidores seleccionados",
+    ),
+    "forkSelectedStrategy": MessageLookupByLibrary.simpleMessage(
+      "Estrategia seleccionada",
+    ),
+    "forkServiceJournal": MessageLookupByLibrary.simpleMessage(
+      "Registro del servicio",
+    ),
+    "forkSessionAllCoreTraffic": MessageLookupByLibrary.simpleMessage(
+      "Sesión: todo el tráfico del núcleo",
+    ),
+    "forkSessionProxyOnly": MessageLookupByLibrary.simpleMessage(
+      "Sesión: solo PROXY",
+    ),
+    "forkSettingsJson": MessageLookupByLibrary.simpleMessage("Ajustes (JSON)"),
+    "forkSettingsNotConfirmed": MessageLookupByLibrary.simpleMessage(
+      "No se ha confirmado que los ajustes actuales se apliquen",
+    ),
+    "forkSevenDays": MessageLookupByLibrary.simpleMessage("7 días"),
+    "forkSidebar24Hours": MessageLookupByLibrary.simpleMessage(
+      "Últimas 24 horas",
+    ),
+    "forkSidebarSession": MessageLookupByLibrary.simpleMessage(
+      "Durante la sesión",
+    ),
+    "forkSidebarSpeed": MessageLookupByLibrary.simpleMessage("Velocidad"),
+    "forkSlow": MessageLookupByLibrary.simpleMessage("Lento"),
+    "forkSlowCdn": MessageLookupByLibrary.simpleMessage(
+      "Bloquear CDN lentas medidas",
+    ),
+    "forkSmartHosts": MessageLookupByLibrary.simpleMessage("Hosts inteligente"),
+    "forkSmartHostsHint": MessageLookupByLibrary.simpleMessage(
+      "Usa Hosts de Mihomo. No cambia el archivo hosts de Windows ni la configuración DNS. Las entradas del perfil y manuales tienen prioridad.",
+    ),
+    "forkSortServersDesc": MessageLookupByLibrary.simpleMessage(
+      "Orden de los servidores dentro de cada grupo",
+    ),
+    "forkSourceMatches": MessageLookupByLibrary.simpleMessage("Coincide con"),
+    "forkSourceNoEntries": MessageLookupByLibrary.simpleMessage(
+      "Actualización rechazada: la fuente no contiene entradas",
+    ),
+    "forkSourceTooLarge": MessageLookupByLibrary.simpleMessage(
+      "La fuente supera 10 MiB",
+    ),
+    "forkSources": MessageLookupByLibrary.simpleMessage("Fuentes"),
+    "forkSpeedDownloadUrl": MessageLookupByLibrary.simpleMessage(
+      "URL de descarga (GET)",
+    ),
+    "forkSpeedFailed": MessageLookupByLibrary.simpleMessage("Prueba fallida"),
+    "forkSpeedMbps": MessageLookupByLibrary.simpleMessage("Mbps"),
+    "forkSpeedTest": MessageLookupByLibrary.simpleMessage(
+      "Comprobar velocidad",
+    ),
+    "forkSpeedTestAll": MessageLookupByLibrary.simpleMessage(
+      "Comprobar velocidad de todos los nodos",
+    ),
+    "forkSpeedTestUrl": MessageLookupByLibrary.simpleMessage(
+      "Servicio de prueba de velocidad",
+    ),
+    "forkSpeedThreshold": MessageLookupByLibrary.simpleMessage(
+      "Umbral de velocidad",
+    ),
+    "forkSpeedUploadUrl": MessageLookupByLibrary.simpleMessage(
+      "URL de subida (POST)",
+    ),
+    "forkStartAutoTune": MessageLookupByLibrary.simpleMessage(
+      "Iniciar ajuste automático",
+    ),
+    "forkStartWithMihomo": MessageLookupByLibrary.simpleMessage(
+      "Iniciar Zapret con Mihomo",
+    ),
+    "forkStartZapret": MessageLookupByLibrary.simpleMessage("Iniciar Zapret"),
+    "forkStarted": MessageLookupByLibrary.simpleMessage("Iniciado"),
+    "forkState": MessageLookupByLibrary.simpleMessage("Estado"),
+    "forkStateZapret": MessageLookupByLibrary.simpleMessage("Estado"),
+    "forkStderr": MessageLookupByLibrary.simpleMessage("Salida stderr"),
+    "forkStillRunning": MessageLookupByLibrary.simpleMessage(
+      "Zapret sigue ejecutándose",
+    ),
+    "forkStopPending": MessageLookupByLibrary.simpleMessage(
+      "La operación de Zapret no terminó después de detenerlo",
+    ),
+    "forkStopUnconfirmed": MessageLookupByLibrary.simpleMessage(
+      "Helper no disponible: no se confirmó la detención de Zapret",
+    ),
+    "forkStopWithMihomo": MessageLookupByLibrary.simpleMessage(
+      "Zapret también se detiene al detener Mihomo",
+    ),
+    "forkStopZapret": MessageLookupByLibrary.simpleMessage("Detener Zapret"),
+    "forkStopped": MessageLookupByLibrary.simpleMessage("Detenido"),
+    "forkStoreFakeIp": MessageLookupByLibrary.simpleMessage(
+      "Conservar mapas de IP falsa",
+    ),
+    "forkStoreFakeIpDesc": MessageLookupByLibrary.simpleMessage(
+      "Conservar los mapas de IP falsa entre reinicios",
+    ),
+    "forkStrategies": MessageLookupByLibrary.simpleMessage("Estrategias"),
+    "forkStrategy": MessageLookupByLibrary.simpleMessage("Estrategia"),
+    "forkStrategyLaunchFailed": MessageLookupByLibrary.simpleMessage(
+      "No se pudo iniciar la estrategia",
+    ),
+    "forkSuccess": MessageLookupByLibrary.simpleMessage("Correcto"),
+    "forkSystemProxy": MessageLookupByLibrary.simpleMessage(
+      "Proxy del sistema",
+    ),
+    "forkTestFailed": MessageLookupByLibrary.simpleMessage("Prueba fallida"),
+    "forkTestResult": MessageLookupByLibrary.simpleMessage(
+      "Resultado de prueba",
+    ),
+    "forkThirtyDays": MessageLookupByLibrary.simpleMessage("30 días"),
+    "forkToday": MessageLookupByLibrary.simpleMessage("Hoy"),
+    "forkTooManyRedirects": MessageLookupByLibrary.simpleMessage(
+      "Demasiadas redirecciones",
+    ),
+    "forkTrafficApplications": MessageLookupByLibrary.simpleMessage(
+      "Aplicaciones",
+    ),
+    "forkTrafficHistoryTab": MessageLookupByLibrary.simpleMessage("Historial"),
+    "forkTrafficLists": MessageLookupByLibrary.simpleMessage(
+      "Listas de procesamiento de tráfico",
+    ),
+    "forkTrafficOverview": MessageLookupByLibrary.simpleMessage("Resumen"),
+    "forkTrafficStatistics": MessageLookupByLibrary.simpleMessage(
+      "Estadísticas de tráfico",
+    ),
+    "forkTrafficVolume": MessageLookupByLibrary.simpleMessage(
+      "Volumen de tráfico",
+    ),
+    "forkTrialError": MessageLookupByLibrary.simpleMessage(
+      "Error de inicio o prueba",
+    ),
+    "forkTunDnsModeDesc": MessageLookupByLibrary.simpleMessage(
+      "Cómo la escucha TUN asume el DNS",
+    ),
+    "forkTunEndpointIndependentNat": MessageLookupByLibrary.simpleMessage(
+      "NAT independiente del extremo",
+    ),
+    "forkTunEndpointIndependentNatDesc": MessageLookupByLibrary.simpleMessage(
+      "Mapeo NAT UDP independiente del extremo",
+    ),
+    "forkTunFailure": MessageLookupByLibrary.simpleMessage(
+      "El núcleo informa de un fallo TUN",
+    ),
+    "forkTunIcmpTimeout": MessageLookupByLibrary.simpleMessage(
+      "Tiempo de espera de ICMP",
+    ),
+    "forkTunIcmpTimeoutDesc": MessageLookupByLibrary.simpleMessage(
+      "Cuánto espera el núcleo una respuesta ICMP",
+    ),
+    "forkTunInet6Address": MessageLookupByLibrary.simpleMessage(
+      "Direcciones IPv6 de TUN",
+    ),
+    "forkTunInet6AddressDesc": MessageLookupByLibrary.simpleMessage(
+      "Direcciones IPv6 de la interfaz TUN",
+    ),
+    "forkTunLoopbackAddress": MessageLookupByLibrary.simpleMessage(
+      "Direcciones loopback de TUN",
+    ),
+    "forkTunLoopbackAddressDesc": MessageLookupByLibrary.simpleMessage(
+      "Direcciones loopback de la interfaz TUN",
+    ),
+    "forkTunNoFailure": MessageLookupByLibrary.simpleMessage(
+      "El núcleo no informa de errores TUN (no es una prueba de tráfico)",
+    ),
+    "forkTunNotRequested": MessageLookupByLibrary.simpleMessage(
+      "No solicitado / VPN desactivada",
+    ),
+    "forkTuneEarlyStop": MessageLookupByLibrary.simpleMessage(
+      "Se obtuvo 6/6; la prueba terminó antes de tiempo",
+    ),
+    "forkTuneInterrupted": MessageLookupByLibrary.simpleMessage(
+      "Prueba interrumpida; se conservaron los resultados anteriores",
+    ),
+    "forkTuneModesHint": MessageLookupByLibrary.simpleMessage(
+      "Muy rápido, rápido o completo · Mihomo DIRECT",
+    ),
+    "forkTuneRequirements": MessageLookupByLibrary.simpleMessage(
+      "Se requiere el núcleo Mihomo conectado y un catálogo de estrategias.",
+    ),
+    "forkTuneResults": MessageLookupByLibrary.simpleMessage(
+      "Resultados del ajuste automático",
+    ),
+    "forkTuneSaveFailed": MessageLookupByLibrary.simpleMessage(
+      "No se pudieron guardar los resultados de autoajuste",
+    ),
+    "forkUnavailable": MessageLookupByLibrary.simpleMessage("No disponible"),
+    "forkUnconfirmed": MessageLookupByLibrary.simpleMessage("Sin confirmar"),
+    "forkUndefined": MessageLookupByLibrary.simpleMessage("Sin definir"),
+    "forkUnknownOther": MessageLookupByLibrary.simpleMessage(
+      "Desconocido / otro",
+    ),
+    "forkUnknownSource": MessageLookupByLibrary.simpleMessage(
+      "Fuente no confirmada",
+    ),
+    "forkUpdateInterval": MessageLookupByLibrary.simpleMessage(
+      "Intervalo de actualización",
+    ),
+    "forkUpdateLists": MessageLookupByLibrary.simpleMessage(
+      "Actualizar listas",
+    ),
+    "forkUpdateListsHint": MessageLookupByLibrary.simpleMessage(
+      "Descargar listas actuales conservando las entradas locales",
+    ),
+    "forkUpdateNow": MessageLookupByLibrary.simpleMessage("Actualizar ahora"),
+    "forkUseCache": MessageLookupByLibrary.simpleMessage(
+      "Usando lista guardada o incluida",
+    ),
+    "forkUserFilesKept": MessageLookupByLibrary.simpleMessage(
+      "No se sobrescribieron los archivos de usuario (*-user.txt).",
+    ),
+    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage(
+      "Salida detallada del motor",
+    ),
+    "forkVeryFast": MessageLookupByLibrary.simpleMessage("Muy rápido"),
+    "forkVeryFastDesc": MessageLookupByLibrary.simpleMessage(
+      "Selección de YouTube, hasta 5 finalistas, detener al llegar a 6/6",
+    ),
+    "forkViewAppliedHosts": MessageLookupByLibrary.simpleMessage(
+      "Ver Hosts aplicados",
+    ),
+    "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage(
+      "Ver entradas automáticas",
+    ),
+    "forkWatchdogHint": MessageLookupByLibrary.simpleMessage(
+      "Helper recupera el proceso, hasta tres intentos",
+    ),
+    "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
+      "Filtros WinDivert",
+    ),
+    "forkWindowMaterial": MessageLookupByLibrary.simpleMessage(
+      "Material de la ventana",
+    ),
+    "forkWindowNativeMaterialNote": MessageLookupByLibrary.simpleMessage(
+      "Al 0% solo se ve el material nativo. Windows controla su color, desenfoque y fondo de respaldo.",
+    ),
+    "forkWindowOverlayOpacity": MessageLookupByLibrary.simpleMessage(
+      "Opacidad de la capa de la ventana",
+    ),
+    "forkWindowParameters": MessageLookupByLibrary.simpleMessage(
+      "Parámetros de la ventana",
+    ),
+    "forkWriteVerificationFailed": MessageLookupByLibrary.simpleMessage(
+      "No se pudo verificar la escritura",
+    ),
+    "forkYouTubeOptimization": MessageLookupByLibrary.simpleMessage(
+      "Optimización de YouTube",
+    ),
+    "forkYoutubeListHint": MessageLookupByLibrary.simpleMessage(
+      "Las CDN problemáticas de la lista Zapret2 GUI se redirigen a 127.0.0.2",
+    ),
+    "forkZapretLists": MessageLookupByLibrary.simpleMessage("Listas de Zapret"),
+    "forkZapretLogs": MessageLookupByLibrary.simpleMessage(
+      "Registros de Zapret",
+    ),
+    "forkZapretStrategies": MessageLookupByLibrary.simpleMessage(
+      "Estrategias de Zapret",
+    ),
     "fr": MessageLookupByLibrary.simpleMessage("Francés"),
     "fullSettingsUnlocked": MessageLookupByLibrary.simpleMessage(
       "Todos los ajustes quedan abiertos hasta reiniciar la aplicación",
     ),
     "general": MessageLookupByLibrary.simpleMessage("General"),
     "geoResources": MessageLookupByLibrary.simpleMessage("Geo"),
-    "geoSkipped": m30,
-    "geoUpdated": m31,
+    "geoSkipped": m33,
+    "geoUpdated": m34,
     "geodataLoader": MessageLookupByLibrary.simpleMessage(
       "Modo geo de poca memoria",
     ),
@@ -1190,9 +1861,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Ir a la configuración del script",
     ),
     "grid": MessageLookupByLibrary.simpleMessage("Cuadrícula"),
-    "groupCount": m32,
+    "groupCount": m35,
     "groupCountUnit": MessageLookupByLibrary.simpleMessage("grupos"),
-    "groupTimeoutCount": m33,
+    "groupTimeoutCount": m36,
     "hasCacheChange": MessageLookupByLibrary.simpleMessage(
       "¿Guardar los cambios en la caché?",
     ),
@@ -1221,21 +1892,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "hopInterval": MessageLookupByLibrary.simpleMessage("Intervalo de salto"),
     "host": MessageLookupByLibrary.simpleMessage("Host"),
     "hostname": MessageLookupByLibrary.simpleMessage("Nombre de host"),
-    "hotkeyConflictWith": m34,
+    "hotkeyConflictWith": m37,
     "hotkeyDesc": MessageLookupByLibrary.simpleMessage(
       "Los atajos globales funcionan incluso con la ventana oculta. Toca una acción para grabar su combinación de teclas.",
     ),
     "hotkeyManagement": MessageLookupByLibrary.simpleMessage(
       "Gestión de atajos",
     ),
-    "hotkeyNeedsModifier": m35,
+    "hotkeyNeedsModifier": m38,
     "hotkeyNotSet": MessageLookupByLibrary.simpleMessage("Sin asignar"),
     "hotkeyUnavailable": MessageLookupByLibrary.simpleMessage(
       "No registrado; puede que otra app lo esté usando",
     ),
     "hours": MessageLookupByLibrary.simpleMessage("horas"),
-    "hoursAgo": m36,
-    "hoursAgoShort": m37,
+    "hoursAgo": m39,
+    "hoursAgoShort": m40,
     "hue": MessageLookupByLibrary.simpleMessage("Tono"),
     "icon": MessageLookupByLibrary.simpleMessage("Icono"),
     "iconSets": MessageLookupByLibrary.simpleMessage("Conjuntos de iconos"),
@@ -1288,9 +1959,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "inputRuleContent": MessageLookupByLibrary.simpleMessage(
       "Introduce el contenido de la regla",
     ),
-    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
-      "Se denegó el permiso de lista de apps, por lo que no se pueden mostrar las apps instaladas. Concédelo manualmente en los ajustes del sistema.",
-    ),
+    "installedAppsPermissionDeniedMessage":
+        MessageLookupByLibrary.simpleMessage(
+          "Se denegó el permiso de lista de apps, por lo que no se pueden mostrar las apps instaladas. Concédelo manualmente en los ajustes del sistema.",
+        ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "Este sistema oculta la lista de apps instaladas hasta que se concede el permiso. Autorízalo para configurar el proxy por app.",
     ),
@@ -1339,20 +2011,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidNetworkContent": MessageLookupByLibrary.simpleMessage(
       "Solo se admite tcp o udp",
     ),
-    "invalidPolicy": m38,
+    "invalidPolicy": m41,
     "invalidPortRangeContent": MessageLookupByLibrary.simpleMessage(
       "Introduce un puerto o un rango como 443 u 8000-9000",
     ),
     "invalidProfileQrcode": MessageLookupByLibrary.simpleMessage(
       "Este código QR no contiene un enlace de perfil",
     ),
-    "invalidProxy": m39,
-    "invalidProxyProvider": m40,
+    "invalidProxy": m42,
+    "invalidProxyProvider": m43,
     "invalidRangeContent": MessageLookupByLibrary.simpleMessage(
       "Introduce números o rangos como 80 u 8000-9000, separados por /",
     ),
-    "invalidRuleSet": m41,
-    "invalidSubRule": m42,
+    "invalidRuleSet": m44,
+    "invalidSubRule": m45,
     "ipAddress": MessageLookupByLibrary.simpleMessage("Dirección IP"),
     "ipAsn": MessageLookupByLibrary.simpleMessage("ASN"),
     "ipFlagAbuser": MessageLookupByLibrary.simpleMessage("Historial de abusos"),
@@ -1394,7 +2066,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipv6Timeout": MessageLookupByLibrary.simpleMessage(
       "Tiempo de espera IPv6 (ms)",
     ),
-    "itemsCount": m43,
+    "itemsCount": m46,
     "ja": MessageLookupByLibrary.simpleMessage("Japonés"),
     "justNow": MessageLookupByLibrary.simpleMessage("Ahora mismo"),
     "keepAliveIdle": MessageLookupByLibrary.simpleMessage(
@@ -1417,7 +2089,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "layout": MessageLookupByLibrary.simpleMessage("Diseño"),
     "light": MessageLookupByLibrary.simpleMessage("Claro"),
-    "lineIssueTip": m44,
+    "lineIssueTip": m47,
     "lineWrap": MessageLookupByLibrary.simpleMessage("Ajuste de línea"),
     "link": MessageLookupByLibrary.simpleMessage("Enlace"),
     "list": MessageLookupByLibrary.simpleMessage("Lista"),
@@ -1447,7 +2119,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "El sistema requiere el permiso de ubicación para leer el nombre de la red Wi-Fi. En Android elige “Permitir todo el tiempo”; de lo contrario, no se podrá leer el nombre de la red Wi-Fi mientras la app esté en segundo plano.",
     ),
-    "locationPermissionGuide": m45,
+    "locationPermissionGuide": m48,
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "Se requiere permiso de ubicación",
     ),
@@ -1486,7 +2158,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "matchTarget": MessageLookupByLibrary.simpleMessage("MATCH-TARGET"),
     "maxFailedTimes": MessageLookupByLibrary.simpleMessage("Máximo de fallos"),
-    "maxLengthTip": m46,
+    "maxLengthTip": m49,
     "maximize": MessageLookupByLibrary.simpleMessage("Maximizar"),
     "memoryAppResident": MessageLookupByLibrary.simpleMessage(
       "Memoria residente",
@@ -1516,7 +2188,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Memoria que usan la app y el núcleo",
     ),
     "memoryReleased": MessageLookupByLibrary.simpleMessage("Memoria liberada"),
-    "memoryReleasedSize": m47,
+    "memoryReleasedSize": m50,
     "menuBarMode": MessageLookupByLibrary.simpleMessage(
       "Fijar en la barra de menús",
     ),
@@ -1532,22 +2204,22 @@ class MessageLookup extends MessageLookupByLibrary {
       "Minimizar al salir",
     ),
     "minutes": MessageLookupByLibrary.simpleMessage("minutos"),
-    "minutesAgo": m48,
-    "minutesAgoShort": m49,
+    "minutesAgo": m51,
+    "minutesAgoShort": m52,
     "mixedPort": MessageLookupByLibrary.simpleMessage("Puerto mixto"),
     "mode": MessageLookupByLibrary.simpleMessage("Modo"),
     "monochromeIcon": MessageLookupByLibrary.simpleMessage("Icono monocromo"),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("Monocromo"),
-    "monthsAgo": m50,
-    "monthsAgoShort": m51,
+    "monthsAgo": m53,
+    "monthsAgoShort": m54,
     "more": MessageLookupByLibrary.simpleMessage("Más"),
     "name": MessageLookupByLibrary.simpleMessage("Nombre"),
     "navigationBarStyle": MessageLookupByLibrary.simpleMessage(
       "Barra inferior",
     ),
     "network": MessageLookupByLibrary.simpleMessage("Red"),
-    "networkAccessDeniedError": m52,
-    "networkBadResponseError": m53,
+    "networkAccessDeniedError": m55,
+    "networkBadResponseError": m56,
     "networkCancelledError": MessageLookupByLibrary.simpleMessage(
       "Se canceló la solicitud",
     ),
@@ -1558,13 +2230,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "No se pudo resolver la dirección del servidor. Comprueba que la URL sea correcta y que el DNS funcione",
     ),
     "networkName": MessageLookupByLibrary.simpleMessage("Nombre de la red"),
-    "networkNotFoundError": m54,
+    "networkNotFoundError": m57,
     "networkRateLimitedError": MessageLookupByLibrary.simpleMessage(
       "Demasiadas solicitudes (HTTP 429). Espera un momento e inténtalo de nuevo",
     ),
-    "networkRequestFailed": m55,
+    "networkRequestFailed": m58,
     "networkSecret": MessageLookupByLibrary.simpleMessage("Clave de la red"),
-    "networkServerError": m56,
+    "networkServerError": m59,
     "networkSpeed": MessageLookupByLibrary.simpleMessage("Velocidad de red"),
     "networkTakeover": MessageLookupByLibrary.simpleMessage(
       "Control del tráfico",
@@ -1609,9 +2281,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "nullProfileDesc": MessageLookupByLibrary.simpleMessage(
       "Añade un perfil para empezar",
     ),
-    "nullTip": m57,
-    "numberRangeTip": m58,
-    "numberTip": m59,
+    "nullTip": m60,
+    "numberRangeTip": m61,
+    "numberTip": m62,
     "obfs": MessageLookupByLibrary.simpleMessage("Ofuscación"),
     "obfsHost": MessageLookupByLibrary.simpleMessage("Host de ofuscación"),
     "obfsMode": MessageLookupByLibrary.simpleMessage("Modo de ofuscación"),
@@ -1690,10 +2362,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Introduce un puerto diferente",
     ),
     "portHopping": MessageLookupByLibrary.simpleMessage("Salto de puertos"),
-    "portTip": m60,
-    "portValue": m61,
+    "portTip": m63,
+    "portValue": m64,
     "ports": MessageLookupByLibrary.simpleMessage("Puertos"),
-    "preChannelTip": MessageLookupByLibrary.simpleMessage("Esta versión preliminar es una aplicación aparte. Vuelve a añadir tus suscripciones por enlace o importa archivos de perfil individuales."),
+    "preChannelTip": MessageLookupByLibrary.simpleMessage(
+      "Esta versión preliminar es una aplicación aparte. Vuelve a añadir tus suscripciones por enlace o importa archivos de perfil individuales.",
+    ),
     "preChannelTipTitle": MessageLookupByLibrary.simpleMessage("FlClashX Pre"),
     "preSharedKey": MessageLookupByLibrary.simpleMessage("Clave precompartida"),
     "preferred": MessageLookupByLibrary.simpleMessage("Preferido"),
@@ -1711,22 +2385,22 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "process": MessageLookupByLibrary.simpleMessage("Proceso"),
     "profile": MessageLookupByLibrary.simpleMessage("Perfil"),
-    "profileAddedTip": m62,
+    "profileAddedTip": m65,
     "profileAutoUpdateIntervalInvalidValidationDesc":
         MessageLookupByLibrary.simpleMessage("Introduce un intervalo válido"),
     "profileAutoUpdateIntervalNullValidationDesc":
         MessageLookupByLibrary.simpleMessage(
           "Introduce el intervalo de actualización automática",
         ),
-    "profileDaysFigure": m63,
+    "profileDaysFigure": m66,
     "profileDetails": MessageLookupByLibrary.simpleMessage("Detalles"),
     "profileExpired": MessageLookupByLibrary.simpleMessage("Vencida"),
     "profileHasUpdate": MessageLookupByLibrary.simpleMessage(
       "El perfil se ha modificado. ¿Desactivar la actualización automática?",
     ),
-    "profileHoursFigure": m64,
-    "profileLeftOfTotal": m65,
-    "profileMinutesFigure": m66,
+    "profileHoursFigure": m67,
+    "profileLeftOfTotal": m68,
+    "profileMinutesFigure": m69,
     "profileNameNullValidationDesc": MessageLookupByLibrary.simpleMessage(
       "Introduce el nombre del perfil",
     ),
@@ -1745,7 +2419,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileTypeSubscription": MessageLookupByLibrary.simpleMessage(
       "Suscripción",
     ),
-    "profileUntil": m67,
+    "profileUntil": m70,
     "profileUrlInvalidValidationDesc": MessageLookupByLibrary.simpleMessage(
       "Introduce una URL de perfil válida",
     ),
@@ -1762,7 +2436,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "protocolVersion": MessageLookupByLibrary.simpleMessage(
       "Versión del protocolo",
     ),
-    "providerInUse": m68,
+    "providerInUse": m71,
     "providerReplacedTip": MessageLookupByLibrary.simpleMessage(
       "Este proveedor se reemplazó mientras lo editabas. Vuelve a abrirlo para editar el actual.",
     ),
@@ -1771,10 +2445,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "providers": MessageLookupByLibrary.simpleMessage("Recursos externos"),
     "proxies": MessageLookupByLibrary.simpleMessage("Proxies"),
-    "proxiesCount": m69,
-    "proxiesProfileLabel": m70,
-    "proxiesRemovedTip": m71,
-    "proxiesReplacedTip": m72,
+    "proxiesCount": m72,
+    "proxiesProfileLabel": m73,
+    "proxiesRemovedTip": m74,
+    "proxiesReplacedTip": m75,
     "proxyChain": MessageLookupByLibrary.simpleMessage("Cadena"),
     "proxyChainDevice": MessageLookupByLibrary.simpleMessage("Dispositivo"),
     "proxyChainEntry": MessageLookupByLibrary.simpleMessage("Entrada"),
@@ -1786,19 +2460,21 @@ class MessageLookup extends MessageLookupByLibrary {
       "Pon un nombre a la cadena y elige todos los saltos",
     ),
     "proxyChainInternet": MessageLookupByLibrary.simpleMessage("Internet"),
-    "proxyChainIsMatchTarget": m73,
-    "proxyChainIsRuleTarget": m74,
+    "proxyChainIsMatchTarget": m76,
+    "proxyChainIsRuleTarget": m77,
     "proxyChainMiddle": MessageLookupByLibrary.simpleMessage("Intermedio"),
-    "proxyChainMissingHop": m75,
-    "proxyChainNameTaken": m76,
-    "proxyChainProviderHop": m77,
+    "proxyChainMissingHop": m78,
+    "proxyChainNameTaken": m79,
+    "proxyChainProviderHop": m80,
     "proxyChainRepeatedHop": MessageLookupByLibrary.simpleMessage(
       "El mismo salto está elegido dos veces",
     ),
-    "proxyChainUnchainableHop": m78,
-    "proxyChainUnreadableFilter": m79,
+    "proxyChainUnchainableHop": m81,
+    "proxyChainUnreadableFilter": m82,
     "proxyChains": MessageLookupByLibrary.simpleMessage("Cadena de proxies"),
-    "proxyChainsDesc": MessageLookupByLibrary.simpleMessage("El tráfico pasa por los saltos en orden y los sitios solo ven la salida. Las cadenas se guardan en este dispositivo."),
+    "proxyChainsDesc": MessageLookupByLibrary.simpleMessage(
+      "El tráfico pasa por los saltos en orden y los sitios solo ven la salida. Las cadenas se guardan en este dispositivo.",
+    ),
     "proxyChainsTitle": MessageLookupByLibrary.simpleMessage(
       "Cadenas de proxies",
     ),
@@ -1806,11 +2482,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyGroupEmpty": MessageLookupByLibrary.simpleMessage(
       "El grupo de proxies está vacío",
     ),
-    "proxyGroupInUse": m80,
+    "proxyGroupInUse": m83,
     "proxyGroupsAfterStart": MessageLookupByLibrary.simpleMessage(
       "Los grupos aparecen aquí cuando se inicia el núcleo",
     ),
-    "proxyGroupsCount": m81,
+    "proxyGroupsCount": m84,
     "proxyProviders": MessageLookupByLibrary.simpleMessage(
       "Proveedores de proxies",
     ),
@@ -2070,11 +2746,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "La regla debe empezar con un tipo admitido, por ejemplo DOMAIN,example.com,DIRECT",
     ),
     "rules": MessageLookupByLibrary.simpleMessage("Reglas"),
-    "rulesCount": m82,
+    "rulesCount": m85,
     "runtimeConfig": MessageLookupByLibrary.simpleMessage(
       "Configuración de ejecución",
     ),
-    "safeModeAppTitle": m83,
+    "safeModeAppTitle": m86,
     "saturation": MessageLookupByLibrary.simpleMessage("Saturación"),
     "save": MessageLookupByLibrary.simpleMessage("Guardar"),
     "saveChanges": MessageLookupByLibrary.simpleMessage(
@@ -2089,9 +2765,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "search": MessageLookupByLibrary.simpleMessage("Buscar"),
     "seconds": MessageLookupByLibrary.simpleMessage("segundos"),
-    "secondsCount": m84,
+    "secondsCount": m87,
     "secretKey": MessageLookupByLibrary.simpleMessage("Clave"),
-    "sectionsInEffect": m85,
+    "sectionsInEffect": m88,
     "select": MessageLookupByLibrary.simpleMessage("Seleccionar"),
     "selectAll": MessageLookupByLibrary.simpleMessage("Seleccionar todo"),
     "selectRuleSet": MessageLookupByLibrary.simpleMessage(
@@ -2127,7 +2803,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Escanea el código con la cámara del teléfono y pega el enlace en la página que se abre. Ambos dispositivos deben estar en la misma red. Si la página no se abre en Android 17 o posterior, concede al navegador del teléfono el permiso Dispositivos cercanos.",
     ),
     "server": MessageLookupByLibrary.simpleMessage("Servidor"),
-    "serviceAbnormalCount": m86,
+    "serviceAbnormalCount": m89,
     "serviceAllAvailable": MessageLookupByLibrary.simpleMessage(
       "Todo disponible",
     ),
@@ -2163,8 +2839,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "settingEntries": MessageLookupByLibrary.simpleMessage("ajustes"),
     "settings": MessageLookupByLibrary.simpleMessage("Ajustes"),
-    "settingsCount": m87,
-    "shareLinkUnreadable": m88,
+    "settingsCount": m90,
+    "shareLinkUnreadable": m91,
     "shareLinksInvalid": MessageLookupByLibrary.simpleMessage(
       "No se pudo leer ningún proxy de los enlaces",
     ),
@@ -2188,7 +2864,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "singleShareLinkOnly": MessageLookupByLibrary.simpleMessage(
       "Introduce aquí un solo enlace; para varios, usa la edición rápida de la lista",
     ),
-    "singleValueTip": m89,
+    "singleValueTip": m92,
     "size": MessageLookupByLibrary.simpleMessage("Tamaño"),
     "skipCertVerify": MessageLookupByLibrary.simpleMessage(
       "Omitir verificación de certificado",
@@ -2267,7 +2943,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionExpired": MessageLookupByLibrary.simpleMessage(
       "Tu suscripción ha caducado",
     ),
-    "subscriptionExpiresInDays": m90,
+    "subscriptionExpiresInDays": m93,
     "subscriptionExpiresSoon": MessageLookupByLibrary.simpleMessage(
       "La suscripción caduca pronto",
     ),
@@ -2328,11 +3004,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "totalUpload": MessageLookupByLibrary.simpleMessage("Subido"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("Puerto TProxy"),
     "traffic": MessageLookupByLibrary.simpleMessage("Tráfico"),
-    "trafficPeak": m91,
-    "trafficTotal": m92,
+    "trafficPeak": m94,
+    "trafficTotal": m95,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("Uso de tráfico"),
     "transport": MessageLookupByLibrary.simpleMessage("Transporte"),
-    "transportHeaders": m93,
+    "transportHeaders": m96,
     "tun": MessageLookupByLibrary.simpleMessage("TUN"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
       "No se pudo autorizar TUN, por lo que se desactivó.",
@@ -2443,7 +3119,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Ancho de banda de subida",
     ),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
-    "urlTip": m94,
+    "urlTip": m97,
     "useHosts": MessageLookupByLibrary.simpleMessage("Usar hosts"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage(
       "Usar hosts del sistema",
@@ -2470,7 +3146,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
       "La VPN enruta automáticamente todo el tráfico del sistema a través de VpnService.",
     ),
-    "vpnPermissionNotGranted": m95,
+    "vpnPermissionNotGranted": m98,
     "vpnRestrictedByAdministrator": MessageLookupByLibrary.simpleMessage(
       "El administrador de este dispositivo restringe la VPN",
     ),
@@ -2482,113 +3158,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "Escribir en el sistema también ajusta el reloj del sistema; Android lo ignora.",
     ),
-    "yearsAgo": m96,
-    "yearsAgoShort": m97,
+    "yearsAgo": m99,
+    "yearsAgoShort": m100,
     "yes": MessageLookupByLibrary.simpleMessage("Sí"),
     "zhCN": MessageLookupByLibrary.simpleMessage("Chino simplificado"),
-    "forkAdditionalCoreSettings": MessageLookupByLibrary.simpleMessage("Parámetros adicionales del núcleo"),
-    "forkBindAddress": MessageLookupByLibrary.simpleMessage("Dirección de escucha"),
-    "forkBindAddressDesc": MessageLookupByLibrary.simpleMessage("Dirección a la que se vinculan los escuchas locales"),
-    "forkDialerIp4pConvert": MessageLookupByLibrary.simpleMessage("Convertir direcciones IP4P"),
-    "forkDialerIp4pConvertDesc": MessageLookupByLibrary.simpleMessage("Convierte direcciones IP4P al conectar"),
-    "forkEtagSupport": MessageLookupByLibrary.simpleMessage("Comprobar recursos remotos"),
-    "forkEtagSupportDesc": MessageLookupByLibrary.simpleMessage("Comprobar si los recursos remotos cambiaron"),
-    "forkGeositeMatcher": MessageLookupByLibrary.simpleMessage("Algoritmo de coincidencia de dominios"),
-    "forkGeositeMatcherDesc": MessageLookupByLibrary.simpleMessage("Algoritmo usado para coincidencia de reglas de dominios"),
-    "forkInboundTfo": MessageLookupByLibrary.simpleMessage("TCP Fast Open"),
-    "forkInboundTfoDesc": MessageLookupByLibrary.simpleMessage("TCP Fast Open para conexiones entrantes"),
-    "forkInvalidValue": MessageLookupByLibrary.simpleMessage("Valor no válido"),
-    "forkLanAllowedIps": MessageLookupByLibrary.simpleMessage("Direcciones LAN permitidas"),
-    "forkLanAllowedIpsDesc": MessageLookupByLibrary.simpleMessage("Direcciones a las que la red local puede acceder"),
-    "forkLanDisallowedIps": MessageLookupByLibrary.simpleMessage("Direcciones LAN bloqueadas"),
-    "forkLanDisallowedIpsDesc": MessageLookupByLibrary.simpleMessage("Direcciones a las que la red local no puede acceder"),
-    "forkMihomoAddParameter": MessageLookupByLibrary.simpleMessage("Añadir parámetro"),
-    "forkMihomoInvalidNote": MessageLookupByLibrary.simpleMessage("No se pudieron leer las anulaciones guardadas. Los datos se han conservado."),
-    "forkMihomoPendingNote": MessageLookupByLibrary.simpleMessage("La configuración de la suscripción aún no está disponible"),
-    "forkMihomoProfileNote": MessageLookupByLibrary.simpleMessage("Estos valores se guardan solo en el perfil seleccionado. Aquí no se editan los campos gestionados por la aplicación, específicos de la plataforma ni secretos."),
-    "forkMihomoRestartNote": MessageLookupByLibrary.simpleMessage("QUIC GSO y ECN: cambiar de perfil no reinicia las opciones ya fijadas en el proceso del núcleo. Reinicie el núcleo, no solo la VPN, para aplicarlos con seguridad."),
-    "forkQuicDisableEcn": MessageLookupByLibrary.simpleMessage("Desactivar QUIC ECN"),
-    "forkQuicDisableEcnDesc": MessageLookupByLibrary.simpleMessage("Desactiva QUIC ECN; se requiere reiniciar el núcleo"),
-    "forkQuicDisableGso": MessageLookupByLibrary.simpleMessage("Desactivar QUIC GSO"),
-    "forkQuicDisableGsoDesc": MessageLookupByLibrary.simpleMessage("Desactiva QUIC GSO; se requiere reiniciar el núcleo"),
-    "forkStoreFakeIp": MessageLookupByLibrary.simpleMessage("Conservar mapas de IP falsa"),
-    "forkStoreFakeIpDesc": MessageLookupByLibrary.simpleMessage("Conservar los mapas de IP falsa entre reinicios"),
-    "forkTunDnsModeDesc": MessageLookupByLibrary.simpleMessage("Cómo la escucha TUN asume el DNS"),
-    "forkTunEndpointIndependentNat": MessageLookupByLibrary.simpleMessage("NAT independiente del extremo"),
-    "forkTunEndpointIndependentNatDesc": MessageLookupByLibrary.simpleMessage("Mapeo NAT UDP independiente del extremo"),
-    "forkTunIcmpTimeout": MessageLookupByLibrary.simpleMessage("Tiempo de espera de ICMP"),
-    "forkTunIcmpTimeoutDesc": MessageLookupByLibrary.simpleMessage("Cuánto espera el núcleo una respuesta ICMP"),
-    "forkTunInet6Address": MessageLookupByLibrary.simpleMessage("Direcciones IPv6 de TUN"),
-    "forkTunInet6AddressDesc": MessageLookupByLibrary.simpleMessage("Direcciones IPv6 de la interfaz TUN"),
-    "forkTunLoopbackAddress": MessageLookupByLibrary.simpleMessage("Direcciones loopback de TUN"),
-    "forkTunLoopbackAddressDesc": MessageLookupByLibrary.simpleMessage("Direcciones loopback de la interfaz TUN"),
-    "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage("Intensidad del color de acento"),
-    "forkAppliedConfiguration": MessageLookupByLibrary.simpleMessage("Configuración aplicada"),
-    "forkBlur": MessageLookupByLibrary.simpleMessage("Desenfoque"),
-    "forkButtonMaterial": MessageLookupByLibrary.simpleMessage("Material de los botones"),
-    "forkCardMaterial": MessageLookupByLibrary.simpleMessage("Material de las tarjetas"),
-    "forkClear": MessageLookupByLibrary.simpleMessage("Borrar"),
-    "forkClearCrashHistory": MessageLookupByLibrary.simpleMessage("Borrar el historial de fallos"),
-    "forkClearCrashHistoryTip": MessageLookupByLibrary.simpleMessage("El historial de fallos y sus archivos locales de Mihomo se eliminarán y no se podrán restaurar."),
-    "forkClearDisplayedLog": MessageLookupByLibrary.simpleMessage("Borrar el registro mostrado"),
-    "forkClearHistory": MessageLookupByLibrary.simpleMessage("Borrar historial"),
-    "forkClearJournal": MessageLookupByLibrary.simpleMessage("Borrar el journal"),
-    "forkClearJournalTip": MessageLookupByLibrary.simpleMessage("El registro guardado se eliminará y no se podrá restaurar."),
-    "forkClearJournalUnavailable": MessageLookupByLibrary.simpleMessage("No se pudo borrar el registro."),
-    "forkClearTrafficHistoryBody": MessageLookupByLibrary.simpleMessage("El historial guardado se eliminará. El contador de la sesión actual no cambia."),
-    "forkClearTrafficHistoryTitle": MessageLookupByLibrary.simpleMessage("¿Borrar el historial de tráfico?"),
-    "forkConfirmedResults": MessageLookupByLibrary.simpleMessage("Resultados confirmados"),
-    "forkCopyEntireLog": MessageLookupByLibrary.simpleMessage("Copiar todo el registro"),
-    "forkCopyEntireLogFailed": MessageLookupByLibrary.simpleMessage("No se pudo copiar todo el registro"),
-    "forkDailyHistory": MessageLookupByLibrary.simpleMessage("Historial diario"),
-    "forkDirectDifferenceNote": MessageLookupByLibrary.simpleMessage("* DIRECT es la diferencia entre el tráfico total y el proxied del núcleo. Solo se incluyen observaciones registradas."),
-    "forkEffectOpaque": MessageLookupByLibrary.simpleMessage("Opaco"),
-    "forkEffectUnavailableOpaque": MessageLookupByLibrary.simpleMessage("Efecto no disponible: respaldo opaco"),
-    "forkExportCsv": MessageLookupByLibrary.simpleMessage("Exportar CSV"),
-    "forkGlowIntensity": MessageLookupByLibrary.simpleMessage("Intensidad del brillo"),
-    "forkGlowNote": MessageLookupByLibrary.simpleMessage("El 0% desactiva el brillo. El foco del teclado sigue visible."),
-    "forkHelperRecoveries": MessageLookupByLibrary.simpleMessage("Recuperaciones de Helper / Zapret"),
-    "forkJournalArchiveFooter": m98,
-    "forkLastDays": m99,
-    "forkLevel": MessageLookupByLibrary.simpleMessage("Nivel"),
-    "forkLiveSpeed": MessageLookupByLibrary.simpleMessage("Velocidad en vivo"),
-    "forkMaterial": MessageLookupByLibrary.simpleMessage("Material"),
-    "forkMaterialOpaque": MessageLookupByLibrary.simpleMessage("Opaco"),
-    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage("Vista previa de materiales"),
-    "forkMaterialPreviewNote": MessageLookupByLibrary.simpleMessage("La vista previa local de las capas es aproximada. Windows compone el material real de la ventana."),
-    "forkMenuMaterial": MessageLookupByLibrary.simpleMessage("Material del menú"),
-    "forkNetworkTests": MessageLookupByLibrary.simpleMessage("Pruebas de red"),
-    "forkNoRecordedData": MessageLookupByLibrary.simpleMessage("No hay datos guardados"),
-    "forkNotMeasuredYet": MessageLookupByLibrary.simpleMessage("Aún no medido"),
-    "forkOpacity": MessageLookupByLibrary.simpleMessage("Opacidad"),
-    "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage("Apariencia original"),
-    "forkPreviewButton": MessageLookupByLibrary.simpleMessage("Botón"),
-    "forkPreviewCard": MessageLookupByLibrary.simpleMessage("Tarjeta"),
-    "forkPreviewMenu": MessageLookupByLibrary.simpleMessage("Menú"),
-    "forkPreviewRestartCore": MessageLookupByLibrary.simpleMessage("Reiniciar el núcleo"),
-    "forkPreviewTrafficSample": MessageLookupByLibrary.simpleMessage("15 grupos · 7 proxies"),
-    "forkPreviewWindow": MessageLookupByLibrary.simpleMessage("Ventana"),
-    "forkReportStale": MessageLookupByLibrary.simpleMessage("El estado cambió durante las pruebas. Ejecuta el diagnóstico de nuevo."),
-    "forkReportValidity": MessageLookupByLibrary.simpleMessage("Validez del informe"),
-    "forkSessionAllCoreTraffic": MessageLookupByLibrary.simpleMessage("Sesión: todo el tráfico del núcleo"),
-    "forkSessionProxyOnly": MessageLookupByLibrary.simpleMessage("Sesión: solo PROXY"),
-    "forkSevenDays": MessageLookupByLibrary.simpleMessage("7 días"),
-    "forkThirtyDays": MessageLookupByLibrary.simpleMessage("30 días"),
-    "forkToday": MessageLookupByLibrary.simpleMessage("Hoy"),
-    "forkTrafficApplications": MessageLookupByLibrary.simpleMessage("Aplicaciones"),
-    "forkTrafficHistoryTab": MessageLookupByLibrary.simpleMessage("Historial"),
-    "forkTrafficOverview": MessageLookupByLibrary.simpleMessage("Resumen"),
-    "forkTrafficStatistics": MessageLookupByLibrary.simpleMessage("Estadísticas de tráfico"),
-    "forkTrafficVolume": MessageLookupByLibrary.simpleMessage("Volumen de tráfico"),
-    "forkUnknownOther": MessageLookupByLibrary.simpleMessage("Desconocido / otro"),
-    "forkWindowMaterial": MessageLookupByLibrary.simpleMessage("Material de la ventana"),
-    "forkWindowNativeMaterialNote": MessageLookupByLibrary.simpleMessage("Al 0% solo se ve el material nativo. Windows controla su color, desenfoque y fondo de respaldo."),
-    "forkWindowOverlayOpacity": MessageLookupByLibrary.simpleMessage("Opacidad de la capa de la ventana"),
-    "forkWindowParameters": MessageLookupByLibrary.simpleMessage("Parámetros de la ventana"),
-    "forkDriverOwnership": m100,
-    "forkSettingsNotConfirmed": MessageLookupByLibrary.simpleMessage("No se ha confirmado que los ajustes actuales se apliquen"),
-    "forkRecordedCoreEventsOnly": MessageLookupByLibrary.simpleMessage("Solo eventos del núcleo registrados. Los eventos perdidos y el tráfico anterior no se reconstruyen."),
-    "forkAccentBlendNote": MessageLookupByLibrary.simpleMessage("Controla cuánto se mezcla el color de acento del tema en el fondo del material."),
-    "forkSortServersDesc": MessageLookupByLibrary.simpleMessage("Orden de los servidores dentro de cada grupo"),
   };
 }

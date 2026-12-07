@@ -205,25 +205,20 @@ void main() {
   });
 
   group('getProxiesColumns', () {
-    test('a narrow standard grid keeps one readable column', () {
+    test('a narrow grid keeps one readable column', () {
       expect(getProxiesColumns(100, ProxiesLayout.standard), 1);
+      expect(getProxiesColumns(240, ProxiesLayout.dense), 1);
     });
 
-    test('scales with width', () {
+    test('each layout caps its card columns', () {
+      expect(getProxiesColumns(800, ProxiesLayout.dense), 3);
+      expect(getProxiesColumns(800, ProxiesLayout.standard), 2);
+      expect(getProxiesColumns(2000, ProxiesLayout.spacious), 1);
+    });
+
+    test('a wide window still shrinks the columns with width', () {
+      expect(getProxiesColumns(500, ProxiesLayout.dense), 2);
       expect(getProxiesColumns(500, ProxiesLayout.standard), 2);
-      expect(getProxiesColumns(800, ProxiesLayout.standard), 4);
-    });
-
-    test('tight layout adds column', () {
-      final standard = getProxiesColumns(500, ProxiesLayout.standard);
-      final tight = getProxiesColumns(500, ProxiesLayout.tight);
-      expect(tight, standard + 1);
-    });
-
-    test('loose layout removes column', () {
-      final standard = getProxiesColumns(800, ProxiesLayout.standard);
-      final loose = getProxiesColumns(800, ProxiesLayout.loose);
-      expect(loose, standard - 1);
     });
   });
 

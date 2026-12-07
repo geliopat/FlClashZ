@@ -90,9 +90,9 @@ class ProxiesSetting extends ConsumerWidget {
                 managedKey: 'view.proxies.layout',
                 options: ProxiesLayout.values,
                 textBuilder: (layout) => switch (layout) {
-                  ProxiesLayout.tight => appLocalizations.tight,
+                  ProxiesLayout.dense => appLocalizations.tight,
                   ProxiesLayout.standard => appLocalizations.standard,
-                  ProxiesLayout.loose => appLocalizations.loose,
+                  ProxiesLayout.spacious => appLocalizations.loose,
                 },
                 selector: proxiesStyleSettingProvider.select(
                   (state) => state.layout,

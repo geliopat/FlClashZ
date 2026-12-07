@@ -201,6 +201,8 @@
   "profileDetails": "详情",
   "exclude": "从最近任务中隐藏",
   "compact": "紧凑",
+  "cardNormal": "普通",
+  "cardRow": "单行",
   "oneline": "单行",
   "tab": "标签页",
   "list": "列表",

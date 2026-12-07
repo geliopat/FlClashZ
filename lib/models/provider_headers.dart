@@ -330,8 +330,8 @@ String _decodeAnnouncement(String raw) {
 
 /// `key:value;...` over the look of the app. `proxies.*` keys shape the
 /// proxies page: `type` list|tab, `sort` none|delay|name, `layout`
-/// loose|standard|tight, `icon` filled|plain|hidden, `card`
-/// loose|standard|compact|oneline, `hidetimeout` true|false. `app.*` keys
+/// dense|standard|spacious, `icon` filled|plain|hidden, `card`
+/// compact|normal|row, `hidetimeout` true|false. `app.*` keys
 /// shape the app: `navbar` floating|docked, `tabs` slide|fade,
 /// `color` RRGGBB|AARRGGBB, `style`
 /// vivid|tinted|soft|monochrome, `black` true|false, `theme` auto|light|dark.

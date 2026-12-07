@@ -13,7 +13,7 @@ _SetupParams _$SetupParamsFromJson(Map<String, dynamic> json) => _SetupParams(
   base: json['base'] == null
       ? null
       : SetupBase.fromJson(json['base'] as Map<String, dynamic>),
-  profileGeo: (json['profile-geo'] as Map?)?.cast<String, dynamic>(),
+  profileGeo: json['profile-geo'] as Map<String, dynamic>?,
 );
 
 Map<String, dynamic> _$SetupParamsToJson(_SetupParams instance) =>

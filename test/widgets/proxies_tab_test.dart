@@ -624,7 +624,7 @@ ProxiesTabState _tabState(List<Group> groups, {String current = 'B'}) {
   return ProxiesTabState(
     groups: groups,
     currentGroupName: current,
-    proxyCardType: ProxyCardType.standard,
+    proxyCardType: ProxyCardType.normal,
   );
 }
 

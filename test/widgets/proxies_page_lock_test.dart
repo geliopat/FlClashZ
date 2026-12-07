@@ -45,8 +45,8 @@ const _cases = <({
   (
     key: 'view.proxies.layout',
     field: 'layout',
-    header: 'proxies.layout:tight',
-    provider: ProxiesLayout.tight,
+    header: 'proxies.layout:dense',
+    provider: ProxiesLayout.dense,
     local: ProxiesLayout.standard,
   ),
   (
@@ -61,7 +61,7 @@ const _cases = <({
     field: 'cardType',
     header: 'proxies.card:compact',
     provider: ProxyCardType.compact,
-    local: ProxyCardType.standard,
+    local: ProxyCardType.normal,
   ),
   (
     key: 'view.proxies.hidetimeout',

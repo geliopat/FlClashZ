@@ -297,12 +297,12 @@ void main() {
     test('reads the proxies keys only with their prefix', () {
       expect(
         ViewRequest.parse(
-          'proxies.type:tab; proxies.sort:delay ;proxies.layout:tight',
+          'proxies.type:tab; proxies.sort:delay ;proxies.layout:dense',
         ),
         const ViewRequest(
           type: ProxiesType.tab,
           sort: ProxiesSortType.delay,
-          layout: ProxiesLayout.tight,
+          layout: ProxiesLayout.dense,
         ),
       );
       expect(
@@ -310,8 +310,12 @@ void main() {
         const ViewRequest(card: ProxyCardType.compact),
       );
       expect(
-        ViewRequest.parse('proxies.card:oneline'),
-        const ViewRequest(card: ProxyCardType.oneline),
+        ViewRequest.parse('proxies.card:row'),
+        const ViewRequest(card: ProxyCardType.row),
+      );
+      expect(
+        ViewRequest.parse('proxies.layout:spacious'),
+        const ViewRequest(layout: ProxiesLayout.spacious),
       );
     });
 
@@ -323,6 +327,11 @@ void main() {
         isNull,
       );
       expect(ViewRequest.parse('proxies.card:min')?.card, isNull);
+      // The pre-redesign card and layout tokens are gone: they no longer
+      // parse to anything, and the settings fall back to their defaults.
+      expect(ViewRequest.parse('proxies.card:oneline')?.card, isNull);
+      expect(ViewRequest.parse('proxies.layout:loose')?.layout, isNull);
+      expect(ViewRequest.parse('proxies.layout:tight')?.layout, isNull);
     });
 
     test('hidetimeout hides or shows the proxies that timed out', () {

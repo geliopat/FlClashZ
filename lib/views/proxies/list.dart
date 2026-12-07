@@ -18,8 +18,16 @@ const _headerButtonInset = 4.0;
 const _groupInset = 16.0;
 const _liftDistance = 16.0;
 const _groupMinWidth = 360.0;
-const _groupMaxColumns = 3;
-const _lastRowGrowth = _headerInset - proxyGridSpacing;
+
+/// The last row's growth offsets the card cover's lift against the grid's
+/// bottom padding, so it follows the layout's spacing; the medium spacings
+/// already cover the lift, so the growth never goes negative.
+double lastRowGrowth(double spacing) => max(0.0, _headerInset - spacing);
+
+/// The row's bottom padding completes the growth back to the side inset, so
+/// the last row sits as far from the bottom of the group card as from its
+/// sides whatever the layout's spacing is.
+double lastRowBottom(double spacing) => _headerInset - lastRowGrowth(spacing);
 
 class ProxiesListView extends ConsumerStatefulWidget {
   const ProxiesListView({super.key});
@@ -60,8 +68,9 @@ class _ProxiesListViewState extends ConsumerState<ProxiesListView> {
   GroupOffsets _getGroupOffsets() {
     final state = ref.read(proxiesListStateProvider);
     final offsets = <double>[];
-    final rowExtent = getRowExtent(state.proxyCardType,
-      layout: ref.read(proxiesStyleSettingProvider).layout);
+    final layout = ref.read(proxiesStyleSettingProvider).layout;
+    final rowExtent = getRowExtent(state.proxyCardType, layout);
+    final growth = lastRowGrowth(proxyGridSpacingOf(layout));
     final columnOffsets = List.filled(_groupColumns, 0.0);
     for (final (index, group) in state.groups.indexed) {
       final column = index % _groupColumns;
@@ -69,7 +78,7 @@ class _ProxiesListViewState extends ConsumerState<ProxiesListView> {
       columnOffsets[column] += listHeaderHeight + _gap;
       if (state.currentUnfoldSet.contains(group.name)) {
         final rowCount = (group.all.length + _columns - 1) ~/ _columns;
-        columnOffsets[column] += _rowsExtent(rowCount, rowExtent);
+        columnOffsets[column] += _rowsExtent(rowCount, rowExtent, growth);
       }
     }
     return GroupOffsets(state.groups, offsets);
@@ -165,13 +174,13 @@ class _ProxiesListViewState extends ConsumerState<ProxiesListView> {
           ),
           child: WidthBuilder(
             builder: (_, maxWidth) {
-              final gap = cardSpacingOf(context, viewMode);
+              final gap = proxyGridSpacingOf(proxiesLayout);
               final width = max(maxWidth - _groupInset * 2, 0.0);
               final groupColumns = viewMode == ViewMode.mobile
                   ? 1
                   : ((width + gap) / (_groupMinWidth + gap)).floor().clamp(
                       1,
-                      _groupMaxColumns,
+                      proxiesGroupColumnLimit(proxiesLayout),
                     );
               final groupWidth =
                   (width - gap * (groupColumns - 1)) / groupColumns;
@@ -251,8 +260,8 @@ class _ProxiesListViewState extends ConsumerState<ProxiesListView> {
   }
 }
 
-double _rowsExtent(int rowCount, double rowExtent) =>
-    rowCount == 0 ? 0 : rowCount * rowExtent + _lastRowGrowth;
+double _rowsExtent(int rowCount, double rowExtent, double growth) =>
+    rowCount == 0 ? 0 : rowCount * rowExtent + growth;
 
 class _GroupSliverKey extends ValueKey<String> {
   const _GroupSliverKey(super.value);
@@ -290,6 +299,10 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
     value: ref.read(unfoldSetProvider).contains(widget.group.name) ? 1 : 0,
   );
   late final _unfold = UnfoldEntryTransition.curveOf(_controller);
+
+  /// The grid spacing the layout in force gives this group's card grid.
+  double get _spacing =>
+      proxyGridSpacingOf(ref.read(proxiesStyleSettingProvider).layout);
 
   @override
   void initState() {
@@ -366,21 +379,20 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
         .map<Widget>(
           (keyed) => Flexible(
             child: SizedBox(
-              height: getItemHeight(cardType,
-                layout: ref.read(proxiesStyleSettingProvider).layout),
+              height: getItemHeight(cardType),
               child: _buildCard(keyed.$1, keyed.$2),
             ),
           ),
         )
         .fill(widget.columns, filler: (_) => const Flexible(child: SizedBox()))
-        .separated(const SizedBox(width: 8));
+        .separated(SizedBox(width: _spacing));
     return SurfaceScope(
       level: context.raisedSurfaceLevel,
       child: Padding(
-        padding: const EdgeInsets.only(
+        padding: EdgeInsets.only(
           left: _headerInset,
           right: _headerInset,
-          bottom: proxyGridSpacing,
+          bottom: lastRowBottom(_spacing),
         ),
         child: Row(children: children.toList()),
       ),
@@ -395,17 +407,17 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
       for (final (index, (_, key)) in keyed.indexed) key.value: index,
     };
     return SliverPadding(
-      padding: const EdgeInsets.only(
+      padding: EdgeInsets.only(
         left: _headerInset,
         right: _headerInset,
-        bottom: proxyGridSpacing,
+        bottom: lastRowBottom(_spacing),
       ),
       sliver: SliverGrid(
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: widget.columns,
-          mainAxisSpacing: proxyGridSpacing,
-          crossAxisSpacing: 8,
-          mainAxisExtent: extent - proxyGridSpacing,
+          mainAxisSpacing: _spacing,
+          crossAxisSpacing: _spacing,
+          mainAxisExtent: extent - _spacing,
         ),
         delegate: SliverChildBuilderDelegate(
           (context, index) => SurfaceScope(
@@ -461,7 +473,7 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
                     child: _buildRow(context, rows[index]),
                   ),
                 ),
-              if (count == rowCount) const SizedBox(height: _lastRowGrowth),
+              if (count == rowCount) SizedBox(height: lastRowGrowth(_spacing)),
             ],
           ),
         ),
@@ -479,7 +491,7 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
     final unfolded = _controller.isCompleted;
     Widget? rows;
     if (!_controller.isDismissed && widget.group.all.isNotEmpty) {
-      final extent = getRowExtent(widget.cardType, layout: layout);
+      final extent = getRowExtent(widget.cardType, layout);
       final decoration = ShapeDecoration(
         color: context.raisedSurfaceLevel.colorOf(context.colorScheme),
         shape: AppShape.vertical(
@@ -502,7 +514,9 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
           sliver: SliverMainAxisGroup(
             slivers: [
               _rows!,
-              const SliverToBoxAdapter(child: SizedBox(height: _lastRowGrowth)),
+              SliverToBoxAdapter(
+                child: SizedBox(height: lastRowGrowth(_spacing)),
+              ),
             ],
           ),
         );
@@ -549,13 +563,21 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
   ) {
     final columns = widget.columns;
     final rowCount = (widget.group.all.length + columns - 1) ~/ columns;
-    final rowsExtent = isExpand ? _rowsExtent(rowCount, _rowExtent) : 0.0;
+    final spacing = _spacing;
+    final rowsExtent =
+        isExpand ? _rowsExtent(rowCount, _rowExtent, lastRowGrowth(spacing)) : 0.0;
     final groupExtent =
         listHeaderHeight +
         (_controller.isDismissed
             ? 0.0
-            : _rowsExtent(rowCount, getRowExtent(widget.cardType,
-                layout: ref.read(proxiesStyleSettingProvider).layout)));
+            : _rowsExtent(
+                rowCount,
+                getRowExtent(
+                  widget.cardType,
+                  ref.read(proxiesStyleSettingProvider).layout,
+                ),
+                lastRowGrowth(spacing),
+              ));
     (double, double, double, Color)? headerState;
     Widget? header;
     return SliverLayoutBuilder(

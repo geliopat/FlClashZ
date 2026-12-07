@@ -640,15 +640,37 @@ void main() {
 
     test('reads the card sizes saved under their former names', () {
       for (final (saved, cardType) in [
-        ('expand', ProxyCardType.loose),
-        ('shrink', ProxyCardType.standard),
+        // The redesign folded the old standard card into the new normal one
+        // and the old oneline into the new row; the old loose and anything
+        // unreadable fall back to the default.
+        ('expand', ProxyCardType.normal),
+        ('shrink', ProxyCardType.normal),
+        ('standard', ProxyCardType.normal),
         ('min', ProxyCardType.compact),
-        ('oneline', ProxyCardType.oneline),
-        ('nonsense', ProxyCardType.standard),
+        ('compact', ProxyCardType.compact),
+        ('oneline', ProxyCardType.row),
+        ('row', ProxyCardType.row),
+        ('nonsense', ProxyCardType.normal),
       ]) {
         expect(
           ProxiesStyleProps.fromJson({'cardType': saved}).cardType,
           cardType,
+        );
+      }
+    });
+
+    test('reads the layouts saved under their former names', () {
+      for (final (saved, layout) in [
+        ('tight', ProxiesLayout.dense),
+        ('dense', ProxiesLayout.dense),
+        ('loose', ProxiesLayout.spacious),
+        ('spacious', ProxiesLayout.spacious),
+        ('standard', ProxiesLayout.standard),
+        ('nonsense', ProxiesLayout.standard),
+      ]) {
+        expect(
+          ProxiesStyleProps.fromJson({'layout': saved}).layout,
+          layout,
         );
       }
     });

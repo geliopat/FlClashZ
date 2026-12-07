@@ -201,6 +201,8 @@
   "profileDetails": "詳細",
   "exclude": "最近のタスクから隠す",
   "compact": "コンパクト",
+  "cardNormal": "標準",
+  "cardRow": "1行",
   "oneline": "1行",
   "tab": "タブ",
   "list": "リスト",

@@ -910,7 +910,7 @@ final class ManagedSettingsProvider
   }
 }
 
-String _$managedSettingsHash() => r'd02135e4338443f4bcf446eeee0949500f70fa35';
+String _$managedSettingsHash() => r'e2fc8cfe6c822074da772c886c03768f7fc26c64';
 
 @ProviderFor(settingOwned)
 final settingOwnedProvider = SettingOwnedFamily._();
@@ -2042,7 +2042,7 @@ final class CurrentGroupsStateProvider
 }
 
 String _$currentGroupsStateHash() =>
-    r'b334885e3b790e3c5f70bf05addff9d98cb93178';
+    r'341ef9e2e4a9e423aca0d0a4b5bbd40f5573f9ce';
 
 @ProviderFor(proxyState)
 final proxyStateProvider = ProxyStateProvider._();
@@ -2974,7 +2974,7 @@ final class RealSelectedProxyStateProvider
 }
 
 String _$realSelectedProxyStateHash() =>
-    r'42fa131419f0a26e30c4f5269bf020893b7f828c';
+    r'b77c746962c6e32432a716ea601193df303015da';
 
 final class RealSelectedProxyStateFamily extends $Family
     with $FunctionalFamilyOverride<SelectedProxyState, String> {
@@ -3507,7 +3507,7 @@ final class OverlayTopOffsetProvider
   }
 }
 
-String _$overlayTopOffsetHash() => r'44c3b3c9f8f3af5e10ba91e0f2514f52f3c6ddac';
+String _$overlayTopOffsetHash() => r'bc292c6cc70e564d0839d8635f61411167aab1d3';
 
 @ProviderFor(profilesState)
 final profilesStateProvider = ProfilesStateProvider._();
@@ -4111,7 +4111,7 @@ final class ProviderModeProvider extends $FunctionalProvider<bool, bool, bool>
   }
 }
 
-String _$providerModeHash() => r'159f339d1640a30ac2e86a482d43cfa1fd00aa3b';
+String _$providerModeHash() => r'44e2fd488062a0982adf410a8b68e0d3ac0d635d';
 
 /// The outbound modes the current panel leaves on offer.
 
@@ -4483,7 +4483,7 @@ final class SetupStateProvider
   }
 }
 
-String _$setupStateHash() => r'437233498b1e79e20855a76c532192da1593b2ae';
+String _$setupStateHash() => r'666ba396c35ff70cadcf4db848626a772c7ae361';
 
 final class SetupStateFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<SetupState>, int?> {

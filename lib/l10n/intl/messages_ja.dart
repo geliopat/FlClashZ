@@ -85,435 +85,160 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m29(label, message) => "${label}：${message}";
 
-  static String m30(name) => "${name} はすでに最新です";
+  static String m30(count) => "アクティブなドライバ: ${count} ・ FlClashZ の所属は未確認";
 
-  static String m31(name) => "${name} を更新しました";
+  static String m31(count) => "最新 ${count} 件まで。ディスクのアーカイブは変わりません。";
 
-  static String m32(count) => "${count} 個";
+  static String m32(count) => "過去 ${count} 日間";
 
-  static String m33(count) => "${count} 件タイムアウト";
+  static String m33(name) => "${name} はすでに最新です";
 
-  static String m34(action) => "「${action}」で使用中です。保存するとこちらに移動します。";
+  static String m34(name) => "${name} を更新しました";
 
-  static String m35(modifiers) => "${modifiers} のいずれかを含めてください";
+  static String m35(count) => "${count} 個";
 
-  static String m36(count) => "${count} 時間前";
+  static String m36(count) => "${count} 件タイムアウト";
 
-  static String m37(count) => "${count} 時間前";
+  static String m37(action) => "「${action}」で使用中です。保存するとこちらに移動します。";
 
-  static String m38(target) => "${target} は無効なポリシーです";
+  static String m38(modifiers) => "${modifiers} のいずれかを含めてください";
 
-  static String m39(proxyName) => "${proxyName} は無効なプロキシです";
+  static String m39(count) => "${count} 時間前";
 
-  static String m40(providerName) => "${providerName} は無効なプロキシプロバイダーです";
+  static String m40(count) => "${count} 時間前";
 
-  static String m41(ruleSet) => "${ruleSet} は無効なルールセットです";
+  static String m41(target) => "${target} は無効なポリシーです";
 
-  static String m42(subRule) => "${subRule} は無効な SUB_RULE です";
+  static String m42(proxyName) => "${proxyName} は無効なプロキシです";
 
-  static String m43(count) => "${count} 件";
+  static String m43(providerName) => "${providerName} は無効なプロキシプロバイダーです";
 
-  static String m44(line, message) => "${line}行目：${message}";
+  static String m44(ruleSet) => "${ruleSet} は無効なルールセットです";
 
-  static String m45(appName) =>
+  static String m45(subRule) => "${subRule} は無効な SUB_RULE です";
+
+  static String m46(count) => "${count} 件";
+
+  static String m47(line, message) => "${line}行目：${message}";
+
+  static String m48(appName) =>
       "1. システム設定 > プライバシーとセキュリティ を開く\n2. 位置情報サービス を選択\n3. リストで ${appName} を見つけてチェックを入れる\n\n設定が完了したらアプリに戻ると、通常どおり使用できます。ご協力ありがとうございます。";
 
-  static String m46(label, max) => "${label}は最大${max}文字です";
+  static String m49(label, max) => "${label}は最大${max}文字です";
 
-  static String m47(size) => "${size} を解放しました";
+  static String m50(size) => "${size} を解放しました";
 
-  static String m48(count) => "${count} 分前";
+  static String m51(count) => "${count} 分前";
 
-  static String m49(count) => "${count} 分前";
+  static String m52(count) => "${count} 分前";
 
-  static String m50(count) => "${count} か月前";
+  static String m53(count) => "${count} か月前";
 
-  static String m51(count) => "${count} か月前";
+  static String m54(count) => "${count} か月前";
 
-  static String m52(code) =>
+  static String m55(code) =>
       "サーバーがアクセスを拒否しました（HTTP ${code}）。リンクの期限切れか、認証情報が誤っている可能性があります";
 
-  static String m53(code) => "サーバーがリクエストを拒否しました（HTTP ${code}）";
+  static String m56(code) => "サーバーがリクエストを拒否しました（HTTP ${code}）";
 
-  static String m54(code) =>
+  static String m57(code) =>
       "このアドレスには何も見つかりませんでした（HTTP ${code}）。URL が正しいか確認してください";
 
-  static String m55(detail) => "ネットワークリクエストに失敗しました：${detail}";
+  static String m58(detail) => "ネットワークリクエストに失敗しました：${detail}";
 
-  static String m56(code) => "サーバーで問題が発生しました（HTTP ${code}）。しばらくしてから再試行してください";
+  static String m59(code) => "サーバーで問題が発生しました（HTTP ${code}）。しばらくしてから再試行してください";
 
-  static String m57(label) => "${label}はまだありません";
+  static String m60(label) => "${label}はまだありません";
 
-  static String m58(label, min, max) => "${label}は${min}から${max}の範囲で指定してください";
+  static String m61(label, min, max) => "${label}は${min}から${max}の範囲で指定してください";
 
-  static String m59(label) => "${label}は数値である必要があります";
+  static String m62(label) => "${label}は数値である必要があります";
 
-  static String m60(label) => "${label} は 1024〜49151 の範囲で指定してください";
+  static String m63(label) => "${label} は 1024〜49151 の範囲で指定してください";
 
-  static String m61(port) => "ポート ${port}";
+  static String m64(port) => "ポート ${port}";
 
-  static String m62(name) => "プロファイル ${name} を追加しました";
+  static String m65(name) => "プロファイル ${name} を追加しました";
 
-  static String m63(days) => "${days} 日";
+  static String m66(days) => "${days} 日";
 
-  static String m64(hours) => "${hours} 時間";
+  static String m67(hours) => "${hours} 時間";
 
-  static String m65(total) => "残り / ${total}";
+  static String m68(total) => "残り / ${total}";
 
-  static String m66(minutes) => "${minutes} 分";
+  static String m69(minutes) => "${minutes} 分";
 
-  static String m67(date) => "${date} まで";
+  static String m70(date) => "${date} まで";
 
-  static String m68(label, profiles) =>
+  static String m71(label, profiles) =>
       "${label} は ${profiles} でまだ使用されており、削除するとそれらが正常に動作しなくなります。削除してもよろしいですか？";
 
-  static String m69(count, label) =>
+  static String m72(count, label) =>
       "${Intl.plural(count, other: 'プロキシ ${label} 件')}";
 
-  static String m70(name, count) => "${name} など${count}件のプロキシ";
+  static String m73(name, count) => "${name} など${count}件のプロキシ";
 
-  static String m71(removed) =>
+  static String m74(removed) =>
       "次のプロキシが削除されます：${removed}。名前を変えた行は新しいプロキシとして扱われ、削除されたプロキシを参照するカスタムプロファイルでは見つからないと表示されます。適用しますか？";
 
-  static String m72(removed, added) =>
+  static String m75(removed, added) =>
       "次のプロキシが削除されます：${removed}。次のプロキシが追加されます：${added}。名前を変えた行は新しいプロキシとして扱われ、削除されたプロキシを参照するカスタムプロファイルでは見つからないと表示されます。適用しますか？";
 
-  static String m73(name) => "${name} は MATCH の宛先です。オフや削除の前に別の宛先を選んでください";
+  static String m76(name) => "${name} は MATCH の宛先です。オフや削除の前に別の宛先を選んでください";
 
-  static String m74(name) => "${name} は追加したルールの宛先です。オフや削除の前にルールの宛先を変えてください";
+  static String m77(name) => "${name} は追加したルールの宛先です。オフや削除の前にルールの宛先を変えてください";
 
-  static String m75(name) => "このプロファイルに ${name} がありません";
+  static String m78(name) => "このプロファイルに ${name} がありません";
 
-  static String m76(name) => "${name} はこのプロファイルで既に使われている名前です";
+  static String m79(name) => "${name} はこのプロファイルで既に使われている名前です";
 
-  static String m77(name) => "${name} はプロバイダーからノードを取得しており、チェーンはまだ対応していません";
+  static String m80(name) => "${name} はプロバイダーからノードを取得しており、チェーンはまだ対応していません";
 
-  static String m78(name) => "${name} には direct など、他のホップ経由で接続できないプロキシがあります";
+  static String m81(name) => "${name} には direct など、他のホップ経由で接続できないプロキシがあります";
 
-  static String m79(name) => "${name} のフィルターには、このアプリがまだ読めない構文が使われています";
+  static String m82(name) => "${name} のフィルターには、このアプリがまだ読めない構文が使われています";
 
-  static String m80(label) =>
+  static String m83(label) =>
       "${label} はこのプロファイルのルール、プロキシグループ、ダイヤラープロキシ、DNS または NTP からまだ参照されており、削除するとそれらの参照は無効になります。削除してもよろしいですか？";
 
-  static String m81(count, label) =>
+  static String m84(count, label) =>
       "${Intl.plural(count, other: 'プロキシグループ ${label} 件')}";
 
-  static String m82(count, label) =>
+  static String m85(count, label) =>
       "${Intl.plural(count, other: 'ルール ${label} 件')}";
 
-  static String m83(appName) => "${appName}（セーフモード）";
+  static String m86(appName) => "${appName}（セーフモード）";
 
-  static String m84(count) => "${count} 秒";
+  static String m87(count) => "${count} 秒";
 
-  static String m85(count) => "${count} 件が有効";
+  static String m88(count) => "${count} 件が有効";
 
-  static String m86(count) => "${count} 件に問題";
+  static String m89(count) => "${count} 件に問題";
 
-  static String m87(count) => "設定 ${count} 件";
+  static String m90(count) => "設定 ${count} 件";
 
-  static String m88(link) => "${link} からプロキシを読み取れませんでした";
+  static String m91(link) => "${link} からプロキシを読み取れませんでした";
 
-  static String m89(label) => "${label}は1項目のみ指定できます";
+  static String m92(label) => "${label}は1項目のみ指定できます";
 
-  static String m90(days) => "サブスクリプションはあと ${days} 日で終了します";
+  static String m93(days) => "サブスクリプションはあと ${days} 日で終了します";
 
-  static String m91(value) => "ピーク ${value}";
+  static String m94(value) => "ピーク ${value}";
 
-  static String m92(value) => "累計 ${value}";
+  static String m95(value) => "累計 ${value}";
 
-  static String m93(transport) => "${transport} リクエストヘッダー";
+  static String m96(transport) => "${transport} リクエストヘッダー";
 
-  static String m94(label) => "${label}はURLである必要があります";
+  static String m97(label) => "${label}はURLである必要があります";
 
-  static String m95(appName) => "${appName} の VPN 接続が許可されませんでした";
+  static String m98(appName) => "${appName} の VPN 接続が許可されませんでした";
 
-  static String m96(count) => "${count} 年前";
+  static String m99(count) => "${count} 年前";
 
-  static String m97(count) => "${count} 年前";
-
-
-  static String m98(count) => "最新 ${count} 件まで。ディスクのアーカイブは変わりません。";
-  static String m99(count) => "過去 ${count} 日間";
-
-  static String m100(count) => "アクティブなドライバ: ${count} ・ FlClashZ の所属は未確認";
-
-
+  static String m100(count) => "${count} 年前";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
-    "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage("オリジナルのジオデータファイル"),
-    "forkGeoPendingRestart": MessageLookupByLibrary.simpleMessage("コアの再起動後に適用"),
-    "forkProfileResourcesUnavailable": MessageLookupByLibrary.simpleMessage("プロファイルの適用後にリソースを利用できます"),
-    "forkSpeedTest": MessageLookupByLibrary.simpleMessage("速度を測定"),
-    "forkSpeedTestAll": MessageLookupByLibrary.simpleMessage("全ノードの速度を測定"),
-    "forkSpeedTestUrl": MessageLookupByLibrary.simpleMessage("速度測定サービス"),
-    "forkDirectYandex": MessageLookupByLibrary.simpleMessage("DIRECT は常に Yandex Internetometer を使用"),
-    "forkSpeedDownloadUrl": MessageLookupByLibrary.simpleMessage("ダウンロード URL (GET)"),
-    "forkSpeedUploadUrl": MessageLookupByLibrary.simpleMessage("アップロード URL (POST)"),
-    "forkSpeedMbps": MessageLookupByLibrary.simpleMessage("Mbps"),
-    "forkSpeedFailed": MessageLookupByLibrary.simpleMessage("測定失敗"),
-    "forkVeryFast": MessageLookupByLibrary.simpleMessage("非常に高速"),
-    "forkFast": MessageLookupByLibrary.simpleMessage("高速"),
-    "forkFull": MessageLookupByLibrary.simpleMessage("完全"),
-    "forkVeryFastDesc": MessageLookupByLibrary.simpleMessage("YouTube 予備選考、最大5候補、6/6で終了"),
-    "forkFastDesc": MessageLookupByLibrary.simpleMessage("YouTube 予備選考、最大5候補、2回の確認"),
-    "forkFullDesc": MessageLookupByLibrary.simpleMessage("全ストラテジーを各2回完全テスト"),
-    "forkTrialError": MessageLookupByLibrary.simpleMessage("起動またはテストエラー"),
-    "forkSuccess": MessageLookupByLibrary.simpleMessage("成功"),
-    "forkScreenFailed": MessageLookupByLibrary.simpleMessage("予備選考失敗"),
-    "forkScreenOnly": MessageLookupByLibrary.simpleMessage("予備選考のみ"),
-    "forkPartialSuccess": MessageLookupByLibrary.simpleMessage("部分的に成功"),
-    "forkTestFailed": MessageLookupByLibrary.simpleMessage("テスト失敗"),
-    "forkDegraded": MessageLookupByLibrary.simpleMessage("制限あり / 高遅延"),
-    "forkNoConnection": MessageLookupByLibrary.simpleMessage("接続なし"),
-    "forkUnconfirmed": MessageLookupByLibrary.simpleMessage("未確認"),
-    "forkNoResponse": MessageLookupByLibrary.simpleMessage("サーバーからの応答なし"),
-    "forkHighLatency": MessageLookupByLibrary.simpleMessage("高遅延"),
-    "forkReachable": MessageLookupByLibrary.simpleMessage("接続可能"),
-    "forkCoreUnavailable": MessageLookupByLibrary.simpleMessage("Mihomo コアを利用できません"),
-    "forkNoCoreResponse": MessageLookupByLibrary.simpleMessage("コアの応答なし"),
-    "forkNoVerifiedResult": MessageLookupByLibrary.simpleMessage("確認済み結果なし"),
-    "forkActiveStrategy": MessageLookupByLibrary.simpleMessage("実行中のストラテジー"),
-    "forkSelectedStrategy": MessageLookupByLibrary.simpleMessage("選択中のストラテジー"),
-    "forkUndefined": MessageLookupByLibrary.simpleMessage("未確定"),
-    "forkNotSelected": MessageLookupByLibrary.simpleMessage("未選択"),
-    "forkHttpsLatency": MessageLookupByLibrary.simpleMessage("ネットワーク遅延 · HTTPS"),
-    "forkChooseStrategy": MessageLookupByLibrary.simpleMessage("Zapret ストラテジーを選択"),
-    "forkChecking": MessageLookupByLibrary.simpleMessage("確認中"),
-    "forkSlow": MessageLookupByLibrary.simpleMessage("低速"),
-    "forkNoReply": MessageLookupByLibrary.simpleMessage("応答なし"),
-    "forkUseCache": MessageLookupByLibrary.simpleMessage("キャッシュまたは同梱リストを使用中"),
-    "forkFallbackDownloaded": MessageLookupByLibrary.simpleMessage("予備ソースから取得済み"),
-    "forkRetryInterval": MessageLookupByLibrary.simpleMessage("15分ごとに自動再試行"),
-    "forkNoUpdate": MessageLookupByLibrary.simpleMessage("未更新"),
-    "forkDailyOff": MessageLookupByLibrary.simpleMessage("毎日、既定では無効"),
-    "forkRealDirect": MessageLookupByLibrary.simpleMessage("DIRECT 経由の実際の動画ストリーム"),
-    "forkExcludeAuto": MessageLookupByLibrary.simpleMessage("自動追加しない"),
-    "forkAllApplied": MessageLookupByLibrary.simpleMessage("Mihomo に適用された全エントリ"),
-    "forkConflict": MessageLookupByLibrary.simpleMessage("競合"),
-    "forkConflicts": MessageLookupByLibrary.simpleMessage("競合数"),
-    "forkSourceMatches": MessageLookupByLibrary.simpleMessage("一致するソース"),
-    "forkNextZapretStart": MessageLookupByLibrary.simpleMessage("次回の Zapret 起動時に適用"),
-    "forkEngineDebugTip": MessageLookupByLibrary.simpleMessage("デバッグでは winws/winws2 の生出力を表示します。"),
-    "forkHttpsInterval": MessageLookupByLibrary.simpleMessage("Zapret HTTPS 確認間隔"),
-    "forkCoreRecovery": MessageLookupByLibrary.simpleMessage("クラッシュ後にコアを復元"),
-    "forkSelectedPingInterval": MessageLookupByLibrary.simpleMessage("選択済みサーバーの確認間隔"),
-    "forkOtherPingInterval": MessageLookupByLibrary.simpleMessage("その他のサーバーの確認間隔"),
-    "forkDisabled": MessageLookupByLibrary.simpleMessage("無効"),
-    "forkLogFooter": MessageLookupByLibrary.simpleMessage("直近500件。アプリ実行中にローカルアーカイブを収集します。"),
-    "forkNoTodayLogs": MessageLookupByLibrary.simpleMessage("本日の保存済みログなし"),
-    "forkExportLogsFailed": MessageLookupByLibrary.simpleMessage("ログをエクスポートできませんでした"),
-    "forkTunNotRequested": MessageLookupByLibrary.simpleMessage("未要求 / VPN オフ"),
-    "forkTunFailure": MessageLookupByLibrary.simpleMessage("コアが TUN エラーを報告"),
-    "forkTunNoFailure": MessageLookupByLibrary.simpleMessage("コアから TUN エラー報告なし（通信テストではありません）"),
-    "forkDriverNotFound": MessageLookupByLibrary.simpleMessage("実行中のサービスにドライバーが見つかりません"),
-    "forkLatestDirect": MessageLookupByLibrary.simpleMessage("直近の DIRECT 結果。WinDivert の捕捉を証明するものではありません"),
-    "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage("WinDivert フィルター"),
-    "forkTrafficLists": MessageLookupByLibrary.simpleMessage("トラフィック処理リスト"),
-    "forkTuneModesHint": MessageLookupByLibrary.simpleMessage("最速、高速、または完全 · Mihomo DIRECT"),
-    "forkFallbackHint": MessageLookupByLibrary.simpleMessage("3 回の確認失敗、確認済み候補のみ、失敗時はロールバック"),
-    "forkNoFinalists": MessageLookupByLibrary.simpleMessage("正のスコアを得た最終候補はありません。予備選考は別に表示されます。"),
-    "forkLiveTopFive": MessageLookupByLibrary.simpleMessage("上位 5 件が強調表示され、順位が付けられます。確認済みの戦略を適用できます。"),
-    "forkHistoryTopFive": MessageLookupByLibrary.simpleMessage("上位 5 件が強調表示され、順位が付けられます。履歴は読み取り専用です。"),
-    "forkScoringHint": MessageLookupByLibrary.simpleMessage("スコア：動作 = 2、制限あり = 1、応答なし = 0。完全テスト：0–6、予備選考：YouTube のみ、0–2。GoogleVideo は追加項目です。Discord Voice API は音声 UDP をテストしません。"),
-    "forkScreeningHint": MessageLookupByLibrary.simpleMessage("Discord と GoogleVideo はテストされていません。"),
-    "forkModeRestartHint": MessageLookupByLibrary.simpleMessage("Zapret の実行中は、再起動によってモードがすぐに適用されます。"),
-    "forkAverage": MessageLookupByLibrary.simpleMessage("平均"),
-    "forkEmptySourceFile": MessageLookupByLibrary.simpleMessage("取得元が空または短すぎるファイルを返しました"),
-    "forkSourceNoEntries": MessageLookupByLibrary.simpleMessage("更新を拒否しました：取得元に項目がありません"),
-    "forkKeepEmptyTemplate": MessageLookupByLibrary.simpleMessage("空のテンプレートのため、ローカルファイルを保持しました"),
-    "forkListSizeLimit": MessageLookupByLibrary.simpleMessage("更新ファイルが 2 MiB の上限を超えています"),
-    "forkConcurrentEdit": MessageLookupByLibrary.simpleMessage("ダウンロード中にファイルが変更されたため、同時編集を保持するため更新を停止しました"),
-    "forkFilesUpdated": MessageLookupByLibrary.simpleMessage("更新したファイル数"),
-    "forkUserFilesKept": MessageLookupByLibrary.simpleMessage("ユーザーファイル (*-user.txt) は上書きされていません。"),
-    "forkRollbackConcurrent": MessageLookupByLibrary.simpleMessage("同時編集を検出したため、編集を保持するため自動ロールバックを省略しました"),
-    "forkWriteVerificationFailed": MessageLookupByLibrary.simpleMessage("書き込み結果を確認できませんでした"),
-    "forkRollbackUnconfirmed": MessageLookupByLibrary.simpleMessage("結果を確認または完全にロールバックできませんでした"),
-    "forkRollbackRestored": MessageLookupByLibrary.simpleMessage("更新が完了しませんでした。変更されたファイルは .bak から自動復元されました。"),
-    "forkReinstallHelperQuestion": MessageLookupByLibrary.simpleMessage("Helper サービスを再インストールしますか？"),
-    "forkReinstallHelperHint": MessageLookupByLibrary.simpleMessage("現在の FlClashZ フォルダーの版でサービスを置き換えます。再インストール中は Helper が Mihomo Core と Zapret を停止するため、VPN とバイパスが一時中断されます。更新後に再起動してください。再インストール後に FlClashZ フォルダーを移動または削除しないでください。"),
-    "forkHelperReinstalled": MessageLookupByLibrary.simpleMessage("Helper サービスを再インストールしました。Zapret2 カタログを読み込みました。"),
-    "forkWatchdogHint": MessageLookupByLibrary.simpleMessage("Helper がプロセスを復旧します（最大 3 回）"),
-    "autoRestartMihomo": MessageLookupByLibrary.simpleMessage("Mihomo の自動再起動"),
-    "autoRestartZapret": MessageLookupByLibrary.simpleMessage("Zapret の自動再起動"),
-    "forkStartWithMihomo": MessageLookupByLibrary.simpleMessage("Mihomo と同時に Zapret を起動"),
-    "forkStopWithMihomo": MessageLookupByLibrary.simpleMessage("Mihomo の停止時に Zapret も停止します"),
-    "forkReinstallHelperDesc": MessageLookupByLibrary.simpleMessage("現在の FlClashZ フォルダーから Mihomo と Zapret の共通サービスを更新"),
-    "forkAutomaticFromProfile": MessageLookupByLibrary.simpleMessage("プロファイルから自動取得"),
-    "forkProtectionHint": MessageLookupByLibrary.simpleMessage("hosts、proxies、DNS、fake-ip、route-exclude-address。リストは個別に生成され、プロファイル設定は変更されません。"),
-    "forkUpdateListsHint": MessageLookupByLibrary.simpleMessage("ローカル項目を保持して最新リストをダウンロード"),
-    "forkReloadListsHint": MessageLookupByLibrary.simpleMessage("ディスクからファイルを再読み込み"),
-    "forkListsFooter": MessageLookupByLibrary.simpleMessage("主要 4 リストを更新します。ユーザーファイル (*-user.txt) は保持されます。書き込み前に .bak を作成します。変更後に Zapret を再起動してください。youtube-bad-nodes.txt と list-auto.txt は更新されません。"),
-    "forkSmartHostsHint": MessageLookupByLibrary.simpleMessage("Mihomo Hosts を使用します。Windows の hosts と DNS 設定は変更されません。プロファイルと手動項目が優先されます。"),
-    "forkMalwHint": MessageLookupByLibrary.simpleMessage("IP ブロック対象サービス向け DNS + SNI プロキシ（ChatGPT、Spotify、Twitch など）"),
-    "forkGeoHideHint": MessageLookupByLibrary.simpleMessage("GeoHide Hosts：ブロックされたサービス向け IP とプロキシ"),
-    "forkYoutubeListHint": MessageLookupByLibrary.simpleMessage("Zapret2 GUI リストの問題のある CDN を 127.0.0.2 にリダイレクトします"),
-    "forkCdnFast": MessageLookupByLibrary.simpleMessage("高速"),
-    "forkCdnHint": MessageLookupByLibrary.simpleMessage("測定には署名付き動画 URL とノードあたり最大 3 MiB を使用します。不明な結果ではブロックしません。古い測定は自動的に期限切れになります。"),
-    "forkCdnProcessChanged": MessageLookupByLibrary.simpleMessage("確認中に戦略が変更されたため、結果を破棄しました"),
-    "forkCdnCheckBusy": MessageLookupByLibrary.simpleMessage("確認は既に実行中です"),
-    "forkCdnProbeBusy": MessageLookupByLibrary.simpleMessage("空きスロットがないか、タイムアウトしました"),
-    "forkDirectUnconfirmed": MessageLookupByLibrary.simpleMessage("DIRECT 経路を確認できませんでした"),
-    "forkCdnWatchHttp": MessageLookupByLibrary.simpleMessage("YouTube ページエラー"),
-    "forkCdnNoStreamUrls": MessageLookupByLibrary.simpleMessage("YouTube が直接動画 URL を返しませんでした"),
-    "forkCdnStreamUrls": MessageLookupByLibrary.simpleMessage("動画 URL を取得しました"),
-    "forkCdnLocalMapping": MessageLookupByLibrary.simpleMessage("ノードは既にローカルアドレスに割り当てられています"),
-    "forkCdnRedirectRejected": MessageLookupByLibrary.simpleMessage("CDN リダイレクトを拒否しました"),
-    "forkCdnStreamHttp": MessageLookupByLibrary.simpleMessage("CDN 応答エラー"),
-    "forkCdnNotMedia": MessageLookupByLibrary.simpleMessage("CDN がメディアを返しませんでした"),
-    "forkCdnInsufficientSample": MessageLookupByLibrary.simpleMessage("測定データが不足しています"),
-    "forkCdnBudgetExhausted": MessageLookupByLibrary.simpleMessage("全体の確認時間が終了しました"),
-    "forkCdnNoMeasurements": MessageLookupByLibrary.simpleMessage("信頼できる測定結果がありません。リストは変更されていません"),
-    "forkCdnMeasured": MessageLookupByLibrary.simpleMessage("測定済み"),
-    "forkControlRun": MessageLookupByLibrary.simpleMessage("検証"),
-    "forkTuneRequirements": MessageLookupByLibrary.simpleMessage("接続済みの Mihomo コアと戦略カタログが必要です。"),
-    "forkPreparing": MessageLookupByLibrary.simpleMessage("準備中"),
-    "forkEngineChanged": MessageLookupByLibrary.simpleMessage("確認中にエンジンが停止したか PID が変わりました"),
-    "forkEngineExited": MessageLookupByLibrary.simpleMessage("確認中にエンジンが終了しました"),
-    "forkTuneInterrupted": MessageLookupByLibrary.simpleMessage("テストを中断しました。以前の結果は保持されています"),
-    "forkTuneEarlyStop": MessageLookupByLibrary.simpleMessage("6/6 を達成したため、テストを早期終了しました"),
-    "forkHistorySaveFailed": MessageLookupByLibrary.simpleMessage("自動選択の履歴を保存できませんでした"),
-    "forkTuneSaveFailed": MessageLookupByLibrary.simpleMessage("自動選択の結果を保存できませんでした"),
-    "forkRestoreStateFailed": MessageLookupByLibrary.simpleMessage("元の状態を復元できませんでした"),
-    "forkAdditional": MessageLookupByLibrary.simpleMessage("追加"),
-    "forkLastError": MessageLookupByLibrary.simpleMessage("最後のエラー"),
-    "forkStrategyLaunchFailed": MessageLookupByLibrary.simpleMessage("戦略を起動できませんでした"),
-    "forkHelperBusy": MessageLookupByLibrary.simpleMessage("Zapret 操作中は Helper を利用できません。完了後に再試行してください"),
-    "forkCoreNotApplied": MessageLookupByLibrary.simpleMessage("Mihomo の設定がまだ適用されていません"),
-    "forkCoreProtectionMissing": MessageLookupByLibrary.simpleMessage("Zapret 保護用の確認済み Mihomo 設定がありません"),
-    "forkStopUnconfirmed": MessageLookupByLibrary.simpleMessage("Helper を利用できません：Zapret の停止を確認できません"),
-    "forkStopPending": MessageLookupByLibrary.simpleMessage("停止後も Zapret 操作が完了しませんでした"),
-    "forkStillRunning": MessageLookupByLibrary.simpleMessage("Zapret はまだ実行中です"),
-    "forkCoreBusy": MessageLookupByLibrary.simpleMessage("現在の Mihomo 操作が完了するまでお待ちください"),
-    "forkCoreRecoveryFailed": MessageLookupByLibrary.simpleMessage("Helper の確認または更新後に Mihomo を復旧できませんでした"),
-    "forkCoreRecoveredZapretStopped": MessageLookupByLibrary.simpleMessage("Mihomo は復旧しましたが Zapret は起動しませんでした"),
-    "forkHelperCheckedZapretStopped": MessageLookupByLibrary.simpleMessage("Helper を確認しましたが Zapret は起動しませんでした"),
-    "forkHelperCheckedStartCore": MessageLookupByLibrary.simpleMessage("Helper を確認しました。Zapret の前に Mihomo を起動してください"),
-    "forkLaunchUnavailable": MessageLookupByLibrary.simpleMessage("現在 Zapret を起動できません"),
-    "forkHelperUpdatedCatalogMissing": MessageLookupByLibrary.simpleMessage("Helper を更新しましたが Zapret2 カタログはまだ利用できません"),
-    "forkHelperUnavailableReinstall": MessageLookupByLibrary.simpleMessage("Helper を利用できません。クライアントを再起動しサービスのインストールを確認してください。"),
-    "forkInvalidGithubResponse": MessageLookupByLibrary.simpleMessage("無効な GitHub 応答"),
-    "forkInvalidSourceEntries": MessageLookupByLibrary.simpleMessage("取得元に有効な項目がありません"),
-    "forkPrimarySource": MessageLookupByLibrary.simpleMessage("メイン"),
-    "forkBackupSource": MessageLookupByLibrary.simpleMessage("予備"),
-    "forkCustomSourceValidation": MessageLookupByLibrary.simpleMessage("一意の名前と認証情報を含まない HTTPS URL が必要です"),
-    "forkHttpsOnly": MessageLookupByLibrary.simpleMessage("HTTPS の取得元のみ許可されます"),
-    "forkEmptyResponse": MessageLookupByLibrary.simpleMessage("空の応答"),
-    "forkInvalidRedirect": MessageLookupByLibrary.simpleMessage("無効なリダイレクト"),
-    "forkSourceTooLarge": MessageLookupByLibrary.simpleMessage("取得元が 10 MiB を超えています"),
-    "forkTooManyRedirects": MessageLookupByLibrary.simpleMessage("リダイレクトが多すぎます"),
-    "forkArchiveSaved": MessageLookupByLibrary.simpleMessage("アーカイブを保存しました"),
-    "forkExportServiceJournal": MessageLookupByLibrary.simpleMessage("サービスログをエクスポート"),
-    "forkJournalUnavailable": MessageLookupByLibrary.simpleMessage("サービスログを利用できません"),
-    "forkSaveDiagnosticReport": MessageLookupByLibrary.simpleMessage("診断レポートを保存"),
-    "forkReportSaveFailed": MessageLookupByLibrary.simpleMessage("レポートを保存できませんでした"),
-    "forkRestartAll": MessageLookupByLibrary.simpleMessage("すべて再起動"),
-    "forkRestartAllTip": MessageLookupByLibrary.simpleMessage("Helper を確認して Mihomo と Zapret を再起動しますか？以前の状態と連動起動設定に従って復元します。"),
-    "forkDiagnostics": MessageLookupByLibrary.simpleMessage("状態"),
-    "forkRunDiagnostics": MessageLookupByLibrary.simpleMessage("診断を実行"),
-    "forkCopyReport": MessageLookupByLibrary.simpleMessage("レポートをコピー"),
-    "forkResults": MessageLookupByLibrary.simpleMessage("結果"),
-    "forkCheckFailed": MessageLookupByLibrary.simpleMessage("確認に失敗しました"),
-    "forkPassed": MessageLookupByLibrary.simpleMessage("確認済み"),
-    "forkUnavailable": MessageLookupByLibrary.simpleMessage("利用不可"),
-    "forkRunning": MessageLookupByLibrary.simpleMessage("実行中"),
-    "forkStopped": MessageLookupByLibrary.simpleMessage("停止中"),
-    "forkStrategies": MessageLookupByLibrary.simpleMessage("ストラテジー"),
-    "forkComponentIntegrity": MessageLookupByLibrary.simpleMessage("コンポーネントの整合性 / WinDivert"),
-    "forkMissingDamaged": MessageLookupByLibrary.simpleMessage("欠落または破損"),
-    "forkSettingsJson": MessageLookupByLibrary.simpleMessage("設定 (JSON)"),
-    "forkSystemProxy": MessageLookupByLibrary.simpleMessage("システムプロキシ"),
-    "forkServiceJournal": MessageLookupByLibrary.simpleMessage("サービスログ"),
-    "forkNetworkChecks": MessageLookupByLibrary.simpleMessage("ネットワーク確認"),
-    "forkZapretLogs": MessageLookupByLibrary.simpleMessage("Zapret ログ"),
-    "forkHelperJournal": MessageLookupByLibrary.simpleMessage("Helper ログ"),
-    "forkFilter": MessageLookupByLibrary.simpleMessage("フィルター"),
-    "forkAllEvents": MessageLookupByLibrary.simpleMessage("すべてのイベント"),
-    "forkInfo": MessageLookupByLibrary.simpleMessage("情報"),
-    "forkErrors": MessageLookupByLibrary.simpleMessage("エラー"),
-    "forkStderr": MessageLookupByLibrary.simpleMessage("stderr 出力"),
-    "forkDebug": MessageLookupByLibrary.simpleMessage("デバッグ"),
-    "forkLogReadError": MessageLookupByLibrary.simpleMessage("ログの読み込みに失敗"),
-    "forkLocalLogs": MessageLookupByLibrary.simpleMessage("ローカルログ"),
-    "forkOpenZapretLogs": MessageLookupByLibrary.simpleMessage("Zapret ログフォルダーを開く"),
-    "forkExportTodayLogs": MessageLookupByLibrary.simpleMessage("本日のログをエクスポート (ZIP)"),
-    "forkSidebarSpeed": MessageLookupByLibrary.simpleMessage("速度"),
-    "forkSidebarSession": MessageLookupByLibrary.simpleMessage("セッション中"),
-    "forkSidebar24Hours": MessageLookupByLibrary.simpleMessage("過去24時間"),
-    "forkCrashHistory": MessageLookupByLibrary.simpleMessage("クラッシュと復旧の履歴"),
-    "forkEvents": MessageLookupByLibrary.simpleMessage("イベント"),
-    "forkNoEvents": MessageLookupByLibrary.simpleMessage("イベントなし"),
-    "forkAutoTuneOnFailureWithoutResults": MessageLookupByLibrary.simpleMessage("確認済みの結果がない場合に自動調整"),
-    "forkRetuneOnFailure": MessageLookupByLibrary.simpleMessage("失敗時に自動調整を再実行"),
-    "forkAutoTuneMode": MessageLookupByLibrary.simpleMessage("自動調整モード"),
-    "forkState": MessageLookupByLibrary.simpleMessage("状態"),
-    "forkStateZapret": MessageLookupByLibrary.simpleMessage("状態"),
-    "forkStarted": MessageLookupByLibrary.simpleMessage("起動済み"),
-    "forkStopZapret": MessageLookupByLibrary.simpleMessage("Zapret を停止"),
-    "forkStartZapret": MessageLookupByLibrary.simpleMessage("Zapret を起動"),
-    "forkRestartZapret": MessageLookupByLibrary.simpleMessage("Zapret を再起動"),
-    "forkStrategy": MessageLookupByLibrary.simpleMessage("ストラテジー"),
-    "forkSelectedMode": MessageLookupByLibrary.simpleMessage("選択中のモード"),
-    "forkEngineProcess": MessageLookupByLibrary.simpleMessage("エンジンとプロセス"),
-    "forkHelperError": MessageLookupByLibrary.simpleMessage("Helper エラー"),
-    "forkRefreshStatus": MessageLookupByLibrary.simpleMessage("状態を更新"),
-    "forkAutoTune": MessageLookupByLibrary.simpleMessage("ストラテジーの自動調整"),
-    "forkStartAutoTune": MessageLookupByLibrary.simpleMessage("自動調整を開始"),
-    "forkCancelTest": MessageLookupByLibrary.simpleMessage("テストを中止"),
-    "forkTestResult": MessageLookupByLibrary.simpleMessage("テスト結果"),
-    "forkAutoTuneHistory": MessageLookupByLibrary.simpleMessage("自動調整の履歴"),
-    "forkLastThirtyRuns": MessageLookupByLibrary.simpleMessage("直近30件の完了テスト"),
-    "forkAutoFallback": MessageLookupByLibrary.simpleMessage("予備ストラテジーへの自動切り替え"),
-    "forkCheckNow": MessageLookupByLibrary.simpleMessage("今すぐ確認"),
-    "forkEmptyHistory": MessageLookupByLibrary.simpleMessage("履歴はありません"),
-    "forkPreviousRun": MessageLookupByLibrary.simpleMessage("以前の保存済みテスト"),
-    "forkCompletedWithError": MessageLookupByLibrary.simpleMessage("エラーで終了"),
-    "forkApplyStrategy": MessageLookupByLibrary.simpleMessage("ストラテジーを適用しますか？"),
-    "forkTuneResults": MessageLookupByLibrary.simpleMessage("自動調整結果"),
-    "forkSmartHosts": MessageLookupByLibrary.simpleMessage("スマート Hosts"),
-    "forkManagement": MessageLookupByLibrary.simpleMessage("管理"),
-    "forkEnableSmartHosts": MessageLookupByLibrary.simpleMessage("スマート Hosts を有効化"),
-    "forkAutoUpdate": MessageLookupByLibrary.simpleMessage("自動更新"),
-    "forkUpdateInterval": MessageLookupByLibrary.simpleMessage("更新間隔"),
-    "forkUpdateNow": MessageLookupByLibrary.simpleMessage("今すぐ更新"),
-    "forkSources": MessageLookupByLibrary.simpleMessage("ソース"),
-    "forkAdBlock": MessageLookupByLibrary.simpleMessage("広告ブロック"),
-    "forkCustomHttpsSources": MessageLookupByLibrary.simpleMessage("カスタム HTTPS ソース"),
-    "forkYouTubeOptimization": MessageLookupByLibrary.simpleMessage("YouTube 最適化"),
-    "forkCommunityList": MessageLookupByLibrary.simpleMessage("コミュニティリストを使用"),
-    "forkSlowCdn": MessageLookupByLibrary.simpleMessage("測定済みの低速 CDN をブロック"),
-    "forkAutoCdn": MessageLookupByLibrary.simpleMessage("CDN 速度の自動確認"),
-    "forkSpeedThreshold": MessageLookupByLibrary.simpleMessage("速度のしきい値"),
-    "forkRetention": MessageLookupByLibrary.simpleMessage("測定結果の保持期間"),
-    "forkCheckCdn": MessageLookupByLibrary.simpleMessage("CDN 速度を確認"),
-    "forkResetMeasurements": MessageLookupByLibrary.simpleMessage("測定結果をリセット"),
-    "forkReceivedHosts": MessageLookupByLibrary.simpleMessage("取得した Hosts"),
-    "forkExclusions": MessageLookupByLibrary.simpleMessage("除外"),
-    "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage("自動エントリを表示"),
-    "forkViewAppliedHosts": MessageLookupByLibrary.simpleMessage("適用済み Hosts を表示"),
-    "forkAppliedHosts": MessageLookupByLibrary.simpleMessage("適用済み Hosts"),
-    "forkOnlyConflicts": MessageLookupByLibrary.simpleMessage("競合のみ"),
-    "forkUnknownSource": MessageLookupByLibrary.simpleMessage("ソース未確認"),
-    "forkManualHosts": MessageLookupByLibrary.simpleMessage("手動 Hosts"),
-    "forkProfileScript": MessageLookupByLibrary.simpleMessage("プロファイル / スクリプト"),
-    "forkHelperService": MessageLookupByLibrary.simpleMessage("Helper サービス"),
-    "forkReinstallHelper": MessageLookupByLibrary.simpleMessage("Helper を再インストール"),
-    "forkMihomoProtection": MessageLookupByLibrary.simpleMessage("Mihomo 接続の保護"),
-    "forkExcludedIps": MessageLookupByLibrary.simpleMessage("除外 IP とサブネット"),
-    "forkExcludedDomains": MessageLookupByLibrary.simpleMessage("除外ドメイン"),
-    "forkRefreshExclusions": MessageLookupByLibrary.simpleMessage("除外を更新"),
-    "forkZapretLists": MessageLookupByLibrary.simpleMessage("Zapret リスト"),
-    "forkListFile": MessageLookupByLibrary.simpleMessage("リストファイル"),
-    "forkEditList": MessageLookupByLibrary.simpleMessage("リストを編集"),
-    "forkUpdateLists": MessageLookupByLibrary.simpleMessage("リストを更新"),
-    "forkReloadLists": MessageLookupByLibrary.simpleMessage("リストを再読み込み"),
-    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage("エンジンの詳細出力"),
-    "forkResetSettings": MessageLookupByLibrary.simpleMessage("設定をリセット"),
-    "forkMode": MessageLookupByLibrary.simpleMessage("モード"),
-    "forkProcessingMode": MessageLookupByLibrary.simpleMessage("処理モード"),
-    "forkZapretStrategies": MessageLookupByLibrary.simpleMessage("Zapret ストラテジー"),
-    "forkCatalogUnavailable": MessageLookupByLibrary.simpleMessage("ストラテジーカタログを利用できません"),
-    "forkSaveSettingsFailed": MessageLookupByLibrary.simpleMessage("設定を保存できませんでした"),
     "about": MessageLookupByLibrary.simpleMessage("アプリについて"),
     "aboutCoreSha256": MessageLookupByLibrary.simpleMessage("コアの SHA256"),
     "accessControl": MessageLookupByLibrary.simpleMessage("アクセス制御"),
@@ -608,6 +333,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "autoInclude": MessageLookupByLibrary.simpleMessage("自動で含める"),
     "autoLaunch": MessageLookupByLibrary.simpleMessage("自動起動"),
+    "autoRestartMihomo": MessageLookupByLibrary.simpleMessage("Mihomo の自動再起動"),
+    "autoRestartZapret": MessageLookupByLibrary.simpleMessage("Zapret の自動再起動"),
     "autoRun": MessageLookupByLibrary.simpleMessage("自動実行"),
     "autoRunDesc": MessageLookupByLibrary.simpleMessage(
       "自動実行はアプリを開いたときにプロキシを開始します。",
@@ -666,6 +393,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "cancel": MessageLookupByLibrary.simpleMessage("キャンセル"),
     "cancelSelectAll": MessageLookupByLibrary.simpleMessage("すべて選択解除"),
     "cannotSave": MessageLookupByLibrary.simpleMessage("保存できません"),
+    "cardNormal": MessageLookupByLibrary.simpleMessage("標準"),
+    "cardRow": MessageLookupByLibrary.simpleMessage("1行"),
     "changeProxyFailedTip": MessageLookupByLibrary.simpleMessage(
       "プロキシの切り替えに失敗したため、前回の選択に戻しました",
     ),
@@ -857,7 +586,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
       "本アプリには、組み込みの分析システム、テレメトリ、広告モジュール、開発者へのクラッシュレポートの自動送信機能は含まれていません。\n\nサブスクリプション URL、設定の内容、サーバー、閲覧サイト、接続、通信量に関する情報およびログは、本アプリの開発者によって収集されません。",
     ),
-    "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage("プライバシーとデータ"),
+    "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage(
+      "プライバシーとデータ",
+    ),
     "disclaimerResponsibilityContent": MessageLookupByLibrary.simpleMessage(
       "お住まいの国で本アプリの利用が合法かどうかはご自身で判断し、その利用についてはご自身が責任を負います。\n\n本アプリは「現状のまま」提供され、いかなる保証もありません。開発者は、利用または利用不能による損害、ならびに第三者のサブスクリプション、設定、リンクについて責任を負いません。",
     ),
@@ -986,15 +717,714 @@ class MessageLookup extends MessageLookupByLibrary {
     "forceRestartCoreTip": MessageLookupByLibrary.simpleMessage(
       "コアを強制再起動してもよろしいですか？",
     ),
+    "forkAccentBlendNote": MessageLookupByLibrary.simpleMessage(
+      "テーマのアクセント色がマテリアルの背景にどれだけ混ざるかを制御します。",
+    ),
+    "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage(
+      "アクセント色の強度",
+    ),
+    "forkActiveStrategy": MessageLookupByLibrary.simpleMessage("実行中のストラテジー"),
+    "forkAdBlock": MessageLookupByLibrary.simpleMessage("広告ブロック"),
+    "forkAdditional": MessageLookupByLibrary.simpleMessage("追加"),
+    "forkAdditionalCoreSettings": MessageLookupByLibrary.simpleMessage(
+      "コア追加パラメータ",
+    ),
+    "forkAllApplied": MessageLookupByLibrary.simpleMessage(
+      "Mihomo に適用された全エントリ",
+    ),
+    "forkAllEvents": MessageLookupByLibrary.simpleMessage("すべてのイベント"),
+    "forkAppliedConfiguration": MessageLookupByLibrary.simpleMessage("適用済みの設定"),
+    "forkAppliedHosts": MessageLookupByLibrary.simpleMessage("適用済み Hosts"),
+    "forkApplyStrategy": MessageLookupByLibrary.simpleMessage("ストラテジーを適用しますか？"),
+    "forkArchiveSaved": MessageLookupByLibrary.simpleMessage("アーカイブを保存しました"),
     "forkAuthor": MessageLookupByLibrary.simpleMessage("フォーク作者"),
+    "forkAutoCdn": MessageLookupByLibrary.simpleMessage("CDN 速度の自動確認"),
+    "forkAutoFallback": MessageLookupByLibrary.simpleMessage(
+      "予備ストラテジーへの自動切り替え",
+    ),
+    "forkAutoTune": MessageLookupByLibrary.simpleMessage("ストラテジーの自動調整"),
+    "forkAutoTuneHistory": MessageLookupByLibrary.simpleMessage("自動調整の履歴"),
+    "forkAutoTuneMode": MessageLookupByLibrary.simpleMessage("自動調整モード"),
+    "forkAutoTuneOnFailureWithoutResults": MessageLookupByLibrary.simpleMessage(
+      "確認済みの結果がない場合に自動調整",
+    ),
+    "forkAutoUpdate": MessageLookupByLibrary.simpleMessage("自動更新"),
+    "forkAutomaticFromProfile": MessageLookupByLibrary.simpleMessage(
+      "プロファイルから自動取得",
+    ),
+    "forkAverage": MessageLookupByLibrary.simpleMessage("平均"),
+    "forkBackupSource": MessageLookupByLibrary.simpleMessage("予備"),
+    "forkBindAddress": MessageLookupByLibrary.simpleMessage("リッスンアドレス"),
+    "forkBindAddressDesc": MessageLookupByLibrary.simpleMessage(
+      "ローカルリッスンがバインドするアドレス",
+    ),
+    "forkBlur": MessageLookupByLibrary.simpleMessage("ぼかし"),
+    "forkButtonMaterial": MessageLookupByLibrary.simpleMessage("ボタンのマテリアル"),
+    "forkCancelTest": MessageLookupByLibrary.simpleMessage("テストを中止"),
+    "forkCardMaterial": MessageLookupByLibrary.simpleMessage("カードのマテリアル"),
+    "forkCatalogUnavailable": MessageLookupByLibrary.simpleMessage(
+      "ストラテジーカタログを利用できません",
+    ),
+    "forkCdnBudgetExhausted": MessageLookupByLibrary.simpleMessage(
+      "全体の確認時間が終了しました",
+    ),
+    "forkCdnCheckBusy": MessageLookupByLibrary.simpleMessage("確認は既に実行中です"),
+    "forkCdnFast": MessageLookupByLibrary.simpleMessage("高速"),
+    "forkCdnHint": MessageLookupByLibrary.simpleMessage(
+      "測定には署名付き動画 URL とノードあたり最大 3 MiB を使用します。不明な結果ではブロックしません。古い測定は自動的に期限切れになります。",
+    ),
+    "forkCdnInsufficientSample": MessageLookupByLibrary.simpleMessage(
+      "測定データが不足しています",
+    ),
+    "forkCdnLocalMapping": MessageLookupByLibrary.simpleMessage(
+      "ノードは既にローカルアドレスに割り当てられています",
+    ),
+    "forkCdnMeasured": MessageLookupByLibrary.simpleMessage("測定済み"),
+    "forkCdnNoMeasurements": MessageLookupByLibrary.simpleMessage(
+      "信頼できる測定結果がありません。リストは変更されていません",
+    ),
+    "forkCdnNoStreamUrls": MessageLookupByLibrary.simpleMessage(
+      "YouTube が直接動画 URL を返しませんでした",
+    ),
+    "forkCdnNotMedia": MessageLookupByLibrary.simpleMessage(
+      "CDN がメディアを返しませんでした",
+    ),
+    "forkCdnProbeBusy": MessageLookupByLibrary.simpleMessage(
+      "空きスロットがないか、タイムアウトしました",
+    ),
+    "forkCdnProcessChanged": MessageLookupByLibrary.simpleMessage(
+      "確認中に戦略が変更されたため、結果を破棄しました",
+    ),
+    "forkCdnRedirectRejected": MessageLookupByLibrary.simpleMessage(
+      "CDN リダイレクトを拒否しました",
+    ),
+    "forkCdnStreamHttp": MessageLookupByLibrary.simpleMessage("CDN 応答エラー"),
+    "forkCdnStreamUrls": MessageLookupByLibrary.simpleMessage("動画 URL を取得しました"),
+    "forkCdnWatchHttp": MessageLookupByLibrary.simpleMessage("YouTube ページエラー"),
+    "forkCheckCdn": MessageLookupByLibrary.simpleMessage("CDN 速度を確認"),
+    "forkCheckFailed": MessageLookupByLibrary.simpleMessage("確認に失敗しました"),
+    "forkCheckNow": MessageLookupByLibrary.simpleMessage("今すぐ確認"),
+    "forkChecking": MessageLookupByLibrary.simpleMessage("確認中"),
+    "forkChooseStrategy": MessageLookupByLibrary.simpleMessage(
+      "Zapret ストラテジーを選択",
+    ),
+    "forkClear": MessageLookupByLibrary.simpleMessage("消去"),
+    "forkClearCrashHistory": MessageLookupByLibrary.simpleMessage("クラッシュ履歴を消去"),
+    "forkClearCrashHistoryTip": MessageLookupByLibrary.simpleMessage(
+      "クラッシュ履歴とローカルの Mihomo クラッシュファイルは削除され、復元できません。",
+    ),
+    "forkClearDisplayedLog": MessageLookupByLibrary.simpleMessage("表示中のログを消去"),
+    "forkClearHistory": MessageLookupByLibrary.simpleMessage("履歴を消去"),
+    "forkClearJournal": MessageLookupByLibrary.simpleMessage("ジャーナルを消去"),
+    "forkClearJournalTip": MessageLookupByLibrary.simpleMessage(
+      "保存されたジャーナルは削除され、復元できません。",
+    ),
+    "forkClearJournalUnavailable": MessageLookupByLibrary.simpleMessage(
+      "ジャーナルを消去できませんでした。",
+    ),
+    "forkClearTrafficHistoryBody": MessageLookupByLibrary.simpleMessage(
+      "保存された履歴は削除されます。現在のセッションカウンターは変わりません。",
+    ),
+    "forkClearTrafficHistoryTitle": MessageLookupByLibrary.simpleMessage(
+      "トラフィック履歴を消去しますか？",
+    ),
+    "forkCommunityList": MessageLookupByLibrary.simpleMessage("コミュニティリストを使用"),
+    "forkCompletedWithError": MessageLookupByLibrary.simpleMessage("エラーで終了"),
+    "forkComponentIntegrity": MessageLookupByLibrary.simpleMessage(
+      "コンポーネントの整合性 / WinDivert",
+    ),
+    "forkConcurrentEdit": MessageLookupByLibrary.simpleMessage(
+      "ダウンロード中にファイルが変更されたため、同時編集を保持するため更新を停止しました",
+    ),
+    "forkConfirmedResults": MessageLookupByLibrary.simpleMessage("確認済みの結果"),
+    "forkConflict": MessageLookupByLibrary.simpleMessage("競合"),
+    "forkConflicts": MessageLookupByLibrary.simpleMessage("競合数"),
+    "forkControlRun": MessageLookupByLibrary.simpleMessage("検証"),
+    "forkCopyEntireLog": MessageLookupByLibrary.simpleMessage("ログ全体をコピー"),
+    "forkCopyEntireLogFailed": MessageLookupByLibrary.simpleMessage(
+      "ログ全体をコピーできませんでした",
+    ),
+    "forkCopyReport": MessageLookupByLibrary.simpleMessage("レポートをコピー"),
+    "forkCoreBusy": MessageLookupByLibrary.simpleMessage(
+      "現在の Mihomo 操作が完了するまでお待ちください",
+    ),
+    "forkCoreNotApplied": MessageLookupByLibrary.simpleMessage(
+      "Mihomo の設定がまだ適用されていません",
+    ),
+    "forkCoreProtectionMissing": MessageLookupByLibrary.simpleMessage(
+      "Zapret 保護用の確認済み Mihomo 設定がありません",
+    ),
+    "forkCoreRecoveredZapretStopped": MessageLookupByLibrary.simpleMessage(
+      "Mihomo は復旧しましたが Zapret は起動しませんでした",
+    ),
+    "forkCoreRecovery": MessageLookupByLibrary.simpleMessage("クラッシュ後にコアを復元"),
+    "forkCoreRecoveryFailed": MessageLookupByLibrary.simpleMessage(
+      "Helper の確認または更新後に Mihomo を復旧できませんでした",
+    ),
+    "forkCoreUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Mihomo コアを利用できません",
+    ),
+    "forkCrashHistory": MessageLookupByLibrary.simpleMessage("クラッシュと復旧の履歴"),
+    "forkCustomHttpsSources": MessageLookupByLibrary.simpleMessage(
+      "カスタム HTTPS ソース",
+    ),
+    "forkCustomSourceValidation": MessageLookupByLibrary.simpleMessage(
+      "一意の名前と認証情報を含まない HTTPS URL が必要です",
+    ),
+    "forkDailyHistory": MessageLookupByLibrary.simpleMessage("日別履歴"),
+    "forkDailyOff": MessageLookupByLibrary.simpleMessage("毎日、既定では無効"),
+    "forkDebug": MessageLookupByLibrary.simpleMessage("デバッグ"),
+    "forkDegraded": MessageLookupByLibrary.simpleMessage("制限あり / 高遅延"),
+    "forkDiagnostics": MessageLookupByLibrary.simpleMessage("状態"),
+    "forkDialerIp4pConvert": MessageLookupByLibrary.simpleMessage(
+      "IP4P アドレスを変換",
+    ),
+    "forkDialerIp4pConvertDesc": MessageLookupByLibrary.simpleMessage(
+      "接続時に IP4P アドレスを変換する",
+    ),
+    "forkDirectDifferenceNote": MessageLookupByLibrary.simpleMessage(
+      "「* DIRECT」はコアの合計トラフィックとプロキシ経由のトラフィックの差です。記録された観測のみ含まれます。",
+    ),
+    "forkDirectUnconfirmed": MessageLookupByLibrary.simpleMessage(
+      "DIRECT 経路を確認できませんでした",
+    ),
+    "forkDirectYandex": MessageLookupByLibrary.simpleMessage(
+      "DIRECT は常に Yandex Internetometer を使用",
+    ),
+    "forkDisabled": MessageLookupByLibrary.simpleMessage("無効"),
+    "forkDriverNotFound": MessageLookupByLibrary.simpleMessage(
+      "実行中のサービスにドライバーが見つかりません",
+    ),
+    "forkDriverOwnership": m30,
+    "forkEditList": MessageLookupByLibrary.simpleMessage("リストを編集"),
+    "forkEffectOpaque": MessageLookupByLibrary.simpleMessage("不透明"),
+    "forkEffectUnavailableOpaque": MessageLookupByLibrary.simpleMessage(
+      "効果は利用できません：不透明なフォールバック",
+    ),
+    "forkEmptyHistory": MessageLookupByLibrary.simpleMessage("履歴はありません"),
+    "forkEmptyResponse": MessageLookupByLibrary.simpleMessage("空の応答"),
+    "forkEmptySourceFile": MessageLookupByLibrary.simpleMessage(
+      "取得元が空または短すぎるファイルを返しました",
+    ),
+    "forkEnableSmartHosts": MessageLookupByLibrary.simpleMessage(
+      "スマート Hosts を有効化",
+    ),
+    "forkEngineChanged": MessageLookupByLibrary.simpleMessage(
+      "確認中にエンジンが停止したか PID が変わりました",
+    ),
+    "forkEngineDebugTip": MessageLookupByLibrary.simpleMessage(
+      "デバッグでは winws/winws2 の生出力を表示します。",
+    ),
+    "forkEngineExited": MessageLookupByLibrary.simpleMessage("確認中にエンジンが終了しました"),
+    "forkEngineProcess": MessageLookupByLibrary.simpleMessage("エンジンとプロセス"),
+    "forkErrors": MessageLookupByLibrary.simpleMessage("エラー"),
+    "forkEtagSupport": MessageLookupByLibrary.simpleMessage("リモートリソースを確認"),
+    "forkEtagSupportDesc": MessageLookupByLibrary.simpleMessage(
+      "リモートリソースの変化を確認する",
+    ),
+    "forkEvents": MessageLookupByLibrary.simpleMessage("イベント"),
+    "forkExcludeAuto": MessageLookupByLibrary.simpleMessage("自動追加しない"),
+    "forkExcludedDomains": MessageLookupByLibrary.simpleMessage("除外ドメイン"),
+    "forkExcludedIps": MessageLookupByLibrary.simpleMessage("除外 IP とサブネット"),
+    "forkExclusions": MessageLookupByLibrary.simpleMessage("除外"),
+    "forkExportCsv": MessageLookupByLibrary.simpleMessage("CSV 書き出し"),
+    "forkExportLogsFailed": MessageLookupByLibrary.simpleMessage(
+      "ログをエクスポートできませんでした",
+    ),
+    "forkExportServiceJournal": MessageLookupByLibrary.simpleMessage(
+      "サービスログをエクスポート",
+    ),
+    "forkExportTodayLogs": MessageLookupByLibrary.simpleMessage(
+      "本日のログをエクスポート (ZIP)",
+    ),
+    "forkFallbackDownloaded": MessageLookupByLibrary.simpleMessage(
+      "予備ソースから取得済み",
+    ),
+    "forkFallbackHint": MessageLookupByLibrary.simpleMessage(
+      "3 回の確認失敗、確認済み候補のみ、失敗時はロールバック",
+    ),
+    "forkFast": MessageLookupByLibrary.simpleMessage("高速"),
+    "forkFastDesc": MessageLookupByLibrary.simpleMessage(
+      "YouTube 予備選考、最大5候補、2回の確認",
+    ),
+    "forkFilesUpdated": MessageLookupByLibrary.simpleMessage("更新したファイル数"),
+    "forkFilter": MessageLookupByLibrary.simpleMessage("フィルター"),
+    "forkFull": MessageLookupByLibrary.simpleMessage("完全"),
+    "forkFullDesc": MessageLookupByLibrary.simpleMessage("全ストラテジーを各2回完全テスト"),
+    "forkGeoHideHint": MessageLookupByLibrary.simpleMessage(
+      "GeoHide Hosts：ブロックされたサービス向け IP とプロキシ",
+    ),
+    "forkGeoPendingRestart": MessageLookupByLibrary.simpleMessage("コアの再起動後に適用"),
+    "forkGeositeMatcher": MessageLookupByLibrary.simpleMessage("ドメイン照合アルゴリズム"),
+    "forkGeositeMatcherDesc": MessageLookupByLibrary.simpleMessage(
+      "ドメインルール照合に使うアルゴリズム",
+    ),
+    "forkGlowIntensity": MessageLookupByLibrary.simpleMessage("グローの強度"),
+    "forkGlowNote": MessageLookupByLibrary.simpleMessage(
+      "0% ではグローは無効になります。キーボードのフォーカスは表示されます。",
+    ),
+    "forkHelperBusy": MessageLookupByLibrary.simpleMessage(
+      "Zapret 操作中は Helper を利用できません。完了後に再試行してください",
+    ),
+    "forkHelperCheckedStartCore": MessageLookupByLibrary.simpleMessage(
+      "Helper を確認しました。Zapret の前に Mihomo を起動してください",
+    ),
+    "forkHelperCheckedZapretStopped": MessageLookupByLibrary.simpleMessage(
+      "Helper を確認しましたが Zapret は起動しませんでした",
+    ),
+    "forkHelperError": MessageLookupByLibrary.simpleMessage("Helper エラー"),
+    "forkHelperJournal": MessageLookupByLibrary.simpleMessage("Helper ログ"),
+    "forkHelperRecoveries": MessageLookupByLibrary.simpleMessage(
+      "Helper / Zapret の復旧",
+    ),
+    "forkHelperReinstalled": MessageLookupByLibrary.simpleMessage(
+      "Helper サービスを再インストールしました。Zapret2 カタログを読み込みました。",
+    ),
+    "forkHelperService": MessageLookupByLibrary.simpleMessage("Helper サービス"),
+    "forkHelperUnavailableReinstall": MessageLookupByLibrary.simpleMessage(
+      "Helper を利用できません。クライアントを再起動しサービスのインストールを確認してください。",
+    ),
+    "forkHelperUpdatedCatalogMissing": MessageLookupByLibrary.simpleMessage(
+      "Helper を更新しましたが Zapret2 カタログはまだ利用できません",
+    ),
+    "forkHighLatency": MessageLookupByLibrary.simpleMessage("高遅延"),
+    "forkHistorySaveFailed": MessageLookupByLibrary.simpleMessage(
+      "自動選択の履歴を保存できませんでした",
+    ),
+    "forkHistoryTopFive": MessageLookupByLibrary.simpleMessage(
+      "上位 5 件が強調表示され、順位が付けられます。履歴は読み取り専用です。",
+    ),
+    "forkHttpsInterval": MessageLookupByLibrary.simpleMessage(
+      "Zapret HTTPS 確認間隔",
+    ),
+    "forkHttpsLatency": MessageLookupByLibrary.simpleMessage(
+      "ネットワーク遅延 · HTTPS",
+    ),
+    "forkHttpsOnly": MessageLookupByLibrary.simpleMessage("HTTPS の取得元のみ許可されます"),
+    "forkInboundTfo": MessageLookupByLibrary.simpleMessage("TCP Fast Open"),
+    "forkInboundTfoDesc": MessageLookupByLibrary.simpleMessage(
+      "受信接続の TCP Fast Open",
+    ),
+    "forkInfo": MessageLookupByLibrary.simpleMessage("情報"),
+    "forkInvalidGithubResponse": MessageLookupByLibrary.simpleMessage(
+      "無効な GitHub 応答",
+    ),
+    "forkInvalidRedirect": MessageLookupByLibrary.simpleMessage("無効なリダイレクト"),
+    "forkInvalidSourceEntries": MessageLookupByLibrary.simpleMessage(
+      "取得元に有効な項目がありません",
+    ),
+    "forkInvalidValue": MessageLookupByLibrary.simpleMessage("無効な値"),
+    "forkJournalArchiveFooter": m31,
+    "forkJournalUnavailable": MessageLookupByLibrary.simpleMessage(
+      "サービスログを利用できません",
+    ),
+    "forkKeepEmptyTemplate": MessageLookupByLibrary.simpleMessage(
+      "空のテンプレートのため、ローカルファイルを保持しました",
+    ),
+    "forkLanAllowedIps": MessageLookupByLibrary.simpleMessage("許可された LAN アドレス"),
+    "forkLanAllowedIpsDesc": MessageLookupByLibrary.simpleMessage(
+      "ローカルネットワークが到達できるアドレス",
+    ),
+    "forkLanDisallowedIps": MessageLookupByLibrary.simpleMessage(
+      "ブロックされた LAN アドレス",
+    ),
+    "forkLanDisallowedIpsDesc": MessageLookupByLibrary.simpleMessage(
+      "ローカルネットワークが到達できないアドレス",
+    ),
+    "forkLastDays": m32,
+    "forkLastError": MessageLookupByLibrary.simpleMessage("最後のエラー"),
+    "forkLastThirtyRuns": MessageLookupByLibrary.simpleMessage("直近30件の完了テスト"),
+    "forkLatestDirect": MessageLookupByLibrary.simpleMessage(
+      "直近の DIRECT 結果。WinDivert の捕捉を証明するものではありません",
+    ),
+    "forkLaunchUnavailable": MessageLookupByLibrary.simpleMessage(
+      "現在 Zapret を起動できません",
+    ),
+    "forkLevel": MessageLookupByLibrary.simpleMessage("レベル"),
+    "forkListFile": MessageLookupByLibrary.simpleMessage("リストファイル"),
+    "forkListSizeLimit": MessageLookupByLibrary.simpleMessage(
+      "更新ファイルが 2 MiB の上限を超えています",
+    ),
+    "forkListsFooter": MessageLookupByLibrary.simpleMessage(
+      "主要 4 リストを更新します。ユーザーファイル (*-user.txt) は保持されます。書き込み前に .bak を作成します。変更後に Zapret を再起動してください。youtube-bad-nodes.txt と list-auto.txt は更新されません。",
+    ),
+    "forkLiveSpeed": MessageLookupByLibrary.simpleMessage("リアルタイム速度"),
+    "forkLiveTopFive": MessageLookupByLibrary.simpleMessage(
+      "上位 5 件が強調表示され、順位が付けられます。確認済みの戦略を適用できます。",
+    ),
+    "forkLocalLogs": MessageLookupByLibrary.simpleMessage("ローカルログ"),
+    "forkLogFooter": MessageLookupByLibrary.simpleMessage(
+      "直近500件。アプリ実行中にローカルアーカイブを収集します。",
+    ),
+    "forkLogReadError": MessageLookupByLibrary.simpleMessage("ログの読み込みに失敗"),
+    "forkMalwHint": MessageLookupByLibrary.simpleMessage(
+      "IP ブロック対象サービス向け DNS + SNI プロキシ（ChatGPT、Spotify、Twitch など）",
+    ),
+    "forkManagement": MessageLookupByLibrary.simpleMessage("管理"),
+    "forkManualHosts": MessageLookupByLibrary.simpleMessage("手動 Hosts"),
+    "forkMaterial": MessageLookupByLibrary.simpleMessage("マテリアル"),
+    "forkMaterialOpaque": MessageLookupByLibrary.simpleMessage("不透明"),
+    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage("マテリアルのプレビュー"),
+    "forkMaterialPreviewNote": MessageLookupByLibrary.simpleMessage(
+      "ローカルレイヤーのプレビューはおおよそです。実際のウィンドウのマテリアルは Windows が合成します。",
+    ),
+    "forkMenuMaterial": MessageLookupByLibrary.simpleMessage("メニューのマテリアル"),
+    "forkMihomoAddParameter": MessageLookupByLibrary.simpleMessage("パラメータを追加"),
+    "forkMihomoInvalidNote": MessageLookupByLibrary.simpleMessage(
+      "保存された上書きを読み取れませんでした。データは保持されています。",
+    ),
+    "forkMihomoPendingNote": MessageLookupByLibrary.simpleMessage(
+      "サブスクリプション設定はまだ利用できません",
+    ),
+    "forkMihomoProfileNote": MessageLookupByLibrary.simpleMessage(
+      "これらの値は選択したプロフィールにのみ保存されます。アプリ管理、プラットフォーム依存、秘密のフィールドはここでは編集しません。",
+    ),
+    "forkMihomoProtection": MessageLookupByLibrary.simpleMessage(
+      "Mihomo 接続の保護",
+    ),
+    "forkMihomoRestartNote": MessageLookupByLibrary.simpleMessage(
+      "QUIC GSO と ECN：プロフィールを変更しても実行中のコアプロセスの設定はリセットされません。確実に適用するには VPN だけでなくコアを再起動してください。",
+    ),
+    "forkMissingDamaged": MessageLookupByLibrary.simpleMessage("欠落または破損"),
+    "forkMode": MessageLookupByLibrary.simpleMessage("モード"),
+    "forkModeRestartHint": MessageLookupByLibrary.simpleMessage(
+      "Zapret の実行中は、再起動によってモードがすぐに適用されます。",
+    ),
+    "forkNetworkChecks": MessageLookupByLibrary.simpleMessage("ネットワーク確認"),
+    "forkNetworkTests": MessageLookupByLibrary.simpleMessage("ネットワークテスト"),
+    "forkNextZapretStart": MessageLookupByLibrary.simpleMessage(
+      "次回の Zapret 起動時に適用",
+    ),
+    "forkNoConnection": MessageLookupByLibrary.simpleMessage("接続なし"),
+    "forkNoCoreResponse": MessageLookupByLibrary.simpleMessage("コアの応答なし"),
+    "forkNoEvents": MessageLookupByLibrary.simpleMessage("イベントなし"),
+    "forkNoFinalists": MessageLookupByLibrary.simpleMessage(
+      "正のスコアを得た最終候補はありません。予備選考は別に表示されます。",
+    ),
+    "forkNoRecordedData": MessageLookupByLibrary.simpleMessage(
+      "保存されたデータはありません",
+    ),
+    "forkNoReply": MessageLookupByLibrary.simpleMessage("応答なし"),
+    "forkNoResponse": MessageLookupByLibrary.simpleMessage("サーバーからの応答なし"),
+    "forkNoTodayLogs": MessageLookupByLibrary.simpleMessage("本日の保存済みログなし"),
+    "forkNoUpdate": MessageLookupByLibrary.simpleMessage("未更新"),
+    "forkNoVerifiedResult": MessageLookupByLibrary.simpleMessage("確認済み結果なし"),
+    "forkNotMeasuredYet": MessageLookupByLibrary.simpleMessage("まだ計測されていません"),
+    "forkNotSelected": MessageLookupByLibrary.simpleMessage("未選択"),
+    "forkOnlyConflicts": MessageLookupByLibrary.simpleMessage("競合のみ"),
+    "forkOpacity": MessageLookupByLibrary.simpleMessage("不透明度"),
+    "forkOpenZapretLogs": MessageLookupByLibrary.simpleMessage(
+      "Zapret ログフォルダーを開く",
+    ),
+    "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage("元の外観"),
+    "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage(
+      "オリジナルのジオデータファイル",
+    ),
+    "forkOtherPingInterval": MessageLookupByLibrary.simpleMessage(
+      "その他のサーバーの確認間隔",
+    ),
+    "forkPartialSuccess": MessageLookupByLibrary.simpleMessage("部分的に成功"),
+    "forkPassed": MessageLookupByLibrary.simpleMessage("確認済み"),
+    "forkPreparing": MessageLookupByLibrary.simpleMessage("準備中"),
+    "forkPreviewButton": MessageLookupByLibrary.simpleMessage("ボタン"),
+    "forkPreviewCard": MessageLookupByLibrary.simpleMessage("カード"),
+    "forkPreviewMenu": MessageLookupByLibrary.simpleMessage("メニュー"),
+    "forkPreviewRestartCore": MessageLookupByLibrary.simpleMessage("コアを再起動"),
+    "forkPreviewTrafficSample": MessageLookupByLibrary.simpleMessage(
+      "15 グループ ・ 7 プロキシ",
+    ),
+    "forkPreviewWindow": MessageLookupByLibrary.simpleMessage("ウィンドウ"),
+    "forkPreviousRun": MessageLookupByLibrary.simpleMessage("以前の保存済みテスト"),
+    "forkPrimarySource": MessageLookupByLibrary.simpleMessage("メイン"),
+    "forkProcessingMode": MessageLookupByLibrary.simpleMessage("処理モード"),
+    "forkProfileResourcesUnavailable": MessageLookupByLibrary.simpleMessage(
+      "プロファイルの適用後にリソースを利用できます",
+    ),
+    "forkProfileScript": MessageLookupByLibrary.simpleMessage("プロファイル / スクリプト"),
+    "forkProtectionHint": MessageLookupByLibrary.simpleMessage(
+      "hosts、proxies、DNS、fake-ip、route-exclude-address。リストは個別に生成され、プロファイル設定は変更されません。",
+    ),
+    "forkQuicDisableEcn": MessageLookupByLibrary.simpleMessage("QUIC ECN を無効化"),
+    "forkQuicDisableEcnDesc": MessageLookupByLibrary.simpleMessage(
+      "QUIC ECN を無効化します。コアの再起動が必要です",
+    ),
+    "forkQuicDisableGso": MessageLookupByLibrary.simpleMessage("QUIC GSO を無効化"),
+    "forkQuicDisableGsoDesc": MessageLookupByLibrary.simpleMessage(
+      "QUIC GSO を無効化します。コアの再起動が必要です",
+    ),
+    "forkReachable": MessageLookupByLibrary.simpleMessage("接続可能"),
+    "forkRealDirect": MessageLookupByLibrary.simpleMessage(
+      "DIRECT 経由の実際の動画ストリーム",
+    ),
+    "forkReceivedHosts": MessageLookupByLibrary.simpleMessage("取得した Hosts"),
+    "forkRecordedCoreEventsOnly": MessageLookupByLibrary.simpleMessage(
+      "記録されたコアイベントのみです。取り逃したイベントやそれ以前のトラフィックは復元されません。",
+    ),
+    "forkRefreshExclusions": MessageLookupByLibrary.simpleMessage("除外を更新"),
+    "forkRefreshStatus": MessageLookupByLibrary.simpleMessage("状態を更新"),
+    "forkReinstallHelper": MessageLookupByLibrary.simpleMessage(
+      "Helper を再インストール",
+    ),
+    "forkReinstallHelperDesc": MessageLookupByLibrary.simpleMessage(
+      "現在の FlClashZ フォルダーから Mihomo と Zapret の共通サービスを更新",
+    ),
+    "forkReinstallHelperHint": MessageLookupByLibrary.simpleMessage(
+      "現在の FlClashZ フォルダーの版でサービスを置き換えます。再インストール中は Helper が Mihomo Core と Zapret を停止するため、VPN とバイパスが一時中断されます。更新後に再起動してください。再インストール後に FlClashZ フォルダーを移動または削除しないでください。",
+    ),
+    "forkReinstallHelperQuestion": MessageLookupByLibrary.simpleMessage(
+      "Helper サービスを再インストールしますか？",
+    ),
+    "forkReloadLists": MessageLookupByLibrary.simpleMessage("リストを再読み込み"),
+    "forkReloadListsHint": MessageLookupByLibrary.simpleMessage(
+      "ディスクからファイルを再読み込み",
+    ),
+    "forkReportSaveFailed": MessageLookupByLibrary.simpleMessage(
+      "レポートを保存できませんでした",
+    ),
+    "forkReportStale": MessageLookupByLibrary.simpleMessage(
+      "チェック中に状態が変化しました。診断をやり直してください。",
+    ),
+    "forkReportValidity": MessageLookupByLibrary.simpleMessage("レポートの有効性"),
+    "forkResetMeasurements": MessageLookupByLibrary.simpleMessage("測定結果をリセット"),
+    "forkResetSettings": MessageLookupByLibrary.simpleMessage("設定をリセット"),
+    "forkRestartAll": MessageLookupByLibrary.simpleMessage("すべて再起動"),
+    "forkRestartAllTip": MessageLookupByLibrary.simpleMessage(
+      "Helper を確認して Mihomo と Zapret を再起動しますか？以前の状態と連動起動設定に従って復元します。",
+    ),
+    "forkRestartZapret": MessageLookupByLibrary.simpleMessage("Zapret を再起動"),
+    "forkRestoreStateFailed": MessageLookupByLibrary.simpleMessage(
+      "元の状態を復元できませんでした",
+    ),
+    "forkResults": MessageLookupByLibrary.simpleMessage("結果"),
+    "forkRetention": MessageLookupByLibrary.simpleMessage("測定結果の保持期間"),
+    "forkRetryInterval": MessageLookupByLibrary.simpleMessage("15分ごとに自動再試行"),
+    "forkRetuneOnFailure": MessageLookupByLibrary.simpleMessage("失敗時に自動調整を再実行"),
+    "forkRollbackConcurrent": MessageLookupByLibrary.simpleMessage(
+      "同時編集を検出したため、編集を保持するため自動ロールバックを省略しました",
+    ),
+    "forkRollbackRestored": MessageLookupByLibrary.simpleMessage(
+      "更新が完了しませんでした。変更されたファイルは .bak から自動復元されました。",
+    ),
+    "forkRollbackUnconfirmed": MessageLookupByLibrary.simpleMessage(
+      "結果を確認または完全にロールバックできませんでした",
+    ),
+    "forkRunDiagnostics": MessageLookupByLibrary.simpleMessage("診断を実行"),
+    "forkRunning": MessageLookupByLibrary.simpleMessage("実行中"),
+    "forkSaveDiagnosticReport": MessageLookupByLibrary.simpleMessage(
+      "診断レポートを保存",
+    ),
+    "forkSaveSettingsFailed": MessageLookupByLibrary.simpleMessage(
+      "設定を保存できませんでした",
+    ),
+    "forkScoringHint": MessageLookupByLibrary.simpleMessage(
+      "スコア：動作 = 2、制限あり = 1、応答なし = 0。完全テスト：0–6、予備選考：YouTube のみ、0–2。GoogleVideo は追加項目です。Discord Voice API は音声 UDP をテストしません。",
+    ),
+    "forkScreenFailed": MessageLookupByLibrary.simpleMessage("予備選考失敗"),
+    "forkScreenOnly": MessageLookupByLibrary.simpleMessage("予備選考のみ"),
+    "forkScreeningHint": MessageLookupByLibrary.simpleMessage(
+      "Discord と GoogleVideo はテストされていません。",
+    ),
+    "forkSelectedMode": MessageLookupByLibrary.simpleMessage("選択中のモード"),
+    "forkSelectedPingInterval": MessageLookupByLibrary.simpleMessage(
+      "選択済みサーバーの確認間隔",
+    ),
+    "forkSelectedStrategy": MessageLookupByLibrary.simpleMessage("選択中のストラテジー"),
+    "forkServiceJournal": MessageLookupByLibrary.simpleMessage("サービスログ"),
+    "forkSessionAllCoreTraffic": MessageLookupByLibrary.simpleMessage(
+      "セッション：コアの全トラフィック",
+    ),
+    "forkSessionProxyOnly": MessageLookupByLibrary.simpleMessage(
+      "セッション：PROXY のみ",
+    ),
+    "forkSettingsJson": MessageLookupByLibrary.simpleMessage("設定 (JSON)"),
+    "forkSettingsNotConfirmed": MessageLookupByLibrary.simpleMessage(
+      "現在の設定の適用が確認できていません",
+    ),
+    "forkSevenDays": MessageLookupByLibrary.simpleMessage("7 日間"),
+    "forkSidebar24Hours": MessageLookupByLibrary.simpleMessage("過去24時間"),
+    "forkSidebarSession": MessageLookupByLibrary.simpleMessage("セッション中"),
+    "forkSidebarSpeed": MessageLookupByLibrary.simpleMessage("速度"),
+    "forkSlow": MessageLookupByLibrary.simpleMessage("低速"),
+    "forkSlowCdn": MessageLookupByLibrary.simpleMessage("測定済みの低速 CDN をブロック"),
+    "forkSmartHosts": MessageLookupByLibrary.simpleMessage("スマート Hosts"),
+    "forkSmartHostsHint": MessageLookupByLibrary.simpleMessage(
+      "Mihomo Hosts を使用します。Windows の hosts と DNS 設定は変更されません。プロファイルと手動項目が優先されます。",
+    ),
+    "forkSortServersDesc": MessageLookupByLibrary.simpleMessage(
+      "各グループ内のサーバーの並び順",
+    ),
+    "forkSourceMatches": MessageLookupByLibrary.simpleMessage("一致するソース"),
+    "forkSourceNoEntries": MessageLookupByLibrary.simpleMessage(
+      "更新を拒否しました：取得元に項目がありません",
+    ),
+    "forkSourceTooLarge": MessageLookupByLibrary.simpleMessage(
+      "取得元が 10 MiB を超えています",
+    ),
+    "forkSources": MessageLookupByLibrary.simpleMessage("ソース"),
+    "forkSpeedDownloadUrl": MessageLookupByLibrary.simpleMessage(
+      "ダウンロード URL (GET)",
+    ),
+    "forkSpeedFailed": MessageLookupByLibrary.simpleMessage("測定失敗"),
+    "forkSpeedMbps": MessageLookupByLibrary.simpleMessage("Mbps"),
+    "forkSpeedTest": MessageLookupByLibrary.simpleMessage("速度を測定"),
+    "forkSpeedTestAll": MessageLookupByLibrary.simpleMessage("全ノードの速度を測定"),
+    "forkSpeedTestUrl": MessageLookupByLibrary.simpleMessage("速度測定サービス"),
+    "forkSpeedThreshold": MessageLookupByLibrary.simpleMessage("速度のしきい値"),
+    "forkSpeedUploadUrl": MessageLookupByLibrary.simpleMessage(
+      "アップロード URL (POST)",
+    ),
+    "forkStartAutoTune": MessageLookupByLibrary.simpleMessage("自動調整を開始"),
+    "forkStartWithMihomo": MessageLookupByLibrary.simpleMessage(
+      "Mihomo と同時に Zapret を起動",
+    ),
+    "forkStartZapret": MessageLookupByLibrary.simpleMessage("Zapret を起動"),
+    "forkStarted": MessageLookupByLibrary.simpleMessage("起動済み"),
+    "forkState": MessageLookupByLibrary.simpleMessage("状態"),
+    "forkStateZapret": MessageLookupByLibrary.simpleMessage("状態"),
+    "forkStderr": MessageLookupByLibrary.simpleMessage("stderr 出力"),
+    "forkStillRunning": MessageLookupByLibrary.simpleMessage("Zapret はまだ実行中です"),
+    "forkStopPending": MessageLookupByLibrary.simpleMessage(
+      "停止後も Zapret 操作が完了しませんでした",
+    ),
+    "forkStopUnconfirmed": MessageLookupByLibrary.simpleMessage(
+      "Helper を利用できません：Zapret の停止を確認できません",
+    ),
+    "forkStopWithMihomo": MessageLookupByLibrary.simpleMessage(
+      "Mihomo の停止時に Zapret も停止します",
+    ),
+    "forkStopZapret": MessageLookupByLibrary.simpleMessage("Zapret を停止"),
+    "forkStopped": MessageLookupByLibrary.simpleMessage("停止中"),
+    "forkStoreFakeIp": MessageLookupByLibrary.simpleMessage("Fake IP マッピングを保持"),
+    "forkStoreFakeIpDesc": MessageLookupByLibrary.simpleMessage(
+      "再起動をまたいで Fake IP マッピングを保持する",
+    ),
+    "forkStrategies": MessageLookupByLibrary.simpleMessage("ストラテジー"),
+    "forkStrategy": MessageLookupByLibrary.simpleMessage("ストラテジー"),
+    "forkStrategyLaunchFailed": MessageLookupByLibrary.simpleMessage(
+      "戦略を起動できませんでした",
+    ),
+    "forkSuccess": MessageLookupByLibrary.simpleMessage("成功"),
+    "forkSystemProxy": MessageLookupByLibrary.simpleMessage("システムプロキシ"),
+    "forkTestFailed": MessageLookupByLibrary.simpleMessage("テスト失敗"),
+    "forkTestResult": MessageLookupByLibrary.simpleMessage("テスト結果"),
+    "forkThirtyDays": MessageLookupByLibrary.simpleMessage("30 日間"),
+    "forkToday": MessageLookupByLibrary.simpleMessage("今日"),
+    "forkTooManyRedirects": MessageLookupByLibrary.simpleMessage(
+      "リダイレクトが多すぎます",
+    ),
+    "forkTrafficApplications": MessageLookupByLibrary.simpleMessage("アプリ"),
+    "forkTrafficHistoryTab": MessageLookupByLibrary.simpleMessage("履歴"),
+    "forkTrafficLists": MessageLookupByLibrary.simpleMessage("トラフィック処理リスト"),
+    "forkTrafficOverview": MessageLookupByLibrary.simpleMessage("概要"),
+    "forkTrafficStatistics": MessageLookupByLibrary.simpleMessage("トラフィック統計"),
+    "forkTrafficVolume": MessageLookupByLibrary.simpleMessage("トラフィック量"),
+    "forkTrialError": MessageLookupByLibrary.simpleMessage("起動またはテストエラー"),
+    "forkTunDnsModeDesc": MessageLookupByLibrary.simpleMessage(
+      "TUN リスナーが DNS を処理する方法",
+    ),
+    "forkTunEndpointIndependentNat": MessageLookupByLibrary.simpleMessage(
+      "エンドポイント非依存 NAT",
+    ),
+    "forkTunEndpointIndependentNatDesc": MessageLookupByLibrary.simpleMessage(
+      "エンドポイント非依存の UDP NAT マッピング",
+    ),
+    "forkTunFailure": MessageLookupByLibrary.simpleMessage("コアが TUN エラーを報告"),
+    "forkTunIcmpTimeout": MessageLookupByLibrary.simpleMessage("ICMP タイムアウト"),
+    "forkTunIcmpTimeoutDesc": MessageLookupByLibrary.simpleMessage(
+      "コアが ICMP 応答を待つ時間",
+    ),
+    "forkTunInet6Address": MessageLookupByLibrary.simpleMessage(
+      "TUN の IPv6 アドレス",
+    ),
+    "forkTunInet6AddressDesc": MessageLookupByLibrary.simpleMessage(
+      "TUN インターフェースの IPv6 アドレス",
+    ),
+    "forkTunLoopbackAddress": MessageLookupByLibrary.simpleMessage(
+      "TUN の loopback アドレス",
+    ),
+    "forkTunLoopbackAddressDesc": MessageLookupByLibrary.simpleMessage(
+      "TUN インターフェースの loopback アドレス",
+    ),
+    "forkTunNoFailure": MessageLookupByLibrary.simpleMessage(
+      "コアから TUN エラー報告なし（通信テストではありません）",
+    ),
+    "forkTunNotRequested": MessageLookupByLibrary.simpleMessage("未要求 / VPN オフ"),
+    "forkTuneEarlyStop": MessageLookupByLibrary.simpleMessage(
+      "6/6 を達成したため、テストを早期終了しました",
+    ),
+    "forkTuneInterrupted": MessageLookupByLibrary.simpleMessage(
+      "テストを中断しました。以前の結果は保持されています",
+    ),
+    "forkTuneModesHint": MessageLookupByLibrary.simpleMessage(
+      "最速、高速、または完全 · Mihomo DIRECT",
+    ),
+    "forkTuneRequirements": MessageLookupByLibrary.simpleMessage(
+      "接続済みの Mihomo コアと戦略カタログが必要です。",
+    ),
+    "forkTuneResults": MessageLookupByLibrary.simpleMessage("自動調整結果"),
+    "forkTuneSaveFailed": MessageLookupByLibrary.simpleMessage(
+      "自動選択の結果を保存できませんでした",
+    ),
+    "forkUnavailable": MessageLookupByLibrary.simpleMessage("利用不可"),
+    "forkUnconfirmed": MessageLookupByLibrary.simpleMessage("未確認"),
+    "forkUndefined": MessageLookupByLibrary.simpleMessage("未確定"),
+    "forkUnknownOther": MessageLookupByLibrary.simpleMessage("不明・その他"),
+    "forkUnknownSource": MessageLookupByLibrary.simpleMessage("ソース未確認"),
+    "forkUpdateInterval": MessageLookupByLibrary.simpleMessage("更新間隔"),
+    "forkUpdateLists": MessageLookupByLibrary.simpleMessage("リストを更新"),
+    "forkUpdateListsHint": MessageLookupByLibrary.simpleMessage(
+      "ローカル項目を保持して最新リストをダウンロード",
+    ),
+    "forkUpdateNow": MessageLookupByLibrary.simpleMessage("今すぐ更新"),
+    "forkUseCache": MessageLookupByLibrary.simpleMessage("キャッシュまたは同梱リストを使用中"),
+    "forkUserFilesKept": MessageLookupByLibrary.simpleMessage(
+      "ユーザーファイル (*-user.txt) は上書きされていません。",
+    ),
+    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage("エンジンの詳細出力"),
+    "forkVeryFast": MessageLookupByLibrary.simpleMessage("非常に高速"),
+    "forkVeryFastDesc": MessageLookupByLibrary.simpleMessage(
+      "YouTube 予備選考、最大5候補、6/6で終了",
+    ),
+    "forkViewAppliedHosts": MessageLookupByLibrary.simpleMessage(
+      "適用済み Hosts を表示",
+    ),
+    "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage("自動エントリを表示"),
+    "forkWatchdogHint": MessageLookupByLibrary.simpleMessage(
+      "Helper がプロセスを復旧します（最大 3 回）",
+    ),
+    "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
+      "WinDivert フィルター",
+    ),
+    "forkWindowMaterial": MessageLookupByLibrary.simpleMessage("ウィンドウのマテリアル"),
+    "forkWindowNativeMaterialNote": MessageLookupByLibrary.simpleMessage(
+      "0% ではネイティブのマテリアルのみ表示されます。色やぼかし、フォールバックの背景は Windows が制御します。",
+    ),
+    "forkWindowOverlayOpacity": MessageLookupByLibrary.simpleMessage(
+      "ウィンドウレイヤーの不透明度",
+    ),
+    "forkWindowParameters": MessageLookupByLibrary.simpleMessage("ウィンドウのパラメータ"),
+    "forkWriteVerificationFailed": MessageLookupByLibrary.simpleMessage(
+      "書き込み結果を確認できませんでした",
+    ),
+    "forkYouTubeOptimization": MessageLookupByLibrary.simpleMessage(
+      "YouTube 最適化",
+    ),
+    "forkYoutubeListHint": MessageLookupByLibrary.simpleMessage(
+      "Zapret2 GUI リストの問題のある CDN を 127.0.0.2 にリダイレクトします",
+    ),
+    "forkZapretLists": MessageLookupByLibrary.simpleMessage("Zapret リスト"),
+    "forkZapretLogs": MessageLookupByLibrary.simpleMessage("Zapret ログ"),
+    "forkZapretStrategies": MessageLookupByLibrary.simpleMessage(
+      "Zapret ストラテジー",
+    ),
     "fr": MessageLookupByLibrary.simpleMessage("フランス語"),
     "fullSettingsUnlocked": MessageLookupByLibrary.simpleMessage(
       "アプリを再起動するまで、すべての設定が表示されます",
     ),
     "general": MessageLookupByLibrary.simpleMessage("一般"),
     "geoResources": MessageLookupByLibrary.simpleMessage("Geo"),
-    "geoSkipped": m30,
-    "geoUpdated": m31,
+    "geoSkipped": m33,
+    "geoUpdated": m34,
     "geodataLoader": MessageLookupByLibrary.simpleMessage("Geo低メモリモード"),
     "global": MessageLookupByLibrary.simpleMessage("グローバル"),
     "go": MessageLookupByLibrary.simpleMessage("開く"),
@@ -1004,9 +1434,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "goToConfigureScript": MessageLookupByLibrary.simpleMessage("スクリプト設定へ移動"),
     "grid": MessageLookupByLibrary.simpleMessage("グリッド"),
-    "groupCount": m32,
+    "groupCount": m35,
     "groupCountUnit": MessageLookupByLibrary.simpleMessage("個"),
-    "groupTimeoutCount": m33,
+    "groupTimeoutCount": m36,
     "hasCacheChange": MessageLookupByLibrary.simpleMessage("変更をキャッシュしますか？"),
     "hashByInUser": MessageLookupByLibrary.simpleMessage("インバウンドユーザーでハッシュ"),
     "healthCheck": MessageLookupByLibrary.simpleMessage("ヘルスチェック"),
@@ -1029,19 +1459,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "hopInterval": MessageLookupByLibrary.simpleMessage("ホップ間隔"),
     "host": MessageLookupByLibrary.simpleMessage("ホスト"),
     "hostname": MessageLookupByLibrary.simpleMessage("ホスト名"),
-    "hotkeyConflictWith": m34,
+    "hotkeyConflictWith": m37,
     "hotkeyDesc": MessageLookupByLibrary.simpleMessage(
       "グローバルホットキーはウィンドウが非表示でも有効です。アクションをタップしてキーの組み合わせを記録します。",
     ),
     "hotkeyManagement": MessageLookupByLibrary.simpleMessage("ホットキー管理"),
-    "hotkeyNeedsModifier": m35,
+    "hotkeyNeedsModifier": m38,
     "hotkeyNotSet": MessageLookupByLibrary.simpleMessage("未設定"),
     "hotkeyUnavailable": MessageLookupByLibrary.simpleMessage(
       "登録できませんでした。他のアプリが使用している可能性があります",
     ),
     "hours": MessageLookupByLibrary.simpleMessage("時間"),
-    "hoursAgo": m36,
-    "hoursAgoShort": m37,
+    "hoursAgo": m39,
+    "hoursAgoShort": m40,
     "hue": MessageLookupByLibrary.simpleMessage("色相"),
     "icon": MessageLookupByLibrary.simpleMessage("アイコン"),
     "iconSets": MessageLookupByLibrary.simpleMessage("アイコンセット"),
@@ -1128,20 +1558,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidNetworkContent": MessageLookupByLibrary.simpleMessage(
       "tcp または udp のみ対応しています",
     ),
-    "invalidPolicy": m38,
+    "invalidPolicy": m41,
     "invalidPortRangeContent": MessageLookupByLibrary.simpleMessage(
       "443 や 8000-9000 のようなポートまたは範囲を入力してください",
     ),
     "invalidProfileQrcode": MessageLookupByLibrary.simpleMessage(
       "このQRコードにはプロファイルのリンクが含まれていません",
     ),
-    "invalidProxy": m39,
-    "invalidProxyProvider": m40,
+    "invalidProxy": m42,
+    "invalidProxyProvider": m43,
     "invalidRangeContent": MessageLookupByLibrary.simpleMessage(
       "80 や 8000-9000 のような数値または範囲を / 区切りで入力してください",
     ),
-    "invalidRuleSet": m41,
-    "invalidSubRule": m42,
+    "invalidRuleSet": m44,
+    "invalidSubRule": m45,
     "ipAddress": MessageLookupByLibrary.simpleMessage("IP アドレス"),
     "ipAsn": MessageLookupByLibrary.simpleMessage("ASN"),
     "ipFlagAbuser": MessageLookupByLibrary.simpleMessage("不正利用の履歴"),
@@ -1177,7 +1607,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "IPv6 を有効にすると、VPN で IPv6 インバウンドを許可します。",
     ),
     "ipv6Timeout": MessageLookupByLibrary.simpleMessage("IPv6タイムアウト（ms）"),
-    "itemsCount": m43,
+    "itemsCount": m46,
     "ja": MessageLookupByLibrary.simpleMessage("日本語"),
     "justNow": MessageLookupByLibrary.simpleMessage("たった今"),
     "keepAliveIdle": MessageLookupByLibrary.simpleMessage("TCP キープアライブ待機時間"),
@@ -1196,7 +1626,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "layout": MessageLookupByLibrary.simpleMessage("レイアウト"),
     "light": MessageLookupByLibrary.simpleMessage("ライト"),
-    "lineIssueTip": m44,
+    "lineIssueTip": m47,
     "lineWrap": MessageLookupByLibrary.simpleMessage("折り返し"),
     "link": MessageLookupByLibrary.simpleMessage("リンク"),
     "list": MessageLookupByLibrary.simpleMessage("リスト"),
@@ -1220,7 +1650,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "システムの要件により、Wi-Fi 名の取得には位置情報の権限が必要です。Android では「常に許可」を選択してください。そうしないと、アプリがバックグラウンドにあるときに Wi-Fi 名を取得できません。",
     ),
-    "locationPermissionGuide": m45,
+    "locationPermissionGuide": m48,
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "位置情報の権限が必要です",
     ),
@@ -1249,7 +1679,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "matchSourceIp": MessageLookupByLibrary.simpleMessage("送信元IPにマッチ"),
     "matchTarget": MessageLookupByLibrary.simpleMessage("MATCH-TARGET"),
     "maxFailedTimes": MessageLookupByLibrary.simpleMessage("最大失敗回数"),
-    "maxLengthTip": m46,
+    "maxLengthTip": m49,
     "maximize": MessageLookupByLibrary.simpleMessage("最大化"),
     "memoryAppResident": MessageLookupByLibrary.simpleMessage("常駐メモリ"),
     "memoryAppShared": MessageLookupByLibrary.simpleMessage("アプリと共有"),
@@ -1269,7 +1699,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "memoryInfo": MessageLookupByLibrary.simpleMessage("メモリ情報"),
     "memoryInfoDesc": MessageLookupByLibrary.simpleMessage("アプリとコアが使用するメモリ"),
     "memoryReleased": MessageLookupByLibrary.simpleMessage("メモリを解放しました"),
-    "memoryReleasedSize": m47,
+    "memoryReleasedSize": m50,
     "menuBarMode": MessageLookupByLibrary.simpleMessage("メニューバーに固定"),
     "menuBarModeDesc": MessageLookupByLibrary.simpleMessage(
       "アプリはメニューバーに常駐し、アイコンからポップオーバーとして開きます。Dock アイコンはありません。ズームボタンでも固定できます。",
@@ -1279,20 +1709,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "minimize": MessageLookupByLibrary.simpleMessage("最小化"),
     "minimizeOnExit": MessageLookupByLibrary.simpleMessage("終了時に最小化"),
     "minutes": MessageLookupByLibrary.simpleMessage("分"),
-    "minutesAgo": m48,
-    "minutesAgoShort": m49,
+    "minutesAgo": m51,
+    "minutesAgoShort": m52,
     "mixedPort": MessageLookupByLibrary.simpleMessage("Mixedポート"),
     "mode": MessageLookupByLibrary.simpleMessage("モード"),
     "monochromeIcon": MessageLookupByLibrary.simpleMessage("モノクロームアイコン"),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("モノクローム"),
-    "monthsAgo": m50,
-    "monthsAgoShort": m51,
+    "monthsAgo": m53,
+    "monthsAgoShort": m54,
     "more": MessageLookupByLibrary.simpleMessage("その他"),
     "name": MessageLookupByLibrary.simpleMessage("名前"),
     "navigationBarStyle": MessageLookupByLibrary.simpleMessage("ボトムバー"),
     "network": MessageLookupByLibrary.simpleMessage("ネットワーク"),
-    "networkAccessDeniedError": m52,
-    "networkBadResponseError": m53,
+    "networkAccessDeniedError": m55,
+    "networkBadResponseError": m56,
     "networkCancelledError": MessageLookupByLibrary.simpleMessage(
       "リクエストはキャンセルされました",
     ),
@@ -1303,13 +1733,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "サーバーのアドレスを解決できませんでした。URL が正しいこと、DNS が使えることを確認してください",
     ),
     "networkName": MessageLookupByLibrary.simpleMessage("ネットワーク名"),
-    "networkNotFoundError": m54,
+    "networkNotFoundError": m57,
     "networkRateLimitedError": MessageLookupByLibrary.simpleMessage(
       "リクエストが多すぎます（HTTP 429）。しばらく待ってから再試行してください",
     ),
-    "networkRequestFailed": m55,
+    "networkRequestFailed": m58,
     "networkSecret": MessageLookupByLibrary.simpleMessage("ネットワークシークレット"),
-    "networkServerError": m56,
+    "networkServerError": m59,
     "networkSpeed": MessageLookupByLibrary.simpleMessage("ネットワーク速度"),
     "networkTakeover": MessageLookupByLibrary.simpleMessage("トラフィックの引き継ぎ"),
     "networkTimeoutError": MessageLookupByLibrary.simpleMessage(
@@ -1344,9 +1774,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "nullProfileDesc": MessageLookupByLibrary.simpleMessage(
       "プロファイルを追加して始めましょう",
     ),
-    "nullTip": m57,
-    "numberRangeTip": m58,
-    "numberTip": m59,
+    "nullTip": m60,
+    "numberRangeTip": m61,
+    "numberTip": m62,
     "obfs": MessageLookupByLibrary.simpleMessage("難読化"),
     "obfsHost": MessageLookupByLibrary.simpleMessage("難読化ホスト"),
     "obfsMode": MessageLookupByLibrary.simpleMessage("難読化モード"),
@@ -1401,10 +1831,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "port": MessageLookupByLibrary.simpleMessage("ポート"),
     "portConflictTip": MessageLookupByLibrary.simpleMessage("別のポートを入力してください"),
     "portHopping": MessageLookupByLibrary.simpleMessage("ポートホッピング"),
-    "portTip": m60,
-    "portValue": m61,
+    "portTip": m63,
+    "portValue": m64,
     "ports": MessageLookupByLibrary.simpleMessage("ポート"),
-    "preChannelTip": MessageLookupByLibrary.simpleMessage("このプレリリース版は別アプリです。リンクからサブスクリプションを追加し直すか、個別のプロファイルファイルをインポートしてください。"),
+    "preChannelTip": MessageLookupByLibrary.simpleMessage(
+      "このプレリリース版は別アプリです。リンクからサブスクリプションを追加し直すか、個別のプロファイルファイルをインポートしてください。",
+    ),
     "preChannelTipTitle": MessageLookupByLibrary.simpleMessage("FlClashX Pre"),
     "preSharedKey": MessageLookupByLibrary.simpleMessage("事前共有鍵"),
     "preferred": MessageLookupByLibrary.simpleMessage("優先"),
@@ -1416,20 +1848,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "privateKeyPassphrase": MessageLookupByLibrary.simpleMessage("秘密鍵のパスフレーズ"),
     "process": MessageLookupByLibrary.simpleMessage("プロセス"),
     "profile": MessageLookupByLibrary.simpleMessage("プロファイル"),
-    "profileAddedTip": m62,
+    "profileAddedTip": m65,
     "profileAutoUpdateIntervalInvalidValidationDesc":
         MessageLookupByLibrary.simpleMessage("有効な間隔を入力してください"),
     "profileAutoUpdateIntervalNullValidationDesc":
         MessageLookupByLibrary.simpleMessage("自動更新間隔を入力してください"),
-    "profileDaysFigure": m63,
+    "profileDaysFigure": m66,
     "profileDetails": MessageLookupByLibrary.simpleMessage("詳細"),
     "profileExpired": MessageLookupByLibrary.simpleMessage("期限切れ"),
     "profileHasUpdate": MessageLookupByLibrary.simpleMessage(
       "プロファイルが変更されています。自動更新を無効にしますか？",
     ),
-    "profileHoursFigure": m64,
-    "profileLeftOfTotal": m65,
-    "profileMinutesFigure": m66,
+    "profileHoursFigure": m67,
+    "profileLeftOfTotal": m68,
+    "profileMinutesFigure": m69,
     "profileNameNullValidationDesc": MessageLookupByLibrary.simpleMessage(
       "プロファイル名を入力してください",
     ),
@@ -1446,7 +1878,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileTypeSubscription": MessageLookupByLibrary.simpleMessage(
       "サブスクリプション",
     ),
-    "profileUntil": m67,
+    "profileUntil": m70,
     "profileUrlInvalidValidationDesc": MessageLookupByLibrary.simpleMessage(
       "有効なプロファイルURLを入力してください",
     ),
@@ -1459,17 +1891,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "protocol": MessageLookupByLibrary.simpleMessage("プロトコル"),
     "protocolParam": MessageLookupByLibrary.simpleMessage("プロトコルパラメータ"),
     "protocolVersion": MessageLookupByLibrary.simpleMessage("プロトコルバージョン"),
-    "providerInUse": m68,
+    "providerInUse": m71,
     "providerReplacedTip": MessageLookupByLibrary.simpleMessage(
       "編集中にこのプロバイダーが置き換えられました。現在のものを編集するには開き直してください。",
     ),
     "providerUrlTip": MessageLookupByLibrary.simpleMessage("リモートリソースのみ対応しています"),
     "providers": MessageLookupByLibrary.simpleMessage("外部リソース"),
     "proxies": MessageLookupByLibrary.simpleMessage("プロキシ"),
-    "proxiesCount": m69,
-    "proxiesProfileLabel": m70,
-    "proxiesRemovedTip": m71,
-    "proxiesReplacedTip": m72,
+    "proxiesCount": m72,
+    "proxiesProfileLabel": m73,
+    "proxiesRemovedTip": m74,
+    "proxiesReplacedTip": m75,
     "proxyChain": MessageLookupByLibrary.simpleMessage("チェーン"),
     "proxyChainDevice": MessageLookupByLibrary.simpleMessage("端末"),
     "proxyChainEntry": MessageLookupByLibrary.simpleMessage("入口"),
@@ -1481,27 +1913,29 @@ class MessageLookup extends MessageLookupByLibrary {
       "名前を付けて、すべてのホップを選んでください",
     ),
     "proxyChainInternet": MessageLookupByLibrary.simpleMessage("インターネット"),
-    "proxyChainIsMatchTarget": m73,
-    "proxyChainIsRuleTarget": m74,
+    "proxyChainIsMatchTarget": m76,
+    "proxyChainIsRuleTarget": m77,
     "proxyChainMiddle": MessageLookupByLibrary.simpleMessage("中継"),
-    "proxyChainMissingHop": m75,
-    "proxyChainNameTaken": m76,
-    "proxyChainProviderHop": m77,
+    "proxyChainMissingHop": m78,
+    "proxyChainNameTaken": m79,
+    "proxyChainProviderHop": m80,
     "proxyChainRepeatedHop": MessageLookupByLibrary.simpleMessage(
       "同じホップが2回選ばれています",
     ),
-    "proxyChainUnchainableHop": m78,
-    "proxyChainUnreadableFilter": m79,
+    "proxyChainUnchainableHop": m81,
+    "proxyChainUnreadableFilter": m82,
     "proxyChains": MessageLookupByLibrary.simpleMessage("プロキシチェーン"),
-    "proxyChainsDesc": MessageLookupByLibrary.simpleMessage("通信は順番に各ホップを通り、サイトからは出口だけが見えます。チェーンはこの端末に保存されます。"),
+    "proxyChainsDesc": MessageLookupByLibrary.simpleMessage(
+      "通信は順番に各ホップを通り、サイトからは出口だけが見えます。チェーンはこの端末に保存されます。",
+    ),
     "proxyChainsTitle": MessageLookupByLibrary.simpleMessage("プロキシチェーン"),
     "proxyGroup": MessageLookupByLibrary.simpleMessage("プロキシグループ"),
     "proxyGroupEmpty": MessageLookupByLibrary.simpleMessage("プロキシグループが空です"),
-    "proxyGroupInUse": m80,
+    "proxyGroupInUse": m83,
     "proxyGroupsAfterStart": MessageLookupByLibrary.simpleMessage(
       "起動するとここにグループが表示されます",
     ),
-    "proxyGroupsCount": m81,
+    "proxyGroupsCount": m84,
     "proxyProviders": MessageLookupByLibrary.simpleMessage("プロキシプロバイダー"),
     "proxyType": MessageLookupByLibrary.simpleMessage("プロキシタイプ"),
     "pruneCache": MessageLookupByLibrary.simpleMessage("キャッシュを整理"),
@@ -1715,9 +2149,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "ルールは対応する種類で始めてください。例：DOMAIN,example.com,DIRECT",
     ),
     "rules": MessageLookupByLibrary.simpleMessage("ルール"),
-    "rulesCount": m82,
+    "rulesCount": m85,
     "runtimeConfig": MessageLookupByLibrary.simpleMessage("ランタイム設定"),
-    "safeModeAppTitle": m83,
+    "safeModeAppTitle": m86,
     "saturation": MessageLookupByLibrary.simpleMessage("彩度"),
     "save": MessageLookupByLibrary.simpleMessage("保存"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("変更を保存しますか？"),
@@ -1728,9 +2162,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "scrollToSelected": MessageLookupByLibrary.simpleMessage("選択項目へスクロール"),
     "search": MessageLookupByLibrary.simpleMessage("検索"),
     "seconds": MessageLookupByLibrary.simpleMessage("秒"),
-    "secondsCount": m84,
+    "secondsCount": m87,
     "secretKey": MessageLookupByLibrary.simpleMessage("キー"),
-    "sectionsInEffect": m85,
+    "sectionsInEffect": m88,
     "select": MessageLookupByLibrary.simpleMessage("選択"),
     "selectAll": MessageLookupByLibrary.simpleMessage("すべて選択"),
     "selectRuleSet": MessageLookupByLibrary.simpleMessage("ルールセットを選択してください"),
@@ -1762,7 +2196,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "スマートフォンのカメラでコードをスキャンし、開いたページにリンクを貼り付けてください。両方のデバイスを同じネットワークに接続する必要があります。Android 17 以降でページが開かない場合は、スマートフォンのブラウザに「付近のデバイス」権限を許可してください。",
     ),
     "server": MessageLookupByLibrary.simpleMessage("サーバー"),
-    "serviceAbnormalCount": m86,
+    "serviceAbnormalCount": m89,
     "serviceAllAvailable": MessageLookupByLibrary.simpleMessage("すべて利用可能"),
     "serviceAvailable": MessageLookupByLibrary.simpleMessage("利用可能"),
     "serviceBlocked": MessageLookupByLibrary.simpleMessage("ブロック済み"),
@@ -1784,8 +2218,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "serviceUnsupportedRegion": MessageLookupByLibrary.simpleMessage("対象外の地域"),
     "settingEntries": MessageLookupByLibrary.simpleMessage("設定項目"),
     "settings": MessageLookupByLibrary.simpleMessage("設定"),
-    "settingsCount": m87,
-    "shareLinkUnreadable": m88,
+    "settingsCount": m90,
+    "shareLinkUnreadable": m91,
     "shareLinksInvalid": MessageLookupByLibrary.simpleMessage(
       "リンクからプロキシを読み取れませんでした",
     ),
@@ -1809,7 +2243,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "singleShareLinkOnly": MessageLookupByLibrary.simpleMessage(
       "ここにはリンクを 1 つだけ入力してください。複数の場合は一覧のクイック編集を使ってください",
     ),
-    "singleValueTip": m89,
+    "singleValueTip": m92,
     "size": MessageLookupByLibrary.simpleMessage("サイズ"),
     "skipCertVerify": MessageLookupByLibrary.simpleMessage("証明書の検証をスキップ"),
     "skipDomain": MessageLookupByLibrary.simpleMessage("スキップするドメイン"),
@@ -1872,7 +2306,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionExpired": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションは終了しました",
     ),
-    "subscriptionExpiresInDays": m90,
+    "subscriptionExpiresInDays": m93,
     "subscriptionExpiresSoon": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションがまもなく終了します",
     ),
@@ -1923,11 +2357,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "totalUpload": MessageLookupByLibrary.simpleMessage("アップロード量"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("TProxyポート"),
     "traffic": MessageLookupByLibrary.simpleMessage("通信量"),
-    "trafficPeak": m91,
-    "trafficTotal": m92,
+    "trafficPeak": m94,
+    "trafficTotal": m95,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("トラフィック統計"),
     "transport": MessageLookupByLibrary.simpleMessage("トランスポート"),
-    "transportHeaders": m93,
+    "transportHeaders": m96,
     "tun": MessageLookupByLibrary.simpleMessage("TUN"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
       "TUN の権限を取得できなかったため、オフにしました。",
@@ -2022,7 +2456,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "upload": MessageLookupByLibrary.simpleMessage("アップロード"),
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("アップロード帯域幅"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
-    "urlTip": m94,
+    "urlTip": m97,
     "useHosts": MessageLookupByLibrary.simpleMessage("Hostsを使用"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage("システムのHostsを使用"),
     "usedTraffic": MessageLookupByLibrary.simpleMessage("使用済みトラフィック"),
@@ -2047,7 +2481,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
       "VPN は VpnService でシステムの全トラフィックを自動的にルーティングします。",
     ),
-    "vpnPermissionNotGranted": m95,
+    "vpnPermissionNotGranted": m98,
     "vpnRestrictedByAdministrator": MessageLookupByLibrary.simpleMessage(
       "このデバイスでは管理者によって VPN が制限されています",
     ),
@@ -2057,113 +2491,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "システムに書き込むを有効にするとシステムクロックも設定します。Android では無視されます。",
     ),
-    "yearsAgo": m96,
-    "yearsAgoShort": m97,
+    "yearsAgo": m99,
+    "yearsAgoShort": m100,
     "yes": MessageLookupByLibrary.simpleMessage("はい"),
     "zhCN": MessageLookupByLibrary.simpleMessage("簡体字中国語"),
-    "forkAdditionalCoreSettings": MessageLookupByLibrary.simpleMessage("コア追加パラメータ"),
-    "forkBindAddress": MessageLookupByLibrary.simpleMessage("リッスンアドレス"),
-    "forkBindAddressDesc": MessageLookupByLibrary.simpleMessage("ローカルリッスンがバインドするアドレス"),
-    "forkDialerIp4pConvert": MessageLookupByLibrary.simpleMessage("IP4P アドレスを変換"),
-    "forkDialerIp4pConvertDesc": MessageLookupByLibrary.simpleMessage("接続時に IP4P アドレスを変換する"),
-    "forkEtagSupport": MessageLookupByLibrary.simpleMessage("リモートリソースを確認"),
-    "forkEtagSupportDesc": MessageLookupByLibrary.simpleMessage("リモートリソースの変化を確認する"),
-    "forkGeositeMatcher": MessageLookupByLibrary.simpleMessage("ドメイン照合アルゴリズム"),
-    "forkGeositeMatcherDesc": MessageLookupByLibrary.simpleMessage("ドメインルール照合に使うアルゴリズム"),
-    "forkInboundTfo": MessageLookupByLibrary.simpleMessage("TCP Fast Open"),
-    "forkInboundTfoDesc": MessageLookupByLibrary.simpleMessage("受信接続の TCP Fast Open"),
-    "forkInvalidValue": MessageLookupByLibrary.simpleMessage("無効な値"),
-    "forkLanAllowedIps": MessageLookupByLibrary.simpleMessage("許可された LAN アドレス"),
-    "forkLanAllowedIpsDesc": MessageLookupByLibrary.simpleMessage("ローカルネットワークが到達できるアドレス"),
-    "forkLanDisallowedIps": MessageLookupByLibrary.simpleMessage("ブロックされた LAN アドレス"),
-    "forkLanDisallowedIpsDesc": MessageLookupByLibrary.simpleMessage("ローカルネットワークが到達できないアドレス"),
-    "forkMihomoAddParameter": MessageLookupByLibrary.simpleMessage("パラメータを追加"),
-    "forkMihomoInvalidNote": MessageLookupByLibrary.simpleMessage("保存された上書きを読み取れませんでした。データは保持されています。"),
-    "forkMihomoPendingNote": MessageLookupByLibrary.simpleMessage("サブスクリプション設定はまだ利用できません"),
-    "forkMihomoProfileNote": MessageLookupByLibrary.simpleMessage("これらの値は選択したプロフィールにのみ保存されます。アプリ管理、プラットフォーム依存、秘密のフィールドはここでは編集しません。"),
-    "forkMihomoRestartNote": MessageLookupByLibrary.simpleMessage("QUIC GSO と ECN：プロフィールを変更しても実行中のコアプロセスの設定はリセットされません。確実に適用するには VPN だけでなくコアを再起動してください。"),
-    "forkQuicDisableEcn": MessageLookupByLibrary.simpleMessage("QUIC ECN を無効化"),
-    "forkQuicDisableEcnDesc": MessageLookupByLibrary.simpleMessage("QUIC ECN を無効化します。コアの再起動が必要です"),
-    "forkQuicDisableGso": MessageLookupByLibrary.simpleMessage("QUIC GSO を無効化"),
-    "forkQuicDisableGsoDesc": MessageLookupByLibrary.simpleMessage("QUIC GSO を無効化します。コアの再起動が必要です"),
-    "forkStoreFakeIp": MessageLookupByLibrary.simpleMessage("Fake IP マッピングを保持"),
-    "forkStoreFakeIpDesc": MessageLookupByLibrary.simpleMessage("再起動をまたいで Fake IP マッピングを保持する"),
-    "forkTunDnsModeDesc": MessageLookupByLibrary.simpleMessage("TUN リスナーが DNS を処理する方法"),
-    "forkTunEndpointIndependentNat": MessageLookupByLibrary.simpleMessage("エンドポイント非依存 NAT"),
-    "forkTunEndpointIndependentNatDesc": MessageLookupByLibrary.simpleMessage("エンドポイント非依存の UDP NAT マッピング"),
-    "forkTunIcmpTimeout": MessageLookupByLibrary.simpleMessage("ICMP タイムアウト"),
-    "forkTunIcmpTimeoutDesc": MessageLookupByLibrary.simpleMessage("コアが ICMP 応答を待つ時間"),
-    "forkTunInet6Address": MessageLookupByLibrary.simpleMessage("TUN の IPv6 アドレス"),
-    "forkTunInet6AddressDesc": MessageLookupByLibrary.simpleMessage("TUN インターフェースの IPv6 アドレス"),
-    "forkTunLoopbackAddress": MessageLookupByLibrary.simpleMessage("TUN の loopback アドレス"),
-    "forkTunLoopbackAddressDesc": MessageLookupByLibrary.simpleMessage("TUN インターフェースの loopback アドレス"),
-    "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage("アクセント色の強度"),
-    "forkAppliedConfiguration": MessageLookupByLibrary.simpleMessage("適用済みの設定"),
-    "forkBlur": MessageLookupByLibrary.simpleMessage("ぼかし"),
-    "forkButtonMaterial": MessageLookupByLibrary.simpleMessage("ボタンのマテリアル"),
-    "forkCardMaterial": MessageLookupByLibrary.simpleMessage("カードのマテリアル"),
-    "forkClear": MessageLookupByLibrary.simpleMessage("消去"),
-    "forkClearCrashHistory": MessageLookupByLibrary.simpleMessage("クラッシュ履歴を消去"),
-    "forkClearCrashHistoryTip": MessageLookupByLibrary.simpleMessage("クラッシュ履歴とローカルの Mihomo クラッシュファイルは削除され、復元できません。"),
-    "forkClearDisplayedLog": MessageLookupByLibrary.simpleMessage("表示中のログを消去"),
-    "forkClearHistory": MessageLookupByLibrary.simpleMessage("履歴を消去"),
-    "forkClearJournal": MessageLookupByLibrary.simpleMessage("ジャーナルを消去"),
-    "forkClearJournalTip": MessageLookupByLibrary.simpleMessage("保存されたジャーナルは削除され、復元できません。"),
-    "forkClearJournalUnavailable": MessageLookupByLibrary.simpleMessage("ジャーナルを消去できませんでした。"),
-    "forkClearTrafficHistoryBody": MessageLookupByLibrary.simpleMessage("保存された履歴は削除されます。現在のセッションカウンターは変わりません。"),
-    "forkClearTrafficHistoryTitle": MessageLookupByLibrary.simpleMessage("トラフィック履歴を消去しますか？"),
-    "forkConfirmedResults": MessageLookupByLibrary.simpleMessage("確認済みの結果"),
-    "forkCopyEntireLog": MessageLookupByLibrary.simpleMessage("ログ全体をコピー"),
-    "forkCopyEntireLogFailed": MessageLookupByLibrary.simpleMessage("ログ全体をコピーできませんでした"),
-    "forkDailyHistory": MessageLookupByLibrary.simpleMessage("日別履歴"),
-    "forkDirectDifferenceNote": MessageLookupByLibrary.simpleMessage("「* DIRECT」はコアの合計トラフィックとプロキシ経由のトラフィックの差です。記録された観測のみ含まれます。"),
-    "forkEffectOpaque": MessageLookupByLibrary.simpleMessage("不透明"),
-    "forkEffectUnavailableOpaque": MessageLookupByLibrary.simpleMessage("効果は利用できません：不透明なフォールバック"),
-    "forkExportCsv": MessageLookupByLibrary.simpleMessage("CSV 書き出し"),
-    "forkGlowIntensity": MessageLookupByLibrary.simpleMessage("グローの強度"),
-    "forkGlowNote": MessageLookupByLibrary.simpleMessage("0% ではグローは無効になります。キーボードのフォーカスは表示されます。"),
-    "forkHelperRecoveries": MessageLookupByLibrary.simpleMessage("Helper / Zapret の復旧"),
-    "forkJournalArchiveFooter": m98,
-    "forkLastDays": m99,
-    "forkLevel": MessageLookupByLibrary.simpleMessage("レベル"),
-    "forkLiveSpeed": MessageLookupByLibrary.simpleMessage("リアルタイム速度"),
-    "forkMaterial": MessageLookupByLibrary.simpleMessage("マテリアル"),
-    "forkMaterialOpaque": MessageLookupByLibrary.simpleMessage("不透明"),
-    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage("マテリアルのプレビュー"),
-    "forkMaterialPreviewNote": MessageLookupByLibrary.simpleMessage("ローカルレイヤーのプレビューはおおよそです。実際のウィンドウのマテリアルは Windows が合成します。"),
-    "forkMenuMaterial": MessageLookupByLibrary.simpleMessage("メニューのマテリアル"),
-    "forkNetworkTests": MessageLookupByLibrary.simpleMessage("ネットワークテスト"),
-    "forkNoRecordedData": MessageLookupByLibrary.simpleMessage("保存されたデータはありません"),
-    "forkNotMeasuredYet": MessageLookupByLibrary.simpleMessage("まだ計測されていません"),
-    "forkOpacity": MessageLookupByLibrary.simpleMessage("不透明度"),
-    "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage("元の外観"),
-    "forkPreviewButton": MessageLookupByLibrary.simpleMessage("ボタン"),
-    "forkPreviewCard": MessageLookupByLibrary.simpleMessage("カード"),
-    "forkPreviewMenu": MessageLookupByLibrary.simpleMessage("メニュー"),
-    "forkPreviewRestartCore": MessageLookupByLibrary.simpleMessage("コアを再起動"),
-    "forkPreviewTrafficSample": MessageLookupByLibrary.simpleMessage("15 グループ ・ 7 プロキシ"),
-    "forkPreviewWindow": MessageLookupByLibrary.simpleMessage("ウィンドウ"),
-    "forkReportStale": MessageLookupByLibrary.simpleMessage("チェック中に状態が変化しました。診断をやり直してください。"),
-    "forkReportValidity": MessageLookupByLibrary.simpleMessage("レポートの有効性"),
-    "forkSessionAllCoreTraffic": MessageLookupByLibrary.simpleMessage("セッション：コアの全トラフィック"),
-    "forkSessionProxyOnly": MessageLookupByLibrary.simpleMessage("セッション：PROXY のみ"),
-    "forkSevenDays": MessageLookupByLibrary.simpleMessage("7 日間"),
-    "forkThirtyDays": MessageLookupByLibrary.simpleMessage("30 日間"),
-    "forkToday": MessageLookupByLibrary.simpleMessage("今日"),
-    "forkTrafficApplications": MessageLookupByLibrary.simpleMessage("アプリ"),
-    "forkTrafficHistoryTab": MessageLookupByLibrary.simpleMessage("履歴"),
-    "forkTrafficOverview": MessageLookupByLibrary.simpleMessage("概要"),
-    "forkTrafficStatistics": MessageLookupByLibrary.simpleMessage("トラフィック統計"),
-    "forkTrafficVolume": MessageLookupByLibrary.simpleMessage("トラフィック量"),
-    "forkUnknownOther": MessageLookupByLibrary.simpleMessage("不明・その他"),
-    "forkWindowMaterial": MessageLookupByLibrary.simpleMessage("ウィンドウのマテリアル"),
-    "forkWindowNativeMaterialNote": MessageLookupByLibrary.simpleMessage("0% ではネイティブのマテリアルのみ表示されます。色やぼかし、フォールバックの背景は Windows が制御します。"),
-    "forkWindowOverlayOpacity": MessageLookupByLibrary.simpleMessage("ウィンドウレイヤーの不透明度"),
-    "forkWindowParameters": MessageLookupByLibrary.simpleMessage("ウィンドウのパラメータ"),
-    "forkDriverOwnership": m100,
-    "forkSettingsNotConfirmed": MessageLookupByLibrary.simpleMessage("現在の設定の適用が確認できていません"),
-    "forkRecordedCoreEventsOnly": MessageLookupByLibrary.simpleMessage("記録されたコアイベントのみです。取り逃したイベントやそれ以前のトラフィックは復元されません。"),
-    "forkAccentBlendNote": MessageLookupByLibrary.simpleMessage("テーマのアクセント色がマテリアルの背景にどれだけ混ざるかを制御します。"),
-    "forkSortServersDesc": MessageLookupByLibrary.simpleMessage("各グループ内のサーバーの並び順"),
   };
 }

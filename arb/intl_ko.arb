@@ -201,6 +201,8 @@
   "profileDetails": "자세히",
   "exclude": "최근 작업에서 숨기기",
   "compact": "간결하게",
+  "cardNormal": "일반",
+  "cardRow": "한 줄",
   "oneline": "한 줄",
   "tab": "탭",
   "list": "목록",

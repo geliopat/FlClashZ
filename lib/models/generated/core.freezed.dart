@@ -175,7 +175,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'selected-map')  Map<String, String> selectedMap, @JsonKey(name: 'test-url')  String testUrl, @JsonKey(name: 'skip-cert-verify')  bool skipCertVerify, @JsonKey(includeIfNull: false)  SetupBase? base, @JsonKey(name: 'profile-geo', includeIfNull: false) Map<String, dynamic>? profileGeo)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'selected-map')  Map<String, String> selectedMap, @JsonKey(name: 'test-url')  String testUrl, @JsonKey(name: 'skip-cert-verify')  bool skipCertVerify, @JsonKey(includeIfNull: false)  SetupBase? base, @JsonKey(name: 'profile-geo', includeIfNull: false)  Map<String, dynamic>? profileGeo)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SetupParams() when $default != null:
 return $default(_that.selectedMap,_that.testUrl,_that.skipCertVerify,_that.base,_that.profileGeo);case _:
@@ -196,7 +196,7 @@ return $default(_that.selectedMap,_that.testUrl,_that.skipCertVerify,_that.base,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'selected-map')  Map<String, String> selectedMap, @JsonKey(name: 'test-url')  String testUrl, @JsonKey(name: 'skip-cert-verify')  bool skipCertVerify, @JsonKey(includeIfNull: false)  SetupBase? base, @JsonKey(name: 'profile-geo', includeIfNull: false) Map<String, dynamic>? profileGeo)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'selected-map')  Map<String, String> selectedMap, @JsonKey(name: 'test-url')  String testUrl, @JsonKey(name: 'skip-cert-verify')  bool skipCertVerify, @JsonKey(includeIfNull: false)  SetupBase? base, @JsonKey(name: 'profile-geo', includeIfNull: false)  Map<String, dynamic>? profileGeo)  $default,) {final _that = this;
 switch (_that) {
 case _SetupParams():
 return $default(_that.selectedMap,_that.testUrl,_that.skipCertVerify,_that.base,_that.profileGeo);case _:
@@ -216,7 +216,7 @@ return $default(_that.selectedMap,_that.testUrl,_that.skipCertVerify,_that.base,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'selected-map')  Map<String, String> selectedMap, @JsonKey(name: 'test-url')  String testUrl, @JsonKey(name: 'skip-cert-verify')  bool skipCertVerify, @JsonKey(includeIfNull: false)  SetupBase? base, @JsonKey(name: 'profile-geo', includeIfNull: false) Map<String, dynamic>? profileGeo)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'selected-map')  Map<String, String> selectedMap, @JsonKey(name: 'test-url')  String testUrl, @JsonKey(name: 'skip-cert-verify')  bool skipCertVerify, @JsonKey(includeIfNull: false)  SetupBase? base, @JsonKey(name: 'profile-geo', includeIfNull: false)  Map<String, dynamic>? profileGeo)?  $default,) {final _that = this;
 switch (_that) {
 case _SetupParams() when $default != null:
 return $default(_that.selectedMap,_that.testUrl,_that.skipCertVerify,_that.base,_that.profileGeo);case _:
@@ -231,7 +231,7 @@ return $default(_that.selectedMap,_that.testUrl,_that.skipCertVerify,_that.base,
 @JsonSerializable()
 
 class _SetupParams implements SetupParams {
-  const _SetupParams({@JsonKey(name: 'selected-map') required  Map<String, String> selectedMap, @JsonKey(name: 'test-url') required this.testUrl, @JsonKey(name: 'skip-cert-verify') this.skipCertVerify = false, @JsonKey(includeIfNull: false) this.base, @JsonKey(name: 'profile-geo', includeIfNull: false) Map<String, dynamic>? profileGeo}): _selectedMap = selectedMap,_profileGeo = profileGeo;
+  const _SetupParams({@JsonKey(name: 'selected-map') required  Map<String, String> selectedMap, @JsonKey(name: 'test-url') required this.testUrl, @JsonKey(name: 'skip-cert-verify') this.skipCertVerify = false, @JsonKey(includeIfNull: false) this.base, @JsonKey(name: 'profile-geo', includeIfNull: false)  Map<String, dynamic>? profileGeo}): _selectedMap = selectedMap,_profileGeo = profileGeo;
   factory _SetupParams.fromJson(Map<String, dynamic> json) => _$SetupParamsFromJson(json);
 
  final  Map<String, String> _selectedMap;
@@ -244,12 +244,15 @@ class _SetupParams implements SetupParams {
 @override@JsonKey(name: 'test-url') final  String testUrl;
 @override@JsonKey(name: 'skip-cert-verify') final  bool skipCertVerify;
 @override@JsonKey(includeIfNull: false) final  SetupBase? base;
-final Map<String, dynamic>? _profileGeo;
+ final  Map<String, dynamic>? _profileGeo;
 @override@JsonKey(name: 'profile-geo', includeIfNull: false) Map<String, dynamic>? get profileGeo {
   final value = _profileGeo;
-  if (value == null || value is EqualUnmodifiableMapView) return value;
+  if (value == null) return null;
+  if (_profileGeo is EqualUnmodifiableMapView) return _profileGeo;
+  // ignore: implicit_dynamic_type
   return EqualUnmodifiableMapView(value);
 }
+
 
 /// Create a copy of SetupParams
 /// with the given fields replaced by the non-null parameter values.
@@ -264,7 +267,7 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SetupParams&&const DeepCollectionEquality().equals(other.selectedMap, _selectedMap)&&(identical(other.testUrl, testUrl) || other.testUrl == testUrl)&&(identical(other.skipCertVerify, skipCertVerify) || other.skipCertVerify == skipCertVerify)&&(identical(other.base, base) || other.base == base)&&const DeepCollectionEquality().equals(other._profileGeo, _profileGeo));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SetupParams&&const DeepCollectionEquality().equals(other.selectedMap, _selectedMap)&&(identical(other.testUrl, testUrl) || other.testUrl == testUrl)&&(identical(other.skipCertVerify, skipCertVerify) || other.skipCertVerify == skipCertVerify)&&(identical(other.base, base) || other.base == base)&&const DeepCollectionEquality().equals(other.profileGeo, _profileGeo));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -309,7 +312,7 @@ selectedMap: null == selectedMap ? _self._selectedMap : selectedMap // ignore: c
 as Map<String, String>,testUrl: null == testUrl ? _self.testUrl : testUrl // ignore: cast_nullable_to_non_nullable
 as String,skipCertVerify: null == skipCertVerify ? _self.skipCertVerify : skipCertVerify // ignore: cast_nullable_to_non_nullable
 as bool,base: freezed == base ? _self.base : base // ignore: cast_nullable_to_non_nullable
-as SetupBase?,profileGeo: freezed == profileGeo ? _self.profileGeo : profileGeo // ignore: cast_nullable_to_non_nullable
+as SetupBase?,profileGeo: freezed == profileGeo ? _self._profileGeo : profileGeo // ignore: cast_nullable_to_non_nullable
 as Map<String, dynamic>?,
   ));
 }
@@ -637,7 +640,7 @@ int get hashCode {
 @override
 String toString() {
   final _this = this as ProfileBase;
-  return 'ProfileBase(config: ${_this.config}, digest: ${_this.digest}, matchRules: ${_this.matchRules}, proxies: ${_this.proxies}, proxyGroups: ${_this.proxyGroups}, rules: ${_this.rules}, present: ${_this.present}, globalOverride: ${_this.globalOverride})';
+  return 'ProfileBase(config: ${_this.config}, digest: ${_this.digest}, matchRules: ${_this.matchRules}, proxies: ${_this.proxies}, proxyGroups: ${_this.proxyGroups}, rules: ${_this.rules}, present: ${_this.present}, sourceSettings: ${_this.sourceSettings}, globalOverride: ${_this.globalOverride})';
 }
 
 
@@ -674,7 +677,8 @@ as List<String>,proxies: null == proxies ? _self.proxies : proxies // ignore: ca
 as int,proxyGroups: null == proxyGroups ? _self.proxyGroups : proxyGroups // ignore: cast_nullable_to_non_nullable
 as int,rules: null == rules ? _self.rules : rules // ignore: cast_nullable_to_non_nullable
 as int,present: null == present ? _self.present : present // ignore: cast_nullable_to_non_nullable
-as List<String>,sourceSettings: null == sourceSettings ? _self.sourceSettings : sourceSettings as Map<String, dynamic>,globalOverride: null == globalOverride ? _self.globalOverride : globalOverride // ignore: cast_nullable_to_non_nullable
+as List<String>,sourceSettings: null == sourceSettings ? _self.sourceSettings : sourceSettings // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>,globalOverride: null == globalOverride ? _self.globalOverride : globalOverride // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -760,7 +764,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, dynamic> config,  String digest, @JsonKey(name: 'match-rules')  List<String> matchRules,  int proxies, @JsonKey(name: 'proxy-groups')  int proxyGroups,  int rules,  List<String> present, @JsonKey(name: 'source-settings') Map<String, dynamic> sourceSettings, @JsonKey(name: 'global-override')  bool globalOverride)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, dynamic> config,  String digest, @JsonKey(name: 'match-rules')  List<String> matchRules,  int proxies, @JsonKey(name: 'proxy-groups')  int proxyGroups,  int rules,  List<String> present, @JsonKey(name: 'source-settings')  Map<String, dynamic> sourceSettings, @JsonKey(name: 'global-override')  bool globalOverride)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProfileBase() when $default != null:
 return $default(_that.config,_that.digest,_that.matchRules,_that.proxies,_that.proxyGroups,_that.rules,_that.present,_that.sourceSettings,_that.globalOverride);case _:
@@ -781,7 +785,7 @@ return $default(_that.config,_that.digest,_that.matchRules,_that.proxies,_that.p
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, dynamic> config,  String digest, @JsonKey(name: 'match-rules')  List<String> matchRules,  int proxies, @JsonKey(name: 'proxy-groups')  int proxyGroups,  int rules,  List<String> present, @JsonKey(name: 'source-settings') Map<String, dynamic> sourceSettings, @JsonKey(name: 'global-override')  bool globalOverride)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, dynamic> config,  String digest, @JsonKey(name: 'match-rules')  List<String> matchRules,  int proxies, @JsonKey(name: 'proxy-groups')  int proxyGroups,  int rules,  List<String> present, @JsonKey(name: 'source-settings')  Map<String, dynamic> sourceSettings, @JsonKey(name: 'global-override')  bool globalOverride)  $default,) {final _that = this;
 switch (_that) {
 case _ProfileBase():
 return $default(_that.config,_that.digest,_that.matchRules,_that.proxies,_that.proxyGroups,_that.rules,_that.present,_that.sourceSettings,_that.globalOverride);case _:
@@ -801,7 +805,7 @@ return $default(_that.config,_that.digest,_that.matchRules,_that.proxies,_that.p
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, dynamic> config,  String digest, @JsonKey(name: 'match-rules')  List<String> matchRules,  int proxies, @JsonKey(name: 'proxy-groups')  int proxyGroups,  int rules,  List<String> present, @JsonKey(name: 'source-settings') Map<String, dynamic> sourceSettings, @JsonKey(name: 'global-override')  bool globalOverride)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, dynamic> config,  String digest, @JsonKey(name: 'match-rules')  List<String> matchRules,  int proxies, @JsonKey(name: 'proxy-groups')  int proxyGroups,  int rules,  List<String> present, @JsonKey(name: 'source-settings')  Map<String, dynamic> sourceSettings, @JsonKey(name: 'global-override')  bool globalOverride)?  $default,) {final _that = this;
 switch (_that) {
 case _ProfileBase() when $default != null:
 return $default(_that.config,_that.digest,_that.matchRules,_that.proxies,_that.proxyGroups,_that.rules,_that.present,_that.sourceSettings,_that.globalOverride);case _:
@@ -816,7 +820,7 @@ return $default(_that.config,_that.digest,_that.matchRules,_that.proxies,_that.p
 @JsonSerializable()
 
 class _ProfileBase implements ProfileBase {
-  const _ProfileBase({required  Map<String, dynamic> config, required this.digest, @JsonKey(name: 'match-rules')  List<String> matchRules = const [], this.proxies = 0, @JsonKey(name: 'proxy-groups') this.proxyGroups = 0, this.rules = 0,  List<String> present = const [], @JsonKey(name: 'source-settings') Map<String, dynamic> sourceSettings = const {}, @JsonKey(name: 'global-override') this.globalOverride = false}): _config = config,_matchRules = matchRules,_present = present,_sourceSettings = sourceSettings;
+  const _ProfileBase({required  Map<String, dynamic> config, required this.digest, @JsonKey(name: 'match-rules')  List<String> matchRules = const [], this.proxies = 0, @JsonKey(name: 'proxy-groups') this.proxyGroups = 0, this.rules = 0,  List<String> present = const [], @JsonKey(name: 'source-settings')  Map<String, dynamic> sourceSettings = const {}, @JsonKey(name: 'global-override') this.globalOverride = false}): _config = config,_matchRules = matchRules,_present = present,_sourceSettings = sourceSettings;
   factory _ProfileBase.fromJson(Map<String, dynamic> json) => _$ProfileBaseFromJson(json);
 
  final  Map<String, dynamic> _config;
@@ -846,8 +850,13 @@ class _ProfileBase implements ProfileBase {
   return EqualUnmodifiableListView(_present);
 }
 
-final Map<String, dynamic> _sourceSettings;
-@override @JsonKey(name: 'source-settings') Map<String, dynamic> get sourceSettings => EqualUnmodifiableMapView(_sourceSettings);
+ final  Map<String, dynamic> _sourceSettings;
+@override@JsonKey(name: 'source-settings') Map<String, dynamic> get sourceSettings {
+  if (_sourceSettings is EqualUnmodifiableMapView) return _sourceSettings;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_sourceSettings);
+}
+
 @override@JsonKey(name: 'global-override') final  bool globalOverride;
 
 /// Create a copy of ProfileBase
@@ -874,7 +883,7 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'ProfileBase(config: $config, digest: $digest, matchRules: $matchRules, proxies: $proxies, proxyGroups: $proxyGroups, rules: $rules, present: $present, globalOverride: $globalOverride)';
+    return 'ProfileBase(config: $config, digest: $digest, matchRules: $matchRules, proxies: $proxies, proxyGroups: $proxyGroups, rules: $rules, present: $present, sourceSettings: $sourceSettings, globalOverride: $globalOverride)';
 }
 
 
@@ -911,7 +920,8 @@ as List<String>,proxies: null == proxies ? _self.proxies : proxies // ignore: ca
 as int,proxyGroups: null == proxyGroups ? _self.proxyGroups : proxyGroups // ignore: cast_nullable_to_non_nullable
 as int,rules: null == rules ? _self.rules : rules // ignore: cast_nullable_to_non_nullable
 as int,present: null == present ? _self._present : present // ignore: cast_nullable_to_non_nullable
-as List<String>,sourceSettings: null == sourceSettings ? _self.sourceSettings : sourceSettings as Map<String, dynamic>,globalOverride: null == globalOverride ? _self.globalOverride : globalOverride // ignore: cast_nullable_to_non_nullable
+as List<String>,sourceSettings: null == sourceSettings ? _self._sourceSettings : sourceSettings // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>,globalOverride: null == globalOverride ? _self.globalOverride : globalOverride // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -5543,7 +5553,7 @@ as int,
 /// @nodoc
 mixin _$ExternalProvider {
 
- @JsonKey(name: 'scope-token') String? get scopeToken; String get name; String get type; String? get path; int get count;@JsonKey(name: 'subscription-info', fromJson: subscriptionInfoFormCore) SubscriptionInfo? get subscriptionInfo;@JsonKey(name: 'vehicle-type') String get vehicleType;@JsonKey(name: 'update-at') DateTime get updateAt;
+@JsonKey(name: 'scope-token') String? get scopeToken; String get name; String get type; String? get path; int get count;@JsonKey(name: 'subscription-info', fromJson: subscriptionInfoFormCore) SubscriptionInfo? get subscriptionInfo;@JsonKey(name: 'vehicle-type') String get vehicleType;@JsonKey(name: 'update-at') DateTime get updateAt;
 /// Create a copy of ExternalProvider
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -5581,7 +5591,7 @@ abstract mixin class $ExternalProviderCopyWith<$Res>  {
   factory $ExternalProviderCopyWith(ExternalProvider value, $Res Function(ExternalProvider) _then) = _$ExternalProviderCopyWithImpl;
 @useResult
 $Res call({
- @JsonKey(name: 'scope-token') String? scopeToken, String name, String type, String? path, int count,@JsonKey(name: 'subscription-info', fromJson: subscriptionInfoFormCore) SubscriptionInfo? subscriptionInfo,@JsonKey(name: 'vehicle-type') String vehicleType,@JsonKey(name: 'update-at') DateTime updateAt
+@JsonKey(name: 'scope-token') String? scopeToken, String name, String type, String? path, int count,@JsonKey(name: 'subscription-info', fromJson: subscriptionInfoFormCore) SubscriptionInfo? subscriptionInfo,@JsonKey(name: 'vehicle-type') String vehicleType,@JsonKey(name: 'update-at') DateTime updateAt
 });
 
 
@@ -5705,7 +5715,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( @JsonKey(name: 'scope-token') String? scopeToken,  String name,  String type,  String? path,  int count, @JsonKey(name: 'subscription-info', fromJson: subscriptionInfoFormCore)  SubscriptionInfo? subscriptionInfo, @JsonKey(name: 'vehicle-type')  String vehicleType, @JsonKey(name: 'update-at')  DateTime updateAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'scope-token')  String? scopeToken,  String name,  String type,  String? path,  int count, @JsonKey(name: 'subscription-info', fromJson: subscriptionInfoFormCore)  SubscriptionInfo? subscriptionInfo, @JsonKey(name: 'vehicle-type')  String vehicleType, @JsonKey(name: 'update-at')  DateTime updateAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ExternalProvider() when $default != null:
 return $default(_that.scopeToken,_that.name,_that.type,_that.path,_that.count,_that.subscriptionInfo,_that.vehicleType,_that.updateAt);case _:
@@ -5726,7 +5736,7 @@ return $default(_that.scopeToken,_that.name,_that.type,_that.path,_that.count,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( @JsonKey(name: 'scope-token') String? scopeToken,  String name,  String type,  String? path,  int count, @JsonKey(name: 'subscription-info', fromJson: subscriptionInfoFormCore)  SubscriptionInfo? subscriptionInfo, @JsonKey(name: 'vehicle-type')  String vehicleType, @JsonKey(name: 'update-at')  DateTime updateAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'scope-token')  String? scopeToken,  String name,  String type,  String? path,  int count, @JsonKey(name: 'subscription-info', fromJson: subscriptionInfoFormCore)  SubscriptionInfo? subscriptionInfo, @JsonKey(name: 'vehicle-type')  String vehicleType, @JsonKey(name: 'update-at')  DateTime updateAt)  $default,) {final _that = this;
 switch (_that) {
 case _ExternalProvider():
 return $default(_that.scopeToken,_that.name,_that.type,_that.path,_that.count,_that.subscriptionInfo,_that.vehicleType,_that.updateAt);case _:
@@ -5746,7 +5756,7 @@ return $default(_that.scopeToken,_that.name,_that.type,_that.path,_that.count,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( @JsonKey(name: 'scope-token') String? scopeToken,  String name,  String type,  String? path,  int count, @JsonKey(name: 'subscription-info', fromJson: subscriptionInfoFormCore)  SubscriptionInfo? subscriptionInfo, @JsonKey(name: 'vehicle-type')  String vehicleType, @JsonKey(name: 'update-at')  DateTime updateAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'scope-token')  String? scopeToken,  String name,  String type,  String? path,  int count, @JsonKey(name: 'subscription-info', fromJson: subscriptionInfoFormCore)  SubscriptionInfo? subscriptionInfo, @JsonKey(name: 'vehicle-type')  String vehicleType, @JsonKey(name: 'update-at')  DateTime updateAt)?  $default,) {final _that = this;
 switch (_that) {
 case _ExternalProvider() when $default != null:
 return $default(_that.scopeToken,_that.name,_that.type,_that.path,_that.count,_that.subscriptionInfo,_that.vehicleType,_that.updateAt);case _:
@@ -5808,7 +5818,7 @@ abstract mixin class _$ExternalProviderCopyWith<$Res> implements $ExternalProvid
   factory _$ExternalProviderCopyWith(_ExternalProvider value, $Res Function(_ExternalProvider) _then) = __$ExternalProviderCopyWithImpl;
 @override @useResult
 $Res call({
- @JsonKey(name: 'scope-token') String? scopeToken, String name, String type, String? path, int count,@JsonKey(name: 'subscription-info', fromJson: subscriptionInfoFormCore) SubscriptionInfo? subscriptionInfo,@JsonKey(name: 'vehicle-type') String vehicleType,@JsonKey(name: 'update-at') DateTime updateAt
+@JsonKey(name: 'scope-token') String? scopeToken, String name, String type, String? path, int count,@JsonKey(name: 'subscription-info', fromJson: subscriptionInfoFormCore) SubscriptionInfo? subscriptionInfo,@JsonKey(name: 'vehicle-type') String vehicleType,@JsonKey(name: 'update-at') DateTime updateAt
 });
 
 

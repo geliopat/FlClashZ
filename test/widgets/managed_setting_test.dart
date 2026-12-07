@@ -248,7 +248,7 @@ void main() {
       label: 'Provider',
       type: ProfileType.url,
       autoUpdateDuration: Duration.zero,
-      providerHeaders: {'flclashz-view': 'proxies.type:list;proxies.layout:tight'},
+      providerHeaders: {'flclashz-view': 'proxies.type:list;proxies.layout:dense'},
     );
     container = ProviderContainer(
       overrides: [
@@ -282,7 +282,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hand back to provider'));
     await tester.pumpAndSettle();
-    expect(container.read(proxiesStyleSettingProvider).layout, ProxiesLayout.tight);
+    expect(container.read(proxiesStyleSettingProvider).layout, ProxiesLayout.dense);
     expect(container.read(settingLockedProvider('view.proxies.layout')), isTrue);
     expect(setting().ownedSettings, isEmpty);
   });
@@ -296,7 +296,7 @@ void main() {
       label: 'Provider',
       type: ProfileType.url,
       autoUpdateDuration: Duration.zero,
-      providerHeaders: {'flclashz-view': 'proxies.type:list;proxies.layout:tight'},
+      providerHeaders: {'flclashz-view': 'proxies.type:list;proxies.layout:dense'},
     );
     container = ProviderContainer(
       overrides: [
@@ -330,7 +330,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hand back to provider'));
     await tester.pumpAndSettle();
-    expect(container.read(proxiesStyleSettingProvider).layout, ProxiesLayout.tight);
+    expect(container.read(proxiesStyleSettingProvider).layout, ProxiesLayout.dense);
     expect(container.read(settingLockedProvider('view.proxies.layout')), isTrue);
     expect(setting().ownedSettings, isEmpty);
   });
@@ -624,7 +624,7 @@ void main() {
         type: ProfileType.url,
         autoUpdateDuration: Duration.zero,
         providerHeaders: {
-          'flclashz-view': 'proxies.type:list;proxies.layout:tight',
+          'flclashz-view': 'proxies.type:list;proxies.layout:dense',
         },
       );
       const unmanaged = Profile(
@@ -670,7 +670,7 @@ void main() {
 
       expect(
         container.read(proxiesStyleSettingProvider).layout,
-        ProxiesLayout.tight,
+        ProxiesLayout.dense,
       );
       expect(container.read(settingLockedProvider(key)), isTrue);
 
@@ -724,7 +724,7 @@ void main() {
       await settleProviders();
       expect(
         container.read(proxiesStyleSettingProvider).layout,
-        ProxiesLayout.tight,
+        ProxiesLayout.dense,
       );
       expect(setting().ownedSettings, isNot(contains(key)));
       expect(setting().headerBackup['proxies.layout'], 'standard');
@@ -741,7 +741,7 @@ void main() {
 
       expect(
         container.read(proxiesStyleSettingProvider).layout,
-        ProxiesLayout.tight,
+        ProxiesLayout.dense,
       );
       expect(setting().ownedSettings, isNot(contains(key)));
       expect(setting().headerBackup['proxies.layout'], 'standard');
@@ -757,7 +757,7 @@ void main() {
       await settleProviders();
       expect(
         container.read(proxiesStyleSettingProvider).layout,
-        ProxiesLayout.tight,
+        ProxiesLayout.dense,
       );
     },
   );

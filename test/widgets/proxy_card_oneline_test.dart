@@ -44,7 +44,7 @@ class _CardSpeedController extends SpeedTestController {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('standard Windows card keeps speed on the name row and delay below', (
+  testWidgets('the normal card keeps speed on the name row and delay below', (
     tester,
   ) async {
     final container = ProviderContainer(
@@ -69,13 +69,13 @@ void main() {
             child: Builder(
               builder: (_) => SizedBox(
                 width: 320,
-                height: getItemHeight(ProxyCardType.standard),
+                height: getItemHeight(ProxyCardType.normal),
                 child: const ProxyCard(
                   groupName: 'group',
                   testUrl: _testUrl,
                   proxy: Proxy(name: _pinned, type: 'Shadowsocks'),
                   groupType: GroupType.Selector,
-                  type: ProxyCardType.standard,
+                  type: ProxyCardType.normal,
                 ),
               ),
             ),
@@ -85,7 +85,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     final card = find.byType(ProxyCard);
-    final height = tester.getSize(card).height;
     final originalDelay = tester.getRect(find.text('123 ms'));
     expect(find.byType(SelectionBadge), findsNothing);
     final commonCard = tester.widget<CommonCard>(find.descendant(
@@ -106,7 +105,7 @@ void main() {
     expect(affordanceRect.right, lessThanOrEqualTo(cardRect.right));
     // First row, where the measured speed goes once there is one.
     expect(affordanceRect.bottom, lessThan(originalDelay.top));
-    expect(tester.getSize(card).height, height);
+    expect(tester.getSize(card).height, getItemHeight(ProxyCardType.normal));
 
     (container.read(speedTestProvider.notifier) as _CardSpeedController)
         .showResult();
@@ -120,7 +119,6 @@ void main() {
         closeTo(tester.getRect(up).center.dy, 1));
     expect(tester.getRect(down).bottom, lessThan(originalDelay.top));
     expect(tester.getRect(find.text('123 ms')), originalDelay);
-    expect(tester.getSize(card).height, height);
     expect(tester.widget<Text>(down).style?.color,
         NetworkTone.download.of(tester.element(down)));
     expect(tester.widget<Text>(up).style?.color,
@@ -128,12 +126,13 @@ void main() {
     expect(tester.takeException(), isNull);
   }, skip: !Platform.isWindows);
 
-  // The speed corner and the name tooltip are no longer scoped to the
-  // standard card alone: the user's 2026-12-07 request moved the speed onto
-  // the name row of the loose card as well. This walks the whole card enum so
-  // a shape change reaching another type cannot pass unnoticed.
-  testWidgets('the standard card alone loses the check mark, while the '
-      'standard and loose cards lift the speed onto the name row', (
+  // The redesign gives every composition two decisions: which rows it
+  // carries and whether a check mark stands on it. No composition carries a
+  // check mark any more, only the normal one carries a speed, and it carries
+  // it on the name row. This walks the whole card enum so a shape change
+  // reaching another type cannot pass unnoticed.
+  testWidgets('no card carries a check mark and only the normal one carries '
+      'speed, on the name row', (
     tester,
   ) async {
     final container = ProviderContainer(
@@ -183,36 +182,24 @@ void main() {
       );
       await tester.pumpAndSettle();
       final delay = find.text('123 ms');
-      final speed = find.textContaining('↓ 12.0');
       expect(delay, findsOneWidget, reason: reason);
-      expect(speed, findsOneWidget, reason: reason);
       // Every card offers the full name on hover, however long it is.
       expect(tooltipWith(_pinned), findsOneWidget, reason: reason);
-      final badge = find.byType(SelectionBadge);
-      if (type == ProxyCardType.standard) {
-        // The card tints and outlines the selection instead of marking it.
-        expect(badge, findsNothing, reason: reason);
-        expect(
-          tester.getRect(speed).bottom,
-          lessThan(tester.getRect(delay).top),
-          reason: reason,
-        );
-      } else if (type == ProxyCardType.loose) {
-        // The loose card keeps its check mark but lifts the speed onto the
-        // name row like the standard card does.
-        expect(badge, findsOneWidget, reason: reason);
+      // The selection shows through tint and outline, never a check mark.
+      expect(find.byType(SelectionBadge), findsNothing, reason: reason);
+      final speed = find.textContaining('↓ 12.0');
+      if (type == ProxyCardType.normal) {
+        expect(speed, findsOneWidget, reason: reason);
         expect(
           tester.getRect(speed).bottom,
           lessThan(tester.getRect(delay).top),
           reason: reason,
         );
       } else {
-        expect(badge, findsOneWidget, reason: reason);
-        expect(
-          tester.getRect(speed).top,
-          greaterThan(tester.getRect(delay).top),
-          reason: reason,
-        );
+        // Compact and row never grow a speed, measured or not.
+        expect(speed, findsNothing, reason: reason);
+        expect(find.textContaining('↑'), findsNothing, reason: reason);
+        expect(speedAffordance(), findsNothing, reason: reason);
       }
       expect(tester.takeException(), isNull);
     }
@@ -243,7 +230,7 @@ void main() {
             child: Builder(
               builder: (_) => SizedBox(
                 width: 320,
-                height: getItemHeight(ProxyCardType.standard),
+                height: getItemHeight(ProxyCardType.normal),
                 child: const ProxyCard(
                   groupName: 'group',
                   testUrl: _testUrl,
@@ -253,7 +240,7 @@ void main() {
                     serverDescription: description,
                   ),
                   groupType: GroupType.Selector,
-                  type: ProxyCardType.standard,
+                  type: ProxyCardType.normal,
                 ),
               ),
             ),
@@ -268,8 +255,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a pinned one-line fallback card keeps the delay and the pin '
-      'on the name line', (tester) async {
+  testWidgets('a pinned one-line fallback card keeps the delay beside the '
+      'name and no check mark', (tester) async {
     final container = ProviderContainer(
       overrides: [
         profilesProvider.overrideWith(TestProfiles.new),
@@ -299,13 +286,13 @@ void main() {
             child: Builder(
               builder: (_) => SizedBox(
                 width: 220,
-                height: getItemHeight(ProxyCardType.oneline),
+                height: getItemHeight(ProxyCardType.row),
                 child: const ProxyCard(
                   groupName: 'group',
                   testUrl: _testUrl,
                   proxy: Proxy(name: _pinned, type: 'Shadowsocks'),
                   groupType: GroupType.Fallback,
-                  type: ProxyCardType.oneline,
+                  type: ProxyCardType.row,
                 ),
               ),
             ),
@@ -316,13 +303,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+    expect(find.byType(SelectionBadge), findsNothing);
     final delay = tester.getRect(find.text('123 ms'));
-    final badge = tester.getRect(find.byType(SelectionBadge));
     final card = tester.getRect(find.byType(ProxyCard));
-    expect(badge.left, greaterThanOrEqualTo(delay.right));
-    expect(badge.right, lessThanOrEqualTo(card.right));
-    expect(delay.center.dy, moreOrLessEquals(badge.center.dy, epsilon: 1));
-    expect(badge.top, greaterThanOrEqualTo(card.top));
-    expect(badge.bottom, lessThanOrEqualTo(card.bottom));
+    // The delay rides the name line, inside the card.
+    expect(delay.right, lessThanOrEqualTo(card.right));
+    expect(delay.top, greaterThanOrEqualTo(card.top));
+    expect(delay.bottom, lessThanOrEqualTo(card.bottom));
   });
 }

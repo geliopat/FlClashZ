@@ -73,10 +73,9 @@ extension ProxyCardTypeL10n on ProxyCardType {
   String get label {
     final appLocalizations = currentAppLocalizations;
     return switch (this) {
-      ProxyCardType.loose => appLocalizations.loose,
-      ProxyCardType.standard => appLocalizations.standard,
       ProxyCardType.compact => appLocalizations.compact,
-      ProxyCardType.oneline => appLocalizations.oneline,
+      ProxyCardType.normal => appLocalizations.cardNormal,
+      ProxyCardType.row => appLocalizations.cardRow,
     };
   }
 }

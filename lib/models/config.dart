@@ -543,11 +543,22 @@ ProxiesIconStyle proxiesIconStyleSafeFromJson(Object? iconStyle) {
 
 ProxyCardType proxyCardTypeSafeFromJson(Object? cardType) {
   return switch (cardType) {
-    'loose' || 'expand' => ProxyCardType.loose,
-    'standard' || 'shrink' => ProxyCardType.standard,
     'compact' || 'min' => ProxyCardType.compact,
-    'oneline' => ProxyCardType.oneline,
-    _ => ProxyCardType.standard,
+    'row' || 'oneline' => ProxyCardType.row,
+    // Before the redesign `standard` and `shrink` were the two-row card,
+    // which is the new normal one; `loose`, `expand` and anything unreadable
+    // fall back to the default instead of dragging a dead shape along.
+    _ => ProxyCardType.normal,
+  };
+}
+
+/// Reads the layout names from before the redesign — `tight` became `dense`
+/// and `loose` became `spacious` — and falls back to the default otherwise.
+ProxiesLayout proxiesLayoutSafeFromJson(Object? layout) {
+  return switch (layout) {
+    'dense' || 'tight' => ProxiesLayout.dense,
+    'spacious' || 'loose' => ProxiesLayout.spacious,
+    _ => ProxiesLayout.standard,
   };
 }
 
@@ -556,11 +567,13 @@ abstract class ProxiesStyleProps with _$ProxiesStyleProps {
   const factory ProxiesStyleProps({
     @Default(ProxiesType.list) ProxiesType type,
     @Default(ProxiesSortType.none) ProxiesSortType sortType,
-    @Default(ProxiesLayout.standard) ProxiesLayout layout,
+    @Default(ProxiesLayout.standard)
+    @JsonKey(fromJson: proxiesLayoutSafeFromJson)
+    ProxiesLayout layout,
     @Default(ProxiesIconStyle.filled)
     @JsonKey(fromJson: proxiesIconStyleSafeFromJson)
     ProxiesIconStyle iconStyle,
-    @Default(ProxyCardType.standard)
+    @Default(ProxyCardType.normal)
     @JsonKey(fromJson: proxyCardTypeSafeFromJson)
     ProxyCardType cardType,
     @Default(false) bool hideTimeoutProxies,

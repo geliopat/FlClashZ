@@ -1680,7 +1680,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m --plain-name "maximized restore resumes Windows window tickers" test/manager/window_manager_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "standard Windows card keeps speed on the name row and delay below" test/widgets/proxy_card_oneline_test.dart
+          flutter test --timeout 2m --plain-name "the normal card keeps speed on the name row and delay below" test/widgets/proxy_card_oneline_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m --plain-name "statistics headings open their pages and the rows below stay inert" test/widgets/sidebar_statistics_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -1741,7 +1741,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m --plain-name "the proxies page sorts from its own menu in the top row" test/views/proxies_sort_control_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "the standard card alone loses the check mark, while the standard and loose cards lift the speed onto the name row" test/widgets/proxy_card_oneline_test.dart
+          flutter test --timeout 2m --plain-name "no card carries a check mark and only the normal one carries speed, on the name row" test/widgets/proxy_card_oneline_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # The touch long press opens the card menu, and the card tooltips
+          # must not keep it: their default long-press recognizer won the
+          # gesture arena and swallowed the menu whole once.
+          flutter test --timeout 2m --plain-name "a long press on a card offers to select it and to add it to the local proxies, one from a provider too" test/widgets/proxies_tab_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --timeout 2m --plain-name "a custom profile offers to add only the proxies of a provider, as its own are the local proxies" test/widgets/proxies_tab_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   dashboard-adaptive-regressions:

@@ -1,4 +1,3 @@
-import 'dart:math';
 import 'dart:ui' show Size;
 
 import 'package:fl_clash/enum/enum.dart';
@@ -68,16 +67,32 @@ Size windowControlsOverPage({
   return windowControlsOverSidebar(isMacOS: isMacOS, version: version);
 }
 
-int getProxiesColumns(double viewWidth, ProxiesLayout proxiesLayout) {
-  final columns = max((viewWidth / 250).ceil(), 2);
-  final preferred = switch (proxiesLayout) {
-    ProxiesLayout.tight => columns + 1,
-    ProxiesLayout.standard => columns,
-    ProxiesLayout.loose => columns - 1,
-  };
-  if (proxiesLayout == ProxiesLayout.tight) return preferred;
-  return max(1, min(preferred, ((viewWidth + 8) / 178).floor()));
-}
+/// Grid spacing belongs to the layout, not to the card size: `dense` packs
+/// the rows and columns tighter, `standard` and `spacious` share the medium
+/// spacing and differ by their column limits instead.
+double proxyGridSpacingOf(ProxiesLayout layout) => switch (layout) {
+  ProxiesLayout.dense => 8.0,
+  ProxiesLayout.standard || ProxiesLayout.spacious => 12.0,
+};
+
+/// Card columns the layout allows: three, two or one.
+int proxiesCardColumnLimit(ProxiesLayout layout) => switch (layout) {
+  ProxiesLayout.dense => 3,
+  ProxiesLayout.standard => 2,
+  ProxiesLayout.spacious => 1,
+};
+
+/// Group columns the layout allows: up to five, four or three.
+int proxiesGroupColumnLimit(ProxiesLayout layout) => switch (layout) {
+  ProxiesLayout.dense => 5,
+  ProxiesLayout.standard => 4,
+  ProxiesLayout.spacious => 3,
+};
+
+/// The layout's column limit for the card grid, shrunk by the window width:
+/// a narrow window always wins, never dropping below one column.
+int getProxiesColumns(double viewWidth, ProxiesLayout proxiesLayout) =>
+    (viewWidth / 250).floor().clamp(1, proxiesCardColumnLimit(proxiesLayout));
 
 double cardSpacingOf(BuildContext context, ViewMode viewMode) =>
     switch (viewMode) {

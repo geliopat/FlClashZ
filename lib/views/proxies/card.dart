@@ -10,8 +10,6 @@ import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'common.dart';
-
 void selectGroupProxy(
   WidgetRef ref, {
   required String groupName,
@@ -76,19 +74,16 @@ class ProxyCard extends ConsumerWidget {
   Measure get measure => globalState.measure;
 
   Widget _buildProxyNameText(BuildContext context) {
-    final singleLine = type == ProxyCardType.compact ||
-        type == ProxyCardType.oneline ||
-        (system.isWindows && type == ProxyCardType.standard);
-    // A name too long for its slot is ellipsized, and the tooltip is the one
+    // Every composition of the redesigned cards reads its name on one line;
+    // a name too long for its slot is ellipsized, and the tooltip is the one
     // place the full name can still be read.
     return _hoverTooltip(
       message: proxy.name,
       child: SizedBox(
-        height: measure.textHeight(AppTextStyle.subheadline) *
-            (singleLine ? 1 : 2),
+        height: measure.textHeight(AppTextStyle.subheadline),
         child: EmojiText(
           proxy.name,
-          maxLines: singleLine ? 1 : 2,
+          maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: AppTextStyle.subheadline.of(context),
         ),
@@ -174,24 +169,28 @@ class ProxyCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final measure = globalState.measure;
-    final isLoose = type == ProxyCardType.loose;
-    final isOneline = type == ProxyCardType.oneline;
-    final windowsStandard = system.isWindows && type == ProxyCardType.standard;
-    final showSpeed = showProxySpeedMetrics(
-      ref.watch(proxiesStyleSettingProvider.select((state) => state.layout)),
-      isWindows: system.isWindows,
-    ) && (speedTestableProxy(proxy) || ref.watch(groupsProvider.select((groups) => groups.getGroup(proxy.name) != null)));
-    // The Windows standard card and the loose card carry the speed in the
-    // name row's corner; the other cards keep it on a row of its own below.
-    final speedOnNameRow = windowsStandard || isLoose;
-    final hasMeasuredSpeed = speedOnNameRow && showSpeed &&
-        ref.watch(speedTestProvider.select(
-          (state) => state.results.containsKey(proxy.name),
-        ));
+    final isNormal = type == ProxyCardType.normal;
+    final isRow = type == ProxyCardType.row;
+    // Only the normal composition carries a speed, and it carries it in the
+    // name row's corner; compact and row never grow a speed row.
+    final showSpeed = isNormal &&
+        (speedTestableProxy(proxy) ||
+            ref
+                .watch(
+                  groupsProvider.select(
+                    (groups) => groups.getGroup(proxy.name) != null,
+                  ),
+                ));
+    final hasMeasuredSpeed = showSpeed &&
+        ref.watch(
+          speedTestProvider.select(
+            (state) => state.results.containsKey(proxy.name),
+          ),
+        );
     final delayText = _DelayText(
       proxy: proxy,
       testUrl: testUrl,
-      alignment: isLoose ? Alignment.centerLeft : Alignment.centerRight,
+      alignment: Alignment.centerRight,
     );
     final proxyNameText = _buildProxyNameText(context);
     final typeStyle = AppTextStyle.footnote
@@ -200,32 +199,19 @@ class ProxyCard extends ConsumerWidget {
           overflow: TextOverflow.ellipsis,
           color: context.colorScheme.onSurface.opacity80,
         );
-    final details = isLoose
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                height: measure.textHeight(AppTextStyle.footnote),
-                child: _ProxyDesc(proxy: proxy, style: typeStyle),
-              ),
-              const SizedBox(height: 6),
-              delayText,
-            ],
-          )
-        : SizedBox(
-            height: measure.textHeight(AppTextStyle.footnote),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Flexible(
-                  flex: 1,
-                  child: _ProxyDesc(proxy: proxy, style: typeStyle),
-                ),
-                delayText,
-              ],
-            ),
-          );
+    // The detail row: description on the left, delay on the right. Compact
+    // and normal share it; the row composition drops it for a bare delay.
+    final details = SizedBox(
+      height: measure.textHeight(AppTextStyle.footnote),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Flexible(flex: 1, child: _ProxyDesc(proxy: proxy, style: typeStyle)),
+          delayText,
+        ],
+      ),
+    );
     return Consumer(
       builder: (context, ref, _) {
         final inUse = ref.watch(
@@ -243,11 +229,6 @@ class ProxyCard extends ConsumerWidget {
             (profile) => profile?.type == ProfileType.custom,
           ),
         );
-        final badge = pinned
-            ? SelectionBadge.preferred(inUse: inUse)
-            : inUse && !windowsStandard
-            ? const SelectionBadge()
-            : null;
         return ContextMenuRegion(
           menuItems: _menuItems(
             context,
@@ -258,25 +239,37 @@ class ProxyCard extends ConsumerWidget {
           ),
           child: CommonCard(
             // A one-line card is about 40 tall, where `lg` would round it into a pill.
-            radius: isOneline ? AppCorner.md : AppCorner.lg,
+            radius: isRow ? AppCorner.md : AppCorner.lg,
             enterActionsOnRight: true,
             key: key,
             onPressed: () => _handleSelect(ref),
             isSelected: inUse,
             outlinesSelection: true,
-            tintsSelection: windowsStandard,
+            // The selection shows through tint and outline on every
+            // composition; no card carries a check mark any more.
+            tintsSelection: true,
             child: Container(
               alignment: Alignment.centerLeft,
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: windowsStandard
-                  ? Column(
+              child: isRow
+                  ? Row(
+                      spacing: 8,
+                      children: [
+                        Expanded(child: proxyNameText),
+                        delayText,
+                      ],
+                    )
+                  : Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Row(
                           spacing: 4,
                           children: [
-                            Expanded(flex: 3, child: proxyNameText),
-                            if (showSpeed)
+                            Expanded(
+                              flex: isNormal ? 3 : 1,
+                              child: proxyNameText,
+                            ),
+                            if (isNormal && showSpeed)
                               hasMeasuredSpeed
                                   ? Flexible(
                                     flex: 2,
@@ -290,69 +283,10 @@ class ProxyCard extends ConsumerWidget {
                                   // so the row says what it can do instead of
                                   // leaving the corner empty.
                                   : _SpeedTestAction(proxy: proxy),
-                            ?badge,
                           ],
                         ),
                         const SizedBox(height: 8),
                         details,
-                      ],
-                    )
-                  : isOneline
-                  ? Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                      spacing: 8,
-                      children: [
-                        Expanded(child: proxyNameText),
-                        delayText,
-                        ?badge,
-                      ],
-                        ),
-                        if (showSpeed) ...[
-                          const SizedBox(height: 4),
-                          _ProxySpeedText(proxyName: proxy.name),
-                        ],
-                      ],
-                    )
-                  : Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: 4,
-                          children: [
-                            Expanded(
-                              // The loose card splits its name row with the
-                              // speed corner like the Windows standard card
-                              // does; the other cards leave the name the whole
-                              // row.
-                              flex: isLoose && showSpeed ? 3 : 1,
-                              child: proxyNameText,
-                            ),
-                            if (isLoose && showSpeed)
-                              hasMeasuredSpeed
-                                  ? Flexible(
-                                      flex: 2,
-                                      child: _ProxySpeedText(
-                                        proxyName: proxy.name,
-                                        measuredOnly: true,
-                                      ),
-                                    )
-                                  // Before the first measurement the same
-                                  // corner holds the control that starts one,
-                                  // exactly like the standard card's.
-                                  : _SpeedTestAction(proxy: proxy),
-                            ?badge,
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        details,
-                        if (showSpeed && !isLoose) ...[
-                          const SizedBox(height: 6),
-                          _ProxySpeedText(proxyName: proxy.name),
-                        ],
                       ],
                     ),
             ),

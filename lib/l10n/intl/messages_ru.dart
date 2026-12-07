@@ -95,461 +95,188 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m29(label, message) => "${label}: ${message}";
 
-  static String m30(name) => "${name}: уже последняя версия";
+  static String m30(count) =>
+      "Активных драйверов: ${count} · принадлежность FlClashZ не подтверждена";
 
-  static String m31(name) => "${name}: обновлено";
+  static String m31(count) =>
+      "До ${count} последних записей. Архив на диске не изменяется.";
 
-  static String m32(count) =>
+  static String m32(count) => "За последние ${count} дн.";
+
+  static String m33(name) => "${name}: уже последняя версия";
+
+  static String m34(name) => "${name}: обновлено";
+
+  static String m35(count) =>
       "${Intl.plural(count, one: '${count} группа', few: '${count} группы', many: '${count} групп', other: '${count} группы')}";
 
-  static String m33(count) => "Тайм-аут: ${count}";
+  static String m36(count) => "Тайм-аут: ${count}";
 
-  static String m34(action) =>
+  static String m37(action) =>
       "Уже используется для «${action}». При сохранении будет перенесено сюда.";
 
-  static String m35(modifiers) =>
+  static String m38(modifiers) =>
       "Добавьте хотя бы одну из клавиш: ${modifiers}";
 
-  static String m36(count) =>
+  static String m39(count) =>
       "${Intl.plural(count, one: '${count} час назад', few: '${count} часа назад', many: '${count} часов назад', other: '${count} часа назад')}";
 
-  static String m37(count) => "${count} ч назад";
+  static String m40(count) => "${count} ч назад";
 
-  static String m38(target) => "${target} — недопустимая политика";
+  static String m41(target) => "${target} — недопустимая политика";
 
-  static String m39(proxyName) => "${proxyName} — недопустимый прокси";
+  static String m42(proxyName) => "${proxyName} — недопустимый прокси";
 
-  static String m40(providerName) =>
+  static String m43(providerName) =>
       "${providerName} — недопустимый провайдер прокси";
 
-  static String m41(ruleSet) => "${ruleSet} — недопустимый набор правил";
+  static String m44(ruleSet) => "${ruleSet} — недопустимый набор правил";
 
-  static String m42(subRule) => "${subRule} — недопустимый SUB_RULE";
+  static String m45(subRule) => "${subRule} — недопустимый SUB_RULE";
 
-  static String m43(count) =>
+  static String m46(count) =>
       "${Intl.plural(count, one: '${count} элемент', few: '${count} элемента', many: '${count} элементов', other: '${count} элемента')}";
 
-  static String m44(line, message) => "Строка ${line}: ${message}";
+  static String m47(line, message) => "Строка ${line}: ${message}";
 
-  static String m45(appName) =>
+  static String m48(appName) =>
       "1. Откройте Системные настройки → Конфиденциальность и безопасность\n2. Выберите «Службы геолокации»\n3. Найдите в списке ${appName} и включите его\n\nПосле этого вернитесь в приложение.";
 
-  static String m46(label, max) => "«${label}» — не более ${max} символов";
+  static String m49(label, max) => "«${label}» — не более ${max} символов";
 
-  static String m47(size) => "Освобождено ${size}";
+  static String m50(size) => "Освобождено ${size}";
 
-  static String m48(count) =>
+  static String m51(count) =>
       "${Intl.plural(count, one: '${count} минуту назад', few: '${count} минуты назад', many: '${count} минут назад', other: '${count} минуты назад')}";
 
-  static String m49(count) => "${count} мин назад";
+  static String m52(count) => "${count} мин назад";
 
-  static String m50(count) =>
+  static String m53(count) =>
       "${Intl.plural(count, one: '${count} месяц назад', few: '${count} месяца назад', many: '${count} месяцев назад', other: '${count} месяца назад')}";
 
-  static String m51(count) => "${count} мес. назад";
+  static String m54(count) => "${count} мес. назад";
 
-  static String m52(code) =>
+  static String m55(code) =>
       "Сервер запретил доступ (HTTP ${code}). Возможно, ссылка устарела или учётные данные неверны";
 
-  static String m53(code) => "Сервер отклонил запрос (HTTP ${code})";
+  static String m56(code) => "Сервер отклонил запрос (HTTP ${code})";
 
-  static String m54(code) =>
+  static String m57(code) =>
       "По этому адресу ничего не найдено (HTTP ${code}). Проверьте правильность URL";
 
-  static String m55(detail) => "Сетевой запрос не выполнен: ${detail}";
+  static String m58(detail) => "Сетевой запрос не выполнен: ${detail}";
 
-  static String m56(code) =>
+  static String m59(code) =>
       "На сервере произошла ошибка (HTTP ${code}). Повторите попытку позже";
 
-  static String m57(label) => "${label}: пока пусто";
+  static String m60(label) => "${label}: пока пусто";
 
-  static String m58(label, min, max) =>
+  static String m61(label, min, max) =>
       "Значение «${label}» должно быть от ${min} до ${max}";
 
-  static String m59(label) => "Значение «${label}» должно быть числом";
+  static String m62(label) => "Значение «${label}» должно быть числом";
 
-  static String m60(label) =>
+  static String m63(label) =>
       "Значение «${label}» должно быть от 1024 до 49151";
 
-  static String m61(port) => "Порт ${port}";
+  static String m64(port) => "Порт ${port}";
 
-  static String m62(name) => "Профиль «${name}» добавлен";
+  static String m65(name) => "Профиль «${name}» добавлен";
 
-  static String m63(days) =>
+  static String m66(days) =>
       "${Intl.plural(days, one: '${days} день', few: '${days} дня', many: '${days} дней', other: '${days} дня')}";
 
-  static String m64(hours) =>
+  static String m67(hours) =>
       "${Intl.plural(hours, one: '${hours} час', few: '${hours} часа', many: '${hours} часов', other: '${hours} часа')}";
 
-  static String m65(total) => "осталось из ${total}";
+  static String m68(total) => "осталось из ${total}";
 
-  static String m66(minutes) =>
+  static String m69(minutes) =>
       "${Intl.plural(minutes, one: '${minutes} минута', few: '${minutes} минуты', many: '${minutes} минут', other: '${minutes} минуты')}";
 
-  static String m67(date) => "до ${date}";
+  static String m70(date) => "до ${date}";
 
-  static String m68(label, profiles) =>
+  static String m71(label, profiles) =>
       "«${label}» ещё используется профилями: ${profiles}. После удаления они будут работать неправильно. Удалить?";
 
-  static String m69(count, label) =>
+  static String m72(count, label) =>
       "${Intl.plural(count, other: '${label} прокси')}";
 
-  static String m70(name, count) => "${name} и другие (${count} прокси)";
+  static String m73(name, count) => "${name} и другие (${count} прокси)";
 
-  static String m71(removed) =>
+  static String m74(removed) =>
       "Будут удалены прокси: ${removed}. Строка с изменённым именем считается новым прокси, а пользовательские профили, ссылающиеся на удалённые, пометят их как отсутствующие. Применить?";
 
-  static String m72(removed, added) =>
+  static String m75(removed, added) =>
       "Будут удалены прокси: ${removed}. Будут добавлены: ${added}. Строка с изменённым именем считается новым прокси, а пользовательские профили, ссылающиеся на удалённые, пометят их как отсутствующие. Применить?";
 
-  static String m73(name) =>
+  static String m76(name) =>
       "${name} выбрана целью MATCH. Сначала выберите другую цель, потом выключайте или удаляйте";
 
-  static String m74(name) =>
+  static String m77(name) =>
       "${name} выбрана целью добавленных правил. Сначала смените им цель, потом выключайте или удаляйте";
 
-  static String m75(name) => "${name} нет в профиле";
+  static String m78(name) => "${name} нет в профиле";
 
-  static String m76(name) => "Имя ${name} уже занято в профиле";
+  static String m79(name) => "Имя ${name} уже занято в профиле";
 
-  static String m77(name) =>
+  static String m80(name) =>
       "${name} берёт узлы из провайдера, такие звенья пока не поддерживаются";
 
-  static String m78(name) =>
+  static String m81(name) =>
       "В ${name} есть узлы, которые не подключаются через другое звено, например direct";
 
-  static String m79(name) =>
+  static String m82(name) =>
       "Фильтр группы ${name} использует синтаксис, который приложение пока не читает";
 
-  static String m80(label) =>
+  static String m83(label) =>
       "На «${label}» ещё ссылаются правила, группы прокси, прокси для подключения, DNS или NTP этого профиля, после удаления эти ссылки перестанут работать. Удалить?";
 
-  static String m81(count, label) =>
+  static String m84(count, label) =>
       "${Intl.plural(count, one: '${label} группа прокси', few: '${label} группы прокси', many: '${label} групп прокси', other: '${label} группы прокси')}";
 
-  static String m82(count, label) =>
+  static String m85(count, label) =>
       "${Intl.plural(count, one: '${label} правило', few: '${label} правила', many: '${label} правил', other: '${label} правила')}";
 
-  static String m83(appName) => "${appName} (Безопасный режим)";
-
-  static String m84(count) =>
-      "${Intl.plural(count, one: '${count} секунда', few: '${count} секунды', many: '${count} секунд', other: '${count} секунды')}";
-
-  static String m85(count) => "Действуют: ${count}";
-
-  static String m86(count) =>
-      "${Intl.plural(count, one: '${count} проблема', few: '${count} проблемы', many: '${count} проблем', other: '${count} проблемы')}";
+  static String m86(appName) => "${appName} (Безопасный режим)";
 
   static String m87(count) =>
+      "${Intl.plural(count, one: '${count} секунда', few: '${count} секунды', many: '${count} секунд', other: '${count} секунды')}";
+
+  static String m88(count) => "Действуют: ${count}";
+
+  static String m89(count) =>
+      "${Intl.plural(count, one: '${count} проблема', few: '${count} проблемы', many: '${count} проблем', other: '${count} проблемы')}";
+
+  static String m90(count) =>
       "${Intl.plural(count, one: '${count} настройка', few: '${count} настройки', many: '${count} настроек', other: '${count} настройки')}";
 
-  static String m88(link) => "Не удалось прочитать прокси из ${link}";
+  static String m91(link) => "Не удалось прочитать прокси из ${link}";
 
-  static String m89(label) => "«${label}» — только одно значение";
+  static String m92(label) => "«${label}» — только одно значение";
 
-  static String m90(days) =>
+  static String m93(days) =>
       "Ваша подписка истекает через ${Intl.plural(days, one: '${days} день', few: '${days} дня', many: '${days} дней', other: '${days} дня')}";
 
-  static String m91(value) => "Пик ${value}";
+  static String m94(value) => "Пик ${value}";
 
-  static String m92(value) => "Всего ${value}";
+  static String m95(value) => "Всего ${value}";
 
-  static String m93(transport) => "Заголовки ${transport}";
+  static String m96(transport) => "Заголовки ${transport}";
 
-  static String m94(label) => "Значение «${label}» должно быть URL";
+  static String m97(label) => "Значение «${label}» должно быть URL";
 
-  static String m95(appName) =>
+  static String m98(appName) =>
       "Вы не дали ${appName} разрешение на подключение VPN";
 
-  static String m96(count) =>
+  static String m99(count) =>
       "${Intl.plural(count, one: '${count} год назад', few: '${count} года назад', many: '${count} лет назад', other: '${count} года назад')}";
 
-  static String m97(count) =>
+  static String m100(count) =>
       "${Intl.plural(count, one: '${count} г. назад', few: '${count} г. назад', many: '${count} лет назад', other: '${count} г. назад')}";
-
-
-  static String m98(count) => "До ${count} последних записей. Архив на диске не изменяется.";
-  static String m99(count) => "За последние ${count} дн.";
-
-  static String m100(count) => "Активных драйверов: ${count} · принадлежность FlClashZ не подтверждена";
-
-
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
-    "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage("Оригинальные геофайлы"),
-    "forkGeoPendingRestart": MessageLookupByLibrary.simpleMessage("Будет применено после перезапуска ядра"),
-    "forkProfileResourcesUnavailable": MessageLookupByLibrary.simpleMessage("Ресурсы профиля доступны после его применения"),
-    "forkSpeedTest": MessageLookupByLibrary.simpleMessage("Проверить скорость"),
-    "forkSpeedTestAll": MessageLookupByLibrary.simpleMessage("Проверить скорость всех узлов"),
-    "forkSpeedTestUrl": MessageLookupByLibrary.simpleMessage("Сервис проверки скорости"),
-    "forkDirectYandex": MessageLookupByLibrary.simpleMessage("DIRECT всегда использует Яндекс Интернетометр"),
-    "forkSpeedDownloadUrl": MessageLookupByLibrary.simpleMessage("URL теста скачивания (GET)"),
-    "forkSpeedUploadUrl": MessageLookupByLibrary.simpleMessage("URL теста отправки (POST)"),
-    "forkSpeedMbps": MessageLookupByLibrary.simpleMessage("Мбит/с"),
-    "forkSpeedFailed": MessageLookupByLibrary.simpleMessage("Ошибка теста"),
-    "forkVeryFast": MessageLookupByLibrary.simpleMessage("Очень быстрый"),
-    "forkFast": MessageLookupByLibrary.simpleMessage("Быстрый"),
-    "forkFull": MessageLookupByLibrary.simpleMessage("Полный"),
-    "forkVeryFastDesc": MessageLookupByLibrary.simpleMessage("Отбор YouTube, до 5 финалистов, остановка при 6/6"),
-    "forkFastDesc": MessageLookupByLibrary.simpleMessage("Отбор YouTube, до 5 финалистов, два контрольных прогона"),
-    "forkFullDesc": MessageLookupByLibrary.simpleMessage("Все стратегии, два полных прогона каждой"),
-    "forkTrialError": MessageLookupByLibrary.simpleMessage("Ошибка запуска/проверки"),
-    "forkSuccess": MessageLookupByLibrary.simpleMessage("Успешно"),
-    "forkScreenFailed": MessageLookupByLibrary.simpleMessage("Не прошла предварительный отбор"),
-    "forkScreenOnly": MessageLookupByLibrary.simpleMessage("Только предварительный отбор"),
-    "forkPartialSuccess": MessageLookupByLibrary.simpleMessage("Частично успешно"),
-    "forkTestFailed": MessageLookupByLibrary.simpleMessage("Не прошла проверку"),
-    "forkDegraded": MessageLookupByLibrary.simpleMessage("С ограничениями / высокой задержкой"),
-    "forkNoConnection": MessageLookupByLibrary.simpleMessage("Нет соединения"),
-    "forkUnconfirmed": MessageLookupByLibrary.simpleMessage("Нет подтверждения"),
-    "forkNoResponse": MessageLookupByLibrary.simpleMessage("Сервер не ответил"),
-    "forkHighLatency": MessageLookupByLibrary.simpleMessage("Высокая задержка"),
-    "forkReachable": MessageLookupByLibrary.simpleMessage("Соединение доступно"),
-    "forkCoreUnavailable": MessageLookupByLibrary.simpleMessage("Ядро Mihomo недоступно"),
-    "forkNoCoreResponse": MessageLookupByLibrary.simpleMessage("Ответ ядра отсутствует"),
-    "forkNoVerifiedResult": MessageLookupByLibrary.simpleMessage("Нет подтверждённого результата"),
-    "forkActiveStrategy": MessageLookupByLibrary.simpleMessage("Активная стратегия"),
-    "forkSelectedStrategy": MessageLookupByLibrary.simpleMessage("Выбрана стратегия"),
-    "forkUndefined": MessageLookupByLibrary.simpleMessage("Не определена"),
-    "forkNotSelected": MessageLookupByLibrary.simpleMessage("Не выбрана"),
-    "forkHttpsLatency": MessageLookupByLibrary.simpleMessage("Сетевые задержки · HTTPS"),
-    "forkChooseStrategy": MessageLookupByLibrary.simpleMessage("Выбрать стратегию Zapret"),
-    "forkChecking": MessageLookupByLibrary.simpleMessage("Проверка"),
-    "forkSlow": MessageLookupByLibrary.simpleMessage("Замедлено"),
-    "forkNoReply": MessageLookupByLibrary.simpleMessage("Нет ответа"),
-    "forkUseCache": MessageLookupByLibrary.simpleMessage("Используется сохранённый или встроенный список"),
-    "forkFallbackDownloaded": MessageLookupByLibrary.simpleMessage("Загружено с резервного источника"),
-    "forkRetryInterval": MessageLookupByLibrary.simpleMessage("Автоматические повторы с интервалом 15 минут"),
-    "forkNoUpdate": MessageLookupByLibrary.simpleMessage("Ещё не обновлялись"),
-    "forkDailyOff": MessageLookupByLibrary.simpleMessage("Раз в сутки, по умолчанию выключено"),
-    "forkRealDirect": MessageLookupByLibrary.simpleMessage("Реальный видеопоток через DIRECT"),
-    "forkExcludeAuto": MessageLookupByLibrary.simpleMessage("Не добавлять автоматически"),
-    "forkAllApplied": MessageLookupByLibrary.simpleMessage("Все записи, применённые в Mihomo"),
-    "forkConflict": MessageLookupByLibrary.simpleMessage("Конфликт"),
-    "forkConflicts": MessageLookupByLibrary.simpleMessage("Конфликтов"),
-    "forkSourceMatches": MessageLookupByLibrary.simpleMessage("Совпадает с"),
-    "forkNextZapretStart": MessageLookupByLibrary.simpleMessage("Применяется при следующем запуске Zapret"),
-    "forkEngineDebugTip": MessageLookupByLibrary.simpleMessage("Отладка показывает необработанный вывод winws/winws2."),
-    "forkHttpsInterval": MessageLookupByLibrary.simpleMessage("Интервал HTTPS-проверок Zapret"),
-    "forkCoreRecovery": MessageLookupByLibrary.simpleMessage("Восстановление ядра после аварийного завершения"),
-    "forkSelectedPingInterval": MessageLookupByLibrary.simpleMessage("Интервал проверки выбранных серверов"),
-    "forkOtherPingInterval": MessageLookupByLibrary.simpleMessage("Интервал проверки остальных серверов"),
-    "forkDisabled": MessageLookupByLibrary.simpleMessage("Отключено"),
-    "forkLogFooter": MessageLookupByLibrary.simpleMessage("Последние 500 событий. Локальный архив собирается в фоне во время работы приложения."),
-    "forkNoTodayLogs": MessageLookupByLibrary.simpleMessage("Нет сохранённых логов за сегодня"),
-    "forkExportLogsFailed": MessageLookupByLibrary.simpleMessage("Не удалось экспортировать логи"),
-    "forkTunNotRequested": MessageLookupByLibrary.simpleMessage("Не запрошен / VPN выключен"),
-    "forkTunFailure": MessageLookupByLibrary.simpleMessage("Ядро сообщает об ошибке TUN"),
-    "forkTunNoFailure": MessageLookupByLibrary.simpleMessage("Ядро не сообщает об ошибке TUN (не тест трафика)"),
-    "forkDriverNotFound": MessageLookupByLibrary.simpleMessage("Драйвер не найден среди запущенных служб"),
-    "forkLatestDirect": MessageLookupByLibrary.simpleMessage("Последние результаты DIRECT, не доказательство перехвата WinDivert"),
-    "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage("Фильтры WinDivert"),
-    "forkTrafficLists": MessageLookupByLibrary.simpleMessage("Списки обработки трафика"),
-    "forkTuneModesHint": MessageLookupByLibrary.simpleMessage("Очень быстрый, быстрый или полный · Mihomo DIRECT"),
-    "forkFallbackHint": MessageLookupByLibrary.simpleMessage("Три неудачные проверки, только подтверждённые кандидаты, откат при неудаче"),
-    "forkNoFinalists": MessageLookupByLibrary.simpleMessage("Нет финалистов с положительной оценкой. Предварительный отбор показан отдельно."),
-    "forkLiveTopFive": MessageLookupByLibrary.simpleMessage("Топ-5 выделены цветом и номером. Подтверждённые можно применить."),
-    "forkHistoryTopFive": MessageLookupByLibrary.simpleMessage("Топ-5 выделены цветом и номером. История доступна только для просмотра."),
-    "forkScoringHint": MessageLookupByLibrary.simpleMessage("Баллы: работает — 2, с ограничениями — 1, нет ответа — 0. Полный тест: 0–6; отбор: только YouTube, 0–2. GoogleVideo — дополнительный. Discord Voice API не проверяет голосовой UDP."),
-    "forkScreeningHint": MessageLookupByLibrary.simpleMessage("Discord и GoogleVideo не проверялись."),
-    "forkModeRestartHint": MessageLookupByLibrary.simpleMessage("При работающем Zapret режим применяется сразу с перезапуском."),
-    "forkAverage": MessageLookupByLibrary.simpleMessage("среднее"),
-    "forkEmptySourceFile": MessageLookupByLibrary.simpleMessage("Источник вернул пустой или слишком короткий файл"),
-    "forkSourceNoEntries": MessageLookupByLibrary.simpleMessage("Обновление отклонено: источник не содержит записей"),
-    "forkKeepEmptyTemplate": MessageLookupByLibrary.simpleMessage("Пустой шаблон, локальный файл сохранён"),
-    "forkListSizeLimit": MessageLookupByLibrary.simpleMessage("Обновлённый файл превышает лимит 2 МиБ"),
-    "forkConcurrentEdit": MessageLookupByLibrary.simpleMessage("Файл изменился после загрузки источника. Обновление остановлено, чтобы сохранить параллельную правку"),
-    "forkFilesUpdated": MessageLookupByLibrary.simpleMessage("Обновлено файлов"),
-    "forkUserFilesKept": MessageLookupByLibrary.simpleMessage("Пользовательские файлы *-user.txt не перезаписывались."),
-    "forkRollbackConcurrent": MessageLookupByLibrary.simpleMessage("Файл изменился параллельно; автоматический откат пропущен, чтобы сохранить правку"),
-    "forkWriteVerificationFailed": MessageLookupByLibrary.simpleMessage("Не удалось проверить результат записи"),
-    "forkRollbackUnconfirmed": MessageLookupByLibrary.simpleMessage("Не удалось подтвердить или полностью откатить результат"),
-    "forkRollbackRestored": MessageLookupByLibrary.simpleMessage("Обновление не завершилось. Изменённые файлы автоматически возвращены из .bak."),
-    "forkReinstallHelperQuestion": MessageLookupByLibrary.simpleMessage("Переустановить службу Helper?"),
-    "forkReinstallHelperHint": MessageLookupByLibrary.simpleMessage("Служба будет заменена версией из текущей папки FlClashZ. Во время переустановки Helper остановит Mihomo Core и Zapret, поэтому VPN и обход временно прервутся. После обновления запусти их снова. Не перемещай и не удаляй папку FlClashZ после переустановки службы."),
-    "forkHelperReinstalled": MessageLookupByLibrary.simpleMessage("Служба Helper переустановлена. Каталог Zapret2 загружен."),
-    "forkWatchdogHint": MessageLookupByLibrary.simpleMessage("Восстановление процесса службой Helper, до трёх попыток"),
-    "autoRestartMihomo": MessageLookupByLibrary.simpleMessage("Автовосстановление Mihomo"),
-    "autoRestartZapret": MessageLookupByLibrary.simpleMessage("Автовосстановление Zapret"),
-    "forkStartWithMihomo": MessageLookupByLibrary.simpleMessage("Запуск Zapret при старте Mihomo"),
-    "forkStopWithMihomo": MessageLookupByLibrary.simpleMessage("При остановке Mihomo Zapret также останавливается"),
-    "forkReinstallHelperDesc": MessageLookupByLibrary.simpleMessage("Обновить единую службу Mihomo и Zapret из текущей папки FlClashZ"),
-    "forkAutomaticFromProfile": MessageLookupByLibrary.simpleMessage("Автоматически из профиля"),
-    "forkProtectionHint": MessageLookupByLibrary.simpleMessage("hosts, proxies, DNS, fake-ip и route-exclude-address. Списки создаются отдельно, настройки профиля не меняются."),
-    "forkUpdateListsHint": MessageLookupByLibrary.simpleMessage("Загрузить актуальные списки с сохранением локальных записей"),
-    "forkReloadListsHint": MessageLookupByLibrary.simpleMessage("Повторно загрузить файлы с диска"),
-    "forkListsFooter": MessageLookupByLibrary.simpleMessage("Обновляются 4 основных списка. Пользовательские файлы *-user.txt сохраняются. Перед записью создаётся .bak. После изменений перезапусти Zapret. youtube-bad-nodes.txt и list-auto.txt не обновляются."),
-    "forkSmartHostsHint": MessageLookupByLibrary.simpleMessage("Работает через Hosts Mihomo. Системный hosts Windows и настройки DNS не изменяются. Записи профиля и ручные записи имеют приоритет."),
-    "forkMalwHint": MessageLookupByLibrary.simpleMessage("DNS + SNI-прокси: обход IP-блокировок сервисов (ChatGPT, Spotify, Twitch и др.)"),
-    "forkGeoHideHint": MessageLookupByLibrary.simpleMessage("Hosts GeoHide: рабочие IP и прокси для заблокированных сервисов"),
-    "forkYoutubeListHint": MessageLookupByLibrary.simpleMessage("Проблемные CDN из списка Zapret2 GUI перенаправляются на 127.0.0.2"),
-    "forkCdnFast": MessageLookupByLibrary.simpleMessage("Быстрый"),
-    "forkCdnHint": MessageLookupByLibrary.simpleMessage("Измерение использует подписанные ссылки видеопотоков и до 3 МиБ на узел. Неизвестный результат не создаёт блокировок. Старые измерения истекают автоматически."),
-    "forkCdnProcessChanged": MessageLookupByLibrary.simpleMessage("Стратегия изменилась во время проверки; результат отброшен"),
-    "forkCdnCheckBusy": MessageLookupByLibrary.simpleMessage("Проверка уже выполняется"),
-    "forkCdnProbeBusy": MessageLookupByLibrary.simpleMessage("Нет свободного слота или истёк тайм-аут"),
-    "forkDirectUnconfirmed": MessageLookupByLibrary.simpleMessage("Маршрут DIRECT не подтверждён"),
-    "forkCdnWatchHttp": MessageLookupByLibrary.simpleMessage("Ошибка страницы YouTube"),
-    "forkCdnNoStreamUrls": MessageLookupByLibrary.simpleMessage("YouTube не выдал прямые ссылки на видео"),
-    "forkCdnStreamUrls": MessageLookupByLibrary.simpleMessage("Получены ссылки на видео"),
-    "forkCdnLocalMapping": MessageLookupByLibrary.simpleMessage("Узел уже перенаправлен на локальный адрес"),
-    "forkCdnRedirectRejected": MessageLookupByLibrary.simpleMessage("Недопустимое перенаправление CDN"),
-    "forkCdnStreamHttp": MessageLookupByLibrary.simpleMessage("Ошибка ответа CDN"),
-    "forkCdnNotMedia": MessageLookupByLibrary.simpleMessage("CDN вернул не видеопоток"),
-    "forkCdnInsufficientSample": MessageLookupByLibrary.simpleMessage("Недостаточно данных для измерения"),
-    "forkCdnBudgetExhausted": MessageLookupByLibrary.simpleMessage("Истекло общее время проверки"),
-    "forkCdnNoMeasurements": MessageLookupByLibrary.simpleMessage("Нет достоверных измерений; списки не изменены"),
-    "forkCdnMeasured": MessageLookupByLibrary.simpleMessage("Измерено"),
-    "forkControlRun": MessageLookupByLibrary.simpleMessage("Контроль"),
-    "forkTuneRequirements": MessageLookupByLibrary.simpleMessage("Нужны подключённое ядро Mihomo и каталог стратегий."),
-    "forkPreparing": MessageLookupByLibrary.simpleMessage("Подготовка"),
-    "forkEngineChanged": MessageLookupByLibrary.simpleMessage("Движок остановился или сменил PID во время проверки"),
-    "forkEngineExited": MessageLookupByLibrary.simpleMessage("Движок завершился во время проверки"),
-    "forkTuneInterrupted": MessageLookupByLibrary.simpleMessage("Тест прерван · предыдущие результаты сохранены"),
-    "forkTuneEarlyStop": MessageLookupByLibrary.simpleMessage("Найдено 6/6, тест завершён досрочно"),
-    "forkHistorySaveFailed": MessageLookupByLibrary.simpleMessage("Не удалось сохранить историю автоподбора"),
-    "forkTuneSaveFailed": MessageLookupByLibrary.simpleMessage("Не удалось сохранить результаты автоподбора"),
-    "forkRestoreStateFailed": MessageLookupByLibrary.simpleMessage("Не удалось восстановить исходное состояние"),
-    "forkAdditional": MessageLookupByLibrary.simpleMessage("доп."),
-    "forkLastError": MessageLookupByLibrary.simpleMessage("Последняя ошибка"),
-    "forkStrategyLaunchFailed": MessageLookupByLibrary.simpleMessage("Стратегия не запустилась"),
-    "forkHelperBusy": MessageLookupByLibrary.simpleMessage("Helper недоступен во время операции Zapret; повтори перезапуск после её завершения"),
-    "forkCoreNotApplied": MessageLookupByLibrary.simpleMessage("Конфигурация Mihomo ещё не применена"),
-    "forkCoreProtectionMissing": MessageLookupByLibrary.simpleMessage("Нет подтверждённой конфигурации Mihomo для защиты Zapret"),
-    "forkStopUnconfirmed": MessageLookupByLibrary.simpleMessage("Helper недоступен: остановка Zapret не подтверждена"),
-    "forkStopPending": MessageLookupByLibrary.simpleMessage("Операция Zapret не завершилась после остановки"),
-    "forkStillRunning": MessageLookupByLibrary.simpleMessage("Zapret продолжает работать"),
-    "forkCoreBusy": MessageLookupByLibrary.simpleMessage("Дождись завершения текущей операции Mihomo"),
-    "forkCoreRecoveryFailed": MessageLookupByLibrary.simpleMessage("Не удалось восстановить Mihomo после проверки или обновления Helper"),
-    "forkCoreRecoveredZapretStopped": MessageLookupByLibrary.simpleMessage("Mihomo восстановлен, но Zapret не запущен"),
-    "forkHelperCheckedZapretStopped": MessageLookupByLibrary.simpleMessage("Helper проверен, но Zapret не запущен"),
-    "forkHelperCheckedStartCore": MessageLookupByLibrary.simpleMessage("Helper проверен. Включи Mihomo перед запуском Zapret"),
-    "forkLaunchUnavailable": MessageLookupByLibrary.simpleMessage("Запуск Zapret сейчас недоступен"),
-    "forkHelperUpdatedCatalogMissing": MessageLookupByLibrary.simpleMessage("Служба обновлена, но каталог стратегий Zapret2 пока недоступен."),
-    "forkHelperUnavailableReinstall": MessageLookupByLibrary.simpleMessage("Служба Helper недоступна. Перезапусти клиент и проверь установку службы."),
-    "forkInvalidGithubResponse": MessageLookupByLibrary.simpleMessage("Некорректный ответ GitHub"),
-    "forkInvalidSourceEntries": MessageLookupByLibrary.simpleMessage("Источник не содержит корректных записей"),
-    "forkPrimarySource": MessageLookupByLibrary.simpleMessage("Основной"),
-    "forkBackupSource": MessageLookupByLibrary.simpleMessage("Резервный"),
-    "forkCustomSourceValidation": MessageLookupByLibrary.simpleMessage("Нужны уникальное имя и HTTPS URL без учётных данных"),
-    "forkHttpsOnly": MessageLookupByLibrary.simpleMessage("Разрешены только HTTPS-источники"),
-    "forkEmptyResponse": MessageLookupByLibrary.simpleMessage("Пустой ответ"),
-    "forkInvalidRedirect": MessageLookupByLibrary.simpleMessage("Некорректное перенаправление"),
-    "forkSourceTooLarge": MessageLookupByLibrary.simpleMessage("Источник превышает 10 МиБ"),
-    "forkTooManyRedirects": MessageLookupByLibrary.simpleMessage("Слишком много перенаправлений"),
-    "forkArchiveSaved": MessageLookupByLibrary.simpleMessage("Архив сохранён"),
-    "forkExportServiceJournal": MessageLookupByLibrary.simpleMessage("Экспорт журнала службы"),
-    "forkJournalUnavailable": MessageLookupByLibrary.simpleMessage("Журнал службы недоступен"),
-    "forkSaveDiagnosticReport": MessageLookupByLibrary.simpleMessage("Сохранить диагностический отчёт"),
-    "forkReportSaveFailed": MessageLookupByLibrary.simpleMessage("Не удалось сохранить отчёт"),
-    "forkRestartAll": MessageLookupByLibrary.simpleMessage("Перезапустить всё"),
-    "forkRestartAllTip": MessageLookupByLibrary.simpleMessage("Проверить Helper и перезапустить Mihomo и Zapret? VPN и Zapret будут восстановлены согласно предыдущему состоянию и настройке совместного запуска."),
-    "forkDiagnostics": MessageLookupByLibrary.simpleMessage("Состояние"),
-    "forkRunDiagnostics": MessageLookupByLibrary.simpleMessage("Запустить диагностику"),
-    "forkCopyReport": MessageLookupByLibrary.simpleMessage("Копировать отчёт"),
-    "forkResults": MessageLookupByLibrary.simpleMessage("Результаты"),
-    "forkCheckFailed": MessageLookupByLibrary.simpleMessage("Ошибка проверки"),
-    "forkPassed": MessageLookupByLibrary.simpleMessage("Проверено"),
-    "forkUnavailable": MessageLookupByLibrary.simpleMessage("Недоступно"),
-    "forkRunning": MessageLookupByLibrary.simpleMessage("Работает"),
-    "forkStopped": MessageLookupByLibrary.simpleMessage("Остановлен"),
-    "forkStrategies": MessageLookupByLibrary.simpleMessage("Стратегии"),
-    "forkComponentIntegrity": MessageLookupByLibrary.simpleMessage("Целостность компонентов / WinDivert"),
-    "forkMissingDamaged": MessageLookupByLibrary.simpleMessage("Повреждены или отсутствуют"),
-    "forkSettingsJson": MessageLookupByLibrary.simpleMessage("Настройки (JSON)"),
-    "forkSystemProxy": MessageLookupByLibrary.simpleMessage("Системный прокси"),
-    "forkServiceJournal": MessageLookupByLibrary.simpleMessage("Журнал службы"),
-    "forkNetworkChecks": MessageLookupByLibrary.simpleMessage("Сетевые проверки"),
-    "forkZapretLogs": MessageLookupByLibrary.simpleMessage("Логи Zapret"),
-    "forkHelperJournal": MessageLookupByLibrary.simpleMessage("Журнал Helper"),
-    "forkFilter": MessageLookupByLibrary.simpleMessage("Фильтр"),
-    "forkAllEvents": MessageLookupByLibrary.simpleMessage("Все события"),
-    "forkInfo": MessageLookupByLibrary.simpleMessage("Информация"),
-    "forkErrors": MessageLookupByLibrary.simpleMessage("Ошибки"),
-    "forkStderr": MessageLookupByLibrary.simpleMessage("Вывод stderr"),
-    "forkDebug": MessageLookupByLibrary.simpleMessage("Отладка"),
-    "forkLogReadError": MessageLookupByLibrary.simpleMessage("Ошибка чтения журнала"),
-    "forkLocalLogs": MessageLookupByLibrary.simpleMessage("Локальные журналы"),
-    "forkOpenZapretLogs": MessageLookupByLibrary.simpleMessage("Открыть папку логов Zapret"),
-    "forkExportTodayLogs": MessageLookupByLibrary.simpleMessage("Экспорт сегодняшних логов (ZIP)"),
-    "forkSidebarSpeed": MessageLookupByLibrary.simpleMessage("Скорость"),
-    "forkSidebarSession": MessageLookupByLibrary.simpleMessage("За сессию"),
-    "forkSidebar24Hours": MessageLookupByLibrary.simpleMessage("За 24 часа"),
-    "forkCrashHistory": MessageLookupByLibrary.simpleMessage("История аварий и восстановлений"),
-    "forkEvents": MessageLookupByLibrary.simpleMessage("События"),
-    "forkNoEvents": MessageLookupByLibrary.simpleMessage("Нет событий"),
-    "forkAutoTuneOnFailureWithoutResults": MessageLookupByLibrary.simpleMessage("Автоподбор при отсутствии проверенных результатов"),
-    "forkRetuneOnFailure": MessageLookupByLibrary.simpleMessage("Повторный автоподбор при сбое"),
-    "forkAutoTuneMode": MessageLookupByLibrary.simpleMessage("Режим автоподбора"),
-    "forkState": MessageLookupByLibrary.simpleMessage("Состояние"),
-    "forkStateZapret": MessageLookupByLibrary.simpleMessage("Состояние"),
-    "forkStarted": MessageLookupByLibrary.simpleMessage("Запущен"),
-    "forkStopZapret": MessageLookupByLibrary.simpleMessage("Остановить Zapret"),
-    "forkStartZapret": MessageLookupByLibrary.simpleMessage("Запустить Zapret"),
-    "forkRestartZapret": MessageLookupByLibrary.simpleMessage("Перезапустить Zapret"),
-    "forkStrategy": MessageLookupByLibrary.simpleMessage("Стратегия"),
-    "forkSelectedMode": MessageLookupByLibrary.simpleMessage("Выбранный режим"),
-    "forkEngineProcess": MessageLookupByLibrary.simpleMessage("Движок и процесс"),
-    "forkHelperError": MessageLookupByLibrary.simpleMessage("Ошибка Helper"),
-    "forkRefreshStatus": MessageLookupByLibrary.simpleMessage("Обновить состояние"),
-    "forkAutoTune": MessageLookupByLibrary.simpleMessage("Автоподбор стратегий"),
-    "forkStartAutoTune": MessageLookupByLibrary.simpleMessage("Запустить автоподбор"),
-    "forkCancelTest": MessageLookupByLibrary.simpleMessage("Отменить тестирование"),
-    "forkTestResult": MessageLookupByLibrary.simpleMessage("Результат проверки"),
-    "forkAutoTuneHistory": MessageLookupByLibrary.simpleMessage("История автоподбора"),
-    "forkLastThirtyRuns": MessageLookupByLibrary.simpleMessage("Последние 30 завершённых проверок"),
-    "forkAutoFallback": MessageLookupByLibrary.simpleMessage("Автоматический переход на резервную стратегию"),
-    "forkCheckNow": MessageLookupByLibrary.simpleMessage("Проверить сейчас"),
-    "forkEmptyHistory": MessageLookupByLibrary.simpleMessage("История пока пуста"),
-    "forkPreviousRun": MessageLookupByLibrary.simpleMessage("Предыдущий сохранённый тест"),
-    "forkCompletedWithError": MessageLookupByLibrary.simpleMessage("Завершено с ошибкой"),
-    "forkApplyStrategy": MessageLookupByLibrary.simpleMessage("Применить стратегию?"),
-    "forkTuneResults": MessageLookupByLibrary.simpleMessage("Результаты автоподбора"),
-    "forkSmartHosts": MessageLookupByLibrary.simpleMessage("Умный Hosts"),
-    "forkManagement": MessageLookupByLibrary.simpleMessage("Управление"),
-    "forkEnableSmartHosts": MessageLookupByLibrary.simpleMessage("Включить умный Hosts"),
-    "forkAutoUpdate": MessageLookupByLibrary.simpleMessage("Автоматическое обновление"),
-    "forkUpdateInterval": MessageLookupByLibrary.simpleMessage("Интервал обновления"),
-    "forkUpdateNow": MessageLookupByLibrary.simpleMessage("Обновить сейчас"),
-    "forkSources": MessageLookupByLibrary.simpleMessage("Источники"),
-    "forkAdBlock": MessageLookupByLibrary.simpleMessage("Блокировка рекламы"),
-    "forkCustomHttpsSources": MessageLookupByLibrary.simpleMessage("Пользовательские HTTPS-источники"),
-    "forkYouTubeOptimization": MessageLookupByLibrary.simpleMessage("Оптимизация YouTube"),
-    "forkCommunityList": MessageLookupByLibrary.simpleMessage("Использовать общественный список"),
-    "forkSlowCdn": MessageLookupByLibrary.simpleMessage("Блокировать измеренные медленные CDN"),
-    "forkAutoCdn": MessageLookupByLibrary.simpleMessage("Автоматическая проверка скорости CDN"),
-    "forkSpeedThreshold": MessageLookupByLibrary.simpleMessage("Порог скорости"),
-    "forkRetention": MessageLookupByLibrary.simpleMessage("Срок хранения измерений"),
-    "forkCheckCdn": MessageLookupByLibrary.simpleMessage("Проверить скорость CDN"),
-    "forkResetMeasurements": MessageLookupByLibrary.simpleMessage("Сбросить измерения"),
-    "forkReceivedHosts": MessageLookupByLibrary.simpleMessage("Полученные Hosts"),
-    "forkExclusions": MessageLookupByLibrary.simpleMessage("Исключения"),
-    "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage("Просмотр автоматических записей"),
-    "forkViewAppliedHosts": MessageLookupByLibrary.simpleMessage("Просмотр итогового Hosts"),
-    "forkAppliedHosts": MessageLookupByLibrary.simpleMessage("Итоговый Hosts"),
-    "forkOnlyConflicts": MessageLookupByLibrary.simpleMessage("Только конфликты"),
-    "forkUnknownSource": MessageLookupByLibrary.simpleMessage("Источник не подтверждён"),
-    "forkManualHosts": MessageLookupByLibrary.simpleMessage("Ручные Hosts"),
-    "forkProfileScript": MessageLookupByLibrary.simpleMessage("Профиль / скрипт"),
-    "forkHelperService": MessageLookupByLibrary.simpleMessage("Служба Helper"),
-    "forkReinstallHelper": MessageLookupByLibrary.simpleMessage("Переустановить Helper"),
-    "forkMihomoProtection": MessageLookupByLibrary.simpleMessage("Защита соединений Mihomo"),
-    "forkExcludedIps": MessageLookupByLibrary.simpleMessage("Исключённые IP и подсети"),
-    "forkExcludedDomains": MessageLookupByLibrary.simpleMessage("Исключённые домены"),
-    "forkRefreshExclusions": MessageLookupByLibrary.simpleMessage("Обновить исключения"),
-    "forkZapretLists": MessageLookupByLibrary.simpleMessage("Списки Zapret"),
-    "forkListFile": MessageLookupByLibrary.simpleMessage("Файл списка"),
-    "forkEditList": MessageLookupByLibrary.simpleMessage("Редактировать список"),
-    "forkUpdateLists": MessageLookupByLibrary.simpleMessage("Обновить списки"),
-    "forkReloadLists": MessageLookupByLibrary.simpleMessage("Перечитать списки"),
-    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage("Подробный вывод движка"),
-    "forkResetSettings": MessageLookupByLibrary.simpleMessage("Сброс настроек"),
-    "forkMode": MessageLookupByLibrary.simpleMessage("Режим"),
-    "forkProcessingMode": MessageLookupByLibrary.simpleMessage("Режим обработки"),
-    "forkZapretStrategies": MessageLookupByLibrary.simpleMessage("Стратегии Zapret"),
-    "forkCatalogUnavailable": MessageLookupByLibrary.simpleMessage("Каталог стратегий недоступен"),
-    "forkSaveSettingsFailed": MessageLookupByLibrary.simpleMessage("Не удалось сохранить настройки"),
     "about": MessageLookupByLibrary.simpleMessage("О программе"),
     "aboutCoreSha256": MessageLookupByLibrary.simpleMessage("SHA256 ядра"),
     "accessControl": MessageLookupByLibrary.simpleMessage("Контроль доступа"),
@@ -682,6 +409,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Автоматическое включение",
     ),
     "autoLaunch": MessageLookupByLibrary.simpleMessage("Автозапуск"),
+    "autoRestartMihomo": MessageLookupByLibrary.simpleMessage(
+      "Автовосстановление Mihomo",
+    ),
+    "autoRestartZapret": MessageLookupByLibrary.simpleMessage(
+      "Автовосстановление Zapret",
+    ),
     "autoRun": MessageLookupByLibrary.simpleMessage("Автовключение"),
     "autoRunDesc": MessageLookupByLibrary.simpleMessage(
       "Автовключение запускает прокси при открытии приложения.",
@@ -750,6 +483,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "cancel": MessageLookupByLibrary.simpleMessage("Отмена"),
     "cancelSelectAll": MessageLookupByLibrary.simpleMessage("Снять выделение"),
     "cannotSave": MessageLookupByLibrary.simpleMessage("Не удалось сохранить"),
+    "cardNormal": MessageLookupByLibrary.simpleMessage("Обычный"),
+    "cardRow": MessageLookupByLibrary.simpleMessage("Строка"),
     "changeProxyFailedTip": MessageLookupByLibrary.simpleMessage(
       "Не удалось переключить прокси, возвращён предыдущий выбор",
     ),
@@ -985,7 +720,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
       "Программа не содержит встроенных систем аналитики, телеметрии, рекламных модулей и автоматической отправки отчётов о сбоях разработчикам.\n\nАдреса подписок, содержимое конфигураций, сведения о серверах, посещённых сайтах, подключениях, трафике и журналы не собираются разработчиками программы.",
     ),
-    "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage("Конфиденциальность и данные"),
+    "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage(
+      "Конфиденциальность и данные",
+    ),
     "disclaimerResponsibilityContent": MessageLookupByLibrary.simpleMessage(
       "Законность использования программы в вашей стране вы оцениваете сами и сами отвечаете за свои действия с ней.\n\nПрограмма предоставляется «как есть», без каких-либо гарантий. Разработчики не несут ответственности за ущерб от её использования или невозможности использования, а также за сторонние подписки, конфигурации и ссылки.",
     ),
@@ -1150,15 +887,926 @@ class MessageLookup extends MessageLookupByLibrary {
     "forceRestartCoreTip": MessageLookupByLibrary.simpleMessage(
       "Принудительно перезапустить ядро?",
     ),
+    "forkAccentBlendNote": MessageLookupByLibrary.simpleMessage(
+      "Сила подмешивания акцентного цвета темы к фону материала.",
+    ),
+    "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage(
+      "Интенсивность акцентного цвета",
+    ),
+    "forkActiveStrategy": MessageLookupByLibrary.simpleMessage(
+      "Активная стратегия",
+    ),
+    "forkAdBlock": MessageLookupByLibrary.simpleMessage("Блокировка рекламы"),
+    "forkAdditional": MessageLookupByLibrary.simpleMessage("доп."),
+    "forkAdditionalCoreSettings": MessageLookupByLibrary.simpleMessage(
+      "Дополнительные параметры ядра",
+    ),
+    "forkAllApplied": MessageLookupByLibrary.simpleMessage(
+      "Все записи, применённые в Mihomo",
+    ),
+    "forkAllEvents": MessageLookupByLibrary.simpleMessage("Все события"),
+    "forkAppliedConfiguration": MessageLookupByLibrary.simpleMessage(
+      "Применённая конфигурация",
+    ),
+    "forkAppliedHosts": MessageLookupByLibrary.simpleMessage("Итоговый Hosts"),
+    "forkApplyStrategy": MessageLookupByLibrary.simpleMessage(
+      "Применить стратегию?",
+    ),
+    "forkArchiveSaved": MessageLookupByLibrary.simpleMessage("Архив сохранён"),
     "forkAuthor": MessageLookupByLibrary.simpleMessage("Автор форка"),
+    "forkAutoCdn": MessageLookupByLibrary.simpleMessage(
+      "Автоматическая проверка скорости CDN",
+    ),
+    "forkAutoFallback": MessageLookupByLibrary.simpleMessage(
+      "Автоматический переход на резервную стратегию",
+    ),
+    "forkAutoTune": MessageLookupByLibrary.simpleMessage(
+      "Автоподбор стратегий",
+    ),
+    "forkAutoTuneHistory": MessageLookupByLibrary.simpleMessage(
+      "История автоподбора",
+    ),
+    "forkAutoTuneMode": MessageLookupByLibrary.simpleMessage(
+      "Режим автоподбора",
+    ),
+    "forkAutoTuneOnFailureWithoutResults": MessageLookupByLibrary.simpleMessage(
+      "Автоподбор при отсутствии проверенных результатов",
+    ),
+    "forkAutoUpdate": MessageLookupByLibrary.simpleMessage(
+      "Автоматическое обновление",
+    ),
+    "forkAutomaticFromProfile": MessageLookupByLibrary.simpleMessage(
+      "Автоматически из профиля",
+    ),
+    "forkAverage": MessageLookupByLibrary.simpleMessage("среднее"),
+    "forkBackupSource": MessageLookupByLibrary.simpleMessage("Резервный"),
+    "forkBindAddress": MessageLookupByLibrary.simpleMessage(
+      "Адрес прослушивания",
+    ),
+    "forkBindAddressDesc": MessageLookupByLibrary.simpleMessage(
+      "Адрес прослушивания локальных портов",
+    ),
+    "forkBlur": MessageLookupByLibrary.simpleMessage("Размытие"),
+    "forkButtonMaterial": MessageLookupByLibrary.simpleMessage(
+      "Материал кнопок",
+    ),
+    "forkCancelTest": MessageLookupByLibrary.simpleMessage(
+      "Отменить тестирование",
+    ),
+    "forkCardMaterial": MessageLookupByLibrary.simpleMessage(
+      "Материал карточек",
+    ),
+    "forkCatalogUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Каталог стратегий недоступен",
+    ),
+    "forkCdnBudgetExhausted": MessageLookupByLibrary.simpleMessage(
+      "Истекло общее время проверки",
+    ),
+    "forkCdnCheckBusy": MessageLookupByLibrary.simpleMessage(
+      "Проверка уже выполняется",
+    ),
+    "forkCdnFast": MessageLookupByLibrary.simpleMessage("Быстрый"),
+    "forkCdnHint": MessageLookupByLibrary.simpleMessage(
+      "Измерение использует подписанные ссылки видеопотоков и до 3 МиБ на узел. Неизвестный результат не создаёт блокировок. Старые измерения истекают автоматически.",
+    ),
+    "forkCdnInsufficientSample": MessageLookupByLibrary.simpleMessage(
+      "Недостаточно данных для измерения",
+    ),
+    "forkCdnLocalMapping": MessageLookupByLibrary.simpleMessage(
+      "Узел уже перенаправлен на локальный адрес",
+    ),
+    "forkCdnMeasured": MessageLookupByLibrary.simpleMessage("Измерено"),
+    "forkCdnNoMeasurements": MessageLookupByLibrary.simpleMessage(
+      "Нет достоверных измерений; списки не изменены",
+    ),
+    "forkCdnNoStreamUrls": MessageLookupByLibrary.simpleMessage(
+      "YouTube не выдал прямые ссылки на видео",
+    ),
+    "forkCdnNotMedia": MessageLookupByLibrary.simpleMessage(
+      "CDN вернул не видеопоток",
+    ),
+    "forkCdnProbeBusy": MessageLookupByLibrary.simpleMessage(
+      "Нет свободного слота или истёк тайм-аут",
+    ),
+    "forkCdnProcessChanged": MessageLookupByLibrary.simpleMessage(
+      "Стратегия изменилась во время проверки; результат отброшен",
+    ),
+    "forkCdnRedirectRejected": MessageLookupByLibrary.simpleMessage(
+      "Недопустимое перенаправление CDN",
+    ),
+    "forkCdnStreamHttp": MessageLookupByLibrary.simpleMessage(
+      "Ошибка ответа CDN",
+    ),
+    "forkCdnStreamUrls": MessageLookupByLibrary.simpleMessage(
+      "Получены ссылки на видео",
+    ),
+    "forkCdnWatchHttp": MessageLookupByLibrary.simpleMessage(
+      "Ошибка страницы YouTube",
+    ),
+    "forkCheckCdn": MessageLookupByLibrary.simpleMessage(
+      "Проверить скорость CDN",
+    ),
+    "forkCheckFailed": MessageLookupByLibrary.simpleMessage("Ошибка проверки"),
+    "forkCheckNow": MessageLookupByLibrary.simpleMessage("Проверить сейчас"),
+    "forkChecking": MessageLookupByLibrary.simpleMessage("Проверка"),
+    "forkChooseStrategy": MessageLookupByLibrary.simpleMessage(
+      "Выбрать стратегию Zapret",
+    ),
+    "forkClear": MessageLookupByLibrary.simpleMessage("Очистить"),
+    "forkClearCrashHistory": MessageLookupByLibrary.simpleMessage(
+      "Очистить историю аварий",
+    ),
+    "forkClearCrashHistoryTip": MessageLookupByLibrary.simpleMessage(
+      "История аварий и локальные файлы аварий Mihomo будут удалены без возможности восстановления.",
+    ),
+    "forkClearDisplayedLog": MessageLookupByLibrary.simpleMessage(
+      "Очистить отображаемый журнал",
+    ),
+    "forkClearHistory": MessageLookupByLibrary.simpleMessage(
+      "Очистить историю",
+    ),
+    "forkClearJournal": MessageLookupByLibrary.simpleMessage("Очистить журнал"),
+    "forkClearJournalTip": MessageLookupByLibrary.simpleMessage(
+      "Сохранённый журнал будет удалён без возможности восстановления.",
+    ),
+    "forkClearJournalUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Журнал не удалось очистить.",
+    ),
+    "forkClearTrafficHistoryBody": MessageLookupByLibrary.simpleMessage(
+      "История за 30 дней будет удалена. Счётчик текущей сессии останется.",
+    ),
+    "forkClearTrafficHistoryTitle": MessageLookupByLibrary.simpleMessage(
+      "Очистить историю трафика?",
+    ),
+    "forkCommunityList": MessageLookupByLibrary.simpleMessage(
+      "Использовать общественный список",
+    ),
+    "forkCompletedWithError": MessageLookupByLibrary.simpleMessage(
+      "Завершено с ошибкой",
+    ),
+    "forkComponentIntegrity": MessageLookupByLibrary.simpleMessage(
+      "Целостность компонентов / WinDivert",
+    ),
+    "forkConcurrentEdit": MessageLookupByLibrary.simpleMessage(
+      "Файл изменился после загрузки источника. Обновление остановлено, чтобы сохранить параллельную правку",
+    ),
+    "forkConfirmedResults": MessageLookupByLibrary.simpleMessage(
+      "Подтверждённых результатов",
+    ),
+    "forkConflict": MessageLookupByLibrary.simpleMessage("Конфликт"),
+    "forkConflicts": MessageLookupByLibrary.simpleMessage("Конфликтов"),
+    "forkControlRun": MessageLookupByLibrary.simpleMessage("Контроль"),
+    "forkCopyEntireLog": MessageLookupByLibrary.simpleMessage(
+      "Копировать весь журнал",
+    ),
+    "forkCopyEntireLogFailed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось скопировать весь журнал",
+    ),
+    "forkCopyReport": MessageLookupByLibrary.simpleMessage("Копировать отчёт"),
+    "forkCoreBusy": MessageLookupByLibrary.simpleMessage(
+      "Дождись завершения текущей операции Mihomo",
+    ),
+    "forkCoreNotApplied": MessageLookupByLibrary.simpleMessage(
+      "Конфигурация Mihomo ещё не применена",
+    ),
+    "forkCoreProtectionMissing": MessageLookupByLibrary.simpleMessage(
+      "Нет подтверждённой конфигурации Mihomo для защиты Zapret",
+    ),
+    "forkCoreRecoveredZapretStopped": MessageLookupByLibrary.simpleMessage(
+      "Mihomo восстановлен, но Zapret не запущен",
+    ),
+    "forkCoreRecovery": MessageLookupByLibrary.simpleMessage(
+      "Восстановление ядра после аварийного завершения",
+    ),
+    "forkCoreRecoveryFailed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось восстановить Mihomo после проверки или обновления Helper",
+    ),
+    "forkCoreUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Ядро Mihomo недоступно",
+    ),
+    "forkCrashHistory": MessageLookupByLibrary.simpleMessage(
+      "История аварий и восстановлений",
+    ),
+    "forkCustomHttpsSources": MessageLookupByLibrary.simpleMessage(
+      "Пользовательские HTTPS-источники",
+    ),
+    "forkCustomSourceValidation": MessageLookupByLibrary.simpleMessage(
+      "Нужны уникальное имя и HTTPS URL без учётных данных",
+    ),
+    "forkDailyHistory": MessageLookupByLibrary.simpleMessage("История по дням"),
+    "forkDailyOff": MessageLookupByLibrary.simpleMessage(
+      "Раз в сутки, по умолчанию выключено",
+    ),
+    "forkDebug": MessageLookupByLibrary.simpleMessage("Отладка"),
+    "forkDegraded": MessageLookupByLibrary.simpleMessage(
+      "С ограничениями / высокой задержкой",
+    ),
+    "forkDiagnostics": MessageLookupByLibrary.simpleMessage("Состояние"),
+    "forkDialerIp4pConvert": MessageLookupByLibrary.simpleMessage(
+      "Преобразование IP4P",
+    ),
+    "forkDialerIp4pConvertDesc": MessageLookupByLibrary.simpleMessage(
+      "Преобразовывать адреса IP4P при соединении",
+    ),
+    "forkDirectDifferenceNote": MessageLookupByLibrary.simpleMessage(
+      "* DIRECT — разница между общим и проксированным трафиком ядра. Только сохранённые наблюдения; пропущенные данные не восстанавливаются.",
+    ),
+    "forkDirectUnconfirmed": MessageLookupByLibrary.simpleMessage(
+      "Маршрут DIRECT не подтверждён",
+    ),
+    "forkDirectYandex": MessageLookupByLibrary.simpleMessage(
+      "DIRECT всегда использует Яндекс Интернетометр",
+    ),
+    "forkDisabled": MessageLookupByLibrary.simpleMessage("Отключено"),
+    "forkDriverNotFound": MessageLookupByLibrary.simpleMessage(
+      "Драйвер не найден среди запущенных служб",
+    ),
+    "forkDriverOwnership": m30,
+    "forkEditList": MessageLookupByLibrary.simpleMessage(
+      "Редактировать список",
+    ),
+    "forkEffectOpaque": MessageLookupByLibrary.simpleMessage("Непрозрачный"),
+    "forkEffectUnavailableOpaque": MessageLookupByLibrary.simpleMessage(
+      "Эффект недоступен: непрозрачный фон",
+    ),
+    "forkEmptyHistory": MessageLookupByLibrary.simpleMessage(
+      "История пока пуста",
+    ),
+    "forkEmptyResponse": MessageLookupByLibrary.simpleMessage("Пустой ответ"),
+    "forkEmptySourceFile": MessageLookupByLibrary.simpleMessage(
+      "Источник вернул пустой или слишком короткий файл",
+    ),
+    "forkEnableSmartHosts": MessageLookupByLibrary.simpleMessage(
+      "Включить умный Hosts",
+    ),
+    "forkEngineChanged": MessageLookupByLibrary.simpleMessage(
+      "Движок остановился или сменил PID во время проверки",
+    ),
+    "forkEngineDebugTip": MessageLookupByLibrary.simpleMessage(
+      "Отладка показывает необработанный вывод winws/winws2.",
+    ),
+    "forkEngineExited": MessageLookupByLibrary.simpleMessage(
+      "Движок завершился во время проверки",
+    ),
+    "forkEngineProcess": MessageLookupByLibrary.simpleMessage(
+      "Движок и процесс",
+    ),
+    "forkErrors": MessageLookupByLibrary.simpleMessage("Ошибки"),
+    "forkEtagSupport": MessageLookupByLibrary.simpleMessage(
+      "Проверять удалённые ресурсы",
+    ),
+    "forkEtagSupportDesc": MessageLookupByLibrary.simpleMessage(
+      "Проверять, изменились ли удалённые ресурсы",
+    ),
+    "forkEvents": MessageLookupByLibrary.simpleMessage("События"),
+    "forkExcludeAuto": MessageLookupByLibrary.simpleMessage(
+      "Не добавлять автоматически",
+    ),
+    "forkExcludedDomains": MessageLookupByLibrary.simpleMessage(
+      "Исключённые домены",
+    ),
+    "forkExcludedIps": MessageLookupByLibrary.simpleMessage(
+      "Исключённые IP и подсети",
+    ),
+    "forkExclusions": MessageLookupByLibrary.simpleMessage("Исключения"),
+    "forkExportCsv": MessageLookupByLibrary.simpleMessage("Экспорт CSV"),
+    "forkExportLogsFailed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось экспортировать логи",
+    ),
+    "forkExportServiceJournal": MessageLookupByLibrary.simpleMessage(
+      "Экспорт журнала службы",
+    ),
+    "forkExportTodayLogs": MessageLookupByLibrary.simpleMessage(
+      "Экспорт сегодняшних логов (ZIP)",
+    ),
+    "forkFallbackDownloaded": MessageLookupByLibrary.simpleMessage(
+      "Загружено с резервного источника",
+    ),
+    "forkFallbackHint": MessageLookupByLibrary.simpleMessage(
+      "Три неудачные проверки, только подтверждённые кандидаты, откат при неудаче",
+    ),
+    "forkFast": MessageLookupByLibrary.simpleMessage("Быстрый"),
+    "forkFastDesc": MessageLookupByLibrary.simpleMessage(
+      "Отбор YouTube, до 5 финалистов, два контрольных прогона",
+    ),
+    "forkFilesUpdated": MessageLookupByLibrary.simpleMessage(
+      "Обновлено файлов",
+    ),
+    "forkFilter": MessageLookupByLibrary.simpleMessage("Фильтр"),
+    "forkFull": MessageLookupByLibrary.simpleMessage("Полный"),
+    "forkFullDesc": MessageLookupByLibrary.simpleMessage(
+      "Все стратегии, два полных прогона каждой",
+    ),
+    "forkGeoHideHint": MessageLookupByLibrary.simpleMessage(
+      "Hosts GeoHide: рабочие IP и прокси для заблокированных сервисов",
+    ),
+    "forkGeoPendingRestart": MessageLookupByLibrary.simpleMessage(
+      "Будет применено после перезапуска ядра",
+    ),
+    "forkGeositeMatcher": MessageLookupByLibrary.simpleMessage(
+      "Алгоритм сопоставления доменов",
+    ),
+    "forkGeositeMatcherDesc": MessageLookupByLibrary.simpleMessage(
+      "Алгоритм, которым сопоставляются правила доменов",
+    ),
+    "forkGlowIntensity": MessageLookupByLibrary.simpleMessage(
+      "Интенсивность свечения",
+    ),
+    "forkGlowNote": MessageLookupByLibrary.simpleMessage(
+      "0% — без свечения. Клавиатурный фокус сохраняется.",
+    ),
+    "forkHelperBusy": MessageLookupByLibrary.simpleMessage(
+      "Helper недоступен во время операции Zapret; повтори перезапуск после её завершения",
+    ),
+    "forkHelperCheckedStartCore": MessageLookupByLibrary.simpleMessage(
+      "Helper проверен. Включи Mihomo перед запуском Zapret",
+    ),
+    "forkHelperCheckedZapretStopped": MessageLookupByLibrary.simpleMessage(
+      "Helper проверен, но Zapret не запущен",
+    ),
+    "forkHelperError": MessageLookupByLibrary.simpleMessage("Ошибка Helper"),
+    "forkHelperJournal": MessageLookupByLibrary.simpleMessage("Журнал Helper"),
+    "forkHelperRecoveries": MessageLookupByLibrary.simpleMessage(
+      "Восстановления Helper / Zapret",
+    ),
+    "forkHelperReinstalled": MessageLookupByLibrary.simpleMessage(
+      "Служба Helper переустановлена. Каталог Zapret2 загружен.",
+    ),
+    "forkHelperService": MessageLookupByLibrary.simpleMessage("Служба Helper"),
+    "forkHelperUnavailableReinstall": MessageLookupByLibrary.simpleMessage(
+      "Служба Helper недоступна. Перезапусти клиент и проверь установку службы.",
+    ),
+    "forkHelperUpdatedCatalogMissing": MessageLookupByLibrary.simpleMessage(
+      "Служба обновлена, но каталог стратегий Zapret2 пока недоступен.",
+    ),
+    "forkHighLatency": MessageLookupByLibrary.simpleMessage("Высокая задержка"),
+    "forkHistorySaveFailed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось сохранить историю автоподбора",
+    ),
+    "forkHistoryTopFive": MessageLookupByLibrary.simpleMessage(
+      "Топ-5 выделены цветом и номером. История доступна только для просмотра.",
+    ),
+    "forkHttpsInterval": MessageLookupByLibrary.simpleMessage(
+      "Интервал HTTPS-проверок Zapret",
+    ),
+    "forkHttpsLatency": MessageLookupByLibrary.simpleMessage(
+      "Сетевые задержки · HTTPS",
+    ),
+    "forkHttpsOnly": MessageLookupByLibrary.simpleMessage(
+      "Разрешены только HTTPS-источники",
+    ),
+    "forkInboundTfo": MessageLookupByLibrary.simpleMessage("TCP Fast Open"),
+    "forkInboundTfoDesc": MessageLookupByLibrary.simpleMessage(
+      "TCP Fast Open для входящих подключений",
+    ),
+    "forkInfo": MessageLookupByLibrary.simpleMessage("Информация"),
+    "forkInvalidGithubResponse": MessageLookupByLibrary.simpleMessage(
+      "Некорректный ответ GitHub",
+    ),
+    "forkInvalidRedirect": MessageLookupByLibrary.simpleMessage(
+      "Некорректное перенаправление",
+    ),
+    "forkInvalidSourceEntries": MessageLookupByLibrary.simpleMessage(
+      "Источник не содержит корректных записей",
+    ),
+    "forkInvalidValue": MessageLookupByLibrary.simpleMessage(
+      "Недопустимое значение",
+    ),
+    "forkJournalArchiveFooter": m31,
+    "forkJournalUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Журнал службы недоступен",
+    ),
+    "forkKeepEmptyTemplate": MessageLookupByLibrary.simpleMessage(
+      "Пустой шаблон, локальный файл сохранён",
+    ),
+    "forkLanAllowedIps": MessageLookupByLibrary.simpleMessage(
+      "Разрешённые адреса локальной сети",
+    ),
+    "forkLanAllowedIpsDesc": MessageLookupByLibrary.simpleMessage(
+      "Локальной сети разрешено обращаться к этим адресам",
+    ),
+    "forkLanDisallowedIps": MessageLookupByLibrary.simpleMessage(
+      "Запрещённые адреса локальной сети",
+    ),
+    "forkLanDisallowedIpsDesc": MessageLookupByLibrary.simpleMessage(
+      "Локальной сети запрещено обращаться к этим адресам",
+    ),
+    "forkLastDays": m32,
+    "forkLastError": MessageLookupByLibrary.simpleMessage("Последняя ошибка"),
+    "forkLastThirtyRuns": MessageLookupByLibrary.simpleMessage(
+      "Последние 30 завершённых проверок",
+    ),
+    "forkLatestDirect": MessageLookupByLibrary.simpleMessage(
+      "Последние результаты DIRECT, не доказательство перехвата WinDivert",
+    ),
+    "forkLaunchUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Запуск Zapret сейчас недоступен",
+    ),
+    "forkLevel": MessageLookupByLibrary.simpleMessage("Уровень"),
+    "forkListFile": MessageLookupByLibrary.simpleMessage("Файл списка"),
+    "forkListSizeLimit": MessageLookupByLibrary.simpleMessage(
+      "Обновлённый файл превышает лимит 2 МиБ",
+    ),
+    "forkListsFooter": MessageLookupByLibrary.simpleMessage(
+      "Обновляются 4 основных списка. Пользовательские файлы *-user.txt сохраняются. Перед записью создаётся .bak. После изменений перезапусти Zapret. youtube-bad-nodes.txt и list-auto.txt не обновляются.",
+    ),
+    "forkLiveSpeed": MessageLookupByLibrary.simpleMessage(
+      "Скорость в реальном времени",
+    ),
+    "forkLiveTopFive": MessageLookupByLibrary.simpleMessage(
+      "Топ-5 выделены цветом и номером. Подтверждённые можно применить.",
+    ),
+    "forkLocalLogs": MessageLookupByLibrary.simpleMessage("Локальные журналы"),
+    "forkLogFooter": MessageLookupByLibrary.simpleMessage(
+      "Последние 500 событий. Локальный архив собирается в фоне во время работы приложения.",
+    ),
+    "forkLogReadError": MessageLookupByLibrary.simpleMessage(
+      "Ошибка чтения журнала",
+    ),
+    "forkMalwHint": MessageLookupByLibrary.simpleMessage(
+      "DNS + SNI-прокси: обход IP-блокировок сервисов (ChatGPT, Spotify, Twitch и др.)",
+    ),
+    "forkManagement": MessageLookupByLibrary.simpleMessage("Управление"),
+    "forkManualHosts": MessageLookupByLibrary.simpleMessage("Ручные Hosts"),
+    "forkMaterial": MessageLookupByLibrary.simpleMessage("Материал"),
+    "forkMaterialOpaque": MessageLookupByLibrary.simpleMessage(
+      "Без прозрачности",
+    ),
+    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage(
+      "Предпросмотр материалов",
+    ),
+    "forkMaterialPreviewNote": MessageLookupByLibrary.simpleMessage(
+      "Предпросмотр локальных слоёв приблизительный. Реальный материал окна формирует Windows.",
+    ),
+    "forkMenuMaterial": MessageLookupByLibrary.simpleMessage("Материал меню"),
+    "forkMihomoAddParameter": MessageLookupByLibrary.simpleMessage(
+      "Добавить параметр",
+    ),
+    "forkMihomoInvalidNote": MessageLookupByLibrary.simpleMessage(
+      "Сохранённые переопределения не прочитаны. Данные сохранены.",
+    ),
+    "forkMihomoPendingNote": MessageLookupByLibrary.simpleMessage(
+      "Параметры подписки пока недоступны",
+    ),
+    "forkMihomoProfileNote": MessageLookupByLibrary.simpleMessage(
+      "Параметры сохраняются только в выбранном профиле. Управляемые приложением, платформенные и секретные поля здесь не изменяются.",
+    ),
+    "forkMihomoProtection": MessageLookupByLibrary.simpleMessage(
+      "Защита соединений Mihomo",
+    ),
+    "forkMihomoRestartNote": MessageLookupByLibrary.simpleMessage(
+      "QUIC GSO/ECN: изменение или смена профиля не сбрасывает уже установленные параметры процесса ядра. Для гарантированного применения перезапусти ядро, а не только VPN.",
+    ),
+    "forkMissingDamaged": MessageLookupByLibrary.simpleMessage(
+      "Повреждены или отсутствуют",
+    ),
+    "forkMode": MessageLookupByLibrary.simpleMessage("Режим"),
+    "forkModeRestartHint": MessageLookupByLibrary.simpleMessage(
+      "При работающем Zapret режим применяется сразу с перезапуском.",
+    ),
+    "forkNetworkChecks": MessageLookupByLibrary.simpleMessage(
+      "Сетевые проверки",
+    ),
+    "forkNetworkTests": MessageLookupByLibrary.simpleMessage("Сетевые тесты"),
+    "forkNextZapretStart": MessageLookupByLibrary.simpleMessage(
+      "Применяется при следующем запуске Zapret",
+    ),
+    "forkNoConnection": MessageLookupByLibrary.simpleMessage("Нет соединения"),
+    "forkNoCoreResponse": MessageLookupByLibrary.simpleMessage(
+      "Ответ ядра отсутствует",
+    ),
+    "forkNoEvents": MessageLookupByLibrary.simpleMessage("Нет событий"),
+    "forkNoFinalists": MessageLookupByLibrary.simpleMessage(
+      "Нет финалистов с положительной оценкой. Предварительный отбор показан отдельно.",
+    ),
+    "forkNoRecordedData": MessageLookupByLibrary.simpleMessage(
+      "Нет сохранённых данных",
+    ),
+    "forkNoReply": MessageLookupByLibrary.simpleMessage("Нет ответа"),
+    "forkNoResponse": MessageLookupByLibrary.simpleMessage("Сервер не ответил"),
+    "forkNoTodayLogs": MessageLookupByLibrary.simpleMessage(
+      "Нет сохранённых логов за сегодня",
+    ),
+    "forkNoUpdate": MessageLookupByLibrary.simpleMessage("Ещё не обновлялись"),
+    "forkNoVerifiedResult": MessageLookupByLibrary.simpleMessage(
+      "Нет подтверждённого результата",
+    ),
+    "forkNotMeasuredYet": MessageLookupByLibrary.simpleMessage(
+      "Ещё не измерено",
+    ),
+    "forkNotSelected": MessageLookupByLibrary.simpleMessage("Не выбрана"),
+    "forkOnlyConflicts": MessageLookupByLibrary.simpleMessage(
+      "Только конфликты",
+    ),
+    "forkOpacity": MessageLookupByLibrary.simpleMessage("Непрозрачность"),
+    "forkOpenZapretLogs": MessageLookupByLibrary.simpleMessage(
+      "Открыть папку логов Zapret",
+    ),
+    "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage(
+      "Исходное оформление",
+    ),
+    "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage(
+      "Оригинальные геофайлы",
+    ),
+    "forkOtherPingInterval": MessageLookupByLibrary.simpleMessage(
+      "Интервал проверки остальных серверов",
+    ),
+    "forkPartialSuccess": MessageLookupByLibrary.simpleMessage(
+      "Частично успешно",
+    ),
+    "forkPassed": MessageLookupByLibrary.simpleMessage("Проверено"),
+    "forkPreparing": MessageLookupByLibrary.simpleMessage("Подготовка"),
+    "forkPreviewButton": MessageLookupByLibrary.simpleMessage("Кнопка"),
+    "forkPreviewCard": MessageLookupByLibrary.simpleMessage("Карточка"),
+    "forkPreviewMenu": MessageLookupByLibrary.simpleMessage("Меню"),
+    "forkPreviewRestartCore": MessageLookupByLibrary.simpleMessage(
+      "Перезапустить ядро",
+    ),
+    "forkPreviewTrafficSample": MessageLookupByLibrary.simpleMessage(
+      "15 групп · 7 прокси",
+    ),
+    "forkPreviewWindow": MessageLookupByLibrary.simpleMessage("Окно"),
+    "forkPreviousRun": MessageLookupByLibrary.simpleMessage(
+      "Предыдущий сохранённый тест",
+    ),
+    "forkPrimarySource": MessageLookupByLibrary.simpleMessage("Основной"),
+    "forkProcessingMode": MessageLookupByLibrary.simpleMessage(
+      "Режим обработки",
+    ),
+    "forkProfileResourcesUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Ресурсы профиля доступны после его применения",
+    ),
+    "forkProfileScript": MessageLookupByLibrary.simpleMessage(
+      "Профиль / скрипт",
+    ),
+    "forkProtectionHint": MessageLookupByLibrary.simpleMessage(
+      "hosts, proxies, DNS, fake-ip и route-exclude-address. Списки создаются отдельно, настройки профиля не меняются.",
+    ),
+    "forkQuicDisableEcn": MessageLookupByLibrary.simpleMessage(
+      "Отключить QUIC ECN",
+    ),
+    "forkQuicDisableEcnDesc": MessageLookupByLibrary.simpleMessage(
+      "Отключить QUIC ECN; требуется перезапуск ядра",
+    ),
+    "forkQuicDisableGso": MessageLookupByLibrary.simpleMessage(
+      "Отключить QUIC GSO",
+    ),
+    "forkQuicDisableGsoDesc": MessageLookupByLibrary.simpleMessage(
+      "Отключить QUIC GSO; требуется перезапуск ядра",
+    ),
+    "forkReachable": MessageLookupByLibrary.simpleMessage(
+      "Соединение доступно",
+    ),
+    "forkRealDirect": MessageLookupByLibrary.simpleMessage(
+      "Реальный видеопоток через DIRECT",
+    ),
+    "forkReceivedHosts": MessageLookupByLibrary.simpleMessage(
+      "Полученные Hosts",
+    ),
+    "forkRecordedCoreEventsOnly": MessageLookupByLibrary.simpleMessage(
+      "Накопленные данные по событиям ядра. Пропущенные события и трафик до начала сбора не учитываются.",
+    ),
+    "forkRefreshExclusions": MessageLookupByLibrary.simpleMessage(
+      "Обновить исключения",
+    ),
+    "forkRefreshStatus": MessageLookupByLibrary.simpleMessage(
+      "Обновить состояние",
+    ),
+    "forkReinstallHelper": MessageLookupByLibrary.simpleMessage(
+      "Переустановить Helper",
+    ),
+    "forkReinstallHelperDesc": MessageLookupByLibrary.simpleMessage(
+      "Обновить единую службу Mihomo и Zapret из текущей папки FlClashZ",
+    ),
+    "forkReinstallHelperHint": MessageLookupByLibrary.simpleMessage(
+      "Служба будет заменена версией из текущей папки FlClashZ. Во время переустановки Helper остановит Mihomo Core и Zapret, поэтому VPN и обход временно прервутся. После обновления запусти их снова. Не перемещай и не удаляй папку FlClashZ после переустановки службы.",
+    ),
+    "forkReinstallHelperQuestion": MessageLookupByLibrary.simpleMessage(
+      "Переустановить службу Helper?",
+    ),
+    "forkReloadLists": MessageLookupByLibrary.simpleMessage(
+      "Перечитать списки",
+    ),
+    "forkReloadListsHint": MessageLookupByLibrary.simpleMessage(
+      "Повторно загрузить файлы с диска",
+    ),
+    "forkReportSaveFailed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось сохранить отчёт",
+    ),
+    "forkReportStale": MessageLookupByLibrary.simpleMessage(
+      "Состояние изменилось во время проверки. Повтори диагностику.",
+    ),
+    "forkReportValidity": MessageLookupByLibrary.simpleMessage(
+      "Актуальность отчёта",
+    ),
+    "forkResetMeasurements": MessageLookupByLibrary.simpleMessage(
+      "Сбросить измерения",
+    ),
+    "forkResetSettings": MessageLookupByLibrary.simpleMessage("Сброс настроек"),
+    "forkRestartAll": MessageLookupByLibrary.simpleMessage("Перезапустить всё"),
+    "forkRestartAllTip": MessageLookupByLibrary.simpleMessage(
+      "Проверить Helper и перезапустить Mihomo и Zapret? VPN и Zapret будут восстановлены согласно предыдущему состоянию и настройке совместного запуска.",
+    ),
+    "forkRestartZapret": MessageLookupByLibrary.simpleMessage(
+      "Перезапустить Zapret",
+    ),
+    "forkRestoreStateFailed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось восстановить исходное состояние",
+    ),
+    "forkResults": MessageLookupByLibrary.simpleMessage("Результаты"),
+    "forkRetention": MessageLookupByLibrary.simpleMessage(
+      "Срок хранения измерений",
+    ),
+    "forkRetryInterval": MessageLookupByLibrary.simpleMessage(
+      "Автоматические повторы с интервалом 15 минут",
+    ),
+    "forkRetuneOnFailure": MessageLookupByLibrary.simpleMessage(
+      "Повторный автоподбор при сбое",
+    ),
+    "forkRollbackConcurrent": MessageLookupByLibrary.simpleMessage(
+      "Файл изменился параллельно; автоматический откат пропущен, чтобы сохранить правку",
+    ),
+    "forkRollbackRestored": MessageLookupByLibrary.simpleMessage(
+      "Обновление не завершилось. Изменённые файлы автоматически возвращены из .bak.",
+    ),
+    "forkRollbackUnconfirmed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось подтвердить или полностью откатить результат",
+    ),
+    "forkRunDiagnostics": MessageLookupByLibrary.simpleMessage(
+      "Запустить диагностику",
+    ),
+    "forkRunning": MessageLookupByLibrary.simpleMessage("Работает"),
+    "forkSaveDiagnosticReport": MessageLookupByLibrary.simpleMessage(
+      "Сохранить диагностический отчёт",
+    ),
+    "forkSaveSettingsFailed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось сохранить настройки",
+    ),
+    "forkScoringHint": MessageLookupByLibrary.simpleMessage(
+      "Баллы: работает — 2, с ограничениями — 1, нет ответа — 0. Полный тест: 0–6; отбор: только YouTube, 0–2. GoogleVideo — дополнительный. Discord Voice API не проверяет голосовой UDP.",
+    ),
+    "forkScreenFailed": MessageLookupByLibrary.simpleMessage(
+      "Не прошла предварительный отбор",
+    ),
+    "forkScreenOnly": MessageLookupByLibrary.simpleMessage(
+      "Только предварительный отбор",
+    ),
+    "forkScreeningHint": MessageLookupByLibrary.simpleMessage(
+      "Discord и GoogleVideo не проверялись.",
+    ),
+    "forkSelectedMode": MessageLookupByLibrary.simpleMessage("Выбранный режим"),
+    "forkSelectedPingInterval": MessageLookupByLibrary.simpleMessage(
+      "Интервал проверки выбранных серверов",
+    ),
+    "forkSelectedStrategy": MessageLookupByLibrary.simpleMessage(
+      "Выбрана стратегия",
+    ),
+    "forkServiceJournal": MessageLookupByLibrary.simpleMessage("Журнал службы"),
+    "forkSessionAllCoreTraffic": MessageLookupByLibrary.simpleMessage(
+      "Сессия: весь трафик ядра",
+    ),
+    "forkSessionProxyOnly": MessageLookupByLibrary.simpleMessage(
+      "Сессия: только PROXY",
+    ),
+    "forkSettingsJson": MessageLookupByLibrary.simpleMessage(
+      "Настройки (JSON)",
+    ),
+    "forkSettingsNotConfirmed": MessageLookupByLibrary.simpleMessage(
+      "Применение текущих настроек не подтверждено",
+    ),
+    "forkSevenDays": MessageLookupByLibrary.simpleMessage("7 дней"),
+    "forkSidebar24Hours": MessageLookupByLibrary.simpleMessage("За 24 часа"),
+    "forkSidebarSession": MessageLookupByLibrary.simpleMessage("За сессию"),
+    "forkSidebarSpeed": MessageLookupByLibrary.simpleMessage("Скорость"),
+    "forkSlow": MessageLookupByLibrary.simpleMessage("Замедлено"),
+    "forkSlowCdn": MessageLookupByLibrary.simpleMessage(
+      "Блокировать измеренные медленные CDN",
+    ),
+    "forkSmartHosts": MessageLookupByLibrary.simpleMessage("Умный Hosts"),
+    "forkSmartHostsHint": MessageLookupByLibrary.simpleMessage(
+      "Работает через Hosts Mihomo. Системный hosts Windows и настройки DNS не изменяются. Записи профиля и ручные записи имеют приоритет.",
+    ),
+    "forkSortServersDesc": MessageLookupByLibrary.simpleMessage(
+      "Порядок серверов внутри каждой группы",
+    ),
+    "forkSourceMatches": MessageLookupByLibrary.simpleMessage("Совпадает с"),
+    "forkSourceNoEntries": MessageLookupByLibrary.simpleMessage(
+      "Обновление отклонено: источник не содержит записей",
+    ),
+    "forkSourceTooLarge": MessageLookupByLibrary.simpleMessage(
+      "Источник превышает 10 МиБ",
+    ),
+    "forkSources": MessageLookupByLibrary.simpleMessage("Источники"),
+    "forkSpeedDownloadUrl": MessageLookupByLibrary.simpleMessage(
+      "URL теста скачивания (GET)",
+    ),
+    "forkSpeedFailed": MessageLookupByLibrary.simpleMessage("Ошибка теста"),
+    "forkSpeedMbps": MessageLookupByLibrary.simpleMessage("Мбит/с"),
+    "forkSpeedTest": MessageLookupByLibrary.simpleMessage("Проверить скорость"),
+    "forkSpeedTestAll": MessageLookupByLibrary.simpleMessage(
+      "Проверить скорость всех узлов",
+    ),
+    "forkSpeedTestUrl": MessageLookupByLibrary.simpleMessage(
+      "Сервис проверки скорости",
+    ),
+    "forkSpeedThreshold": MessageLookupByLibrary.simpleMessage(
+      "Порог скорости",
+    ),
+    "forkSpeedUploadUrl": MessageLookupByLibrary.simpleMessage(
+      "URL теста отправки (POST)",
+    ),
+    "forkStartAutoTune": MessageLookupByLibrary.simpleMessage(
+      "Запустить автоподбор",
+    ),
+    "forkStartWithMihomo": MessageLookupByLibrary.simpleMessage(
+      "Запуск Zapret при старте Mihomo",
+    ),
+    "forkStartZapret": MessageLookupByLibrary.simpleMessage("Запустить Zapret"),
+    "forkStarted": MessageLookupByLibrary.simpleMessage("Запущен"),
+    "forkState": MessageLookupByLibrary.simpleMessage("Состояние"),
+    "forkStateZapret": MessageLookupByLibrary.simpleMessage("Состояние"),
+    "forkStderr": MessageLookupByLibrary.simpleMessage("Вывод stderr"),
+    "forkStillRunning": MessageLookupByLibrary.simpleMessage(
+      "Zapret продолжает работать",
+    ),
+    "forkStopPending": MessageLookupByLibrary.simpleMessage(
+      "Операция Zapret не завершилась после остановки",
+    ),
+    "forkStopUnconfirmed": MessageLookupByLibrary.simpleMessage(
+      "Helper недоступен: остановка Zapret не подтверждена",
+    ),
+    "forkStopWithMihomo": MessageLookupByLibrary.simpleMessage(
+      "При остановке Mihomo Zapret также останавливается",
+    ),
+    "forkStopZapret": MessageLookupByLibrary.simpleMessage("Остановить Zapret"),
+    "forkStopped": MessageLookupByLibrary.simpleMessage("Остановлен"),
+    "forkStoreFakeIp": MessageLookupByLibrary.simpleMessage(
+      "Сохранять Fake IP",
+    ),
+    "forkStoreFakeIpDesc": MessageLookupByLibrary.simpleMessage(
+      "Сохранять Fake IP между перезапусками",
+    ),
+    "forkStrategies": MessageLookupByLibrary.simpleMessage("Стратегии"),
+    "forkStrategy": MessageLookupByLibrary.simpleMessage("Стратегия"),
+    "forkStrategyLaunchFailed": MessageLookupByLibrary.simpleMessage(
+      "Стратегия не запустилась",
+    ),
+    "forkSuccess": MessageLookupByLibrary.simpleMessage("Успешно"),
+    "forkSystemProxy": MessageLookupByLibrary.simpleMessage("Системный прокси"),
+    "forkTestFailed": MessageLookupByLibrary.simpleMessage(
+      "Не прошла проверку",
+    ),
+    "forkTestResult": MessageLookupByLibrary.simpleMessage(
+      "Результат проверки",
+    ),
+    "forkThirtyDays": MessageLookupByLibrary.simpleMessage("30 дней"),
+    "forkToday": MessageLookupByLibrary.simpleMessage("Сегодня"),
+    "forkTooManyRedirects": MessageLookupByLibrary.simpleMessage(
+      "Слишком много перенаправлений",
+    ),
+    "forkTrafficApplications": MessageLookupByLibrary.simpleMessage(
+      "Приложения",
+    ),
+    "forkTrafficHistoryTab": MessageLookupByLibrary.simpleMessage("История"),
+    "forkTrafficLists": MessageLookupByLibrary.simpleMessage(
+      "Списки обработки трафика",
+    ),
+    "forkTrafficOverview": MessageLookupByLibrary.simpleMessage("Обзор"),
+    "forkTrafficStatistics": MessageLookupByLibrary.simpleMessage(
+      "Статистика трафика",
+    ),
+    "forkTrafficVolume": MessageLookupByLibrary.simpleMessage("Объём трафика"),
+    "forkTrialError": MessageLookupByLibrary.simpleMessage(
+      "Ошибка запуска/проверки",
+    ),
+    "forkTunDnsModeDesc": MessageLookupByLibrary.simpleMessage(
+      "Как слушатель TUN перехватывает DNS",
+    ),
+    "forkTunEndpointIndependentNat": MessageLookupByLibrary.simpleMessage(
+      "Независимый NAT",
+    ),
+    "forkTunEndpointIndependentNatDesc": MessageLookupByLibrary.simpleMessage(
+      "NAT для UDP независимо от адреса назначения",
+    ),
+    "forkTunFailure": MessageLookupByLibrary.simpleMessage(
+      "Ядро сообщает об ошибке TUN",
+    ),
+    "forkTunIcmpTimeout": MessageLookupByLibrary.simpleMessage("Тайм-аут ICMP"),
+    "forkTunIcmpTimeoutDesc": MessageLookupByLibrary.simpleMessage(
+      "Как долго ядро ждёт ответ ICMP",
+    ),
+    "forkTunInet6Address": MessageLookupByLibrary.simpleMessage(
+      "IPv6-адреса TUN",
+    ),
+    "forkTunInet6AddressDesc": MessageLookupByLibrary.simpleMessage(
+      "IPv6-адреса интерфейса TUN",
+    ),
+    "forkTunLoopbackAddress": MessageLookupByLibrary.simpleMessage(
+      "Loopback-адреса TUN",
+    ),
+    "forkTunLoopbackAddressDesc": MessageLookupByLibrary.simpleMessage(
+      "Адреса loopback интерфейса TUN",
+    ),
+    "forkTunNoFailure": MessageLookupByLibrary.simpleMessage(
+      "Ядро не сообщает об ошибке TUN (не тест трафика)",
+    ),
+    "forkTunNotRequested": MessageLookupByLibrary.simpleMessage(
+      "Не запрошен / VPN выключен",
+    ),
+    "forkTuneEarlyStop": MessageLookupByLibrary.simpleMessage(
+      "Найдено 6/6, тест завершён досрочно",
+    ),
+    "forkTuneInterrupted": MessageLookupByLibrary.simpleMessage(
+      "Тест прерван · предыдущие результаты сохранены",
+    ),
+    "forkTuneModesHint": MessageLookupByLibrary.simpleMessage(
+      "Очень быстрый, быстрый или полный · Mihomo DIRECT",
+    ),
+    "forkTuneRequirements": MessageLookupByLibrary.simpleMessage(
+      "Нужны подключённое ядро Mihomo и каталог стратегий.",
+    ),
+    "forkTuneResults": MessageLookupByLibrary.simpleMessage(
+      "Результаты автоподбора",
+    ),
+    "forkTuneSaveFailed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось сохранить результаты автоподбора",
+    ),
+    "forkUnavailable": MessageLookupByLibrary.simpleMessage("Недоступно"),
+    "forkUnconfirmed": MessageLookupByLibrary.simpleMessage(
+      "Нет подтверждения",
+    ),
+    "forkUndefined": MessageLookupByLibrary.simpleMessage("Не определена"),
+    "forkUnknownOther": MessageLookupByLibrary.simpleMessage(
+      "Не определено / прочее",
+    ),
+    "forkUnknownSource": MessageLookupByLibrary.simpleMessage(
+      "Источник не подтверждён",
+    ),
+    "forkUpdateInterval": MessageLookupByLibrary.simpleMessage(
+      "Интервал обновления",
+    ),
+    "forkUpdateLists": MessageLookupByLibrary.simpleMessage("Обновить списки"),
+    "forkUpdateListsHint": MessageLookupByLibrary.simpleMessage(
+      "Загрузить актуальные списки с сохранением локальных записей",
+    ),
+    "forkUpdateNow": MessageLookupByLibrary.simpleMessage("Обновить сейчас"),
+    "forkUseCache": MessageLookupByLibrary.simpleMessage(
+      "Используется сохранённый или встроенный список",
+    ),
+    "forkUserFilesKept": MessageLookupByLibrary.simpleMessage(
+      "Пользовательские файлы *-user.txt не перезаписывались.",
+    ),
+    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage(
+      "Подробный вывод движка",
+    ),
+    "forkVeryFast": MessageLookupByLibrary.simpleMessage("Очень быстрый"),
+    "forkVeryFastDesc": MessageLookupByLibrary.simpleMessage(
+      "Отбор YouTube, до 5 финалистов, остановка при 6/6",
+    ),
+    "forkViewAppliedHosts": MessageLookupByLibrary.simpleMessage(
+      "Просмотр итогового Hosts",
+    ),
+    "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage(
+      "Просмотр автоматических записей",
+    ),
+    "forkWatchdogHint": MessageLookupByLibrary.simpleMessage(
+      "Восстановление процесса службой Helper, до трёх попыток",
+    ),
+    "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
+      "Фильтры WinDivert",
+    ),
+    "forkWindowMaterial": MessageLookupByLibrary.simpleMessage("Материал окна"),
+    "forkWindowNativeMaterialNote": MessageLookupByLibrary.simpleMessage(
+      "При 0% виден только системный материал. Его цвет, размытие и резервный фон задаёт Windows.",
+    ),
+    "forkWindowOverlayOpacity": MessageLookupByLibrary.simpleMessage(
+      "Непрозрачность слоя окна",
+    ),
+    "forkWindowParameters": MessageLookupByLibrary.simpleMessage(
+      "Параметры окна",
+    ),
+    "forkWriteVerificationFailed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось проверить результат записи",
+    ),
+    "forkYouTubeOptimization": MessageLookupByLibrary.simpleMessage(
+      "Оптимизация YouTube",
+    ),
+    "forkYoutubeListHint": MessageLookupByLibrary.simpleMessage(
+      "Проблемные CDN из списка Zapret2 GUI перенаправляются на 127.0.0.2",
+    ),
+    "forkZapretLists": MessageLookupByLibrary.simpleMessage("Списки Zapret"),
+    "forkZapretLogs": MessageLookupByLibrary.simpleMessage("Логи Zapret"),
+    "forkZapretStrategies": MessageLookupByLibrary.simpleMessage(
+      "Стратегии Zapret",
+    ),
     "fr": MessageLookupByLibrary.simpleMessage("Французский"),
     "fullSettingsUnlocked": MessageLookupByLibrary.simpleMessage(
       "Полные настройки открыты до перезапуска приложения",
     ),
     "general": MessageLookupByLibrary.simpleMessage("Общие"),
     "geoResources": MessageLookupByLibrary.simpleMessage("Geo"),
-    "geoSkipped": m30,
-    "geoUpdated": m31,
+    "geoSkipped": m33,
+    "geoUpdated": m34,
     "geodataLoader": MessageLookupByLibrary.simpleMessage(
       "Geo: экономия памяти",
     ),
@@ -1172,9 +1820,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Перейти к настройке скрипта",
     ),
     "grid": MessageLookupByLibrary.simpleMessage("Сетка"),
-    "groupCount": m32,
+    "groupCount": m35,
     "groupCountUnit": MessageLookupByLibrary.simpleMessage("групп"),
-    "groupTimeoutCount": m33,
+    "groupTimeoutCount": m36,
     "hasCacheChange": MessageLookupByLibrary.simpleMessage(
       "Сохранить изменения как черновик?",
     ),
@@ -1201,19 +1849,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "hopInterval": MessageLookupByLibrary.simpleMessage("Интервал перескока"),
     "host": MessageLookupByLibrary.simpleMessage("Хост"),
     "hostname": MessageLookupByLibrary.simpleMessage("Имя хоста"),
-    "hotkeyConflictWith": m34,
+    "hotkeyConflictWith": m37,
     "hotkeyDesc": MessageLookupByLibrary.simpleMessage(
       "Глобальные горячие клавиши работают, даже когда окно скрыто. Нажмите на действие, чтобы записать сочетание клавиш.",
     ),
     "hotkeyManagement": MessageLookupByLibrary.simpleMessage("Горячие клавиши"),
-    "hotkeyNeedsModifier": m35,
+    "hotkeyNeedsModifier": m38,
     "hotkeyNotSet": MessageLookupByLibrary.simpleMessage("Не задано"),
     "hotkeyUnavailable": MessageLookupByLibrary.simpleMessage(
       "Не зарегистрировано: сочетание может быть занято другим приложением",
     ),
     "hours": MessageLookupByLibrary.simpleMessage("ч"),
-    "hoursAgo": m36,
-    "hoursAgoShort": m37,
+    "hoursAgo": m39,
+    "hoursAgoShort": m40,
     "hue": MessageLookupByLibrary.simpleMessage("Оттенок"),
     "icon": MessageLookupByLibrary.simpleMessage("Значок"),
     "iconSets": MessageLookupByLibrary.simpleMessage("Наборы значков"),
@@ -1264,9 +1912,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "inputRuleContent": MessageLookupByLibrary.simpleMessage(
       "Введите содержимое правила",
     ),
-    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
-      "Разрешение на список приложений отклонено, поэтому установленные приложения недоступны. Предоставьте его вручную в системных настройках.",
-    ),
+    "installedAppsPermissionDeniedMessage":
+        MessageLookupByLibrary.simpleMessage(
+          "Разрешение на список приложений отклонено, поэтому установленные приложения недоступны. Предоставьте его вручную в системных настройках.",
+        ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "Эта система не выдаёт список установленных приложений без разрешения. Предоставьте его, чтобы настроить прокси для отдельных приложений.",
     ),
@@ -1313,20 +1962,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidNetworkContent": MessageLookupByLibrary.simpleMessage(
       "Поддерживаются только tcp и udp",
     ),
-    "invalidPolicy": m38,
+    "invalidPolicy": m41,
     "invalidPortRangeContent": MessageLookupByLibrary.simpleMessage(
       "Введите порт или диапазон, например 443 или 8000-9000",
     ),
     "invalidProfileQrcode": MessageLookupByLibrary.simpleMessage(
       "Этот QR-код не содержит ссылку на профиль",
     ),
-    "invalidProxy": m39,
-    "invalidProxyProvider": m40,
+    "invalidProxy": m42,
+    "invalidProxyProvider": m43,
     "invalidRangeContent": MessageLookupByLibrary.simpleMessage(
       "Введите числа или диапазоны, например 80 или 8000-9000, через /",
     ),
-    "invalidRuleSet": m41,
-    "invalidSubRule": m42,
+    "invalidRuleSet": m44,
+    "invalidSubRule": m45,
     "ipAddress": MessageLookupByLibrary.simpleMessage("IP-адрес"),
     "ipAsn": MessageLookupByLibrary.simpleMessage("ASN"),
     "ipFlagAbuser": MessageLookupByLibrary.simpleMessage("Злоупотребления"),
@@ -1364,7 +2013,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "При включённом IPv6 VPN принимает входящий IPv6.",
     ),
     "ipv6Timeout": MessageLookupByLibrary.simpleMessage("Тайм-аут IPv6 (мс)"),
-    "itemsCount": m43,
+    "itemsCount": m46,
     "ja": MessageLookupByLibrary.simpleMessage("Японский"),
     "justNow": MessageLookupByLibrary.simpleMessage("Только что"),
     "keepAliveIdle": MessageLookupByLibrary.simpleMessage(
@@ -1387,7 +2036,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "layout": MessageLookupByLibrary.simpleMessage("Макет"),
     "light": MessageLookupByLibrary.simpleMessage("Светлая"),
-    "lineIssueTip": m44,
+    "lineIssueTip": m47,
     "lineWrap": MessageLookupByLibrary.simpleMessage("Перенос строк"),
     "link": MessageLookupByLibrary.simpleMessage("Ссылка"),
     "list": MessageLookupByLibrary.simpleMessage("Список"),
@@ -1417,7 +2066,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "По требованию системы для получения имени сети Wi-Fi необходимо разрешение на геолокацию. На Android выберите «Разрешить всегда», иначе имя сети Wi-Fi нельзя получить, пока приложение в фоне.",
     ),
-    "locationPermissionGuide": m45,
+    "locationPermissionGuide": m48,
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "Требуется разрешение на геолокацию",
     ),
@@ -1456,7 +2105,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "maxFailedTimes": MessageLookupByLibrary.simpleMessage(
       "Макс. число ошибок",
     ),
-    "maxLengthTip": m46,
+    "maxLengthTip": m49,
     "maximize": MessageLookupByLibrary.simpleMessage("Развернуть"),
     "memoryAppResident": MessageLookupByLibrary.simpleMessage(
       "Резидентная память",
@@ -1490,7 +2139,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "memoryReleased": MessageLookupByLibrary.simpleMessage(
       "Память освобождена",
     ),
-    "memoryReleasedSize": m47,
+    "memoryReleasedSize": m50,
     "menuBarMode": MessageLookupByLibrary.simpleMessage(
       "Прикрепить к строке меню",
     ),
@@ -1504,22 +2153,22 @@ class MessageLookup extends MessageLookupByLibrary {
       "Сворачивать при выходе",
     ),
     "minutes": MessageLookupByLibrary.simpleMessage("мин"),
-    "minutesAgo": m48,
-    "minutesAgoShort": m49,
+    "minutesAgo": m51,
+    "minutesAgoShort": m52,
     "mixedPort": MessageLookupByLibrary.simpleMessage("Смешанный порт"),
     "mode": MessageLookupByLibrary.simpleMessage("Режим"),
     "monochromeIcon": MessageLookupByLibrary.simpleMessage(
       "Монохромный значок",
     ),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("Монохром"),
-    "monthsAgo": m50,
-    "monthsAgoShort": m51,
+    "monthsAgo": m53,
+    "monthsAgoShort": m54,
     "more": MessageLookupByLibrary.simpleMessage("Ещё"),
     "name": MessageLookupByLibrary.simpleMessage("Название"),
     "navigationBarStyle": MessageLookupByLibrary.simpleMessage("Нижняя панель"),
     "network": MessageLookupByLibrary.simpleMessage("Сеть"),
-    "networkAccessDeniedError": m52,
-    "networkBadResponseError": m53,
+    "networkAccessDeniedError": m55,
+    "networkBadResponseError": m56,
     "networkCancelledError": MessageLookupByLibrary.simpleMessage(
       "Запрос отменён",
     ),
@@ -1530,13 +2179,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Не удалось определить адрес сервера. Проверьте правильность URL и работу DNS",
     ),
     "networkName": MessageLookupByLibrary.simpleMessage("Имя сети"),
-    "networkNotFoundError": m54,
+    "networkNotFoundError": m57,
     "networkRateLimitedError": MessageLookupByLibrary.simpleMessage(
       "Слишком много запросов (HTTP 429). Подождите немного и повторите попытку",
     ),
-    "networkRequestFailed": m55,
+    "networkRequestFailed": m58,
     "networkSecret": MessageLookupByLibrary.simpleMessage("Секрет сети"),
-    "networkServerError": m56,
+    "networkServerError": m59,
     "networkSpeed": MessageLookupByLibrary.simpleMessage("Скорость сети"),
     "networkTakeover": MessageLookupByLibrary.simpleMessage("Перехват трафика"),
     "networkTimeoutError": MessageLookupByLibrary.simpleMessage(
@@ -1577,9 +2226,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "nullProfileDesc": MessageLookupByLibrary.simpleMessage(
       "Добавьте профиль, чтобы начать",
     ),
-    "nullTip": m57,
-    "numberRangeTip": m58,
-    "numberTip": m59,
+    "nullTip": m60,
+    "numberRangeTip": m61,
+    "numberTip": m62,
     "obfs": MessageLookupByLibrary.simpleMessage("Обфускация"),
     "obfsHost": MessageLookupByLibrary.simpleMessage("Хост обфускации"),
     "obfsMode": MessageLookupByLibrary.simpleMessage("Режим обфускации"),
@@ -1656,10 +2305,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Введите другой порт",
     ),
     "portHopping": MessageLookupByLibrary.simpleMessage("Перескок портов"),
-    "portTip": m60,
-    "portValue": m61,
+    "portTip": m63,
+    "portValue": m64,
     "ports": MessageLookupByLibrary.simpleMessage("Порты"),
-    "preChannelTip": MessageLookupByLibrary.simpleMessage("Это предварительная версия, установленная как отдельное приложение. Добавьте подписки заново по ссылке или импортируйте отдельные файлы профилей."),
+    "preChannelTip": MessageLookupByLibrary.simpleMessage(
+      "Это предварительная версия, установленная как отдельное приложение. Добавьте подписки заново по ссылке или импортируйте отдельные файлы профилей.",
+    ),
     "preChannelTipTitle": MessageLookupByLibrary.simpleMessage("FlClashX Pre"),
     "preSharedKey": MessageLookupByLibrary.simpleMessage("Общий ключ"),
     "preferred": MessageLookupByLibrary.simpleMessage("Предпочтительный"),
@@ -1679,20 +2330,20 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "process": MessageLookupByLibrary.simpleMessage("Процесс"),
     "profile": MessageLookupByLibrary.simpleMessage("Профиль"),
-    "profileAddedTip": m62,
+    "profileAddedTip": m65,
     "profileAutoUpdateIntervalInvalidValidationDesc":
         MessageLookupByLibrary.simpleMessage("Введите корректный интервал"),
     "profileAutoUpdateIntervalNullValidationDesc":
         MessageLookupByLibrary.simpleMessage("Введите интервал автообновления"),
-    "profileDaysFigure": m63,
+    "profileDaysFigure": m66,
     "profileDetails": MessageLookupByLibrary.simpleMessage("Подробнее"),
     "profileExpired": MessageLookupByLibrary.simpleMessage("Истекла"),
     "profileHasUpdate": MessageLookupByLibrary.simpleMessage(
       "Профиль изменён. Отключить автообновление?",
     ),
-    "profileHoursFigure": m64,
-    "profileLeftOfTotal": m65,
-    "profileMinutesFigure": m66,
+    "profileHoursFigure": m67,
+    "profileLeftOfTotal": m68,
+    "profileMinutesFigure": m69,
     "profileNameNullValidationDesc": MessageLookupByLibrary.simpleMessage(
       "Введите название профиля",
     ),
@@ -1707,7 +2358,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileTypeCustom": MessageLookupByLibrary.simpleMessage("Свой"),
     "profileTypeFile": MessageLookupByLibrary.simpleMessage("Файл"),
     "profileTypeSubscription": MessageLookupByLibrary.simpleMessage("Подписка"),
-    "profileUntil": m67,
+    "profileUntil": m70,
     "profileUrlInvalidValidationDesc": MessageLookupByLibrary.simpleMessage(
       "Введите корректный URL профиля",
     ),
@@ -1720,7 +2371,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "protocol": MessageLookupByLibrary.simpleMessage("Протокол"),
     "protocolParam": MessageLookupByLibrary.simpleMessage("Параметр протокола"),
     "protocolVersion": MessageLookupByLibrary.simpleMessage("Версия протокола"),
-    "providerInUse": m68,
+    "providerInUse": m71,
     "providerReplacedTip": MessageLookupByLibrary.simpleMessage(
       "Этот провайдер был заменён, пока вы его редактировали. Откройте его снова, чтобы изменить текущий.",
     ),
@@ -1729,10 +2380,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "providers": MessageLookupByLibrary.simpleMessage("Внешние ресурсы"),
     "proxies": MessageLookupByLibrary.simpleMessage("Серверы"),
-    "proxiesCount": m69,
-    "proxiesProfileLabel": m70,
-    "proxiesRemovedTip": m71,
-    "proxiesReplacedTip": m72,
+    "proxiesCount": m72,
+    "proxiesProfileLabel": m73,
+    "proxiesRemovedTip": m74,
+    "proxiesReplacedTip": m75,
     "proxyChain": MessageLookupByLibrary.simpleMessage("Цепочка"),
     "proxyChainDevice": MessageLookupByLibrary.simpleMessage("Устройство"),
     "proxyChainEntry": MessageLookupByLibrary.simpleMessage("Вход"),
@@ -1744,29 +2395,31 @@ class MessageLookup extends MessageLookupByLibrary {
       "Укажите имя и выберите все звенья",
     ),
     "proxyChainInternet": MessageLookupByLibrary.simpleMessage("Интернет"),
-    "proxyChainIsMatchTarget": m73,
-    "proxyChainIsRuleTarget": m74,
+    "proxyChainIsMatchTarget": m76,
+    "proxyChainIsRuleTarget": m77,
     "proxyChainMiddle": MessageLookupByLibrary.simpleMessage("Середина"),
-    "proxyChainMissingHop": m75,
-    "proxyChainNameTaken": m76,
-    "proxyChainProviderHop": m77,
+    "proxyChainMissingHop": m78,
+    "proxyChainNameTaken": m79,
+    "proxyChainProviderHop": m80,
     "proxyChainRepeatedHop": MessageLookupByLibrary.simpleMessage(
       "Одно звено выбрано дважды",
     ),
-    "proxyChainUnchainableHop": m78,
-    "proxyChainUnreadableFilter": m79,
+    "proxyChainUnchainableHop": m81,
+    "proxyChainUnreadableFilter": m82,
     "proxyChains": MessageLookupByLibrary.simpleMessage("Цепочка прокси"),
-    "proxyChainsDesc": MessageLookupByLibrary.simpleMessage("Трафик проходит звенья по порядку, сайты видят только выход. Цепочки хранятся на этом устройстве."),
+    "proxyChainsDesc": MessageLookupByLibrary.simpleMessage(
+      "Трафик проходит звенья по порядку, сайты видят только выход. Цепочки хранятся на этом устройстве.",
+    ),
     "proxyChainsTitle": MessageLookupByLibrary.simpleMessage("Цепочки"),
     "proxyGroup": MessageLookupByLibrary.simpleMessage("Группа прокси"),
     "proxyGroupEmpty": MessageLookupByLibrary.simpleMessage(
       "Группа прокси пуста",
     ),
-    "proxyGroupInUse": m80,
+    "proxyGroupInUse": m83,
     "proxyGroupsAfterStart": MessageLookupByLibrary.simpleMessage(
       "Группы появятся здесь после запуска ядра",
     ),
-    "proxyGroupsCount": m81,
+    "proxyGroupsCount": m84,
     "proxyProviders": MessageLookupByLibrary.simpleMessage("Провайдеры прокси"),
     "proxyType": MessageLookupByLibrary.simpleMessage("Тип прокси"),
     "pruneCache": MessageLookupByLibrary.simpleMessage("Очистить кэш"),
@@ -2018,11 +2671,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "Правило должно начинаться с поддерживаемого типа, например DOMAIN,example.com,DIRECT",
     ),
     "rules": MessageLookupByLibrary.simpleMessage("Правила"),
-    "rulesCount": m82,
+    "rulesCount": m85,
     "runtimeConfig": MessageLookupByLibrary.simpleMessage(
       "Рабочая конфигурация",
     ),
-    "safeModeAppTitle": m83,
+    "safeModeAppTitle": m86,
     "saturation": MessageLookupByLibrary.simpleMessage("Насыщенность"),
     "save": MessageLookupByLibrary.simpleMessage("Сохранить"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("Сохранить изменения?"),
@@ -2035,9 +2688,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "search": MessageLookupByLibrary.simpleMessage("Поиск"),
     "seconds": MessageLookupByLibrary.simpleMessage("с"),
-    "secondsCount": m84,
+    "secondsCount": m87,
     "secretKey": MessageLookupByLibrary.simpleMessage("Ключ"),
-    "sectionsInEffect": m85,
+    "sectionsInEffect": m88,
     "select": MessageLookupByLibrary.simpleMessage("Выбрать"),
     "selectAll": MessageLookupByLibrary.simpleMessage("Выбрать всё"),
     "selectRuleSet": MessageLookupByLibrary.simpleMessage(
@@ -2075,7 +2728,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Отсканируйте код камерой телефона и вставьте ссылку на открывшейся странице. Оба устройства должны быть в одной сети. Если страница не открывается на Android 17 и новее, дайте браузеру на телефоне разрешение «Устройства поблизости».",
     ),
     "server": MessageLookupByLibrary.simpleMessage("Сервер"),
-    "serviceAbnormalCount": m86,
+    "serviceAbnormalCount": m89,
     "serviceAllAvailable": MessageLookupByLibrary.simpleMessage("Все доступны"),
     "serviceAvailable": MessageLookupByLibrary.simpleMessage("Доступен"),
     "serviceBlocked": MessageLookupByLibrary.simpleMessage("Заблокировано"),
@@ -2105,8 +2758,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "settingEntries": MessageLookupByLibrary.simpleMessage("параметры"),
     "settings": MessageLookupByLibrary.simpleMessage("Настройки"),
-    "settingsCount": m87,
-    "shareLinkUnreadable": m88,
+    "settingsCount": m90,
+    "shareLinkUnreadable": m91,
     "shareLinksInvalid": MessageLookupByLibrary.simpleMessage(
       "Не удалось прочитать прокси из ссылок",
     ),
@@ -2130,7 +2783,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "singleShareLinkOnly": MessageLookupByLibrary.simpleMessage(
       "Здесь укажите одну ссылку, несколько можно задать в быстром редактировании списка",
     ),
-    "singleValueTip": m89,
+    "singleValueTip": m92,
     "size": MessageLookupByLibrary.simpleMessage("Размер"),
     "skipCertVerify": MessageLookupByLibrary.simpleMessage(
       "Пропускать проверку сертификата",
@@ -2209,7 +2862,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionExpired": MessageLookupByLibrary.simpleMessage(
       "Ваша подписка истекла",
     ),
-    "subscriptionExpiresInDays": m90,
+    "subscriptionExpiresInDays": m93,
     "subscriptionExpiresSoon": MessageLookupByLibrary.simpleMessage(
       "Подписка скоро истекает",
     ),
@@ -2274,11 +2927,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "totalUpload": MessageLookupByLibrary.simpleMessage("Отдано"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("Порт TProxy"),
     "traffic": MessageLookupByLibrary.simpleMessage("Трафик"),
-    "trafficPeak": m91,
-    "trafficTotal": m92,
+    "trafficPeak": m94,
+    "trafficTotal": m95,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("Статистика трафика"),
     "transport": MessageLookupByLibrary.simpleMessage("Транспорт"),
-    "transportHeaders": m93,
+    "transportHeaders": m96,
     "tun": MessageLookupByLibrary.simpleMessage("TUN"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
       "Не удалось получить права для TUN, поэтому он выключен.",
@@ -2389,7 +3042,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "upload": MessageLookupByLibrary.simpleMessage("Отдача"),
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("Скорость отдачи"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
-    "urlTip": m94,
+    "urlTip": m97,
     "useHosts": MessageLookupByLibrary.simpleMessage("Использовать hosts"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage(
       "Использовать системный hosts",
@@ -2418,7 +3071,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
       "VPN автоматически направляет весь системный трафик через VpnService.",
     ),
-    "vpnPermissionNotGranted": m95,
+    "vpnPermissionNotGranted": m98,
     "vpnRestrictedByAdministrator": MessageLookupByLibrary.simpleMessage(
       "VPN на этом устройстве ограничен администратором",
     ),
@@ -2432,113 +3085,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "«Записывать в систему» также устанавливает системные часы; Android это игнорирует.",
     ),
-    "yearsAgo": m96,
-    "yearsAgoShort": m97,
+    "yearsAgo": m99,
+    "yearsAgoShort": m100,
     "yes": MessageLookupByLibrary.simpleMessage("Да"),
     "zhCN": MessageLookupByLibrary.simpleMessage("Упрощённый китайский"),
-    "forkAdditionalCoreSettings": MessageLookupByLibrary.simpleMessage("Дополнительные параметры ядра"),
-    "forkBindAddress": MessageLookupByLibrary.simpleMessage("Адрес прослушивания"),
-    "forkBindAddressDesc": MessageLookupByLibrary.simpleMessage("Адрес прослушивания локальных портов"),
-    "forkDialerIp4pConvert": MessageLookupByLibrary.simpleMessage("Преобразование IP4P"),
-    "forkDialerIp4pConvertDesc": MessageLookupByLibrary.simpleMessage("Преобразовывать адреса IP4P при соединении"),
-    "forkEtagSupport": MessageLookupByLibrary.simpleMessage("Проверять удалённые ресурсы"),
-    "forkEtagSupportDesc": MessageLookupByLibrary.simpleMessage("Проверять, изменились ли удалённые ресурсы"),
-    "forkGeositeMatcher": MessageLookupByLibrary.simpleMessage("Алгоритм сопоставления доменов"),
-    "forkGeositeMatcherDesc": MessageLookupByLibrary.simpleMessage("Алгоритм, которым сопоставляются правила доменов"),
-    "forkInboundTfo": MessageLookupByLibrary.simpleMessage("TCP Fast Open"),
-    "forkInboundTfoDesc": MessageLookupByLibrary.simpleMessage("TCP Fast Open для входящих подключений"),
-    "forkInvalidValue": MessageLookupByLibrary.simpleMessage("Недопустимое значение"),
-    "forkLanAllowedIps": MessageLookupByLibrary.simpleMessage("Разрешённые адреса локальной сети"),
-    "forkLanAllowedIpsDesc": MessageLookupByLibrary.simpleMessage("Локальной сети разрешено обращаться к этим адресам"),
-    "forkLanDisallowedIps": MessageLookupByLibrary.simpleMessage("Запрещённые адреса локальной сети"),
-    "forkLanDisallowedIpsDesc": MessageLookupByLibrary.simpleMessage("Локальной сети запрещено обращаться к этим адресам"),
-    "forkMihomoAddParameter": MessageLookupByLibrary.simpleMessage("Добавить параметр"),
-    "forkMihomoInvalidNote": MessageLookupByLibrary.simpleMessage("Сохранённые переопределения не прочитаны. Данные сохранены."),
-    "forkMihomoPendingNote": MessageLookupByLibrary.simpleMessage("Параметры подписки пока недоступны"),
-    "forkMihomoProfileNote": MessageLookupByLibrary.simpleMessage("Параметры сохраняются только в выбранном профиле. Управляемые приложением, платформенные и секретные поля здесь не изменяются."),
-    "forkMihomoRestartNote": MessageLookupByLibrary.simpleMessage("QUIC GSO/ECN: изменение или смена профиля не сбрасывает уже установленные параметры процесса ядра. Для гарантированного применения перезапусти ядро, а не только VPN."),
-    "forkQuicDisableEcn": MessageLookupByLibrary.simpleMessage("Отключить QUIC ECN"),
-    "forkQuicDisableEcnDesc": MessageLookupByLibrary.simpleMessage("Отключить QUIC ECN; требуется перезапуск ядра"),
-    "forkQuicDisableGso": MessageLookupByLibrary.simpleMessage("Отключить QUIC GSO"),
-    "forkQuicDisableGsoDesc": MessageLookupByLibrary.simpleMessage("Отключить QUIC GSO; требуется перезапуск ядра"),
-    "forkStoreFakeIp": MessageLookupByLibrary.simpleMessage("Сохранять Fake IP"),
-    "forkStoreFakeIpDesc": MessageLookupByLibrary.simpleMessage("Сохранять Fake IP между перезапусками"),
-    "forkTunDnsModeDesc": MessageLookupByLibrary.simpleMessage("Как слушатель TUN перехватывает DNS"),
-    "forkTunEndpointIndependentNat": MessageLookupByLibrary.simpleMessage("Независимый NAT"),
-    "forkTunEndpointIndependentNatDesc": MessageLookupByLibrary.simpleMessage("NAT для UDP независимо от адреса назначения"),
-    "forkTunIcmpTimeout": MessageLookupByLibrary.simpleMessage("Тайм-аут ICMP"),
-    "forkTunIcmpTimeoutDesc": MessageLookupByLibrary.simpleMessage("Как долго ядро ждёт ответ ICMP"),
-    "forkTunInet6Address": MessageLookupByLibrary.simpleMessage("IPv6-адреса TUN"),
-    "forkTunInet6AddressDesc": MessageLookupByLibrary.simpleMessage("IPv6-адреса интерфейса TUN"),
-    "forkTunLoopbackAddress": MessageLookupByLibrary.simpleMessage("Loopback-адреса TUN"),
-    "forkTunLoopbackAddressDesc": MessageLookupByLibrary.simpleMessage("Адреса loopback интерфейса TUN"),
-    "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage("Интенсивность акцентного цвета"),
-    "forkAppliedConfiguration": MessageLookupByLibrary.simpleMessage("Применённая конфигурация"),
-    "forkBlur": MessageLookupByLibrary.simpleMessage("Размытие"),
-    "forkButtonMaterial": MessageLookupByLibrary.simpleMessage("Материал кнопок"),
-    "forkCardMaterial": MessageLookupByLibrary.simpleMessage("Материал карточек"),
-    "forkClear": MessageLookupByLibrary.simpleMessage("Очистить"),
-    "forkClearCrashHistory": MessageLookupByLibrary.simpleMessage("Очистить историю аварий"),
-    "forkClearCrashHistoryTip": MessageLookupByLibrary.simpleMessage("История аварий и локальные файлы аварий Mihomo будут удалены без возможности восстановления."),
-    "forkClearDisplayedLog": MessageLookupByLibrary.simpleMessage("Очистить отображаемый журнал"),
-    "forkClearHistory": MessageLookupByLibrary.simpleMessage("Очистить историю"),
-    "forkClearJournal": MessageLookupByLibrary.simpleMessage("Очистить журнал"),
-    "forkClearJournalTip": MessageLookupByLibrary.simpleMessage("Сохранённый журнал будет удалён без возможности восстановления."),
-    "forkClearJournalUnavailable": MessageLookupByLibrary.simpleMessage("Журнал не удалось очистить."),
-    "forkClearTrafficHistoryBody": MessageLookupByLibrary.simpleMessage("История за 30 дней будет удалена. Счётчик текущей сессии останется."),
-    "forkClearTrafficHistoryTitle": MessageLookupByLibrary.simpleMessage("Очистить историю трафика?"),
-    "forkConfirmedResults": MessageLookupByLibrary.simpleMessage("Подтверждённых результатов"),
-    "forkCopyEntireLog": MessageLookupByLibrary.simpleMessage("Копировать весь журнал"),
-    "forkCopyEntireLogFailed": MessageLookupByLibrary.simpleMessage("Не удалось скопировать весь журнал"),
-    "forkDailyHistory": MessageLookupByLibrary.simpleMessage("История по дням"),
-    "forkDirectDifferenceNote": MessageLookupByLibrary.simpleMessage("* DIRECT — разница между общим и проксированным трафиком ядра. Только сохранённые наблюдения; пропущенные данные не восстанавливаются."),
-    "forkEffectOpaque": MessageLookupByLibrary.simpleMessage("Непрозрачный"),
-    "forkEffectUnavailableOpaque": MessageLookupByLibrary.simpleMessage("Эффект недоступен: непрозрачный фон"),
-    "forkExportCsv": MessageLookupByLibrary.simpleMessage("Экспорт CSV"),
-    "forkGlowIntensity": MessageLookupByLibrary.simpleMessage("Интенсивность свечения"),
-    "forkGlowNote": MessageLookupByLibrary.simpleMessage("0% — без свечения. Клавиатурный фокус сохраняется."),
-    "forkHelperRecoveries": MessageLookupByLibrary.simpleMessage("Восстановления Helper / Zapret"),
-    "forkJournalArchiveFooter": m98,
-    "forkLastDays": m99,
-    "forkLevel": MessageLookupByLibrary.simpleMessage("Уровень"),
-    "forkLiveSpeed": MessageLookupByLibrary.simpleMessage("Скорость в реальном времени"),
-    "forkMaterial": MessageLookupByLibrary.simpleMessage("Материал"),
-    "forkMaterialOpaque": MessageLookupByLibrary.simpleMessage("Без прозрачности"),
-    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage("Предпросмотр материалов"),
-    "forkMaterialPreviewNote": MessageLookupByLibrary.simpleMessage("Предпросмотр локальных слоёв приблизительный. Реальный материал окна формирует Windows."),
-    "forkMenuMaterial": MessageLookupByLibrary.simpleMessage("Материал меню"),
-    "forkNetworkTests": MessageLookupByLibrary.simpleMessage("Сетевые тесты"),
-    "forkNoRecordedData": MessageLookupByLibrary.simpleMessage("Нет сохранённых данных"),
-    "forkNotMeasuredYet": MessageLookupByLibrary.simpleMessage("Ещё не измерено"),
-    "forkOpacity": MessageLookupByLibrary.simpleMessage("Непрозрачность"),
-    "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage("Исходное оформление"),
-    "forkPreviewButton": MessageLookupByLibrary.simpleMessage("Кнопка"),
-    "forkPreviewCard": MessageLookupByLibrary.simpleMessage("Карточка"),
-    "forkPreviewMenu": MessageLookupByLibrary.simpleMessage("Меню"),
-    "forkPreviewRestartCore": MessageLookupByLibrary.simpleMessage("Перезапустить ядро"),
-    "forkPreviewTrafficSample": MessageLookupByLibrary.simpleMessage("15 групп · 7 прокси"),
-    "forkPreviewWindow": MessageLookupByLibrary.simpleMessage("Окно"),
-    "forkReportStale": MessageLookupByLibrary.simpleMessage("Состояние изменилось во время проверки. Повтори диагностику."),
-    "forkReportValidity": MessageLookupByLibrary.simpleMessage("Актуальность отчёта"),
-    "forkSessionAllCoreTraffic": MessageLookupByLibrary.simpleMessage("Сессия: весь трафик ядра"),
-    "forkSessionProxyOnly": MessageLookupByLibrary.simpleMessage("Сессия: только PROXY"),
-    "forkSevenDays": MessageLookupByLibrary.simpleMessage("7 дней"),
-    "forkThirtyDays": MessageLookupByLibrary.simpleMessage("30 дней"),
-    "forkToday": MessageLookupByLibrary.simpleMessage("Сегодня"),
-    "forkTrafficApplications": MessageLookupByLibrary.simpleMessage("Приложения"),
-    "forkTrafficHistoryTab": MessageLookupByLibrary.simpleMessage("История"),
-    "forkTrafficOverview": MessageLookupByLibrary.simpleMessage("Обзор"),
-    "forkTrafficStatistics": MessageLookupByLibrary.simpleMessage("Статистика трафика"),
-    "forkTrafficVolume": MessageLookupByLibrary.simpleMessage("Объём трафика"),
-    "forkUnknownOther": MessageLookupByLibrary.simpleMessage("Не определено / прочее"),
-    "forkWindowMaterial": MessageLookupByLibrary.simpleMessage("Материал окна"),
-    "forkWindowNativeMaterialNote": MessageLookupByLibrary.simpleMessage("При 0% виден только системный материал. Его цвет, размытие и резервный фон задаёт Windows."),
-    "forkWindowOverlayOpacity": MessageLookupByLibrary.simpleMessage("Непрозрачность слоя окна"),
-    "forkWindowParameters": MessageLookupByLibrary.simpleMessage("Параметры окна"),
-    "forkDriverOwnership": m100,
-    "forkSettingsNotConfirmed": MessageLookupByLibrary.simpleMessage("Применение текущих настроек не подтверждено"),
-    "forkRecordedCoreEventsOnly": MessageLookupByLibrary.simpleMessage("Накопленные данные по событиям ядра. Пропущенные события и трафик до начала сбора не учитываются."),
-    "forkAccentBlendNote": MessageLookupByLibrary.simpleMessage("Сила подмешивания акцентного цвета темы к фону материала."),
-    "forkSortServersDesc": MessageLookupByLibrary.simpleMessage("Порядок серверов внутри каждой группы"),
   };
 }

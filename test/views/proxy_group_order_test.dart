@@ -54,7 +54,7 @@ void main() {
         proxiesListStateProvider.overrideWith((ref) => ProxiesListState(
           groups: [group],
           currentUnfoldSet: ref.watch(unfoldSetProvider),
-          proxyCardType: ProxyCardType.standard,
+          proxyCardType: ProxyCardType.normal,
         )),
       ],
     );
