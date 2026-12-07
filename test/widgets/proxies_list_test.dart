@@ -5,6 +5,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/views/proxies/card.dart';
 import 'package:fl_clash/views/proxies/list.dart';
 import 'package:fl_clash/widgets/widgets.dart' hide ListHeader;
@@ -48,6 +49,7 @@ void main() {
     Widget list = const ProxiesListView(),
     Size size = const Size(900, 700),
     List<Override> extraOverrides = const [],
+    ThemeData? theme,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -78,6 +80,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: TestApp(
+          theme: theme,
           homeBuilder: (child) => Scaffold(
             body: Builder(
               builder: (context) => MediaQuery(
@@ -360,6 +363,27 @@ void main() {
     );
 
     expect(firstRowColumns(tester, 'G0'), 3);
+  });
+
+  testWidgets('the rows of a group take the sampled fill of the card '
+      'material', (tester) async {
+    final appearance = decodeMaterialAppearance({
+      'card': {'effect': 'acrylic', 'opacity': .85, 'blur': 18},
+    });
+    await pumpList(
+      tester,
+      theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
+    );
+
+    final sliver = tester.widget<DecoratedSliver>(
+      find.byType(DecoratedSliver).first,
+    );
+    final context = tester.element(find.byType(ProxiesListView));
+    final scheme = Theme.of(context).colorScheme;
+    expect(
+      (sliver.decoration as ShapeDecoration).color,
+      paneColor(SurfaceLevel.card.colorOf(scheme), scheme, appearance.card!),
+    );
   });
 
   testWidgets('a group name too long for its header stays on one line', (

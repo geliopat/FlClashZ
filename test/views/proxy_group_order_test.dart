@@ -97,7 +97,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('proxy group headers keep the Stable 1.2.1 solid card fill', (
+  testWidgets('proxy group headers take the sampled fill of the card '
+      'material, never a pane or a CardSurface of their own', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
@@ -115,7 +116,7 @@ void main() {
       all: const [Proxy(name: 'DIRECT', type: 'Direct')],
     );
     final appearance = decodeMaterialAppearance({
-      'card': {'effect': 'acrylic', 'opacity': 0, 'blur': 18},
+      'card': {'effect': 'acrylic', 'opacity': .85, 'blur': 18},
     });
     final scheme = ColorScheme.fromSeed(
       seedColor: const Color(0xFF255F7D),
@@ -160,9 +161,18 @@ void main() {
       find.descendant(of: header, matching: find.byType(CardSurface)),
       findsNothing,
     );
+    final cover = tester.widget<DecoratedBox>(
+      find.descendant(of: header, matching: find.byType(DecoratedBox)).first,
+    );
+    final context = tester.element(header);
+    final builtScheme = Theme.of(context).colorScheme;
     expect(
-      find.descendant(of: header, matching: find.byType(DecoratedBox)),
-      findsWidgets,
+      (cover.decoration as ShapeDecoration).color,
+      paneColor(
+        SurfaceLevel.card.colorOf(builtScheme),
+        builtScheme,
+        appearance.card!,
+      ),
     );
     expect(tester.takeException(), isNull);
   });

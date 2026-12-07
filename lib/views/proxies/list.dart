@@ -5,6 +5,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/views/chain_health.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
@@ -495,8 +496,15 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
     Widget? rows;
     if (!_controller.isDismissed && widget.group.all.isNotEmpty) {
       final extent = getRowExtent(widget.cardType, layout);
+      // The group's background follows the card material setting like the
+      // rows inside it: the sampled colour of the configured pane rather
+      // than a pane of its own, and the plain layer colour with none set.
       final decoration = ShapeDecoration(
-        color: context.raisedSurfaceLevel.colorOf(context.colorScheme),
+        color: governedFill(
+          context,
+          context.raisedSurfaceLevel.colorOf(context.colorScheme),
+          surface: AppearanceSurface.card,
+        ),
         shape: AppShape.vertical(
           top: AppCorner.none,
           bottom: AppCorner.xl.ap(context),
@@ -724,7 +732,11 @@ class ListHeader extends ConsumerWidget {
     );
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: level.colorOf(colorScheme),
+        color: governedFill(
+          context,
+          level.colorOf(colorScheme),
+          surface: AppearanceSurface.card,
+        ),
         shape: AppShape.vertical(
           top: radius,
           bottom: unfolded ? radius * floating : radius,
