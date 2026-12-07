@@ -204,6 +204,17 @@ claimed green on a run status alone.
   `Run the widget tests the glass removal left behind` in
   `zapret-windows-validation.yml`, so the next zapret run is the first hosted
   execution of any of them.
+- Item 20, third hosted execution, run `47713425452` (`zapret-windows-validation.yml`
+  on `b631130d`): the closest run of the round - every test step, `Restore pinned Flowseal
+  2 downloads`, `Stage pinned Flowseal 2 assets`, `Verify Rust formatting`, packaging and
+  `Analyze Flutter sources` all **passed**, which confirms the 2.0.0 pin stages cleanly
+  and closes item 19's whole-tree analyze. The single failure was step `Smoke test
+  portable archive`: the bundle correctly carried the 24 profiles the 2.0.0 archive
+  stages, and `scripts/windows_smoke_test.ps1:16` still demanded 26 - the third place
+  that counted Flowseal profiles, missed when the pin moved in `d0ee4f54` because the
+  smoke script only runs against a built bundle. It now expects 24 like the staging
+  script; a re-run (`47720093067` on `801237d7`) is owed for the pin to be confirmed
+  end to end.
 - The Flowseal pin moved to `2.0.0` on your decision of 2026-12-07, taking the
   two YouTube WebSocket profiles with it. What changed, and why each place had
   to change: `scripts/setup_zapret.ps1:8-9` now stages the `2.0.0` archive with
