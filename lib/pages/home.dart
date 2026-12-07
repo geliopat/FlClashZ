@@ -6,6 +6,7 @@ import 'package:fl_clash/manager/app_manager.dart';
 import 'package:fl_clash/models/common.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tab_bg_probe.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -444,6 +445,11 @@ class _HomePageViewState extends ConsumerState<_HomePageView> {
     return widget.navigationItems.indexWhere((item) => item.label == shown);
   }
 
+  String _labelAt(int index) =>
+      index >= 0 && index < widget.navigationItems.length
+      ? widget.navigationItems[index].label.label
+      : '?';
+
   Future<void> _toPage(
     PageLabel pageLabel, [
     bool ignoreAnimateTo = false,
@@ -454,6 +460,16 @@ class _HomePageViewState extends ConsumerState<_HomePageView> {
     final index = _indexOf(pageLabel);
     if (index == -1) {
       return;
+    }
+    if (kTabBgProbe) {
+      TabBgProbe.instance.noteSwitch(
+        _labelAt(
+          _pageController.hasClients
+              ? (_pageController.page?.round() ?? index)
+              : index,
+        ),
+        _labelAt(index),
+      );
     }
     final tabAnimation = ref.read(appSettingProvider).tabAnimation;
     final isMobile = ref.read(isMobileViewProvider);
@@ -534,7 +550,7 @@ class _HomePageViewState extends ConsumerState<_HomePageView> {
         (state) => state.tabAnimation == TabAnimation.fade,
       ),
     );
-    return PageView.builder(
+    final pages = PageView.builder(
       controller: _pageController,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: itemCount,
@@ -561,6 +577,7 @@ class _HomePageViewState extends ConsumerState<_HomePageView> {
         );
       },
     );
+    return kTabBgProbe ? TabBgProbeScope(child: pages) : pages;
   }
 }
 
