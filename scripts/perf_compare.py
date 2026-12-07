@@ -36,7 +36,12 @@ def load_run(metadata_path: Path) -> Dict[str, object]:
     if not metadata_path.is_file():
         raise SystemExit(f"missing metadata file: {metadata_path}")
     metadata = json.loads(metadata_path.read_text(encoding="utf-8-sig"))
-    csv_path = metadata_path.with_name(metadata_path.name[: -len(".metadata.json")] + ".csv")
+    # The sampler names the metadata file <output>.metadata.json, and the CSV
+    # beside it is the -Output path itself, which already ends in .csv. A run
+    # recorded under an output name without the extension must still find its
+    # CSV, so append .csv only when the stripped base does not carry it.
+    base = metadata_path.name[: -len(".metadata.json")]
+    csv_path = metadata_path.with_name(base if base.endswith(".csv") else base + ".csv")
     if not csv_path.is_file():
         raise SystemExit(f"missing CSV beside metadata: {csv_path}")
 

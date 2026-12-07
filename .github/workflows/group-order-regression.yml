@@ -125,6 +125,7 @@ on:
       - 'scripts/setup_zapret.ps1'
       - 'scripts/windows_smoke_test.ps1'
       - 'scripts/windows_perf_sample.ps1'
+      - 'scripts/perf_compare.py'
       - 'scripts/windows_installer_test.ps1'
       - 'windows/packaging/exe/inno_setup.iss'
       - 'lib/providers/zapret_components.dart'
