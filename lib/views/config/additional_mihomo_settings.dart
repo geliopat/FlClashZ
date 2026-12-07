@@ -250,14 +250,26 @@ class AdditionalMihomoEditor {
           final owned = state.local.containsKey(path);
           final value = owned ? state.local[path] : source.value;
           final label = inheritedOverrideValueLabel(value, russian: ru);
+          // An owned boolean flips in place with the shared switch, the
+          // same control every other boolean row carries; only the add
+          // flow still asks for the value through a dialog.
+          final flipsInPlace =
+              owned && additionalMihomoKeys[path] == MihomoValueKind.boolean;
           final row = ListItem(
             leading: const GlyphIcon(AppGlyphs.sliders),
             title: Text(title(path, l)),
             subtitle: Text('${description(path, l)} ${identifierOf(path)}'),
-            trailing: SettingValue(value: value, label: label),
+            trailing: flipsInPlace
+                ? CommonSwitch(
+                    value: value == true,
+                    onChanged: (next) => _save(ref, path, next),
+                  )
+                : SettingValue(value: value, label: label),
             onTap: source.present && !owned
                 ? () => _takeOver(context, ref, path)
-                : () => _edit(context, ref, path, value),
+                : flipsInPlace
+                    ? () => _save(ref, path, value != true)
+                    : () => _edit(context, ref, path, value),
           );
           if (source.present && !owned) {
             return TitleBadge(badge: const SettingLock(locked: true), child: row);

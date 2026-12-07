@@ -327,7 +327,14 @@ void main() {
       final l10n = AppLocalizations.current;
 
       expect(find.text(l10n.accessControlDisabledDesc), findsOneWidget);
-      await tester.tap(find.widgetWithText(TonalButton, l10n.turnOn));
+      // The enable state flips through the shared switch the bar carries,
+      // not a one-way button.
+      final switchFinder = find.descendant(
+        of: find.byType(FloatingFootBar),
+        matching: find.byType(CommonSwitch),
+      );
+      expect(switchFinder, findsOneWidget);
+      await tester.tap(switchFinder);
       await tester.pump();
 
       expect(container.read(accessControlStateProvider).enable, isTrue);

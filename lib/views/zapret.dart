@@ -81,7 +81,7 @@ class ZapretView extends ConsumerWidget {
       generateSection(
         title: AppLocalizations.of(context).forkState,
         items: [
-          ListItem(
+          ListItem.toggle(
             leading: zapret.busy || zapret.dashboardRestarting
                 ? const SizedBox.square(
                     dimension: 18,
@@ -106,12 +106,13 @@ class ZapretView extends ConsumerWidget {
                   ? AppLocalizations.of(context).forkStarted
                   : AppLocalizations.of(context).forkStopped,
             ),
-            onTap: zapret.busy || zapret.dashboardRestarting || !zapret.available
+            value: zapret.running,
+            onChanged: zapret.busy || zapret.dashboardRestarting || !zapret.available
                 ? null
-                : () async {
+                : (value) async {
                     try {
                       await ref.read(zapretControllerProvider.notifier)
-                          .setEnabled(!zapret.running);
+                          .setEnabled(value);
                     } catch (_) {
                       // The controller exposes the failure in the error row.
                     }

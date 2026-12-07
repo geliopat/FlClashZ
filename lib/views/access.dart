@@ -430,7 +430,7 @@ class _AccessViewState extends ConsumerState<AccessView>
                   bar: _AccessStatus(
                     accessControl: accessControl,
                     selectedCount: valueList.length,
-                    onEnable: () => _handleEnable(true),
+                    onChanged: _handleEnable,
                   ),
                   body: DisabledMask(
                     status: !accessControl.enable,
@@ -451,12 +451,12 @@ class _AccessStatus extends StatelessWidget {
   const _AccessStatus({
     required this.accessControl,
     required this.selectedCount,
-    required this.onEnable,
+    required this.onChanged,
   });
 
   final AccessControlProps accessControl;
   final int selectedCount;
-  final VoidCallback onEnable;
+  final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -472,7 +472,7 @@ class _AccessStatus extends StatelessWidget {
           }
         : appLocalizations.accessControlDisabledDesc;
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(16, 6, enabled ? 16 : 8, 6),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 8, 6),
       child: Row(
         spacing: 12,
         children: [
@@ -496,13 +496,14 @@ class _AccessStatus extends StatelessWidget {
               label: appLocalizations.accessControlSelectedCount(selectedCount),
               color: colorScheme.primary.opacity15,
               foregroundColor: colorScheme.primary,
-            )
-          else
-            TonalButton(
-              size: TonalButtonSize.compact,
-              label: appLocalizations.turnOn,
-              onPressed: onEnable,
             ),
+          // The enable state flips here, with the shared switch every
+          // other boolean row carries, instead of a one-way button.
+          CommonSwitch(
+            value: enabled,
+            onChanged: onChanged,
+            semanticLabel: appLocalizations.accessControl,
+          ),
         ],
       ),
     );
