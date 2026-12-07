@@ -413,7 +413,7 @@ class AppLocalizations {
 
   String get forkRestartAllTip => Intl.message('Check Helper and restart Mihomo and Zapret? VPN and Zapret will be restored according to their previous state and linked-start setting.', name: 'forkRestartAllTip', desc: '', args: []);
 
-  String get forkDiagnostics => Intl.message('Diagnostics', name: 'forkDiagnostics', desc: '', args: []);
+  String get forkDiagnostics => Intl.message('State', name: 'forkDiagnostics', desc: '', args: []);
 
   String get forkRunDiagnostics => Intl.message('Run diagnostics', name: 'forkRunDiagnostics', desc: '', args: []);
 
@@ -484,6 +484,8 @@ class AppLocalizations {
   String get forkAutoTuneMode => Intl.message('Auto-tuning mode', name: 'forkAutoTuneMode', desc: '', args: []);
 
   String get forkState => Intl.message('Status', name: 'forkState', desc: '', args: []);
+
+  String get forkStateZapret => Intl.message('Status', name: 'forkStateZapret', desc: '', args: []);
 
   String get forkStarted => Intl.message('Started', name: 'forkStarted', desc: '', args: []);
 

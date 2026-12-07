@@ -46,9 +46,9 @@ void main() {
     expect(find.text('CPU'), findsOneWidget);
     expect(find.text('TCP'), findsOneWidget);
 
-    // The resources block is titled after the page it opens, the same key
+    // The statistics block is titled after the page it opens, the same key
     // DiagnosticsView titles itself with.
-    await tester.tap(find.text('Diagnostics'));
+    await tester.tap(find.text('State'));
     await tester.pump();
     await tester.tap(find.text('Connections'));
     await tester.pump();

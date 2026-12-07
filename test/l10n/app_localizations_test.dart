@@ -29,6 +29,22 @@ void main() {
     expect(en.profiles, 'Subscriptions');
   });
 
+  test('the diagnostics block is named state and the Zapret section keeps its own status', () async {
+    // The footer block and the DiagnosticsView title were renamed from
+    // "Diagnostics"/"Диагностика" to "State"/"Состояние" in every locale.
+    // The Zapret section carries its own forkStateZapret key so the
+    // generic forkState stays available to the diagnostics report.
+    final ru = await AppLocalizations.load(const Locale('ru'));
+    expect(ru.forkDiagnostics, 'Состояние');
+    expect(ru.forkStateZapret, 'Состояние');
+    expect(ru.forkState, 'Состояние');
+
+    final en = await AppLocalizations.load(const Locale('en'));
+    expect(en.forkDiagnostics, 'State');
+    expect(en.forkStateZapret, 'Status');
+    expect(en.forkState, 'Status');
+  });
+
   test('delegate recognizes only supported locales', () {
     expect(AppLocalizations.delegate.isSupported(const Locale('en')), isTrue);
     expect(AppLocalizations.delegate.isSupported(const Locale('de')), isFalse);

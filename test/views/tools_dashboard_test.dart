@@ -137,7 +137,7 @@ void main() {
     }
     expect(find.text('Zapret'), findsNothing);
     if (Platform.isWindows) {
-      expect(find.text('Diagnostics'), findsOneWidget);
+      expect(find.text('State'), findsOneWidget);
     }
     for (final hidden in [
       'Backup and restore',

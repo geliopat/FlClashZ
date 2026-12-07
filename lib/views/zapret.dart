@@ -80,7 +80,7 @@ class ZapretView extends ConsumerWidget {
     final sections = <Widget>[
       const ManagedSettingsHint(keys: zapretPageKeys),
       generateSection(
-        title: AppLocalizations.of(context).forkState,
+        title: AppLocalizations.of(context).forkStateZapret,
         items: [
           ListItem.toggle(
             leading: zapret.busy || zapret.dashboardRestarting
