@@ -13,7 +13,9 @@ foreach ($retired in @('zapret/winws.exe', 'zapret/winws2-split.exe')) {
   if (Test-Path (Join-Path $Bundle $retired)) { throw "Retired DPI engine is still packaged: $retired" }
 }
 $flowsealProfiles = @(Get-ChildItem -LiteralPath (Join-Path $Bundle 'zapret/strategies/flowseal2') -File -Filter 'general*.bat')
-if ($flowsealProfiles.Count -ne 26) { throw "Expected 26 Flowseal 2 profiles, found $($flowsealProfiles.Count)" }
+# 24, not 26: Flowseal 2.0.0 dropped `general (YouTube WS).bat` and
+# `general (YouTube WS2).bat`, and the staging script counts the same 24.
+if ($flowsealProfiles.Count -ne 24) { throw "Expected 24 Flowseal 2 profiles, found $($flowsealProfiles.Count)" }
 # A test compiled directly with Cargo is not evidence about the shipped Helper.
 # Verify the executable from this exact bundle using a genuine signed release.
 if ($env:FLCLASHZ_PACKAGED_CORE_MANIFEST) {
