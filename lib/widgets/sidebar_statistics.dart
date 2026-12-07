@@ -261,7 +261,9 @@ class _SidebarStatisticsState extends ConsumerState<SidebarStatistics> {
         children: [
           _StatisticsSection(
             key: const ValueKey('sidebar-resources'),
-            title: l.resources, glyph: AppGlyphs.resources, heading: heading,
+            // The block opens the page Windows builds for it - DiagnosticsView,
+            // titled with this same key - so the heading names that page.
+            title: l.forkDiagnostics, glyph: AppGlyphs.resources, heading: heading,
             onTap: widget.onResources, selected: widget.resourcesSelected,
             children: [
               _line('CPU', _cpu == null ? '—' : '${_cpu!.toStringAsFixed(1)}%', style),
@@ -328,54 +330,59 @@ class _StatisticsSectionState extends State<_StatisticsSection> {
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
     final shadows = HoverGlowTheme.of(context).shadows(accent, hovered: _hovered);
-    final content = Column(
+    // Only the heading opens the page. The rows underneath report numbers the
+    // reader compares side by side; while the whole block was one button, a
+    // tap meant for a value navigated away instead of staying put.
+    final heading = Padding(
+      padding: const EdgeInsets.only(bottom: 3),
+      child: Row(
+        children: [
+          GlyphIcon(widget.glyph, size: 16,
+            color: widget.selected ? accent : Theme.of(context).colorScheme.onSurfaceVariant),
+          const SizedBox(width: 8),
+          Expanded(child: Text(widget.title, maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: widget.heading?.copyWith(
+              color: widget.selected ? accent : Theme.of(context).colorScheme.onSurface,
+              shadows: shadows))),
+          if (widget.onTap != null) ...[
+            const SizedBox(width: 4),
+            GlyphIcon(
+              AppGlyphs.chevronForward,
+              size: 12,
+              color: widget.selected
+                  ? accent
+                  : Theme.of(context).colorScheme.onSurface,
+            ),
+          ],
+        ],
+      ),
+    );
+    final clickableHeading = widget.onTap == null
+        ? heading
+        : Semantics(
+            button: true, selected: widget.selected, label: widget.title,
+            child: FocusRing(
+              shape: AppShape.sm,
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  onTap: widget.onTap,
+                  onHover: (hovered) => setState(() => _hovered = hovered),
+                  mouseCursor: SystemMouseCursors.click,
+                  splashFactory: NoSplash.splashFactory,
+                  overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+                  child: heading,
+                ),
+              ),
+            ),
+          );
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 3),
-          child: Row(
-            children: [
-              GlyphIcon(widget.glyph, size: 16,
-                color: widget.selected ? accent : Theme.of(context).colorScheme.onSurfaceVariant),
-              const SizedBox(width: 8),
-              Expanded(child: Text(widget.title, maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: widget.heading?.copyWith(
-                  color: widget.selected ? accent : Theme.of(context).colorScheme.onSurface,
-                  shadows: shadows))),
-              if (widget.onTap != null) ...[
-                const SizedBox(width: 4),
-                GlyphIcon(
-                  AppGlyphs.chevronForward,
-                  size: 12,
-                  color: widget.selected
-                      ? accent
-                      : Theme.of(context).colorScheme.onSurface,
-                ),
-              ],
-            ],
-          ),
-        ),
+        clickableHeading,
         ...widget.children,
       ],
-    );
-    if (widget.onTap == null) return content;
-    return Semantics(
-      button: true, selected: widget.selected, label: widget.title,
-      child: FocusRing(
-        shape: AppShape.sm,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: widget.onTap,
-            onHover: (hovered) => setState(() => _hovered = hovered),
-            mouseCursor: SystemMouseCursors.click,
-            splashFactory: NoSplash.splashFactory,
-            overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-            child: content,
-          ),
-        ),
-      ),
     );
   }
 }

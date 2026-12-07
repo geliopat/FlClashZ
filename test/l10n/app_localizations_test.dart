@@ -16,6 +16,19 @@ void main() {
     }
   });
 
+  test('the proxy and profile pages are named servers and subscriptions', () async {
+    // The left menu and the pages behind it were renamed together: the
+    // catalog answers "Серверы" and "Подписки" in Russian, "Servers" and
+    // "Subscriptions" in English.
+    final ru = await AppLocalizations.load(const Locale('ru'));
+    expect(ru.proxies, 'Серверы');
+    expect(ru.profiles, 'Подписки');
+
+    final en = await AppLocalizations.load(const Locale('en'));
+    expect(en.proxies, 'Servers');
+    expect(en.profiles, 'Subscriptions');
+  });
+
   test('delegate recognizes only supported locales', () {
     expect(AppLocalizations.delegate.isSupported(const Locale('en')), isTrue);
     expect(AppLocalizations.delegate.isSupported(const Locale('de')), isFalse);

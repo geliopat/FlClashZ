@@ -262,9 +262,16 @@ void main() {
       ).hitTestable();
       // Windows reaches Connections from the statistics footer rather than
       // from a menu row, so the row is absent there and the footer block is
-      // the target; every other platform still lists the row.
+      // the target; every other platform still lists the row. Only the
+      // block's heading is clickable, so the tap aims at its InkWell - the
+      // block's own centre sits over the read-only count rows.
       final target = label == PageLabel.connections && icon.evaluate().isEmpty
-          ? find.byKey(const ValueKey('sidebar-connections')).hitTestable()
+          ? find
+              .descendant(
+                of: find.byKey(const ValueKey('sidebar-connections')),
+                matching: find.byType(InkWell),
+              )
+              .hitTestable()
           : icon;
       await tester.tap(target);
       await tester.pumpAndSettle();

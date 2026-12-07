@@ -11,7 +11,7 @@ import '../helpers/test_app.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('clickable statistics headings show chevrons without collapsing', (
+  testWidgets('statistics headings open their pages and the rows below stay inert', (
     tester,
   ) async {
     final history = TrafficHistory(persist: false);
@@ -46,7 +46,9 @@ void main() {
     expect(find.text('CPU'), findsOneWidget);
     expect(find.text('TCP'), findsOneWidget);
 
-    await tester.tap(find.text('Resources'));
+    // The resources block is titled after the page it opens, the same key
+    // DiagnosticsView titles itself with.
+    await tester.tap(find.text('Diagnostics'));
     await tester.pump();
     await tester.tap(find.text('Connections'));
     await tester.pump();
@@ -54,6 +56,15 @@ void main() {
     await tester.pump();
 
     expect(selected, ['resources', 'connections', 'traffic']);
+
+    // Only the headings are buttons: a tap on a reported value must not
+    // navigate, so the selection list stays exactly as the headings left it.
+    await tester.tap(find.text('CPU'));
+    await tester.pump();
+    await tester.tap(find.text('TCP'));
+    await tester.pump();
+    expect(selected, ['resources', 'connections', 'traffic']);
+
     expect(chevrons, findsNWidgets(3));
     expect(find.text('CPU'), findsOneWidget);
     expect(find.text('TCP'), findsOneWidget);

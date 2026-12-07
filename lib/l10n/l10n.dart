@@ -852,7 +852,7 @@ class AppLocalizations {
 
   /// `Proxies`
   String get proxies {
-    return Intl.message('Proxies', name: 'proxies', desc: '', args: []);
+    return Intl.message('Servers', name: 'proxies', desc: '', args: []);
   }
 
   /// `Profile`
@@ -872,7 +872,7 @@ class AppLocalizations {
 
   /// `Profiles`
   String get profiles {
-    return Intl.message('Profiles', name: 'profiles', desc: '', args: []);
+    return Intl.message('Subscriptions', name: 'profiles', desc: '', args: []);
   }
 
   /// `Settings`
