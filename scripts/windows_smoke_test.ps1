@@ -120,6 +120,30 @@ try {
     if (!$process.HasExited) { Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue }
     $process.Dispose()
   }
+  # A standalone portable launch registers the Helper service as a
+  # bootstrap side effect (ensureHelperReady in lib/bootstrap.dart), and
+  # Windows keeps the service running after the app process is killed.
+  # The installer test that follows demands a clean machine, so undo the
+  # side effect here. With -KeepRunning the app belongs to the caller and
+  # its service lifecycle is the caller's, so leave it alone.
+  if (!$KeepRunning) {
+    $helper = Get-CimInstance -ClassName Win32_Service -Filter "Name='FlClashZHelperService'" -ErrorAction SilentlyContinue
+    if ($null -ne $helper) {
+      Write-Host 'Removing the Helper service the portable launch registered'
+      & sc.exe stop FlClashZHelperService | Out-Null
+      # sc.exe stop is asynchronous; retry the delete until the SCM has
+      # fully stopped the service or the deadline passes.
+      $deadline = [DateTime]::UtcNow.AddSeconds(15)
+      do {
+        & sc.exe delete FlClashZHelperService | Out-Null
+        if ($null -eq (Get-CimInstance -ClassName Win32_Service -Filter "Name='FlClashZHelperService'" -ErrorAction SilentlyContinue)) { break }
+        Start-Sleep -Milliseconds 500
+      } while ([DateTime]::UtcNow -lt $deadline)
+      if ($null -ne (Get-CimInstance -ClassName Win32_Service -Filter "Name='FlClashZHelperService'" -ErrorAction SilentlyContinue)) {
+        throw 'FlClashZ Helper service survived the portable smoke cleanup'
+      }
+    }
+  }
   if (Test-Path $marker) { Remove-Item -LiteralPath $marker -Force }
   $env:FLCLASHZ_SMOKE_MARKER = $previous
   $env:FLCLASH_ACCEPT_DISCLAIMER = $previousConsent
