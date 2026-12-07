@@ -176,12 +176,15 @@ class _ProxiesListViewState extends ConsumerState<ProxiesListView> {
             builder: (_, maxWidth) {
               final gap = proxyGridSpacingOf(proxiesLayout);
               final width = max(maxWidth - _groupInset * 2, 0.0);
-              final groupColumns = viewMode == ViewMode.mobile
-                  ? 1
-                  : ((width + gap) / (_groupMinWidth + gap)).floor().clamp(
-                      1,
-                      proxiesGroupColumnLimit(proxiesLayout),
-                    );
+              final groupColumns = getProxiesGroupColumns(
+                viewWidth: maxWidth,
+                proxiesLayout: proxiesLayout,
+                isMobile: viewMode == ViewMode.mobile,
+                spacing: gap,
+                groupInset: _groupInset,
+                cardInset: _headerInset,
+                minGroupWidth: _groupMinWidth,
+              );
               final groupWidth =
                   (width - gap * (groupColumns - 1)) / groupColumns;
               final columns = getProxiesColumns(

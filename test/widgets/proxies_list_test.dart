@@ -1,3 +1,5 @@
+import 'dart:math' show min;
+
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
@@ -10,6 +12,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart' show Override;
 
 import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
@@ -43,8 +46,10 @@ void main() {
     Set<String> unfoldSet = const {'G0', 'G1', 'G2'},
     ValueListenable<Brightness>? brightness,
     Widget list = const ProxiesListView(),
+    Size size = const Size(900, 700),
+    List<Override> extraOverrides = const [],
   }) async {
-    tester.view.physicalSize = const Size(900, 700);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -63,6 +68,7 @@ void main() {
           GroupsState(value: groups),
         ),
         proxiesActionProvider.overrideWith(_RecordingProxiesAction.new),
+        ...extraOverrides,
       ],
     );
     addTearDown(container.dispose);
@@ -127,6 +133,23 @@ void main() {
               )
               .decoration
           as ShapeDecoration;
+
+  /// The number of card columns the first row of an unfolded group shows.
+  int firstRowColumns(WidgetTester tester, String groupName) {
+    final cards = find.byWidgetPredicate(
+      (widget) => widget is ProxyCard && widget.groupName == groupName,
+    );
+    final rects = [
+      for (final element in cards.evaluate())
+        tester.getRect(find.byWidget(element.widget)),
+    ];
+    final firstTop = rects.map((rect) => rect.top).reduce(min);
+    return rects
+        .where((rect) => rect.top == firstTop)
+        .map((rect) => rect.left)
+        .toSet()
+        .length;
+  }
 
   testWidgets('folding a group leaves the cards of the others as they were', (
     tester,
@@ -274,7 +297,13 @@ void main() {
 
   testWidgets('a desktop window lays the groups out in columns and pins the '
       'header of an unfolded one', (tester) async {
-    await pumpList(tester, viewMode: ViewMode.desktop);
+    // Wide enough for two group columns even after the card columns have
+    // reserved their width inside each group.
+    await pumpList(
+      tester,
+      viewMode: ViewMode.desktop,
+      size: const Size(1400, 700),
+    );
     container.read(proxiesActionProvider.notifier).updateCurrentUnfoldSet({
       'G2',
     });
@@ -302,6 +331,35 @@ void main() {
     await tester.pump();
 
     expect(tester.getRect(headerOf('G2')).top, first.top);
+  });
+
+  testWidgets('the card columns inside a group come first on a desktop '
+      'window', (tester) async {
+    await pumpList(
+      tester,
+      viewMode: ViewMode.desktop,
+      size: const Size(1400, 700),
+    );
+
+    // standard keeps two group columns wide enough for two card columns
+    // each instead of spending the width on more group columns.
+    expect(firstRowColumns(tester, 'G0'), 2);
+  });
+
+  testWidgets('a dense layout fills three card columns inside each group on '
+      'a wide window', (tester) async {
+    await pumpList(
+      tester,
+      viewMode: ViewMode.desktop,
+      size: const Size(2600, 700),
+      extraOverrides: [
+        proxiesStyleSettingProvider.overrideWithValue(
+          const ProxiesStyleProps(layout: ProxiesLayout.dense),
+        ),
+      ],
+    );
+
+    expect(firstRowColumns(tester, 'G0'), 3);
   });
 
   testWidgets('a group name too long for its header stays on one line', (

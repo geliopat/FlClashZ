@@ -245,7 +245,9 @@ enum ProxiesType { tab, list }
 /// Density of the proxies grid: spacing plus the column limits of the card
 /// and group grids. `dense` packs three card columns and up to five group
 /// columns, `standard` two and up to four, `spacious` a single card column
-/// and up to three group columns; every limit shrinks with the window width.
+/// and up to three group columns; every limit shrinks with the window width,
+/// and the group grid packs at the width its card columns need, so the card
+/// columns inside a group come first.
 enum ProxiesLayout { dense, standard, spacious }
 
 /// Composition of a proxy card. `compact` is name over detail+delay with no

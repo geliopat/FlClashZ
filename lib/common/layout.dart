@@ -1,3 +1,4 @@
+import 'dart:math' show max;
 import 'dart:ui' show Size;
 
 import 'package:fl_clash/enum/enum.dart';
@@ -89,10 +90,44 @@ int proxiesGroupColumnLimit(ProxiesLayout layout) => switch (layout) {
   ProxiesLayout.spacious => 3,
 };
 
+/// The width a single card column occupies inside a group, the unit
+/// [getProxiesColumns] divides a group's usable width by.
+const proxyCardColumnWidth = 250.0;
+
 /// The layout's column limit for the card grid, shrunk by the window width:
 /// a narrow window always wins, never dropping below one column.
 int getProxiesColumns(double viewWidth, ProxiesLayout proxiesLayout) =>
-    (viewWidth / 250).floor().clamp(1, proxiesCardColumnLimit(proxiesLayout));
+    (viewWidth / proxyCardColumnWidth).floor().clamp(
+      1,
+      proxiesCardColumnLimit(proxiesLayout),
+    );
+
+/// The outer group masonry. The card columns inside a group are the
+/// priority: a group column is only packed when it is wide enough for the
+/// layout's full card column count — never below `minGroupWidth` — so the
+/// grid of groups gives columns up instead of starving the cards inside
+/// them. The mobile view always keeps a single column.
+int getProxiesGroupColumns({
+  required double viewWidth,
+  required ProxiesLayout proxiesLayout,
+  required bool isMobile,
+  required double spacing,
+  required double groupInset,
+  required double cardInset,
+  required double minGroupWidth,
+}) {
+  if (isMobile) return 1;
+  final width = max(viewWidth - groupInset * 2, 0.0);
+  final minWidth = max(
+    minGroupWidth,
+    proxiesCardColumnLimit(proxiesLayout) * proxyCardColumnWidth +
+        cardInset * 2,
+  );
+  return ((width + spacing) / (minWidth + spacing)).floor().clamp(
+    1,
+    proxiesGroupColumnLimit(proxiesLayout),
+  );
+}
 
 double cardSpacingOf(BuildContext context, ViewMode viewMode) =>
     switch (viewMode) {

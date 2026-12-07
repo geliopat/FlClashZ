@@ -222,6 +222,50 @@ void main() {
     });
   });
 
+  group('getProxiesGroupColumns', () {
+    int columnsFor(
+      double viewWidth,
+      ProxiesLayout layout, {
+      bool isMobile = false,
+    }) => getProxiesGroupColumns(
+      viewWidth: viewWidth,
+      proxiesLayout: layout,
+      isMobile: isMobile,
+      spacing: proxyGridSpacingOf(layout),
+      groupInset: 16,
+      cardInset: 10,
+      minGroupWidth: 360,
+    );
+
+    test('the mobile view keeps a single column of groups', () {
+      expect(columnsFor(2000, ProxiesLayout.standard, isMobile: true), 1);
+    });
+
+    test('the card columns inside a group come first: a group column is '
+        'only packed when it fits the full card grid of the layout', () {
+      // standard reserves 2 * 250 + 20 = 520 per group column.
+      expect(columnsFor(900, ProxiesLayout.standard), 1);
+      expect(columnsFor(1400, ProxiesLayout.standard), 2);
+      expect(columnsFor(2400, ProxiesLayout.standard), 4);
+    });
+
+    test('dense reserves room for three card columns per group', () {
+      // dense reserves 3 * 250 + 20 = 770 per group column.
+      expect(columnsFor(1400, ProxiesLayout.dense), 1);
+      expect(columnsFor(2600, ProxiesLayout.dense), 3);
+    });
+
+    test('spacious keeps the bare group minimum', () {
+      // One card column needs 270, below the 360 floor.
+      expect(columnsFor(900, ProxiesLayout.spacious), 2);
+      expect(columnsFor(2400, ProxiesLayout.spacious), 3);
+    });
+
+    test('a narrow window never drops below one group column', () {
+      expect(columnsFor(400, ProxiesLayout.standard), 1);
+    });
+  });
+
   group('getProfilesColumns', () {
     test('minimum 1 column', () {
       expect(getProfilesColumns(100), 1);
