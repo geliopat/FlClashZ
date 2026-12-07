@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/glyph_finders.dart';
+import '../../helpers/idle_killswitch.dart';
 import '../../helpers/test_app.dart';
 import '../../helpers/test_profiles.dart';
 
@@ -137,6 +138,7 @@ void main() {
       overrides: [
         profilesProvider.overrideWith(TestProfiles.new),
         zapretControllerProvider.overrideWith(_IdleZapret.new),
+        killswitchControllerProvider.overrideWith(IdleKillswitch.new),
       ],
     );
     globalState.container = container;

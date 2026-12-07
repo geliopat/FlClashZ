@@ -1218,6 +1218,85 @@ void main() {
       expect(direct.startCount, 0);
     });
   });
+
+  group('killswitch', () {
+    test('status reads the desired choice and the live rule state', () async {
+      final client = _client(_ResponseAdapter((options) {
+        expect(options.method, 'GET');
+        expect(options.path, endsWith('/killswitch'));
+        return _jsonResponse({
+          'desired': true,
+          'rulePresent': true,
+          'ruleEnabled': true,
+        });
+      }));
+      final status = await client.killswitchStatus();
+      expect(status.desired, isTrue);
+      expect(status.rulePresent, isTrue);
+      expect(status.ruleEnabled, isTrue);
+    });
+
+    test('apply sends the desired choice and the live TUN state', () async {
+      final client = _client(_ResponseAdapter((options) {
+        expect(options.method, 'POST');
+        expect(options.path, endsWith('/killswitch'));
+        expect(options.data, {'desired': true, 'tunActive': true});
+        return _jsonResponse({
+          'desired': true,
+          'rulePresent': true,
+          'ruleEnabled': true,
+        });
+      }));
+      final status = await client.setKillswitch(desired: true, tunActive: true);
+      expect(status.desired, isTrue);
+      expect(status.ruleEnabled, isTrue);
+    });
+
+    test('status rejects a non-boolean field', () async {
+      final client = _client(_ResponseAdapter((_) => _jsonResponse({
+        'desired': true,
+        'rulePresent': true,
+        'ruleEnabled': 'yes',
+      })));
+      await expectLater(
+        client.killswitchStatus(),
+        throwsA(
+          isA<HelperException>().having((e) => e.code, 'code', 'invalidResponse'),
+        ),
+      );
+    });
+
+    test('status rejects a blocking rule that is absent', () async {
+      final client = _client(_ResponseAdapter((_) => _jsonResponse({
+        'desired': true,
+        'rulePresent': false,
+        'ruleEnabled': true,
+      })));
+      await expectLater(
+        client.killswitchStatus(),
+        throwsA(
+          isA<HelperException>().having((e) => e.code, 'code', 'invalidResponse'),
+        ),
+      );
+    });
+
+    test('a missing Helper route maps to unsupportedPlatform', () async {
+      final client = _client(_ResponseAdapter((_) => ResponseBody.fromString(
+        jsonEncode({'code': 'unsupportedPlatform', 'message': 'Windows-only'}),
+        404,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      )));
+      await expectLater(
+        client.killswitchStatus(),
+        throwsA(
+          isA<HelperException>()
+              .having((e) => e.code, 'code', 'unsupportedPlatform'),
+        ),
+      );
+    });
+  });
 }
 
 HelperClient _client(

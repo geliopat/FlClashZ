@@ -5,6 +5,7 @@ import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
+import 'package:fl_clash/providers/killswitch.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/providers/zapret.dart';
 import 'package:fl_clash/state.dart';
@@ -37,6 +38,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../helpers/test_app.dart';
 import '../helpers/test_database_providers.dart';
 import '../helpers/test_profiles.dart';
+import '../helpers/idle_killswitch.dart';
 import '../helpers/idle_zapret.dart';
 
 Finder _portField(String label) => find.descendant(
@@ -80,6 +82,7 @@ void main() {
 
       final container = ProviderContainer(
         overrides: [zapretControllerProvider.overrideWith(IdleZapret.new), 
+          killswitchControllerProvider.overrideWith(IdleKillswitch.new),
           profilesProvider.overrideWith(TestProfiles.new),
           scriptsProvider.overrideWith(TestScripts.new),
           globalRulesProvider.overrideWith(TestGlobalRules.new),

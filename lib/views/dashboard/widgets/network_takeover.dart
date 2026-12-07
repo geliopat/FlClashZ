@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/desktop/helper_client.dart';
@@ -97,6 +99,12 @@ class _TakeoverRow extends ConsumerWidget {
         ref
             .read(patchClashConfigProvider.notifier)
             .update((state) => state.copyWith.tun(enable: value));
+        // The killswitch rule follows TUN: report the transition so the
+        // block arms only while TUN is up. Failures stay inside the
+        // controller; the next interaction retries.
+        unawaited(
+          ref.read(killswitchControllerProvider.notifier).syncTun(value),
+        );
       }
     }
 
@@ -137,6 +145,81 @@ String _titleOf(BuildContext context, TakeoverSwitch kind) => switch (kind) {
   TakeoverSwitch.tun => context.appLocalizations.tun,
 };
 
+/// The killswitch row: the Helper's WFP block rule, armed only while TUN is
+/// up. Windows-only, because the rule exists only there. The choice persists
+/// on the Helper; the subtitle explains the live rule state, mirroring how
+/// the Zapret tile narrates its own.
+class _KillswitchRow extends ConsumerStatefulWidget {
+  const _KillswitchRow({
+    required this.metrics,
+    required this.showIcon,
+    this.withIcon = true,
+  });
+
+  final _RowMetrics metrics;
+  final bool showIcon;
+  final bool withIcon;
+
+  @override
+  ConsumerState<_KillswitchRow> createState() => _KillswitchRowState();
+}
+
+class _KillswitchRowState extends ConsumerState<_KillswitchRow> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(ref.read(killswitchControllerProvider.notifier).refresh());
+      }
+    });
+  }
+
+  Future<void> _change(bool value) async {
+    try {
+      await ref.read(killswitchControllerProvider.notifier).setEnabled(value);
+    } catch (error) {
+      if (!mounted) return;
+      dialogs.showNotifier(
+        error is HelperException ? error.message : error.toString(),
+        level: MessageLevel.error,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = widget.metrics;
+    final state = ref.watch(killswitchControllerProvider);
+    final tunEnabled = ref.watch(
+      patchClashConfigProvider.select((state) => state.tun.enable),
+    );
+    final subtitle = !state.available
+        ? 'Служба Helper недоступна'
+        : state.busy
+        ? 'Выполняется операция...'
+        : !tunEnabled
+        ? 'Работает при включённом TUN'
+        : state.ruleEnabled
+        ? 'Включён — трафик только через TUN'
+        : 'Выключен';
+    return DashboardSwitchRow(
+      glyph: AppGlyphs.block,
+      title: 'Kill switch',
+      subtitle: metrics.subtitle ? subtitle : null,
+      value: state.desired,
+      iconSize: metrics.icon,
+      padding: widget.withIcon && widget.showIcon
+          ? metrics.padding
+          : metrics.padding.copyWith(left: metrics.titleStart),
+      radius: metrics.radius,
+      showIcon: widget.withIcon && widget.showIcon,
+      onTap: !state.available || state.busy ? null : () => _change(!state.desired),
+      onChanged: !state.available || state.busy ? null : _change,
+    );
+  }
+}
+
 /// Both switches in one card, for the card list of a narrow window.
 class NetworkTakeoverCard extends StatelessWidget {
   const NetworkTakeoverCard({super.key});
@@ -158,6 +241,11 @@ class NetworkTakeoverCard extends StatelessWidget {
           const SizedBox(height: 12),
           LayoutBuilder(
             builder: (context, constraints) {
+              // The killswitch rule is a Windows WFP object; gate on the
+              // theme's platform, the same way the other Windows-only card
+              // details do, so a test host never invents the row.
+              final windows =
+                  Theme.of(context).platform == TargetPlatform.windows;
               final showIcon = DashboardSwitchRow.iconFits(
                 context,
                 width: constraints.maxWidth,
@@ -166,6 +254,7 @@ class NetworkTakeoverCard extends StatelessWidget {
                 titles: [
                   for (final kind in TakeoverSwitch.values)
                     _titleOf(context, kind),
+                  if (windows) 'Kill switch',
                 ],
               );
               return Column(
@@ -174,6 +263,14 @@ class NetworkTakeoverCard extends StatelessWidget {
                   for (final kind in TakeoverSwitch.values)
                     _TakeoverRow(
                       kind: kind,
+                      metrics: metrics,
+                      showIcon: showIcon,
+                    ),
+                  // The killswitch rule exists only on Windows; the row is
+                  // always there on that platform so its state never pops
+                  // in and out with the TUN switch.
+                  if (windows)
+                    _KillswitchRow(
                       metrics: metrics,
                       showIcon: showIcon,
                     ),
@@ -187,7 +284,10 @@ class NetworkTakeoverCard extends StatelessWidget {
   }
 }
 
-/// One switch as a card of its own, in the desktop's control row.
+/// One switch as a card of its own, in the desktop's control row. On
+/// Windows the TUN tile carries the killswitch sub-row under its switch:
+/// the control row is taller there to fit both, like the Zapret tile's
+/// strategy row.
 class NetworkTakeoverTile extends StatelessWidget {
   const NetworkTakeoverTile(this.kind, {super.key});
 
@@ -196,23 +296,44 @@ class NetworkTakeoverTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final metrics = _tileMetricsOf(DashboardDensityScope.of(context));
+    // The killswitch sub-row is a Windows WFP control; gate on the theme's
+    // platform so the wide control row only grows where the rule exists.
+    final windowsKillswitch =
+        kind == TakeoverSwitch.tun &&
+        Theme.of(context).platform == TargetPlatform.windows;
     return DashboardCard(
       padding: EdgeInsets.zero,
       child: LayoutBuilder(
-        builder: (context, constraints) => _TakeoverRow(
-          kind: kind,
-          metrics: metrics,
-          color: Colors.transparent,
-          showIcon: DashboardSwitchRow.iconFits(
-            context,
-            width: constraints.maxWidth,
-            iconSize: metrics.icon,
-            padding: metrics.padding,
-            titles: [
-              for (final kind in TakeoverSwitch.values) _titleOf(context, kind),
+        builder: (context, constraints) {
+          final row = _TakeoverRow(
+            kind: kind,
+            metrics: metrics,
+            color: Colors.transparent,
+            showIcon: DashboardSwitchRow.iconFits(
+              context,
+              width: constraints.maxWidth,
+              iconSize: metrics.icon,
+              padding: metrics.padding,
+              titles: [
+                for (final kind in TakeoverSwitch.values)
+                  _titleOf(context, kind),
+                if (windowsKillswitch) 'Kill switch',
+              ],
+            ),
+          );
+          if (!windowsKillswitch) return row;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              row,
+              _KillswitchRow(
+                metrics: metrics,
+                showIcon: false,
+                withIcon: false,
+              ),
             ],
-          ),
-        ),
+          );
+        },
       ),
     );
   }
