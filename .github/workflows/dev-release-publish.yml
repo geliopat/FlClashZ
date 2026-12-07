@@ -8,11 +8,11 @@ permissions:
   actions: read
 
 concurrency:
-  group: flclashz-dev-publish-v1.3.2
+  group: flclashz-dev-publish-v1.4.0
   cancel-in-progress: false
 
 env:
-  TAG: v1.3.2-dev
+  TAG: v1.4.0-dev
   CANDIDATE_SHA: '38cfd7b27a90c17d42132a16b263b084afa50716'
   CANDIDATE_RUN: '47552788031'
   CANDIDATE_ARTIFACT: '15946369188'
@@ -26,7 +26,7 @@ env:
 
 jobs:
   publish:
-    if: github.repository == 'geliopat/FlClashZ' && github.ref == 'refs/heads/fix/interface-settings' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publish-dev-1.3.2]'))
+    if: github.repository == 'geliopat/FlClashZ' && github.ref == 'refs/heads/fix/interface-settings' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publish-dev-1.4.0]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -110,7 +110,7 @@ jobs:
           names = {"FlClashZ-windows-amd64.zip", "FlClashZ-windows-amd64-setup.exe"}
           assert {f.name for f in d.iterdir()} == names | {n+".sha256" for n in names} | {"candidate.json","manifest.json"}
           c = json.loads((d/"candidate.json").read_text(encoding="utf-8-sig"))
-          assert c["source"] == os.environ["CANDIDATE_SHA"] and c["version"] == "1.3.2-dev"
+          assert c["source"] == os.environ["CANDIDATE_SHA"] and c["version"] == "1.4.0-dev"
           assert c["core_sha256"] == os.environ["CORE_SHA"] and c["publication_authorized"] is False
           assert {a["name"] for a in c["files"]} == names
           assert len(c["authenticode"]) == 4 and all(s["status"] == "NotSigned" for s in c["authenticode"])
