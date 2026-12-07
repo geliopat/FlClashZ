@@ -1741,7 +1741,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m --plain-name "the proxies page sorts from its own menu in the top row" test/views/proxies_sort_control_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "only the standard card loses the check mark and lifts the speed onto the name row" test/widgets/proxy_card_oneline_test.dart
+          flutter test --timeout 2m --plain-name "the standard card alone loses the check mark, while the standard and loose cards lift the speed onto the name row" test/widgets/proxy_card_oneline_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   dashboard-adaptive-regressions:
