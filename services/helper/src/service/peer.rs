@@ -270,6 +270,15 @@ where
 {
     ensure_core_sha256_configured()?;
 
+    // The killswitch owns one WFP block rule; reconcile it before serving so
+    // a restarted service restores (or lifts) the rule from the persisted
+    // state. A killswitch failure never takes the service down: the log
+    // carries it and the routes answer "unavailable".
+    #[cfg(windows)]
+    if let Err(error) = super::killswitch::init_for_service(&owner_sid) {
+        log_message(format!("Killswitch unavailable: {error}"));
+    }
+
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))
         .await
         .map_err(|error| anyhow::anyhow!("bind helper server: {error}"))?;
@@ -291,6 +300,10 @@ where
         .await;
     drop(published);
     release_managed_core_on_shutdown();
+    // Lift the killswitch block at a normal stop so a stopped Helper never
+    // leaves the machine cut off; the desired state stays persisted.
+    #[cfg(windows)]
+    super::killswitch::release_on_shutdown();
 
     Ok(())
 }

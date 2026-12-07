@@ -101,6 +101,23 @@ struct PingParams {
     core_sha256: String,
 }
 
+#[cfg(all(feature = "windows-service", target_os = "windows"))]
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct KillswitchParams {
+    desired: bool,
+    tun_active: bool,
+}
+
+#[cfg(all(feature = "windows-service", target_os = "windows"))]
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct KillswitchStatus {
+    desired: bool,
+    rule_present: bool,
+    rule_enabled: bool,
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct StartResponse {
@@ -1726,6 +1743,73 @@ fn error_response(
     )
 }
 
+/// The killswitch is a Windows-only Helper feature; every other platform
+/// answers the same "not here" the Zapret routes answer when unsupported, so
+/// the client hides the switch instead of reporting a transport failure.
+#[cfg(not(all(feature = "windows-service", target_os = "windows")))]
+fn killswitch_unsupported() -> warp::reply::Response {
+    error_response(
+        "unsupportedPlatform",
+        "The killswitch is Windows-only",
+        StatusCode::NOT_FOUND,
+    )
+}
+
+#[cfg(all(feature = "windows-service", target_os = "windows"))]
+fn get_killswitch_route() -> warp::reply::Response {
+    match super::killswitch::status() {
+        Ok(status) => json_response(
+            &KillswitchStatus {
+                desired: status.desired,
+                rule_present: status.rule_present,
+                rule_enabled: status.rule_enabled,
+            },
+            StatusCode::OK,
+        ),
+        Err(error) => error_response(
+            "killswitchUnavailable",
+            error.to_string(),
+            StatusCode::SERVICE_UNAVAILABLE,
+        ),
+    }
+}
+
+#[cfg(not(all(feature = "windows-service", target_os = "windows")))]
+fn get_killswitch_route() -> warp::reply::Response {
+    killswitch_unsupported()
+}
+
+#[cfg(all(feature = "windows-service", target_os = "windows"))]
+async fn set_killswitch_route(
+    params: KillswitchParams,
+) -> Result<warp::reply::Response, Infallible> {
+    Ok(set_killswitch_impl(params))
+}
+
+#[cfg(all(feature = "windows-service", target_os = "windows"))]
+fn set_killswitch_impl(params: KillswitchParams) -> warp::reply::Response {
+    match super::killswitch::apply(params.desired, params.tun_active) {
+        Ok(status) => json_response(
+            &KillswitchStatus {
+                desired: status.desired,
+                rule_present: status.rule_present,
+                rule_enabled: status.rule_enabled,
+            },
+            StatusCode::OK,
+        ),
+        Err(error) => error_response(
+            "killswitchFailed",
+            error.to_string(),
+            StatusCode::INTERNAL_SERVER_ERROR,
+        ),
+    }
+}
+
+#[cfg(not(all(feature = "windows-service", target_os = "windows")))]
+fn set_killswitch_unsupported_route() -> warp::reply::Response {
+    killswitch_unsupported()
+}
+
 /// The OS error code is what lets the app tell a Core that Windows refused on
 /// policy grounds (Smart App Control, AppLocker) from one that is broken.
 fn launch_failure_response(error: &Error) -> warp::reply::Response {
@@ -2660,6 +2744,26 @@ pub(super) fn routes() -> impl Filter<Extract = (impl Reply,), Error = Infallibl
         .and(warp::header::<u64>("x-zapret-command"))
         .and_then(stop_zapret_request);
 
+    // The killswitch routes exist on every platform so an unknown-platform
+    // Helper answers "unsupported" instead of "not found"; only the Windows
+    // definitions touch the WFP engine and the typed request.
+    let killswitch_path = warp::path("killswitch").and(warp::path::end());
+    let api_killswitch = killswitch_path.and(warp::get()).map(get_killswitch_route);
+    #[cfg(all(feature = "windows-service", target_os = "windows"))]
+    let api_killswitch_set = killswitch_path
+        .and(warp::post())
+        .and(warp::body::content_length_limit(MAX_REQUEST_BODY_BYTES))
+        .and(warp::body::json())
+        .and_then(set_killswitch_route);
+    #[cfg(not(all(feature = "windows-service", target_os = "windows")))]
+    let api_killswitch_set = killswitch_path
+        .and(warp::post())
+        .and(warp::body::content_length_limit(MAX_REQUEST_BODY_BYTES))
+        .and(warp::body::bytes())
+        .and_then(|_body: ::bytes::Bytes| async move {
+            Ok::<_, Infallible>(set_killswitch_unsupported_route())
+        });
+
     let api = api_ping
         .or(api_start)
         .or(api_stop)
@@ -2678,7 +2782,9 @@ pub(super) fn routes() -> impl Filter<Extract = (impl Reply,), Error = Infallibl
         .or(api_zapret_watchdog)
         .or(api_zapret_start)
         .or(api_zapret_restart)
-        .or(api_zapret_stop);
+        .or(api_zapret_stop)
+        .or(api_killswitch)
+        .or(api_killswitch_set);
     #[cfg(windows)]
     let api = api
         .or(warp::path("core")

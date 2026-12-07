@@ -1,5 +1,7 @@
 pub mod hub;
 pub mod identity;
+#[cfg(all(feature = "windows-service", target_os = "windows"))]
+pub mod killswitch;
 #[cfg(target_os = "linux")]
 pub mod linux;
 #[cfg(any(all(feature = "windows-service", target_os = "windows"), test))]
