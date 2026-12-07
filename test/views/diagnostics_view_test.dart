@@ -6,7 +6,6 @@ import 'package:fl_clash/ui/list.dart';
 import 'package:fl_clash/ui/switch.dart';
 import 'package:fl_clash/views/diagnostics.dart';
 import 'package:fl_clash/views/zapret.dart';
-import 'package:fl_clash/providers/zapret.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

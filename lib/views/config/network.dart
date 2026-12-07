@@ -287,6 +287,7 @@ class BypassDomainItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     return ConfigListEditItem(
+      leading: const GlyphIcon(AppGlyphs.globe),
       title: (l) => l.bypassDomain,
       itemMaxLength: TextInputLimits.domain,
       selector: networkSettingProvider.select((state) => state.bypassDomain),
@@ -303,6 +304,7 @@ class RouteAddressItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     return ConfigListEditItem(
+        leading: const GlyphIcon(AppGlyphs.network),
         managedKey: 'clash.tun.route-address',
         title: (l) => l.routeAddress,
         itemMaxLength: TextInputLimits.cidr,
@@ -339,6 +341,7 @@ const _maxUint32 = 0xFFFFFFFF;
 
 class _NumberItem extends ConsumerWidget {
   const _NumberItem({
+    required this.leading,
     required this.title,
     required this.select,
     required this.update,
@@ -348,6 +351,7 @@ class _NumberItem extends ConsumerWidget {
     this.managedKey,
   });
 
+  final Widget leading;
   final ConfigLabel title;
   final String? managedKey;
   final int Function(PatchClashConfig state) select;
@@ -363,6 +367,7 @@ class _NumberItem extends ConsumerWidget {
     final value = ref.watch(patchClashConfigProvider.select(select));
     final managedKey = this.managedKey;
     final item = ListItem.input(
+      leading: leading,
       title: Text(label),
       subtitle: Text(
         isSeconds ? appLocalizations.secondsCount(value) : '$value',
@@ -405,6 +410,7 @@ class _NumberItem extends ConsumerWidget {
 List<Widget> tunItems({required bool isMipsStack}) {
   return [
     _NumberItem(
+      leading: const GlyphIcon(AppGlyphs.network),
       managedKey: 'clash.tun.mtu',
       title: (l) => 'MTU',
       min: minTunMtu,
@@ -429,6 +435,7 @@ List<Widget> tunItems({required bool isMipsStack}) {
     const BypassPrivateRouteItem(),
     const RouteAddressItem(),
     ConfigListEditItem(
+        leading: const GlyphIcon(AppGlyphs.network),
         managedKey: 'clash.tun.route-exclude-address',
         title: (l) => l.routeExcludeAddress,
         itemMaxLength: TextInputLimits.cidr,
@@ -490,6 +497,7 @@ class TunSection extends ConsumerWidget {
         key: ValueKey('protected-$field'),
         badge: const SettingLock(locked: true),
         child: ListItem(
+          leading: const GlyphIcon(AppGlyphs.vpn),
           title: Text(field),
           subtitle: Text(source),
           trailing: SettingValue(value: effective,
@@ -541,6 +549,7 @@ class TunSection extends ConsumerWidget {
               key: const ValueKey('default-dns-hijack'),
               badge: const SettingLock(locked: true),
               child: ConfigListEditItem(
+                leading: const GlyphIcon(AppGlyphs.swap),
                 title: (l) => l.dnsHijacking,
                 subtitle: (l) {
                   final effective = defaultDnsHijack.join(', ');
@@ -615,6 +624,7 @@ List<Widget> outboundItems({required bool isDesktop, required bool isLinux}) {
         ),
       ),
       _NumberItem(
+        leading: const GlyphIcon(AppGlyphs.heartPulse),
         title: (l) => l.keepAliveIdle,
         managedKey: 'clash.keep-alive-idle',
         isSeconds: true,
@@ -622,6 +632,7 @@ List<Widget> outboundItems({required bool isDesktop, required bool isLinux}) {
         update: (state, value) => state.copyWith(keepAliveIdle: value),
       ),
       _NumberItem(
+        leading: const GlyphIcon(AppGlyphs.heartPulse),
         title: (l) => l.keepAliveIntervalDesc,
         managedKey: 'clash.keep-alive-interval',
         isSeconds: true,
@@ -631,6 +642,7 @@ List<Widget> outboundItems({required bool isDesktop, required bool isLinux}) {
     ],
     if (isLinux)
       _NumberItem(
+        leading: const GlyphIcon(AppGlyphs.network),
         title: (l) => l.routingMark,
         managedKey: 'clash.routing-mark',
         select: (state) => state.routingMark,

@@ -330,6 +330,7 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
               onTap: () async => system.openDirectory(await crashFileLogger.directoryPath),
             ),
           ListItem<String>.options(
+            leading: const GlyphIcon(AppGlyphs.filter),
             title: Text(l.forkLevel),
             options: _filters,
             value: _filter,
@@ -358,7 +359,7 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
       separatorBuilder: (_, _) => const SizedBox(height: recordListGap),
       itemBuilder: (context, index) {
         if (index == 0) return _filterSection(context, filtered, error: error);
-        if (filtered.isEmpty) return ListItem(title: Text(l.forkNoEvents));
+        if (filtered.isEmpty) return ListItem(leading: const GlyphIcon(AppGlyphs.info), title: Text(l.forkNoEvents));
         return _record(context, filtered[index - 1]);
       },
     );

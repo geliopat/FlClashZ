@@ -61,7 +61,8 @@ class ZapretView extends ConsumerWidget {
       }
     }
 
-    Widget details(String title, List<String> values) => ListItem(
+    Widget details(String title, List<String> values, Glyph glyph) => ListItem(
+      leading: GlyphIcon(glyph),
       title: Text(title),
       subtitle: Text(values.isEmpty ? AppLocalizations.of(context).forkUnavailable : '${values.length} · ${AppLocalizations.of(context).view}'),
       onTap: values.isEmpty ? null : () => showDialog<void>(
@@ -132,6 +133,7 @@ class ZapretView extends ConsumerWidget {
                     .read(zapretControllerProvider.notifier)
                     .setStartWithMihomo(!zapret.startWithMihomo),
             child: ListItem(
+              leading: const GlyphIcon(AppGlyphs.enginePlay),
               title: Text(AppLocalizations.of(context).forkStartWithMihomo),
               subtitle: Text(AppLocalizations.of(context).forkStopWithMihomo),
               trailing: Switch(
@@ -157,6 +159,7 @@ class ZapretView extends ConsumerWidget {
             ManagedSetting(
               settingKey: zapretModeSetting,
               child: ListItem<ZapretMode>.options(
+                leading: const GlyphIcon(AppGlyphs.split),
                 title: Text(AppLocalizations.of(context).forkSelectedMode),
                 options: ZapretMode.values,
                 value: zapret.mode,
@@ -166,13 +169,14 @@ class ZapretView extends ConsumerWidget {
             ),
           if (zapret.running) ...[
             ListItem(
+              leading: const GlyphIcon(AppGlyphs.cpu),
               title: Text(AppLocalizations.of(context).forkEngineProcess),
               subtitle: Text(
                 '${zapret.activeEngine ?? '—'} · PID ${zapret.pid ?? '—'}',
               ),
             ),
-            details(AppLocalizations.of(context).forkWinDivertFilters, zapret.winDivertFilters),
-            details(AppLocalizations.of(context).forkTrafficLists, zapret.processingLists),
+            details(AppLocalizations.of(context).forkWinDivertFilters, zapret.winDivertFilters, AppGlyphs.filter),
+            details(AppLocalizations.of(context).forkTrafficLists, zapret.processingLists, AppGlyphs.clipboardList),
           ],
           if (zapret.error != null)
             ListItem(
@@ -237,6 +241,7 @@ class ZapretView extends ConsumerWidget {
                 .read(zapretControllerProvider.notifier)
                 .setAutoFallback(!zapret.autoFallback),
             child: ListItem(
+              leading: const GlyphIcon(AppGlyphs.undo),
               title: Text(AppLocalizations.of(context).forkAutoFallback),
               subtitle: Text(AppLocalizations.of(context).forkFallbackHint),
               trailing: Switch(value: zapret.autoFallback,
@@ -249,6 +254,7 @@ class ZapretView extends ConsumerWidget {
                 .read(zapretControllerProvider.notifier)
                 .setAutoTune(!zapret.autoTune),
             child: ListItem(
+              leading: const GlyphIcon(AppGlyphs.wrench),
               title: Text(AppLocalizations.of(context).forkAutoTuneOnFailureWithoutResults),
               trailing: Switch(value: zapret.autoTune,
                 onChanged: zapret.busy ? null : ref.read(zapretControllerProvider.notifier).setAutoTune),
@@ -260,6 +266,7 @@ class ZapretView extends ConsumerWidget {
                 .read(zapretControllerProvider.notifier)
                 .setTuneOnFail(!zapret.tuneOnFail),
             child: ListItem(
+              leading: const GlyphIcon(AppGlyphs.sync),
               title: Text(AppLocalizations.of(context).forkRetuneOnFailure),
               trailing: Switch(value: zapret.tuneOnFail,
                 onChanged: zapret.busy ? null : ref.read(zapretControllerProvider.notifier).setTuneOnFail),
@@ -268,6 +275,7 @@ class ZapretView extends ConsumerWidget {
           ManagedSetting(
             settingKey: zapretTuneModeSetting,
             child: ListItem<ZapretAutoTuneMode>.options(
+              leading: const GlyphIcon(AppGlyphs.sliders),
               title: Text(AppLocalizations.of(context).forkAutoTuneMode),
               options: ZapretAutoTuneMode.values,
               value: zapret.tuneMode,

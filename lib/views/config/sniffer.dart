@@ -262,6 +262,7 @@ class _SniffView extends ConsumerWidget {
           generateSection(
             items: [
               ConfigListEditItem(
+                leading: const GlyphIcon(AppGlyphs.network),
                 title: (l) => l.ports,
                 subtitle: (l) => _portsText(l, ports),
                 selector: _sniffSelector((sniff) => sniff.ports),

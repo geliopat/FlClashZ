@@ -44,6 +44,7 @@ class _ZapretStrategySheet extends ConsumerWidget {
                 ManagedSetting(
                   settingKey: zapretModeSetting,
                   child: ListItem<ZapretMode>.options(
+                  leading: const GlyphIcon(AppGlyphs.split),
                   title: Text(AppLocalizations.of(context).forkProcessingMode),
                   options: ZapretMode.values,
                   value: state.mode,

@@ -16,6 +16,7 @@ class SmartHostsView extends ConsumerWidget {
     final state = ref.watch(smartHostsProvider);
     final controller = ref.read(smartHostsProvider.notifier);
     Widget source(String id, String label, String description) => ListItem(
+      leading: const GlyphIcon(AppGlyphs.globe),
       title: Text(label),
       subtitle: Text([
         description,

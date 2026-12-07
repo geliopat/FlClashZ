@@ -1868,6 +1868,7 @@ jobs:
             'test/views/network_config_test.dart',
             'test/views/proxies_sort_control_test.dart',
             'test/widgets/managed_setting_test.dart',
+            'test/widgets/list_row_icons_test.dart',
             'test/widgets/popup_test.dart',
             'test/widgets/proxies_page_lock_test.dart',
             'test/widgets/proxy_card_oneline_test.dart',
@@ -1914,6 +1915,7 @@ jobs:
             'test/views/about_test.dart',
             'test/common/build_identity_test.dart',
             'test/widgets/option_rows_naming_test.dart',
+            'test/widgets/list_row_icons_test.dart',
             'test/l10n/localization_contract_test.dart'
           )
           foreach ($test in $tests) {

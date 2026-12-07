@@ -173,6 +173,7 @@ class _ZapretSettingsSectionsState extends ConsumerState<ZapretSettingsSections>
             ),
           ),
           ListItem(
+            leading: const GlyphIcon(AppGlyphs.block),
             title: Text(AppLocalizations.of(context).forkExcludedDomains),
             subtitle: Text('${zapret.protectedDomains.length} · ${AppLocalizations.of(context).forkAutomaticFromProfile}'),
             onTap: zapret.protectedDomains.isEmpty ? null : () => _showProtectionList(

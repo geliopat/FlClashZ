@@ -741,6 +741,7 @@ class ProfileGeoModeItem extends ConsumerWidget {
     final editable = ready && !invalid && profile != null;
     final value = local ?? applied;
     final row = ListItem<bool>.options(
+      leading: const GlyphIcon(AppGlyphs.globe),
       title: Text(ru ? 'Формат геобаз' : 'Geodata format'),
       subtitle: Text(value != applied
         ? (ru ? 'geodata-mode · Ожидается применение' : 'geodata-mode · Pending apply')
