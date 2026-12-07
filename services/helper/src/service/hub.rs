@@ -2166,7 +2166,28 @@ pub(super) fn record_service_event(level: &'static str, message: &str) {
         level,
         message: message.chars().take(2048).collect(),
     };
-    persist_service_event(&entry, "Helper/Mihomo");
+    persist_service_event(&entry, "Helper");
+}
+
+/// Record a significant Helper event: keep it in the live in-memory ring and
+/// persist it to the service journal under the "Helper" component so the
+/// journal page shows it next to the Zapret events. Every caller lives in a
+/// windows-service-gated module (peer, killswitch), so the function is gated
+/// to match and never compiles into a plain build.
+#[cfg(all(feature = "windows-service", target_os = "windows"))]
+pub(super) fn record_helper_event(level: &'static str, message: &str) {
+    log_message(message.to_string());
+    persist_service_event(
+        &ZapretLogEntry {
+            timestamp_ms: std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_millis() as u64,
+            level,
+            message: message.chars().take(2048).collect(),
+        },
+        "Helper",
+    );
 }
 
 fn get_zapret_archive() -> warp::reply::Response {
@@ -3951,6 +3972,49 @@ mod tests {
         assert!(lock_surviving_poison(&LOGS)
             .iter()
             .any(|entry| entry == "helper still logs after poisoning"));
+    }
+
+    #[cfg(all(feature = "windows-service", target_os = "windows"))]
+    #[test]
+    fn record_helper_event_keeps_the_event_in_the_live_ring() {
+        record_helper_event("error", "helper ring routing probe");
+        assert!(lock_surviving_poison(&LOGS)
+            .iter()
+            .any(|entry| entry == "helper ring routing probe"));
+    }
+
+    #[cfg(all(feature = "windows-service", target_os = "windows"))]
+    #[test]
+    fn record_helper_event_persists_under_the_helper_component() {
+        // The journal directory is process-global (a OnceLock derived from
+        // LOCALAPPDATA) and no other test initializes it, so this test owns the
+        // journal for the whole process: point LOCALAPPDATA at a private temp
+        // dir, record one event, and read it back from disk. lock_process_state
+        // keeps it clear of the other process-global tests.
+        let _state = lock_process_state();
+        let root = std::env::temp_dir().join(format!(
+            "flclashz-helper-journal-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::env::set_var("LOCALAPPDATA", &root);
+        crate::service::journal::init("S-1-5-21-1111111111-2222222222-3333333333-1001")
+            .expect("the journal initializes under the temp LOCALAPPDATA");
+
+        record_helper_event("error", "helper journal routing probe");
+
+        let content = crate::service::journal::read().expect("the journal reads back");
+        assert!(
+            content.contains("\"component\":\"Helper\""),
+            "the Helper component must reach the journal: {content}"
+        );
+        assert!(
+            content.contains("helper journal routing probe"),
+            "the routed message must reach the journal: {content}"
+        );
     }
 
     #[tokio::test]

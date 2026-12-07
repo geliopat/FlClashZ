@@ -171,9 +171,10 @@ impl Killswitch {
         match load_desired(&self.dir) {
             Ok(value) => value,
             Err(error) => {
-                super::hub::log_message(format!(
-                    "Killswitch state unreadable, treating it as off: {error}"
-                ));
+                super::hub::record_helper_event(
+                    "error",
+                    &format!("Killswitch state unreadable, treating it as off: {error}"),
+                );
                 false
             }
         }
@@ -520,7 +521,10 @@ pub(super) fn release_on_shutdown() {
     if let Some(guard) = INSTANCE.get() {
         let killswitch = guard.lock().unwrap_or_else(|error| error.into_inner());
         if let Err(error) = killswitch.release_on_shutdown() {
-            super::hub::log_message(format!("Killswitch release at shutdown failed: {error}"));
+            super::hub::record_helper_event(
+                "error",
+                &format!("Killswitch release at shutdown failed: {error}"),
+            );
         }
     }
 }

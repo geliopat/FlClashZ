@@ -1,6 +1,6 @@
 use crate::service::hub::{
-    bounded_shutdown, ensure_core_sha256_configured, log_message, release_managed_core_on_shutdown,
-    routes,
+    bounded_shutdown, ensure_core_sha256_configured, log_message, record_helper_event,
+    release_managed_core_on_shutdown, routes,
 };
 use crate::service::owner::{client_pid, same_sid, TcpConnection};
 
@@ -188,9 +188,9 @@ impl Stream for AuthorizedIncoming {
                         return Poll::Ready(Some(Ok(stream)));
                     }
                     if !REJECTION_LOGGED.swap(true, Ordering::Relaxed) {
-                        log_message(
-                            "Helper refused a connection from an account other than its owner"
-                                .to_string(),
+                        record_helper_event(
+                            "error",
+                            "Helper refused a connection from an account other than its owner",
                         );
                     }
                 }
@@ -276,7 +276,7 @@ where
     // carries it and the routes answer "unavailable".
     #[cfg(windows)]
     if let Err(error) = super::killswitch::init_for_service(&owner_sid) {
-        log_message(format!("Killswitch unavailable: {error}"));
+        record_helper_event("error", &format!("Killswitch unavailable: {error}"));
     }
 
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))
