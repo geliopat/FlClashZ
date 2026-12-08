@@ -24,20 +24,27 @@ class TabBgProbe {
   BuildContext? _context;
   int _switch = 0;
 
+  /// One sub-directory per launch, so captures of consecutive runs never
+  /// overwrite each other and the log cannot mix two runs together.
+  static final String _run = DateTime.now().toIso8601String().replaceAll(':', '-').substring(0, 19);
+
   Directory get _dir => Directory(
     '${Platform.environment['TEMP'] ?? Directory.systemTemp.path}'
-    '${Platform.pathSeparator}flclashz-tabbg',
+    '${Platform.pathSeparator}flclashz-tabbg'
+    '${Platform.pathSeparator}$_run',
   );
 
   void attach(BuildContext context) => _context = context;
 
   /// Logs one page switch and snapshots the area on every frame it paints for
   /// [captureWindow], so a ghost that lingers for a second shows up as a
-  /// sequence rather than four samples. [from] and [to] label the log only.
-  void noteSwitch(String from, String to) {
+  /// sequence rather than four samples. [from] and [to] label the log only;
+  /// [detail] carries the switch's own state (item count, controller page,
+  /// order remap) so a blank or overlapped frame can be correlated with it.
+  void noteSwitch(String from, String to, [String detail = '']) {
     if (!kTabBgProbe) return;
     final number = ++_switch;
-    _log('switch #$number: $from -> $to');
+    _log('switch #$number: $from -> $to$detail');
     var frame = 0;
     Duration? t0;
     void grab(Duration frameStart) {
@@ -87,7 +94,16 @@ class TabBgProbe {
   ) async {
     try {
       final boundary = _context?.findRenderObject();
-      if (boundary is! RenderRepaintBoundary) return;
+      if (boundary is! RenderRepaintBoundary) {
+        // Silent until now: log once per switch so a dead capture window is
+        // distinguishable from a switch that simply never needed frames.
+        if (index == 0) {
+          _log('switch #$number frame 0: no boundary, '
+              'context=${_context != null} mounted=${_context?.mounted} '
+              'boundary=${boundary.runtimeType}');
+        }
+        return;
+      }
       final image = await boundary.toImage(pixelRatio: 1);
       final data = await image.toByteData(format: ImageByteFormat.png);
       if (data == null) return;
