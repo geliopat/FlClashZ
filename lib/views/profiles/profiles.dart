@@ -94,6 +94,39 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
         : [];
   }
 
+  /// The phone-width stand-in for [_buildActions]: one menu button holding
+  /// the update and sort controls, so the bar's trailing slot never carries
+  /// more than the add button plus this one.
+  Widget _buildOverflowAction(List<Profile> profiles) {
+    final appLocalizations = context.appLocalizations;
+    return CommonPopupBox(
+      targetBuilder: (open) => AppBarActionButton(
+        data: IconButtonData(
+          glyph: AppGlyphs.more,
+          tooltip: appLocalizations.more,
+          onPressed: open,
+        ),
+      ),
+      popupBuilder: (_) => CommonPopupMenu(
+        items: [
+          CommonPopupMenuItem(
+            glyph: AppGlyphs.sync,
+            label: appLocalizations.update,
+            onPressed: () => _updateProfiles(profiles),
+          ),
+          CommonPopupMenuItem(
+            glyph: AppGlyphs.sort,
+            label: appLocalizations.profilesSort,
+            onPressed: () => showSheet(
+              context: context,
+              builder: (_) => ReorderableProfilesSheet(profiles: profiles),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Consumer(
@@ -103,13 +136,21 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
         final state = ref.watch(profilesStateProvider);
         final spacing = cardSpacingOf(context, ref.watch(viewModeProvider));
         final picker = widget.picker;
+        // Phone widths give the bar's trailing slot room for two buttons
+        // only, so the update and sort controls collapse into one menu
+        // instead of overflowing the slot.
+        final isMobile = ref.watch(viewModeProvider) == ViewMode.mobile;
         return CommonScaffold(
           isLoading: isLoading,
           title: appLocalizations.profiles,
-          iconActions: picker ? const [] : _buildActions(state.profiles),
+          iconActions: picker || isMobile
+              ? const []
+              : _buildActions(state.profiles),
           actions: picker
               ? null
               : [
+                  if (isMobile && state.profiles.isNotEmpty)
+                    _buildOverflowAction(state.profiles),
                   AddProfileMenu(
                     builder: (open) => IconButton(
                       tooltip: appLocalizations.addProfile,
