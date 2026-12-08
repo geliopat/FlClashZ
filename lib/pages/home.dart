@@ -279,7 +279,11 @@ class _NavigationPageState extends ConsumerState<_NavigationPage> {
         // letting them composite under the incoming page as a ghost, and
         // stops the retained layers piling up in the raster path. The mobile
         // slide and cross-fade still need the outgoing page painted, so the
-        // gate stays desktop-only.
+        // gate stays desktop-only. An alpha-zero [Opacity] instead of [Offstage]
+        // was measured worse: the hidden subtree keeps rasterizing and drops
+        // more frames (4 and 13 blank frames across two sequences, against 2
+        // and 0), so the offstaged page's couple of relayout frames on return
+        // are the smaller artifact.
         return Offstage(
           offstage: !isActive && !widget.isMobile,
           child: SectionActivityScope(
