@@ -92,9 +92,14 @@ void main() {
 
   Future<void> openAddSheet(WidgetTester tester, {bool profile = false}) async {
     final l = currentAppLocalizations;
-    await tester.tap(
-      find.text(profile ? l.addSettingEntry : l.addOverrideEntry),
-    );
+    // On Windows the app-wide page hosts the DNS core fields beside the list,
+    // so it never goes empty and offers the add control as an app-bar icon
+    // action that carries the label as its tooltip; the profile page hosts no
+    // extra fields, keeps the plain empty state and its labelled button.
+    final add = profile
+        ? find.text(l.addSettingEntry)
+        : find.byTooltip(l.addOverrideEntry);
+    await tester.tap(add);
     await tester.pumpAndSettle();
   }
 
@@ -187,7 +192,11 @@ void main() {
     await pumpView(tester);
 
     expect(find.text(l.dnsOverrideDesc), findsOneWidget);
-    expect(find.byTooltip(l.addOverrideEntry), findsNothing);
+    // The Windows-hosted core fields keep the app-wide page from going empty,
+    // so the add control is the app-bar icon action and carries the label as
+    // its tooltip; the plain empty state's labelled button belongs to the
+    // profile page now.
+    expect(find.byTooltip(l.addOverrideEntry), findsOneWidget);
 
     setKeys({DnsOverrideKey.ipv6});
     await tester.pumpAndSettle();
@@ -246,7 +255,9 @@ void main() {
   ) async {
     await pumpView(tester);
     setKeys({DnsOverrideKey.ipv6});
-    await tester.pump();
+    // The entry rows enter through a staggered animation, so the row is not
+    // built until the entrance finishes; settle it before finding and tapping.
+    await tester.pumpAndSettle();
 
     expect(find.text('IPv6'), findsOneWidget);
     await tester.tap(find.byType(CommonSwitch).last);
@@ -258,7 +269,10 @@ void main() {
     expect(config().dnsOverrideKeys, isEmpty);
     expect(config().dns.ipv6, defaultDns.ipv6);
     expect(find.text('IPv6'), findsNothing);
-    expect(find.text(emptyLabel()), findsOneWidget);
+    // The app-wide page hosts the Windows DNS core fields beside the list, so
+    // it never goes empty and the plain empty-state label is not shown even
+    // with every key removed; the profile page is the one that shows it.
+    expect(find.text(emptyLabel()), findsNothing);
   });
 
   testWidgets('a list entry without a description summarises its items', (
@@ -274,7 +288,8 @@ void main() {
             defaultNameserver: [],
           ),
         );
-    await tester.pump();
+    // Settle the rows' staggered entrance before the summaries are read.
+    await tester.pumpAndSettle();
 
     expect(find.text(currentAppLocalizations.itemsCount(2)), findsOneWidget);
     expect(find.text(currentAppLocalizations.none), findsOneWidget);
@@ -298,7 +313,8 @@ void main() {
             defaultNameserver: ['223.5.5.5'],
           ),
         );
-    await tester.pump();
+    // Settle the rows' staggered entrance before tapping the listen row.
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text(currentAppLocalizations.listen));
     await tester.pumpAndSettle();
