@@ -420,6 +420,17 @@ class _HomePageView extends ConsumerStatefulWidget {
 class _HomePageViewState extends ConsumerState<_HomePageView> {
   late PageController _pageController;
 
+  // One global key per page label, shared by the desktop stack and the
+  // mobile pager so a page's element - with its nested navigator and any
+  // open routes - survives a window resize that swaps the container
+  // instead of being rebuilt from scratch.
+  final Map<PageLabel, GlobalKey> _pageKeys = {};
+
+  GlobalKey _pageKeyOf(PageLabel pageLabel) => _pageKeys.putIfAbsent(
+    pageLabel,
+    () => GlobalKey(debugLabel: 'home-page:$pageLabel'),
+  );
+
   List<int>? _order;
   int _slide = 0;
 
@@ -432,8 +443,34 @@ class _HomePageViewState extends ConsumerState<_HomePageView> {
     );
     ref.listenManual(currentPageLabelProvider, (prev, next) {
       if (prev != next) {
-        _toPage(next);
+        _toPage(next, false, prev);
       }
+    });
+    // The desktop stack detaches the pager, and the parent's select on the
+    // view size does not rebuild on a resize, so the flip is heard here:
+    // give the mobile pager a controller that opens on the current page, so
+    // the first mobile frame does not lay out the pager's old initial page
+    // (a page whose narrow-width app bar overflows) for one frame.
+    ref.listenManual(isMobileViewProvider, (prev, next) {
+      if (next && prev == false && !_pageController.hasClients) {
+        final old = _pageController;
+        _pageController = PageController(
+          initialPage: _pageIndex < 0 ? 0 : _pageIndex,
+          keepPage: false,
+        );
+        old.dispose();
+      }
+      if (!next) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !ref.read(isMobileViewProvider)) return;
+        final index = _pageIndex;
+        final shown = _pageController.hasClients
+            ? (_pageController.page?.round() ?? -1)
+            : -2;
+        if (shown != index) {
+          _toPage(ref.read(currentPageLabelProvider), true);
+        }
+      });
     });
     if (kTabBgProbe) {
       // Probe mode drives the page switches itself so the background glitch
@@ -462,13 +499,12 @@ class _HomePageViewState extends ConsumerState<_HomePageView> {
   @override
   void didUpdateWidget(covariant _HomePageView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!listEquals(
-      _labelsOf(oldWidget.navigationItems),
-      _labelsOf(widget.navigationItems),
-    )) {
+    final labels = _labelsOf(widget.navigationItems);
+    if (!listEquals(_labelsOf(oldWidget.navigationItems), labels)) {
       _order = null;
       _updatePageController();
     }
+    _pageKeys.removeWhere((label, _) => !labels.contains(label));
   }
 
   static List<PageLabel> _labelsOf(List<NavigationItem> items) => [
@@ -490,6 +526,7 @@ class _HomePageViewState extends ConsumerState<_HomePageView> {
   Future<void> _toPage(
     PageLabel pageLabel, [
     bool ignoreAnimateTo = false,
+    PageLabel? from,
   ]) async {
     if (!mounted) {
       return;
@@ -498,21 +535,29 @@ class _HomePageViewState extends ConsumerState<_HomePageView> {
     if (index == -1) {
       return;
     }
+    final isMobile = ref.read(isMobileViewProvider);
     if (kTabBgProbe) {
       TabBgProbe.instance.noteSwitch(
-        _labelAt(
-          _pageController.hasClients
-              ? (_pageController.page?.round() ?? index)
-              : index,
-        ),
+        from?.label ??
+            _labelAt(
+              _pageController.hasClients
+                  ? (_pageController.page?.round() ?? index)
+                  : index,
+            ),
         _labelAt(index),
         ' | items=${widget.navigationItems.length}'
+        ' mode=${isMobile ? 'pager' : 'stack'}'
         ' page=${_pageController.hasClients ? _pageController.page : null}'
         ' order=${_order?.length ?? 0}',
       );
     }
+    if (!isMobile) {
+      // The desktop stack mounts every page up front and each page paints
+      // only while current, so a desktop switch is a gate flip with no
+      // controller motion to make.
+      return;
+    }
     final tabAnimation = ref.read(appSettingProvider).tabAnimation;
-    final isMobile = ref.read(isMobileViewProvider);
     final slide = ++_slide;
     if (!_pageController.hasClients) {
       // The view may be detached while the window is being restored.
@@ -585,38 +630,66 @@ class _HomePageViewState extends ConsumerState<_HomePageView> {
     final itemCount = ref.watch(
       currentNavigationItemsStateProvider.select((state) => state.value.length),
     );
-    final fade = ref.watch(
-      appSettingProvider.select(
-        (state) => state.tabAnimation == TabAnimation.fade,
-      ),
-    );
-    final pages = PageView.builder(
-      controller: _pageController,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: itemCount,
-      findChildIndexCallback: (key) {
-        if (key is! ValueKey<PageLabel>) {
-          return null;
-        }
-        final index = widget.navigationItems.indexWhere(
-          (item) => item.label == key.value,
-        );
-        if (index == -1) {
-          return null;
-        }
-        return _order?.indexOf(index) ?? index;
-      },
-      itemBuilder: (context, index) {
-        final page = widget.pageBuilder(context, _order?[index] ?? index);
-        return _FadeTabPage(
-          key: page.key,
-          controller: _pageController,
-          position: index,
-          enabled: fade,
-          child: page,
-        );
-      },
-    );
+    final isMobile = ref.watch(isMobileViewProvider);
+    final Widget pages;
+    if (!isMobile) {
+      // Desktop warms every page at startup instead of mounting pages lazily
+      // as the pager brings them in: the probe captured the tab switch
+      // dimming for a couple of frames exactly when the target page was
+      // heavy enough to build and lay out inside the jump frame. Mounting
+      // all pages up front pays that build+layout cost at startup; the
+      // switch frame then only rasterizes a page that is already laid out,
+      // which the probe measured as clean. Each page gates itself in
+      // _NavigationPage: only the current one paints, the rest sit under
+      // Offstage and keep their layout.
+      pages = Stack(
+        fit: StackFit.expand,
+        children: [
+          for (var index = 0; index < itemCount; index++)
+            KeyedSubtree(
+              key: _pageKeyOf(widget.navigationItems[index].label),
+              child: widget.pageBuilder(context, index),
+            ),
+        ],
+      );
+    } else {
+      final fade = ref.watch(
+        appSettingProvider.select(
+          (state) => state.tabAnimation == TabAnimation.fade,
+        ),
+      );
+      pages = PageView.builder(
+        controller: _pageController,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: itemCount,
+        findChildIndexCallback: (key) {
+          if (key is! ValueKey<PageLabel>) {
+            return null;
+          }
+          final index = widget.navigationItems.indexWhere(
+            (item) => item.label == key.value,
+          );
+          if (index == -1) {
+            return null;
+          }
+          return _order?.indexOf(index) ?? index;
+        },
+        itemBuilder: (context, index) {
+          final order = _order?[index] ?? index;
+          final page = widget.pageBuilder(context, order);
+          return _FadeTabPage(
+            key: page.key,
+            controller: _pageController,
+            position: index,
+            enabled: fade,
+            child: KeyedSubtree(
+              key: _pageKeyOf(widget.navigationItems[order].label),
+              child: page,
+            ),
+          );
+        },
+      );
+    }
     return kTabBgProbe ? TabBgProbeScope(child: pages) : pages;
   }
 }
