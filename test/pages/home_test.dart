@@ -553,6 +553,14 @@ void main() {
       expect(tester.takeException(), isNull);
 
       tester.view.physicalSize = const Size(380, 900);
+      // The desktop stack keeps every page mounted, so the one-frame
+      // desync between the view's physical size and the app's view size
+      // would lay a not-current page out under the collapsing desktop body
+      // (the sidebar leaves 56 px of body), where the ListTile trailing
+      // debug assert fires on a page that is never painted. The real
+      // window manager moves both sizes together, so this test moves both
+      // together, like the sibling resize cases above.
+      container.read(viewSizeProvider.notifier).value = const Size(380, 900);
       await tester.pump(const Duration(milliseconds: 16));
       expect(tester.takeException(), isNull);
     },
