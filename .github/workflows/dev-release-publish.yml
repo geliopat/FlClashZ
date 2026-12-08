@@ -13,14 +13,14 @@ concurrency:
 
 env:
   TAG: v1.5.0-dev
-  CANDIDATE_SHA: '544ce84f0a0b0e785a2d717914b64c65795e3476'
-  CANDIDATE_RUN: '47901240949'
-  CANDIDATE_ARTIFACT: '16097965254'
-  CANDIDATE_DIGEST: '5695b0224ddc473a81e7ea3f831e4d997ce605c7f54e9467746255f9e5baa42d'
-  PREFLIGHT_RUN: '47904077637'
-  PREFLIGHT_SHA: '8713ca8586f12f7a97847e35893959167c8bab77'
-  MANIFEST_ARTIFACT: '16096783437'
-  MANIFEST_DIGEST: '7eea1f4ae249c12b87bdc90944e08d36cf73114c3b512994afe772faef7337b0'
+  CANDIDATE_SHA: '8a9f171e582c02e86b31a1d272fc7329bdd3ba08'
+  CANDIDATE_RUN: '48162168724'
+  CANDIDATE_ARTIFACT: '16220126431'
+  CANDIDATE_DIGEST: '93639247a8eb5b096b30d6fc8ec41215f35c163b15be40f80fc7f1f93a1039fb'
+  PREFLIGHT_RUN: '48165917885'
+  PREFLIGHT_SHA: '6718e1b865ea0779653cadf6f7500eebbfa46f42'
+  MANIFEST_ARTIFACT: '16219019174'
+  MANIFEST_DIGEST: '0f09f993cb3e717006ddec8f5b08390bdd4c5f8d935c92d4fd8823a00ebb6f0b'
   CORE_SHA: '96b984f7834867c6cfd1787ad500cc66b8b08462eab5fc736a3cb16f0b99f18c'
   UPDATE_PIN: '+TapdmU2HmgjH7pUORc89ZJXUlhFQGHwuXEYIhg5wjk='
 
@@ -158,30 +158,34 @@ jobs:
             test "$code" = 404 || { echo "::error::Refusing publication: $endpoint returned $code"; exit 1; }
           done
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
-          ## FlClashZ 1.4.0-dev — предварительная версия
+          ## FlClashZ 1.5.0-dev — предварительная версия
 
           Сборка для ручной проверки Windows. Не является Stable-релизом.
 
-          - Новое ядро z.7 вместо Z6 из Stable 1.2.1: движок собран из mihomo fa3e0d51, опубликован как core flclashz-core-v1.19.34-z.7.
-          - Переработка карточек прокси: три композиции и три плотности; галочка убрана всюду, скорость остаётся на строке имени обычной карточки, подсказки только по наведению.
-          - DNS-ключ fake-ip-disable-mapping из движка z.7 — в модели DNS, редакторе и всех семи локалях.
-          - Flowseal 2: переход с 2.0.0-rc2 на 2.0.0 final; два YouTube WS-профиля убраны вместе с upstream-архивом 2.0.0 (решение принято 2026-12-07).
-          - Журнал служб: значимые события Helper под компонентом Helper, мёртвая вкладка отладки убрана, stderr движка свёрнут под ошибки.
-          - Переименования: диагностика и её страница — «Состояние»; страницы прокси и профилей — «Серверы» и «Подписки».
+          - Балансировщик: строка балансировщика показывает флаг страны выхода и IP под тем же гейтом showIp, что и фиксированный выбор; флаг берётся из probe-лукапа по имени группы и отвечает тем членом, через который балансировщик маршрутизирует сейчас.
+          - Flowseal 2: batch-парсер раскрывает YouTube WebSocket-переменные — два YouTube WS-профиля парсятся вместо отклонения.
+          - Killswitch (TUN-only) выпилен по решению: правило WFP Helper'а, его TUN-переходные хуки, hub-маршруты и клиентский переключатель удалены; журнал служб сохранён. В v1.4.0-dev он ещё присутствовал.
+          - Мерцание фона при переключении вкладок исправлено: уходящая десктоп-страница снимается с кадра прыжка (offstage-гейт), а все десктоп-страницы монтируются заранее (прогрев); переключения подтверждены визуально как чистые.
+          - Бар профилей на ширине телефона: «обновить» и «сортировать» свёрнуты в одно меню — честный фикс переполнения trailing-слота (36 px).
+          - «Серверы»: фон карточек групп следует карточной материале; колонки карточек внутри группы получают приоритет над masonry группы.
+          - Журнал Zapret: исправлен poll-баг с ошибкой setState() Future.
+          - Вся клиентская тестовая база зелена целиком: 5805 пройдено, 17 пропущено, 0 падений.
           - Манифест обновления подписан Ed25519; SHA-256 файлов проверены.
           - EXE не имеют подписи Authenticode, как в существующем Stable.
           - Ручная проверка на Windows ещё необходима.
 
           What this build carries in addition to the previous Dev build:
-          - The engine is the published z.7 core, built from mihomo fa3e0d51, replacing the unchanged Z6 this client carried since Stable 1.2.1.
-          - The proxy cards are reworked into three compositions and three densities; the check mark is gone everywhere, speed stays on the normal card's name row only, and tooltips are hover-only so they stop winning the gesture arena against the card's long-press menu.
-          - The DNS model, the editor and all seven locales name the fake-ip-disable-mapping key the z.7 engine added.
-          - Flowseal 2 moves from 2.0.0-rc2 to the 2.0.0 final; the two YouTube WebSocket profiles the 2.0.0 archive dropped are gone from the Helper catalog.
-          - The service journal surfaces the Helper significant events under a Helper component so they survive a restart, drops the dead debug tab and folds the engine stderr under errors.
-          - The diagnostics block and its page are renamed to state (Состояние), and the proxies and profiles pages are renamed to servers and subscriptions.
+          - The load balancer row shows its exit country flag and IP under the same showIp gate as the fixed pick; the flag comes from the probe lookup keyed by the group name, answering with whichever member the balancer routes through right now.
+          - The Flowseal 2 batch parser expands the YouTube WebSocket variables, so the two YouTube profiles parse instead of being rejected.
+          - The TUN-only killswitch is removed by decision: the Helper WFP rule, its TUN-transition hooks, the hub routes and the client toggle are gone, and the service journal stays; v1.4.0-dev still carried it.
+          - The tab-switch background flash is fixed: the outgoing desktop page leaves the jump frame offstage, and every desktop page is mounted warm at startup; the switching is confirmed clean by eye.
+          - The profiles bar collapses its update and sort controls into one menu at phone widths, a genuine fix for the toolbar trailing slot's 36 px overflow.
+          - The servers page: group card backgrounds follow the card material setting, and card columns inside a group take priority over the group masonry.
+          - The Zapret journal's polling bug with the setState() Future error is fixed.
+          - The whole client test suite is green: 5805 passed, 17 skipped, 0 failed.
 
-          Candidate: 544ce84f0a0b0e785a2d717914b64c65795e3476
-          CI: 47901240949; manifest preflight: 47904077637 (manifest job green, the Authenticode refusal is kept as the standing unsigned-PE policy).
+          Candidate: 8a9f171e582c02e86b31a1d272fc7329bdd3ba08
+          CI: 48162168724; manifest preflight: 48165917885 (manifest job green, the Authenticode refusal is kept as the standing unsigned-PE policy).
           NOTES
           # Direct API calls instead of `gh release create`: that command lists every
           # release first, and listing is exactly the call the five v1.3.1-dev attempts
