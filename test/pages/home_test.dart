@@ -556,7 +556,7 @@ void main() {
       // The desktop stack keeps every page mounted, so the one-frame
       // desync between the view's physical size and the app's view size
       // would lay a not-current page out under the collapsing desktop body
-      // (the sidebar leaves 56 px of body), where the ListTile trailing
+      // (the sidebar leaves 56 of body width), where the ListTile trailing
       // debug assert fires on a page that is never painted. The real
       // window manager moves both sizes together, so this test moves both
       // together, like the sibling resize cases above.

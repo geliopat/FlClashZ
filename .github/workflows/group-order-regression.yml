@@ -1758,6 +1758,12 @@ jobs:
           # either; whole file, it belongs to the menu item it proves.
           flutter test --timeout 2m test/widgets/page_switch_frame_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # The warm desktop stack keeps every page mounted, so the restore
+          # gate's synchronized view-size move is what keeps a warm page from
+          # being laid out under a collapsing body; the gate that proves it
+          # shares its file with older regressions, so it runs by plain name.
+          flutter test --timeout 2m --plain-name "profile trailing controls stay valid while a maximized window restores" test/pages/home_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # The DNS key drift gate had no push gate at all, and an engine
           # update once added a key the model never learned without anything
           # on a push noticing.
