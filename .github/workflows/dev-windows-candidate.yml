@@ -74,7 +74,7 @@ jobs:
           if ((git rev-parse HEAD).Trim() -cne $env:GITHUB_SHA) { throw 'Unexpected source SHA' }
           $path = 'pubspec.yaml'
           $yaml = Get-Content -LiteralPath $path -Raw
-          if ($yaml -cnotmatch '(?m)^version: 1\.4\.0-dev\+2026120801\s*$') { throw 'Unexpected Dev version' }
+          if ($yaml -cnotmatch '(?m)^version: 1\.5\.0-dev\+2026120901\s*$') { throw 'Unexpected Dev version' }
           $actual = (& ./scripts/stage_dev_core.ps1 | Select-Object -Last 1).Trim()
           if ($actual -cne $env:CORE_SHA) { throw 'Unexpected staged core hash' }
           # Checkout line endings are not guaranteed. Preserve the existing
@@ -142,7 +142,7 @@ jobs:
           if ($manifest.coreSha256 -cne $env:CORE_SHA) { throw 'Bundled manifest does not match pinned core' }
           $app = Join-Path $bundle 'FlClashZ.exe'
           $info = (Get-Item -LiteralPath $app).VersionInfo
-          if ($info.ProductVersion -notmatch '^1\.4\.0(\b|-)') { throw "Unexpected Windows version: $($info.ProductVersion)" }
+          if ($info.ProductVersion -notmatch '^1\.5\.0(\b|-)') { throw "Unexpected Windows version: $($info.ProductVersion)" }
           $artifacts = @(
             foreach ($file in @($zip, $exe)) {
               $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -159,7 +159,7 @@ jobs:
           )
           @{
             source=$env:GITHUB_SHA
-            version='1.4.0-dev'
+            version='1.5.0-dev'
             core_sha256=$env:CORE_SHA
             files=$artifacts
             authenticode=$signatures
@@ -204,7 +204,7 @@ jobs:
       - name: Upload Dev candidate for acceptance (not a release)
         uses: actions/upload-artifact@v6
         with:
-          name: FlClashZ-1.4.0-dev-Windows-amd64-candidate
+          name: FlClashZ-1.5.0-dev-Windows-amd64-candidate
           if-no-files-found: error
           path: |
             dist/FlClashZ-windows-amd64.zip
