@@ -264,17 +264,24 @@ void main() {
         expect(held.setupAction.applyCount, 1);
       });
 
-      test('its date read back to the second lets it land', () async {
-        final pending = held.action.updateProfile(
-          held.profile.copyWith(
-            lastUpdateDate: DateTime(2026, 10, 27, 12, 0, 0, 345, 678),
-          ),
+      test('a stored sub-second date read back to the second still lets it land', () async {
+        // The database keeps lastUpdateDate only to the second, so a stored
+        // profile whose date carries sub-second noise must survive a re-store
+        // that truncates it: the fileRevision guard compares whole seconds.
+        // The stored profile wins over the caller's snapshot, so the stamp
+        // goes in first, the way a database round trip would leave it.
+        final stamped = held.profile.copyWith(
+          lastUpdateDate: DateTime(2026, 10, 27, 12, 0, 0, 345, 678),
         );
+        held.container.read(profilesProvider.notifier).put(stamped);
+        final pending = held.action.updateProfile(stamped);
         await held.fetch.started.future;
         held.container
             .read(profilesProvider.notifier)
             .put(
-              held.profile.copyWith(lastUpdateDate: DateTime(2026, 10, 27, 12)),
+              stamped.copyWith(
+                lastUpdateDate: DateTime(2026, 10, 27, 12),
+              ),
             );
 
         held.fetch.answer('proxies: [] # landed');
@@ -1036,7 +1043,7 @@ void main() {
     });
 
     test(
-      'startCore leaves status and initCore to the superseding operation',
+      'startCore clears a stale connecting when a sessionless supersede settles',
       () async {
         final container = ProviderContainer(
           overrides: [trafficHistoryProvider.overrideWith((ref) => TrafficHistory(persist: false)),
@@ -1052,8 +1059,11 @@ void main() {
 
         await coreAction.startCore();
 
+        // A superseded result with no session must not leave the UI waiting
+        // for a connection that will never arrive; the status falls back to
+        // disconnected and a newer restart owns its own state from there.
         expect(coreAction.initCoreCount, 0);
-        expect(container.read(coreStatusProvider), CoreStatus.connecting);
+        expect(container.read(coreStatusProvider), CoreStatus.disconnected);
       },
     );
 
@@ -1077,7 +1087,7 @@ void main() {
     });
 
     test(
-      'restartCore leaves status and initCore to the superseding operation',
+      'restartCore clears a stale connecting when a sessionless supersede settles',
       () async {
         final container = ProviderContainer(
           overrides: [
@@ -1103,8 +1113,11 @@ void main() {
         final applied = await coreAction.restartCore();
 
         expect(applied, isFalse);
+        // Same contract as startCore: a sessionless supersede settles the
+        // stale connecting back to disconnected instead of hanging the UI,
+        // and nothing downstream of the lifecycle result runs.
         expect(coreAction.initCoreCount, 0);
-        expect(container.read(coreStatusProvider), CoreStatus.connecting);
+        expect(container.read(coreStatusProvider), CoreStatus.disconnected);
         expect(setupAction.setRunningCount, 0);
         expect(setupAction.applyProfileCount, 0);
       },
