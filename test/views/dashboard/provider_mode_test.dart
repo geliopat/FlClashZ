@@ -24,6 +24,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/app_paths.dart';
 import '../../helpers/glyph_finders.dart';
+import '../../helpers/idle_zapret.dart';
 import '../../helpers/test_app.dart';
 import '../../helpers/test_profiles.dart';
 
@@ -162,6 +163,12 @@ void main() {
         if (delayAction != null) proxiesActionProvider.overrideWith(delayAction),
         suspendProvider.overrideWithValue(false),
         viewSizeProvider.overrideWithBuild((_, _) => const Size(450, 900)),
+        // The dashboard tree watches the Zapret controller, and a real one
+        // schedules a poll timer plus Dio calls in `build`; on a machine with
+        // the app installed those calls reach the Helper service and leave
+        // pending timers at the end of every case. The idle double keeps the
+        // tree inert everywhere in this file.
+        zapretControllerProvider.overrideWith(IdleZapret.new),
       ],
     );
     activeContainer = container;

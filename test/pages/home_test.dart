@@ -10,6 +10,7 @@ import 'package:fl_clash/manager/theme_manager.dart';
 import 'package:fl_clash/manager/window_manager.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/pages/home.dart';
+import 'package:fl_clash/providers/connection_statistics.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
@@ -303,8 +304,19 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    final history = TrafficHistory(persist: false);
     final container = ProviderContainer(
       overrides: [
+        // The sidebar carries the statistics block, whose refresh reaches the
+        // Helper service through Dio and can leave a timer pending at the end
+        // of the case; the safe-mode flag keeps that call out of the frame and
+        // the in-memory history keeps the traffic read from persisting,
+        // exactly like the statistics gate does.
+        safeModeProvider.overrideWithValue(true),
+        trafficHistoryProvider.overrideWithValue(history),
+        connectionStatisticsProvider.overrideWith(
+          (ref) => Stream<ConnectionStatisticsSample?>.value(null),
+        ),
         navigationItemsStateProvider.overrideWithValue(
           NavigationItemsState(
             value: [
@@ -612,8 +624,16 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
+      final history = TrafficHistory(persist: false);
       final container = ProviderContainer(
         overrides: [
+          // The same statistics guards as the sidebar-widening case above:
+          // the block refreshes through Dio and would leave a timer pending.
+          safeModeProvider.overrideWithValue(true),
+          trafficHistoryProvider.overrideWithValue(history),
+          connectionStatisticsProvider.overrideWith(
+            (ref) => Stream<ConnectionStatisticsSample?>.value(null),
+          ),
           navigationItemsStateProvider.overrideWithValue(
             NavigationItemsState(
               value: [
