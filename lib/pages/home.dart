@@ -272,15 +272,26 @@ class _NavigationPageState extends ConsumerState<_NavigationPage> {
         );
         // A kept-alive page off screen still ticks its animations, and
         // each tick asks for a frame.
-        return SectionActivityScope(
-          isActive: isActive,
-          child: PageActivityScope(
+        //
+        // On the desktop the jump is instant (no slide, no cross-fade), so a
+        // page that is no longer current has no frame to be seen in: taking
+        // it offstage in the same frame drops its layers with it instead of
+        // letting them composite under the incoming page as a ghost, and
+        // stops the retained layers piling up in the raster path. The mobile
+        // slide and cross-fade still need the outgoing page painted, so the
+        // gate stays desktop-only.
+        return Offstage(
+          offstage: !isActive && !widget.isMobile,
+          child: SectionActivityScope(
             isActive: isActive,
-            child: TickerMode(
-              enabled: isActive,
-              child: ExcludeFocus(
-                excluding: !isActive,
-                child: _SectionScrollReset(child: KeyboardInsetHold(child: child!)),
+            child: PageActivityScope(
+              isActive: isActive,
+              child: TickerMode(
+                enabled: isActive,
+                child: ExcludeFocus(
+                  excluding: !isActive,
+                  child: _SectionScrollReset(child: KeyboardInsetHold(child: child!)),
+                ),
               ),
             ),
           ),
@@ -491,6 +502,9 @@ class _HomePageViewState extends ConsumerState<_HomePageView> {
               : index,
         ),
         _labelAt(index),
+        ' | items=${widget.navigationItems.length}'
+        ' page=${_pageController.hasClients ? _pageController.page : null}'
+        ' order=${_order?.length ?? 0}',
       );
     }
     final tabAnimation = ref.read(appSettingProvider).tabAnimation;
