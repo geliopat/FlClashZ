@@ -420,6 +420,28 @@ class _HomePageViewState extends ConsumerState<_HomePageView> {
         _toPage(next);
       }
     });
+    if (kTabBgProbe) {
+      // Probe mode drives the page switches itself so the background glitch
+      // can be studied without anyone touching the mouse.
+      const cycle = [
+        PageLabel.dashboard,
+        PageLabel.serviceJournal,
+        PageLabel.zapret,
+        PageLabel.tools,
+      ];
+      var step = 0;
+      void tick() {
+        Future<void>.delayed(const Duration(milliseconds: 3000), () {
+          if (!mounted) return;
+          ref
+              .read(currentPageLabelProvider.notifier)
+              .toPage(cycle[step++ % cycle.length]);
+          tick();
+        });
+      }
+
+      tick();
+    }
   }
 
   @override
