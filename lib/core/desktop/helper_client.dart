@@ -149,43 +149,6 @@ final class HelperZapretLog {
   }
 }
 
-/// The Helper's killswitch status: the persisted user choice, whether the
-/// WFP rule exists, and whether it currently blocks.
-final class HelperKillswitchStatus {
-  final bool desired;
-  final bool rulePresent;
-  final bool ruleEnabled;
-
-  const HelperKillswitchStatus({
-    required this.desired,
-    required this.rulePresent,
-    required this.ruleEnabled,
-  });
-
-  factory HelperKillswitchStatus.fromJson(Object? value) {
-    if (value is! Map) {
-      throw const FormatException('Killswitch status must be an object');
-    }
-    final map = Map<String, Object?>.from(value);
-    final desired = map['desired'];
-    final rulePresent = map['rulePresent'];
-    final ruleEnabled = map['ruleEnabled'];
-    if (desired is! bool || rulePresent is! bool || ruleEnabled is! bool) {
-      throw const FormatException('Killswitch status fields are invalid');
-    }
-    // A blocking rule that does not exist would be a Helper lying about its
-    // own engine; the client must see the inconsistency, not paper over it.
-    if (ruleEnabled && !rulePresent) {
-      throw const FormatException('Killswitch reports a blocking rule that is absent');
-    }
-    return HelperKillswitchStatus(
-      desired: desired,
-      rulePresent: rulePresent,
-      ruleEnabled: ruleEnabled,
-    );
-  }
-}
-
 final class HelperZapretStatus {
   final bool running;
   final int uptimeMs;
@@ -833,84 +796,6 @@ final class HelperClient {
       }
       throw failure;
     }
-  }
-
-  /// The killswitch status from the Helper. A platform without the WFP
-  /// engine answers 404 "unsupportedPlatform", which the caller treats as
-  /// "no killswitch here" rather than as a failure.
-  Future<HelperKillswitchStatus> killswitchStatus() async {
-    try {
-      final response = await _dio.get<Object?>(
-        '$baseUrl/killswitch',
-        options: _options(ResponseType.json, receiveTimeout: const Duration(seconds: 3)),
-      );
-      return _parseKillswitchResponse(response, operation: 'status');
-    } on HelperException {
-      rethrow;
-    } on DioException catch (error) {
-      throw _mapKillswitchDioException(error, operation: 'status');
-    } catch (error) {
-      throw HelperException(
-        code: 'transportError',
-        message: 'Не удалось получить состояние kill switch через Helper',
-        details: error.toString(),
-      );
-    }
-  }
-
-  /// Ask the Helper to apply a killswitch decision: the persisted user
-  /// choice and the current TUN state. The rule arms only while both are on.
-  Future<HelperKillswitchStatus> setKillswitch({
-    required bool desired,
-    required bool tunActive,
-  }) async {
-    try {
-      final response = await _dio.post<Object?>(
-        '$baseUrl/killswitch',
-        data: {'desired': desired, 'tunActive': tunActive},
-        options: _options(ResponseType.json, receiveTimeout: const Duration(seconds: 5)),
-      );
-      return _parseKillswitchResponse(response, operation: 'apply');
-    } on HelperException {
-      rethrow;
-    } on DioException catch (error) {
-      throw _mapKillswitchDioException(error, operation: 'apply');
-    } catch (error) {
-      throw HelperException(
-        code: 'transportError',
-        message: 'Не удалось переключить kill switch через Helper',
-        details: error.toString(),
-      );
-    }
-  }
-
-  HelperKillswitchStatus _parseKillswitchResponse(
-    Response<Object?> response, {
-    required String operation,
-  }) {
-    final data = _responseMap(response, operation: 'killswitch $operation');
-    try {
-      return HelperKillswitchStatus.fromJson(data);
-    } on FormatException catch (error) {
-      throw HelperException(
-        code: 'invalidResponse',
-        message: 'Helper вернул некорректное состояние kill switch',
-        details: error.message,
-      );
-    }
-  }
-
-  HelperException _mapKillswitchDioException(
-    DioException error, {
-    required String operation,
-  }) {
-    if (error.response?.statusCode == HttpStatus.notFound) {
-      return const HelperException(
-        code: 'unsupportedPlatform',
-        message: 'Kill switch недоступен на этой платформе',
-      );
-    }
-    return _mapDioException(error, operation: 'killswitch $operation');
   }
 
   /// Reads the Helper-owned Zapret process, regardless of which engine the

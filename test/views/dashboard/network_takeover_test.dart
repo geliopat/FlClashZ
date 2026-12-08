@@ -2,18 +2,15 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
-import 'package:fl_clash/providers/killswitch.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/widgets/card.dart';
 import 'package:fl_clash/views/dashboard/widgets/network_takeover.dart';
 import 'package:fl_clash/widgets/widgets.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../helpers/idle_killswitch.dart';
 import '../../helpers/test_app.dart';
 import '../../helpers/test_profiles.dart';
 
@@ -63,10 +60,7 @@ void main() {
 
   setUp(() {
     container = ProviderContainer(
-      overrides: [
-        profilesProvider.overrideWith(TestProfiles.new),
-        killswitchControllerProvider.overrideWith(IdleKillswitch.new),
-      ],
+      overrides: [profilesProvider.overrideWith(TestProfiles.new)],
     );
     globalState.container = container;
     container.read(viewSizeProvider.notifier).value = const Size(400, 800);
@@ -188,54 +182,5 @@ void main() {
 
     await pumpTile(200, TakeoverSwitch.tun);
     expect(find.byType(ShapeBadge), findsNothing);
-  });
-
-  testWidgets('the Windows takeover card stacks a killswitch row', (
-    tester,
-  ) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
-    addTearDown(() => debugDefaultTargetPlatformOverride = null);
-
-    await pumpCard(tester, const NetworkTakeoverCard());
-
-    // System proxy, TUN, and the killswitch.
-    expect(find.byType(DashboardSwitch), findsNWidgets(3));
-    expect(find.text('Kill switch'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('the Windows TUN tile carries the killswitch sub-row', (
-    tester,
-  ) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
-    addTearDown(() => debugDefaultTargetPlatformOverride = null);
-
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const TestApp(
-          child: Scaffold(
-            body: Align(
-              alignment: Alignment.topLeft,
-              child: SizedBox(
-                width: 320,
-                height: 120,
-                child: DashboardDensityScope(
-                  density: DashboardDensity.compact,
-                  scale: 1,
-                  child: NetworkTakeoverTile(TakeoverSwitch.tun),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    // The TUN switch with the killswitch row stacked under it.
-    expect(find.byType(DashboardSwitch), findsNWidgets(2));
-    expect(find.text('Kill switch'), findsOneWidget);
-    expect(tester.takeException(), isNull);
   });
 }

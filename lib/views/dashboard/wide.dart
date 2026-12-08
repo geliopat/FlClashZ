@@ -90,19 +90,9 @@ List<DashboardWidget> wideDashboardWidgetsOf(SupportPlatform platform) => [
     if (card.platforms.contains(platform)) card,
 ];
 
-/// Zapret includes a second strategy row and the Windows TUN tile a
-/// killswitch row; ordinary controls have one row.
-double wideControlRowHeight(
-  WideRow row, {
-  required bool compact,
-  required double scale,
-  bool killswitch = false,
-}) => (row.cards.contains(DashboardWidget.zapret) || killswitch
-    ? 128
-    : compact
-    ? 56
-    : 64) *
-    scale;
+/// Zapret includes a second strategy row; ordinary controls have one row.
+double wideControlRowHeight(WideRow row, {required bool compact, required double scale}) =>
+    (row.cards.contains(DashboardWidget.zapret) ? 128 : compact ? 56 : 64) * scale;
 
 /// Four columns fill the window, the tables taking what the rows above them
 /// leave when they come last. A window too short for the tables, and every two
@@ -156,17 +146,8 @@ class _WideDashboardState extends ConsumerState<WideDashboard> {
       WideRowKind.middle => ((compact ? 152 : 176) + (offers ? 44 : 0)) * scale,
       WideRowKind.bottom => (compact ? 112 : 120) * scale,
     };
-    // The TUN tile only stacks a killswitch row where the WFP rule exists,
-    // so the shared control row grows on Windows only, matching the tile.
-    final windows = Theme.of(context).platform == TargetPlatform.windows;
     double rowHeight(WideRow row) => row.kind == WideRowKind.control
-        ? wideControlRowHeight(
-            row,
-            compact: compact,
-            scale: scale,
-            killswitch:
-                row.cards.contains(DashboardWidget.networkTakeover) && windows,
-          )
+        ? wideControlRowHeight(row, compact: compact, scale: scale)
         : heightOf(row.kind);
     final tablesHeight = connectionsTableMinHeight(density, scale);
     final rows = wideRowsOf(cards, columns);
