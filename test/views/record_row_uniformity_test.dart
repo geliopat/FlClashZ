@@ -40,20 +40,33 @@ void main() {
 
     // search is the app bar lead on both pages, so the row itself starts with
     // the re-read control, then the clear, then the log folder, and the page
-    // specific copy control last: exactly the order the user listed, identical
-    // on both pages.
-    const shared = ['refresh', 'clearAll', 'openExternal', 'copy'];
-    for (final entry in {journal: logsRow, zapret: zapretRow}.entries) {
-      expect(
-        rowGlyphs(entry.value),
-        equals(shared),
-        reason: '${entry.key} does not declare $shared in that order',
-      );
-    }
+    // specific copy control last: exactly the order the user listed. The
+    // journal page declares the one clear button once; the Zapret page declares
+    // it twice — once behind the live-tab guard, which clears the displayed log
+    // on tab 0, and once in the else branch, which clears the journal or the
+    // crash history on the other tabs after a destructive confirmation — so
+    // exactly one clear control is on screen at a time on both pages.
+    const journalGlyphs = ['refresh', 'clearAll', 'openExternal', 'copy'];
+    const zapretGlyphs = [
+      'refresh',
+      'clearAll',
+      'clearAll',
+      'openExternal',
+      'copy',
+    ];
+    expect(
+      rowGlyphs(logsRow),
+      equals(journalGlyphs),
+      reason: '$journal does not declare $journalGlyphs in that order',
+    );
+    expect(
+      rowGlyphs(zapretRow),
+      equals(zapretGlyphs),
+      reason: '$zapret does not declare $zapretGlyphs in that order',
+    );
 
-    // The Zapret clear still belongs to the live tab only: it is declared behind
-    // the same tab guard it had before the reorder, so the journal tab gains no
-    // destructive control it could not honestly perform.
+    // The Zapret clear behind the live-tab guard comes first, so the tab 0
+    // control keeps the position the reorder settled.
     final guard = zapretRow.indexOf('if (_tab == 0)');
     expect(
       guard,

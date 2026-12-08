@@ -38,7 +38,10 @@ void main() {
           .ancestor(of: find.text('Content'), matching: find.byType(Material))
           .first,
     );
-    expect(material.color, Colors.red);
+    // CardSheet normalises the background through `withValues`, so the painted
+    // fill is the given colour's plain value rather than the MaterialColor
+    // instance; the guarantee is the colour itself.
+    expect(material.color, Colors.red.withValues(alpha: 1));
     expect(controller.duration, const Duration(milliseconds: 300));
     expect(controller.reverseDuration, const Duration(milliseconds: 200));
   });

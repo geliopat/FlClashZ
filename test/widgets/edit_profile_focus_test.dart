@@ -140,7 +140,11 @@ void main() {
     tester,
   ) async {
     await pumpEditProfile(tester);
-    expect(find.byType(ListSectionGap), findsNWidgets(2));
+    // Identity fields, auto-update (URL profiles only), the profile file and
+    // the Mihomo fields this profile owns: every pair of sections is
+    // separated, the third gap belonging to the Mihomo section the field
+    // relocation added to this page.
+    expect(find.byType(ListSectionGap), findsNWidgets(3));
   });
 
   testWidgets('tabbing into the edit page reaches the form past its bar', (

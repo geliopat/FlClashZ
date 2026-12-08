@@ -610,7 +610,9 @@ void main() {
     expect(find.byTooltip('Update'), findsOneWidget);
     for (final (title, value) in [
       ('Proxy group', '1'),
-      ('Proxies', '7'),
+      // The proxies tile is labelled through the `proxies` catalog key, which
+      // the whole-app rename turned into "Servers".
+      ('Servers', '7'),
       ('Rules', '3'),
     ]) {
       expect(
@@ -647,7 +649,7 @@ void main() {
     expect(find.text('External resources'), findsNothing);
     expect(find.text('Extend mode'), findsNothing);
     expect(find.byTooltip('Runtime config'), findsNothing);
-    expect(find.text('Proxies'), findsOneWidget);
+    expect(find.text('Servers'), findsOneWidget);
   });
 
   testWidgets('tapping a custom profile edits it in a sheet, built as it '

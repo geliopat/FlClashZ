@@ -1,5 +1,6 @@
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/models/managed_settings.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -414,9 +415,18 @@ class ZapretResultsView extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.all(4),
               child: CardSurface(
+                // A result card is a card: its fill follows the card material
+                // setting like every other card, sampled through the card pane
+                // instead of a pane of its own. The ranked card keeps the
+                // selection tint, and with no material the fill stays the plain
+                // layer colour of the approved Stable 1.2.1 rollback.
                 color: ranks.containsKey(trial.id)
                     ? context.colorScheme.primaryContainer
-                    : context.raisedSurfaceLevel.colorOf(context.colorScheme),
+                    : governedFill(
+                        context,
+                        context.raisedSurfaceLevel.colorOf(context.colorScheme),
+                        surface: AppearanceSurface.card,
+                      ),
                 radius: AppRadius.xl,
                 child: Padding(
                   padding: const EdgeInsets.all(12),
