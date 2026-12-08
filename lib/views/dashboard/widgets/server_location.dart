@@ -395,17 +395,18 @@ class _CompactGroupRow extends ConsumerWidget {
     final resolved = connected && (fixed || balancer);
     // The flag follows the exit address this row already resolves for its IP
     // line, with the precedence the sibling cards use: the looked-up country
-    // first, the name's flag when the lookup has no answer. Scoped to a fixed
-    // pick - a load balancer has no permanent exit to show a country for (the
-    // card's own comment above) - and gated on [showIp], the same condition
-    // that paints the IP line, so a hidden IP or a stopped core never paints a
-    // country out of a cached lookup. The probe read stays unconditional to
-    // keep the subscription set stable across rebuilds; an unwatched or empty
-    // target reads back an empty entry, and the name flag then carries the row.
+    // first, the name's flag when the lookup has no answer. Both a fixed pick
+    // and a load balancer get one: the balancer's probe key is its own name,
+    // so the lookup answers with whichever member the balancer routes through
+    // right now. Gated on [showIp], the same condition that paints the IP
+    // line, so a hidden IP or a stopped core never paints a country out of a
+    // cached lookup. The probe read stays unconditional to keep the
+    // subscription set stable across rebuilds; an unwatched or empty target
+    // reads back an empty entry, and the name flag then carries the row.
     final exitIp = ref.watch(
       outboundIpProbeProvider.select((s) => s.entryOf(name).value),
     );
-    final flag = fixed
+    final flag = resolved
         ? (exitCountryCode(showIp ? exitIp : null) ??
             serverFlagCode(group, name, leaf))
         : null;
@@ -436,7 +437,7 @@ class _CompactGroupRow extends ConsumerWidget {
                       EmojiText(!resolved ? '—' : balancer ? name : name.withoutLeadingFlag,
                         maxLines: 2, overflow: TextOverflow.ellipsis,
                         style: DashboardText.label(context)),
-                      if (showIp && fixed) _CompactGroupIp(target: name),
+                      if (showIp && resolved) _CompactGroupIp(target: name),
                     ])),
                 ]),
               ),

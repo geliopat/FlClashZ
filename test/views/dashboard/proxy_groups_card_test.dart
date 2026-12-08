@@ -53,6 +53,10 @@ class _CompactIps extends OutboundIpProbe {
   RoutedProbeState<String, IpInfo> build() => const RoutedProbeState({
     'Node': ProbeEntry(phase: ProbePhase.fresh,
       value: IpInfo(ip: '203.0.113.9', countryCode: 'GB')),
+    // A balancer's probe key is its own group name; the answer stands in for
+    // whichever member the balancer currently routes through.
+    'Pool': ProbeEntry(phase: ProbePhase.fresh,
+      value: IpInfo(ip: '198.51.100.7', countryCode: 'DE')),
   });
 
   @override
@@ -201,7 +205,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('compact group flag takes the exit IP country first, the name second, and none for a balancer', (tester) async {
+  testWidgets('compact group flag takes the exit IP country first, the name second, and answers balancers too', (tester) async {
     // A live, visible, unhidden row is what lets the looked-up country paint;
     // runTimeProvider drives isStartProvider, the card's `running` gate.
     container.listen(runTimeProvider, (_, _) {});
@@ -229,7 +233,8 @@ void main() {
         testUrl: _testUrl,
         all: [Proxy(name: 'Lonely', type: 'ss', serverDescription: '🇫🇷 Paris')],
       ),
-      // A balancer has no fixed leaf, so it shows no country at all.
+      // A balancer probes under its own group name, so the lookup answers
+      // with the exit country of whichever member it routes through now.
       const Group(name: 'Pool', type: GroupType.LoadBalance,
         hidden: false, now: 'Never a fixed leaf', testUrl: _testUrl,
         all: [Proxy(name: 'Never a fixed leaf', type: 'ss')]),
@@ -238,14 +243,17 @@ void main() {
       card: const CompactServerGroupsCard());
 
     final flags = tester.widgetList<CountryFlag>(find.byType(CountryFlag)).toList();
-    // Only the two fixed groups carry a flag; the balancer falls back to a globe.
-    expect(flags, hasLength(2));
+    // All three rows carry a flag now: the two fixed groups and the balancer,
+    // whose probe key is its own group name.
+    expect(flags, hasLength(3));
     final countries = flags.map((flag) => flag.countryCode).toSet();
     // The looked-up country wins over the name's flag...
     expect(countries, contains('GB'));
     expect(countries, isNot(contains('JP')));
     // ...and the name's flag carries the row when the lookup has no answer.
     expect(countries, contains('FR'));
+    // The balancer answers with the exit IP country of its current member.
+    expect(countries, contains('DE'));
     expect(tester.takeException(), isNull);
   });
 
