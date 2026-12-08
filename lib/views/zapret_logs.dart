@@ -215,7 +215,12 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
     if (!mounted || _readingArchive) return;
     _readingArchive = true;
     final future = _loadArchive();
-    setState(() => _archive = future);
+    // The arrow form would hand setState a Future as its callback's return
+    // value, which Flutter rejects with "setState() callback argument
+    // returned a Future"; a block body returns void.
+    setState(() {
+      _archive = future;
+    });
     // Observe the original future even if the user leaves the page before
     // FutureBuilder subscribes. Keep its error available for the UI.
     unawaited(future.then<void>((_) {}, onError: (Object _, StackTrace _) {})
