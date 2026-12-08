@@ -163,7 +163,6 @@ jobs:
           Сборка для ручной проверки Windows. Не является Stable-релизом.
 
           - Новое ядро z.7 вместо Z6 из Stable 1.2.1: движок собран из mihomo fa3e0d51, опубликован как core flclashz-core-v1.19.34-z.7.
-          - Killswitch: переключатель в захвате сети; TUN-only блокировка через Helper — WFP-правило, согласуется при старте службы и включается только пока поднят TUN.
           - Переработка карточек прокси: три композиции и три плотности; галочка убрана всюду, скорость остаётся на строке имени обычной карточки, подсказки только по наведению.
           - DNS-ключ fake-ip-disable-mapping из движка z.7 — в модели DNS, редакторе и всех семи локалях.
           - Flowseal 2: переход с 2.0.0-rc2 на 2.0.0 final; два YouTube WS-профиля убраны вместе с upstream-архивом 2.0.0 (решение принято 2026-12-07).
@@ -175,7 +174,6 @@ jobs:
 
           What this build carries in addition to the previous Dev build:
           - The engine is the published z.7 core, built from mihomo fa3e0d51, replacing the unchanged Z6 this client carried since Stable 1.2.1.
-          - A client killswitch: a Helper-backed toggle in the network takeover that reads the live rule state and re-reports every TUN transition, enforced as a TUN-only WFP block rule reconciled at service start and armed only while TUN is up.
           - The proxy cards are reworked into three compositions and three densities; the check mark is gone everywhere, speed stays on the normal card's name row only, and tooltips are hover-only so they stop winning the gesture arena against the card's long-press menu.
           - The DNS model, the editor and all seven locales name the fake-ip-disable-mapping key the z.7 engine added.
           - Flowseal 2 moves from 2.0.0-rc2 to the 2.0.0 final; the two YouTube WebSocket profiles the 2.0.0 archive dropped are gone from the Helper catalog.
