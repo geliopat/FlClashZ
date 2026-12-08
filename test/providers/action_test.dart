@@ -146,6 +146,11 @@ void main() {
         original,
       );
 
+      // The caller stores the edit first, as the editing UI does: an update
+      // downloads from the latest stored profile, so a failed download must
+      // leave the stored edit in place rather than roll it back.
+      container.read(profilesProvider.notifier).put(edited);
+
       await expectLater(
         container.read(profilesActionProvider.notifier).updateProfile(edited),
         throwsA(anything),
@@ -181,6 +186,10 @@ void main() {
 
         final stale = held.action.updateProfile(held.profile);
         await held.fetch.started.future;
+        // Requesting a new source stores it first, as the editing UI does:
+        // the update downloads from the latest stored profile, so the held
+        // old-source download is superseded instead of racing a second read.
+        held.container.read(profilesProvider.notifier).put(next);
         await held.action.updateProfile(next);
         expect(held.setupAction.applyCount, 1);
 
