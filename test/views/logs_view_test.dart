@@ -301,8 +301,9 @@ void main() {
       'SHORT tabBottom=${tab.bottom} barBottom=${bar.bottom} firstTop=$firstTop',
     );
 
-    // Three rows fit the body, so the band of about 786px measured in the probe
-    // run must be gone: the list starts under the bar with only the shared gap.
+    // Three rows fit the body, so the band of about 786 physical pixels measured
+    // in the probe run must be gone: the list starts under the bar with only the
+    // shared gap.
     expect(firstTop - bar.bottom, lessThanOrEqualTo(24));
     expect(tester.takeException(), isNull);
   });

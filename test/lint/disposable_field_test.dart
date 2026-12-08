@@ -41,6 +41,27 @@ final _lateDeclaration = RegExp(
   r'(?:<[\w<>,\s?]*>)?\??\s+(_?[A-Za-z]\w*)\s*;',
 );
 
+/// Whether the field is released in this file: either a plain
+/// `field.dispose()`/`field.close()` call, or a cascade whose receiver is the
+/// field and whose statement — up to the next `;` — disposes or closes it,
+/// as in `field ..removeListener(..) ..dispose();`.
+bool _isReleased(String source, String field) {
+  if (source.contains('$field.dispose()') || source.contains('$field.close()')) {
+    return true;
+  }
+  final escaped = RegExp.escape(field);
+  for (final match in RegExp('$escaped\\s*\\.\\.').allMatches(source)) {
+    final end = source.indexOf(';', match.start);
+    final statement = end < 0
+        ? source.substring(match.start)
+        : source.substring(match.start, end);
+    if (statement.contains('dispose()') || statement.contains('close()')) {
+      return true;
+    }
+  }
+  return false;
+}
+
 bool _isGenerated(String path) {
   return path.contains('/generated/') ||
       path.endsWith('.g.dart') ||
@@ -75,10 +96,7 @@ void main() {
         if (_allowed.contains('$relative#$field')) {
           continue;
         }
-        final released =
-            source.contains('$field.dispose()') ||
-            source.contains('$field.close()');
-        if (!released) {
+        if (!_isReleased(source, field)) {
           offenders.add('$relative:${i + 1} $field ($type)');
         }
       }

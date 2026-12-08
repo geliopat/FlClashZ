@@ -19,6 +19,9 @@ const _allowed = {
   'lib/ui/sidebar.dart',
   // Horizontal title tabs must not drag the vertical sheet.
   'lib/ui/title_tabs.dart',
+  // A horizontal segmented control scrolls its own overflow, and a horizontal
+  // drag on it must not drag the vertical sheet either, as with the title tabs.
+  'lib/ui/segmented_control.dart',
 };
 
 int _lineOf(String source, int offset) =>

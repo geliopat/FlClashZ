@@ -34,8 +34,8 @@ const _labels = [
   'Tools',
 ];
 
-// The row pitch the pane measures: ink at 66-90, 110-134, so a 40 px box on a
-// 44 px pitch. 19 px from the ink centre is still inside that row.
+// The row pitch the pane measures: ink at 66-90, 110-134, so a 40-pixel box on
+// a 44-pixel pitch. 19 pixels from the ink centre is still inside that row.
 const _insideRow = 19.0;
 const _gapOfRow = 23.0;
 
@@ -143,8 +143,8 @@ void main() {
           }
         }
 
-        // The 4 px pitch between two boxes is recorded, not asserted: whether
-        // it answers at all belongs to the shape of the complaint.
+        // The 4-pixel pitch between two boxes is recorded, not asserted:
+        // whether it answers at all belongs to the shape of the complaint.
         final first = tester.getRect(_row(painted[0].glyph));
         for (final dy in [-_gapOfRow, _gapOfRow]) {
           selected = -1;
