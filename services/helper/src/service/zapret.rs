@@ -622,11 +622,33 @@ impl StrategyBuilder {
             ));
         }
 
+        // `service.bat load_youtube_ws` expands the two YouTube WebSocket
+        // variables. Helper never manages the `utils\youtube_ws.enabled`
+        // flag file, so the upstream default applies: mode ws-disorder.
+        // The Lua paths use this tree's `lua/` convention (the engine's cwd
+        // is the asset root; upstream spells them `..\lua\` from bin\).
+        let youtube_ws_options = concat!(
+            "--wf-tcp-empty=1 --ipcache-hostname=1 ",
+            "--lua-init=@lua/wssize-compensate.lua ",
+            "--lua-init=@lua/wssize-retry.lua",
+        );
+        let youtube_ws_profile = concat!(
+            "--name=GooglevideoWS --filter-tcp=443 ",
+            "--hostlist-domains=googlevideo.com --payload=all --in-range=-s1 ",
+            "--lua-desync=wssize_first_retry --lua-desync=wssize_compensate ",
+            "--in-range=x --lua-desync=wssize:wsize=1:scale=1 ",
+            "--payload=tls_client_hello ",
+            // The ws-disorder mode action, inlined where upstream expands
+            // %YoutubeWSActions% into the profile.
+            "--lua-desync=multidisorder:pos=1,midsld-1:ip_id=zero --new",
+        );
         for (variable, value) in [
             ("%LUA%", "lua/"),
             ("%LISTS%", "lists/"),
             ("%GameFilterTCP%", "1024-65535"),
             ("%GameFilterUDP%", "1024-65535"),
+            ("%YoutubeWSOptions%", youtube_ws_options),
+            ("%YoutubeWSProfile%", youtube_ws_profile),
         ] {
             command = command.replace(variable, value);
         }
@@ -1240,6 +1262,37 @@ start "zapret" /min "%BIN%winws2.exe" --wf-tcp-out=80,443 ^
     fn flowseal2_parser_rejects_profiles_without_winws2() {
         let profile = r#"start "zapret" /min "%BIN%winws.exe" --wf-tcp=80"#;
         assert!(StrategyBuilder::parse_flowseal2_batch_args(profile, TunnelMode::Full).is_err());
+    }
+
+    #[test]
+    fn flowseal2_expands_youtube_ws_variables_to_the_upstream_default() {
+        // Every shipped Flowseal 2 profile calls `service.bat load_youtube_ws`
+        // and interpolates %YoutubeWSOptions% / %YoutubeWSProfile%; without an
+        // expansion the parser used to reject all of them. Pin the upstream
+        // default (ws-disorder, no utils\youtube_ws.enabled flag) here.
+        let profile = r#"
+start "zapret" /min "%BIN%winws2.exe" --wf-tcp-out=443,%GameFilterTCP% %YoutubeWSOptions% ^
+--blob=zero4:0x00000000 ^
+--name="Discord Voice" ^
+--filter-udp=443 ^
+%YoutubeWSProfile% ^
+--new
+"#;
+        let args = StrategyBuilder::parse_flowseal2_batch_args(profile, TunnelMode::Full).unwrap();
+        assert!(args
+            .iter()
+            .any(|arg| arg == "--lua-init=@lua/wssize-compensate.lua"));
+        assert!(args
+            .iter()
+            .any(|arg| arg == "--lua-init=@lua/wssize-retry.lua"));
+        assert!(args.iter().any(|arg| arg == "--name=GooglevideoWS"));
+        assert!(args
+            .iter()
+            .any(|arg| arg == "--lua-desync=wssize:wsize=1:scale=1"));
+        assert!(args
+            .iter()
+            .any(|arg| { arg == "--lua-desync=multidisorder:pos=1,midsld-1:ip_id=zero" }));
+        assert!(args.iter().all(|arg| !arg.contains('%')));
     }
 
     #[test]
