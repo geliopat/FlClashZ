@@ -291,8 +291,24 @@ void main() {
     // Settle the rows' staggered entrance before the summaries are read.
     await tester.pumpAndSettle();
 
-    expect(find.text(currentAppLocalizations.itemsCount(2)), findsOneWidget);
-    expect(find.text(currentAppLocalizations.none), findsOneWidget);
+    // The hosts record editor shares this page, so the list summaries are
+    // scoped to the DNS override list instead of counted page-wide; the hosts
+    // row's own empty-state text must not leak into these assertions.
+    final dnsList = find.byType(AnimatedEntries);
+    expect(
+      find.descendant(
+        of: dnsList,
+        matching: find.text(currentAppLocalizations.itemsCount(2)),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: dnsList,
+        matching: find.text(currentAppLocalizations.none),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('empty optional listen is preserved but required DNS servers are not cleared', (

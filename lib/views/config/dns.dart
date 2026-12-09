@@ -6,6 +6,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/pages/editor.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/views/config/additional_mihomo_settings.dart';
+import 'package:fl_clash/views/config/general.dart';
 import 'package:fl_clash/views/config/override.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/foundation.dart' show mapEquals;
@@ -122,13 +123,15 @@ ProfileOverrides _setProfileDns(ProfileOverrides overrides, _DnsState state) =>
 String _patchDnsDescription(AppLocalizations l) => l.dnsOverrideDesc;
 
 /// The core fields the DNS model does not describe still need a home on the
-/// page that owns their subject. They exist only where the app owns a Mihomo
-/// core, so elsewhere the page keeps its plain empty state.
-List<Widget> _dnsCoreFields() => system.isWindows
-    ? const [
-        AdditionalMihomoSection(destination: AdditionalMihomoDestination.dns),
-      ]
-    : const [];
+/// page that owns their subject. The hosts record editor belongs here because
+/// hosts resolution is a DNS concern and the page already owns the hosts
+/// toggles; the advanced Hosts hub stays under General settings. The Mihomo
+/// additional-parameter section exists only where the app owns a Mihomo core.
+List<Widget> _dnsCoreFields() => [
+  const HostsItem(),
+  if (system.isWindows)
+    const AdditionalMihomoSection(destination: AdditionalMihomoDestination.dns),
+];
 
 class DnsView extends OverrideView<DnsOverrideKey, Dns> {
   /// The keys written over the DNS of every subscription and file profile.
