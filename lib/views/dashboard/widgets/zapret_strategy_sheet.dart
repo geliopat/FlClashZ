@@ -2,11 +2,14 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/managed_settings.dart';
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/core/desktop/helper_client.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'zapret_custom_profile_editor.dart';
 
 Future<void> showZapretStrategiesSheet(BuildContext context) {
   return showSheet<void>(
@@ -25,7 +28,7 @@ class _ZapretStrategySheet extends ConsumerWidget {
     final families = {
       'Flowseal 2': state.strategies.where((s) => s.category == 'flowseal2'),
       'Дополнительные Lua': state.strategies.where(
-        (s) => s.engine == 'winws2' && s.category != 'flowseal2' && !s.id.startsWith('kinlay0-'),
+        (s) => s.engine == 'winws2' && s.category == 'zapret2' && !s.id.startsWith('kinlay0-'),
       ),
       'kinlay0': state.strategies.where((s) => s.id.startsWith('kinlay0-')),
     };
@@ -100,8 +103,115 @@ class _ZapretStrategySheet extends ConsumerWidget {
                 ],
               ),
             ],
+          const ListSectionGap(),
+          generateSection(
+            title: AppLocalizations.of(context).forkCustomProfiles,
+            footer: AppLocalizations.of(context).forkCustomProfilesHint,
+            items: [
+              ListItem(
+                leading: const GlyphIcon(AppGlyphs.add),
+                title: Text(AppLocalizations.of(context).forkAddCustomProfile),
+                onTap: state.busy
+                    ? null
+                    : () async {
+                        final saved = await showZapretCustomProfileEditor(context);
+                        if (saved == null || !context.mounted) return;
+                        try {
+                          await controller.loadStrategies();
+                          await controller.selectStrategy(saved.id);
+                        } catch (error) {
+                          if (context.mounted) dialogs.showNotifier(error.toString(), level: MessageLevel.error);
+                        }
+                      },
+              ),
+              for (final strategy
+                  in state.strategies.where((s) => s.category == 'custom'))
+                ListItem(
+                  leading: const GlyphIcon(AppGlyphs.sliders),
+                  title: Text(strategy.name),
+                  subtitle: Text(
+                    strategy.description.isEmpty ? strategy.id : strategy.description,
+                  ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (strategy.id == state.activeStrategyId)
+                        GlyphIcon(AppGlyphs.playCircle,
+                            color: context.colorScheme.success)
+                      else if (strategy.id == state.selectedStrategyId)
+                        GlyphIcon(AppGlyphs.checkCircle,
+                            color: context.colorScheme.primary),
+                      const SizedBox(width: 10),
+                      GestureDetector(
+                        onTap: state.busy
+                            ? null
+                            : () async {
+                                final edited =
+                                    await showZapretCustomProfileEditor(
+                                  context,
+                                  existing: HelperZapretCustomProfile(
+                                    id: strategy.id,
+                                    name: strategy.name,
+                                    description: strategy.description,
+                                    file: strategy.filename,
+                                  ),
+                                );
+                                if (edited == null) return;
+                                try {
+                                  await controller.loadStrategies();
+                                } catch (error) {
+                                  if (context.mounted) dialogs.showNotifier(error.toString(), level: MessageLevel.error);
+                                }
+                              },
+                        child: const GlyphIcon(AppGlyphs.edit),
+                      ),
+                      const SizedBox(width: 10),
+                      GestureDetector(
+                        onTap: state.busy
+                            ? null
+                            : () => _deleteCustomProfile(context, ref, strategy.id),
+                        child: GlyphIcon(AppGlyphs.delete,
+                            color: context.colorScheme.error),
+                      ),
+                    ],
+                  ),
+                  onTap: state.busy ? null : () async {
+                    try {
+                      await controller.selectStrategy(strategy.id);
+                    } catch (error) {
+                      if (context.mounted) dialogs.showNotifier(error.toString(), level: MessageLevel.error);
+                    }
+                  },
+                ),
+            ],
+          ),
         ],
       ),
     );
+  }
+}
+
+Future<void> _deleteCustomProfile(
+  BuildContext context,
+  WidgetRef ref,
+  String id,
+) async {
+  final l = AppLocalizations.of(context);
+  final confirmed = await dialogs.showMessage(
+    title: l.forkDeleteCustomProfile,
+    message: TextSpan(text: l.forkDeleteCustomProfileConfirm),
+    destructive: true,
+    confirmText: l.delete,
+  );
+  if (confirmed != true || !context.mounted) return;
+  try {
+    await helperClient.deleteZapretCustomProfile(id);
+    if (context.mounted) {
+      await ref.read(zapretControllerProvider.notifier).loadStrategies();
+    }
+  } catch (error) {
+    if (context.mounted) {
+      dialogs.showNotifier(error.toString(), level: MessageLevel.error);
+    }
   }
 }

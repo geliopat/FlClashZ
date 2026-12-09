@@ -12205,6 +12205,136 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Custom profiles`
+  String get forkCustomProfiles {
+    return Intl.message(
+      'Custom profiles',
+      name: 'forkCustomProfiles',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add profile`
+  String get forkAddCustomProfile {
+    return Intl.message(
+      'Add profile',
+      name: 'forkAddCustomProfile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Edit profile`
+  String get forkEditCustomProfile {
+    return Intl.message(
+      'Edit profile',
+      name: 'forkEditCustomProfile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delete profile`
+  String get forkDeleteCustomProfile {
+    return Intl.message(
+      'Delete profile',
+      name: 'forkDeleteCustomProfile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delete this custom profile? The engine stops using it after the next restart.`
+  String get forkDeleteCustomProfileConfirm {
+    return Intl.message(
+      'Delete this custom profile? The engine stops using it after the next restart.',
+      name: 'forkDeleteCustomProfileConfirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Name`
+  String get forkCustomProfileName {
+    return Intl.message(
+      'Name',
+      name: 'forkCustomProfileName',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Description (optional)`
+  String get forkCustomProfileDescription {
+    return Intl.message(
+      'Description (optional)',
+      name: 'forkCustomProfileDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Command`
+  String get forkCustomProfileBat {
+    return Intl.message(
+      'Command',
+      name: 'forkCustomProfileBat',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Paste the winws2 command line from a Flowseal-style .bat file, or import one. It is parsed as data and never run as a script.`
+  String get forkCustomProfileBatHint {
+    return Intl.message(
+      'Paste the winws2 command line from a Flowseal-style .bat file, or import one. It is parsed as data and never run as a script.',
+      name: 'forkCustomProfileBatHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The file exceeds the 64 KiB limit.`
+  String get forkCustomProfileBatTooLarge {
+    return Intl.message(
+      'The file exceeds the 64 KiB limit.',
+      name: 'forkCustomProfileBatTooLarge',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The name and the command are required.`
+  String get forkCustomProfileIncomplete {
+    return Intl.message(
+      'The name and the command are required.',
+      name: 'forkCustomProfileIncomplete',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Profiles follow the Flowseal .bat format: the winws2 command line is parsed, %BIN%, %LISTS% and the game-filter variables are expanded, and the result passes the same safety checks as the built-in catalog.`
+  String get forkCustomProfilesHint {
+    return Intl.message(
+      'Profiles follow the Flowseal .bat format: the winws2 command line is parsed, %BIN%, %LISTS% and the game-filter variables are expanded, and the result passes the same safety checks as the built-in catalog.',
+      name: 'forkCustomProfilesHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Import .bat`
+  String get forkImportBat {
+    return Intl.message(
+      'Import .bat',
+      name: 'forkImportBat',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

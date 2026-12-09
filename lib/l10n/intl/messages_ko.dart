@@ -717,6 +717,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage("강조 색 강도"),
     "forkActiveStrategy": MessageLookupByLibrary.simpleMessage("활성 전략"),
     "forkAdBlock": MessageLookupByLibrary.simpleMessage("광고 차단"),
+    "forkAddCustomProfile": MessageLookupByLibrary.simpleMessage("프로필 추가"),
     "forkAdditional": MessageLookupByLibrary.simpleMessage("추가"),
     "forkAdditionalCoreSettings": MessageLookupByLibrary.simpleMessage(
       "추가 코어 매개변수",
@@ -860,6 +861,24 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkCustomHttpsSources": MessageLookupByLibrary.simpleMessage(
       "사용자 지정 HTTPS 소스",
     ),
+    "forkCustomProfileBat": MessageLookupByLibrary.simpleMessage("명령어"),
+    "forkCustomProfileBatHint": MessageLookupByLibrary.simpleMessage(
+      "Flowseal 형식의 .bat 파일에서 winws2 명령줄을 붙여넣거나 파일을 가져옵니다. 데이터로 파싱되며 스크립트로 실행되지 않습니다.",
+    ),
+    "forkCustomProfileBatTooLarge": MessageLookupByLibrary.simpleMessage(
+      "파일이 64KiB 제한을 초과합니다.",
+    ),
+    "forkCustomProfileDescription": MessageLookupByLibrary.simpleMessage(
+      "설명(선택 사항)",
+    ),
+    "forkCustomProfileIncomplete": MessageLookupByLibrary.simpleMessage(
+      "이름과 명령어는 필수입니다.",
+    ),
+    "forkCustomProfileName": MessageLookupByLibrary.simpleMessage("이름"),
+    "forkCustomProfiles": MessageLookupByLibrary.simpleMessage("사용자 정의 프로필"),
+    "forkCustomProfilesHint": MessageLookupByLibrary.simpleMessage(
+      "프로필은 Flowseal .bat 형식을 따릅니다: winws2 명령줄이 파싱되고 %BIN%, %LISTS%, game-filter 변수가 확장되며, 결과가 내장 카탈로그와 동일한 보안 검사를 통과합니다.",
+    ),
     "forkCustomSourceValidation": MessageLookupByLibrary.simpleMessage(
       "고유한 이름과 자격 증명 없는 HTTPS URL이 필요합니다",
     ),
@@ -867,6 +886,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkDailyOff": MessageLookupByLibrary.simpleMessage("매일, 기본적으로 비활성화"),
     "forkDebug": MessageLookupByLibrary.simpleMessage("디버그"),
     "forkDegraded": MessageLookupByLibrary.simpleMessage("제한됨 / 높은 지연"),
+    "forkDeleteCustomProfile": MessageLookupByLibrary.simpleMessage("프로필 삭제"),
+    "forkDeleteCustomProfileConfirm": MessageLookupByLibrary.simpleMessage(
+      "이 사용자 정의 프로필을 삭제할까요? 엔진은 다음 재시작 후 더 이상 사용하지 않습니다.",
+    ),
     "forkDiagnostics": MessageLookupByLibrary.simpleMessage("상태"),
     "forkDialerIp4pConvert": MessageLookupByLibrary.simpleMessage("IP4P 주소 변환"),
     "forkDialerIp4pConvertDesc": MessageLookupByLibrary.simpleMessage(
@@ -886,6 +909,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "실행 중인 서비스에서 드라이버를 찾을 수 없음",
     ),
     "forkDriverOwnership": m30,
+    "forkEditCustomProfile": MessageLookupByLibrary.simpleMessage("프로필 편집"),
     "forkEditList": MessageLookupByLibrary.simpleMessage("목록 편집"),
     "forkEffectOpaque": MessageLookupByLibrary.simpleMessage("불투명"),
     "forkEffectUnavailableOpaque": MessageLookupByLibrary.simpleMessage(
@@ -991,6 +1015,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkHttpsLatency": MessageLookupByLibrary.simpleMessage("네트워크 지연 · HTTPS"),
     "forkHttpsOnly": MessageLookupByLibrary.simpleMessage("HTTPS 소스만 허용됩니다"),
+    "forkImportBat": MessageLookupByLibrary.simpleMessage(".bat 가져오기"),
     "forkInboundTfo": MessageLookupByLibrary.simpleMessage("TCP Fast Open"),
     "forkInboundTfoDesc": MessageLookupByLibrary.simpleMessage(
       "인바운드 연결용 TCP Fast Open",

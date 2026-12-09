@@ -1406,5 +1406,18 @@
   "forkQuicToTcp": "Force TCP instead of QUIC",
   "forkQuicToTcpHint": "Drops QUIC (UDP/443) so clients fall back to TCP. Applies to the zapret2 Lua presets; a running engine restarts immediately.",
   "forkAutoHostlist": "Auto-hostlist learning",
-  "forkAutoHostlistHint": "Domains the engine detects as blocked are learned into list-auto.txt and get instant desync afterwards. Deleting a learned domain pins it into the user exclusions, so it is never learned again."
+  "forkAutoHostlistHint": "Domains the engine detects as blocked are learned into list-auto.txt and get instant desync afterwards. Deleting a learned domain pins it into the user exclusions, so it is never learned again.",
+  "forkCustomProfiles": "Custom profiles",
+  "forkAddCustomProfile": "Add profile",
+  "forkEditCustomProfile": "Edit profile",
+  "forkDeleteCustomProfile": "Delete profile",
+  "forkDeleteCustomProfileConfirm": "Delete this custom profile? The engine stops using it after the next restart.",
+  "forkCustomProfileName": "Name",
+  "forkCustomProfileDescription": "Description (optional)",
+  "forkCustomProfileBat": "Command",
+  "forkCustomProfileBatHint": "Paste the winws2 command line from a Flowseal-style .bat file, or import one. It is parsed as data and never run as a script.",
+  "forkCustomProfileBatTooLarge": "The file exceeds the 64 KiB limit.",
+  "forkCustomProfileIncomplete": "The name and the command are required.",
+  "forkCustomProfilesHint": "Profiles follow the Flowseal .bat format: the winws2 command line is parsed, %BIN%, %LISTS% and the game-filter variables are expanded, and the result passes the same safety checks as the built-in catalog.",
+  "forkImportBat": "Import .bat"
 }

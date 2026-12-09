@@ -1406,5 +1406,18 @@
   "forkQuicToTcp": "强制使用 TCP 而非 QUIC",
   "forkQuicToTcpHint": "丢弃 QUIC（UDP/443）数据包，让客户端回退到 TCP。适用于 zapret2 Lua 预设；正在运行的引擎会立即重启。",
   "forkAutoHostlist": "自动主机列表学习",
-  "forkAutoHostlistHint": "引擎检测到被封锁的域名会被学习进 list-auto.txt，随后立即获得 desync 处理。删除已学习的域名会将其固定到用户排除列表，此后不再学习。"
+  "forkAutoHostlistHint": "引擎检测到被封锁的域名会被学习进 list-auto.txt，随后立即获得 desync 处理。删除已学习的域名会将其固定到用户排除列表，此后不再学习。",
+  "forkCustomProfiles": "自定义配置",
+  "forkAddCustomProfile": "添加配置",
+  "forkEditCustomProfile": "编辑配置",
+  "forkDeleteCustomProfile": "删除配置",
+  "forkDeleteCustomProfileConfirm": "删除此自定义配置？引擎将在下次重启后停止使用它。",
+  "forkCustomProfileName": "名称",
+  "forkCustomProfileDescription": "描述（可选）",
+  "forkCustomProfileBat": "命令",
+  "forkCustomProfileBatHint": "粘贴 Flowseal 格式 .bat 文件中的 winws2 命令行，或直接导入文件。它会被解析为数据，绝不会作为脚本执行。",
+  "forkCustomProfileBatTooLarge": "文件超过 64 KiB 限制。",
+  "forkCustomProfileIncomplete": "名称和命令为必填项。",
+  "forkCustomProfilesHint": "配置遵循 Flowseal .bat 格式：winws2 命令行会被解析，%BIN%、%LISTS% 和 game-filter 变量会被展开，结果会与内置目录一样经过相同的安全检查。",
+  "forkImportBat": "导入 .bat"
 }

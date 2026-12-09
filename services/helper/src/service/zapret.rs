@@ -9,6 +9,8 @@ use serde::{Deserialize, Serialize};
 use std::io::{Error, ErrorKind};
 use std::path::Path;
 
+pub(super) mod custom_profiles;
+pub(super) use custom_profiles::CustomProfileInput;
 mod imported_strategies;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -269,7 +271,11 @@ pub struct ZapretStrategy {
 
 #[derive(Debug)]
 pub struct ZapretLaunch {
-    pub strategy: ZapretStrategy,
+    /// Owned because custom profiles resolve dynamically; builtin ids are
+    /// copied from the catalog on every launch, which is negligible next to
+    /// the .bat parse that follows.
+    pub strategy_id: String,
+    pub engine: &'static str,
     pub executable: &'static str,
     pub args: Vec<String>,
 }
@@ -303,6 +309,27 @@ pub fn strategy_info() -> Vec<ZapretStrategyInfo> {
             }
         })
         .collect()
+}
+
+/// Stored custom profiles as catalog rows with the exact JSON shape of
+/// `strategy_info()`, so the desktop client parses them without a second
+/// model. Custom profiles never support split modes: the pasted command
+/// line means exactly what it says (Full only).
+pub fn custom_profile_catalog() -> Result<Vec<serde_json::Value>, Error> {
+    Ok(custom_profiles::list()?
+        .into_iter()
+        .map(|profile| {
+            serde_json::json!({
+                "id": profile.id,
+                "name": profile.name,
+                "filename": profile.file,
+                "description": profile.description,
+                "engine": "winws2",
+                "category": "custom",
+                "supportsSplitMode": false,
+            })
+        })
+        .collect())
 }
 
 pub fn strategies() -> Vec<ZapretStrategy> {
@@ -426,15 +453,36 @@ pub fn build_launch(
     quic_to_tcp: bool,
     auto_hostlist: bool,
 ) -> Result<ZapretLaunch, Error> {
-    let strategy = strategies()
+    let known = strategies()
         .into_iter()
-        .find(|item| item.id == strategy_id)
-        .ok_or_else(|| {
-            Error::new(
+        .find(|item| item.id == strategy_id);
+    let Some(strategy) = known else {
+        // Unknown builtin id: a stored custom profile may still claim it.
+        let Some((profile, bat_path)) = custom_profiles::resolve(strategy_id)? else {
+            return Err(Error::new(
                 ErrorKind::InvalidInput,
                 format!("Unknown Zapret strategy: {strategy_id}"),
+            ));
+        };
+        let bat = std::fs::read_to_string(&bat_path).map_err(|error| {
+            Error::new(
+                ErrorKind::NotFound,
+                format!("Custom profile file is unreadable: {error}"),
             )
         })?;
+        // Custom profiles are Flowseal-format data: Full mode only, no
+        // split-mode stripping, no auto-hostlist gating and no QUIC splice —
+        // the pasted command line means exactly what it says.
+        let mut args = parse_custom_profile_args(&bat)?;
+        args.insert(0, "--debug=0".to_string());
+        validate_referenced_files(bin_dir, &args)?;
+        return Ok(ZapretLaunch {
+            strategy_id: profile.id,
+            engine: "winws2",
+            executable: "winws2.exe",
+            args,
+        });
+    };
     let lists_dir = bin_dir.join("lists");
     // Split modes intentionally affect only Flowseal 2 and built-in Lua presets.
     // Ultimate and imported/user strategies keep their own filters unchanged.
@@ -523,7 +571,8 @@ pub fn build_launch(
     }
     validate_referenced_files(bin_dir, &args)?;
     Ok(ZapretLaunch {
-        strategy,
+        strategy_id: strategy.id.to_string(),
+        engine: strategy.engine,
         executable,
         args,
     })
@@ -538,6 +587,16 @@ fn require_file(path: &Path) -> Result<(), Error> {
             format!("Required Zapret file is missing: {}", path.display()),
         ))
     }
+}
+
+/// Parse a user-supplied .bat into winws2 arguments. The text is data, never
+/// executed; %BIN% collapses to nothing (the engine's cwd is the asset root,
+/// so no argument should reference it) and the remainder goes through the
+/// same Flowseal 2 parser the bundled catalog uses, including its rejection
+/// of leftover batch variables and non-flag arguments.
+pub fn parse_custom_profile_args(bat: &str) -> Result<Vec<String>, Error> {
+    let expanded = bat.replace("%BIN%", "");
+    StrategyBuilder::parse_flowseal2_batch_args(&expanded, TunnelMode::Full)
 }
 
 /// QUIC-to-TCP kill switch (zapret2-gui parity): drop UDP/443 so QUIC
@@ -629,7 +688,7 @@ fn validate_referenced_files(bin_dir: &Path, args: &[String]) -> Result<(), Erro
 
 impl ZapretLaunch {
     pub fn strategy_id(&self) -> &str {
-        self.strategy.id
+        &self.strategy_id
     }
 }
 
@@ -1410,7 +1469,7 @@ start "zapret" /min "%BIN%winws2.exe" --wf-tcp-out=443,%GameFilterTCP% %YoutubeW
                     )
                 });
                 assert_eq!(launch.executable, "winws2.exe", "{}", strategy.id);
-                assert_eq!(launch.strategy.engine, "winws2", "{}", strategy.id);
+                assert_eq!(launch.engine, "winws2", "{}", strategy.id);
                 assert!(launch.args.iter().all(|arg| arg.starts_with("--")));
             }
         }
@@ -1461,6 +1520,44 @@ start "zapret" /min "%BIN%winws2.exe" --wf-tcp-out=443,%GameFilterTCP% %YoutubeW
             .args
             .iter()
             .any(|arg| arg.starts_with("--hostlist-auto=")));
+    }
+
+    #[test]
+    fn custom_profile_resolves_through_build_launch_from_storage() {
+        let Ok(asset_dir) = std::env::var("FLCLASHZ_ZAPRET_TEST_ASSET_DIR") else {
+            return;
+        };
+        let bin_dir = Path::new(&asset_dir);
+        let bat = "start \"t\" /min \"%BIN%winws2.exe\" --wf-tcp=443 --filter-tcp=443 --hostlist=%LISTS%list-general.txt";
+        let saved = super::custom_profiles::save(super::custom_profiles::CustomProfileInput {
+            id: String::new(),
+            name: "Staged Launch Test".to_string(),
+            description: String::new(),
+            bat: bat.to_string(),
+        })
+        .expect("a valid Flowseal-style line saves");
+        // The id derives from the name; the launch path must accept it even
+        // though it is not a builtin, parse the stored .bat, and fold %BIN%
+        // away while %LISTS% becomes the engine-relative lists/ form.
+        let launch = build_launch(bin_dir, &saved.id, ZapretLaunchMode::FullBypass, false, false)
+            .unwrap_or_else(|error| {
+                let _ = super::custom_profiles::delete(&saved.id);
+                panic!("custom profile failed to build: {error}")
+            });
+        let _ = super::custom_profiles::delete(&saved.id);
+        assert_eq!(launch.engine, "winws2");
+        assert_eq!(launch.strategy_id, saved.id);
+        assert_eq!(launch.executable, "winws2.exe");
+        assert!(launch.args.contains(&"--wf-tcp=443".to_string()));
+        assert!(launch.args.contains(&"--filter-tcp=443".to_string()));
+        assert!(launch
+            .args
+            .contains(&"--hostlist=lists/list-general.txt".to_string()));
+        assert!(
+            !launch.args.iter().any(|arg| arg.contains('%')),
+            "unexpanded variable reached the engine: {:?}",
+            launch.args
+        );
     }
 
     #[test]

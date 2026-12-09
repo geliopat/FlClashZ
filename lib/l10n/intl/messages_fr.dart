@@ -921,6 +921,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkAdBlock": MessageLookupByLibrary.simpleMessage(
       "Blocage des publicités",
     ),
+    "forkAddCustomProfile": MessageLookupByLibrary.simpleMessage(
+      "Ajouter un profil",
+    ),
     "forkAdditional": MessageLookupByLibrary.simpleMessage("supplémentaire"),
     "forkAdditionalCoreSettings": MessageLookupByLibrary.simpleMessage(
       "Paramètres supplémentaires du cœur",
@@ -1122,6 +1125,26 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkCustomHttpsSources": MessageLookupByLibrary.simpleMessage(
       "Sources HTTPS personnalisées",
     ),
+    "forkCustomProfileBat": MessageLookupByLibrary.simpleMessage("Commande"),
+    "forkCustomProfileBatHint": MessageLookupByLibrary.simpleMessage(
+      "Collez la ligne de commande winws2 d\'un fichier .bat de style Flowseal, ou importez-en un. Elle est analysee comme des donnees et jamais executee comme un script.",
+    ),
+    "forkCustomProfileBatTooLarge": MessageLookupByLibrary.simpleMessage(
+      "Le fichier depasse la limite de 64 KiB.",
+    ),
+    "forkCustomProfileDescription": MessageLookupByLibrary.simpleMessage(
+      "Description (facultatif)",
+    ),
+    "forkCustomProfileIncomplete": MessageLookupByLibrary.simpleMessage(
+      "Le nom et la commande sont obligatoires.",
+    ),
+    "forkCustomProfileName": MessageLookupByLibrary.simpleMessage("Nom"),
+    "forkCustomProfiles": MessageLookupByLibrary.simpleMessage(
+      "Profils personnalises",
+    ),
+    "forkCustomProfilesHint": MessageLookupByLibrary.simpleMessage(
+      "Les profils suivent le format .bat de Flowseal : la ligne de commande winws2 est analysee, les variables %BIN%, %LISTS% et game-filter sont developpees, et le resultat passe les memes controles de securite que le catalogue integre.",
+    ),
     "forkCustomSourceValidation": MessageLookupByLibrary.simpleMessage(
       "Un nom unique et une URL HTTPS sans identifiants sont requis",
     ),
@@ -1134,6 +1157,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkDebug": MessageLookupByLibrary.simpleMessage("Débogage"),
     "forkDegraded": MessageLookupByLibrary.simpleMessage(
       "Restreint / latence élevée",
+    ),
+    "forkDeleteCustomProfile": MessageLookupByLibrary.simpleMessage(
+      "Supprimer le profil",
+    ),
+    "forkDeleteCustomProfileConfirm": MessageLookupByLibrary.simpleMessage(
+      "Supprimer ce profil personnalise ? Le moteur cessera de l\'utiliser apres le prochain redemarrage.",
     ),
     "forkDiagnostics": MessageLookupByLibrary.simpleMessage("État"),
     "forkDialerIp4pConvert": MessageLookupByLibrary.simpleMessage(
@@ -1156,6 +1185,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Pilote introuvable parmi les services actifs",
     ),
     "forkDriverOwnership": m30,
+    "forkEditCustomProfile": MessageLookupByLibrary.simpleMessage(
+      "Modifier le profil",
+    ),
     "forkEditList": MessageLookupByLibrary.simpleMessage("Modifier la liste"),
     "forkEffectOpaque": MessageLookupByLibrary.simpleMessage("Opaque"),
     "forkEffectUnavailableOpaque": MessageLookupByLibrary.simpleMessage(
@@ -1289,6 +1321,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkHttpsOnly": MessageLookupByLibrary.simpleMessage(
       "Seules les sources HTTPS sont autorisées",
     ),
+    "forkImportBat": MessageLookupByLibrary.simpleMessage("Importer .bat"),
     "forkInboundTfo": MessageLookupByLibrary.simpleMessage("TCP Fast Open"),
     "forkInboundTfoDesc": MessageLookupByLibrary.simpleMessage(
       "TCP Fast Open pour les connexions entrantes",

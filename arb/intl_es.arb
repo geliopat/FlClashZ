@@ -1406,5 +1406,18 @@
   "forkQuicToTcp": "Forzar TCP en lugar de QUIC",
   "forkQuicToTcpHint": "Se descartan los paquetes QUIC (UDP/443) para que los clientes vuelvan a TCP. Se aplica a los presets Lua de zapret2; un motor en ejecucion se reinicia de inmediato.",
   "forkAutoHostlist": "Aprendizaje de la lista de hosts automatica",
-  "forkAutoHostlistHint": "Los dominios que el motor detecta como bloqueados se aprenden en list-auto.txt y reciben desync de inmediato. Eliminar un dominio aprendido lo fija en las exclusiones del usuario, por lo que no se vuelve a aprender."
+  "forkAutoHostlistHint": "Los dominios que el motor detecta como bloqueados se aprenden en list-auto.txt y reciben desync de inmediato. Eliminar un dominio aprendido lo fija en las exclusiones del usuario, por lo que no se vuelve a aprender.",
+  "forkCustomProfiles": "Perfiles personalizados",
+  "forkAddCustomProfile": "Añadir perfil",
+  "forkEditCustomProfile": "Editar perfil",
+  "forkDeleteCustomProfile": "Eliminar perfil",
+  "forkDeleteCustomProfileConfirm": "¿Eliminar este perfil personalizado? El motor dejará de usarlo tras el próximo reinicio.",
+  "forkCustomProfileName": "Nombre",
+  "forkCustomProfileDescription": "Descripción (opcional)",
+  "forkCustomProfileBat": "Comando",
+  "forkCustomProfileBatHint": "Pega la línea de comandos winws2 de un archivo .bat estilo Flowseal o importa uno. Se analiza como datos y nunca se ejecuta como script.",
+  "forkCustomProfileBatTooLarge": "El archivo supera el límite de 64 KiB.",
+  "forkCustomProfileIncomplete": "El nombre y el comando son obligatorios.",
+  "forkCustomProfilesHint": "Los perfiles siguen el formato .bat de Flowseal: se analiza la línea de comandos winws2, se expanden las variables %BIN%, %LISTS% y game-filter, y el resultado pasa las mismas comprobaciones de seguridad que el catálogo integrado.",
+  "forkImportBat": "Importar .bat"
 }

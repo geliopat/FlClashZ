@@ -1218,6 +1218,123 @@ void main() {
       expect(direct.startCount, 0);
     });
   });
+
+  group('custom Zapret profiles', () {
+    const batLine = 'start "t" /min "%BIN%winws2.exe" --wf-tcp=443';
+
+    test('the catalog tolerates a custom row without a description', () async {
+      final client = _client(_ResponseAdapter(
+        (_) => _jsonListResponse([
+          {
+            'id': 'my-tune-2',
+            'name': 'My tune',
+            'filename': 'my-tune-2.bat',
+            'description': '',
+            'engine': 'winws2',
+            'category': 'custom',
+            'supportsSplitMode': false,
+          },
+        ]),
+      ));
+
+      final result = await client.zapretStrategies();
+
+      expect(result.single.id, 'my-tune-2');
+      expect(result.single.category, 'custom');
+      expect(result.single.description, '');
+    });
+
+    test('listing accepts an empty store and returns stored metadata', () async {
+      final empty = _client(_ResponseAdapter((_) => _jsonListResponse([])));
+      expect(await empty.zapretCustomProfiles(), isEmpty);
+
+      final client = _client(_ResponseAdapter((options) {
+        expect(options.method, 'GET');
+        expect(options.path, endsWith('/zapret/custom'));
+        return _jsonListResponse([
+          {
+            'id': 'round-trip',
+            'name': 'Round Trip',
+            'description': 'endpoint round trip',
+            'file': 'round-trip.bat',
+          },
+        ]);
+      }));
+
+      final profiles = await client.zapretCustomProfiles();
+      expect(profiles.single.id, 'round-trip');
+      expect(profiles.single.file, 'round-trip.bat');
+    });
+
+    test('reading a profile carries the raw bat text', () async {
+      final client = _client(_ResponseAdapter((options) {
+        expect(options.method, 'GET');
+        expect(options.path, endsWith('/zapret/custom/round-trip'));
+        return _jsonResponse({
+          'id': 'round-trip',
+          'name': 'Round Trip',
+          'description': '',
+          'file': 'round-trip.bat',
+          'bat': batLine,
+        });
+      }));
+
+      final content = await client.readZapretCustomProfile('round-trip');
+      expect(content.bat, batLine);
+      expect(content.description, '');
+    });
+
+    test('saving posts the editor fields and returns the stored profile', () async {
+      final client = _client(_ResponseAdapter((options) {
+        expect(options.method, 'POST');
+        expect(options.path, endsWith('/zapret/custom'));
+        expect(options.data, {'id': '', 'name': 'My tune', 'description': 'mine', 'bat': batLine});
+        return _jsonResponse({
+          'id': 'my-tune-2',
+          'name': 'My tune',
+          'description': 'mine',
+          'file': 'my-tune-2.bat',
+        });
+      }));
+
+      final saved = await client.saveZapretCustomProfile(
+        name: 'My tune',
+        description: 'mine',
+        bat: batLine,
+      );
+      expect(saved.id, 'my-tune-2');
+      expect(saved.file, 'my-tune-2.bat');
+    });
+
+    test('a rejected save surfaces the helper error code', () async {
+      final client = _client(_ResponseAdapter((options) {
+        expect(options.method, 'POST');
+        return _jsonResponse(
+          {'code': 'invalidZapretCustomProfile', 'message': 'no winws2 command found'},
+          statusCode: 400,
+        );
+      }));
+
+      await expectLater(
+        client.saveZapretCustomProfile(name: 'Broken', bat: 'del /q C:\\'),
+        throwsA(isA<HelperException>().having(
+          (error) => error.code,
+          'code',
+          'invalidZapretCustomProfile',
+        )),
+      );
+    });
+
+    test('deleting targets the profile id', () async {
+      final client = _client(_ResponseAdapter((options) {
+        expect(options.method, 'DELETE');
+        expect(options.path, endsWith('/zapret/custom/round-trip'));
+        return _jsonResponse({'deleted': true});
+      }));
+
+      await client.deleteZapretCustomProfile('round-trip');
+    });
+  });
 }
 
 HelperClient _client(

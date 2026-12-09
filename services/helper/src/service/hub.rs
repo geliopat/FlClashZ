@@ -1378,8 +1378,8 @@ fn launch_zapret(
             *arg = "--debug=1".to_string();
         }
     }
-    let engine = launch.strategy.engine.to_string();
-    let strategy_id = launch.strategy.id.to_string();
+    let engine = launch.engine.to_string();
+    let strategy_id = launch.strategy_id.clone();
 
     let external_processes = find_winws_processes(&bin_dir, false, true);
     if !external_processes.is_empty() {
@@ -1576,7 +1576,18 @@ fn stop_zapret(pid: u32, sequence: u64) -> warp::reply::Response {
 }
 
 fn get_zapret_strategies() -> warp::reply::Response {
-    json_response(&super::zapret::strategy_info(), StatusCode::OK)
+    let Ok(serde_json::Value::Array(mut catalog)) =
+        serde_json::to_value(super::zapret::strategy_info())
+    else {
+        return json_response(&Vec::<serde_json::Value>::new(), StatusCode::OK);
+    };
+    // Stored custom profiles join the catalog under their own category. A
+    // broken custom storage must never hide the builtin catalog, so its
+    // error degrades to the builtin list instead of failing the request.
+    if let Ok(custom) = super::zapret::custom_profile_catalog() {
+        catalog.extend(custom);
+    }
+    json_response(&catalog, StatusCode::OK)
 }
 
 fn get_zapret_lists() -> warp::reply::Response {
@@ -1657,6 +1668,81 @@ async fn put_zapret_list(
             error.to_string(),
             StatusCode::INTERNAL_SERVER_ERROR,
         )),
+    }
+}
+
+fn get_zapret_custom() -> warp::reply::Response {
+    match super::zapret::custom_profiles::list() {
+        Ok(profiles) => json_response(&profiles, StatusCode::OK),
+        Err(error) => error_response(
+            "zapretCustomProfilesUnavailable",
+            error.to_string(),
+            StatusCode::CONFLICT,
+        ),
+    }
+}
+
+fn get_zapret_custom_profile(id: String) -> warp::reply::Response {
+    match super::zapret::custom_profiles::read(&id) {
+        Ok((profile, bat)) => json_response(
+            &serde_json::json!({
+                "id": profile.id,
+                "name": profile.name,
+                "description": profile.description,
+                "file": profile.file,
+                "bat": bat,
+            }),
+            StatusCode::OK,
+        ),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => error_response(
+            "zapretCustomProfileMissing",
+            error.to_string(),
+            StatusCode::CONFLICT,
+        ),
+        Err(error) => error_response(
+            "zapretCustomProfileReadFailed",
+            error.to_string(),
+            StatusCode::CONFLICT,
+        ),
+    }
+}
+
+fn save_zapret_custom_profile(input: super::zapret::CustomProfileInput) -> warp::reply::Response {
+    match super::zapret::custom_profiles::save(input) {
+        Ok(profile) => json_response(&profile, StatusCode::OK),
+        // Both kinds mean the pasted content itself is bad: the Flowseal
+        // parser reports InvalidData, the storage guards InvalidInput.
+        Err(error)
+            if error.kind() == std::io::ErrorKind::InvalidInput
+                || error.kind() == std::io::ErrorKind::InvalidData =>
+        {
+            error_response(
+                "invalidZapretCustomProfile",
+                error.to_string(),
+                StatusCode::BAD_REQUEST,
+            )
+        }
+        Err(error) => error_response(
+            "zapretCustomProfileSaveFailed",
+            error.to_string(),
+            StatusCode::CONFLICT,
+        ),
+    }
+}
+
+fn delete_zapret_custom_profile(id: String) -> warp::reply::Response {
+    match super::zapret::custom_profiles::delete(&id) {
+        Ok(()) => json_response(&serde_json::json!({ "deleted": true }), StatusCode::OK),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => error_response(
+            "zapretCustomProfileMissing",
+            error.to_string(),
+            StatusCode::CONFLICT,
+        ),
+        Err(error) => error_response(
+            "zapretCustomProfileDeleteFailed",
+            error.to_string(),
+            StatusCode::CONFLICT,
+        ),
     }
 }
 
@@ -2679,6 +2765,34 @@ pub(super) fn routes() -> impl Filter<Extract = (impl Reply,), Error = Infallibl
         .and(warp::post())
         .and_then(restore_zapret_list);
 
+    let api_zapret_custom = warp::path("zapret")
+        .and(warp::path("custom"))
+        .and(warp::path::end())
+        .and(warp::get())
+        .map(get_zapret_custom);
+
+    let api_zapret_custom_save = warp::path("zapret")
+        .and(warp::path("custom"))
+        .and(warp::path::end())
+        .and(warp::post())
+        .and(warp::body::content_length_limit(MAX_REQUEST_BODY_BYTES))
+        .and(warp::body::json())
+        .map(save_zapret_custom_profile);
+
+    let zapret_custom_path = warp::path("zapret")
+        .and(warp::path("custom"))
+        .and(warp::path::param::<String>())
+        .and(warp::path::end());
+
+    let api_zapret_custom_get = zapret_custom_path
+        .clone()
+        .and(warp::get())
+        .map(get_zapret_custom_profile);
+
+    let api_zapret_custom_delete = zapret_custom_path
+        .and(warp::delete())
+        .map(delete_zapret_custom_profile);
+
     let api_zapret_watchdog = warp::path("zapret")
         .and(warp::path("watchdog"))
         .and(warp::path::end())
@@ -2732,6 +2846,10 @@ pub(super) fn routes() -> impl Filter<Extract = (impl Reply,), Error = Infallibl
         .or(api_zapret_list_get)
         .or(api_zapret_list_put)
         .or(api_zapret_list_restore)
+        .or(api_zapret_custom)
+        .or(api_zapret_custom_save)
+        .or(api_zapret_custom_get)
+        .or(api_zapret_custom_delete)
         .or(api_zapret_watchdog)
         .or(api_zapret_start)
         .or(api_zapret_restart)
@@ -3609,28 +3727,111 @@ mod tests {
         let strategies: Vec<serde_json::Value> = serde_json::from_slice(response.body()).unwrap();
         // 60, not 62: Flowseal 2.0.0 dropped the two YouTube WebSocket
         // profiles from the archive, and the catalog follows the archive.
-        assert_eq!(strategies.len(), 60);
+        // Stored custom profiles join the same endpoint, so the builtin
+        // count filters them out (a concurrent round-trip test may hold one).
+        let builtin: Vec<&serde_json::Value> = strategies
+            .iter()
+            .filter(|item| item["category"] != "custom")
+            .collect();
+        assert_eq!(builtin.len(), 60);
         assert_eq!(
-            strategies
+            builtin
                 .iter()
                 .filter(|item| item["engine"] == "winws")
                 .count(),
             0
         );
         assert_eq!(
-            strategies
+            builtin
                 .iter()
                 .filter(|item| item["engine"] == "winws2")
                 .count(),
             60
         );
         assert_eq!(
-            strategies
+            builtin
                 .iter()
                 .filter(|item| item["id"].as_str().unwrap().starts_with("kinlay0-"))
                 .count(),
             26
         );
+    }
+
+    #[tokio::test]
+    async fn custom_profile_endpoints_round_trip_without_touching_the_builtin_catalog() {
+        let bat = "start \"t\" /min \"%BIN%winws2.exe\" --wf-tcp=443 --filter-tcp=443 --hostlist=%LISTS%list-general.txt";
+        let save = warp::test::request()
+            .method("POST")
+            .path("/zapret/custom")
+            .json(&serde_json::json!({
+                "name": "Round Trip",
+                "description": "endpoint round trip",
+                "bat": bat,
+            }))
+            .reply(&routes())
+            .await;
+        assert_eq!(save.status(), StatusCode::OK);
+        let saved: serde_json::Value = serde_json::from_slice(save.body()).unwrap();
+        let id = saved["id"].as_str().expect("saved profile id").to_string();
+        assert_eq!(saved["file"], format!("{id}.bat"));
+
+        // The save is visible in the catalog under its own category and the
+        // stored text survives verbatim (minus the %BIN% the parser folds).
+        let read = warp::test::request()
+            .method("GET")
+            .path(&format!("/zapret/custom/{id}"))
+            .reply(&routes())
+            .await;
+        assert_eq!(read.status(), StatusCode::OK);
+        let stored: serde_json::Value = serde_json::from_slice(read.body()).unwrap();
+        assert_eq!(stored["name"], "Round Trip");
+        assert_eq!(stored["bat"], bat);
+
+        let catalog = warp::test::request()
+            .method("GET")
+            .path("/zapret/strategies")
+            .reply(&routes())
+            .await;
+        assert_eq!(catalog.status(), StatusCode::OK);
+        let strategies: Vec<serde_json::Value> = serde_json::from_slice(catalog.body()).unwrap();
+        assert!(
+            strategies
+                .iter()
+                .any(|item| item["id"] == id && item["category"] == "custom"
+                    && item["supportsSplitMode"] == false),
+            "the saved profile joins the catalog: {strategies:?}"
+        );
+
+        let delete = warp::test::request()
+            .method("DELETE")
+            .path(&format!("/zapret/custom/{id}"))
+            .reply(&routes())
+            .await;
+        assert_eq!(delete.status(), StatusCode::OK);
+
+        let read_after = warp::test::request()
+            .method("GET")
+            .path(&format!("/zapret/custom/{id}"))
+            .reply(&routes())
+            .await;
+        assert_ne!(read_after.status(), StatusCode::OK);
+    }
+
+    #[tokio::test]
+    async fn custom_profile_save_rejects_garbage_before_persistence() {
+        let save = warp::test::request()
+            .method("POST")
+            .path("/zapret/custom")
+            .json(&serde_json::json!({
+                "name": "Broken",
+                "description": "",
+                "bat": "del /q C:\\",
+            }))
+            .reply(&routes())
+            .await;
+        assert_eq!(save.status(), StatusCode::BAD_REQUEST);
+        let body: serde_json::Value = serde_json::from_slice(save.body()).unwrap();
+        assert_eq!(body["code"], "invalidZapretCustomProfile");
     }
 
     #[tokio::test]

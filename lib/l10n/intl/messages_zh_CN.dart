@@ -669,6 +669,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage("强调色强度"),
     "forkActiveStrategy": MessageLookupByLibrary.simpleMessage("当前策略"),
     "forkAdBlock": MessageLookupByLibrary.simpleMessage("广告拦截"),
+    "forkAddCustomProfile": MessageLookupByLibrary.simpleMessage("添加配置"),
     "forkAdditional": MessageLookupByLibrary.simpleMessage("附加"),
     "forkAdditionalCoreSettings": MessageLookupByLibrary.simpleMessage(
       "附加核心参数",
@@ -788,6 +789,24 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkCustomHttpsSources": MessageLookupByLibrary.simpleMessage(
       "自定义 HTTPS 来源",
     ),
+    "forkCustomProfileBat": MessageLookupByLibrary.simpleMessage("命令"),
+    "forkCustomProfileBatHint": MessageLookupByLibrary.simpleMessage(
+      "粘贴 Flowseal 格式 .bat 文件中的 winws2 命令行，或直接导入文件。它会被解析为数据，绝不会作为脚本执行。",
+    ),
+    "forkCustomProfileBatTooLarge": MessageLookupByLibrary.simpleMessage(
+      "文件超过 64 KiB 限制。",
+    ),
+    "forkCustomProfileDescription": MessageLookupByLibrary.simpleMessage(
+      "描述（可选）",
+    ),
+    "forkCustomProfileIncomplete": MessageLookupByLibrary.simpleMessage(
+      "名称和命令为必填项。",
+    ),
+    "forkCustomProfileName": MessageLookupByLibrary.simpleMessage("名称"),
+    "forkCustomProfiles": MessageLookupByLibrary.simpleMessage("自定义配置"),
+    "forkCustomProfilesHint": MessageLookupByLibrary.simpleMessage(
+      "配置遵循 Flowseal .bat 格式：winws2 命令行会被解析，%BIN%、%LISTS% 和 game-filter 变量会被展开，结果会与内置目录一样经过相同的安全检查。",
+    ),
     "forkCustomSourceValidation": MessageLookupByLibrary.simpleMessage(
       "需要唯一名称和不含凭据的 HTTPS URL",
     ),
@@ -795,6 +814,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkDailyOff": MessageLookupByLibrary.simpleMessage("每日一次，默认关闭"),
     "forkDebug": MessageLookupByLibrary.simpleMessage("调试"),
     "forkDegraded": MessageLookupByLibrary.simpleMessage("受限 / 高延迟"),
+    "forkDeleteCustomProfile": MessageLookupByLibrary.simpleMessage("删除配置"),
+    "forkDeleteCustomProfileConfirm": MessageLookupByLibrary.simpleMessage(
+      "删除此自定义配置？引擎将在下次重启后停止使用它。",
+    ),
     "forkDiagnostics": MessageLookupByLibrary.simpleMessage("状态"),
     "forkDialerIp4pConvert": MessageLookupByLibrary.simpleMessage("转换 IP4P 地址"),
     "forkDialerIp4pConvertDesc": MessageLookupByLibrary.simpleMessage(
@@ -812,6 +835,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkDisabled": MessageLookupByLibrary.simpleMessage("已禁用"),
     "forkDriverNotFound": MessageLookupByLibrary.simpleMessage("运行中的服务中未找到驱动"),
     "forkDriverOwnership": m30,
+    "forkEditCustomProfile": MessageLookupByLibrary.simpleMessage("编辑配置"),
     "forkEditList": MessageLookupByLibrary.simpleMessage("编辑列表"),
     "forkEffectOpaque": MessageLookupByLibrary.simpleMessage("不透明"),
     "forkEffectUnavailableOpaque": MessageLookupByLibrary.simpleMessage(
@@ -899,6 +923,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkHttpsLatency": MessageLookupByLibrary.simpleMessage("网络延迟 · HTTPS"),
     "forkHttpsOnly": MessageLookupByLibrary.simpleMessage("仅允许 HTTPS 来源"),
+    "forkImportBat": MessageLookupByLibrary.simpleMessage("导入 .bat"),
     "forkInboundTfo": MessageLookupByLibrary.simpleMessage("TCP Fast Open"),
     "forkInboundTfoDesc": MessageLookupByLibrary.simpleMessage(
       "入站连接的 TCP Fast Open",

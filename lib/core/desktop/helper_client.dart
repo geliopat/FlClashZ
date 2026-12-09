@@ -81,10 +81,82 @@ final class HelperZapretStrategy {
       id: field('id'),
       name: field('name'),
       filename: field('filename'),
-      description: field('description'),
+      // Display-only: custom profiles may ship without a description.
+      description: map['description'] is String ? map['description'] as String : '',
       engine: engine,
       category: field('category'),
       supportsSplitMode: supportsSplitMode,
+    );
+  }
+}
+
+/// A user-defined Flowseal-style .bat profile stored in the Helper.
+final class HelperZapretCustomProfile {
+  final String id;
+  final String name;
+  final String description;
+  final String file;
+
+  const HelperZapretCustomProfile({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.file,
+  });
+
+  factory HelperZapretCustomProfile.fromJson(Object? value) {
+    if (value is! Map) {
+      throw const FormatException('Custom Zapret profile must be an object');
+    }
+    final map = Map<String, Object?>.from(value);
+    String field(String key) {
+      final item = map[key];
+      if (item is! String || item.isEmpty) {
+        throw FormatException('Custom Zapret profile field $key is invalid');
+      }
+      return item;
+    }
+    return HelperZapretCustomProfile(
+      id: field('id'),
+      name: field('name'),
+      description: map['description'] is String ? map['description'] as String : '',
+      file: field('file'),
+    );
+  }
+}
+
+/// The stored profile plus its raw .bat text, for the editor.
+final class HelperZapretCustomProfileContent {
+  final String id;
+  final String name;
+  final String description;
+  final String file;
+  final String bat;
+
+  const HelperZapretCustomProfileContent({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.file,
+    required this.bat,
+  });
+
+  factory HelperZapretCustomProfileContent.fromJson(Object? value) {
+    if (value is! Map) {
+      throw const FormatException('Custom Zapret profile must be an object');
+    }
+    final map = Map<String, Object?>.from(value);
+    final profile = HelperZapretCustomProfile.fromJson(map);
+    final bat = map['bat'];
+    if (bat is! String) {
+      throw const FormatException('Custom Zapret profile content is invalid');
+    }
+    return HelperZapretCustomProfileContent(
+      id: profile.id,
+      name: profile.name,
+      description: profile.description,
+      file: profile.file,
+      bat: bat,
     );
   }
 }
@@ -735,6 +807,107 @@ final class HelperClient {
       throw _mapZapretDioException(error, operation: 'save list');
     } catch (error) {
       throw HelperException(code: 'transportError', message: 'Не удалось сохранить список Zapret', details: error.toString());
+    }
+  }
+
+  /// Lists the user-defined .bat profiles. An empty list is a valid answer
+  /// (the feature ships with no profiles), unlike the builtin catalog.
+  Future<List<HelperZapretCustomProfile>> zapretCustomProfiles() async {
+    try {
+      final response = await _dio.get<Object?>(
+        '$baseUrl/zapret/custom',
+        options: _options(ResponseType.json, receiveTimeout: const Duration(seconds: 3)),
+      );
+      final value = response.data;
+      if (value is! List) {
+        throw HelperException(code: 'invalidResponse', message: 'Helper вернул некорректный список своих профилей Zapret', details: value);
+      }
+      try {
+        return value.map(HelperZapretCustomProfile.fromJson).toList(growable: false);
+      } on FormatException catch (error) {
+        throw HelperException(
+          code: 'invalidResponse',
+          message: 'Helper вернул некорректные данные своих профилей Zapret',
+          details: error.message,
+        );
+      }
+    } on HelperException {
+      rethrow;
+    } on DioException catch (error) {
+      throw _mapZapretDioException(error, operation: 'custom profiles');
+    } catch (error) {
+      throw HelperException(code: 'transportError', message: 'Не удалось получить свои профили Zapret', details: error.toString());
+    }
+  }
+
+  Future<HelperZapretCustomProfileContent> readZapretCustomProfile(String id) async {
+    try {
+      final response = await _dio.get<Object?>(
+        '$baseUrl/zapret/custom/${Uri.encodeComponent(id)}',
+        options: _options(ResponseType.json, receiveTimeout: const Duration(seconds: 4)),
+      );
+      final data = _responseMap(response, operation: 'Custom Zapret profile');
+      try {
+        return HelperZapretCustomProfileContent.fromJson(data);
+      } on FormatException catch (error) {
+        throw HelperException(
+          code: 'invalidResponse',
+          message: 'Helper вернул некорректное содержимое своего профиля Zapret',
+          details: error.message,
+        );
+      }
+    } on HelperException {
+      rethrow;
+    } on DioException catch (error) {
+      throw _mapZapretDioException(error, operation: 'read custom profile');
+    } catch (error) {
+      throw HelperException(code: 'transportError', message: 'Не удалось прочитать свой профиль Zapret', details: error.toString());
+    }
+  }
+
+  /// Creates or updates a profile. An empty `id` creates; the Helper derives
+  /// the id, the file name and the engine server-side.
+  Future<HelperZapretCustomProfile> saveZapretCustomProfile({
+    String id = '',
+    required String name,
+    String description = '',
+    required String bat,
+  }) async {
+    try {
+      final response = await _dio.post<Object?>(
+        '$baseUrl/zapret/custom',
+        data: {'id': id, 'name': name, 'description': description, 'bat': bat},
+        options: _options(ResponseType.json, receiveTimeout: const Duration(seconds: 8)),
+      );
+      final data = _responseMap(response, operation: 'Save custom Zapret profile');
+      try {
+        return HelperZapretCustomProfile.fromJson(data);
+      } on FormatException catch (error) {
+        throw HelperException(
+          code: 'invalidResponse',
+          message: 'Helper вернул некорректные данные сохранения своего профиля Zapret',
+          details: error.message,
+        );
+      }
+    } on HelperException {
+      rethrow;
+    } on DioException catch (error) {
+      throw _mapZapretDioException(error, operation: 'save custom profile');
+    } catch (error) {
+      throw HelperException(code: 'transportError', message: 'Не удалось сохранить свой профиль Zapret', details: error.toString());
+    }
+  }
+
+  Future<void> deleteZapretCustomProfile(String id) async {
+    try {
+      await _dio.delete<Object?>(
+        '$baseUrl/zapret/custom/${Uri.encodeComponent(id)}',
+        options: _options(ResponseType.json, receiveTimeout: const Duration(seconds: 4)),
+      );
+    } on DioException catch (error) {
+      throw _mapZapretDioException(error, operation: 'delete custom profile');
+    } catch (error) {
+      throw HelperException(code: 'transportError', message: 'Не удалось удалить свой профиль Zapret', details: error.toString());
     }
   }
 

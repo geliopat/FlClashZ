@@ -728,6 +728,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkActiveStrategy": MessageLookupByLibrary.simpleMessage("実行中のストラテジー"),
     "forkAdBlock": MessageLookupByLibrary.simpleMessage("広告ブロック"),
+    "forkAddCustomProfile": MessageLookupByLibrary.simpleMessage("プロファイルを追加"),
     "forkAdditional": MessageLookupByLibrary.simpleMessage("追加"),
     "forkAdditionalCoreSettings": MessageLookupByLibrary.simpleMessage(
       "コア追加パラメータ",
@@ -875,6 +876,24 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkCustomHttpsSources": MessageLookupByLibrary.simpleMessage(
       "カスタム HTTPS ソース",
     ),
+    "forkCustomProfileBat": MessageLookupByLibrary.simpleMessage("コマンド"),
+    "forkCustomProfileBatHint": MessageLookupByLibrary.simpleMessage(
+      "Flowseal形式の.batファイルからwinws2コマンドラインを貼り付けるか、ファイルをインポートします。データとして解析され、スクリプトとして実行されることはありません。",
+    ),
+    "forkCustomProfileBatTooLarge": MessageLookupByLibrary.simpleMessage(
+      "ファイルが64 KiBの制限を超えています。",
+    ),
+    "forkCustomProfileDescription": MessageLookupByLibrary.simpleMessage(
+      "説明（任意）",
+    ),
+    "forkCustomProfileIncomplete": MessageLookupByLibrary.simpleMessage(
+      "名前とコマンドは必須です。",
+    ),
+    "forkCustomProfileName": MessageLookupByLibrary.simpleMessage("名前"),
+    "forkCustomProfiles": MessageLookupByLibrary.simpleMessage("カスタムプロファイル"),
+    "forkCustomProfilesHint": MessageLookupByLibrary.simpleMessage(
+      "プロファイルはFlowsealの.bat形式に従います：winws2コマンドラインが解析され、%BIN%、%LISTS%、game-filter変数が展開され、結果は組み込みカタログと同じセキュリティチェックを通過します。",
+    ),
     "forkCustomSourceValidation": MessageLookupByLibrary.simpleMessage(
       "一意の名前と認証情報を含まない HTTPS URL が必要です",
     ),
@@ -882,6 +901,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkDailyOff": MessageLookupByLibrary.simpleMessage("毎日、既定では無効"),
     "forkDebug": MessageLookupByLibrary.simpleMessage("デバッグ"),
     "forkDegraded": MessageLookupByLibrary.simpleMessage("制限あり / 高遅延"),
+    "forkDeleteCustomProfile": MessageLookupByLibrary.simpleMessage(
+      "プロファイルを削除",
+    ),
+    "forkDeleteCustomProfileConfirm": MessageLookupByLibrary.simpleMessage(
+      "このカスタムプロファイルを削除しますか？エンジンは次の再起動後に使用を停止します。",
+    ),
     "forkDiagnostics": MessageLookupByLibrary.simpleMessage("状態"),
     "forkDialerIp4pConvert": MessageLookupByLibrary.simpleMessage(
       "IP4P アドレスを変換",
@@ -903,6 +928,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "実行中のサービスにドライバーが見つかりません",
     ),
     "forkDriverOwnership": m30,
+    "forkEditCustomProfile": MessageLookupByLibrary.simpleMessage("プロファイルを編集"),
     "forkEditList": MessageLookupByLibrary.simpleMessage("リストを編集"),
     "forkEffectOpaque": MessageLookupByLibrary.simpleMessage("不透明"),
     "forkEffectUnavailableOpaque": MessageLookupByLibrary.simpleMessage(
@@ -1008,6 +1034,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "ネットワーク遅延 · HTTPS",
     ),
     "forkHttpsOnly": MessageLookupByLibrary.simpleMessage("HTTPS の取得元のみ許可されます"),
+    "forkImportBat": MessageLookupByLibrary.simpleMessage(".batをインポート"),
     "forkInboundTfo": MessageLookupByLibrary.simpleMessage("TCP Fast Open"),
     "forkInboundTfoDesc": MessageLookupByLibrary.simpleMessage(
       "受信接続の TCP Fast Open",

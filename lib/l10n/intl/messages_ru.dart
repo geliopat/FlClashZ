@@ -900,6 +900,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Активная стратегия",
     ),
     "forkAdBlock": MessageLookupByLibrary.simpleMessage("Блокировка рекламы"),
+    "forkAddCustomProfile": MessageLookupByLibrary.simpleMessage(
+      "Добавить профиль",
+    ),
     "forkAdditional": MessageLookupByLibrary.simpleMessage("доп."),
     "forkAdditionalCoreSettings": MessageLookupByLibrary.simpleMessage(
       "Дополнительные параметры ядра",
@@ -1099,6 +1102,24 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkCustomHttpsSources": MessageLookupByLibrary.simpleMessage(
       "Пользовательские HTTPS-источники",
     ),
+    "forkCustomProfileBat": MessageLookupByLibrary.simpleMessage("Команда"),
+    "forkCustomProfileBatHint": MessageLookupByLibrary.simpleMessage(
+      "Вставьте строку winws2 из .bat-файла формата Flowseal или импортируйте файл. Она разбирается как данные и никогда не выполняется как скрипт.",
+    ),
+    "forkCustomProfileBatTooLarge": MessageLookupByLibrary.simpleMessage(
+      "Файл превышает лимит 64 КиБ.",
+    ),
+    "forkCustomProfileDescription": MessageLookupByLibrary.simpleMessage(
+      "Описание (необязательно)",
+    ),
+    "forkCustomProfileIncomplete": MessageLookupByLibrary.simpleMessage(
+      "Название и команда обязательны.",
+    ),
+    "forkCustomProfileName": MessageLookupByLibrary.simpleMessage("Название"),
+    "forkCustomProfiles": MessageLookupByLibrary.simpleMessage("Свои профили"),
+    "forkCustomProfilesHint": MessageLookupByLibrary.simpleMessage(
+      "Профили следуют формату .bat Flowseal: строка winws2 разбирается, переменные %BIN%, %LISTS% и game-filter раскрываются, а результат проходит те же проверки безопасности, что и встроенный каталог.",
+    ),
     "forkCustomSourceValidation": MessageLookupByLibrary.simpleMessage(
       "Нужны уникальное имя и HTTPS URL без учётных данных",
     ),
@@ -1109,6 +1130,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkDebug": MessageLookupByLibrary.simpleMessage("Отладка"),
     "forkDegraded": MessageLookupByLibrary.simpleMessage(
       "С ограничениями / высокой задержкой",
+    ),
+    "forkDeleteCustomProfile": MessageLookupByLibrary.simpleMessage(
+      "Удалить профиль",
+    ),
+    "forkDeleteCustomProfileConfirm": MessageLookupByLibrary.simpleMessage(
+      "Удалить этот свой профиль? Движок перестанет его использовать после следующего перезапуска.",
     ),
     "forkDiagnostics": MessageLookupByLibrary.simpleMessage("Состояние"),
     "forkDialerIp4pConvert": MessageLookupByLibrary.simpleMessage(
@@ -1131,6 +1158,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Драйвер не найден среди запущенных служб",
     ),
     "forkDriverOwnership": m30,
+    "forkEditCustomProfile": MessageLookupByLibrary.simpleMessage(
+      "Редактировать профиль",
+    ),
     "forkEditList": MessageLookupByLibrary.simpleMessage(
       "Редактировать список",
     ),
@@ -1264,6 +1294,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkHttpsOnly": MessageLookupByLibrary.simpleMessage(
       "Разрешены только HTTPS-источники",
     ),
+    "forkImportBat": MessageLookupByLibrary.simpleMessage("Импорт .bat"),
     "forkInboundTfo": MessageLookupByLibrary.simpleMessage("TCP Fast Open"),
     "forkInboundTfoDesc": MessageLookupByLibrary.simpleMessage(
       "TCP Fast Open для входящих подключений",

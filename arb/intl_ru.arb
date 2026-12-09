@@ -1406,5 +1406,18 @@
   "forkQuicToTcp": "Принудительно TCP вместо QUIC",
   "forkQuicToTcpHint": "QUIC-пакеты (UDP/443) отбрасываются, и клиенты переходят на TCP. Применяется к Lua-пресетам zapret2; запущенный движок перезапустится сразу.",
   "forkAutoHostlist": "Обучение авто-хостлиста",
-  "forkAutoHostlistHint": "Домены, которые движок обнаруживает как блокируемые, обучаются в list-auto.txt и затем получают мгновенный desync. Удаление обученного домена пинится в пользовательские исключения, поэтому домен больше не будет обучаться."
+  "forkAutoHostlistHint": "Домены, которые движок обнаруживает как блокируемые, обучаются в list-auto.txt и затем получают мгновенный desync. Удаление обученного домена пинится в пользовательские исключения, поэтому домен больше не будет обучаться.",
+  "forkCustomProfiles": "Свои профили",
+  "forkAddCustomProfile": "Добавить профиль",
+  "forkEditCustomProfile": "Редактировать профиль",
+  "forkDeleteCustomProfile": "Удалить профиль",
+  "forkDeleteCustomProfileConfirm": "Удалить этот свой профиль? Движок перестанет его использовать после следующего перезапуска.",
+  "forkCustomProfileName": "Название",
+  "forkCustomProfileDescription": "Описание (необязательно)",
+  "forkCustomProfileBat": "Команда",
+  "forkCustomProfileBatHint": "Вставьте строку winws2 из .bat-файла формата Flowseal или импортируйте файл. Она разбирается как данные и никогда не выполняется как скрипт.",
+  "forkCustomProfileBatTooLarge": "Файл превышает лимит 64 КиБ.",
+  "forkCustomProfileIncomplete": "Название и команда обязательны.",
+  "forkCustomProfilesHint": "Профили следуют формату .bat Flowseal: строка winws2 разбирается, переменные %BIN%, %LISTS% и game-filter раскрываются, а результат проходит те же проверки безопасности, что и встроенный каталог.",
+  "forkImportBat": "Импорт .bat"
 }

@@ -1406,5 +1406,18 @@
   "forkQuicToTcp": "QUIC の代わりに TCP を強制",
   "forkQuicToTcpHint": "QUIC パケット (UDP/443) を破棄し、クライアントを TCP にフォールバックさせます。zapret2 Lua プリセットに適用されます。実行中のエンジンは即座に再起動します。",
   "forkAutoHostlist": "自動ホストリストの学習",
-  "forkAutoHostlistHint": "エンジンがブロックと検出したドメインは list-auto.txt に学習され、以降即座に desync 処理されます。学習済みドメインを削除するとユーザー除外リストに固定され、二度と学習されません。"
+  "forkAutoHostlistHint": "エンジンがブロックと検出したドメインは list-auto.txt に学習され、以降即座に desync 処理されます。学習済みドメインを削除するとユーザー除外リストに固定され、二度と学習されません。",
+  "forkCustomProfiles": "カスタムプロファイル",
+  "forkAddCustomProfile": "プロファイルを追加",
+  "forkEditCustomProfile": "プロファイルを編集",
+  "forkDeleteCustomProfile": "プロファイルを削除",
+  "forkDeleteCustomProfileConfirm": "このカスタムプロファイルを削除しますか？エンジンは次の再起動後に使用を停止します。",
+  "forkCustomProfileName": "名前",
+  "forkCustomProfileDescription": "説明（任意）",
+  "forkCustomProfileBat": "コマンド",
+  "forkCustomProfileBatHint": "Flowseal形式の.batファイルからwinws2コマンドラインを貼り付けるか、ファイルをインポートします。データとして解析され、スクリプトとして実行されることはありません。",
+  "forkCustomProfileBatTooLarge": "ファイルが64 KiBの制限を超えています。",
+  "forkCustomProfileIncomplete": "名前とコマンドは必須です。",
+  "forkCustomProfilesHint": "プロファイルはFlowsealの.bat形式に従います：winws2コマンドラインが解析され、%BIN%、%LISTS%、game-filter変数が展開され、結果は組み込みカタログと同じセキュリティチェックを通過します。",
+  "forkImportBat": ".batをインポート"
 }
