@@ -16,7 +16,9 @@ void main() {
     final l = await AppLocalizations.delegate.load(const Locale('en'));
 
     // The enumeration itself: the canonical map of every relocated field.
-    expect(additionalMihomoDestinations, hasLength(15));
+    // `tun.dns-mode` is no longer among them — the Network page owns it as a
+    // first-class row — but it is checked below so the naming rule still holds.
+    expect(additionalMihomoDestinations, hasLength(14));
 
     for (final entry in additionalMihomoDestinations.entries) {
       final path = entry.key;
@@ -42,5 +44,14 @@ void main() {
       final line = '$description ${editor.identifierOf(path)}';
       expect(line, endsWith('($path)'), reason: '$path identifier misplaced');
     }
+
+    // The first-class DNS-mode row paints the same composed line, so it must
+    // keep a catalogued name and description even without a destination home.
+    const dnsModeEditor = AdditionalMihomoEditor(
+        profileId: 0, destination: AdditionalMihomoDestination.tun);
+    expect(dnsModeEditor.title('tun.dns-mode', l), isNot('tun.dns-mode'));
+    expect(dnsModeEditor.description('tun.dns-mode', l), isNot('tun.dns-mode'));
+    expect('${dnsModeEditor.description('tun.dns-mode', l)} '
+        '${dnsModeEditor.identifierOf('tun.dns-mode')}', endsWith('(tun.dns-mode)'));
   });
 }

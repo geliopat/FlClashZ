@@ -48,7 +48,11 @@ const additionalMihomoDestinations = <String, AdditionalMihomoDestination>{
   'tun.inet6-address': AdditionalMihomoDestination.tun,
   'tun.loopback-address': AdditionalMihomoDestination.tun,
   'tun.endpoint-independent-nat': AdditionalMihomoDestination.tun,
-  'tun.dns-mode': AdditionalMihomoDestination.tun,
+  // tun.dns-mode is deliberately absent: the Network page owns it as a
+  // first-class TUN row (its own lock, takeover and three-value picker), so a
+  // second home in the additional editor would list it twice and re-expose the
+  // add-default path that read the core's empty legacy default. It stays in
+  // additionalMihomoKeys so the value still stores and validates.
   'bind-address': AdditionalMihomoDestination.ports,
   'tun.icmp-timeout': AdditionalMihomoDestination.tests,
 };

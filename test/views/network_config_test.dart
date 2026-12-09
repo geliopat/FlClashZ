@@ -242,17 +242,46 @@ void main() {
       expect(find.text('MTU'), findsOneWidget);
     });
 
-    testWidgets('Windows keeps protected mode and editable interception visible', (tester) async {
+    testWidgets('Windows keeps protected auto-route, editable interception and an editable first-class DNS mode', (tester) async {
+      container.read(profilesProvider.notifier).put(const Profile(
+        id: 1, type: ProfileType.custom, autoUpdateDuration: Duration.zero,
+      ));
+      final active = container.listen(currentProfileIdProvider, (_, _) {});
+      addTearDown(active.close);
+      container.read(currentProfileIdProvider.notifier).value = 1;
       await pumpItem(tester, desktopSection(isWindows: true));
-      final modeTitle = find.ancestor(
-        of: find.text('dns-mode'),
-        matching: find.byType(TitleBadge),
-      ).first;
+      // The DNS mode row is a first-class setting: it carries the plain-language
+      // name and the application default while no subscription names the key,
+      // and it is no longer a locked "managed by the application" stub.
+      expect(find.text(currentAppLocalizations.dnsMode), findsOneWidget);
       expect(
-        tester.widgetList<TitleBadge>(modeTitle).any((badge) => badge.badge is SettingLock),
-        isTrue,
+        find.descendant(of: find.byType(SettingValue), matching: find.text('hijack')),
+        findsAtLeastNWidgets(1),
       );
-      expect(find.text('hijack'), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.text(currentAppLocalizations.dnsMode),
+          matching: find.byType(TitleBadge),
+        ),
+        findsNothing,
+      );
+      // Tapping the free row offers the three values the pinned core accepts.
+      await tester.tap(find.text(currentAppLocalizations.dnsMode));
+      await tester.pumpAndSettle();
+      final dialog = find.byType(SimpleDialog);
+      expect(dialog, findsOneWidget);
+      for (final mode in ['disabled', 'native', 'hijack']) {
+        expect(find.descendant(of: dialog, matching: find.text(mode)), findsOneWidget);
+      }
+      await tester.tap(find.descendant(of: dialog, matching: find.text('native')));
+      await tester.pumpAndSettle();
+      // The choice is stored in the profile's additional settings.
+      expect(
+        decodeAdditionalSettings(
+          container.read(profilesProvider).getProfile(1)!.overrides.additionalSettingsYaml,
+        ),
+        {'tun.dns-mode': 'native'},
+      );
       final autoRoute = find.byKey(const ValueKey('protected-auto-route'));
       final toggle = tester.widget<CommonSwitch>(find.descendant(
         of: autoRoute, matching: find.byType(CommonSwitch),
@@ -260,9 +289,6 @@ void main() {
       expect(toggle.value, isTrue);
       expect(toggle.onChanged, isNull);
       expect(toggle.readOnlyState, isTrue);
-      await tester.tap(find.text('dns-mode'));
-      await tester.pumpAndSettle();
-      expect(find.byType(CommonSwitch), findsWidgets);
       expect(find.text(currentAppLocalizations.dnsHijacking), findsOneWidget);
       expect(find.text('any:53'), findsOneWidget);
       final hijack = find.byKey(const ValueKey('default-dns-hijack'));
@@ -271,15 +297,20 @@ void main() {
         matching: find.byType(TitleBadge),
       );
       expect(tester.widget<TitleBadge>(hijackTitle).badge, isA<SettingLock>());
-      expect(find.byKey(const ValueKey('additional-tun-settings')), findsNothing);
       expect(container.read(patchClashConfigProvider).tunOverrideKeys, isEmpty);
       expect(tester.takeException(), isNull);
     });
 
     testWidgets(
-      'Windows dns-hijack writes a local override while dns-mode stays protected',
+      'Windows dns-hijack writes a local override beside the first-class DNS mode row',
       (tester) async {
         late WidgetRef activeRef;
+        container.read(profilesProvider.notifier).put(const Profile(
+          id: 1, type: ProfileType.custom, autoUpdateDuration: Duration.zero,
+        ));
+        final active = container.listen(currentProfileIdProvider, (_, _) {});
+        addTearDown(active.close);
+        container.read(currentProfileIdProvider.notifier).value = 1;
         await tester.pumpWidget(
           UncontrolledProviderScope(
             container: container,
@@ -311,15 +342,17 @@ void main() {
         expect(state.tunOverrideKeys, contains(TunOverrideKey.dnsHijack));
         expect(state.tunOverride.dnsHijack, ['127.0.0.1:53']);
 
-        final modeTitle = find.ancestor(
-          of: find.text('dns-mode'),
-          matching: find.byType(TitleBadge),
-        ).first;
+        // The DNS mode row sits beside it as an editable first-class setting,
+        // not a protected stub: plain-language name, application default and no
+        // lock badge while the subscription says nothing about the key.
+        expect(find.text(currentAppLocalizations.dnsMode), findsOneWidget);
         expect(
-        tester.widgetList<TitleBadge>(modeTitle).any((badge) => badge.badge is SettingLock),
-        isTrue,
-      );
-        expect(find.text('hijack'), findsOneWidget);
+          find.ancestor(
+            of: find.text(currentAppLocalizations.dnsMode),
+            matching: find.byType(TitleBadge),
+          ),
+          findsNothing,
+        );
         expect(tester.takeException(), isNull);
       },
     );

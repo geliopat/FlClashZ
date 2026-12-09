@@ -510,14 +510,15 @@ class TunSection extends ConsumerWidget {
         if (picked.contains(key)) key,
     ];
     final defaultHijackVisible = isWindows && !picked.contains(TunOverrideKey.dnsHijack);
-    // dns-mode speaks for the application only while nobody else names it: a
-    // subscription value or a profile override owns the row through the
-    // additional editor instead, where it locks, takes over and hands back.
-    final dnsModeStated =
-        (rawTun is Map && rawTun.containsKey('dns-mode')) ||
-            (additionalState != null &&
-                additionalState.local.containsKey('tun.dns-mode'));
-    final dnsModeDefaultVisible = isWindows && !dnsModeStated;
+    // The Network page owns tun.dns-mode as a first-class row rather than a
+    // protected default plus an additional-parameter duplicate: it shows the
+    // value the subscription pinned, the value the profile owns, or the
+    // application default, and the row itself locks, takes over, edits and
+    // hands back. Storing into a profile requires a selected one, matching the
+    // other profile-scoped TUN settings.
+    final dnsModeSubscriptionValue = rawTun is Map ? rawTun['dns-mode'] : null;
+    final dnsModeSubscriptionStated =
+        rawTun is Map && rawTun.containsKey('dns-mode');
     final extraEntries = {
       if (additional != null && additionalState != null)
         for (final path in additionalState.absent)
@@ -543,7 +544,14 @@ class TunSection extends ConsumerWidget {
         if (isWindows) ...[
           protectedRow('auto-route', true),
           protectedRow('auto-detect-interface', true),
-          if (dnsModeDefaultVisible) protectedRow('dns-mode', defaultTunDnsMode),
+          if (additional != null && additionalState != null)
+            additional.dnsModeRow(
+              context,
+              ref,
+              additionalState,
+              subscriptionStated: dnsModeSubscriptionStated,
+              subscriptionValue: dnsModeSubscriptionValue,
+            ),
           if (defaultHijackVisible)
             TitleBadge(
               key: const ValueKey('default-dns-hijack'),

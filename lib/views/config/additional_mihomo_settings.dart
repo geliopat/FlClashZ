@@ -207,8 +207,15 @@ class AdditionalMihomoEditor {
 
   Object _initial(AdditionalMihomoSnapshot state, String path) {
     final fallback = additionalSourceOf(state.defaults, path);
-    return validateAdditionalValue(path,
-        fallback.value ?? (path == 'tun.dns-mode' ? defaultTunDnsMode : additionalDefault(additionalMihomoKeys[path]!)));
+    var value = fallback.value ?? additionalDefault(additionalMihomoKeys[path]!);
+    // The core's own default for dns-mode can be the empty string (its legacy
+    // behaviour), which the pinned whitelist rejects. Fall back to the
+    // application default instead of refusing to open the editor with a
+    // FormatException the user never asked for.
+    if (path == 'tun.dns-mode' && !tunDnsModes.contains(value)) {
+      value = defaultTunDnsMode;
+    }
+    return validateAdditionalValue(path, value);
   }
 
   /// Add the validated default for a missing profile-scoped field.
@@ -307,6 +314,67 @@ class AdditionalMihomoEditor {
             }
           }),
     ];
+  }
+
+  /// The TUN DNS mode row. The Network page owns this as a first-class setting
+  /// rather than an additional parameter: it shows the value the subscription
+  /// pinned, the value the profile owns, or the application default, and tapping
+  /// always offers the three values the pinned core accepts. A subscription's
+  /// own declaration locks the row behind the standard takeover question, and an
+  /// owned row hands the value back to the application default through the
+  /// context menu. The key has no second home in the additional editor, so this
+  /// is the single place it is edited.
+  Widget dnsModeRow(
+    BuildContext context,
+    WidgetRef ref,
+    AdditionalMihomoSnapshot state, {
+    required bool subscriptionStated,
+    required Object? subscriptionValue,
+  }) {
+    const path = 'tun.dns-mode';
+    final l = context.appLocalizations;
+    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    final owned = state.local.containsKey(path);
+    final value = owned
+        ? state.local[path]
+        : (subscriptionStated ? subscriptionValue : defaultTunDnsMode);
+    final row = ListItem(
+      leading: const GlyphIcon(AppGlyphs.sliders),
+      title: Text(title(path, l)),
+      subtitle: Text('${description(path, l)} ${identifierOf(path)}'),
+      trailing: SettingValue(
+        value: value,
+        label: inheritedOverrideValueLabel(value, russian: ru),
+      ),
+      onTap: () {
+        if (state.invalid) {
+          // The stored additional YAML cannot be decoded; point at the
+          // invalid-value notice rather than letting _save throw mid-edit.
+          dialogs.showNotifier(l.forkMihomoInvalidNote, level: MessageLevel.error);
+          return;
+        }
+        if (subscriptionStated && !owned) {
+          _takeOver(context, ref, path);
+        } else {
+          _edit(context, ref, path, value);
+        }
+      },
+    );
+    if (subscriptionStated && !owned) {
+      return TitleBadge(
+        key: const ValueKey('dns-mode'),
+        badge: const SettingLock(locked: true),
+        child: row,
+      );
+    }
+    return ManagedSettingRegion(
+      key: const ValueKey('dns-mode'),
+      locked: false,
+      releasable: owned,
+      onTakeOver: () {},
+      onRelease: () => _save(ref, path, null, remove: true),
+      child: row,
+    );
   }
 }
 

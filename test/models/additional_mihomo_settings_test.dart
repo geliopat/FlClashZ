@@ -104,10 +104,13 @@ void main() {
     expect(() => decodeAdditionalSettings('tun.icmp-timeout: -1'), throwsFormatException);
   });
   test('every relocated core field has exactly one page', () {
-    // `geodata-mode` is the one exception: Resources already edits it per
-    // profile through `ProfileGeoModeItem`, writing the same YAML key.
+    // Two exceptions are edited outside the additional editor: `geodata-mode`
+    // through `ProfileGeoModeItem` in Resources, and `tun.dns-mode` through the
+    // Network page's first-class DNS-mode row. Both still write the same YAML
+    // key, so neither may also carry a second home here.
+    const editedElsewhere = {'geodata-mode', 'tun.dns-mode'};
     final homeless = additionalMihomoKeys.keys
-        .where((path) => path != 'geodata-mode')
+        .where((path) => !editedElsewhere.contains(path))
         .where((path) => !additionalMihomoDestinations.containsKey(path));
     expect(homeless, isEmpty);
     for (final destination in AdditionalMihomoDestination.values) {
@@ -118,8 +121,10 @@ void main() {
     final placed = additionalMihomoDestinations.keys.toList();
     expect(placed.toSet().length, placed.length);
     expect(
-      placed.where((path) => path != 'geodata-mode').toSet(),
-      additionalMihomoKeys.keys.where((path) => path != 'geodata-mode').toSet(),
+      placed.toSet(),
+      additionalMihomoKeys.keys
+          .where((path) => !editedElsewhere.contains(path))
+          .toSet(),
     );
   });
   test('profile persistence and release are independent', () {
