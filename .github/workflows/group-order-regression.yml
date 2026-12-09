@@ -1692,9 +1692,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m --plain-name "the broom clears the DNS cache and says so" test/views/dns_queries_view_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "Windows keeps protected mode and editable interception visible" test/views/network_config_test.dart
+          flutter test --timeout 2m --plain-name "Windows keeps protected auto-route, editable interception and an editable first-class DNS mode" test/views/network_config_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "Windows dns-hijack writes a local override while dns-mode stays protected" test/views/network_config_test.dart
+          flutter test --timeout 2m --plain-name "Windows dns-hijack writes a local override beside the first-class DNS mode row" test/views/network_config_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m --plain-name "the DNS mode options read as mihomo writes them and leave out hosts" test/views/dns_view_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
