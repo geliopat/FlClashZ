@@ -251,7 +251,8 @@ ZapretHeaderSettings? parseZapretHeader(String? raw) {
     }
     final key = value.substring(0, colon).trim();
     final argument = value.substring(colon + 1).trim();
-    if (key == 'mode' && const {'strictsplit', 'fullbypass'}.contains(argument)) {
+    if (key == 'mode' &&
+        const {'strictsplit', 'fullbypass', 'game'}.contains(argument)) {
       mode = argument;
     } else if (key == 'tunemode' &&
         const {'veryfast', 'fast', 'full'}.contains(argument)) {

@@ -23,6 +23,11 @@ enum TunnelMode {
 pub enum ZapretLaunchMode {
     StrictSplit,
     FullBypass,
+    /// Gaming mode: widens the capture filters with the game port ranges and
+    /// appends the neutral `fake_plain` game sections (Lua presets). Flowseal 2
+    /// profiles bake their GameFilter sections in at parse time, so for them
+    /// Game is intentionally identical to Full.
+    Game,
 }
 
 impl Default for ZapretLaunchMode {
@@ -433,10 +438,14 @@ pub fn build_launch(
     // Ultimate and imported/user strategies keep their own filters unchanged.
     let supports_split_mode = FLOWSEAL2.iter().any(|item| item.id == strategy.id)
         || LUA_STRATEGIES.iter().any(|item| item.id == strategy.id);
-    let tunnel_mode = if launch_mode == ZapretLaunchMode::StrictSplit && supports_split_mode {
-        TunnelMode::Strict
-    } else {
+    let tunnel_mode = if !supports_split_mode {
         TunnelMode::Full
+    } else {
+        match launch_mode {
+            ZapretLaunchMode::StrictSplit => TunnelMode::Strict,
+            ZapretLaunchMode::Game => TunnelMode::GameMode,
+            ZapretLaunchMode::FullBypass => TunnelMode::Full,
+        }
     };
     for name in [
         "list-general.txt",
@@ -670,6 +679,10 @@ impl StrategyBuilder {
         if mode == TunnelMode::Strict {
             args.retain(|arg| !arg.contains("list-general") && !arg.contains("ipset-all.txt"));
         }
+        // GameMode is intentionally identical to Full here: every shipped
+        // Flowseal 2 profile interpolates %GameFilterTCP%/%GameFilterUDP%
+        // (1024-65535) into both the root filters and the always-present
+        // "GameFilter TCP/UDP" sections, so the game behaviour is baked in.
         Ok(args)
     }
 
@@ -1302,7 +1315,11 @@ start "zapret" /min "%BIN%winws2.exe" --wf-tcp-out=443,%GameFilterTCP% %YoutubeW
         };
         let bin_dir = Path::new(&asset_dir);
         for strategy in FLOWSEAL2 {
-            for mode in [ZapretLaunchMode::FullBypass, ZapretLaunchMode::StrictSplit] {
+            for mode in [
+                ZapretLaunchMode::FullBypass,
+                ZapretLaunchMode::StrictSplit,
+                ZapretLaunchMode::Game,
+            ] {
                 let launch = build_launch(bin_dir, strategy.id, mode).unwrap_or_else(|error| {
                     panic!(
                         "{} failed to parse against staged Flowseal 2 assets: {error}",
@@ -1314,6 +1331,67 @@ start "zapret" /min "%BIN%winws2.exe" --wf-tcp-out=443,%GameFilterTCP% %YoutubeW
                 assert!(launch.args.iter().all(|arg| arg.starts_with("--")));
             }
         }
+    }
+
+    #[test]
+    fn game_mode_widens_lua_presets_and_appends_fake_plain_sections() {
+        let build = |mode: TunnelMode| {
+            StrategyBuilder::build_lua_preset_args(
+                mode,
+                "1024-65535",
+                "1024-65535",
+                Some("--lua-init=@zapret-lib.lua"),
+                Some("--lua-init=@strategies/zapret-yt4k.lua"),
+                "lists/list-google.txt",
+                "lists/ipset-all.txt",
+                None,
+                false,
+            )
+        };
+        let full = build(TunnelMode::Full);
+        let game = build(TunnelMode::GameMode);
+
+        // Full mode must keep the narrow root filters and no game sections.
+        assert!(full.iter().any(|arg| arg == "--wf-tcp-out=80,443,2053,2083,2087,2096,8443"));
+        assert!(!full.iter().any(|arg| arg == "--new=game_tcp"));
+
+        // Game mode widens the root capture filters by the game port specs…
+        assert!(game
+            .iter()
+            .any(|arg| arg == "--wf-tcp-out=80,443,2053,2083,2087,2096,8443,1024-65535"));
+        assert!(game
+            .iter()
+            .any(|arg| arg == "--wf-udp-out=443,19294-19344,50000-65535,1024-65535"));
+        // …and appends the neutral fake_plain game sections last.
+        assert!(game.iter().any(|arg| arg == "--new=game_tcp"));
+        assert!(game.iter().any(|arg| arg == "--filter-tcp=1024-65535"));
+        assert!(game.iter().any(|arg| arg == "--new=game_udp"));
+        assert!(game
+            .iter()
+            .any(|arg| arg == "--lua-desync=fake_plain:blob=game_udp:repeats=12"));
+        // The base sections stay intact: game only adds, never replaces.
+        assert!(game.iter().any(|arg| arg == "--new=discord_voice"));
+        assert!(game.iter().any(|arg| arg == "--new=quic"));
+    }
+
+    #[test]
+    fn game_mode_is_identical_to_full_for_flowseal2_profiles() {
+        // Flowseal 2 profiles bake the GameFilter sections in via the
+        // %GameFilterTCP%/%GameFilterUDP% interpolation, so selecting Game
+        // must not change the parsed arguments for them.
+        let profile = r#"
+start "zapret" /min "%BIN%winws2.exe" --wf-tcp-out=80,443,%GameFilterTCP% ^
+--hostlist="%LISTS%list-general.txt" ^
+--filter-tcp=%GameFilterTCP% ^
+--filter-udp=%GameFilterUDP%
+"#;
+        let full = StrategyBuilder::parse_flowseal2_batch_args(profile, TunnelMode::Full).unwrap();
+        let game =
+            StrategyBuilder::parse_flowseal2_batch_args(profile, TunnelMode::GameMode).unwrap();
+        assert_eq!(full, game);
+        assert!(full
+            .iter()
+            .any(|arg| arg == "--wf-tcp-out=80,443,1024-65535"));
     }
 
     #[test]

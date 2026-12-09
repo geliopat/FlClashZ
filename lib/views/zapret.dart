@@ -164,7 +164,7 @@ class ZapretView extends ConsumerWidget {
                 title: Text(AppLocalizations.of(context).forkSelectedMode),
                 options: ZapretMode.values,
                 value: zapret.mode,
-                textBuilder: (mode) => mode == ZapretMode.strictSplit ? 'STRICT SPLIT' : 'FULL BYPASS',
+                textBuilder: (mode) => mode.label,
                 onChanged: (mode) => ref.read(zapretControllerProvider.notifier).setMode(mode),
               ),
             ),

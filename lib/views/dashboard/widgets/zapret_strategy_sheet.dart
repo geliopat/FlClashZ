@@ -48,9 +48,7 @@ class _ZapretStrategySheet extends ConsumerWidget {
                   title: Text(AppLocalizations.of(context).forkProcessingMode),
                   options: ZapretMode.values,
                   value: state.mode,
-                  textBuilder: (mode) => mode == ZapretMode.strictSplit
-                      ? 'STRICT SPLIT'
-                      : 'FULL BYPASS',
+                  textBuilder: (mode) => mode.label,
                   onChanged: (mode) async {
                     try {
                       await controller.setMode(mode);

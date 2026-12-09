@@ -35,7 +35,18 @@ class ZapretHelperReinstalling extends Notifier<bool> {
   void set(bool value) => state = value;
 }
 
-enum ZapretMode { strictSplit, fullBypass }
+enum ZapretMode {
+  strictSplit,
+  fullBypass,
+  game;
+
+  /// Display label for the mode selector; engine-facing ids stay camelCase.
+  String get label => switch (this) {
+        ZapretMode.strictSplit => 'STRICT SPLIT',
+        ZapretMode.fullBypass => 'FULL BYPASS',
+        ZapretMode.game => 'GAMING',
+      };
+}
 
 enum ZapretAutoTuneMode {
   veryFast(1),
@@ -423,6 +434,7 @@ class ZapretController extends Notifier<ZapretState> {
       _locked(zapretModeSetting) ? _header?.mode : null) {
     'strictsplit' => ZapretMode.strictSplit,
     'fullbypass' => ZapretMode.fullBypass,
+    'game' => ZapretMode.game,
     _ => null,
   };
 
@@ -1714,7 +1726,11 @@ class ZapretController extends Notifier<ZapretState> {
     _checkingFallback = true;
     try {
       final originalId = state.activeStrategyId!;
-      final originalMode = state.activeMode == 'strictSplit' ? ZapretMode.strictSplit : ZapretMode.fullBypass;
+      final originalMode = switch (state.activeMode) {
+        'strictSplit' => ZapretMode.strictSplit,
+        'game' => ZapretMode.game,
+        _ => ZapretMode.fullBypass,
+      };
       const required = [ZapretProbeTarget.youtube, ZapretProbeTarget.discordGateway, ZapretProbeTarget.discordVoice];
       final current = required.map((target) => checks[target]).toList();
       if (current.any((item) => item == null || item.status == ZapretProbeStatus.checking)) {

@@ -911,7 +911,10 @@ final class HelperClient {
         cleaned < 0 ||
         (strategyId != null && (strategyId is! String || strategyId.isEmpty)) ||
         (engine != null && engine != 'winws' && engine != 'winws2') ||
-        (mode != null && mode != 'strictSplit' && mode != 'fullBypass') ||
+        (mode != null &&
+            mode != 'strictSplit' &&
+            mode != 'fullBypass' &&
+            mode != 'game') ||
         filters is! List || filters.any((item) => item is! String) ||
         lists is! List || lists.any((item) => item is! String) ||
         (running && (pid == null || strategyId == null || engine == null)) ||
