@@ -1404,5 +1404,7 @@
   "forkAccentBlendNote": "Contrôle la force avec laquelle la couleur d'accent du thème se mélange au fond du matériau.",
   "forkSortServersDesc": "Ordre des serveurs dans chaque groupe",
   "forkQuicToTcp": "Imposer TCP plutot que QUIC",
-  "forkQuicToTcpHint": "Les paquets QUIC (UDP/443) sont supprimes pour que les clients reviennent a TCP. S'applique aux presets Lua de zapret2 ; un moteur en cours redemarre immediatement."
+  "forkQuicToTcpHint": "Les paquets QUIC (UDP/443) sont supprimes pour que les clients reviennent a TCP. S'applique aux presets Lua de zapret2 ; un moteur en cours redemarre immediatement.",
+  "forkAutoHostlist": "Apprentissage de la liste de hotes automatique",
+  "forkAutoHostlistHint": "Les domaines que le moteur detecte comme bloques sont appris dans list-auto.txt, puis desync immediatement. Supprimer un domaine appris l'epingle dans les exclusions utilisateur ; il n'est plus jamais appris."
 }

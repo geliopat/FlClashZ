@@ -9,6 +9,7 @@ const LIST_FILES: &[&str] = &[
     "list-general.txt",
     "list-general-user.txt",
     "list-google.txt",
+    "list-auto.txt",
     "list-exclude.txt",
     "list-exclude-user.txt",
     "ipset-all.txt",
@@ -20,6 +21,19 @@ const LIST_FILES: &[&str] = &[
 #[cfg(windows)]
 const INFRASTRUCTURE_FILES: &[&str] = &["mihomo-hostlist-exclude.txt", "mihomo-ipset-exclude.txt"];
 const MAX_LIST_BYTES: usize = 2 * 1024 * 1024;
+/// FIFO ceiling for the learned auto-hostlist (zapret2-gui parity): the
+/// engine appends at the end, cleanup drops from the head past this count.
+const AUTO_HOSTLIST_CEILING: usize = 2000;
+/// Static lists whose coverage graduates an auto-listed domain (zapret2-gui
+/// parity: a domain shipped in a static list, or excluded by the user, has
+/// no business staying in the learned file).
+const AUTO_GRADUATION_SOURCES: &[&str] = &[
+    "list-general.txt",
+    "list-general-user.txt",
+    "list-google.txt",
+    "list-exclude.txt",
+    "list-exclude-user.txt",
+];
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -130,7 +144,168 @@ pub fn restore(filename: &str) -> Result<ZapretListInfo, Error> {
 
 pub fn write(filename: &str, content: String) -> Result<ZapretListInfo, Error> {
     let name = validate_name(filename)?;
+    // A domain removed from the learned auto-hostlist through the editor is
+    // a deliberate "never learn this again": pin it into list-exclude-user.txt
+    // before overwriting, or the failure detector re-learns it within minutes
+    // (zapret2-gui remove_auto_domain semantics). The pin runs first so a
+    // failure leaves the auto list untouched.
+    #[cfg(windows)]
+    if name == "list-auto.txt" {
+        pin_removed_auto_domains(&content)?;
+    }
     write_known_list(name, content)
+}
+
+/// Normalized identity of a hostlist entry: case-insensitive, without the
+/// leading `^` regex anchor the engine's learner may emit.
+fn entry_key(entry: &str) -> String {
+    entry.trim_start_matches('^').trim().to_lowercase()
+}
+
+/// A bare IP address is poison in a domain auto-list (the learner picked up
+/// an address, not a name); zapret2-gui drops those during cleanup.
+fn looks_like_ip(value: &str) -> bool {
+    if value.contains(':') {
+        return true;
+    }
+    let parts: Vec<&str> = value.split('.').collect();
+    parts.len() == 4
+        && parts
+            .iter()
+            .all(|part| !part.is_empty() && part.chars().all(|c| c.is_ascii_digit()))
+}
+
+/// Domains present in `old` but absent from `new` (user deletions through
+/// the editor), normalized and IP-free. Comment-only reshuffles never pin.
+fn removed_auto_domains(old: &str, new: &str) -> Vec<String> {
+    let entries = |content: &str| -> Vec<String> {
+        content
+            .lines()
+            .map(|line| line.trim())
+            .filter(|line| !line.is_empty() && !line.starts_with('#'))
+            .map(String::from)
+            .collect()
+    };
+    let kept: std::collections::HashSet<String> =
+        entries(new).iter().map(|line| entry_key(line)).collect();
+    let mut removed = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    for line in entries(old) {
+        let key = entry_key(&line);
+        if kept.contains(&key) || !seen.insert(key.clone()) || looks_like_ip(&key) {
+            continue;
+        }
+        removed.push(key);
+    }
+    removed
+}
+
+/// Cleanup verdict for one auto-list entry: keep only fresh, unique,
+/// non-IP domains that no static list has graduated or excluded.
+fn auto_entry_is_kept(key: &str, seen: &mut std::collections::HashSet<String>, covered: &std::collections::HashSet<String>) -> bool {
+    if !seen.insert(key.to_string()) {
+        return false;
+    }
+    if looks_like_ip(key) {
+        return false;
+    }
+    !covered.contains(key)
+}
+
+/// Append the domains missing from list-exclude-user.txt (case-insensitive,
+/// existing entries untouched). No-op when nothing is missing.
+#[cfg(windows)]
+fn pin_removed_auto_domains(new_auto_content: &str) -> Result<(), Error> {
+    let auto_path = lists_dir()?.join("list-auto.txt");
+    let Ok(old) = std::fs::read_to_string(&auto_path) else {
+        return Ok(());
+    };
+    let removed = removed_auto_domains(&old, new_auto_content);
+    if removed.is_empty() {
+        return Ok(());
+    }
+    let exclude_path = lists_dir()?.join("list-exclude-user.txt");
+    let existing = std::fs::read_to_string(&exclude_path).unwrap_or_default();
+    let known: std::collections::HashSet<String> = existing
+        .lines()
+        .map(|line| entry_key(line))
+        .filter(|line| !line.is_empty() && !line.starts_with('#'))
+        .collect();
+    let mut out = existing.trim_end().to_string();
+    if !out.is_empty() {
+        out.push('\n');
+    }
+    for domain in &removed {
+        if known.contains(domain) {
+            continue;
+        }
+        out.push_str(domain);
+        out.push('\n');
+    }
+    write_known_list("list-exclude-user.txt", out)?;
+    Ok(())
+}
+
+/// Best-effort lifecycle step before an engine start (zapret2-gui
+/// cleanup_auto_hostlist parity): make sure the learned file exists, then
+/// drop graduated/excluded/duplicate/IP entries and drain the FIFO ceiling.
+/// A no-op cleanup never rewrites the file, so the engine's list-watch mtime
+/// stays untouched. Errors are the caller's to log, never to fail a launch.
+#[cfg(windows)]
+pub fn prepare_auto_hostlist() -> Result<(), Error> {
+    let dir = lists_dir()?;
+    let auto_path = dir.join("list-auto.txt");
+    if !auto_path.is_file() {
+        write_known_list("list-auto.txt", String::new())?;
+        return Ok(());
+    }
+    let content = std::fs::read_to_string(&auto_path)?;
+    let mut comments = Vec::new();
+    let mut entries = Vec::new();
+    for line in content.lines() {
+        let trimmed = line.trim();
+        if trimmed.starts_with('#') {
+            comments.push(trimmed.to_string());
+        } else if !trimmed.is_empty() {
+            entries.push(trimmed.to_string());
+        }
+    }
+    let mut covered = std::collections::HashSet::new();
+    for name in AUTO_GRADUATION_SOURCES {
+        if let Ok(statics) = std::fs::read_to_string(dir.join(name)) {
+            for line in statics.lines() {
+                let key = entry_key(line);
+                if !key.is_empty() && !key.starts_with('#') {
+                    covered.insert(key);
+                }
+            }
+        }
+    }
+    let mut seen = std::collections::HashSet::new();
+    let mut kept: Vec<String> = entries
+        .iter()
+        .filter(|line| auto_entry_is_kept(&entry_key(line), &mut seen, &covered))
+        .cloned()
+        .collect();
+    if kept.len() > AUTO_HOSTLIST_CEILING {
+        // The engine appends at the end, so the tail is the newest learning.
+        let drain = kept.len() - AUTO_HOSTLIST_CEILING;
+        kept.drain(..drain);
+    }
+    if kept == entries {
+        return Ok(());
+    }
+    let mut out = String::new();
+    for comment in &comments {
+        out.push_str(comment);
+        out.push('\n');
+    }
+    for entry in &kept {
+        out.push_str(entry);
+        out.push('\n');
+    }
+    write_known_list("list-auto.txt", out)?;
+    Ok(())
 }
 
 #[cfg(windows)]
@@ -230,6 +405,7 @@ mod tests {
     fn only_known_list_files_are_accepted() {
         assert!(validate_name("list-general.txt").is_ok());
         assert!(validate_name("list-general-user.txt").is_ok());
+        assert!(validate_name("list-auto.txt").is_ok());
         assert!(validate_name("../secrets.txt").is_err());
         assert!(validate_name("list-general.txt.bak").is_err());
     }
@@ -237,5 +413,43 @@ mod tests {
     #[test]
     fn entry_count_ignores_comments_and_empty_lines() {
         assert_eq!(count_entries("# header\nexample.org\n\n^ads.example\n"), 2);
+    }
+
+    #[test]
+    fn removed_auto_domains_pins_only_real_user_deletions() {
+        let old = "# learned\nblocked.example\nAds.example\n^cdn.example\n1.2.3.4\n::1\n";
+        let new = "# learned\nblocked.example\n";
+        // Case-insensitive and ^-anchored identities match the kept entry,
+        // bare IPs are poison (never pinned), the rest are deletions.
+        assert_eq!(
+            removed_auto_domains(old, new),
+            vec!["ads.example".to_string(), "cdn.example".to_string()]
+        );
+        // Adding entries or reshuffling comments pins nothing.
+        assert!(removed_auto_domains(old, "# learned\nblocked.example\nAds.example\n^cdn.example\n1.2.3.4\n::1\nnew.example\n").is_empty());
+        assert!(removed_auto_domains(old, old).is_empty());
+    }
+
+    #[test]
+    fn auto_cleanup_drops_duplicates_ips_and_graduated_domains() {
+        let covered: std::collections::HashSet<String> =
+            ["graduated.example", "excluded.example"]
+                .iter()
+                .map(|s| s.to_string())
+                .collect();
+        let mut seen = std::collections::HashSet::new();
+        let mut keep = |key: &str| auto_entry_is_kept(key, &mut seen, &covered);
+        assert!(keep("fresh.example"));
+        assert!(!keep("fresh.example"), "duplicate keys are dropped");
+        assert!(!keep("77.88.55.242"), "bare IPv4 is poison");
+        assert!(!keep("fe80::1"), "IPv6 is poison");
+        assert!(!keep("graduated.example"), "static-list coverage graduates");
+        assert!(!keep("excluded.example"), "user exclusions graduate");
+        assert!(keep("^weird.example"), "the ^ anchor does not change identity");
+    }
+
+    #[test]
+    fn auto_hostlist_ceiling_matches_the_reference() {
+        assert_eq!(AUTO_HOSTLIST_CEILING, 2000);
     }
 }

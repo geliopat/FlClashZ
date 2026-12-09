@@ -1404,5 +1404,7 @@
   "forkAccentBlendNote": "Controls how strongly the theme accent color is blended into the material background.",
   "forkSortServersDesc": "Order of the servers inside every group",
   "forkQuicToTcp": "Force TCP instead of QUIC",
-  "forkQuicToTcpHint": "Drops QUIC (UDP/443) so clients fall back to TCP. Applies to the zapret2 Lua presets; a running engine restarts immediately."
+  "forkQuicToTcpHint": "Drops QUIC (UDP/443) so clients fall back to TCP. Applies to the zapret2 Lua presets; a running engine restarts immediately.",
+  "forkAutoHostlist": "Auto-hostlist learning",
+  "forkAutoHostlistHint": "Domains the engine detects as blocked are learned into list-auto.txt and get instant desync afterwards. Deleting a learned domain pins it into the user exclusions, so it is never learned again."
 }

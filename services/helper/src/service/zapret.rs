@@ -424,6 +424,7 @@ pub fn build_launch(
     strategy_id: &str,
     launch_mode: ZapretLaunchMode,
     quic_to_tcp: bool,
+    auto_hostlist: bool,
 ) -> Result<ZapretLaunch, Error> {
     let strategy = strategies()
         .into_iter()
@@ -460,12 +461,35 @@ pub fn build_launch(
     ] {
         require_file(&lists_dir.join(name))?;
     }
+    // The learned auto-hostlist (zapret2-gui parity) gates the Lua presets'
+    // ungated TCP section and joins the Ultimate profile's domain section.
+    // Flowseal 2 and imported strategies keep their pinned commands untouched.
+    let auto_lists = auto_hostlist.then(|| AutoLists {
+        general: "lists/list-general.txt".into(),
+        general_user: "lists/list-general-user.txt".into(),
+        exclude: "lists/list-exclude.txt".into(),
+        exclude_user: "lists/list-exclude-user.txt".into(),
+        auto_path: "lists/list-auto.txt".into(),
+    });
     let (executable, mut args) = match strategy.engine {
         "winws2" => {
             let args = if strategy.category == "flowseal2" {
                 StrategyBuilder::build_flowseal2_args(bin_dir, strategy.filename, tunnel_mode)?
             } else if strategy.id == "zapret2-ru-ultimate" {
-                StrategyBuilder::build_ultimate_args_with_auto(bin_dir, &lists_dir, None)
+                // The builder's contract: the learned file is WRITTEN by the
+                // engine, so it always gets the absolute lists_dir path (the
+                // read-only includes keep the l() resolver inside the builder).
+                let auto_arg = auto_lists.as_ref().map(|_| {
+                    lists_dir
+                        .join("list-auto.txt")
+                        .to_string_lossy()
+                        .replace('\\', "/")
+                });
+                StrategyBuilder::build_ultimate_args_with_auto(
+                    bin_dir,
+                    &lists_dir,
+                    auto_arg.as_deref(),
+                )
             } else if let Some(imported) = imported_strategies::find(strategy.id) {
                 let list_path = |name: &str| format!("lists/{name}");
                 StrategyBuilder::build_imported_args(imported, None, &list_path)
@@ -480,7 +504,7 @@ pub fn build_launch(
                     Some(&format!("--lua-init=@strategies/{}", strategy.filename)),
                     "lists/list-google.txt",
                     "lists/ipset-all.txt",
-                    None,
+                    auto_lists.as_ref(),
                     strategy.id == "syndata",
                 )
             };
@@ -1378,7 +1402,7 @@ start "zapret" /min "%BIN%winws2.exe" --wf-tcp-out=443,%GameFilterTCP% %YoutubeW
                 ZapretLaunchMode::StrictSplit,
                 ZapretLaunchMode::Game,
             ] {
-                let launch = build_launch(bin_dir, strategy.id, mode, false)
+                let launch = build_launch(bin_dir, strategy.id, mode, false, false)
                     .unwrap_or_else(|error| {
                     panic!(
                         "{} failed to parse against staged Flowseal 2 assets: {error}",
@@ -1390,6 +1414,53 @@ start "zapret" /min "%BIN%winws2.exe" --wf-tcp-out=443,%GameFilterTCP% %YoutubeW
                 assert!(launch.args.iter().all(|arg| arg.starts_with("--")));
             }
         }
+    }
+
+    #[test]
+    fn auto_hostlist_gates_lua_presets_and_joins_ultimate_when_enabled() {
+        let Ok(asset_dir) = std::env::var("FLCLASHZ_ZAPRET_TEST_ASSET_DIR") else {
+            return;
+        };
+        let bin_dir = Path::new(&asset_dir);
+
+        // Lua preset, FULL: the learned list joins the gated TCP section.
+        let launch = build_launch(bin_dir, "yt4k", ZapretLaunchMode::FullBypass, false, true)
+            .expect("yt4k builds against staged assets");
+        assert!(launch
+            .args
+            .iter()
+            .any(|arg| arg == "--hostlist-auto=lists/list-auto.txt"));
+        // The gating design puts the static includes right before the learned
+        // list, after the section filter.
+        let auto_at = launch
+            .args
+            .iter()
+            .position(|arg| arg == "--hostlist-auto=lists/list-auto.txt")
+            .expect("auto arg present");
+        assert_eq!(launch.args[auto_at - 1], "--hostlist-exclude=lists/list-exclude-user.txt");
+
+        // Lua preset, STRICT: the gated sections never receive the learner.
+        let strict =
+            build_launch(bin_dir, "yt4k", ZapretLaunchMode::StrictSplit, false, true)
+                .expect("yt4k strict builds");
+        assert!(!strict
+            .args
+            .iter()
+            .any(|arg| arg.starts_with("--hostlist-auto=")));
+
+        // Disabled: nothing changes for anyone.
+        let off = build_launch(bin_dir, "yt4k", ZapretLaunchMode::FullBypass, false, false)
+            .expect("yt4k builds without auto");
+        assert!(!off.args.iter().any(|arg| arg.starts_with("--hostlist-auto=")));
+
+        // Ultimate joins the learner too.
+        let ultimate =
+            build_launch(bin_dir, "zapret2-ru-ultimate", ZapretLaunchMode::FullBypass, false, true)
+                .expect("ultimate builds");
+        assert!(ultimate
+            .args
+            .iter()
+            .any(|arg| arg.starts_with("--hostlist-auto=")));
     }
 
     #[test]

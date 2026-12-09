@@ -888,6 +888,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkAutoFallback": MessageLookupByLibrary.simpleMessage(
       "Automatic fallback strategy",
     ),
+    "forkAutoHostlist": MessageLookupByLibrary.simpleMessage(
+      "Auto-hostlist learning",
+    ),
+    "forkAutoHostlistHint": MessageLookupByLibrary.simpleMessage(
+      "Domains the engine detects as blocked are learned into list-auto.txt and get instant desync afterwards. Deleting a learned domain pins it into the user exclusions, so it is never learned again.",
+    ),
     "forkAutoTune": MessageLookupByLibrary.simpleMessage(
       "Strategy auto-tuning",
     ),

@@ -153,6 +153,10 @@ struct ZapretStartRequest {
     /// QUIC-to-TCP kill switch: applied by build_launch to the Lua presets.
     #[serde(default)]
     quic_to_tcp: bool,
+    /// Learned auto-hostlist: gates the Lua presets' TCP section and joins
+    /// the Ultimate profile. Older clients omit the field and stay off.
+    #[serde(default)]
+    auto_hostlist: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -540,6 +544,7 @@ struct ManagedZapret {
     mode: super::zapret::ZapretLaunchMode,
     debug: bool,
     quic_to_tcp: bool,
+    auto_hostlist: bool,
     infrastructure: super::zapret::ZapretInfrastructure,
     args: Vec<String>,
 }
@@ -682,6 +687,7 @@ struct ZapretIntent {
     mode: super::zapret::ZapretLaunchMode,
     debug: bool,
     quic_to_tcp: bool,
+    auto_hostlist: bool,
     infrastructure: super::zapret::ZapretInfrastructure,
     attempts: u8,
     retry_at: Option<Instant>,
@@ -769,6 +775,7 @@ fn ensure_zapret_watchdog() {
                 intent.mode,
                 intent.debug,
                 intent.quic_to_tcp,
+                intent.auto_hostlist,
                 &intent.infrastructure,
                 "watchdog",
             );
@@ -820,6 +827,7 @@ fn launch_zapret_with_intent(
         request.mode,
         request.debug,
         request.quic_to_tcp,
+        request.auto_hostlist,
         &request.infrastructure,
         zapret_reason(request.reason.as_deref(), restart),
     );
@@ -832,6 +840,7 @@ fn launch_zapret_with_intent(
             mode: request.mode,
             debug: request.debug,
             quic_to_tcp: request.quic_to_tcp,
+            auto_hostlist: request.auto_hostlist,
             infrastructure: request.infrastructure,
             attempts: 0,
             retry_at: None,
@@ -860,6 +869,7 @@ fn launch_zapret_with_intent(
         request.mode,
         request.debug,
         request.quic_to_tcp,
+        request.auto_hostlist,
         &request.infrastructure,
         zapret_reason(request.reason.as_deref(), restart),
     )
@@ -1253,6 +1263,7 @@ fn launch_zapret(
     mode: super::zapret::ZapretLaunchMode,
     debug: bool,
     quic_to_tcp: bool,
+    auto_hostlist: bool,
     infrastructure: &super::zapret::ZapretInfrastructure,
     reason: &str,
 ) -> warp::reply::Response {
@@ -1279,6 +1290,7 @@ fn launch_zapret(
                         && active.mode == mode
                         && active.debug == debug
                         && active.quic_to_tcp == quic_to_tcp
+                        && active.auto_hostlist == auto_hostlist
                         && &active.infrastructure == infrastructure
                 });
                 if same_strategy {
@@ -1314,7 +1326,16 @@ fn launch_zapret(
             StatusCode::CONFLICT,
         );
     }
-    let launch = match super::zapret::build_launch(&bin_dir, &strategy_id, mode, quic_to_tcp) {
+    if auto_hostlist {
+        if let Err(error) = super::zapret_lists::prepare_auto_hostlist() {
+            // Learning is a bonus, never a launch blocker: log and continue.
+            zapret_log(
+                "error",
+                format!("Auto-hostlist preparation failed: {error}"),
+            );
+        }
+    }
+    let launch = match super::zapret::build_launch(&bin_dir, &strategy_id, mode, quic_to_tcp, auto_hostlist) {
         Ok(launch) => launch,
         Err(error) if error.kind() == std::io::ErrorKind::InvalidInput => {
             return error_response(
@@ -1476,6 +1497,7 @@ fn launch_zapret(
         mode,
         debug,
         quic_to_tcp,
+        auto_hostlist,
         infrastructure: infrastructure.clone(),
         args: args.clone(),
     });
@@ -1658,6 +1680,7 @@ fn launch_zapret(
     _mode: super::zapret::ZapretLaunchMode,
     _debug: bool,
     _quic_to_tcp: bool,
+    _auto_hostlist: bool,
     _infrastructure: &super::zapret::ZapretInfrastructure,
     _reason: &str,
 ) -> warp::reply::Response {

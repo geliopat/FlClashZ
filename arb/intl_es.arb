@@ -1404,5 +1404,7 @@
   "forkAccentBlendNote": "Controla cuánto se mezcla el color de acento del tema en el fondo del material.",
   "forkSortServersDesc": "Orden de los servidores dentro de cada grupo",
   "forkQuicToTcp": "Forzar TCP en lugar de QUIC",
-  "forkQuicToTcpHint": "Se descartan los paquetes QUIC (UDP/443) para que los clientes vuelvan a TCP. Se aplica a los presets Lua de zapret2; un motor en ejecucion se reinicia de inmediato."
+  "forkQuicToTcpHint": "Se descartan los paquetes QUIC (UDP/443) para que los clientes vuelvan a TCP. Se aplica a los presets Lua de zapret2; un motor en ejecucion se reinicia de inmediato.",
+  "forkAutoHostlist": "Aprendizaje de la lista de hosts automatica",
+  "forkAutoHostlistHint": "Los dominios que el motor detecta como bloqueados se aprenden en list-auto.txt y reciben desync de inmediato. Eliminar un dominio aprendido lo fija en las exclusiones del usuario, por lo que no se vuelve a aprender."
 }

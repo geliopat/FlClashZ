@@ -730,6 +730,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkAuthor": MessageLookupByLibrary.simpleMessage("포크 작성자"),
     "forkAutoCdn": MessageLookupByLibrary.simpleMessage("CDN 속도 자동 검사"),
     "forkAutoFallback": MessageLookupByLibrary.simpleMessage("예비 전략 자동 전환"),
+    "forkAutoHostlist": MessageLookupByLibrary.simpleMessage("자동 호스트 목록 학습"),
+    "forkAutoHostlistHint": MessageLookupByLibrary.simpleMessage(
+      "엔진이 차단으로 감지한 도메인은 list-auto.txt에 학습되어 이후 즉시 desync 처리됩니다. 학습된 도메인을 삭제하면 사용자 제외 목록에 고정되어 다시 학습되지 않습니다.",
+    ),
     "forkAutoTune": MessageLookupByLibrary.simpleMessage("전략 자동 조정"),
     "forkAutoTuneHistory": MessageLookupByLibrary.simpleMessage("자동 조정 기록"),
     "forkAutoTuneMode": MessageLookupByLibrary.simpleMessage("자동 조정 모드"),

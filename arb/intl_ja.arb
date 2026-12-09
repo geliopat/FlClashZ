@@ -1404,5 +1404,7 @@
   "forkAccentBlendNote": "テーマのアクセント色がマテリアルの背景にどれだけ混ざるかを制御します。",
   "forkSortServersDesc": "各グループ内のサーバーの並び順",
   "forkQuicToTcp": "QUIC の代わりに TCP を強制",
-  "forkQuicToTcpHint": "QUIC パケット (UDP/443) を破棄し、クライアントを TCP にフォールバックさせます。zapret2 Lua プリセットに適用されます。実行中のエンジンは即座に再起動します。"
+  "forkQuicToTcpHint": "QUIC パケット (UDP/443) を破棄し、クライアントを TCP にフォールバックさせます。zapret2 Lua プリセットに適用されます。実行中のエンジンは即座に再起動します。",
+  "forkAutoHostlist": "自動ホストリストの学習",
+  "forkAutoHostlistHint": "エンジンがブロックと検出したドメインは list-auto.txt に学習され、以降即座に desync 処理されます。学習済みドメインを削除するとユーザー除外リストに固定され、二度と学習されません。"
 }

@@ -946,6 +946,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkAutoFallback": MessageLookupByLibrary.simpleMessage(
       "Estrategia de respaldo automática",
     ),
+    "forkAutoHostlist": MessageLookupByLibrary.simpleMessage(
+      "Aprendizaje de la lista de hosts automatica",
+    ),
+    "forkAutoHostlistHint": MessageLookupByLibrary.simpleMessage(
+      "Los dominios que el motor detecta como bloqueados se aprenden en list-auto.txt y reciben desync de inmediato. Eliminar un dominio aprendido lo fija en las exclusiones del usuario, por lo que no se vuelve a aprender.",
+    ),
     "forkAutoTune": MessageLookupByLibrary.simpleMessage(
       "Ajuste automático de estrategias",
     ),

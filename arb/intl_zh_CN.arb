@@ -1404,5 +1404,7 @@
   "forkAccentBlendNote": "控制主题强调色混入材质背景的强度。",
   "forkSortServersDesc": "每个组内服务器的顺序",
   "forkQuicToTcp": "强制使用 TCP 而非 QUIC",
-  "forkQuicToTcpHint": "丢弃 QUIC（UDP/443）数据包，让客户端回退到 TCP。适用于 zapret2 Lua 预设；正在运行的引擎会立即重启。"
+  "forkQuicToTcpHint": "丢弃 QUIC（UDP/443）数据包，让客户端回退到 TCP。适用于 zapret2 Lua 预设；正在运行的引擎会立即重启。",
+  "forkAutoHostlist": "自动主机列表学习",
+  "forkAutoHostlistHint": "引擎检测到被封锁的域名会被学习进 list-auto.txt，随后立即获得 desync 处理。删除已学习的域名会将其固定到用户排除列表，此后不再学习。"
 }

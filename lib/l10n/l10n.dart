@@ -12185,6 +12185,26 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Auto-hostlist learning`
+  String get forkAutoHostlist {
+    return Intl.message(
+      'Auto-hostlist learning',
+      name: 'forkAutoHostlist',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Domains the engine detects as blocked are learned into list-auto.txt and get instant desync afterwards. Deleting a learned domain pins it into the user exclusions, so it is never learned again.`
+  String get forkAutoHostlistHint {
+    return Intl.message(
+      'Domains the engine detects as blocked are learned into list-auto.txt and get instant desync afterwards. Deleting a learned domain pins it into the user exclusions, so it is never learned again.',
+      name: 'forkAutoHostlistHint',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

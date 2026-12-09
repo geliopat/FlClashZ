@@ -682,6 +682,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkAuthor": MessageLookupByLibrary.simpleMessage("分支作者"),
     "forkAutoCdn": MessageLookupByLibrary.simpleMessage("自动检测 CDN 速度"),
     "forkAutoFallback": MessageLookupByLibrary.simpleMessage("自动切换备用策略"),
+    "forkAutoHostlist": MessageLookupByLibrary.simpleMessage("自动主机列表学习"),
+    "forkAutoHostlistHint": MessageLookupByLibrary.simpleMessage(
+      "引擎检测到被封锁的域名会被学习进 list-auto.txt，随后立即获得 desync 处理。删除已学习的域名会将其固定到用户排除列表，此后不再学习。",
+    ),
     "forkAutoTune": MessageLookupByLibrary.simpleMessage("策略自动调优"),
     "forkAutoTuneHistory": MessageLookupByLibrary.simpleMessage("自动调优历史"),
     "forkAutoTuneMode": MessageLookupByLibrary.simpleMessage("自动调优模式"),

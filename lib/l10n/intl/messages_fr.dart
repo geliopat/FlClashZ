@@ -948,6 +948,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkAutoFallback": MessageLookupByLibrary.simpleMessage(
       "Stratégie de secours automatique",
     ),
+    "forkAutoHostlist": MessageLookupByLibrary.simpleMessage(
+      "Apprentissage de la liste de hotes automatique",
+    ),
+    "forkAutoHostlistHint": MessageLookupByLibrary.simpleMessage(
+      "Les domaines que le moteur detecte comme bloques sont appris dans list-auto.txt, puis desync immediatement. Supprimer un domaine appris l\'epingle dans les exclusions utilisateur ; il n\'est plus jamais appris.",
+    ),
     "forkAutoTune": MessageLookupByLibrary.simpleMessage(
       "Réglage automatique des stratégies",
     ),

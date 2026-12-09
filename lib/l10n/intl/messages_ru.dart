@@ -923,6 +923,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkAutoFallback": MessageLookupByLibrary.simpleMessage(
       "Автоматический переход на резервную стратегию",
     ),
+    "forkAutoHostlist": MessageLookupByLibrary.simpleMessage(
+      "Обучение авто-хостлиста",
+    ),
+    "forkAutoHostlistHint": MessageLookupByLibrary.simpleMessage(
+      "Домены, которые движок обнаруживает как блокируемые, обучаются в list-auto.txt и затем получают мгновенный desync. Удаление обученного домена пинится в пользовательские исключения, поэтому домен больше не будет обучаться.",
+    ),
     "forkAutoTune": MessageLookupByLibrary.simpleMessage(
       "Автоподбор стратегий",
     ),

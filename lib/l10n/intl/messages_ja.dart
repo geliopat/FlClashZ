@@ -745,6 +745,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkAutoFallback": MessageLookupByLibrary.simpleMessage(
       "予備ストラテジーへの自動切り替え",
     ),
+    "forkAutoHostlist": MessageLookupByLibrary.simpleMessage("自動ホストリストの学習"),
+    "forkAutoHostlistHint": MessageLookupByLibrary.simpleMessage(
+      "エンジンがブロックと検出したドメインは list-auto.txt に学習され、以降即座に desync 処理されます。学習済みドメインを削除するとユーザー除外リストに固定され、二度と学習されません。",
+    ),
     "forkAutoTune": MessageLookupByLibrary.simpleMessage("ストラテジーの自動調整"),
     "forkAutoTuneHistory": MessageLookupByLibrary.simpleMessage("自動調整の履歴"),
     "forkAutoTuneMode": MessageLookupByLibrary.simpleMessage("自動調整モード"),

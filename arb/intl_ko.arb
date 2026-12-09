@@ -1404,5 +1404,7 @@
   "forkAccentBlendNote": "테마 강조 색이 재료 배경에 얼마나 강하게 섞이는지 제어합니다.",
   "forkSortServersDesc": "각 그룹内の 서버 순서",
   "forkQuicToTcp": "QUIC 대신 TCP 강제",
-  "forkQuicToTcpHint": "QUIC 패킷(UDP/443)을 드롭하여 클라이언트가 TCP로 대체하도록 합니다. zapret2 Lua 프리셋에 적용되며, 실행 중인 엔진은 즉시 다시 시작됩니다."
+  "forkQuicToTcpHint": "QUIC 패킷(UDP/443)을 드롭하여 클라이언트가 TCP로 대체하도록 합니다. zapret2 Lua 프리셋에 적용되며, 실행 중인 엔진은 즉시 다시 시작됩니다.",
+  "forkAutoHostlist": "자동 호스트 목록 학습",
+  "forkAutoHostlistHint": "엔진이 차단으로 감지한 도메인은 list-auto.txt에 학습되어 이후 즉시 desync 처리됩니다. 학습된 도메인을 삭제하면 사용자 제외 목록에 고정되어 다시 학습되지 않습니다."
 }
