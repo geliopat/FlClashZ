@@ -1154,6 +1154,25 @@ class MessageLookup extends MessageLookupByLibrary {
       "DIRECT всегда использует Яндекс Интернетометр",
     ),
     "forkDisabled": MessageLookupByLibrary.simpleMessage("Отключено"),
+    "forkDoctor": MessageLookupByLibrary.simpleMessage("Сетевой доктор"),
+    "forkDoctorArpPurge": MessageLookupByLibrary.simpleMessage("Кэш ARP"),
+    "forkDoctorConflicts": MessageLookupByLibrary.simpleMessage(
+      "Конфликтующее ПО",
+    ),
+    "forkDoctorConnectivity": MessageLookupByLibrary.simpleMessage(
+      "Связанность",
+    ),
+    "forkDoctorFlushDns": MessageLookupByLibrary.simpleMessage("Кэш DNS"),
+    "forkDoctorPlatform": MessageLookupByLibrary.simpleMessage("Платформа"),
+    "forkDoctorProcessCleanup": MessageLookupByLibrary.simpleMessage(
+      "Осиротевшие процессы движка",
+    ),
+    "forkDoctorTcpTimestamps": MessageLookupByLibrary.simpleMessage(
+      "TCP-метки времени",
+    ),
+    "forkDoctorWindivert": MessageLookupByLibrary.simpleMessage(
+      "Драйвер WinDivert",
+    ),
     "forkDriverNotFound": MessageLookupByLibrary.simpleMessage(
       "Драйвер не найден среди запущенных служб",
     ),

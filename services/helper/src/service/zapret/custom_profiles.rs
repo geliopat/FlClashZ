@@ -52,10 +52,14 @@ fn custom_dir() -> Result<PathBuf, Error> {
             .ok_or_else(|| Error::other("Helper executable has no parent directory"))?;
         let app_dir = std::fs::canonicalize(app_dir)?;
         let requested = app_dir.join("zapret").join("custom");
-        std::fs::create_dir_all(&requested)
-            .map_err(|error| Error::other(format!("Cannot create the custom profile directory: {error}")))?;
-        let dir = std::fs::canonicalize(&requested)
-            .map_err(|error| Error::other(format!("Custom profile directory is unavailable: {error}")))?;
+        std::fs::create_dir_all(&requested).map_err(|error| {
+            Error::other(format!(
+                "Cannot create the custom profile directory: {error}"
+            ))
+        })?;
+        let dir = std::fs::canonicalize(&requested).map_err(|error| {
+            Error::other(format!("Custom profile directory is unavailable: {error}"))
+        })?;
         if !dir.is_dir() || !dir.starts_with(&app_dir) {
             return Err(Error::new(
                 ErrorKind::PermissionDenied,
@@ -96,8 +100,11 @@ fn read_index(dir: &Path) -> Result<Vec<CustomProfile>, Error> {
 }
 
 fn write_index(dir: &Path, profiles: &[CustomProfile]) -> Result<(), Error> {
-    let json = serde_json::to_string_pretty(profiles)
-        .map_err(|error| Error::other(format!("Cannot serialize the custom profile index: {error}")))?;
+    let json = serde_json::to_string_pretty(profiles).map_err(|error| {
+        Error::other(format!(
+            "Cannot serialize the custom profile index: {error}"
+        ))
+    })?;
     atomic_write(&dir.join(INDEX_FILE), json.as_bytes())
 }
 
@@ -188,7 +195,10 @@ pub fn save(input: CustomProfileInput) -> Result<CustomProfile, Error> {
     let (id, file) = match existing {
         Some(position) => {
             // Update: the file name stays pinned to the stored id.
-            (profiles[position].id.clone(), profiles[position].file.clone())
+            (
+                profiles[position].id.clone(),
+                profiles[position].file.clone(),
+            )
         }
         None => {
             let stem = if requested.is_empty() {
@@ -211,8 +221,7 @@ pub fn save(input: CustomProfileInput) -> Result<CustomProfile, Error> {
                 .collect();
             let mut candidate = stem.clone();
             let mut suffix = 2;
-            while profiles.iter().any(|item| item.id == candidate)
-                || reserved.contains(&candidate)
+            while profiles.iter().any(|item| item.id == candidate) || reserved.contains(&candidate)
             {
                 candidate = format!("{stem}-{suffix}");
                 suffix += 1;
@@ -241,7 +250,10 @@ pub fn delete(id: &str) -> Result<(), Error> {
     let dir = custom_dir()?;
     let mut profiles = read_index(&dir)?;
     let Some(position) = profiles.iter().position(|item| item.id == id) else {
-        return Err(Error::new(ErrorKind::NotFound, "Unknown custom Zapret profile"));
+        return Err(Error::new(
+            ErrorKind::NotFound,
+            "Unknown custom Zapret profile",
+        ));
     };
     let profile = profiles.remove(position);
     // The .bat goes first: a leftover file with no index row is invisible to
@@ -330,10 +342,12 @@ mod tests {
     fn bat_validation_rejects_garbage_before_the_engine_sees_it() {
         assert!(validate_bat("").is_err(), "empty");
         assert!(validate_bat("del /q C:\\").is_err(), "no winws2 command");
-        assert!(validate_bat(&"x".repeat(MAX_PROFILE_BYTES + 1)).is_err(), "oversize");
         assert!(
-            validate_bat("start winws2.exe --wf-tcp=443 ^\n--filter-tcp=443 bogus")
-                .is_err(),
+            validate_bat(&"x".repeat(MAX_PROFILE_BYTES + 1)).is_err(),
+            "oversize"
+        );
+        assert!(
+            validate_bat("start winws2.exe --wf-tcp=443 ^\n--filter-tcp=443 bogus").is_err(),
             "non-flag argument",
         );
         assert!(

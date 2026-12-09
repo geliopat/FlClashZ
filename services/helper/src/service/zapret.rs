@@ -11,7 +11,9 @@ use std::path::Path;
 
 pub(super) mod custom_profiles;
 pub(super) use custom_profiles::CustomProfileInput;
+pub(super) mod doctor;
 mod imported_strategies;
+pub(super) mod windivert;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum TunnelMode {
@@ -453,9 +455,7 @@ pub fn build_launch(
     quic_to_tcp: bool,
     auto_hostlist: bool,
 ) -> Result<ZapretLaunch, Error> {
-    let known = strategies()
-        .into_iter()
-        .find(|item| item.id == strategy_id);
+    let known = strategies().into_iter().find(|item| item.id == strategy_id);
     let Some(strategy) = known else {
         // Unknown builtin id: a stored custom profile may still claim it.
         let Some((profile, bat_path)) = custom_profiles::resolve(strategy_id)? else {
@@ -1461,13 +1461,14 @@ start "zapret" /min "%BIN%winws2.exe" --wf-tcp-out=443,%GameFilterTCP% %YoutubeW
                 ZapretLaunchMode::StrictSplit,
                 ZapretLaunchMode::Game,
             ] {
-                let launch = build_launch(bin_dir, strategy.id, mode, false, false)
-                    .unwrap_or_else(|error| {
-                    panic!(
-                        "{} failed to parse against staged Flowseal 2 assets: {error}",
-                        strategy.id
-                    )
-                });
+                let launch = build_launch(bin_dir, strategy.id, mode, false, false).unwrap_or_else(
+                    |error| {
+                        panic!(
+                            "{} failed to parse against staged Flowseal 2 assets: {error}",
+                            strategy.id
+                        )
+                    },
+                );
                 assert_eq!(launch.executable, "winws2.exe", "{}", strategy.id);
                 assert_eq!(launch.engine, "winws2", "{}", strategy.id);
                 assert!(launch.args.iter().all(|arg| arg.starts_with("--")));
@@ -1496,12 +1497,14 @@ start "zapret" /min "%BIN%winws2.exe" --wf-tcp-out=443,%GameFilterTCP% %YoutubeW
             .iter()
             .position(|arg| arg == "--hostlist-auto=lists/list-auto.txt")
             .expect("auto arg present");
-        assert_eq!(launch.args[auto_at - 1], "--hostlist-exclude=lists/list-exclude-user.txt");
+        assert_eq!(
+            launch.args[auto_at - 1],
+            "--hostlist-exclude=lists/list-exclude-user.txt"
+        );
 
         // Lua preset, STRICT: the gated sections never receive the learner.
-        let strict =
-            build_launch(bin_dir, "yt4k", ZapretLaunchMode::StrictSplit, false, true)
-                .expect("yt4k strict builds");
+        let strict = build_launch(bin_dir, "yt4k", ZapretLaunchMode::StrictSplit, false, true)
+            .expect("yt4k strict builds");
         assert!(!strict
             .args
             .iter()
@@ -1510,12 +1513,20 @@ start "zapret" /min "%BIN%winws2.exe" --wf-tcp-out=443,%GameFilterTCP% %YoutubeW
         // Disabled: nothing changes for anyone.
         let off = build_launch(bin_dir, "yt4k", ZapretLaunchMode::FullBypass, false, false)
             .expect("yt4k builds without auto");
-        assert!(!off.args.iter().any(|arg| arg.starts_with("--hostlist-auto=")));
+        assert!(!off
+            .args
+            .iter()
+            .any(|arg| arg.starts_with("--hostlist-auto=")));
 
         // Ultimate joins the learner too.
-        let ultimate =
-            build_launch(bin_dir, "zapret2-ru-ultimate", ZapretLaunchMode::FullBypass, false, true)
-                .expect("ultimate builds");
+        let ultimate = build_launch(
+            bin_dir,
+            "zapret2-ru-ultimate",
+            ZapretLaunchMode::FullBypass,
+            false,
+            true,
+        )
+        .expect("ultimate builds");
         assert!(ultimate
             .args
             .iter()
@@ -1539,11 +1550,17 @@ start "zapret" /min "%BIN%winws2.exe" --wf-tcp-out=443,%GameFilterTCP% %YoutubeW
         // The id derives from the name; the launch path must accept it even
         // though it is not a builtin, parse the stored .bat, and fold %BIN%
         // away while %LISTS% becomes the engine-relative lists/ form.
-        let launch = build_launch(bin_dir, &saved.id, ZapretLaunchMode::FullBypass, false, false)
-            .unwrap_or_else(|error| {
-                let _ = super::custom_profiles::delete(&saved.id);
-                panic!("custom profile failed to build: {error}")
-            });
+        let launch = build_launch(
+            bin_dir,
+            &saved.id,
+            ZapretLaunchMode::FullBypass,
+            false,
+            false,
+        )
+        .unwrap_or_else(|error| {
+            let _ = super::custom_profiles::delete(&saved.id);
+            panic!("custom profile failed to build: {error}")
+        });
         let _ = super::custom_profiles::delete(&saved.id);
         assert_eq!(launch.engine, "winws2");
         assert_eq!(launch.strategy_id, saved.id);
@@ -1662,7 +1679,9 @@ start "zapret" /min "%BIN%winws2.exe" --wf-tcp-out=443,%GameFilterTCP% %YoutubeW
         let game = build(TunnelMode::GameMode);
 
         // Full mode must keep the narrow root filters and no game sections.
-        assert!(full.iter().any(|arg| arg == "--wf-tcp-out=80,443,2053,2083,2087,2096,8443"));
+        assert!(full
+            .iter()
+            .any(|arg| arg == "--wf-tcp-out=80,443,2053,2083,2087,2096,8443"));
         assert!(!full.iter().any(|arg| arg == "--new=game_tcp"));
 
         // Game mode widens the root capture filters by the game port specs…

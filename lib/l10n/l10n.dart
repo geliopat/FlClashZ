@@ -8811,6 +8811,96 @@ class AppLocalizations {
     );
   }
 
+  /// `Network doctor`
+  String get forkDoctor {
+    return Intl.message(
+      'Network doctor',
+      name: 'forkDoctor',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Conflicting software`
+  String get forkDoctorConflicts {
+    return Intl.message(
+      'Conflicting software',
+      name: 'forkDoctorConflicts',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Orphaned engine processes`
+  String get forkDoctorProcessCleanup {
+    return Intl.message(
+      'Orphaned engine processes',
+      name: 'forkDoctorProcessCleanup',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `WinDivert driver`
+  String get forkDoctorWindivert {
+    return Intl.message(
+      'WinDivert driver',
+      name: 'forkDoctorWindivert',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `DNS cache`
+  String get forkDoctorFlushDns {
+    return Intl.message(
+      'DNS cache',
+      name: 'forkDoctorFlushDns',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `ARP cache`
+  String get forkDoctorArpPurge {
+    return Intl.message(
+      'ARP cache',
+      name: 'forkDoctorArpPurge',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `TCP timestamps`
+  String get forkDoctorTcpTimestamps {
+    return Intl.message(
+      'TCP timestamps',
+      name: 'forkDoctorTcpTimestamps',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connectivity`
+  String get forkDoctorConnectivity {
+    return Intl.message(
+      'Connectivity',
+      name: 'forkDoctorConnectivity',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Platform`
+  String get forkDoctorPlatform {
+    return Intl.message(
+      'Platform',
+      name: 'forkDoctorPlatform',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Missing or damaged`
   String get forkMissingDamaged {
     return Intl.message(

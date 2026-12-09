@@ -1062,7 +1062,7 @@ fn find_winws_processes(
 /// process, verify its full image path again through that handle, then terminate.
 /// This second check avoids acting on a PID that was recycled during enumeration.
 #[cfg(windows)]
-fn kill_stray_winws2_processes(exclude_pid: Option<u32>) -> usize {
+pub(super) fn kill_stray_winws2_processes(exclude_pid: Option<u32>) -> usize {
     let targets = ZAPRET_PROCESS_IMAGE_NAMES;
     let Ok(zapret_root) = zapret_bin_dir() else {
         return 0;
@@ -1335,23 +1335,25 @@ fn launch_zapret(
             );
         }
     }
-    let launch = match super::zapret::build_launch(&bin_dir, &strategy_id, mode, quic_to_tcp, auto_hostlist) {
-        Ok(launch) => launch,
-        Err(error) if error.kind() == std::io::ErrorKind::InvalidInput => {
-            return error_response(
-                "invalidZapretStrategy",
-                error.to_string(),
-                StatusCode::BAD_REQUEST,
-            );
-        }
-        Err(error) => {
-            return error_response(
-                "zapretAssetsMissing",
-                error.to_string(),
-                StatusCode::CONFLICT,
-            );
-        }
-    };
+    let launch =
+        match super::zapret::build_launch(&bin_dir, &strategy_id, mode, quic_to_tcp, auto_hostlist)
+        {
+            Ok(launch) => launch,
+            Err(error) if error.kind() == std::io::ErrorKind::InvalidInput => {
+                return error_response(
+                    "invalidZapretStrategy",
+                    error.to_string(),
+                    StatusCode::BAD_REQUEST,
+                );
+            }
+            Err(error) => {
+                return error_response(
+                    "zapretAssetsMissing",
+                    error.to_string(),
+                    StatusCode::CONFLICT,
+                );
+            }
+        };
     let executable = match fs::canonicalize(bin_dir.join(launch.executable)) {
         Ok(path) if path.starts_with(&bin_dir) && path.is_file() => path,
         Ok(_) => {
@@ -1573,6 +1575,49 @@ fn stop_zapret(pid: u32, sequence: u64) -> warp::reply::Response {
         },
         StatusCode::OK,
     )
+}
+
+/// The PID of the engine we supervise, so the doctor and the conflict scan
+/// never treat our own winws2 as a stray or a conflict.
+#[cfg(windows)]
+fn active_zapret_pid() -> Option<u32> {
+    lock_surviving_poison(&MANAGED_ZAPRET)
+        .as_ref()
+        .map(|managed| managed.child.id())
+}
+
+#[cfg(not(windows))]
+fn active_zapret_pid() -> Option<u32> {
+    None
+}
+
+fn get_zapret_conflicts() -> warp::reply::Response {
+    let conflicts = super::zapret::doctor::scan_conflicts(active_zapret_pid());
+    json_response(&conflicts, StatusCode::OK)
+}
+
+async fn run_zapret_doctor() -> Result<warp::reply::Response, Rejection> {
+    #[cfg(windows)]
+    let bin_dir = zapret_bin_dir().unwrap_or_default();
+    #[cfg(not(windows))]
+    let bin_dir = std::path::PathBuf::new();
+    #[cfg(windows)]
+    let engine_running = lock_surviving_poison(&MANAGED_ZAPRET).is_some();
+    #[cfg(not(windows))]
+    let engine_running = false;
+    let active_pid = active_zapret_pid();
+    match tokio::task::spawn_blocking(move || {
+        super::zapret::doctor::run_doctor(&bin_dir, active_pid, engine_running)
+    })
+    .await
+    {
+        Ok(report) => Ok(json_response(&report, StatusCode::OK)),
+        Err(error) => Ok(error_response(
+            "doctorTaskFailed",
+            format!("The doctor task failed: {error}"),
+            StatusCode::INTERNAL_SERVER_ERROR,
+        )),
+    }
 }
 
 fn get_zapret_strategies() -> warp::reply::Response {
@@ -2793,6 +2838,18 @@ pub(super) fn routes() -> impl Filter<Extract = (impl Reply,), Error = Infallibl
         .and(warp::delete())
         .map(delete_zapret_custom_profile);
 
+    let api_zapret_conflicts = warp::path("zapret")
+        .and(warp::path("conflicts"))
+        .and(warp::path::end())
+        .and(warp::get())
+        .map(get_zapret_conflicts);
+
+    let api_zapret_doctor = warp::path("zapret")
+        .and(warp::path("doctor"))
+        .and(warp::path::end())
+        .and(warp::post())
+        .and_then(run_zapret_doctor);
+
     let api_zapret_watchdog = warp::path("zapret")
         .and(warp::path("watchdog"))
         .and(warp::path::end())
@@ -2850,6 +2907,8 @@ pub(super) fn routes() -> impl Filter<Extract = (impl Reply,), Error = Infallibl
         .or(api_zapret_custom_save)
         .or(api_zapret_custom_get)
         .or(api_zapret_custom_delete)
+        .or(api_zapret_conflicts)
+        .or(api_zapret_doctor)
         .or(api_zapret_watchdog)
         .or(api_zapret_start)
         .or(api_zapret_restart)
@@ -3795,10 +3854,9 @@ mod tests {
         assert_eq!(catalog.status(), StatusCode::OK);
         let strategies: Vec<serde_json::Value> = serde_json::from_slice(catalog.body()).unwrap();
         assert!(
-            strategies
-                .iter()
-                .any(|item| item["id"] == id && item["category"] == "custom"
-                    && item["supportsSplitMode"] == false),
+            strategies.iter().any(|item| item["id"] == id
+                && item["category"] == "custom"
+                && item["supportsSplitMode"] == false),
             "the saved profile joins the catalog: {strategies:?}"
         );
 

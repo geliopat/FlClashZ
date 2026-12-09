@@ -245,6 +245,61 @@ final class HelperZapretStatus {
   });
 }
 
+final class HelperZapretDoctorStep {
+  final String id;
+  final String status;
+  final String message;
+
+  const HelperZapretDoctorStep({
+    required this.id,
+    required this.status,
+    required this.message,
+  });
+
+  factory HelperZapretDoctorStep.fromJson(Object? value) {
+    if (value is! Map ||
+        value['id'] is! String ||
+        value['status'] is! String ||
+        value['message'] is! String) {
+      throw const FormatException('Invalid Zapret doctor step');
+    }
+    return HelperZapretDoctorStep(
+      id: value['id'] as String,
+      status: value['status'] as String,
+      message: value['message'] as String,
+    );
+  }
+}
+
+final class HelperZapretDoctorReport {
+  final bool success;
+  final String summary;
+  final List<HelperZapretDoctorStep> steps;
+
+  const HelperZapretDoctorReport({
+    required this.success,
+    required this.summary,
+    required this.steps,
+  });
+
+  factory HelperZapretDoctorReport.fromJson(Object? value) {
+    if (value is! Map ||
+        value['success'] is! bool ||
+        value['summary'] is! String ||
+        value['steps'] is! List) {
+      throw const FormatException('Invalid Zapret doctor report');
+    }
+    return HelperZapretDoctorReport(
+      success: value['success'] as bool,
+      summary: value['summary'] as String,
+      steps: [
+        for (final step in value['steps'] as List)
+          HelperZapretDoctorStep.fromJson(step),
+      ],
+    );
+  }
+}
+
 final class HelperException implements Exception {
   final String code;
   final String message;
@@ -990,6 +1045,34 @@ final class HelperClient {
         message: 'Не удалось получить состояние Zapret через Helper',
         details: error.toString(),
       );
+    }
+  }
+
+  /// Runs the Helper's one-click network doctor: conflict scan, orphaned
+  /// engine cleanup, WinDivert driver diagnose/repair, DNS and ARP cache
+  /// purge, TCP timestamps and outbound connectivity. The repair steps are
+  /// skipped for the driver while the engine runs, so the call is safe
+  /// against a live bypass.
+  Future<HelperZapretDoctorReport> zapretDoctor() async {
+    try {
+      final response = await _dio.post<Object?>(
+        '$baseUrl/zapret/doctor',
+        options: _options(
+          ResponseType.json,
+          receiveTimeout: const Duration(seconds: 30),
+        ),
+      );
+      if (response.statusCode != HttpStatus.ok) {
+        throw const HelperException(
+          code: 'invalidResponse',
+          message: 'Helper did not return a doctor report',
+        );
+      }
+      return HelperZapretDoctorReport.fromJson(response.data);
+    } on HelperException {
+      rethrow;
+    } on DioException catch (error) {
+      throw _mapZapretDioException(error, operation: 'doctor');
     }
   }
 

@@ -1335,6 +1335,49 @@ void main() {
       await client.deleteZapretCustomProfile('round-trip');
     });
   });
+
+  group('Zapret doctor', () {
+    test('the doctor call posts to the doctor route and parses the report', () async {
+      final client = _client(_ResponseAdapter((options) {
+        expect(options.method, 'POST');
+        expect(options.path, endsWith('/zapret/doctor'));
+        return _jsonResponse({
+          'success': false,
+          'summary': 'The WinDivert driver needs attention - see the driver step.',
+          'steps': [
+            {
+              'id': 'conflicts',
+              'status': 'ok',
+              'message': 'No conflicting DPI bypass software is running.',
+            },
+            {
+              'id': 'windivert',
+              'status': 'fixed',
+              'message': 'The broken driver registration was deleted.',
+            },
+          ],
+        });
+      }));
+
+      final report = await client.zapretDoctor();
+
+      expect(report.success, isFalse);
+      expect(report.steps, hasLength(2));
+      expect(report.steps[1].id, 'windivert');
+      expect(report.steps[1].status, 'fixed');
+    });
+
+    test('a malformed report fails fast', () {
+      expect(
+        () => HelperZapretDoctorReport.fromJson({'success': true, 'summary': 'x'}),
+        throwsFormatException,
+      );
+      expect(
+        () => HelperZapretDoctorStep.fromJson({'id': 'x', 'status': 'ok'}),
+        throwsFormatException,
+      );
+    });
+  });
 }
 
 HelperClient _client(

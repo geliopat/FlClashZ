@@ -202,7 +202,11 @@ fn removed_auto_domains(old: &str, new: &str) -> Vec<String> {
 
 /// Cleanup verdict for one auto-list entry: keep only fresh, unique,
 /// non-IP domains that no static list has graduated or excluded.
-fn auto_entry_is_kept(key: &str, seen: &mut std::collections::HashSet<String>, covered: &std::collections::HashSet<String>) -> bool {
+fn auto_entry_is_kept(
+    key: &str,
+    seen: &mut std::collections::HashSet<String>,
+    covered: &std::collections::HashSet<String>,
+) -> bool {
     if !seen.insert(key.to_string()) {
         return false;
     }
@@ -426,17 +430,20 @@ mod tests {
             vec!["ads.example".to_string(), "cdn.example".to_string()]
         );
         // Adding entries or reshuffling comments pins nothing.
-        assert!(removed_auto_domains(old, "# learned\nblocked.example\nAds.example\n^cdn.example\n1.2.3.4\n::1\nnew.example\n").is_empty());
+        assert!(removed_auto_domains(
+            old,
+            "# learned\nblocked.example\nAds.example\n^cdn.example\n1.2.3.4\n::1\nnew.example\n"
+        )
+        .is_empty());
         assert!(removed_auto_domains(old, old).is_empty());
     }
 
     #[test]
     fn auto_cleanup_drops_duplicates_ips_and_graduated_domains() {
-        let covered: std::collections::HashSet<String> =
-            ["graduated.example", "excluded.example"]
-                .iter()
-                .map(|s| s.to_string())
-                .collect();
+        let covered: std::collections::HashSet<String> = ["graduated.example", "excluded.example"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
         let mut seen = std::collections::HashSet::new();
         let mut keep = |key: &str| auto_entry_is_kept(key, &mut seen, &covered);
         assert!(keep("fresh.example"));
@@ -445,7 +452,10 @@ mod tests {
         assert!(!keep("fe80::1"), "IPv6 is poison");
         assert!(!keep("graduated.example"), "static-list coverage graduates");
         assert!(!keep("excluded.example"), "user exclusions graduate");
-        assert!(keep("^weird.example"), "the ^ anchor does not change identity");
+        assert!(
+            keep("^weird.example"),
+            "the ^ anchor does not change identity"
+        );
     }
 
     #[test]

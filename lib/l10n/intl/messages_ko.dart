@@ -905,6 +905,21 @@ class MessageLookup extends MessageLookupByLibrary {
       "DIRECT는 항상 Yandex Internetometer 사용",
     ),
     "forkDisabled": MessageLookupByLibrary.simpleMessage("비활성화"),
+    "forkDoctor": MessageLookupByLibrary.simpleMessage("네트워크 닥터"),
+    "forkDoctorArpPurge": MessageLookupByLibrary.simpleMessage("ARP 캐시"),
+    "forkDoctorConflicts": MessageLookupByLibrary.simpleMessage("충돌 소프트웨어"),
+    "forkDoctorConnectivity": MessageLookupByLibrary.simpleMessage("연결 상태"),
+    "forkDoctorFlushDns": MessageLookupByLibrary.simpleMessage("DNS 캐시"),
+    "forkDoctorPlatform": MessageLookupByLibrary.simpleMessage("플랫폼"),
+    "forkDoctorProcessCleanup": MessageLookupByLibrary.simpleMessage(
+      "고아 엔진 프로세스",
+    ),
+    "forkDoctorTcpTimestamps": MessageLookupByLibrary.simpleMessage(
+      "TCP 타임스탬프",
+    ),
+    "forkDoctorWindivert": MessageLookupByLibrary.simpleMessage(
+      "WinDivert 드라이버",
+    ),
     "forkDriverNotFound": MessageLookupByLibrary.simpleMessage(
       "실행 중인 서비스에서 드라이버를 찾을 수 없음",
     ),

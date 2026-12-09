@@ -1181,6 +1181,25 @@ class MessageLookup extends MessageLookupByLibrary {
       "DIRECT utilise toujours Yandex Internetometer",
     ),
     "forkDisabled": MessageLookupByLibrary.simpleMessage("Désactivé"),
+    "forkDoctor": MessageLookupByLibrary.simpleMessage("Docteur réseau"),
+    "forkDoctorArpPurge": MessageLookupByLibrary.simpleMessage("Cache ARP"),
+    "forkDoctorConflicts": MessageLookupByLibrary.simpleMessage(
+      "Logiciel en conflit",
+    ),
+    "forkDoctorConnectivity": MessageLookupByLibrary.simpleMessage(
+      "Connectivité",
+    ),
+    "forkDoctorFlushDns": MessageLookupByLibrary.simpleMessage("Cache DNS"),
+    "forkDoctorPlatform": MessageLookupByLibrary.simpleMessage("Plateforme"),
+    "forkDoctorProcessCleanup": MessageLookupByLibrary.simpleMessage(
+      "Processus orphelins du moteur",
+    ),
+    "forkDoctorTcpTimestamps": MessageLookupByLibrary.simpleMessage(
+      "Horodatages TCP",
+    ),
+    "forkDoctorWindivert": MessageLookupByLibrary.simpleMessage(
+      "Pilote WinDivert",
+    ),
     "forkDriverNotFound": MessageLookupByLibrary.simpleMessage(
       "Pilote introuvable parmi les services actifs",
     ),

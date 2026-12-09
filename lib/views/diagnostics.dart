@@ -24,6 +24,8 @@ class DiagnosticsView extends ConsumerStatefulWidget {
 }
 
 class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
+  bool _doctorRunning = false;
+
   @override
   void initState() {
     super.initState();
@@ -32,6 +34,35 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
       unawaited(ref.read(zapretControllerProvider.notifier).refresh());
       unawaited(ref.read(zapretDiagnosticsProvider.notifier).refresh());
     });
+  }
+
+  Future<void> _runDoctor() async {
+    if (_doctorRunning) return;
+    setState(() => _doctorRunning = true);
+    try {
+      final report = await helperClient.zapretDoctor();
+      if (!mounted) return;
+      final l = AppLocalizations.of(context);
+      await showFloatingDialog<void>(
+        context: context,
+        child: CommonDialog(
+          title: l.forkDoctor,
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l.close),
+            ),
+          ],
+          child: _ZapretDoctorReportBody(report: report),
+        ),
+      );
+    } catch (error) {
+      if (mounted) {
+        dialogs.showNotifier(error.toString(), level: MessageLevel.error);
+      }
+    } finally {
+      if (mounted) setState(() => _doctorRunning = false);
+    }
   }
 
   Future<void> _updateHelperService() async {
@@ -178,6 +209,12 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
                     : _updateHelperService,
               ),
               ListItem(
+                title: Text(l.forkDoctor),
+                leading: const GlyphIcon(AppGlyphs.wrench),
+                trailing: _doctorRunning ? const CommonCircleLoading() : null,
+                onTap: _doctorRunning ? null : _runDoctor,
+              ),
+              ListItem(
                 title: Text(l.forkSaveDiagnosticReport),
                 leading: const GlyphIcon(AppGlyphs.download),
                 onTap: diagnostics.isRunning || diagnostics.results.isEmpty
@@ -257,4 +294,73 @@ Widget _resultMark(BuildContext context, DiagnosticResult result) {
       color: ink(tint),
     ),
   );
+}
+
+/// The doctor report body: each step id becomes a localized title and each
+/// status a tinted mark, so the dialog reads as a checklist rather than raw
+/// JSON lines.
+class _ZapretDoctorReportBody extends StatelessWidget {
+  const _ZapretDoctorReportBody({required this.report});
+
+  final HelperZapretDoctorReport report;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final colorScheme = context.colorScheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(report.summary),
+        const SizedBox(height: 12),
+        for (final step in report.steps)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                GlyphIcon(
+                  switch (step.status) {
+                    'warn' => AppGlyphs.warning,
+                    'error' => AppGlyphs.error,
+                    _ => AppGlyphs.check,
+                  },
+                  size: 20,
+                  color: switch (step.status) {
+                    'warn' => colorScheme.warning,
+                    'error' => colorScheme.error,
+                    _ => colorScheme.success,
+                  },
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        switch (step.id) {
+                          'conflicts' => l.forkDoctorConflicts,
+                          'process_cleanup' => l.forkDoctorProcessCleanup,
+                          'windivert' => l.forkDoctorWindivert,
+                          'flush_dns' => l.forkDoctorFlushDns,
+                          'arp_purge' => l.forkDoctorArpPurge,
+                          'tcp_timestamps' => l.forkDoctorTcpTimestamps,
+                          'connectivity' => l.forkDoctorConnectivity,
+                          'platform' => l.forkDoctorPlatform,
+                          _ => step.id,
+                        },
+                        style: AppTextStyle.subheadline
+                            .of(context, emphasized: true),
+                      ),
+                      Text(step.message),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
 }
