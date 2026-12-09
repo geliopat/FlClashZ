@@ -8,10 +8,11 @@ import 'package:material_ui/material_ui.dart';
 abstract final class AppGlyphs {
   // Approved sidebar contours. Keep the older functional glyphs available
   // elsewhere; navigation uses these dedicated symbols.
+  // Closed house silhouette so the selection fill reads as a negative; the
+  // door is a cutout of the filled body instead of a stroke over an outline.
   static const home = Glyph([
-    GlyphPath('M3 11L12 3L21 11', role: GlyphRole.line),
-    GlyphPath('M5 10V20H19V10', role: GlyphRole.line),
-    GlyphPath('M10 20V14H14V20', role: GlyphRole.line),
+    GlyphPath('M12 3L21 11V18Q21 20 19 20H5Q3 20 3 18V11Z'),
+    GlyphPath('M10 20V14H14V20Z', role: GlyphRole.detail),
   ]);
 
   static const files = Glyph([
@@ -35,23 +36,23 @@ abstract final class AppGlyphs {
     GlyphPath('M8 13H16M8 17H16', role: GlyphRole.detail),
   ]);
 
+  // The board is a closed body so the fill reads as a negative; the list
+  // lines and bullets turn into cutouts inside the filled board.
   static const clipboardList = Glyph([
-    GlyphPath('M8 5H6Q4 5 4 7V19Q4 21 6 21H18Q20 21 20 19V7Q20 5 18 5H16',
-        role: GlyphRole.line),
+    GlyphPath('M8 5H6Q4 5 4 7V19Q4 21 6 21H18Q20 21 20 19V7Q20 5 18 5H16'),
     GlyphBox(8, 3, 16, 7, 1.5),
-    GlyphPath('M11 11H16M11 15H16', role: GlyphRole.line),
-    GlyphCircle(8, 11, 0.7, role: GlyphRole.line, solid: true),
-    GlyphCircle(8, 15, 0.7, role: GlyphRole.line, solid: true),
+    GlyphPath('M11 11H16M11 15H16', role: GlyphRole.detail),
+    GlyphCircle(8, 11, 0.7, role: GlyphRole.detail, solid: true),
+    GlyphCircle(8, 15, 0.7, role: GlyphRole.detail, solid: true),
   ]);
 
-  // Open shield outline with a diagonal strike: retain the strike at every
-  // selection fill rather than filling over the slash.
+  // Closed shield body with the strike as a detail: the slash stays visible
+  // at every selection fill, now cut out of the body instead of drawn over
+  // an open outline.
   static const shieldOff = Glyph([
-    GlyphPath('M8.1 4.1L12 2.8Q15.4 5 20 6V11.5Q20 14 18.6 16.1',
-        role: GlyphRole.line),
-    GlyphPath('M4 7.5V11.5Q4 17 12 21Q14.1 20 15.9 18.5',
-        role: GlyphRole.line),
-    GlyphPath('M3 3L21 21', role: GlyphRole.line),
+    GlyphPath('M12 2.8Q15.4 5 20 6V11.5Q20 17 12 21Q4 17 4 11.5V6'
+        'Q8.6 5 12 2.8Z'),
+    GlyphPath('M3 3L21 21', role: GlyphRole.detail),
   ]);
 
   static const dashboard = Glyph([

@@ -53,7 +53,6 @@ class ZapretDiagnosticsCard extends ConsumerWidget {
     final displayedStrategyName = strategyName(
       zapret.running ? zapret.activeStrategyId : zapret.selectedStrategyId,
     );
-    final colors = DashboardColors.of(context);
     return DashboardCard(
       semanticLabel: AppLocalizations.of(context).forkHttpsLatency,
       child: Column(
@@ -77,35 +76,31 @@ class ZapretDiagnosticsCard extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 8),
-          DecoratedBox(
-            decoration: ShapeDecoration(
-              color: colors.tone,
-              shape: AppShape.all(DashboardCorner.tab),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      zapret.running ? AppLocalizations.of(context).forkActiveStrategy : AppLocalizations.of(context).forkSelectedStrategy,
-                      style: AppTextStyle.footnote.of(context).copyWith(
-                        color: context.colorScheme.onSurfaceVariant,
-                      ),
+          // Flat row: the card is the only filled surface, so the strategy
+          // reads beside the header instead of inside a nested panel.
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    zapret.running ? AppLocalizations.of(context).forkActiveStrategy : AppLocalizations.of(context).forkSelectedStrategy,
+                    style: AppTextStyle.footnote.of(context).copyWith(
+                      color: context.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      displayedStrategyName ?? (zapret.running ? AppLocalizations.of(context).forkUndefined : AppLocalizations.of(context).forkNotSelected),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.end,
-                      style: AppTextStyle.subheadline.of(context, emphasized: true),
-                    ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    displayedStrategyName ?? (zapret.running ? AppLocalizations.of(context).forkUndefined : AppLocalizations.of(context).forkNotSelected),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: AppTextStyle.subheadline.of(context, emphasized: true),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 10),
@@ -126,7 +121,6 @@ class ZapretDiagnosticsCard extends ConsumerWidget {
                       first: ZapretProbeTarget.youtube,
                       second: ZapretProbeTarget.googleVideo,
                       state: state,
-                      background: colors.tone,
                     ),
                   ),
                   SizedBox(
@@ -136,7 +130,6 @@ class ZapretDiagnosticsCard extends ConsumerWidget {
                       first: ZapretProbeTarget.discordGateway,
                       second: ZapretProbeTarget.discordVoice,
                       state: state,
-                      background: colors.tone,
                     ),
                   ),
                 ],
@@ -155,39 +148,33 @@ class _ProbeGroup extends StatelessWidget {
     required this.first,
     required this.second,
     required this.state,
-    required this.background,
   });
 
   final String title;
   final ZapretProbeTarget first;
   final ZapretProbeTarget second;
   final ZapretDiagnosticsState state;
-  final Color background;
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: background,
-        shape: AppShape.all(DashboardCorner.tab),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              title,
-              style: AppTextStyle.footnote
-                  .of(context, emphasized: true)
-                  .copyWith(color: context.colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: 8),
-            _ProbeLine(target: first, result: state.resultOf(first)),
-            const SizedBox(height: 7),
-            _ProbeLine(target: second, result: state.resultOf(second)),
-          ],
-        ),
+    // Flat group: no panel fill of its own, the card behind it is the only
+    // surface; the title and the two probe lines carry the grouping.
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            title,
+            style: AppTextStyle.footnote
+                .of(context, emphasized: true)
+                .copyWith(color: context.colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: 8),
+          _ProbeLine(target: first, result: state.resultOf(first)),
+          const SizedBox(height: 7),
+          _ProbeLine(target: second, result: state.resultOf(second)),
+        ],
       ),
     );
   }
