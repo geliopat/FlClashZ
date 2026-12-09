@@ -555,13 +555,40 @@ class MessageLookup extends MessageLookupByLibrary {
     "disconnected": MessageLookupByLibrary.simpleMessage("已断开"),
     "discoverNewVersion": MessageLookupByLibrary.simpleMessage("发现新版本"),
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage("DNS缓存已清除"),
+    "dnsDefaultNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "用于解析下列服务器主机名的引导 DNS；仅支持 IP 地址，允许加密协议。",
+    ),
+    "dnsDirectNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "解析直连出口域名的服务器；为空时遵循共享的 Nameserver 设置。",
+    ),
+    "dnsDirectNameserverFollowPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "允许直连解析遵循 Nameserver Policy 规则；默认关闭，仅在设置了 Direct Nameserver 时生效。",
+    ),
+    "dnsFallbackDesc": MessageLookupByLibrary.simpleMessage(
+      "用于校验响应的备用服务器；配置后将默认启用 geoip-code CN 的 fallback 过滤器。",
+    ),
+    "dnsFallbackLazyQueryDesc": MessageLookupByLibrary.simpleMessage(
+      "仅当 Nameserver 应答未通过 fallback 过滤器时才查询 Fallback，而不是同时查询两者。",
+    ),
     "dnsHijackDesc": MessageLookupByLibrary.simpleMessage(
       "未添加时劫持所有发往 53 端口的 DNS 请求（any:53）。",
     ),
     "dnsHijacking": MessageLookupByLibrary.simpleMessage("DNS劫持"),
     "dnsMode": MessageLookupByLibrary.simpleMessage("DNS模式"),
+    "dnsNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "响应常规域名查询的主要 DNS 服务器。",
+    ),
+    "dnsNameserverPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "按域名指定解析服务器（支持 geosite 键），优先于 Nameserver 和 Fallback。",
+    ),
     "dnsOverrideDesc": MessageLookupByLibrary.simpleMessage(
       "添加的项会覆写所有 URL 和文件配置的 DNS，未添加的项沿用配置自身的设置。自定义配置的 DNS 在其内容中设置。",
+    ),
+    "dnsProxyServerNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "解析代理节点主机名的服务器；为空时遵循 Nameserver Policy、Nameserver 和 Fallback。",
+    ),
+    "dnsProxyServerNameserverPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "代理节点解析的按域名规则；仅在设置了 Proxy Server Nameserver 时生效。",
     ),
     "dnsQueries": MessageLookupByLibrary.simpleMessage("DNS查询"),
     "docked": MessageLookupByLibrary.simpleMessage("固定"),

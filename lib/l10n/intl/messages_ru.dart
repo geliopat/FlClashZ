@@ -740,13 +740,40 @@ class MessageLookup extends MessageLookupByLibrary {
       "Доступна новая версия",
     ),
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage("Кэш DNS очищен"),
+    "dnsDefaultNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "Опорный DNS для разрешения имён серверов, перечисленных ниже; только IP-адреса, шифрованные протоколы разрешены.",
+    ),
+    "dnsDirectNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "Серверы разрешения имён доменов, оставленных на прямом выходе; пусто — следуют общим настройкам Nameserver.",
+    ),
+    "dnsDirectNameserverFollowPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "Разрешение прямого выхода следует правилам Nameserver Policy; по умолчанию выключено и действует только при заданном Direct Nameserver.",
+    ),
+    "dnsFallbackDesc": MessageLookupByLibrary.simpleMessage(
+      "Резервные серверы для проверки ответа; их настройка включает fallback-фильтр с geoip-code CN по умолчанию.",
+    ),
+    "dnsFallbackLazyQueryDesc": MessageLookupByLibrary.simpleMessage(
+      "Опрашивать Fallback только когда ответ Nameserver не проходит fallback-фильтр, а не одновременно с ним.",
+    ),
     "dnsHijackDesc": MessageLookupByLibrary.simpleMessage(
       "Без этого параметра TUN перехватывает все DNS-запросы на порт 53 (any:53).",
     ),
     "dnsHijacking": MessageLookupByLibrary.simpleMessage("Перехват DNS"),
     "dnsMode": MessageLookupByLibrary.simpleMessage("Режим DNS"),
+    "dnsNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "Основные DNS-серверы, отвечающие на обычные доменные запросы.",
+    ),
+    "dnsNameserverPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "Правила по домены (ключи geosite допустимы); побеждают Nameserver и Fallback.",
+    ),
     "dnsOverrideDesc": MessageLookupByLibrary.simpleMessage(
       "Добавленные здесь параметры заменяют DNS всех профилей из URL и файлов; остальные остаются такими, как в профиле. DNS пользовательского профиля задаётся в его содержимом.",
+    ),
+    "dnsProxyServerNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "Серверы разрешения имён узлов прокси; пусто — следуют Nameserver Policy, Nameserver и Fallback.",
+    ),
+    "dnsProxyServerNameserverPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "Правила по домены для разрешения узлов прокси; действуют только при заданном Proxy Server Nameserver.",
     ),
     "dnsQueries": MessageLookupByLibrary.simpleMessage("DNS-запросы"),
     "docked": MessageLookupByLibrary.simpleMessage("Закреплённая"),

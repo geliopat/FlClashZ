@@ -757,13 +757,40 @@ class MessageLookup extends MessageLookupByLibrary {
       "Nouvelle version disponible",
     ),
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage("Cache DNS vidé"),
+    "dnsDefaultNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "DNS d\'amorçage utilisé pour résoudre les noms d\'hôte des serveurs énumérés ci-dessous ; adresses IP uniquement, protocoles chiffrés autorisés.",
+    ),
+    "dnsDirectNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "Serveurs résolvant les domaines laissés sur la sortie directe ; s\'il est vide, ils suivent les réglages Nameserver partagés.",
+    ),
+    "dnsDirectNameserverFollowPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "Permettre à la résolution directe de suivre les règles Nameserver Policy ; désactivé par défaut et actif uniquement lorsque Direct Nameserver est défini.",
+    ),
+    "dnsFallbackDesc": MessageLookupByLibrary.simpleMessage(
+      "Serveurs de secours consultés pour vérification ; les configurer active le filtre de fallback avec le code geoip CN par défaut.",
+    ),
+    "dnsFallbackLazyQueryDesc": MessageLookupByLibrary.simpleMessage(
+      "Interroger Fallback uniquement lorsque la réponse Nameserver échoue au filtre de fallback, au lieu d\'interroger les deux à la fois.",
+    ),
     "dnsHijackDesc": MessageLookupByLibrary.simpleMessage(
       "Sans cette entrée, TUN détourne toutes les requêtes DNS vers le port 53 (any:53).",
     ),
     "dnsHijacking": MessageLookupByLibrary.simpleMessage("Détournement DNS"),
     "dnsMode": MessageLookupByLibrary.simpleMessage("Mode DNS"),
+    "dnsNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "Serveurs DNS principaux répondant aux requêtes de domaine ordinaires.",
+    ),
+    "dnsNameserverPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "Règles de serveur par domaine (clés geosite autorisées) ; elles priment sur Nameserver et Fallback.",
+    ),
     "dnsOverrideDesc": MessageLookupByLibrary.simpleMessage(
       "Les entrées ajoutées ici remplacent le DNS de tous les profils URL et fichier ; tout ce qui n’est pas ajouté garde le réglage du profil. Les profils personnalisés définissent leur DNS dans leur contenu.",
+    ),
+    "dnsProxyServerNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "Serveurs résolvant les noms d\'hôte des nœuds proxy ; s\'il est vide, ils suivent Nameserver Policy, Nameserver et Fallback.",
+    ),
+    "dnsProxyServerNameserverPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "Règles par domaine pour la résolution des nœuds proxy ; actives uniquement lorsque Proxy Server Nameserver est défini.",
     ),
     "dnsQueries": MessageLookupByLibrary.simpleMessage("Requêtes DNS"),
     "docked": MessageLookupByLibrary.simpleMessage("Ancrée"),

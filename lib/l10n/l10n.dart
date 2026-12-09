@@ -8901,6 +8901,96 @@ class AppLocalizations {
     );
   }
 
+  /// `Bootstrapping DNS used to resolve the hostnames of the servers listed below; plain IP addresses only, encrypted protocols allowed.`
+  String get dnsDefaultNameserverDesc {
+    return Intl.message(
+      'Bootstrapping DNS used to resolve the hostnames of the servers listed below; plain IP addresses only, encrypted protocols allowed.',
+      name: 'dnsDefaultNameserverDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The primary DNS servers answering ordinary domain queries.`
+  String get dnsNameserverDesc {
+    return Intl.message(
+      'The primary DNS servers answering ordinary domain queries.',
+      name: 'dnsNameserverDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Per-domain server rules (geosite keys allowed); they win over Nameserver and Fallback.`
+  String get dnsNameserverPolicyDesc {
+    return Intl.message(
+      'Per-domain server rules (geosite keys allowed); they win over Nameserver and Fallback.',
+      name: 'dnsNameserverPolicyDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Backup servers queried for trust; configuring them enables the fallback filter with the CN geoip code by default.`
+  String get dnsFallbackDesc {
+    return Intl.message(
+      'Backup servers queried for trust; configuring them enables the fallback filter with the CN geoip code by default.',
+      name: 'dnsFallbackDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Query Fallback only after a Nameserver answer fails the fallback filter instead of querying both at once.`
+  String get dnsFallbackLazyQueryDesc {
+    return Intl.message(
+      'Query Fallback only after a Nameserver answer fails the fallback filter instead of querying both at once.',
+      name: 'dnsFallbackLazyQueryDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Servers resolving proxy node hostnames; when empty they follow Nameserver Policy, Nameserver and Fallback.`
+  String get dnsProxyServerNameserverDesc {
+    return Intl.message(
+      'Servers resolving proxy node hostnames; when empty they follow Nameserver Policy, Nameserver and Fallback.',
+      name: 'dnsProxyServerNameserverDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Per-domain rules for proxy node resolution; effective only when Proxy Server Nameserver is set.`
+  String get dnsProxyServerNameserverPolicyDesc {
+    return Intl.message(
+      'Per-domain rules for proxy node resolution; effective only when Proxy Server Nameserver is set.',
+      name: 'dnsProxyServerNameserverPolicyDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Servers resolving domains left on the direct exit; when empty they follow the shared Nameserver settings.`
+  String get dnsDirectNameserverDesc {
+    return Intl.message(
+      'Servers resolving domains left on the direct exit; when empty they follow the shared Nameserver settings.',
+      name: 'dnsDirectNameserverDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Let direct resolution follow Nameserver Policy rules; off by default and effective only when Direct Nameserver is set.`
+  String get dnsDirectNameserverFollowPolicyDesc {
+    return Intl.message(
+      'Let direct resolution follow Nameserver Policy rules; off by default and effective only when Direct Nameserver is set.',
+      name: 'dnsDirectNameserverFollowPolicyDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Missing or damaged`
   String get forkMissingDamaged {
     return Intl.message(

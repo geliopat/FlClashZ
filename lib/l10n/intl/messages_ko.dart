@@ -595,13 +595,40 @@ class MessageLookup extends MessageLookupByLibrary {
     "disconnected": MessageLookupByLibrary.simpleMessage("연결 끊김"),
     "discoverNewVersion": MessageLookupByLibrary.simpleMessage("새 버전 발견"),
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage("DNS 캐시를 지웠습니다"),
+    "dnsDefaultNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "아래에 나열된 서버의 호스트명을 해석하는 부트스트래핑 DNS. 일반 IP 주소만 허용, 암호화 프로토콜 사용 가능.",
+    ),
+    "dnsDirectNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "직접 출원으로 남은 도메인을 해석하는 서버. 비어 있으면 공유된 Nameserver 설정을 따릅니다.",
+    ),
+    "dnsDirectNameserverFollowPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "직접 출원 해석이 Nameserver Policy 규칙을 따르도록 합니다. 기본적으로 Off이며 Direct Nameserver가 설정된 경우에만 유효합니다.",
+    ),
+    "dnsFallbackDesc": MessageLookupByLibrary.simpleMessage(
+      "응답 검증을 위해 조회하는 백업 서버. 설정하면 기본값으로 geoip code CN의 fallback 필터가 활성화됩니다.",
+    ),
+    "dnsFallbackLazyQueryDesc": MessageLookupByLibrary.simpleMessage(
+      "Nameserver 응답이 fallback 필터를 통과하지 못한 경우에만 Fallback을 조회하고, 두 서버에 동시에 조회하지는 않습니다.",
+    ),
     "dnsHijackDesc": MessageLookupByLibrary.simpleMessage(
       "추가하지 않으면 53번 포트로 가는 모든 DNS 쿼리를 하이재킹합니다(any:53).",
     ),
     "dnsHijacking": MessageLookupByLibrary.simpleMessage("DNS 하이재킹"),
     "dnsMode": MessageLookupByLibrary.simpleMessage("DNS 모드"),
+    "dnsNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "일반 도메인 쿼리에 응답하는 기본 DNS 서버.",
+    ),
+    "dnsNameserverPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "도메인별 서버 규칙(geosite 키 허용). Nameserver와 Fallback보다 우선합니다.",
+    ),
     "dnsOverrideDesc": MessageLookupByLibrary.simpleMessage(
       "여기에 추가한 항목은 모든 URL 및 파일 프로필의 DNS를 대체합니다. 추가하지 않은 항목은 프로필 자체 설정을 유지합니다. 사용자 지정 프로필은 내용에서 DNS를 설정합니다.",
+    ),
+    "dnsProxyServerNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "프록시 노드 호스트명을 해석하는 서버. 비어 있으면 Nameserver Policy, Nameserver, Fallback을 따릅니다.",
+    ),
+    "dnsProxyServerNameserverPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "프록시 노드 해석용 도메인별 규칙. Proxy Server Nameserver가 설정된 경우에만 유효합니다.",
     ),
     "dnsQueries": MessageLookupByLibrary.simpleMessage("DNS 쿼리"),
     "docked": MessageLookupByLibrary.simpleMessage("고정"),

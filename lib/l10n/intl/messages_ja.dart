@@ -604,13 +604,40 @@ class MessageLookup extends MessageLookupByLibrary {
       "新しいバージョンが見つかりました",
     ),
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage("DNSキャッシュをクリアしました"),
+    "dnsDefaultNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "以下に列出したサーバーのホスト名を解決するためのブートストラップ DNS。IP アドレスのみ、暗号化プロトコルは使用可能。",
+    ),
+    "dnsDirectNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "直接出口に残されたドメインを解決するサーバー。空の場合は共通の Nameserver 設定に従います。",
+    ),
+    "dnsDirectNameserverFollowPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "直接出口の解決が Nameserver Policy の規則に従うようにします。デフォルトではオフで、Direct Nameserver が設定されている場合のみ有効です。",
+    ),
+    "dnsFallbackDesc": MessageLookupByLibrary.simpleMessage(
+      "応答の検証に用いるバックアップサーバー。設定するとデフォルトで geoip code CN の fallback フィルターが有効になります。",
+    ),
+    "dnsFallbackLazyQueryDesc": MessageLookupByLibrary.simpleMessage(
+      "Nameserver の応答が fallback フィルターを通過しなかった場合にのみ Fallback を照会します。両方に同時には照会しません。",
+    ),
     "dnsHijackDesc": MessageLookupByLibrary.simpleMessage(
       "追加しない場合、ポート 53 宛てのすべての DNS 問い合わせをハイジャックします（any:53）。",
     ),
     "dnsHijacking": MessageLookupByLibrary.simpleMessage("DNSハイジャック"),
     "dnsMode": MessageLookupByLibrary.simpleMessage("DNSモード"),
+    "dnsNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "通常のドメインクエリに応答する主要な DNS サーバー。",
+    ),
+    "dnsNameserverPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "ドメインごとのサーバー規則（geosite キー可）。Nameserver と Fallback より優先されます。",
+    ),
     "dnsOverrideDesc": MessageLookupByLibrary.simpleMessage(
       "ここで追加した項目は、すべての URL・ファイルプロファイルの DNS を上書きします。追加していない項目はプロファイル自身の設定のままです。カスタムプロファイルの DNS はその内容で設定します。",
+    ),
+    "dnsProxyServerNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "プロキシノードのホスト名を解決するサーバー。空の場合は Nameserver Policy、Nameserver、Fallback に従います。",
+    ),
+    "dnsProxyServerNameserverPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "プロキシノード解決用のドメインごとの規則。Proxy Server Nameserver が設定されている場合のみ有効です。",
     ),
     "dnsQueries": MessageLookupByLibrary.simpleMessage("DNSクエリ"),
     "docked": MessageLookupByLibrary.simpleMessage("固定"),

@@ -56,6 +56,18 @@ extension on DnsOverrideKey {
     DnsOverrideKey.listenRoutingMark => (l) => l.listenRoutingMarkDesc,
     DnsOverrideKey.respectRules => (l) => l.respectRulesDesc,
     DnsOverrideKey.fakeIpFilterMode => (l) => l.fakeipFilterModeDesc,
+    DnsOverrideKey.defaultNameserver => (l) => l.dnsDefaultNameserverDesc,
+    DnsOverrideKey.nameserverPolicy => (l) => l.dnsNameserverPolicyDesc,
+    DnsOverrideKey.nameserver => (l) => l.dnsNameserverDesc,
+    DnsOverrideKey.fallback => (l) => l.dnsFallbackDesc,
+    DnsOverrideKey.fallbackLazyQuery => (l) => l.dnsFallbackLazyQueryDesc,
+    DnsOverrideKey.proxyServerNameserver =>
+      (l) => l.dnsProxyServerNameserverDesc,
+    DnsOverrideKey.proxyServerNameserverPolicy =>
+      (l) => l.dnsProxyServerNameserverPolicyDesc,
+    DnsOverrideKey.directNameserver => (l) => l.dnsDirectNameserverDesc,
+    DnsOverrideKey.directNameserverFollowPolicy =>
+      (l) => l.dnsDirectNameserverFollowPolicyDesc,
     _ => null,
   };
 

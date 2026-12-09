@@ -715,13 +715,40 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage(
       "DNS cache cleared",
     ),
+    "dnsDefaultNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "Bootstrapping DNS used to resolve the hostnames of the servers listed below; plain IP addresses only, encrypted protocols allowed.",
+    ),
+    "dnsDirectNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "Servers resolving domains left on the direct exit; when empty they follow the shared Nameserver settings.",
+    ),
+    "dnsDirectNameserverFollowPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "Let direct resolution follow Nameserver Policy rules; off by default and effective only when Direct Nameserver is set.",
+    ),
+    "dnsFallbackDesc": MessageLookupByLibrary.simpleMessage(
+      "Backup servers queried for trust; configuring them enables the fallback filter with the CN geoip code by default.",
+    ),
+    "dnsFallbackLazyQueryDesc": MessageLookupByLibrary.simpleMessage(
+      "Query Fallback only after a Nameserver answer fails the fallback filter instead of querying both at once.",
+    ),
     "dnsHijackDesc": MessageLookupByLibrary.simpleMessage(
       "Without this entry, TUN hijacks every DNS query to port 53 (any:53).",
     ),
     "dnsHijacking": MessageLookupByLibrary.simpleMessage("DNS hijacking"),
     "dnsMode": MessageLookupByLibrary.simpleMessage("DNS mode"),
+    "dnsNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "The primary DNS servers answering ordinary domain queries.",
+    ),
+    "dnsNameserverPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "Per-domain server rules (geosite keys allowed); they win over Nameserver and Fallback.",
+    ),
     "dnsOverrideDesc": MessageLookupByLibrary.simpleMessage(
       "Entries added here replace the DNS of every URL and file profile; anything not added keeps the profile\'s own setting. Custom profiles set their DNS in their content.",
+    ),
+    "dnsProxyServerNameserverDesc": MessageLookupByLibrary.simpleMessage(
+      "Servers resolving proxy node hostnames; when empty they follow Nameserver Policy, Nameserver and Fallback.",
+    ),
+    "dnsProxyServerNameserverPolicyDesc": MessageLookupByLibrary.simpleMessage(
+      "Per-domain rules for proxy node resolution; effective only when Proxy Server Nameserver is set.",
     ),
     "dnsQueries": MessageLookupByLibrary.simpleMessage("DNS queries"),
     "docked": MessageLookupByLibrary.simpleMessage("Docked"),
