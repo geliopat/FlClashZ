@@ -1030,6 +1030,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkQuicDisableGsoDesc": MessageLookupByLibrary.simpleMessage(
       "禁用 QUIC GSO；需要重启核心",
     ),
+    "forkQuicToTcp": MessageLookupByLibrary.simpleMessage("强制使用 TCP 而非 QUIC"),
+    "forkQuicToTcpHint": MessageLookupByLibrary.simpleMessage(
+      "丢弃 QUIC（UDP/443）数据包，让客户端回退到 TCP。适用于 zapret2 Lua 预设；正在运行的引擎会立即重启。",
+    ),
     "forkReachable": MessageLookupByLibrary.simpleMessage("连接可用"),
     "forkRealDirect": MessageLookupByLibrary.simpleMessage("通过 DIRECT 测试实际视频流"),
     "forkReceivedHosts": MessageLookupByLibrary.simpleMessage("已获取的 Hosts"),

@@ -1402,5 +1402,7 @@
   "forkSettingsNotConfirmed": "現在の設定の適用が確認できていません",
   "forkRecordedCoreEventsOnly": "記録されたコアイベントのみです。取り逃したイベントやそれ以前のトラフィックは復元されません。",
   "forkAccentBlendNote": "テーマのアクセント色がマテリアルの背景にどれだけ混ざるかを制御します。",
-  "forkSortServersDesc": "各グループ内のサーバーの並び順"
+  "forkSortServersDesc": "各グループ内のサーバーの並び順",
+  "forkQuicToTcp": "QUIC の代わりに TCP を強制",
+  "forkQuicToTcpHint": "QUIC パケット (UDP/443) を破棄し、クライアントを TCP にフォールバックさせます。zapret2 Lua プリセットに適用されます。実行中のエンジンは即座に再起動します。"
 }

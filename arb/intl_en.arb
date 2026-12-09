@@ -1402,5 +1402,7 @@
   "forkSettingsNotConfirmed": "Current settings not confirmed applied",
   "forkRecordedCoreEventsOnly": "Recorded core events only. Missed events and earlier traffic are not reconstructed.",
   "forkAccentBlendNote": "Controls how strongly the theme accent color is blended into the material background.",
-  "forkSortServersDesc": "Order of the servers inside every group"
+  "forkSortServersDesc": "Order of the servers inside every group",
+  "forkQuicToTcp": "Force TCP instead of QUIC",
+  "forkQuicToTcpHint": "Drops QUIC (UDP/443) so clients fall back to TCP. Applies to the zapret2 Lua presets; a running engine restarts immediately."
 }

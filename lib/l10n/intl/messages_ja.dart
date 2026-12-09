@@ -1155,6 +1155,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkQuicDisableGsoDesc": MessageLookupByLibrary.simpleMessage(
       "QUIC GSO を無効化します。コアの再起動が必要です",
     ),
+    "forkQuicToTcp": MessageLookupByLibrary.simpleMessage("QUIC の代わりに TCP を強制"),
+    "forkQuicToTcpHint": MessageLookupByLibrary.simpleMessage(
+      "QUIC パケット (UDP/443) を破棄し、クライアントを TCP にフォールバックさせます。zapret2 Lua プリセットに適用されます。実行中のエンジンは即座に再起動します。",
+    ),
     "forkReachable": MessageLookupByLibrary.simpleMessage("接続可能"),
     "forkRealDirect": MessageLookupByLibrary.simpleMessage(
       "DIRECT 経由の実際の動画ストリーム",

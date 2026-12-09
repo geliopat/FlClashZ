@@ -1402,5 +1402,7 @@
   "forkSettingsNotConfirmed": "No se ha confirmado que los ajustes actuales se apliquen",
   "forkRecordedCoreEventsOnly": "Solo eventos del núcleo registrados. Los eventos perdidos y el tráfico anterior no se reconstruyen.",
   "forkAccentBlendNote": "Controla cuánto se mezcla el color de acento del tema en el fondo del material.",
-  "forkSortServersDesc": "Orden de los servidores dentro de cada grupo"
+  "forkSortServersDesc": "Orden de los servidores dentro de cada grupo",
+  "forkQuicToTcp": "Forzar TCP en lugar de QUIC",
+  "forkQuicToTcpHint": "Se descartan los paquetes QUIC (UDP/443) para que los clientes vuelvan a TCP. Se aplica a los presets Lua de zapret2; un motor en ejecucion se reinicia de inmediato."
 }

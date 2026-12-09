@@ -1402,5 +1402,7 @@
   "forkSettingsNotConfirmed": "현재 설정의 적용이 확인되지 않았습니다",
   "forkRecordedCoreEventsOnly": "기록된 코어 이벤트만 표시됩니다. 놓친 이벤트와 이전 트래픽은 복원되지 않습니다.",
   "forkAccentBlendNote": "테마 강조 색이 재료 배경에 얼마나 강하게 섞이는지 제어합니다.",
-  "forkSortServersDesc": "각 그룹内の 서버 순서"
+  "forkSortServersDesc": "각 그룹内の 서버 순서",
+  "forkQuicToTcp": "QUIC 대신 TCP 강제",
+  "forkQuicToTcpHint": "QUIC 패킷(UDP/443)을 드롭하여 클라이언트가 TCP로 대체하도록 합니다. zapret2 Lua 프리셋에 적용되며, 실행 중인 엔진은 즉시 다시 시작됩니다."
 }

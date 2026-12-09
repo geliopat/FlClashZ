@@ -12165,6 +12165,26 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Force TCP instead of QUIC`
+  String get forkQuicToTcp {
+    return Intl.message(
+      'Force TCP instead of QUIC',
+      name: 'forkQuicToTcp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Drops QUIC (UDP/443) so clients fall back to TCP. Applies to the zapret2 Lua presets; a running engine restarts immediately.`
+  String get forkQuicToTcpHint {
+    return Intl.message(
+      'Drops QUIC (UDP/443) so clients fall back to TCP. Applies to the zapret2 Lua presets; a running engine restarts immediately.',
+      name: 'forkQuicToTcpHint',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

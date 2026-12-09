@@ -150,6 +150,9 @@ struct ZapretStartRequest {
     infrastructure: super::zapret::ZapretInfrastructure,
     #[serde(default)]
     mode: super::zapret::ZapretLaunchMode,
+    /// QUIC-to-TCP kill switch: applied by build_launch to the Lua presets.
+    #[serde(default)]
+    quic_to_tcp: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -536,6 +539,7 @@ struct ManagedZapret {
     engine: String,
     mode: super::zapret::ZapretLaunchMode,
     debug: bool,
+    quic_to_tcp: bool,
     infrastructure: super::zapret::ZapretInfrastructure,
     args: Vec<String>,
 }
@@ -677,6 +681,7 @@ struct ZapretIntent {
     strategy_id: String,
     mode: super::zapret::ZapretLaunchMode,
     debug: bool,
+    quic_to_tcp: bool,
     infrastructure: super::zapret::ZapretInfrastructure,
     attempts: u8,
     retry_at: Option<Instant>,
@@ -763,6 +768,7 @@ fn ensure_zapret_watchdog() {
                 intent.strategy_id.clone(),
                 intent.mode,
                 intent.debug,
+                intent.quic_to_tcp,
                 &intent.infrastructure,
                 "watchdog",
             );
@@ -813,6 +819,7 @@ fn launch_zapret_with_intent(
         request.strategy_id.clone(),
         request.mode,
         request.debug,
+        request.quic_to_tcp,
         &request.infrastructure,
         zapret_reason(request.reason.as_deref(), restart),
     );
@@ -824,6 +831,7 @@ fn launch_zapret_with_intent(
             strategy_id: request.strategy_id,
             mode: request.mode,
             debug: request.debug,
+            quic_to_tcp: request.quic_to_tcp,
             infrastructure: request.infrastructure,
             attempts: 0,
             retry_at: None,
@@ -851,6 +859,7 @@ fn launch_zapret_with_intent(
         request.strategy_id,
         request.mode,
         request.debug,
+        request.quic_to_tcp,
         &request.infrastructure,
         zapret_reason(request.reason.as_deref(), restart),
     )
@@ -1243,6 +1252,7 @@ fn launch_zapret(
     strategy_id: String,
     mode: super::zapret::ZapretLaunchMode,
     debug: bool,
+    quic_to_tcp: bool,
     infrastructure: &super::zapret::ZapretInfrastructure,
     reason: &str,
 ) -> warp::reply::Response {
@@ -1268,6 +1278,7 @@ fn launch_zapret(
                     active.strategy_id == strategy_id
                         && active.mode == mode
                         && active.debug == debug
+                        && active.quic_to_tcp == quic_to_tcp
                         && &active.infrastructure == infrastructure
                 });
                 if same_strategy {
@@ -1303,7 +1314,7 @@ fn launch_zapret(
             StatusCode::CONFLICT,
         );
     }
-    let launch = match super::zapret::build_launch(&bin_dir, &strategy_id, mode) {
+    let launch = match super::zapret::build_launch(&bin_dir, &strategy_id, mode, quic_to_tcp) {
         Ok(launch) => launch,
         Err(error) if error.kind() == std::io::ErrorKind::InvalidInput => {
             return error_response(
@@ -1464,6 +1475,7 @@ fn launch_zapret(
         engine: engine.clone(),
         mode,
         debug,
+        quic_to_tcp,
         infrastructure: infrastructure.clone(),
         args: args.clone(),
     });
@@ -1645,6 +1657,7 @@ fn launch_zapret(
     _strategy_id: String,
     _mode: super::zapret::ZapretLaunchMode,
     _debug: bool,
+    _quic_to_tcp: bool,
     _infrastructure: &super::zapret::ZapretInfrastructure,
     _reason: &str,
 ) -> warp::reply::Response {

@@ -423,6 +423,7 @@ pub fn build_launch(
     bin_dir: &Path,
     strategy_id: &str,
     launch_mode: ZapretLaunchMode,
+    quic_to_tcp: bool,
 ) -> Result<ZapretLaunch, Error> {
     let strategy = strategies()
         .into_iter()
@@ -493,6 +494,9 @@ pub fn build_launch(
         }
     };
     args.insert(0, "--debug=0".to_string());
+    if quic_to_tcp {
+        apply_quic_to_tcp(&mut args, strategy.id);
+    }
     validate_referenced_files(bin_dir, &args)?;
     Ok(ZapretLaunch {
         strategy,
@@ -510,6 +514,60 @@ fn require_file(path: &Path) -> Result<(), Error> {
             format!("Required Zapret file is missing: {}", path.display()),
         ))
     }
+}
+
+/// QUIC-to-TCP kill switch (zapret2-gui parity): drop UDP/443 so QUIC
+/// Initials never leave the machine and clients fall back to TCP. Only the
+/// built-in Lua presets take it — their root filters always capture
+/// UDP/443 — while Flowseal 2 profiles ship their own QUIC handling and
+/// imported strategies keep their own rules untouched.
+///
+/// `drop()` exists only in zapret-antidpi.lua. When the preset does not
+/// load it yet, the antidpi registration is spliced in ahead of the lib
+/// and preset inits: antidpi's top level is pure function definitions, and
+/// loading it first keeps the preset's own fake()/multisplit() definitions
+/// the last ones registered, so preset behaviour is unchanged.
+fn apply_quic_to_tcp(args: &mut Vec<String>, strategy_id: &str) {
+    if !LUA_STRATEGIES.iter().any(|item| item.id == strategy_id) {
+        return;
+    }
+    // Idempotent: a profile that already drops never gets a second section.
+    if args.iter().any(|arg| arg == "--lua-desync=drop") {
+        return;
+    }
+    // The drop section goes ahead of every other section: the engine picks
+    // the first fully matching section, so UDP/443 must not reach the
+    // preset's QUIC (or game) sections. The unnamed leading `--new` closes
+    // the section before it; an empty unnamed first section is already the
+    // normal STRICT layout and the engine passes it through.
+    let Some(section_at) = args.iter().position(|arg| arg.starts_with("--new")) else {
+        return;
+    };
+    args.splice(
+        section_at..section_at,
+        [
+            "--new=quic_to_tcp".to_string(),
+            "--filter-udp=443".to_string(),
+            "--lua-desync=drop".to_string(),
+        ],
+    );
+    // The antidpi strategy itself already loads the library (from
+    // strategies/); the other presets need the root copy registered.
+    let antidpi_loaded = args
+        .iter()
+        .any(|arg| arg.starts_with("--lua-init") && arg.contains("zapret-antidpi.lua"));
+    if antidpi_loaded {
+        return;
+    }
+    let Some(init_at) = args.iter().position(|arg| arg.starts_with("--lua-init")) else {
+        // No Lua runtime registered at all: fail closed rather than inject
+        // an init the engine would never load.
+        return;
+    };
+    args.splice(
+        init_at..init_at,
+        ["--lua-init=@zapret-antidpi.lua".to_string()],
+    );
 }
 
 fn validate_referenced_files(bin_dir: &Path, args: &[String]) -> Result<(), Error> {
@@ -1320,7 +1378,8 @@ start "zapret" /min "%BIN%winws2.exe" --wf-tcp-out=443,%GameFilterTCP% %YoutubeW
                 ZapretLaunchMode::StrictSplit,
                 ZapretLaunchMode::Game,
             ] {
-                let launch = build_launch(bin_dir, strategy.id, mode).unwrap_or_else(|error| {
+                let launch = build_launch(bin_dir, strategy.id, mode, false)
+                    .unwrap_or_else(|error| {
                     panic!(
                         "{} failed to parse against staged Flowseal 2 assets: {error}",
                         strategy.id
@@ -1331,6 +1390,89 @@ start "zapret" /min "%BIN%winws2.exe" --wf-tcp-out=443,%GameFilterTCP% %YoutubeW
                 assert!(launch.args.iter().all(|arg| arg.starts_with("--")));
             }
         }
+    }
+
+    #[test]
+    fn quic_to_tcp_prepends_the_drop_section_and_loads_antidpi_first() {
+        let build = |mode: TunnelMode| {
+            let mut args = StrategyBuilder::build_lua_preset_args(
+                mode,
+                "1024-65535",
+                "1024-65535",
+                Some("--lua-init=@zapret-lib.lua"),
+                Some("--lua-init=@strategies/zapret-yt4k.lua"),
+                "lists/list-google.txt",
+                "lists/ipset-all.txt",
+                None,
+                false,
+            );
+            args.insert(0, "--debug=0".to_string());
+            args
+        };
+
+        // FULL: the drop section lands before every named section, and the
+        // antidpi init lands before the lib and preset inits so the
+        // preset's fake()/multisplit() stay the last definitions.
+        let mut full = build(TunnelMode::Full);
+        apply_quic_to_tcp(&mut full, "yt4k");
+        let antidpi_at = full
+            .iter()
+            .position(|arg| arg == "--lua-init=@zapret-antidpi.lua")
+            .expect("antidpi init injected");
+        let lib_at = full
+            .iter()
+            .position(|arg| arg == "--lua-init=@zapret-lib.lua")
+            .expect("lib init present");
+        let preset_at = full
+            .iter()
+            .position(|arg| arg == "--lua-init=@strategies/zapret-yt4k.lua")
+            .expect("preset init present");
+        assert!(antidpi_at < lib_at && lib_at < preset_at);
+        let drop_at = full
+            .iter()
+            .position(|arg| arg == "--lua-desync=drop")
+            .expect("drop desync injected");
+        let first_section_at = full
+            .iter()
+            .position(|arg| arg.starts_with("--new"))
+            .expect("a section marker exists");
+        assert_eq!(
+            full[first_section_at], "--new=quic_to_tcp",
+            "the drop section must be the first section"
+        );
+        assert_eq!(full[drop_at + 1], "--new=discord_voice");
+        assert!(full.contains(&"--filter-udp=443".to_string()));
+
+        // STRICT keeps the layout: the drop section is first, then the
+        // gated sections follow unchanged.
+        let mut strict = build(TunnelMode::Strict);
+        apply_quic_to_tcp(&mut strict, "yt4k");
+        let strict_discord_at = strict
+            .iter()
+            .position(|arg| arg == "--new=discord_tcp")
+            .expect("strict discord section");
+        let strict_drop_at = strict
+            .iter()
+            .position(|arg| arg == "--lua-desync=drop")
+            .expect("drop desync");
+        assert_eq!(strict[strict_drop_at - 2], "--new=quic_to_tcp");
+        assert_eq!(strict[strict_drop_at - 1], "--filter-udp=443");
+        assert_eq!(strict_discord_at, strict_drop_at + 1);
+
+        // Idempotent: applying twice never duplicates the section.
+        let once = {
+            let mut args = build(TunnelMode::Full);
+            apply_quic_to_tcp(&mut args, "yt4k");
+            args
+        };
+        let mut twice = once.clone();
+        apply_quic_to_tcp(&mut twice, "yt4k");
+        assert_eq!(once, twice);
+
+        // Non-preset strategies keep their arguments untouched.
+        let mut untouched = build(TunnelMode::Full);
+        apply_quic_to_tcp(&mut untouched, "zapret2-ru-ultimate");
+        assert!(!untouched.iter().any(|arg| arg == "--lua-desync=drop"));
     }
 
     #[test]

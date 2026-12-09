@@ -86,6 +86,7 @@ class ZapretState {
   final bool autoFallback;
   final bool autoTune;
   final bool tuneOnFail;
+  final bool quicToTcp;
   final ZapretAutoTuneMode tuneMode;
   final bool headerManaged;
   final bool headerModeManaged;
@@ -118,6 +119,7 @@ class ZapretState {
     this.autoFallback = false,
     this.autoTune = false,
     this.tuneOnFail = false,
+    this.quicToTcp = false,
     this.tuneMode = ZapretAutoTuneMode.fast,
     this.headerManaged = false,
     this.headerModeManaged = false,
@@ -151,6 +153,7 @@ class ZapretState {
     bool? autoFallback,
     bool? autoTune,
     bool? tuneOnFail,
+    bool? quicToTcp,
     ZapretAutoTuneMode? tuneMode,
     bool? headerManaged,
     bool? headerModeManaged,
@@ -190,6 +193,7 @@ class ZapretState {
       autoFallback: autoFallback ?? this.autoFallback,
       autoTune: autoTune ?? this.autoTune,
       tuneOnFail: tuneOnFail ?? this.tuneOnFail,
+      quicToTcp: quicToTcp ?? this.quicToTcp,
       tuneMode: tuneMode ?? this.tuneMode,
       headerManaged: headerManaged ?? this.headerManaged,
       headerModeManaged: headerModeManaged ?? this.headerModeManaged,
@@ -407,6 +411,7 @@ class ZapretController extends Notifier<ZapretState> {
   static const _modePreferenceKey = 'zapret.mode';
   static const _debugPreferenceKey = 'zapret.debugLogs';
   static const _linkedStartPreferenceKey = 'zapret.startWithMihomo';
+  static const _quicToTcpPreferenceKey = 'zapret.quicToTcp';
 
   static bool readStartWithMihomo(SharedPreferences preferences) =>
       preferences.getBool(_linkedStartPreferenceKey) ??
@@ -488,11 +493,13 @@ class ZapretController extends Notifier<ZapretState> {
     final policy = effectiveZapretSettings(_header, _personalPolicy(preferences), _owned);
     final mode = _effectiveMode(_personalMode(preferences));
     final tuneMode = _tuneModeOf(policy.tunemode);
+    final quicToTcp = preferences.getBool(_quicToTcpPreferenceKey) ?? false;
     final managed = _locked(zapretStartSetting) || _locked(zapretFallbackSetting);
     final modeManaged = _locked(zapretModeSetting);
     if (state.startWithMihomo == policy.autostart &&
         state.autoFallback == policy.autofallback &&
         state.autoTune == policy.autotune && state.tuneOnFail == policy.tuneonfail &&
+        state.quicToTcp == quicToTcp &&
         state.tuneMode == tuneMode && state.mode == mode &&
         state.headerManaged == managed && state.headerModeManaged == modeManaged) {
       return;
@@ -502,6 +509,7 @@ class ZapretController extends Notifier<ZapretState> {
       autoFallback: policy.autofallback,
       autoTune: policy.autotune,
       tuneOnFail: policy.tuneonfail,
+      quicToTcp: quicToTcp,
       tuneMode: tuneMode,
       mode: mode,
       headerManaged: managed,
@@ -1184,6 +1192,7 @@ class ZapretController extends Notifier<ZapretState> {
               infrastructure: protection!.toJson(),
               strategyId: state.selectedStrategyId,
               debug: state.debugLogs,
+              quicToTcp: state.quicToTcp,
               watchdog: state.watchdog,
               mode: (state.supportsSplitMode ? _effectiveMode(state.mode) : ZapretMode.fullBypass).name,
             )
@@ -1322,6 +1331,7 @@ class ZapretController extends Notifier<ZapretState> {
         infrastructure: protection.toJson(),
         strategyId: state.selectedStrategyId,
               debug: state.debugLogs,
+              quicToTcp: state.quicToTcp,
               watchdog: state.watchdog,
         mode: (state.supportsSplitMode ? _effectiveMode(state.mode) : ZapretMode.fullBypass).name,
       );
@@ -1435,6 +1445,27 @@ class ZapretController extends Notifier<ZapretState> {
     if (ref.mounted) _applyHeaderOverlay(prefs);
   }
 
+  /// QUIC-to-TCP kill switch. The helper applies it only to the built-in
+  /// Lua presets, so the toggle is safe for any selection; a running engine
+  /// restarts because the launch arguments are fixed at start.
+  Future<void> setQuicToTcp(bool value) async {
+    if (state.busy) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_quicToTcpPreferenceKey, value);
+    if (!ref.mounted) return;
+    final previous = state.quicToTcp;
+    state = state.copyWith(quicToTcp: value, clearError: true);
+    if (!state.running) return;
+    try {
+      await restart(reason: 'quic_toggle');
+    } catch (error) {
+      if (ref.mounted) {
+        state = state.copyWith(quicToTcp: previous, error: _errorMessage(error));
+      }
+      rethrow;
+    }
+  }
+
   Future<void> setTuneMode(ZapretAutoTuneMode value) async {
     if (state.busy || _locked(zapretTuneModeSetting)) return;
     final prefs = await SharedPreferences.getInstance();
@@ -1450,7 +1481,11 @@ class ZapretController extends Notifier<ZapretState> {
     bool screenOnly = false,
   }) async {
     final l = AppLocalizations();
-    const required = [ZapretProbeTarget.youtube, ZapretProbeTarget.discordGateway, ZapretProbeTarget.discordVoice];
+    // Voice-weighing rule (zapret2-gui watchdog): the voice probe is an
+    // HTTPS regions endpoint that can read degraded even while real UDP
+    // voice works, so it neither ranks a trial nor confirms it; it stays
+    // in the display list only.
+    const required = [ZapretProbeTarget.youtube, ZapretProbeTarget.discordGateway];
     final targets = screenOnly ? const [ZapretProbeTarget.youtube] : ZapretProbeTarget.values;
     final before = await _client.zapretStatus();
     if (!before.running || before.strategyId != id || before.pid == null ||
@@ -1523,6 +1558,7 @@ class ZapretController extends Notifier<ZapretState> {
           final started = await _client.restartZapret(
             reason: screen ? 'trial_screen' : 'trial_verify',
             strategyId: item.id, mode: mode.name, watchdog: false,
+            quicToTcp: state.quicToTcp,
             infrastructure: protection.toJson(),
           );
           if (!started.running || started.strategyId != item.id || started.pid == null) {
@@ -1625,6 +1661,7 @@ class ZapretController extends Notifier<ZapretState> {
             if (!_launchBlocked) {
               await _client.restartZapret(reason: 'trial_restore', strategyId: original.strategyId!,
                 mode: original.mode ?? 'fullBypass', debug: state.debugLogs,
+                quicToTcp: state.quicToTcp,
                 watchdog: state.watchdog, infrastructure: protection.toJson());
               if (protection.fingerprint == _infrastructure?.fingerprint) {
                 _pendingInfrastructureRestart = false;
@@ -1731,7 +1768,12 @@ class ZapretController extends Notifier<ZapretState> {
         'game' => ZapretMode.game,
         _ => ZapretMode.fullBypass,
       };
-      const required = [ZapretProbeTarget.youtube, ZapretProbeTarget.discordGateway, ZapretProbeTarget.discordVoice];
+      // Voice-weighing rule (zapret2-gui watchdog): only YouTube and the
+      // Discord gateway vote on degradation. The voice probe hits an HTTPS
+      // regions endpoint that reads degraded even when real UDP voice works,
+      // so a voice-only failure must never trigger fallback or tuning; the
+      // probe keeps running for the results display.
+      const required = [ZapretProbeTarget.youtube, ZapretProbeTarget.discordGateway];
       final current = required.map((target) => checks[target]).toList();
       if (current.any((item) => item == null || item.status == ZapretProbeStatus.checking)) {
         _failedChecks = 0;
@@ -1763,7 +1805,7 @@ class ZapretController extends Notifier<ZapretState> {
         final protection = await _readInfrastructure();
         if (_launchBlocked) return;
         await _client.restartZapret(reason: 'fallback', strategyId: backup.id, mode: backup.mode.name,
-          debug: state.debugLogs, watchdog: false, infrastructure: protection.toJson());
+          debug: state.debugLogs, quicToTcp: state.quicToTcp, watchdog: false, infrastructure: protection.toJson());
         await Future<void>.delayed(const Duration(seconds: 1));
         accepted = (await _verify(backup.id, backup.mode)).confirmed &&
             samePolicy() && !_launchBlocked;
@@ -1790,7 +1832,7 @@ class ZapretController extends Notifier<ZapretState> {
             final protection = await _readInfrastructure();
             if (!_launchBlocked) {
               await _client.restartZapret(reason: 'fallback_restore', strategyId: originalId, mode: originalMode.name,
-                debug: state.debugLogs, watchdog: state.watchdog, infrastructure: protection.toJson());
+                debug: state.debugLogs, quicToTcp: state.quicToTcp, watchdog: state.watchdog, infrastructure: protection.toJson());
             }
           }
         } finally {

@@ -1402,5 +1402,7 @@
   "forkSettingsNotConfirmed": "未确认已应用当前设置",
   "forkRecordedCoreEventsOnly": "仅包含已记录的核心事件。遗漏的事件和更早的流量不会重建。",
   "forkAccentBlendNote": "控制主题强调色混入材质背景的强度。",
-  "forkSortServersDesc": "每个组内服务器的顺序"
+  "forkSortServersDesc": "每个组内服务器的顺序",
+  "forkQuicToTcp": "强制使用 TCP 而非 QUIC",
+  "forkQuicToTcpHint": "丢弃 QUIC（UDP/443）数据包，让客户端回退到 TCP。适用于 zapret2 Lua 预设；正在运行的引擎会立即重启。"
 }

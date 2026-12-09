@@ -1484,6 +1484,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkQuicDisableGsoDesc": MessageLookupByLibrary.simpleMessage(
       "Desactiva QUIC GSO; se requiere reiniciar el núcleo",
     ),
+    "forkQuicToTcp": MessageLookupByLibrary.simpleMessage(
+      "Forzar TCP en lugar de QUIC",
+    ),
+    "forkQuicToTcpHint": MessageLookupByLibrary.simpleMessage(
+      "Se descartan los paquetes QUIC (UDP/443) para que los clientes vuelvan a TCP. Se aplica a los presets Lua de zapret2; un motor en ejecucion se reinicia de inmediato.",
+    ),
     "forkReachable": MessageLookupByLibrary.simpleMessage(
       "Conexión disponible",
     ),

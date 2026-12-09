@@ -168,6 +168,22 @@ class ZapretView extends ConsumerWidget {
                 onChanged: (mode) => ref.read(zapretControllerProvider.notifier).setMode(mode),
               ),
             ),
+          ListItem.toggle(
+            leading: const GlyphIcon(AppGlyphs.globe),
+            title: Text(AppLocalizations.of(context).forkQuicToTcp),
+            subtitle: Text(AppLocalizations.of(context).forkQuicToTcpHint),
+            value: zapret.quicToTcp,
+            onChanged: zapret.busy
+                ? null
+                : (value) async {
+                    try {
+                      await ref.read(zapretControllerProvider.notifier)
+                          .setQuicToTcp(value);
+                    } catch (_) {
+                      // The controller exposes the failure in the error row.
+                    }
+                  },
+          ),
           if (zapret.running) ...[
             ListItem(
               leading: const GlyphIcon(AppGlyphs.cpu),

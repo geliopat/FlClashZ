@@ -844,14 +844,14 @@ final class HelperClient {
     }
   }
 
-  Future<HelperZapretStatus> startZapret({required String strategyId, required String mode, bool debug = false, bool? watchdog, Map<String, List<String>>? infrastructure, String? reason}) =>
-      _zapretAction('start', operation: 'start', strategyId: strategyId, mode: mode, debug: debug, watchdog: watchdog, infrastructure: infrastructure, reason: reason);
+  Future<HelperZapretStatus> startZapret({required String strategyId, required String mode, bool debug = false, bool quicToTcp = false, bool? watchdog, Map<String, List<String>>? infrastructure, String? reason}) =>
+      _zapretAction('start', operation: 'start', strategyId: strategyId, mode: mode, debug: debug, quicToTcp: quicToTcp, watchdog: watchdog, infrastructure: infrastructure, reason: reason);
 
   Future<HelperZapretStatus> stopZapret() =>
       _zapretAction('stop', operation: 'stop');
 
-  Future<HelperZapretStatus> restartZapret({required String strategyId, required String mode, bool debug = false, bool? watchdog, Map<String, List<String>>? infrastructure, String? reason}) =>
-      _zapretAction('restart', operation: 'restart', strategyId: strategyId, mode: mode, debug: debug, watchdog: watchdog, infrastructure: infrastructure, reason: reason);
+  Future<HelperZapretStatus> restartZapret({required String strategyId, required String mode, bool debug = false, bool quicToTcp = false, bool? watchdog, Map<String, List<String>>? infrastructure, String? reason}) =>
+      _zapretAction('restart', operation: 'restart', strategyId: strategyId, mode: mode, debug: debug, quicToTcp: quicToTcp, watchdog: watchdog, infrastructure: infrastructure, reason: reason);
 
   Future<HelperZapretStatus> _zapretAction(
     String route, {
@@ -859,6 +859,7 @@ final class HelperClient {
     String? strategyId,
     String? mode,
     bool debug = false,
+    bool quicToTcp = false,
     bool? watchdog,
     Map<String, List<String>>? infrastructure,
     String? reason,
@@ -868,7 +869,7 @@ final class HelperClient {
         '$baseUrl/zapret/$route',
         data: strategyId == null
             ? null
-            : {'strategyId': strategyId, 'mode': mode ?? 'fullBypass', if (debug) 'debug': true, 'watchdog': ?watchdog, 'infrastructure': ?infrastructure, 'reason': ?reason},
+            : {'strategyId': strategyId, 'mode': mode ?? 'fullBypass', if (debug) 'debug': true, if (quicToTcp) 'quicToTcp': true, 'watchdog': ?watchdog, 'infrastructure': ?infrastructure, 'reason': ?reason},
         options: _options(
           ResponseType.json,
           receiveTimeout: operation == 'stop'
