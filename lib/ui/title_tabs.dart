@@ -28,6 +28,12 @@ class PageTitleTabs extends StatefulWidget {
 }
 
 class _PageTitleTabsState extends State<PageTitleTabs> {
+  // The submenu button's own width. Whenever it shows, the row reserves it
+  // at the trailing edge: the tabs run maximally up to the button's leading
+  // edge and never under it, so no label is ever painted inside the button's
+  // corridor or past it into the pinned actions' strip.
+  static const double _submenuWidth = 40;
+
   late final ScrollController _scrollController;
   late List<GlobalKey> _tabKeys;
   bool _hasOverflow = false;
@@ -107,7 +113,7 @@ class _PageTitleTabsState extends State<PageTitleTabs> {
   Widget _overflowMenu(BuildContext context) {
     final ru = Localizations.localeOf(context).languageCode == 'ru';
     return SizedBox.square(
-      dimension: 40,
+      dimension: _submenuWidth,
       child: CommonPopupBox(
         targetBuilder: (open) => IconButton(
           tooltip: ru ? 'Другие вкладки' : 'More tabs',
@@ -115,7 +121,10 @@ class _PageTitleTabsState extends State<PageTitleTabs> {
           icon: const GlyphIcon(AppGlyphs.listChecks),
           visualDensity: VisualDensity.compact,
           padding: EdgeInsets.zero,
-          constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+          constraints: const BoxConstraints.tightFor(
+            width: _submenuWidth,
+            height: _submenuWidth,
+          ),
         ),
         popupBuilder: (_) => CommonPopupMenu(
           maxVisibleItems: 7,
@@ -149,8 +158,11 @@ class _PageTitleTabsState extends State<PageTitleTabs> {
             // The bar pads itself by this much at the trailing edge for the
             // pinned action buttons. The tab row takes that width back, so the
             // tabs run under the space those buttons sit in and only start to
-            // overflow once even the full width is not enough.
-            end: -reclaim,
+            // overflow once even the full width is not enough. When the
+            // submenu shows, the row instead stops at the submenu's leading
+            // edge: the button owns the trailing strip, so no tab paints
+            // under it or past it into the actions' space.
+            end: _hasOverflow ? _submenuWidth : -reclaim,
             child: NotificationListener<ScrollMetricsNotification>(
               onNotification: _handleMetrics,
               child: ShaderMask(
