@@ -109,16 +109,6 @@ class AdditionalMihomoEditor {
       if (selected != null && context.mounted) _save(ref, path, selected);
       return;
     }
-    if (path == 'tun.dns-mode') {
-      final selected = await showDialog<String>(context: context, builder: (ctx) =>
-        SimpleDialog(title: Text(title(path, l)), children: [
-          for (final option in tunDnsModes)
-            SimpleDialogOption(onPressed: () => Navigator.pop(ctx, option),
-              child: Text(option)),
-        ]));
-      if (selected != null && context.mounted) _save(ref, path, selected);
-      return;
-    }
 
     if (path == 'geosite-matcher') {
       final selected = await showDialog<String>(context: context, builder: (ctx) =>
@@ -165,8 +155,9 @@ class AdditionalMihomoEditor {
   Future<void> _takeOver(
     BuildContext context,
     WidgetRef ref,
-    String path,
-  ) async {
+    String path, {
+    void Function(WidgetRef ref, Object? value)? onAgreed,
+  }) async {
     final agreed = await dialogs.showMessage(
       title: context.appLocalizations.managedByProvider,
       message: TextSpan(text: context.appLocalizations.managedByProviderTip),
@@ -182,7 +173,14 @@ class AdditionalMihomoEditor {
     }
     final source = additionalSourceOf(latest.explicit, path);
     if (!source.present) return;
-    await _edit(context, ref, path, source.value);
+    // A row that already owns its control - the DNS mode dropdown - claims the
+    // subscription's value as the profile's own instead of opening a separate
+    // editor; every other key still picks its value through the editor.
+    if (onAgreed == null) {
+      await _edit(context, ref, path, source.value);
+    } else {
+      onAgreed(ref, source.value);
+    }
   }
 
   AdditionalMihomoSnapshot snapshot(WidgetRef ref, {required bool watch}) {
@@ -327,12 +325,14 @@ class AdditionalMihomoEditor {
 
   /// The TUN DNS mode row. The Network page owns this as a first-class setting
   /// rather than an additional parameter: it shows the value the subscription
-  /// pinned, the value the profile owns, or the application default, and tapping
-  /// always offers the three values the pinned core accepts. A subscription's
-  /// own declaration locks the row behind the standard takeover question, and an
-  /// owned row hands the value back to the application default through the
-  /// context menu. The key has no second home in the additional editor, so this
-  /// is the single place it is edited.
+  /// pinned, the value the profile owns, or the application default, and the
+  /// free row offers the three values the pinned core accepts as the dropdown
+  /// every other options row carries. A subscription's own declaration locks
+  /// the row behind the standard takeover question - taking it over claims the
+  /// subscription's mode as the profile's first value - and an owned row hands
+  /// the value back to the application default through the context menu. The
+  /// key has no second home in the additional editor, so this is the single
+  /// place it is edited.
   Widget dnsModeRow(
     BuildContext context,
     WidgetRef ref,
@@ -347,28 +347,58 @@ class AdditionalMihomoEditor {
     final value = owned
         ? state.local[path]
         : (subscriptionStated ? subscriptionValue : defaultTunDnsMode);
-    final row = ListItem(
-      leading: const GlyphIcon(AppGlyphs.sliders),
-      title: Text(title(path, l)),
-      subtitle: Text('${description(path, l)} ${identifierOf(path)}'),
-      trailing: SettingValue(
-        value: value,
-        label: inheritedOverrideValueLabel(value, russian: ru),
-      ),
-      onTap: () {
-        if (state.invalid) {
-          // The stored additional YAML cannot be decoded; point at the
-          // invalid-value notice rather than letting _save throw mid-edit.
-          dialogs.showNotifier(l.forkMihomoInvalidNote, level: MessageLevel.error);
-          return;
-        }
-        if (subscriptionStated && !owned) {
-          _takeOver(context, ref, path);
-        } else {
-          _edit(context, ref, path, value);
-        }
-      },
-    );
+    // The pinned core accepts exactly three modes, so the free row offers them
+    // through the dropdown every other options row carries. A value outside
+    // the set (a legacy empty string) falls back to the application default so
+    // the picker always shows a checked entry.
+    final current =
+        tunDnsModes.contains(value) ? value as String : defaultTunDnsMode;
+    final row = subscriptionStated && !owned
+        ? ListItem(
+            leading: const GlyphIcon(AppGlyphs.sliders),
+            title: Text(title(path, l)),
+            subtitle: Text('${description(path, l)} ${identifierOf(path)}'),
+            trailing: SettingValue(
+              value: value,
+              label: inheritedOverrideValueLabel(value, russian: ru),
+            ),
+            // Taking the mode over claims the subscription's own mode as the
+            // profile's first value; the dropdown then refines it in place, so
+            // no separate editor opens.
+            onTap: () => _takeOver(
+              context,
+              ref,
+              path,
+              onAgreed: (ref, inherited) => _save(
+                ref,
+                path,
+                tunDnsModes.contains(inherited)
+                    ? inherited as String
+                    : defaultTunDnsMode,
+              ),
+            ),
+          )
+        : ListItem<String>.options(
+            leading: const GlyphIcon(AppGlyphs.sliders),
+            title: Text(title(path, l)),
+            subtitle: Text('${description(path, l)} ${identifierOf(path)}'),
+            options: tunDnsModes,
+            value: current,
+            textBuilder: (mode) =>
+                inheritedOverrideValueLabel(mode, russian: ru),
+            onChanged: (next) {
+              if (state.invalid) {
+                // The stored additional YAML cannot be decoded; point at the
+                // invalid-value notice rather than letting _save throw mid-edit.
+                dialogs.showNotifier(
+                  l.forkMihomoInvalidNote,
+                  level: MessageLevel.error,
+                );
+                return;
+              }
+              _save(ref, path, next);
+            },
+          );
     if (subscriptionStated && !owned) {
       return TitleBadge(
         key: const ValueKey('dns-mode'),

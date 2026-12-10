@@ -254,10 +254,9 @@ void main() {
       // name and the application default while no subscription names the key,
       // and it is no longer a locked "managed by the application" stub.
       expect(find.text(currentAppLocalizations.dnsMode), findsOneWidget);
-      expect(
-        find.descendant(of: find.byType(SettingValue), matching: find.text('hijack')),
-        findsAtLeastNWidgets(1),
-      );
+      // The free row is the options dropdown, so the application default shows
+      // as its value button rather than a read-out.
+      expect(find.text('hijack'), findsAtLeastNWidgets(1));
       expect(
         find.ancestor(
           of: find.text(currentAppLocalizations.dnsMode),
@@ -265,15 +264,14 @@ void main() {
         ),
         findsNothing,
       );
-      // Tapping the free row offers the three values the pinned core accepts.
+      // Tapping the free row opens the dropdown with the three values the
+      // pinned core accepts, the same control every other options row carries.
       await tester.tap(find.text(currentAppLocalizations.dnsMode));
       await tester.pumpAndSettle();
-      final dialog = find.byType(SimpleDialog);
-      expect(dialog, findsOneWidget);
       for (final mode in ['disabled', 'native', 'hijack']) {
-        expect(find.descendant(of: dialog, matching: find.text(mode)), findsOneWidget);
+        expect(find.text(mode), findsAtLeastNWidgets(1));
       }
-      await tester.tap(find.descendant(of: dialog, matching: find.text('native')));
+      await tester.tap(find.text('native').last);
       await tester.pumpAndSettle();
       // The choice is stored in the profile's additional settings.
       expect(
@@ -422,12 +420,19 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text(currentAppLocalizations.takeOver));
       await tester.pumpAndSettle();
-      final dialog = find.byType(SimpleDialog);
-      expect(dialog, findsOneWidget);
-      for (final mode in ['disabled', 'native', 'hijack']) {
-        expect(find.descendant(of: dialog, matching: find.text(mode)), findsOneWidget);
-      }
-      await tester.tap(find.descendant(of: dialog, matching: find.text('hijack')));
+      // The takeover claims the subscription's mode as the profile's own value;
+      // the row becomes the dropdown instead of opening a dialog.
+      expect(find.byType(SimpleDialog), findsNothing);
+      expect(
+        decodeAdditionalSettings(
+          container.read(profilesProvider).getProfile(1)!.overrides.additionalSettingsYaml,
+        ),
+        {'tun.dns-mode': 'native'},
+      );
+      // Refine the choice through the dropdown to another core variant.
+      await tester.tap(find.text(currentAppLocalizations.dnsMode));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('hijack').last);
       await tester.pumpAndSettle();
 
       expect(
