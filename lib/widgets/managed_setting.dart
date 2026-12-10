@@ -129,6 +129,7 @@ String yamlSettingDescription(String key, {required bool russian}) {
     'tun.congestion-controller' => russian ? 'Алгоритм управления перегрузкой TCP' : 'TCP congestion control algorithm',
     'tun.route-exclude-address' => russian ? 'Адреса вне маршрутизации TUN' : 'Addresses excluded from TUN routing',
     'tun.route-address' => russian ? 'Адреса, направляемые в TUN' : 'Addresses routed into TUN',
+    'tun.gso' => russian ? 'Ускорение TUN универсальной сегментацией пакетов (GSO)' : 'Speed up TUN with Generic Segmentation Offload',
     'log-level' => russian ? 'Подробность журнала ядра' : 'Core log verbosity',
     _ => path,
   };

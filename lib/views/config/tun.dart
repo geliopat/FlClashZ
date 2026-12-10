@@ -4,6 +4,15 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/views/config/override.dart';
 import 'package:fl_clash/widgets/widgets.dart';
+import 'package:intl/intl.dart';
+
+// The four keys below have no translated description yet, so their caption
+// borrows the entry from the YAML key catalog, the single source of truth
+// for these explanations. The label callback has no BuildContext, so the
+// language comes from the locale the app loaded at startup.
+String _yamlTunDescription(String path) => yamlSettingDescription(
+  path, russian: (Intl.defaultLocale ?? '').startsWith('ru'),
+);
 
 extension on TunOverrideKey {
   String label(AppLocalizations l) => switch (this) {
@@ -25,15 +34,15 @@ extension on TunOverrideKey {
   };
 
   ConfigLabel? get description => switch (this) {
-    TunOverrideKey.mtu ||
-    TunOverrideKey.routeAddress ||
-    TunOverrideKey.routeExcludeAddress => null,
+    TunOverrideKey.mtu => (l) => _yamlTunDescription('tun.mtu'),
+    TunOverrideKey.routeAddress => (l) => _yamlTunDescription('tun.route-address'),
+    TunOverrideKey.routeExcludeAddress => (l) => _yamlTunDescription('tun.route-exclude-address'),
+    TunOverrideKey.gso => (l) => _yamlTunDescription('tun.gso'),
     TunOverrideKey.congestionController => (l) => l.congestionControllerDesc,
     TunOverrideKey.strictRoute => (l) => l.strictRouteDesc,
     TunOverrideKey.dnsHijack => (l) => l.dnsHijackDesc,
     TunOverrideKey.udpTimeout => (l) => l.udpTimeoutDesc,
     TunOverrideKey.disableIcmpForwarding => (l) => l.disableIcmpForwardingDesc,
-    TunOverrideKey.gso => null,
     TunOverrideKey.includeInterface => (l) => l.includeInterfaceDesc,
     TunOverrideKey.excludeInterface => (l) => l.excludeInterfaceDesc,
     TunOverrideKey.includeUid => (l) => l.includeUidDesc,
