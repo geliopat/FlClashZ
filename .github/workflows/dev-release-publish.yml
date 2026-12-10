@@ -13,14 +13,14 @@ concurrency:
 
 env:
   TAG: v1.6.0-dev
-  CANDIDATE_SHA: '8a9f171e582c02e86b31a1d272fc7329bdd3ba08'
-  CANDIDATE_RUN: '48162168724'
-  CANDIDATE_ARTIFACT: '16220126431'
-  CANDIDATE_DIGEST: '93639247a8eb5b096b30d6fc8ec41215f35c163b15be40f80fc7f1f93a1039fb'
-  PREFLIGHT_RUN: '48165917885'
-  PREFLIGHT_SHA: '6718e1b865ea0779653cadf6f7500eebbfa46f42'
-  MANIFEST_ARTIFACT: '16219019174'
-  MANIFEST_DIGEST: '0f09f993cb3e717006ddec8f5b08390bdd4c5f8d935c92d4fd8823a00ebb6f0b'
+  CANDIDATE_SHA: '12cbc8f4e1655fcc912dfdfc8aff842cc0e0d9f5'
+  CANDIDATE_RUN: '48469652974'
+  CANDIDATE_ARTIFACT: '16366420325'
+  CANDIDATE_DIGEST: '2445eb636cb1997dfa95a9004f963acd607e8b8fb8954ec585861251c8e5c34e'
+  PREFLIGHT_RUN: '48471128118'
+  PREFLIGHT_SHA: '56d35287e476e3f2131539b5b218394e28f29076'
+  MANIFEST_ARTIFACT: '16365911439'
+  MANIFEST_DIGEST: 'bc408752e4e67e8345e4fa90adef91cdd7e0e5983531e84ee10fe61728422fcd'
   CORE_SHA: '96b984f7834867c6cfd1787ad500cc66b8b08462eab5fc736a3cb16f0b99f18c'
   UPDATE_PIN: '+TapdmU2HmgjH7pUORc89ZJXUlhFQGHwuXEYIhg5wjk='
 
@@ -158,34 +158,38 @@ jobs:
             test "$code" = 404 || { echo "::error::Refusing publication: $endpoint returned $code"; exit 1; }
           done
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
-          ## FlClashZ 1.5.0-dev — предварительная версия
+          ## FlClashZ 1.6.0-dev — предварительная версия
 
           Сборка для ручной проверки Windows. Не является Stable-релизом.
 
-          - Балансировщик: строка балансировщика показывает флаг страны выхода и IP под тем же гейтом showIp, что и фиксированный выбор; флаг берётся из probe-лукапа по имени группы и отвечает тем членом, через который балансировщик маршрутизирует сейчас.
-          - Flowseal 2: batch-парсер раскрывает YouTube WebSocket-переменные — два YouTube WS-профиля парсятся вместо отклонения.
-          - Killswitch (TUN-only) выпилен по решению: правило WFP Helper'а, его TUN-переходные хуки, hub-маршруты и клиентский переключатель удалены; журнал служб сохранён. В v1.4.0-dev он ещё присутствовал.
-          - Мерцание фона при переключении вкладок исправлено: уходящая десктоп-страница снимается с кадра прыжка (offstage-гейт), а все десктоп-страницы монтируются заранее (прогрев); переключения подтверждены визуально как чистые.
-          - Бар профилей на ширине телефона: «обновить» и «сортировать» свёрнуты в одно меню — честный фикс переполнения trailing-слота (36 px).
-          - «Серверы»: фон карточек групп следует карточной материале; колонки карточек внутри группы получают приоритет над masonry группы.
-          - Журнал Zapret: исправлен poll-баг с ошибкой setState() Future.
-          - Вся клиентская тестовая база зелена целиком: 5805 пройдено, 17 пропущено, 0 падений.
+          - Сетевой доктор: на странице «Диагностика» — один клик, который ищет конфликтующие DPI-обходчики (read-only, сторонние ничего не убивает), зачищает осиротевшие процессы движка, диагностирует и чинит регистрацию драйвера WinDivert через SCM, очищает кэши DNS и ARP, включает TCP-метки времени и пробует связанность с 1.1.1.1:53; отчёт приходит локализованным чек-листом.
+          - Gaming-режим: третий режим в селекторе Zapret — расширенные root-фильтры и нейтральные game-секции для Lua-пресетов; Flowseal 2-профили остаются байт-в-байт теми же.
+          - QUIC-to-TCP: личный переключатель zapret.quicToTcp сбрасывает и десинхронизирует UDP/443 перед секциями пресета; голосовой зонд больше не решает за деградацию — вердикт считает только YouTube и Discord gateway.
+          - Авто-хостлист: обученный список включён по умолчанию; удаления фиксируются в исключения «не обучать снова»; перед каждым запуском идёт очистка (дубликаты, ядовитые голые IP, домены, выросшие в статические списки); защита mihomo структурная — hosts-домены профиля не расходятся с обученными.
+          - Custom .bat-профили: собственное семейство профилей в <app>/zapret/custom с каталогом custom.json и атомарной записью; каждый .bat парсится как данные и никогда не исполняется.
+          - Значки сайдбара: негатив активации теперь на всех иконках — home, shieldOff и clipboardList получили закрытый корпус с вырезами; у виджета задержки фон только у карточки, пункты внутри лежат ровно.
+          - DNS: все девять опций секции Nameserver получили описания на семи языках (формулировки из доков mihomo).
+          - «Серверы»: настройки собраны по смыслу в секции «Вид», «Порядок» и «Фильтр» — managed-ключи, замки и возврат провайдеру не тронуты.
+          - Owner-model зафиксирован решением: движок умирает вместе с GUI (kill-on-close Job Object), как и раньше.
+          - Вся клиентская тестовая база зелена целиком: 5817 пройдено, 17 пропущено, 0 падений.
           - Манифест обновления подписан Ed25519; SHA-256 файлов проверены.
           - EXE не имеют подписи Authenticode, как в существующем Stable.
           - Ручная проверка на Windows ещё необходима.
 
           What this build carries in addition to the previous Dev build:
-          - The load balancer row shows its exit country flag and IP under the same showIp gate as the fixed pick; the flag comes from the probe lookup keyed by the group name, answering with whichever member the balancer routes through right now.
-          - The Flowseal 2 batch parser expands the YouTube WebSocket variables, so the two YouTube profiles parse instead of being rejected.
-          - The TUN-only killswitch is removed by decision: the Helper WFP rule, its TUN-transition hooks, the hub routes and the client toggle are gone, and the service journal stays; v1.4.0-dev still carried it.
-          - The tab-switch background flash is fixed: the outgoing desktop page leaves the jump frame offstage, and every desktop page is mounted warm at startup; the switching is confirmed clean by eye.
-          - The profiles bar collapses its update and sort controls into one menu at phone widths, a genuine fix for the toolbar trailing slot's 36 px overflow.
-          - The servers page: group card backgrounds follow the card material setting, and card columns inside a group take priority over the group masonry.
-          - The Zapret journal's polling bug with the setState() Future error is fixed.
-          - The whole client test suite is green: 5805 passed, 17 skipped, 0 failed.
+          - The one-click Network doctor on the diagnostics page: a read-only scan for conflicting DPI bypass software, cleanup of orphaned engine processes, WinDivert driver diagnose and repair through the SCM, DNS and ARP cache purge, TCP timestamps and a 1.1.1.1:53 connectivity probe, reported as a localized checklist.
+          - The gaming mode joins the Zapret selector as a third mode: widened root capture filters and neutral game sections for the Lua presets, while Flowseal 2 profiles stay byte-identical.
+          - The personal QUIC-to-TCP switch (zapret.quicToTcp) drops and desyncs UDP/443 ahead of the preset sections; the voice probe no longer decides degradation, so the verdict counts only YouTube and the Discord gateway.
+          - The learned auto-hostlist ships enabled: deletions pin into never-learn-again exclusions, every launch runs a cleanup first, and the mihomo hosts protection stays structural so profile hosts domains never desync learned domains.
+          - Custom .bat profiles form their own family under <app>/zapret/custom with an atomic-write catalog; every .bat is parsed as data and never executed.
+          - Sidebar selection: the activation negative now lands on every icon, and the home latency widget keeps a single card-level background with its items sitting flat.
+          - DNS: all nine Nameserver options carry localized descriptions in seven languages, worded from the mihomo documentation.
+          - The servers settings sheet groups its rows into View, Order and Filter sections, managed keys, locks and the provider return untouched.
+          - The owner-model decision is recorded: the engine dies with the GUI under the existing kill-on-close job.
+          - The whole client test suite is green: 5817 passed, 17 skipped, 0 failed.
 
-          Candidate: 8a9f171e582c02e86b31a1d272fc7329bdd3ba08
-          CI: 48162168724; manifest preflight: 48165917885 (manifest job green, the Authenticode refusal is kept as the standing unsigned-PE policy).
+          Candidate: 12cbc8f4e1655fcc912dfdfc8aff842cc0e0d9f5
+          CI: 48469652974; manifest preflight: 48471128118 (manifest job green, the Authenticode refusal is kept as the standing unsigned-PE policy).
           NOTES
           # Direct API calls instead of `gh release create`: that command lists every
           # release first, and listing is exactly the call the five v1.3.1-dev attempts
