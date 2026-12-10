@@ -43,11 +43,18 @@ const _cases = <({
     local: ProxiesSortType.none,
   ),
   (
-    key: 'view.proxies.layout',
-    field: 'layout',
-    header: 'proxies.layout:dense',
-    provider: ProxiesLayout.dense,
-    local: ProxiesLayout.standard,
+    key: 'view.proxies.card-columns',
+    field: 'cardColumns',
+    header: 'proxies.card-columns:4',
+    provider: 4,
+    local: 2,
+  ),
+  (
+    key: 'view.proxies.group-columns',
+    field: 'groupColumns',
+    header: 'proxies.group-columns:3',
+    provider: 3,
+    local: 5,
   ),
   (
     key: 'view.proxies.icon',
@@ -75,7 +82,8 @@ const _cases = <({
 Object _valueOf(ProxiesStyleProps state, String field) => switch (field) {
   'type' => state.type,
   'sortType' => state.sortType,
-  'layout' => state.layout,
+  'cardColumns' => state.cardColumns,
+  'groupColumns' => state.groupColumns,
   'iconStyle' => state.iconStyle,
   'cardType' => state.cardType,
   'hideTimeoutProxies' => state.hideTimeoutProxies,
@@ -86,7 +94,8 @@ ProxiesStyleProps _withValue(ProxiesStyleProps state, String field, Object value
     switch (field) {
       'type' => state.copyWith(type: value as ProxiesType),
       'sortType' => state.copyWith(sortType: value as ProxiesSortType),
-      'layout' => state.copyWith(layout: value as ProxiesLayout),
+      'cardColumns' => state.copyWith(cardColumns: value as int),
+      'groupColumns' => state.copyWith(groupColumns: value as int),
       'iconStyle' => state.copyWith(iconStyle: value as ProxiesIconStyle),
       'cardType' => state.copyWith(cardType: value as ProxyCardType),
       'hideTimeoutProxies' => state.copyWith(hideTimeoutProxies: value as bool),

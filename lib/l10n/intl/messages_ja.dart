@@ -796,6 +796,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkBlur": MessageLookupByLibrary.simpleMessage("ぼかし"),
     "forkButtonMaterial": MessageLookupByLibrary.simpleMessage("ボタンのマテリアル"),
     "forkCancelTest": MessageLookupByLibrary.simpleMessage("テストを中止"),
+    "forkCardColumns": MessageLookupByLibrary.simpleMessage("グループ内の列数"),
     "forkCardMaterial": MessageLookupByLibrary.simpleMessage("カードのマテリアル"),
     "forkCatalogUnavailable": MessageLookupByLibrary.simpleMessage(
       "ストラテジーカタログを利用できません",
@@ -883,6 +884,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkCoreBusy": MessageLookupByLibrary.simpleMessage(
       "現在の Mihomo 操作が完了するまでお待ちください",
     ),
+    "forkCoreJournal": MessageLookupByLibrary.simpleMessage("コアジャーナル"),
     "forkCoreNotApplied": MessageLookupByLibrary.simpleMessage(
       "Mihomo の設定がまだ適用されていません",
     ),
@@ -1038,6 +1040,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkGlowNote": MessageLookupByLibrary.simpleMessage(
       "0% ではグローは無効になります。キーボードのフォーカスは表示されます。",
     ),
+    "forkGroupColumns": MessageLookupByLibrary.simpleMessage("グループの列数"),
     "forkHelperBusy": MessageLookupByLibrary.simpleMessage(
       "Zapret 操作中は Helper を利用できません。完了後に再試行してください",
     ),
@@ -1094,6 +1097,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkJournalUnavailable": MessageLookupByLibrary.simpleMessage(
       "サービスログを利用できません",
     ),
+    "forkJournals": MessageLookupByLibrary.simpleMessage("ジャーナル"),
     "forkKeepEmptyTemplate": MessageLookupByLibrary.simpleMessage(
       "空のテンプレートのため、ローカルファイルを保持しました",
     ),
@@ -1189,9 +1193,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkNotSelected": MessageLookupByLibrary.simpleMessage("未選択"),
     "forkOnlyConflicts": MessageLookupByLibrary.simpleMessage("競合のみ"),
     "forkOpacity": MessageLookupByLibrary.simpleMessage("不透明度"),
-    "forkOpenZapretLogs": MessageLookupByLibrary.simpleMessage(
-      "Zapret ログフォルダーを開く",
-    ),
     "forkOrder": MessageLookupByLibrary.simpleMessage("並び順"),
     "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage("元の外観"),
     "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage(
@@ -1461,7 +1462,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkUserFilesKept": MessageLookupByLibrary.simpleMessage(
       "ユーザーファイル (*-user.txt) は上書きされていません。",
     ),
-    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage("エンジンの詳細出力"),
+    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage("Zapret の詳細ジャーナル"),
     "forkVeryFast": MessageLookupByLibrary.simpleMessage("非常に高速"),
     "forkVeryFastDesc": MessageLookupByLibrary.simpleMessage(
       "YouTube 予備選考、最大5候補、6/6で終了",
@@ -1705,7 +1706,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "launchInterruptedTip": MessageLookupByLibrary.simpleMessage(
       "前回、アプリは起動中に予期せず終了しました。今回の自動セットアップはスキップしました。手動で起動して再試行できます。",
     ),
-    "layout": MessageLookupByLibrary.simpleMessage("レイアウト"),
     "light": MessageLookupByLibrary.simpleMessage("ライト"),
     "lineIssueTip": m47,
     "lineWrap": MessageLookupByLibrary.simpleMessage("折り返し"),
@@ -1735,16 +1735,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "位置情報の権限が必要です",
     ),
-    "logLevel": MessageLookupByLibrary.simpleMessage("ログレベル"),
-    "logcat": MessageLookupByLibrary.simpleMessage("ログキャプチャ"),
-    "logcatDesc": MessageLookupByLibrary.simpleMessage(
-      "ログキャプチャを無効にすると、ログの入り口が非表示になります。",
-    ),
+    "logLevel": MessageLookupByLibrary.simpleMessage("コアジャーナルのレベル"),
+    "logcatDesc": MessageLookupByLibrary.simpleMessage("コアジャーナルを無効にすると、ジャーナルの項目が非表示になります。"),
     "logs": MessageLookupByLibrary.simpleMessage("ログ"),
     "logsAndDiagnostics": MessageLookupByLibrary.simpleMessage("ログと診断"),
     "logsTest": MessageLookupByLibrary.simpleMessage("ログテスト"),
     "loopback": MessageLookupByLibrary.simpleMessage("UWP ループバック解除"),
-    "loose": MessageLookupByLibrary.simpleMessage("ゆったり"),
     "managedByProvider": MessageLookupByLibrary.simpleMessage("プロバイダーが管理"),
     "managedByProviderTip": MessageLookupByLibrary.simpleMessage(
       "この値はサブスクリプションから来ています。自分で変更すると、以後の更新ではこの項目に触れません。右クリックまたは長押しでプロバイダーに戻せます。",
@@ -2304,7 +2300,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "shareLinksInvalid": MessageLookupByLibrary.simpleMessage(
       "リンクからプロキシを読み取れませんでした",
     ),
-    "shareLogs": MessageLookupByLibrary.simpleMessage("ログを共有"),
+    "shareLogs": MessageLookupByLibrary.simpleMessage("ジャーナルを共有"),
     "shareQrcodeTip": MessageLookupByLibrary.simpleMessage(
       "別のデバイスの FlClashX でスキャンすると、このプロファイルをインポートできます。",
     ),
@@ -2325,7 +2321,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "ここにはリンクを 1 つだけ入力してください。複数の場合は一覧のクイック編集を使ってください",
     ),
     "singleValueTip": m92,
-    "size": MessageLookupByLibrary.simpleMessage("サイズ"),
+    "size": MessageLookupByLibrary.simpleMessage("カードのサイズ"),
     "skipCertVerify": MessageLookupByLibrary.simpleMessage("証明書の検証をスキップ"),
     "skipDomain": MessageLookupByLibrary.simpleMessage("スキップするドメイン"),
     "skipDomainDesc": MessageLookupByLibrary.simpleMessage(
@@ -2423,7 +2419,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("テーマ"),
     "themeColor": MessageLookupByLibrary.simpleMessage("テーマカラー"),
     "themeMode": MessageLookupByLibrary.simpleMessage("外観"),
-    "tight": MessageLookupByLibrary.simpleMessage("コンパクト"),
     "time": MessageLookupByLibrary.simpleMessage("時刻"),
     "timeout": MessageLookupByLibrary.simpleMessage("タイムアウト"),
     "tintedStyle": MessageLookupByLibrary.simpleMessage("ティント"),

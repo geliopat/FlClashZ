@@ -418,10 +418,10 @@ class _ExportAllLogsItemState extends ConsumerState<ExportAllLogsItem> {
     final ru = Localizations.localeOf(context).languageCode == 'ru';
     return ListItem(
       leading: const GlyphIcon(AppGlyphs.export),
-      title: Text(ru ? 'Экспорт всех логов' : 'Export all logs'),
+      title: Text(ru ? 'Экспорт всех журналов' : 'Export all journals'),
       subtitle: Text(ru
           ? 'ZIP: все сохранённые журналы и текущие DNS-запросы. Может содержать сетевые данные.'
-          : 'ZIP: retained logs and current DNS queries. May contain network data.'),
+          : 'ZIP: retained journals and current DNS queries. May contain network data.'),
       onTap: _busy ? null : _export,
       trailing: _busy ? const CommonCircleLoading() : null,
     );
@@ -831,17 +831,34 @@ class GeneralView extends ConsumerWidget {
     ];
   }
 
-  List<Widget> _logItems({required bool simple}) {
+  List<Widget> _journalItems(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool simple,
+  }) {
     return [
       if (!simple) const LogLevelItem(),
       _appSettingToggle(
         leading: const GlyphIcon(AppGlyphs.logs),
-        title: (l) => l.logcat,
+        title: (l) => l.forkCoreJournal,
         managedKey: 'app.openLogs',
         select: (state) => state.openLogs,
         update: (state, value) => state.copyWith(openLogs: value),
       ),
       if (system.isAndroid) const ShareLogsItem(),
+      if (system.isWindows)
+        ListItem(
+          leading: const GlyphIcon(AppGlyphs.logs),
+          title: Text(AppLocalizations.of(context).forkVerboseEngine),
+          subtitle: Text(AppLocalizations.of(context).forkNextZapretStart),
+          trailing: Switch(
+            value: ref.watch(
+              zapretControllerProvider.select((state) => state.debugLogs),
+            ),
+            onChanged: ref.read(zapretControllerProvider.notifier).setDebugLogs,
+          ),
+        ),
+      const ExportAllLogsItem(),
     ];
   }
 
@@ -910,38 +927,14 @@ class GeneralView extends ConsumerWidget {
             ),
           ],
           generateSection(
-            title: '${appLocalizations.logs} Mihomo',
-            items: _logItems(simple: simple),
-            footer: appLocalizations.logcatDesc,
+            title: appLocalizations.forkJournals,
+            items: _journalItems(context, ref, simple: simple),
+            footer: [
+              appLocalizations.logcatDesc,
+              if (system.isWindows)
+                AppLocalizations.of(context).forkEngineDebugTip,
+            ].join('\n'),
           ),
-          if (system.isWindows)
-            generateSection(
-              title: '${appLocalizations.logs} Zapret',
-              items: [
-                ListItem(
-                  leading: const GlyphIcon(AppGlyphs.logs),
-                  title: Text(AppLocalizations.of(context).forkVerboseEngine),
-                  subtitle: Text(AppLocalizations.of(context).forkNextZapretStart),
-                  trailing: Switch(
-                    value: ref.watch(
-                      zapretControllerProvider.select((state) => state.debugLogs),
-                    ),
-                    onChanged: ref.read(zapretControllerProvider.notifier).setDebugLogs,
-                  ),
-                ),
-                ListItem(
-                  leading: const GlyphIcon(AppGlyphs.openExternal),
-                  title: Text(AppLocalizations.of(context).forkOpenZapretLogs),
-                  onTap: () async => system.openDirectory(await zapretFileLogger.directoryPath),
-                ),
-              ],
-              footer: AppLocalizations.of(context).forkEngineDebugTip,
-            ),
-          if (system.isWindows)
-            generateSection(
-              title: appLocalizations.logs,
-              items: const [ExportAllLogsItem()],
-            ),
           generateSection(
             title: AppLocalizations.of(context).forkResetSettings,
             items: const [

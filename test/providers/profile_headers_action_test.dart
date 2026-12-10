@@ -644,7 +644,7 @@ void main() {
     () async {
       container
           .read(proxiesStyleSettingProvider.notifier)
-          .update((state) => state.copyWith(layout: ProxiesLayout.spacious));
+          .update((state) => state.copyWith(cardColumns: 5));
 
       await select(
         _profile(
@@ -657,7 +657,9 @@ void main() {
       expect(style.type, ProxiesType.tab);
       expect(style.sortType, ProxiesSortType.name);
       expect(style.cardType, ProxyCardType.compact);
-      expect(style.layout, ProxiesLayout.spacious);
+      // The header says nothing about the columns, so the count the user
+      // picked stays where it was.
+      expect(style.cardColumns, 5);
     },
   );
 
@@ -768,24 +770,24 @@ void main() {
       setThemeMode(ThemeMode.light);
       container
           .read(proxiesStyleSettingProvider.notifier)
-          .update((state) => state.copyWith(layout: ProxiesLayout.spacious));
+          .update((state) => state.copyWith(cardColumns: 4));
 
       await select(
         _profile(
           1,
-          view: 'app.theme:dark;proxies.layout:dense;proxies.type:tab',
+          view: 'app.theme:dark;proxies.card-columns:2;proxies.type:tab',
         ),
       );
       expect(themeMode(), ThemeMode.dark);
       expect(
-        container.read(proxiesStyleSettingProvider).layout,
-        ProxiesLayout.dense,
+        container.read(proxiesStyleSettingProvider).cardColumns,
+        2,
       );
 
       await select(_profile(2));
       final style = container.read(proxiesStyleSettingProvider);
       expect(themeMode(), ThemeMode.light);
-      expect(style.layout, ProxiesLayout.spacious);
+      expect(style.cardColumns, 4);
       expect(style.type, ProxiesType.list);
       expect(container.read(appSettingProvider).headerBackup, isEmpty);
     });

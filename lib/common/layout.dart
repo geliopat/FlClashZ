@@ -68,48 +68,51 @@ Size windowControlsOverPage({
   return windowControlsOverSidebar(isMacOS: isMacOS, version: version);
 }
 
-/// Grid spacing belongs to the layout, not to the card size: `dense` packs
-/// the rows and columns tighter, `standard` and `spacious` share the medium
-/// spacing and differ by their column limits instead.
-double proxyGridSpacingOf(ProxiesLayout layout) => switch (layout) {
-  ProxiesLayout.dense => 8.0,
-  ProxiesLayout.standard || ProxiesLayout.spacious => 12.0,
-};
+/// The grid spacing every proxy grid shares. The retired dense preset packed
+/// rows tighter; the column settings now carry the density instead, so the
+/// spacing stays at the medium value every layout except dense used.
+const proxiesGridSpacing = 12.0;
 
-/// Card columns the layout allows: three, two or one.
-int proxiesCardColumnLimit(ProxiesLayout layout) => switch (layout) {
-  ProxiesLayout.dense => 3,
-  ProxiesLayout.standard => 2,
-  ProxiesLayout.spacious => 1,
-};
+/// The count bounds both column settings share.
+const proxiesColumnCountMin = 1;
+const proxiesColumnCountMax = 6;
 
-/// Group columns the layout allows: up to five, four or three.
-int proxiesGroupColumnLimit(ProxiesLayout layout) => switch (layout) {
-  ProxiesLayout.dense => 5,
-  ProxiesLayout.standard => 4,
-  ProxiesLayout.spacious => 3,
-};
+/// The ceilings the auto choice keeps: what the standard layout capped the
+/// card and group grids at, so auto reproduces the look the app shipped with
+/// before the column settings existed.
+const _autoCardColumnCap = 2;
+const _autoGroupColumnCap = 4;
 
 /// The width a single card column occupies inside a group, the unit
 /// [getProxiesColumns] divides a group's usable width by.
 const proxyCardColumnWidth = 250.0;
 
-/// The layout's column limit for the card grid, shrunk by the window width:
-/// a narrow window always wins, never dropping below one column.
-int getProxiesColumns(double viewWidth, ProxiesLayout proxiesLayout) =>
+/// The card columns a width fits on its own: as many columns of
+/// [proxyCardColumnWidth] as it holds within the auto ceiling, never
+/// dropping below one column.
+int autoProxiesCardColumns(double viewWidth) =>
     (viewWidth / proxyCardColumnWidth).floor().clamp(
-      1,
-      proxiesCardColumnLimit(proxiesLayout),
+      proxiesColumnCountMin,
+      _autoCardColumnCap,
     );
+
+/// The card grid's column count: a positive setting pins it, zero lets the
+/// width decide; either way the count stays within one and six.
+int getProxiesColumns(double viewWidth, int cardColumns) =>
+    cardColumns > 0
+    ? cardColumns.clamp(proxiesColumnCountMin, proxiesColumnCountMax)
+    : autoProxiesCardColumns(viewWidth);
 
 /// The outer group masonry. The card columns inside a group are the
 /// priority: a group column is only packed when it is wide enough for the
-/// layout's full card column count — never below `minGroupWidth` — so the
-/// grid of groups gives columns up instead of starving the cards inside
-/// them. The mobile view always keeps a single column.
+/// card column count in force — never below `minGroupWidth` — so the grid of
+/// groups gives columns up instead of starving the cards inside them. A
+/// positive group setting pins the masonry; the mobile view always keeps a
+/// single column.
 int getProxiesGroupColumns({
   required double viewWidth,
-  required ProxiesLayout proxiesLayout,
+  required int cardColumns,
+  required int groupColumns,
   required bool isMobile,
   required double spacing,
   required double groupInset,
@@ -117,15 +120,18 @@ int getProxiesGroupColumns({
   required double minGroupWidth,
 }) {
   if (isMobile) return 1;
+  if (groupColumns > 0) {
+    return groupColumns.clamp(proxiesColumnCountMin, proxiesColumnCountMax);
+  }
   final width = max(viewWidth - groupInset * 2, 0.0);
+  final cards = cardColumns > 0 ? cardColumns : _autoCardColumnCap;
   final minWidth = max(
     minGroupWidth,
-    proxiesCardColumnLimit(proxiesLayout) * proxyCardColumnWidth +
-        cardInset * 2,
+    cards * proxyCardColumnWidth + cardInset * 2,
   );
   return ((width + spacing) / (minWidth + spacing)).floor().clamp(
-    1,
-    proxiesGroupColumnLimit(proxiesLayout),
+    proxiesColumnCountMin,
+    _autoGroupColumnCap,
   );
 }
 

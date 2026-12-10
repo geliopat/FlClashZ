@@ -650,15 +650,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Logcat`
-  String get logcat {
-    return Intl.message('Logcat', name: 'logcat', desc: '', args: []);
-  }
-
-  /// `Turning off Logcat hides the logs entry.`
+  /// `Turning off the core journal hides the journal entry.`
   String get logcatDesc {
     return Intl.message(
-      'Turning off Logcat hides the logs entry.',
+      'Turning off the core journal hides the journal entry.',
       name: 'logcatDesc',
       desc: '',
       args: [],
@@ -1101,9 +1096,9 @@ class AppLocalizations {
     return Intl.message('Port', name: 'port', desc: '', args: []);
   }
 
-  /// `Log level`
+  /// `Core journal level`
   String get logLevel {
-    return Intl.message('Log level', name: 'logLevel', desc: '', args: []);
+    return Intl.message('Core journal level', name: 'logLevel', desc: '', args: []);
   }
 
   /// `Show`
@@ -1641,9 +1636,9 @@ class AppLocalizations {
     return Intl.message('Style', name: 'style', desc: '', args: []);
   }
 
-  /// `Size`
+  /// `Card size`
   String get size {
-    return Intl.message('Size', name: 'size', desc: '', args: []);
+    return Intl.message('Card size', name: 'size', desc: '', args: []);
   }
 
   /// `Sort`
@@ -1831,16 +1826,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Layout`
-  String get layout {
-    return Intl.message('Layout', name: 'layout', desc: '', args: []);
-  }
-
-  /// `Tight`
-  String get tight {
-    return Intl.message('Tight', name: 'tight', desc: '', args: []);
-  }
-
   /// `Standard`
   String get standard {
     return Intl.message('Standard', name: 'standard', desc: '', args: []);
@@ -1851,9 +1836,24 @@ class AppLocalizations {
     return Intl.message('Ultra', name: 'ultra', desc: '', args: []);
   }
 
-  /// `Loose`
-  String get loose {
-    return Intl.message('Loose', name: 'loose', desc: '', args: []);
+  /// `Group columns`
+  String get forkGroupColumns {
+    return Intl.message(
+      'Group columns',
+      name: 'forkGroupColumns',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Card columns`
+  String get forkCardColumns {
+    return Intl.message(
+      'Card columns',
+      name: 'forkCardColumns',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Sort profiles`
@@ -8071,9 +8071,9 @@ class AppLocalizations {
     );
   }
 
-  /// `Share logs`
+  /// `Share journals`
   String get shareLogs {
-    return Intl.message('Share logs', name: 'shareLogs', desc: '', args: []);
+    return Intl.message('Share journals', name: 'shareLogs', desc: '', args: []);
   }
 
   /// `There are no logs for today`
@@ -9126,16 +9126,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Open Zapret log folder`
-  String get forkOpenZapretLogs {
-    return Intl.message(
-      'Open Zapret log folder',
-      name: 'forkOpenZapretLogs',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Export today's logs (ZIP)`
   String get forkExportTodayLogs {
     return Intl.message(
@@ -9786,10 +9776,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Verbose engine output`
+  /// `Verbose Zapret journal`
   String get forkVerboseEngine {
     return Intl.message(
-      'Verbose engine output',
+      'Verbose Zapret journal',
       name: 'forkVerboseEngine',
       desc: '',
       args: [],
@@ -11116,6 +11106,26 @@ class AppLocalizations {
     return Intl.message(
       'Wait for the current Mihomo operation to finish',
       name: 'forkCoreBusy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Core journal`
+  String get forkCoreJournal {
+    return Intl.message(
+      'Core journal',
+      name: 'forkCoreJournal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Journals`
+  String get forkJournals {
+    return Intl.message(
+      'Journals',
+      name: 'forkJournals',
       desc: '',
       args: [],
     );

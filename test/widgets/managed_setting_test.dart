@@ -8,6 +8,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/context_menu.dart';
 import 'package:fl_clash/ui/list.dart' as app_ui;
+import 'package:fl_clash/ui/popup.dart';
 import 'package:fl_clash/ui/switch.dart';
 import 'package:fl_clash/views/config/additional_mihomo_settings.dart';
 import 'package:fl_clash/views/config/general.dart';
@@ -248,7 +249,7 @@ void main() {
       label: 'Provider',
       type: ProfileType.url,
       autoUpdateDuration: Duration.zero,
-      providerHeaders: {'flclashz-view': 'proxies.type:list;proxies.layout:dense'},
+      providerHeaders: {'flclashz-view': 'proxies.type:list;proxies.card-columns:4'},
     );
     container = ProviderContainer(
       overrides: [
@@ -261,34 +262,34 @@ void main() {
     globalState.container = container;
     container.listen(profileHeadersActionProvider, (_, _) {});
     container.read(appSettingProvider.notifier).update((state) =>
-        state.copyWith(ownedSettings: {'view.proxies.layout'}));
+        state.copyWith(ownedSettings: {'view.proxies.card-columns'}));
     container.read(proxiesStyleSettingProvider.notifier).update((state) =>
-        state.copyWith(layout: ProxiesLayout.standard));
+        state.copyWith(cardColumns: 2));
     await tester.pumpWidget(UncontrolledProviderScope(
       container: container,
       child: const TestApp(child: ProxiesSetting()),
     ));
     await tester.pumpAndSettle();
 
-    final layout = find.widgetWithText(ListTile, 'Layout');
-    expect(layout, findsOneWidget);
-    expect(container.read(settingReleasableProvider('view.proxies.layout')), isTrue);
+    final columns = find.widgetWithText(ListTile, 'Card columns');
+    expect(columns, findsOneWidget);
+    expect(container.read(settingReleasableProvider('view.proxies.card-columns')), isTrue);
     final value = find.descendant(
-      of: layout,
-      matching: find.text('Standard'),
+      of: columns,
+      matching: find.text('2'),
     );
     expect(value, findsOneWidget);
     await tester.tap(value, buttons: kSecondaryButton);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hand back to provider'));
     await tester.pumpAndSettle();
-    expect(container.read(proxiesStyleSettingProvider).layout, ProxiesLayout.dense);
-    expect(container.read(settingLockedProvider('view.proxies.layout')), isTrue);
+    expect(container.read(proxiesStyleSettingProvider).cardColumns, 4);
+    expect(container.read(settingLockedProvider('view.proxies.card-columns')), isTrue);
     expect(setting().ownedSettings, isEmpty);
   });
 
 
-  testManagedWidgets('proxy options restore the provider directly from the layout menu', (
+  testManagedWidgets('proxy options restore the provider directly from the columns menu', (
     tester,
   ) async {
     const styled = Profile(
@@ -296,7 +297,7 @@ void main() {
       label: 'Provider',
       type: ProfileType.url,
       autoUpdateDuration: Duration.zero,
-      providerHeaders: {'flclashz-view': 'proxies.type:list;proxies.layout:dense'},
+      providerHeaders: {'flclashz-view': 'proxies.type:list;proxies.card-columns:4'},
     );
     container = ProviderContainer(
       overrides: [
@@ -309,29 +310,43 @@ void main() {
     globalState.container = container;
     container.listen(profileHeadersActionProvider, (_, _) {});
     container.read(appSettingProvider.notifier).update((state) =>
-        state.copyWith(ownedSettings: {'view.proxies.layout'}));
+        state.copyWith(ownedSettings: {'view.proxies.card-columns'}));
     container.read(proxiesStyleSettingProvider.notifier).update((state) =>
-        state.copyWith(layout: ProxiesLayout.standard));
+        state.copyWith(cardColumns: 2));
     await tester.pumpWidget(UncontrolledProviderScope(
       container: container,
       child: const TestApp(child: ProxiesSetting()),
     ));
     await tester.pumpAndSettle();
 
-    final layout = find.widgetWithText(ListTile, 'Layout');
-    expect(layout, findsOneWidget);
-    expect(container.read(settingReleasableProvider('view.proxies.layout')), isTrue);
+    final columns = find.widgetWithText(ListTile, 'Card columns');
+    expect(columns, findsOneWidget);
+    expect(container.read(settingReleasableProvider('view.proxies.card-columns')), isTrue);
     final value = find.descendant(
-      of: layout,
-      matching: find.text('Standard'),
+      of: columns,
+      matching: find.text('2'),
     );
     expect(value, findsOneWidget);
     await tester.tap(value);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Hand back to provider'));
+    // The column picker holds every option plus the hand-back entry, so the
+    // entry can fall below the fold; scroll it into view before tapping.
+    final handBack = find.text('Hand back to provider');
+    await tester.scrollUntilVisible(
+      handBack,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(CommonPopupMenu),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.pumpAndSettle();
-    expect(container.read(proxiesStyleSettingProvider).layout, ProxiesLayout.dense);
-    expect(container.read(settingLockedProvider('view.proxies.layout')), isTrue);
+    await tester.tap(handBack);
+    await tester.pumpAndSettle();
+    expect(container.read(proxiesStyleSettingProvider).cardColumns, 4);
+    expect(container.read(settingLockedProvider('view.proxies.card-columns')), isTrue);
     expect(setting().ownedSettings, isEmpty);
   });
 
@@ -616,7 +631,7 @@ void main() {
   });
 
   testManagedWidgets(
-    'layout ownership survives profile switches and config restart',
+    'column ownership survives profile switches and config restart',
     (tester) async {
       const managed = Profile(
         id: 51,
@@ -624,7 +639,7 @@ void main() {
         type: ProfileType.url,
         autoUpdateDuration: Duration.zero,
         providerHeaders: {
-          'flclashz-view': 'proxies.type:list;proxies.layout:dense',
+          'flclashz-view': 'proxies.type:list;proxies.card-columns:4',
         },
       );
       const unmanaged = Profile(
@@ -664,25 +679,25 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      const key = 'view.proxies.layout';
+      const key = 'view.proxies.card-columns';
       attach(createContainer());
       await settleProviders();
 
       expect(
-        container.read(proxiesStyleSettingProvider).layout,
-        ProxiesLayout.dense,
+        container.read(proxiesStyleSettingProvider).cardColumns,
+        4,
       );
       expect(container.read(settingLockedProvider(key)), isTrue);
 
       container.read(managedSettingsActionProvider.notifier).takeOver(key);
       container.read(proxiesStyleSettingProvider.notifier).update(
-        (state) => state.copyWith(layout: ProxiesLayout.standard),
+        (state) => state.copyWith(cardColumns: 2),
       );
       await settleProviders();
 
       expect(
-        container.read(proxiesStyleSettingProvider).layout,
-        ProxiesLayout.standard,
+        container.read(proxiesStyleSettingProvider).cardColumns,
+        2,
       );
       expect(setting().ownedSettings, contains(key));
       final ownedConfig = Config.fromJson(
@@ -697,8 +712,8 @@ void main() {
       await settleProviders();
 
       expect(
-        container.read(proxiesStyleSettingProvider).layout,
-        ProxiesLayout.standard,
+        container.read(proxiesStyleSettingProvider).cardColumns,
+        2,
       );
       expect(setting().ownedSettings, contains(key));
       expect(container.read(settingReleasableProvider(key)), isTrue);
@@ -706,8 +721,8 @@ void main() {
       container.read(currentProfileIdProvider.notifier).value = unmanaged.id;
       await settleProviders();
       expect(
-        container.read(proxiesStyleSettingProvider).layout,
-        ProxiesLayout.standard,
+        container.read(proxiesStyleSettingProvider).cardColumns,
+        2,
       );
       expect(setting().ownedSettings, contains(key));
       expect(container.read(managedSettingsProvider), isNot(contains(key)));
@@ -715,19 +730,19 @@ void main() {
       container.read(currentProfileIdProvider.notifier).value = managed.id;
       await settleProviders();
       expect(
-        container.read(proxiesStyleSettingProvider).layout,
-        ProxiesLayout.standard,
+        container.read(proxiesStyleSettingProvider).cardColumns,
+        2,
       );
       expect(container.read(settingReleasableProvider(key)), isTrue);
 
       container.read(managedSettingsActionProvider.notifier).release(key);
       await settleProviders();
       expect(
-        container.read(proxiesStyleSettingProvider).layout,
-        ProxiesLayout.dense,
+        container.read(proxiesStyleSettingProvider).cardColumns,
+        4,
       );
       expect(setting().ownedSettings, isNot(contains(key)));
-      expect(setting().headerBackup['proxies.layout'], 'standard');
+      expect(setting().headerBackup['proxies.card-columns'], 2);
 
       final releasedConfig = Config.fromJson(
         Map<String, Object?>.from(
@@ -740,24 +755,24 @@ void main() {
       await settleProviders();
 
       expect(
-        container.read(proxiesStyleSettingProvider).layout,
-        ProxiesLayout.dense,
+        container.read(proxiesStyleSettingProvider).cardColumns,
+        4,
       );
       expect(setting().ownedSettings, isNot(contains(key)));
-      expect(setting().headerBackup['proxies.layout'], 'standard');
+      expect(setting().headerBackup['proxies.card-columns'], 2);
 
       container.read(currentProfileIdProvider.notifier).value = unmanaged.id;
       await settleProviders();
       expect(
-        container.read(proxiesStyleSettingProvider).layout,
-        ProxiesLayout.standard,
+        container.read(proxiesStyleSettingProvider).cardColumns,
+        2,
       );
 
       container.read(currentProfileIdProvider.notifier).value = managed.id;
       await settleProviders();
       expect(
-        container.read(proxiesStyleSettingProvider).layout,
-        ProxiesLayout.dense,
+        container.read(proxiesStyleSettingProvider).cardColumns,
+        4,
       );
     },
   );

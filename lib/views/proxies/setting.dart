@@ -72,21 +72,38 @@ class ProxiesSetting extends ConsumerWidget {
                   (state, value) => state.copyWith(type: value),
                 ),
               ),
-              ConfigOptionsItem<ProxiesLayout>(
+              ConfigOptionsItem<int>(
                 leading: const GlyphIcon(AppGlyphs.layers),
-                title: (l) => l.layout,
-                managedKey: 'view.proxies.layout',
-                options: ProxiesLayout.values,
-                textBuilder: (layout) => switch (layout) {
-                  ProxiesLayout.dense => appLocalizations.tight,
-                  ProxiesLayout.standard => appLocalizations.standard,
-                  ProxiesLayout.spacious => appLocalizations.loose,
-                },
+                title: (l) => l.forkGroupColumns,
+                managedKey: 'view.proxies.group-columns',
+                options: [
+                  for (var count = 0; count <= proxiesColumnCountMax; count++)
+                    count,
+                ],
+                textBuilder: (count) =>
+                    count == 0 ? appLocalizations.auto : '$count',
                 selector: proxiesStyleSettingProvider.select(
-                  (state) => state.layout,
+                  (state) => state.groupColumns,
                 ),
                 onChanged: _writer(
-                  (state, value) => state.copyWith(layout: value),
+                  (state, value) => state.copyWith(groupColumns: value),
+                ),
+              ),
+              ConfigOptionsItem<int>(
+                leading: const GlyphIcon(AppGlyphs.iconTile),
+                title: (l) => l.forkCardColumns,
+                managedKey: 'view.proxies.card-columns',
+                options: [
+                  for (var count = 0; count <= proxiesColumnCountMax; count++)
+                    count,
+                ],
+                textBuilder: (count) =>
+                    count == 0 ? appLocalizations.auto : '$count',
+                selector: proxiesStyleSettingProvider.select(
+                  (state) => state.cardColumns,
+                ),
+                onChanged: _writer(
+                  (state, value) => state.copyWith(cardColumns: value),
                 ),
               ),
               ConfigOptionsItem<ProxyCardType>(

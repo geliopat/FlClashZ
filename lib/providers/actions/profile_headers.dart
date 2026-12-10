@@ -122,12 +122,19 @@ class ProfileHeadersAction extends _$ProfileHeadersAction {
               state.sortType,
               _Codec.of(ProxiesSortType.values),
             ),
-            layout: pick(
-              'proxies.layout',
-              'view.proxies.layout',
-              view?.layout,
-              state.layout,
-              _Codec.of(ProxiesLayout.values),
+            cardColumns: pick(
+              'proxies.card-columns',
+              'view.proxies.card-columns',
+              view?.cardColumns,
+              state.cardColumns,
+              _Codec.value(),
+            ),
+            groupColumns: pick(
+              'proxies.group-columns',
+              'view.proxies.group-columns',
+              view?.groupColumns,
+              state.groupColumns,
+              _Codec.value(),
             ),
             iconStyle: pick(
               'proxies.icon',
@@ -490,7 +497,8 @@ class _Codec<T> {
 Set<String> _backupFieldsOf(String key) => switch (key) {
   'view.proxies.type' => {'proxies.type'},
   'view.proxies.sort' => {'proxies.sort'},
-  'view.proxies.layout' => {'proxies.layout'},
+  'view.proxies.card-columns' => {'proxies.card-columns'},
+  'view.proxies.group-columns' => {'proxies.group-columns'},
   'view.proxies.icon' => {'proxies.icon'},
   'view.proxies.card' => {'proxies.card'},
   'view.proxies.hidetimeout' => {'proxies.hidetimeout'},

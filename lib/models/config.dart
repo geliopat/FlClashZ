@@ -552,24 +552,11 @@ ProxyCardType proxyCardTypeSafeFromJson(Object? cardType) {
   };
 }
 
-/// Reads the layout names from before the redesign — `tight` became `dense`
-/// and `loose` became `spacious` — and falls back to the default otherwise.
-ProxiesLayout proxiesLayoutSafeFromJson(Object? layout) {
-  return switch (layout) {
-    'dense' || 'tight' => ProxiesLayout.dense,
-    'spacious' || 'loose' => ProxiesLayout.spacious,
-    _ => ProxiesLayout.standard,
-  };
-}
-
 @freezed
 abstract class ProxiesStyleProps with _$ProxiesStyleProps {
   const factory ProxiesStyleProps({
     @Default(ProxiesType.list) ProxiesType type,
     @Default(ProxiesSortType.none) ProxiesSortType sortType,
-    @Default(ProxiesLayout.standard)
-    @JsonKey(fromJson: proxiesLayoutSafeFromJson)
-    ProxiesLayout layout,
     @Default(ProxiesIconStyle.filled)
     @JsonKey(fromJson: proxiesIconStyleSafeFromJson)
     ProxiesIconStyle iconStyle,
@@ -577,6 +564,12 @@ abstract class ProxiesStyleProps with _$ProxiesStyleProps {
     @JsonKey(fromJson: proxyCardTypeSafeFromJson)
     ProxyCardType cardType,
     @Default(false) bool hideTimeoutProxies,
+    /// The card grid's columns inside one group; zero lets the group's width
+    /// decide, anything else pins the count between one and six.
+    @Default(0) int cardColumns,
+    /// The group masonry's columns; zero lets the window's width decide,
+    /// anything else pins the count between one and six.
+    @Default(0) int groupColumns,
   }) = _ProxiesStyleProps;
 
   factory ProxiesStyleProps.fromJson(Map<String, Object?>? json) => json == null

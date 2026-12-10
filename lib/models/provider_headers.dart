@@ -330,9 +330,10 @@ String _decodeAnnouncement(String raw) {
 }
 
 /// `key:value;...` over the look of the app. `proxies.*` keys shape the
-/// proxies page: `type` list|tab, `sort` none|delay|name, `layout`
-/// dense|standard|spacious, `icon` filled|plain|hidden, `card`
-/// compact|normal|row, `hidetimeout` true|false. `app.*` keys
+/// proxies page: `type` list|tab, `sort` none|delay|name,
+/// `card-columns` auto|1-6, `group-columns` auto|1-6, `icon`
+/// filled|plain|hidden, `card` compact|normal|row, `hidetimeout`
+/// true|false. `app.*` keys
 /// shape the app: `navbar` floating|docked, `tabs` slide|fade,
 /// `color` RRGGBB|AARRGGBB, `style`
 /// vivid|tinted|soft|monochrome, `black` true|false, `theme` auto|light|dark.
@@ -340,7 +341,8 @@ class ViewRequest {
   const ViewRequest({
     this.type,
     this.sort,
-    this.layout,
+    this.cardColumns,
+    this.groupColumns,
     this.icon,
     this.card,
     this.hideTimeout,
@@ -354,7 +356,12 @@ class ViewRequest {
 
   final ProxiesType? type;
   final ProxiesSortType? sort;
-  final ProxiesLayout? layout;
+  /// The card grid's columns, `0` meaning auto; null when the header is
+  /// silent about it.
+  final int? cardColumns;
+  /// The group masonry's columns, `0` meaning auto; null when the header is
+  /// silent about it.
+  final int? groupColumns;
   final ProxiesIconStyle? icon;
   final ProxyCardType? card;
   final bool? hideTimeout;
@@ -390,13 +397,28 @@ class ViewRequest {
     _ => null,
   };
 
+  /// A column count: `auto` or a number within the bounds both column
+  /// settings share; anything else is ignored like an unknown enum name.
+  static int? columnsOf(String value) {
+    if (value == 'auto') {
+      return 0;
+    }
+    final count = int.tryParse(value);
+    return count != null &&
+            count >= proxiesColumnCountMin &&
+            count <= proxiesColumnCountMax
+    ? count
+    : null;
+  }
+
   static ViewRequest? parse(String? raw) {
     if (raw == null) {
       return null;
     }
     ProxiesType? type;
     ProxiesSortType? sort;
-    ProxiesLayout? layout;
+    int? cardColumns;
+    int? groupColumns;
     ProxiesIconStyle? icon;
     ProxyCardType? card;
     bool? hideTimeout;
@@ -425,8 +447,10 @@ class ViewRequest {
           type = named(ProxiesType.values, value) ?? type;
         case (false, 'sort'):
           sort = named(ProxiesSortType.values, value) ?? sort;
-        case (false, 'layout'):
-          layout = named(ProxiesLayout.values, value) ?? layout;
+        case (false, 'card-columns'):
+          cardColumns = columnsOf(value) ?? cardColumns;
+        case (false, 'group-columns'):
+          groupColumns = columnsOf(value) ?? groupColumns;
         case (false, 'icon'):
           icon = named(ProxiesIconStyle.values, value) ?? icon;
         case (false, 'card'):
@@ -454,7 +478,8 @@ class ViewRequest {
     final view = ViewRequest(
       type: type,
       sort: sort,
-      layout: layout,
+      cardColumns: cardColumns,
+      groupColumns: groupColumns,
       icon: icon,
       card: card,
       hideTimeout: hideTimeout,
@@ -471,7 +496,8 @@ class ViewRequest {
   List<Object?> get _fields => [
     type,
     sort,
-    layout,
+    cardColumns,
+    groupColumns,
     icon,
     card,
     hideTimeout,

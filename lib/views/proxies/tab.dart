@@ -95,10 +95,7 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
       proxies: group.all,
       selectedProxyName: ref.read(selectedProxyNameProvider(group.name)),
       columns: _columns,
-      rowExtent: getRowExtent(
-        cardType,
-        ref.read(proxiesStyleSettingProvider).layout,
-      ),
+      rowExtent: getRowExtent(cardType),
     );
     if (rowOffset == null) {
       return;
@@ -184,8 +181,8 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
     final cardType = ref.watch(
       proxiesTabStateProvider.select((state) => state.proxyCardType),
     );
-    final proxiesLayout = ref.watch(
-      proxiesStyleSettingProvider.select((state) => state.layout),
+    final cardColumns = ref.watch(
+      proxiesStyleSettingProvider.select((state) => state.cardColumns),
     );
     final isSearching = ref.watch(
       queryProvider(
@@ -218,7 +215,7 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
                       builder: (_, width) {
                         final columns = getProxiesColumns(
                           max(width - 32, 0),
-                          proxiesLayout,
+                          cardColumns,
                         );
                         _columns = columns;
                         return TabBarView(
@@ -270,7 +267,6 @@ class ProxyGroupView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final layout = ref.watch(proxiesStyleSettingProvider.select((state) => state.layout));
     final proxies = group.all;
     // A card keeps its focus and state across a reorder, such as a delay sort,
     // instead of handing them to whichever proxy lands in its slot. mihomo
@@ -297,8 +293,8 @@ class ProxyGroupView extends ConsumerWidget {
         ),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: columns,
-          mainAxisSpacing: proxyGridSpacingOf(layout),
-          crossAxisSpacing: proxyGridSpacingOf(layout),
+          mainAxisSpacing: proxiesGridSpacing,
+          crossAxisSpacing: proxiesGridSpacing,
           mainAxisExtent: getItemHeight(cardType),
         ),
         itemCount: proxies.length,
@@ -357,8 +353,8 @@ class _ProxiesOneGroupViewState extends ConsumerState<ProxiesOneGroupView> {
     final cardType = ref.watch(
       proxiesTabStateProvider.select((state) => state.proxyCardType),
     );
-    final proxiesLayout = ref.watch(
-      proxiesStyleSettingProvider.select((state) => state.layout),
+    final cardColumns = ref.watch(
+      proxiesStyleSettingProvider.select((state) => state.cardColumns),
     );
     final isSearching = ref.watch(
       queryProvider(
@@ -385,7 +381,7 @@ class _ProxiesOneGroupViewState extends ConsumerState<ProxiesOneGroupView> {
                     group: group,
                     columns: getProxiesColumns(
                       max(width - 32, 0),
-                      proxiesLayout,
+                      cardColumns,
                     ),
                     cardType: cardType,
                   ),

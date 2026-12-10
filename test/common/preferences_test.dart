@@ -117,8 +117,10 @@ void main() {
           base.copyWith.proxiesStyleProps(type: value),
         for (final value in ProxiesSortType.values)
           base.copyWith.proxiesStyleProps(sortType: value),
-        for (final value in ProxiesLayout.values)
-          base.copyWith.proxiesStyleProps(layout: value),
+        for (final value in [0, 3, 6])
+          base.copyWith.proxiesStyleProps(cardColumns: value),
+        for (final value in [0, 4])
+          base.copyWith.proxiesStyleProps(groupColumns: value),
         for (final value in ProxiesIconStyle.values)
           base.copyWith.proxiesStyleProps(iconStyle: value),
         for (final value in ProxyCardType.values)

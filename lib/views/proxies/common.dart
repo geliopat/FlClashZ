@@ -31,8 +31,7 @@ double getItemHeight(ProxyCardType proxyCardType) {
 
 double getRowExtent(
   ProxyCardType proxyCardType,
-  ProxiesLayout layout,
-) => getItemHeight(proxyCardType) + proxyGridSpacingOf(layout);
+) => getItemHeight(proxyCardType) + proxiesGridSpacing;
 
 class GroupOffsets {
   const GroupOffsets(this.groups, this.offsets);

@@ -731,6 +731,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkBlur": MessageLookupByLibrary.simpleMessage("模糊"),
     "forkButtonMaterial": MessageLookupByLibrary.simpleMessage("按钮材质"),
     "forkCancelTest": MessageLookupByLibrary.simpleMessage("取消测试"),
+    "forkCardColumns": MessageLookupByLibrary.simpleMessage("分组内列数"),
     "forkCardMaterial": MessageLookupByLibrary.simpleMessage("卡片材质"),
     "forkCatalogUnavailable": MessageLookupByLibrary.simpleMessage("策略目录不可用"),
     "forkCdnBudgetExhausted": MessageLookupByLibrary.simpleMessage("总体检查时间已用尽"),
@@ -800,6 +801,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkCopyEntireLogFailed": MessageLookupByLibrary.simpleMessage("无法复制完整日志"),
     "forkCopyReport": MessageLookupByLibrary.simpleMessage("复制报告"),
     "forkCoreBusy": MessageLookupByLibrary.simpleMessage("请等待当前 Mihomo 操作完成"),
+    "forkCoreJournal": MessageLookupByLibrary.simpleMessage("核心日志"),
     "forkCoreNotApplied": MessageLookupByLibrary.simpleMessage("Mihomo 配置尚未应用"),
     "forkCoreProtectionMissing": MessageLookupByLibrary.simpleMessage(
       "没有用于 Zapret 保护的已确认 Mihomo 配置",
@@ -925,6 +927,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkGlowIntensity": MessageLookupByLibrary.simpleMessage("辉光强度"),
     "forkGlowNote": MessageLookupByLibrary.simpleMessage("0% 时关闭辉光。键盘焦点仍然可见。"),
+    "forkGroupColumns": MessageLookupByLibrary.simpleMessage("分组列数"),
     "forkHelperBusy": MessageLookupByLibrary.simpleMessage(
       "Zapret 操作期间 Helper 不可用；请在操作完成后重试",
     ),
@@ -975,6 +978,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkInvalidValue": MessageLookupByLibrary.simpleMessage("无效值"),
     "forkJournalArchiveFooter": m31,
     "forkJournalUnavailable": MessageLookupByLibrary.simpleMessage("服务日志不可用"),
+    "forkJournals": MessageLookupByLibrary.simpleMessage("日志"),
     "forkKeepEmptyTemplate": MessageLookupByLibrary.simpleMessage("空模板，保留本地文件"),
     "forkLanAllowedIps": MessageLookupByLibrary.simpleMessage("允许的局域网地址"),
     "forkLanAllowedIpsDesc": MessageLookupByLibrary.simpleMessage("局域网可以访问的地址"),
@@ -1058,9 +1062,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkNotSelected": MessageLookupByLibrary.simpleMessage("未选择"),
     "forkOnlyConflicts": MessageLookupByLibrary.simpleMessage("仅显示冲突"),
     "forkOpacity": MessageLookupByLibrary.simpleMessage("不透明度"),
-    "forkOpenZapretLogs": MessageLookupByLibrary.simpleMessage(
-      "打开 Zapret 日志文件夹",
-    ),
     "forkOrder": MessageLookupByLibrary.simpleMessage("顺序"),
     "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage("原始外观"),
     "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage(
@@ -1296,7 +1297,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkUserFilesKept": MessageLookupByLibrary.simpleMessage(
       "未覆盖用户文件 (*-user.txt)。",
     ),
-    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage("引擎详细输出"),
+    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage("Zapret 详细日志"),
     "forkVeryFast": MessageLookupByLibrary.simpleMessage("极速"),
     "forkVeryFastDesc": MessageLookupByLibrary.simpleMessage(
       "YouTube 初筛，最多 5 个候选，达到 6/6 时停止",
@@ -1512,7 +1513,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "launchInterruptedTip": MessageLookupByLibrary.simpleMessage(
       "应用上次在启动过程中意外退出。已跳过本次自动配置，你可以手动启动重试。",
     ),
-    "layout": MessageLookupByLibrary.simpleMessage("布局"),
     "light": MessageLookupByLibrary.simpleMessage("浅色"),
     "lineIssueTip": m47,
     "lineWrap": MessageLookupByLibrary.simpleMessage("自动换行"),
@@ -1542,14 +1542,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "需要位置权限",
     ),
-    "logLevel": MessageLookupByLibrary.simpleMessage("日志等级"),
-    "logcat": MessageLookupByLibrary.simpleMessage("日志捕获"),
-    "logcatDesc": MessageLookupByLibrary.simpleMessage("关闭日志捕获会隐藏日志入口。"),
+    "logLevel": MessageLookupByLibrary.simpleMessage("核心日志级别"),
+    "logcatDesc": MessageLookupByLibrary.simpleMessage("关闭核心日志后，日志入口将被隐藏。"),
     "logs": MessageLookupByLibrary.simpleMessage("日志"),
     "logsAndDiagnostics": MessageLookupByLibrary.simpleMessage("日志与诊断"),
     "logsTest": MessageLookupByLibrary.simpleMessage("日志测试"),
     "loopback": MessageLookupByLibrary.simpleMessage("UWP 回环解锁"),
-    "loose": MessageLookupByLibrary.simpleMessage("宽松"),
     "managedByProvider": MessageLookupByLibrary.simpleMessage("由提供商管理"),
     "managedByProviderTip": MessageLookupByLibrary.simpleMessage(
       "该值来自订阅。若自行修改，订阅更新将不再改动它。右键或长按该行可交还给提供商。",
@@ -2072,7 +2070,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "这里只能填写一条链接，多条请在列表的快速编辑中填写",
     ),
     "singleValueTip": m92,
-    "size": MessageLookupByLibrary.simpleMessage("尺寸"),
+    "size": MessageLookupByLibrary.simpleMessage("卡片大小"),
     "skipCertVerify": MessageLookupByLibrary.simpleMessage("跳过证书验证"),
     "skipDomain": MessageLookupByLibrary.simpleMessage("跳过域名"),
     "skipDomainDesc": MessageLookupByLibrary.simpleMessage("嗅探到跳过域名中的域名时不予采用。"),
@@ -2156,7 +2154,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("主题"),
     "themeColor": MessageLookupByLibrary.simpleMessage("主题色彩"),
     "themeMode": MessageLookupByLibrary.simpleMessage("外观"),
-    "tight": MessageLookupByLibrary.simpleMessage("紧凑"),
     "time": MessageLookupByLibrary.simpleMessage("时间"),
     "timeout": MessageLookupByLibrary.simpleMessage("超时"),
     "tintedStyle": MessageLookupByLibrary.simpleMessage("氛围"),

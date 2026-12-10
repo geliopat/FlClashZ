@@ -207,7 +207,7 @@ class _LogsViewState extends ConsumerState<LogsView>
       groupActions: true,
       onKeywordsUpdate: _listController.updateKeywords,
       searchState: AppBarSearchState(onSearch: _listController.search),
-      title: '${appLocalizations.logs} Mihomo',
+      title: appLocalizations.forkCoreJournal,
       titleWidget: system.isWindows ? PageTitleTabs(
         labels: [appLocalizations.forkAllEvents, appLocalizations.forkInfo,
           Localizations.localeOf(context).languageCode == 'ru' ? 'Предупреждения' : 'Warnings',

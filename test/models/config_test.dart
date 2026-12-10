@@ -589,7 +589,8 @@ void main() {
       const props = ProxiesStyleProps();
       expect(props.type, ProxiesType.list);
       expect(props.sortType, ProxiesSortType.none);
-      expect(props.layout, ProxiesLayout.standard);
+      expect(props.cardColumns, 0);
+      expect(props.groupColumns, 0);
     });
 
     test('round-trip with custom values', () {
@@ -659,20 +660,22 @@ void main() {
       }
     });
 
-    test('reads the layouts saved under their former names', () {
-      for (final (saved, layout) in [
-        ('tight', ProxiesLayout.dense),
-        ('dense', ProxiesLayout.dense),
-        ('loose', ProxiesLayout.spacious),
-        ('spacious', ProxiesLayout.spacious),
-        ('standard', ProxiesLayout.standard),
-        ('nonsense', ProxiesLayout.standard),
-      ]) {
-        expect(
-          ProxiesStyleProps.fromJson({'layout': saved}).layout,
-          layout,
-        );
-      }
+    test('ignores the retired layout key and keeps the column counts free', () {
+      // The layout preset retired with the column settings; a saved value
+      // under it no longer reads into anything, and both counts stay auto.
+      final restored = ProxiesStyleProps.fromJson({'layout': 'dense'});
+      expect(restored.cardColumns, 0);
+      expect(restored.groupColumns, 0);
+    });
+
+    test('round-trips the column counts', () {
+      const props = ProxiesStyleProps(cardColumns: 3, groupColumns: 5);
+      final restored = roundTrip(
+        () => props.toJson(),
+        ProxiesStyleProps.fromJson,
+      );
+      expect(restored.cardColumns, 3);
+      expect(restored.groupColumns, 5);
     });
 
     test('round-trips every card size under its own name', () {

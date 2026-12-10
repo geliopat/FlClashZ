@@ -1013,6 +1013,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Matériau des boutons",
     ),
     "forkCancelTest": MessageLookupByLibrary.simpleMessage("Annuler le test"),
+    "forkCardColumns": MessageLookupByLibrary.simpleMessage("Colonnes dans le groupe"),
     "forkCardMaterial": MessageLookupByLibrary.simpleMessage(
       "Matériau des cartes",
     ),
@@ -1128,6 +1129,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkCoreBusy": MessageLookupByLibrary.simpleMessage(
       "Attendez la fin de l’opération Mihomo en cours",
     ),
+    "forkCoreJournal": MessageLookupByLibrary.simpleMessage("Journal du noyau"),
     "forkCoreNotApplied": MessageLookupByLibrary.simpleMessage(
       "La configuration Mihomo n’a pas encore été appliquée",
     ),
@@ -1325,6 +1327,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkGlowNote": MessageLookupByLibrary.simpleMessage(
       "0 % désactive la lueur. Le focus clavier reste visible.",
     ),
+    "forkGroupColumns": MessageLookupByLibrary.simpleMessage("Colonnes de groupes"),
     "forkHelperBusy": MessageLookupByLibrary.simpleMessage(
       "Helper indisponible pendant une opération Zapret ; réessayez après sa fin",
     ),
@@ -1389,6 +1392,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkJournalUnavailable": MessageLookupByLibrary.simpleMessage(
       "Journal du service indisponible",
     ),
+    "forkJournals": MessageLookupByLibrary.simpleMessage("Journaux"),
     "forkKeepEmptyTemplate": MessageLookupByLibrary.simpleMessage(
       "Modèle vide ; fichier local conservé",
     ),
@@ -1516,9 +1520,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Conflits uniquement",
     ),
     "forkOpacity": MessageLookupByLibrary.simpleMessage("Opacité"),
-    "forkOpenZapretLogs": MessageLookupByLibrary.simpleMessage(
-      "Ouvrir le dossier des journaux Zapret",
-    ),
     "forkOrder": MessageLookupByLibrary.simpleMessage("Ordre"),
     "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage(
       "Apparence d\'origine",
@@ -1888,9 +1889,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkUserFilesKept": MessageLookupByLibrary.simpleMessage(
       "Les fichiers utilisateur (*-user.txt) n’ont pas été écrasés.",
     ),
-    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage(
-      "Sortie détaillée du moteur",
-    ),
+    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage("Journal détaillé de Zapret"),
     "forkVeryFast": MessageLookupByLibrary.simpleMessage("Très rapide"),
     "forkVeryFastDesc": MessageLookupByLibrary.simpleMessage(
       "Présélection YouTube, 5 finalistes maximum, arrêt à 6/6",
@@ -2180,7 +2179,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "launchInterruptedTip": MessageLookupByLibrary.simpleMessage(
       "L’app s’est arrêtée de façon inattendue lors de son dernier démarrage. La configuration automatique a été ignorée pour ce lancement ; vous pouvez la démarrer manuellement pour réessayer.",
     ),
-    "layout": MessageLookupByLibrary.simpleMessage("Disposition"),
     "light": MessageLookupByLibrary.simpleMessage("Clair"),
     "lineIssueTip": m47,
     "lineWrap": MessageLookupByLibrary.simpleMessage("Retour à la ligne"),
@@ -2216,13 +2214,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "Autorisation de localisation requise",
     ),
-    "logLevel": MessageLookupByLibrary.simpleMessage(
-      "Niveau de journalisation",
-    ),
-    "logcat": MessageLookupByLibrary.simpleMessage("Logcat"),
-    "logcatDesc": MessageLookupByLibrary.simpleMessage(
-      "Désactiver Logcat masque l’entrée Journaux.",
-    ),
+    "logLevel": MessageLookupByLibrary.simpleMessage("Niveau du journal du noyau"),
+    "logcatDesc": MessageLookupByLibrary.simpleMessage("Si vous désactivez le journal du noyau, l’entrée du journal est masquée."),
     "logs": MessageLookupByLibrary.simpleMessage("Journaux"),
     "logsAndDiagnostics": MessageLookupByLibrary.simpleMessage(
       "Journaux et diagnostic",
@@ -2231,7 +2224,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "loopback": MessageLookupByLibrary.simpleMessage(
       "Exemption de bouclage UWP",
     ),
-    "loose": MessageLookupByLibrary.simpleMessage("Aérée"),
     "managedByProvider": MessageLookupByLibrary.simpleMessage(
       "Géré par votre fournisseur",
     ),
@@ -2960,7 +2952,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Saisissez un seul lien ici ; pour en modifier plusieurs, utilisez la modification rapide de la liste",
     ),
     "singleValueTip": m92,
-    "size": MessageLookupByLibrary.simpleMessage("Taille"),
+    "size": MessageLookupByLibrary.simpleMessage("Taille des cartes"),
     "skipCertVerify": MessageLookupByLibrary.simpleMessage(
       "Ignorer la vérification du certificat",
     ),
@@ -3084,7 +3076,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("Thème"),
     "themeColor": MessageLookupByLibrary.simpleMessage("Couleur du thème"),
     "themeMode": MessageLookupByLibrary.simpleMessage("Apparence"),
-    "tight": MessageLookupByLibrary.simpleMessage("Serrée"),
     "time": MessageLookupByLibrary.simpleMessage("Heure"),
     "timeout": MessageLookupByLibrary.simpleMessage("Expiré"),
     "tintedStyle": MessageLookupByLibrary.simpleMessage("Teinté"),

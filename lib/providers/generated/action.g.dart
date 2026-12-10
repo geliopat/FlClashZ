@@ -150,7 +150,7 @@ final class ProfileHeadersActionProvider
 }
 
 String _$profileHeadersActionHash() =>
-    r'5fea6f857796b72d9d56ccf5a906e9a1896d424e';
+    r'dd70ff315c0b5fcb9fcada020fe1721055fdd6ff';
 
 /// Lands once per update of, or switch to, a profile; edits in between stay.
 

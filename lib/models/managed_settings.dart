@@ -228,7 +228,8 @@ const themePageKeys = {
 const proxiesPageKeys = {
   'view.proxies.type',
   'view.proxies.sort',
-  'view.proxies.layout',
+  'view.proxies.card-columns',
+  'view.proxies.group-columns',
   'view.proxies.icon',
   'view.proxies.card',
   'view.proxies.hidetimeout',
@@ -242,7 +243,8 @@ Set<String> managedViewKeysOf(ViewRequest? view) {
   return {
     if (view.type != null) 'view.proxies.type',
     if (view.sort != null) 'view.proxies.sort',
-    if (view.layout != null) 'view.proxies.layout',
+    if (view.cardColumns != null) 'view.proxies.card-columns',
+    if (view.groupColumns != null) 'view.proxies.group-columns',
     if (view.icon != null) 'view.proxies.icon',
     if (view.card != null) 'view.proxies.card',
     if (view.hideTimeout != null) 'view.proxies.hidetimeout',

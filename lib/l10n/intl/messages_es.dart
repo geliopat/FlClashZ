@@ -1013,6 +1013,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Material de los botones",
     ),
     "forkCancelTest": MessageLookupByLibrary.simpleMessage("Cancelar prueba"),
+    "forkCardColumns": MessageLookupByLibrary.simpleMessage("Columnas en el grupo"),
     "forkCardMaterial": MessageLookupByLibrary.simpleMessage(
       "Material de las tarjetas",
     ),
@@ -1130,6 +1131,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkCoreBusy": MessageLookupByLibrary.simpleMessage(
       "Espera a que termine la operación actual de Mihomo",
     ),
+    "forkCoreJournal": MessageLookupByLibrary.simpleMessage("Diario del núcleo"),
     "forkCoreNotApplied": MessageLookupByLibrary.simpleMessage(
       "La configuración de Mihomo aún no se ha aplicado",
     ),
@@ -1329,6 +1331,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkGlowNote": MessageLookupByLibrary.simpleMessage(
       "El 0% desactiva el brillo. El foco del teclado sigue visible.",
     ),
+    "forkGroupColumns": MessageLookupByLibrary.simpleMessage("Columnas de grupos"),
     "forkHelperBusy": MessageLookupByLibrary.simpleMessage(
       "Helper no disponible durante una operación de Zapret; vuelve a intentarlo cuando termine",
     ),
@@ -1393,6 +1396,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkJournalUnavailable": MessageLookupByLibrary.simpleMessage(
       "Registro del servicio no disponible",
     ),
+    "forkJournals": MessageLookupByLibrary.simpleMessage("Diarios"),
     "forkKeepEmptyTemplate": MessageLookupByLibrary.simpleMessage(
       "Plantilla vacía; se conserva el archivo local",
     ),
@@ -1514,9 +1518,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Solo conflictos",
     ),
     "forkOpacity": MessageLookupByLibrary.simpleMessage("Opacidad"),
-    "forkOpenZapretLogs": MessageLookupByLibrary.simpleMessage(
-      "Abrir carpeta de registros de Zapret",
-    ),
     "forkOrder": MessageLookupByLibrary.simpleMessage("Orden"),
     "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage(
       "Apariencia original",
@@ -1888,9 +1889,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkUserFilesKept": MessageLookupByLibrary.simpleMessage(
       "No se sobrescribieron los archivos de usuario (*-user.txt).",
     ),
-    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage(
-      "Salida detallada del motor",
-    ),
+    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage("Diario detallado de Zapret"),
     "forkVeryFast": MessageLookupByLibrary.simpleMessage("Muy rápido"),
     "forkVeryFastDesc": MessageLookupByLibrary.simpleMessage(
       "Selección de YouTube, hasta 5 finalistas, detener al llegar a 6/6",
@@ -2182,7 +2181,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "launchInterruptedTip": MessageLookupByLibrary.simpleMessage(
       "La última vez, la app se cerró inesperadamente mientras se iniciaba. En este inicio se ha omitido la configuración automática; puedes iniciarla manualmente para reintentarlo.",
     ),
-    "layout": MessageLookupByLibrary.simpleMessage("Diseño"),
     "light": MessageLookupByLibrary.simpleMessage("Claro"),
     "lineIssueTip": m47,
     "lineWrap": MessageLookupByLibrary.simpleMessage("Ajuste de línea"),
@@ -2218,11 +2216,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "Se requiere permiso de ubicación",
     ),
-    "logLevel": MessageLookupByLibrary.simpleMessage("Nivel de registro"),
-    "logcat": MessageLookupByLibrary.simpleMessage("Logcat"),
-    "logcatDesc": MessageLookupByLibrary.simpleMessage(
-      "Si desactivas Logcat, se oculta la entrada de registros.",
-    ),
+    "logLevel": MessageLookupByLibrary.simpleMessage("Nivel del diario del núcleo"),
+    "logcatDesc": MessageLookupByLibrary.simpleMessage("Si desactivas el diario del núcleo, se oculta la entrada del diario."),
     "logs": MessageLookupByLibrary.simpleMessage("Registros"),
     "logsAndDiagnostics": MessageLookupByLibrary.simpleMessage(
       "Registros y diagnóstico",
@@ -2231,7 +2226,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "loopback": MessageLookupByLibrary.simpleMessage(
       "Exención de loopback de UWP",
     ),
-    "loose": MessageLookupByLibrary.simpleMessage("Amplio"),
     "managedByProvider": MessageLookupByLibrary.simpleMessage(
       "Gestionado por tu proveedor",
     ),
@@ -2939,7 +2933,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "shareLinksInvalid": MessageLookupByLibrary.simpleMessage(
       "No se pudo leer ningún proxy de los enlaces",
     ),
-    "shareLogs": MessageLookupByLibrary.simpleMessage("Compartir registros"),
+    "shareLogs": MessageLookupByLibrary.simpleMessage("Compartir diarios"),
     "shareQrcodeTip": MessageLookupByLibrary.simpleMessage(
       "Escanea con FlClashX en otro dispositivo para importar este perfil.",
     ),
@@ -2960,7 +2954,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Introduce aquí un solo enlace; para varios, usa la edición rápida de la lista",
     ),
     "singleValueTip": m92,
-    "size": MessageLookupByLibrary.simpleMessage("Tamaño"),
+    "size": MessageLookupByLibrary.simpleMessage("Tamaño de las tarjetas"),
     "skipCertVerify": MessageLookupByLibrary.simpleMessage(
       "Omitir verificación de certificado",
     ),
@@ -3084,7 +3078,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("Tema"),
     "themeColor": MessageLookupByLibrary.simpleMessage("Color del tema"),
     "themeMode": MessageLookupByLibrary.simpleMessage("Apariencia"),
-    "tight": MessageLookupByLibrary.simpleMessage("Ajustado"),
     "time": MessageLookupByLibrary.simpleMessage("Hora"),
     "timeout": MessageLookupByLibrary.simpleMessage("Tiempo agotado"),
     "tintedStyle": MessageLookupByLibrary.simpleMessage("Tintado"),

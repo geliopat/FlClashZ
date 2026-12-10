@@ -992,6 +992,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkCancelTest": MessageLookupByLibrary.simpleMessage(
       "Отменить тестирование",
     ),
+    "forkCardColumns": MessageLookupByLibrary.simpleMessage("Столбцы в группе"),
     "forkCardMaterial": MessageLookupByLibrary.simpleMessage(
       "Материал карточек",
     ),
@@ -1105,6 +1106,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkCoreBusy": MessageLookupByLibrary.simpleMessage(
       "Дождись завершения текущей операции Mihomo",
     ),
+    "forkCoreJournal": MessageLookupByLibrary.simpleMessage("Журнал ядра"),
     "forkCoreNotApplied": MessageLookupByLibrary.simpleMessage(
       "Конфигурация Mihomo ещё не применена",
     ),
@@ -1300,6 +1302,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkGlowNote": MessageLookupByLibrary.simpleMessage(
       "0% — без свечения. Клавиатурный фокус сохраняется.",
     ),
+    "forkGroupColumns": MessageLookupByLibrary.simpleMessage("Столбцы групп"),
     "forkHelperBusy": MessageLookupByLibrary.simpleMessage(
       "Helper недоступен во время операции Zapret; повтори перезапуск после её завершения",
     ),
@@ -1362,6 +1365,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkJournalUnavailable": MessageLookupByLibrary.simpleMessage(
       "Журнал службы недоступен",
     ),
+    "forkJournals": MessageLookupByLibrary.simpleMessage("Журналы"),
     "forkKeepEmptyTemplate": MessageLookupByLibrary.simpleMessage(
       "Пустой шаблон, локальный файл сохранён",
     ),
@@ -1485,9 +1489,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Только конфликты",
     ),
     "forkOpacity": MessageLookupByLibrary.simpleMessage("Непрозрачность"),
-    "forkOpenZapretLogs": MessageLookupByLibrary.simpleMessage(
-      "Открыть папку логов Zapret",
-    ),
     "forkOrder": MessageLookupByLibrary.simpleMessage("Порядок"),
     "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage(
       "Исходное оформление",
@@ -1849,9 +1850,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkUserFilesKept": MessageLookupByLibrary.simpleMessage(
       "Пользовательские файлы *-user.txt не перезаписывались.",
     ),
-    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage(
-      "Подробный вывод движка",
-    ),
+    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage("Подробный журнал Zapret"),
     "forkVeryFast": MessageLookupByLibrary.simpleMessage("Очень быстрый"),
     "forkVeryFastDesc": MessageLookupByLibrary.simpleMessage(
       "Отбор YouTube, до 5 финалистов, остановка при 6/6",
@@ -2127,7 +2126,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "launchInterruptedTip": MessageLookupByLibrary.simpleMessage(
       "В прошлый раз приложение неожиданно завершилось во время запуска. Автоматическая настройка для этого запуска пропущена; вы можете запустить её вручную.",
     ),
-    "layout": MessageLookupByLibrary.simpleMessage("Макет"),
     "light": MessageLookupByLibrary.simpleMessage("Светлая"),
     "lineIssueTip": m47,
     "lineWrap": MessageLookupByLibrary.simpleMessage("Перенос строк"),
@@ -2163,11 +2161,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "Требуется разрешение на геолокацию",
     ),
-    "logLevel": MessageLookupByLibrary.simpleMessage("Уровень логов"),
-    "logcat": MessageLookupByLibrary.simpleMessage("Захват логов"),
-    "logcatDesc": MessageLookupByLibrary.simpleMessage(
-      "Если захват логов выключен, раздел логов скрыт.",
-    ),
+    "logLevel": MessageLookupByLibrary.simpleMessage("Уровень журнала ядра"),
+    "logcatDesc": MessageLookupByLibrary.simpleMessage("Если журнал ядра выключен, раздел журнала скрыт."),
     "logs": MessageLookupByLibrary.simpleMessage("Логи"),
     "logsAndDiagnostics": MessageLookupByLibrary.simpleMessage(
       "Логи и диагностика",
@@ -2176,7 +2171,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "loopback": MessageLookupByLibrary.simpleMessage(
       "Снятие ограничения loopback для UWP",
     ),
-    "loose": MessageLookupByLibrary.simpleMessage("Свободный"),
     "managedByProvider": MessageLookupByLibrary.simpleMessage(
       "Управляет провайдер",
     ),
@@ -2856,7 +2850,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "shareLinksInvalid": MessageLookupByLibrary.simpleMessage(
       "Не удалось прочитать прокси из ссылок",
     ),
-    "shareLogs": MessageLookupByLibrary.simpleMessage("Поделиться логами"),
+    "shareLogs": MessageLookupByLibrary.simpleMessage("Поделиться журналами"),
     "shareQrcodeTip": MessageLookupByLibrary.simpleMessage(
       "Отсканируйте в FlClashX на другом устройстве, чтобы импортировать этот профиль.",
     ),
@@ -2877,7 +2871,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Здесь укажите одну ссылку, несколько можно задать в быстром редактировании списка",
     ),
     "singleValueTip": m92,
-    "size": MessageLookupByLibrary.simpleMessage("Размер"),
+    "size": MessageLookupByLibrary.simpleMessage("Размер карточек"),
     "skipCertVerify": MessageLookupByLibrary.simpleMessage(
       "Пропускать проверку сертификата",
     ),
@@ -3005,7 +2999,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("Тема"),
     "themeColor": MessageLookupByLibrary.simpleMessage("Цвет темы"),
     "themeMode": MessageLookupByLibrary.simpleMessage("Оформление"),
-    "tight": MessageLookupByLibrary.simpleMessage("Плотный"),
     "time": MessageLookupByLibrary.simpleMessage("Время"),
     "timeout": MessageLookupByLibrary.simpleMessage("Тайм-аут"),
     "tintedStyle": MessageLookupByLibrary.simpleMessage("Тонированный"),

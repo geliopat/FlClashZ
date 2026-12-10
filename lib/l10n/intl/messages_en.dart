@@ -951,6 +951,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Button material",
     ),
     "forkCancelTest": MessageLookupByLibrary.simpleMessage("Cancel test"),
+    "forkCardColumns": MessageLookupByLibrary.simpleMessage("Card columns"),
     "forkCardMaterial": MessageLookupByLibrary.simpleMessage("Card material"),
     "forkCatalogUnavailable": MessageLookupByLibrary.simpleMessage(
       "Strategy catalog unavailable",
@@ -1058,6 +1059,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkCoreBusy": MessageLookupByLibrary.simpleMessage(
       "Wait for the current Mihomo operation to finish",
     ),
+    "forkCoreJournal": MessageLookupByLibrary.simpleMessage("Core journal"),
     "forkCoreNotApplied": MessageLookupByLibrary.simpleMessage(
       "Mihomo configuration has not been applied yet",
     ),
@@ -1249,6 +1251,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkGlowNote": MessageLookupByLibrary.simpleMessage(
       "0% disables glow. Keyboard focus remains visible.",
     ),
+    "forkGroupColumns": MessageLookupByLibrary.simpleMessage("Group columns"),
     "forkHelperBusy": MessageLookupByLibrary.simpleMessage(
       "Helper unavailable during a Zapret operation; retry after it finishes",
     ),
@@ -1309,6 +1312,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkJournalUnavailable": MessageLookupByLibrary.simpleMessage(
       "Service journal unavailable",
     ),
+    "forkJournals": MessageLookupByLibrary.simpleMessage("Journals"),
     "forkKeepEmptyTemplate": MessageLookupByLibrary.simpleMessage(
       "Empty template; local file retained",
     ),
@@ -1426,9 +1430,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkNotSelected": MessageLookupByLibrary.simpleMessage("Not selected"),
     "forkOnlyConflicts": MessageLookupByLibrary.simpleMessage("Conflicts only"),
     "forkOpacity": MessageLookupByLibrary.simpleMessage("Opacity"),
-    "forkOpenZapretLogs": MessageLookupByLibrary.simpleMessage(
-      "Open Zapret log folder",
-    ),
     "forkOrder": MessageLookupByLibrary.simpleMessage("Order"),
     "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage(
       "Original appearance",
@@ -1772,9 +1773,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkUserFilesKept": MessageLookupByLibrary.simpleMessage(
       "User files (*-user.txt) were not overwritten.",
     ),
-    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage(
-      "Verbose engine output",
-    ),
+    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage("Verbose Zapret journal"),
     "forkVeryFast": MessageLookupByLibrary.simpleMessage("Very fast"),
     "forkVeryFastDesc": MessageLookupByLibrary.simpleMessage(
       "YouTube screening, up to 5 finalists, stop at 6/6",
@@ -2048,7 +2047,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "launchInterruptedTip": MessageLookupByLibrary.simpleMessage(
       "The app exited unexpectedly while it was starting up last time. Automatic setup was skipped for this launch; you can start it manually to retry.",
     ),
-    "layout": MessageLookupByLibrary.simpleMessage("Layout"),
     "light": MessageLookupByLibrary.simpleMessage("Light"),
     "lineIssueTip": m47,
     "lineWrap": MessageLookupByLibrary.simpleMessage("Word wrap"),
@@ -2082,18 +2080,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "Location permission required",
     ),
-    "logLevel": MessageLookupByLibrary.simpleMessage("Log level"),
-    "logcat": MessageLookupByLibrary.simpleMessage("Logcat"),
-    "logcatDesc": MessageLookupByLibrary.simpleMessage(
-      "Turning off Logcat hides the logs entry.",
-    ),
+    "logLevel": MessageLookupByLibrary.simpleMessage("Core journal level"),
+    "logcatDesc": MessageLookupByLibrary.simpleMessage("Turning off the core journal hides the journal entry."),
     "logs": MessageLookupByLibrary.simpleMessage("Logs"),
     "logsAndDiagnostics": MessageLookupByLibrary.simpleMessage(
       "Logs and diagnostics",
     ),
     "logsTest": MessageLookupByLibrary.simpleMessage("Logs test"),
     "loopback": MessageLookupByLibrary.simpleMessage("UWP loopback exemption"),
-    "loose": MessageLookupByLibrary.simpleMessage("Loose"),
     "managedByProvider": MessageLookupByLibrary.simpleMessage(
       "Managed by your provider",
     ),
@@ -2739,7 +2733,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "shareLinksInvalid": MessageLookupByLibrary.simpleMessage(
       "No proxy could be read from the links",
     ),
-    "shareLogs": MessageLookupByLibrary.simpleMessage("Share logs"),
+    "shareLogs": MessageLookupByLibrary.simpleMessage("Share journals"),
     "shareQrcodeTip": MessageLookupByLibrary.simpleMessage(
       "Scan with FlClashX on another device to import this profile.",
     ),
@@ -2760,7 +2754,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Enter one link here; edit several from the quick edit of the list",
     ),
     "singleValueTip": m92,
-    "size": MessageLookupByLibrary.simpleMessage("Size"),
+    "size": MessageLookupByLibrary.simpleMessage("Card size"),
     "skipCertVerify": MessageLookupByLibrary.simpleMessage(
       "Skip certificate verification",
     ),
@@ -2876,7 +2870,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("Theme"),
     "themeColor": MessageLookupByLibrary.simpleMessage("Theme color"),
     "themeMode": MessageLookupByLibrary.simpleMessage("Appearance"),
-    "tight": MessageLookupByLibrary.simpleMessage("Tight"),
     "time": MessageLookupByLibrary.simpleMessage("Time"),
     "timeout": MessageLookupByLibrary.simpleMessage("Timeout"),
     "tintedStyle": MessageLookupByLibrary.simpleMessage("Tinted"),

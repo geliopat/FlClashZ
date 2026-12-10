@@ -222,7 +222,14 @@ void main() {
       expect(
         find.descendant(
           of: groups.at(0),
-          matching: find.text(l10n.layout),
+          matching: find.text(l10n.forkGroupColumns),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: groups.at(0),
+          matching: find.text(l10n.forkCardColumns),
         ),
         findsOneWidget,
       );

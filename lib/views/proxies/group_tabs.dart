@@ -223,7 +223,9 @@ class _GroupTabsState extends State<GroupTabs> {
               ),
               if (hasMore)
                 Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 8, end: 16),
+                  // Pinned flush to the strip's right edge: the tabs run up
+                  // to the button and the button ends where the page does.
+                  padding: const EdgeInsetsDirectional.only(start: 8),
                   child: moreButton,
                 ),
             ],

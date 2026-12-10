@@ -781,6 +781,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkBlur": MessageLookupByLibrary.simpleMessage("흐림"),
     "forkButtonMaterial": MessageLookupByLibrary.simpleMessage("버튼 재료"),
     "forkCancelTest": MessageLookupByLibrary.simpleMessage("테스트 취소"),
+    "forkCardColumns": MessageLookupByLibrary.simpleMessage("그룹 내 열 수"),
     "forkCardMaterial": MessageLookupByLibrary.simpleMessage("카드 재료"),
     "forkCatalogUnavailable": MessageLookupByLibrary.simpleMessage(
       "전략 카탈로그를 사용할 수 없습니다",
@@ -868,6 +869,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkCoreBusy": MessageLookupByLibrary.simpleMessage(
       "현재 Mihomo 작업이 끝날 때까지 기다리세요",
     ),
+    "forkCoreJournal": MessageLookupByLibrary.simpleMessage("코어 저널"),
     "forkCoreNotApplied": MessageLookupByLibrary.simpleMessage(
       "Mihomo 구성이 아직 적용되지 않았습니다",
     ),
@@ -1021,6 +1023,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkGlowNote": MessageLookupByLibrary.simpleMessage(
       "0%이면 발광이 꺼집니다. 키보드 포커스는 계속 표시됩니다.",
     ),
+    "forkGroupColumns": MessageLookupByLibrary.simpleMessage("그룹 열 수"),
     "forkHelperBusy": MessageLookupByLibrary.simpleMessage(
       "Zapret 작업 중 Helper를 사용할 수 없습니다. 완료 후 다시 시도하세요",
     ),
@@ -1075,6 +1078,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkJournalUnavailable": MessageLookupByLibrary.simpleMessage(
       "서비스 로그를 사용할 수 없습니다",
     ),
+    "forkJournals": MessageLookupByLibrary.simpleMessage("저널"),
     "forkKeepEmptyTemplate": MessageLookupByLibrary.simpleMessage(
       "빈 템플릿이므로 로컬 파일을 유지합니다",
     ),
@@ -1168,9 +1172,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkNotSelected": MessageLookupByLibrary.simpleMessage("선택 안 됨"),
     "forkOnlyConflicts": MessageLookupByLibrary.simpleMessage("충돌만"),
     "forkOpacity": MessageLookupByLibrary.simpleMessage("불투명도"),
-    "forkOpenZapretLogs": MessageLookupByLibrary.simpleMessage(
-      "Zapret 로그 폴더 열기",
-    ),
     "forkOrder": MessageLookupByLibrary.simpleMessage("순서"),
     "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage("원래 모양"),
     "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage(
@@ -1440,7 +1441,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkUserFilesKept": MessageLookupByLibrary.simpleMessage(
       "사용자 파일 (*-user.txt)을 덮어쓰지 않았습니다.",
     ),
-    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage("엔진 상세 출력"),
+    "forkVerboseEngine": MessageLookupByLibrary.simpleMessage("Zapret 상세 저널"),
     "forkVeryFast": MessageLookupByLibrary.simpleMessage("매우 빠름"),
     "forkVeryFastDesc": MessageLookupByLibrary.simpleMessage(
       "YouTube 선별, 최대 5개 후보, 6/6에서 종료",
@@ -1678,7 +1679,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "launchInterruptedTip": MessageLookupByLibrary.simpleMessage(
       "지난번 시작하는 중에 앱이 예기치 않게 종료되었습니다. 이번 실행에서는 자동 설정을 건너뛰었으니 직접 시작하여 다시 시도하세요.",
     ),
-    "layout": MessageLookupByLibrary.simpleMessage("레이아웃"),
     "light": MessageLookupByLibrary.simpleMessage("라이트"),
     "lineIssueTip": m47,
     "lineWrap": MessageLookupByLibrary.simpleMessage("자동 줄 바꿈"),
@@ -1708,16 +1708,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "위치 권한 필요",
     ),
-    "logLevel": MessageLookupByLibrary.simpleMessage("로그 수준"),
-    "logcat": MessageLookupByLibrary.simpleMessage("Logcat"),
-    "logcatDesc": MessageLookupByLibrary.simpleMessage(
-      "Logcat을 끄면 로그 항목이 숨겨집니다.",
-    ),
+    "logLevel": MessageLookupByLibrary.simpleMessage("코어 저널 수준"),
+    "logcatDesc": MessageLookupByLibrary.simpleMessage("코어 저널을 끄면 저널 항목이 숨겨집니다."),
     "logs": MessageLookupByLibrary.simpleMessage("로그"),
     "logsAndDiagnostics": MessageLookupByLibrary.simpleMessage("로그 및 진단"),
     "logsTest": MessageLookupByLibrary.simpleMessage("로그 테스트"),
     "loopback": MessageLookupByLibrary.simpleMessage("UWP 루프백 예외"),
-    "loose": MessageLookupByLibrary.simpleMessage("넓게"),
     "managedByProvider": MessageLookupByLibrary.simpleMessage("제공자가 관리"),
     "managedByProviderTip": MessageLookupByLibrary.simpleMessage(
       "이 값은 구독에서 옵니다. 직접 변경하면 구독 업데이트가 더 이상 건드리지 않습니다. 행을 우클릭하거나 길게 눌러 제공자에게 돌려줄 수 있습니다.",
@@ -2265,7 +2261,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "shareLinksInvalid": MessageLookupByLibrary.simpleMessage(
       "링크에서 읽을 수 있는 프록시가 없습니다",
     ),
-    "shareLogs": MessageLookupByLibrary.simpleMessage("로그 공유"),
+    "shareLogs": MessageLookupByLibrary.simpleMessage("저널 공유"),
     "shareQrcodeTip": MessageLookupByLibrary.simpleMessage(
       "다른 기기의 FlClashX로 스캔하면 이 프로필을 가져올 수 있습니다.",
     ),
@@ -2286,7 +2282,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "여기에는 링크를 하나만 입력하세요. 여러 개는 목록의 빠른 편집에서 편집하세요",
     ),
     "singleValueTip": m92,
-    "size": MessageLookupByLibrary.simpleMessage("크기"),
+    "size": MessageLookupByLibrary.simpleMessage("카드 크기"),
     "skipCertVerify": MessageLookupByLibrary.simpleMessage("인증서 검증 건너뛰기"),
     "skipDomain": MessageLookupByLibrary.simpleMessage("건너뛸 도메인"),
     "skipDomainDesc": MessageLookupByLibrary.simpleMessage(
@@ -2382,7 +2378,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("테마"),
     "themeColor": MessageLookupByLibrary.simpleMessage("테마 색상"),
     "themeMode": MessageLookupByLibrary.simpleMessage("외관"),
-    "tight": MessageLookupByLibrary.simpleMessage("좁게"),
     "time": MessageLookupByLibrary.simpleMessage("시간"),
     "timeout": MessageLookupByLibrary.simpleMessage("시간 초과"),
     "tintedStyle": MessageLookupByLibrary.simpleMessage("틴트"),

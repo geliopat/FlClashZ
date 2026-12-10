@@ -69,9 +69,8 @@ class _ProxiesListViewState extends ConsumerState<ProxiesListView> {
   GroupOffsets _getGroupOffsets() {
     final state = ref.read(proxiesListStateProvider);
     final offsets = <double>[];
-    final layout = ref.read(proxiesStyleSettingProvider).layout;
-    final rowExtent = getRowExtent(state.proxyCardType, layout);
-    final growth = lastRowGrowth(proxyGridSpacingOf(layout));
+    final rowExtent = getRowExtent(state.proxyCardType);
+    final growth = lastRowGrowth(proxiesGridSpacing);
     final columnOffsets = List.filled(_groupColumns, 0.0);
     for (final (index, group) in state.groups.indexed) {
       final column = index % _groupColumns;
@@ -158,8 +157,11 @@ class _ProxiesListViewState extends ConsumerState<ProxiesListView> {
         );
         ref.watch(themeSettingProvider.select((state) => state.textScale));
         final viewMode = ref.watch(viewModeProvider);
-        final proxiesLayout = ref.watch(
-          proxiesStyleSettingProvider.select((state) => state.layout),
+        final cardColumns = ref.watch(
+          proxiesStyleSettingProvider.select((state) => state.cardColumns),
+        );
+        final groupColumns = ref.watch(
+          proxiesStyleSettingProvider.select((state) => state.groupColumns),
         );
         final isSearching = ref.watch(
           queryProvider(
@@ -175,25 +177,25 @@ class _ProxiesListViewState extends ConsumerState<ProxiesListView> {
           ),
           child: WidthBuilder(
             builder: (_, maxWidth) {
-              final gap = proxyGridSpacingOf(proxiesLayout);
+              const gap = proxiesGridSpacing;
               final width = max(maxWidth - _groupInset * 2, 0.0);
-              final groupColumns = getProxiesGroupColumns(
+              final packed = getProxiesGroupColumns(
                 viewWidth: maxWidth,
-                proxiesLayout: proxiesLayout,
+                cardColumns: cardColumns,
+                groupColumns: groupColumns,
                 isMobile: viewMode == ViewMode.mobile,
                 spacing: gap,
                 groupInset: _groupInset,
                 cardInset: _headerInset,
                 minGroupWidth: _groupMinWidth,
               );
-              final groupWidth =
-                  (width - gap * (groupColumns - 1)) / groupColumns;
+              final groupWidth = (width - gap * (packed - 1)) / packed;
               final columns = getProxiesColumns(
                 max(groupWidth - _headerInset * 2, 0),
-                proxiesLayout,
+                cardColumns,
               );
               _columns = columns;
-              _groupColumns = groupColumns;
+              _groupColumns = packed;
               _gap = gap;
               Widget buildGroup(Group group) => _GroupSliver(
                 key: _GroupSliverKey(group.name),
@@ -217,7 +219,7 @@ class _ProxiesListViewState extends ConsumerState<ProxiesListView> {
                       padding: const EdgeInsets.symmetric(
                         horizontal: _groupInset,
                       ),
-                      sliver: groupColumns == 1
+                      sliver: packed == 1
                           ? SliverMainAxisGroup(
                               slivers: groups.map(buildGroup).toList(),
                             )
@@ -225,7 +227,7 @@ class _ProxiesListViewState extends ConsumerState<ProxiesListView> {
                               slivers: [
                                 for (
                                   var column = 0;
-                                  column < groupColumns;
+                                  column < packed;
                                   column++
                                 ) ...[
                                   if (column > 0)
@@ -240,7 +242,7 @@ class _ProxiesListViewState extends ConsumerState<ProxiesListView> {
                                         for (
                                           var index = column;
                                           index < groups.length;
-                                          index += groupColumns
+                                          index += packed
                                         )
                                           buildGroup(groups[index]),
                                       ],
@@ -304,9 +306,8 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
   );
   late final _unfold = UnfoldEntryTransition.curveOf(_controller);
 
-  /// The grid spacing the layout in force gives this group's card grid.
-  double get _spacing =>
-      proxyGridSpacingOf(ref.read(proxiesStyleSettingProvider).layout);
+  /// The grid spacing this group's card grid shares with every other grid.
+  double get _spacing => proxiesGridSpacing;
 
   @override
   void initState() {
@@ -487,7 +488,6 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
 
   @override
   Widget build(BuildContext context) {
-    final layout = ref.watch(proxiesStyleSettingProvider.select((state) => state.layout));
     final groupName = widget.group.name;
     final isExpand = ref.watch(
       unfoldSetProvider.select((state) => state.contains(groupName)),
@@ -495,7 +495,7 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
     final unfolded = _controller.isCompleted;
     Widget? rows;
     if (!_controller.isDismissed && widget.group.all.isNotEmpty) {
-      final extent = getRowExtent(widget.cardType, layout);
+      final extent = getRowExtent(widget.cardType);
       // The group's background follows the card material setting like the
       // rows inside it: the sampled colour of the configured pane rather
       // than a pane of its own, and the plain layer colour with none set.
@@ -583,10 +583,7 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
             ? 0.0
             : _rowsExtent(
                 rowCount,
-                getRowExtent(
-                  widget.cardType,
-                  ref.read(proxiesStyleSettingProvider).layout,
-                ),
+                getRowExtent(widget.cardType),
                 lastRowGrowth(spacing),
               ));
     (double, double, double, Color)? headerState;

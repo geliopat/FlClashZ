@@ -297,12 +297,12 @@ void main() {
     test('reads the proxies keys only with their prefix', () {
       expect(
         ViewRequest.parse(
-          'proxies.type:tab; proxies.sort:delay ;proxies.layout:dense',
+          'proxies.type:tab; proxies.sort:delay ;proxies.card-columns:3',
         ),
         const ViewRequest(
           type: ProxiesType.tab,
           sort: ProxiesSortType.delay,
-          layout: ProxiesLayout.dense,
+          cardColumns: 3,
         ),
       );
       expect(
@@ -314,8 +314,8 @@ void main() {
         const ViewRequest(card: ProxyCardType.row),
       );
       expect(
-        ViewRequest.parse('proxies.layout:spacious'),
-        const ViewRequest(layout: ProxiesLayout.spacious),
+        ViewRequest.parse('proxies.group-columns:auto'),
+        const ViewRequest(groupColumns: 0),
       );
     });
 
@@ -327,11 +327,28 @@ void main() {
         isNull,
       );
       expect(ViewRequest.parse('proxies.card:min')?.card, isNull);
-      // The pre-redesign card and layout tokens are gone: they no longer
-      // parse to anything, and the settings fall back to their defaults.
+      // The pre-redesign card tokens are gone: they no longer parse to
+      // anything, and the settings fall back to their defaults.
       expect(ViewRequest.parse('proxies.card:oneline')?.card, isNull);
-      expect(ViewRequest.parse('proxies.layout:loose')?.layout, isNull);
-      expect(ViewRequest.parse('proxies.layout:tight')?.layout, isNull);
+      // The retired layout key parses to nothing either; the column counts
+      // it used to constrain fall back to auto.
+      expect(ViewRequest.parse('proxies.layout:loose'), isNull);
+      expect(ViewRequest.parse('proxies.layout:tight'), isNull);
+    });
+
+    test('the column counts read auto or one to six and nothing else', () {
+      expect(ViewRequest.parse('proxies.card-columns:1')?.cardColumns, 1);
+      expect(ViewRequest.parse('proxies.card-columns:6')?.cardColumns, 6);
+      expect(ViewRequest.parse('proxies.card-columns:0')?.cardColumns, isNull);
+      expect(ViewRequest.parse('proxies.card-columns:7')?.cardColumns, isNull);
+      expect(
+        ViewRequest.parse('proxies.card-columns:wide')?.cardColumns,
+        isNull,
+      );
+      expect(ViewRequest.parse('app.card-columns:3')?.cardColumns, isNull);
+      expect(managedViewKeysOf(ViewRequest.parse('proxies.group-columns:4')), {
+        'view.proxies.group-columns',
+      });
     });
 
     test('hidetimeout hides or shows the proxies that timed out', () {

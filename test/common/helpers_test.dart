@@ -206,63 +206,66 @@ void main() {
 
   group('getProxiesColumns', () {
     test('a narrow grid keeps one readable column', () {
-      expect(getProxiesColumns(100, ProxiesLayout.standard), 1);
-      expect(getProxiesColumns(240, ProxiesLayout.dense), 1);
+      expect(getProxiesColumns(100, 0), 1);
+      expect(getProxiesColumns(240, 0), 1);
     });
 
-    test('each layout caps its card columns', () {
-      expect(getProxiesColumns(800, ProxiesLayout.dense), 3);
-      expect(getProxiesColumns(800, ProxiesLayout.standard), 2);
-      expect(getProxiesColumns(2000, ProxiesLayout.spacious), 1);
+    test('auto caps the card columns at the standard ceiling', () {
+      expect(getProxiesColumns(800, 0), 2);
+      expect(getProxiesColumns(2000, 0), 2);
     });
 
-    test('a wide window still shrinks the columns with width', () {
-      expect(getProxiesColumns(500, ProxiesLayout.dense), 2);
-      expect(getProxiesColumns(500, ProxiesLayout.standard), 2);
+    test('a positive setting pins the count regardless of width', () {
+      expect(getProxiesColumns(800, 3), 3);
+      expect(getProxiesColumns(100, 4), 4);
+      expect(getProxiesColumns(2000, 6), 6);
     });
   });
 
   group('getProxiesGroupColumns', () {
     int columnsFor(
-      double viewWidth,
-      ProxiesLayout layout, {
+      double viewWidth, {
+      int cardColumns = 0,
+      int groupColumns = 0,
       bool isMobile = false,
     }) => getProxiesGroupColumns(
       viewWidth: viewWidth,
-      proxiesLayout: layout,
+      cardColumns: cardColumns,
+      groupColumns: groupColumns,
       isMobile: isMobile,
-      spacing: proxyGridSpacingOf(layout),
+      spacing: proxiesGridSpacing,
       groupInset: 16,
       cardInset: 10,
       minGroupWidth: 360,
     );
 
     test('the mobile view keeps a single column of groups', () {
-      expect(columnsFor(2000, ProxiesLayout.standard, isMobile: true), 1);
+      expect(columnsFor(2000, isMobile: true), 1);
     });
 
     test('the card columns inside a group come first: a group column is '
-        'only packed when it fits the full card grid of the layout', () {
-      // standard reserves 2 * 250 + 20 = 520 per group column.
-      expect(columnsFor(900, ProxiesLayout.standard), 1);
-      expect(columnsFor(1400, ProxiesLayout.standard), 2);
-      expect(columnsFor(2400, ProxiesLayout.standard), 4);
+        'only packed when it fits the full card grid', () {
+      // auto reserves 2 * 250 + 20 = 520 per group column.
+      expect(columnsFor(900), 1);
+      expect(columnsFor(1400), 2);
+      expect(columnsFor(2400), 4);
     });
 
-    test('dense reserves room for three card columns per group', () {
-      // dense reserves 3 * 250 + 20 = 770 per group column.
-      expect(columnsFor(1400, ProxiesLayout.dense), 1);
-      expect(columnsFor(2600, ProxiesLayout.dense), 3);
+    test('an explicit card count reserves its own room per group', () {
+      // Three card columns need 3 * 250 + 20 = 770 per group column.
+      expect(columnsFor(1400, cardColumns: 3), 1);
+      expect(columnsFor(2600, cardColumns: 3), 3);
+      // One card column falls back to the bare group minimum.
+      expect(columnsFor(900, cardColumns: 1), 2);
     });
 
-    test('spacious keeps the bare group minimum', () {
-      // One card column needs 270, below the 360 floor.
-      expect(columnsFor(900, ProxiesLayout.spacious), 2);
-      expect(columnsFor(2400, ProxiesLayout.spacious), 3);
+    test('a positive group setting pins the masonry', () {
+      expect(columnsFor(900, groupColumns: 3), 3);
+      expect(columnsFor(4000, groupColumns: 5), 5);
     });
 
     test('a narrow window never drops below one group column', () {
-      expect(columnsFor(400, ProxiesLayout.standard), 1);
+      expect(columnsFor(400), 1);
     });
   });
 

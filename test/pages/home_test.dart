@@ -602,7 +602,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(GeneralView), findsOneWidget);
 
-      final logItem = find.text('Logcat');
+      final logItem = find.text('Core journal');
       await tester.scrollUntilVisible(
         logItem,
         500,

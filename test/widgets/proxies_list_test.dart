@@ -234,8 +234,7 @@ void main() {
 
     expect(
       tester.getRect(headerOf('G0')).bottom,
-      tester.getRect(headerOf('G1')).top -
-          proxyGridSpacingOf(ProxiesLayout.standard),
+      tester.getRect(headerOf('G1')).top - proxiesGridSpacing,
     );
     expect(surfaceOf(tester, 'G0').shadows, isNull);
   });
@@ -291,9 +290,7 @@ void main() {
     final nextHeader = tester.getRect(headerOf('G1'));
     final sideInset = header.right - card.right;
     expect(
-      nextHeader.top -
-          proxyGridSpacingOf(ProxiesLayout.standard) -
-          card.bottom,
+      nextHeader.top - proxiesGridSpacing - card.bottom,
       sideInset,
     );
   });
@@ -318,7 +315,7 @@ void main() {
     expect(second.top, first.top);
     expect(
       second.left - first.right,
-      proxyGridSpacingOf(ProxiesLayout.standard),
+      proxiesGridSpacing,
     );
     expect(third.left, first.left);
     expect(third.top, greaterThan(first.bottom));
@@ -344,20 +341,20 @@ void main() {
       size: const Size(1400, 700),
     );
 
-    // standard keeps two group columns wide enough for two card columns
+    // Auto keeps two group columns wide enough for two card columns
     // each instead of spending the width on more group columns.
     expect(firstRowColumns(tester, 'G0'), 2);
   });
 
-  testWidgets('a dense layout fills three card columns inside each group on '
-      'a wide window', (tester) async {
+  testWidgets('a pinned card column count fills that many columns inside '
+      'each group on a wide window', (tester) async {
     await pumpList(
       tester,
       viewMode: ViewMode.desktop,
       size: const Size(2600, 700),
       extraOverrides: [
         proxiesStyleSettingProvider.overrideWithValue(
-          const ProxiesStyleProps(layout: ProxiesLayout.dense),
+          const ProxiesStyleProps(cardColumns: 3),
         ),
       ],
     );
