@@ -457,7 +457,13 @@ class _ZapretLogsViewState extends State<ZapretLogsView>
             isLoading: _clearing,
           ),
         IconButtonData(glyph: AppGlyphs.openExternal, tooltip: l.openLogsFolder,
-          onPressed: () async => system.openDirectory(await (widget.crashOnly ? crashFileLogger : zapretFileLogger).directoryPath)),
+          // The service journal spans Helper and Zapret alike, so its folder
+          // button opens the log root; the crash page keeps its own folder.
+          onPressed: () async => system.openDirectory(await (widget.crashOnly
+              ? crashFileLogger.directoryPath
+              : widget.journalOnly
+                  ? logsRootPath()
+                  : zapretFileLogger.directoryPath))),
         IconButtonData(glyph: AppGlyphs.copy,
           tooltip: l.forkCopyEntireLog,
           onPressed: () async {

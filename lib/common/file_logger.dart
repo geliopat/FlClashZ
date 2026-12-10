@@ -12,9 +12,19 @@ import 'path.dart';
 
 const logsDirectoryName = 'logs';
 
+/// The subfolder of the log root that holds the core journal, kept apart
+/// from the zapret, crash, application and recovery folders beside it.
+const coreLogDirectoryName = 'Core';
+
+/// The log root every log folder hangs under, ready to be shown to the
+/// person or opened in the file manager.
+Future<String> logsRootPath() async =>
+    join(await appPath.homeDirPath, logsDirectoryName);
+
 typedef ArchiveRequest = ({String archivePath, List<String> files});
 
-/// Appends every log line to `logs/FlClashX_<day>.log` under the app home,
+/// Appends every log line to `_<prefix>_<day>.log` in the logger's own
+/// directory (the core journal lands in `logs/Core` under the app home),
 /// starts `_<n>` files past [maxFileBytes] and drops days older than [keepDays].
 class FileLogger {
   FileLogger({
@@ -313,7 +323,13 @@ Future<void> _writeArchive(ArchiveRequest request) async {
   }
 }
 
-final fileLogger = FileLogger();
+final fileLogger = FileLogger(
+  directory: () async => join(
+    await appPath.homeDirPath,
+    logsDirectoryName,
+    coreLogDirectoryName,
+  ),
+);
 
 final zapretFileLogger = FileLogger(
   prefix: 'Zapret',
