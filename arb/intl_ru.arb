@@ -1292,6 +1292,7 @@
   "forkCoreBusy": "Дождись завершения текущей операции Mihomo",
   "forkCoreJournal": "Журнал ядра",
   "forkJournals": "Журналы",
+  "forkUpdateChannel": "Канал обновлений",
   "forkCoreRecoveryFailed": "Не удалось восстановить Mihomo после проверки или обновления Helper",
   "forkCoreRecoveredZapretStopped": "Mihomo восстановлен, но Zapret не запущен",
   "forkHelperCheckedZapretStopped": "Helper проверен, но Zapret не запущен",

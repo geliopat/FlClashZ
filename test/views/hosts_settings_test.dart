@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/views/config/dns.dart';
 import 'package:fl_clash/views/config/general.dart';
 import 'package:fl_clash/views/config/smart_hosts.dart';
 import 'package:flutter/widgets.dart';
@@ -15,10 +14,8 @@ import '../helpers/test_database_providers.dart';
 import '../helpers/test_profiles.dart';
 
 void main() {
-  testWidgets('Windows settings expose one Hosts entry, not a second manual editor',
+  testWidgets('the Hosts hub lives on the DNS page, not in General settings',
       (tester) async {
-    if (!Platform.isWindows) return; // the row is platform-conditional
-
     tester.view.physicalSize = const Size(1400, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -35,10 +32,23 @@ void main() {
     addTearDown(container.dispose);
     globalState.container = container;
 
+    // General settings host no Hosts entry at all anymore.
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
         child: const TestApp(child: GeneralView()),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Hosts'), findsNothing);
+    expect(find.byType(SmartHostsView), findsNothing);
+
+    // The DNS page hosts the single entry that opens the hub, and the hub
+    // screen is not inlined into settings.
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TestApp(child: DnsView()),
       ),
     );
     await tester.pump();
@@ -49,13 +59,7 @@ void main() {
       300,
       scrollable: find.byType(Scrollable).first,
     );
-
-    // One settings entry only: no duplicated manual host editor was reintroduced
-    // next to the Smart Hosts screen.
     expect(hostsRow, findsOneWidget);
-    expect(find.byType(HostsItem), findsNothing);
-
-    // And the screen is opened from that row rather than inlined into settings.
     expect(find.byType(SmartHostsView), findsNothing);
   });
 

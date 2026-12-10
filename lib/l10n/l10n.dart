@@ -11131,6 +11131,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Update channel`
+  String get forkUpdateChannel {
+    return Intl.message(
+      'Update channel',
+      name: 'forkUpdateChannel',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Could not restore Mihomo after the Helper check or update`
   String get forkCoreRecoveryFailed {
     return Intl.message(

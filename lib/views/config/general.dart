@@ -15,7 +15,6 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/config/additional_mihomo_settings.dart';
 import 'package:fl_clash/views/config/on_demand.dart';
-import 'package:fl_clash/views/config/smart_hosts.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -189,45 +188,6 @@ class PortItem extends ConsumerWidget {
       subtitle: Text('$mixedPort'),
       onTap: () {
         handleShowPortForm(context);
-      },
-    );
-  }
-}
-
-class HostsItem extends ConsumerWidget {
-  const HostsItem({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    final appLocalizations = context.appLocalizations;
-    final hosts = ref.watch(
-      patchClashConfigProvider.select((state) => state.hosts),
-    );
-    return ListItem.open(
-      title: const Text('Hosts'),
-      // The record count reads as the row's value on the right, the way
-      // every other settings row states its current state.
-      trailing: SettingValue(
-        value: hosts.length,
-        label: hosts.isEmpty
-            ? appLocalizations.none
-            : appLocalizations.itemsCount(hosts.length),
-      ),
-      widget: MapEditView(
-        title: 'Hosts',
-        entries: hosts,
-        keyMaxLength: TextInputLimits.domain,
-        valueMaxLength: TextInputLimits.hostValue,
-        titleBuilder: (item) => Text(item.key),
-        subtitleBuilder: (item) => Text(item.value),
-      ),
-      onChanged: (value) {
-        if (value is! Map<String, String>) {
-          return;
-        }
-        ref
-            .read(patchClashConfigProvider.notifier)
-            .update((state) => state.copyWith(hosts: value));
       },
     );
   }
@@ -774,7 +734,7 @@ class GeneralView extends ConsumerWidget {
       // the translation pass adds them to every locale's contract.
       ConfigOptionsItem<UpdateChannel>(
         leading: const GlyphIcon(AppGlyphs.swap),
-        title: (l) => 'Update release series',
+        title: (l) => l.forkUpdateChannel,
         selector: updateChannelProvider,
         options: const [
           UpdateChannel.followBuild,
@@ -801,14 +761,6 @@ class GeneralView extends ConsumerWidget {
         select: (state) => state.ipv6,
         update: (state, value) => state.copyWith(ipv6: value),
       ),
-      if (system.isWindows)
-        ListItem.open(
-          leading: const GlyphIcon(AppGlyphs.link),
-          title: const Text('Hosts'),
-          widget: const SmartHostsView(),
-        )
-      else
-        const HostsItem(),
       ConfigToggleItem(
         leading: const GlyphIcon(AppGlyphs.dns),
         title: (l) => l.appendSystemDns,

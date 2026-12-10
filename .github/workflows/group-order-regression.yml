@@ -1569,8 +1569,8 @@ jobs:
       - name: Verify hotkey intro keeps its solid Stable 1.2.1 card surface
         run: flutter test --timeout 2m --plain-name "intro keeps a solid Stable 1.2.1 card surface" test/views/hotkey_view_test.dart
 
-      - name: Verify proxy group headers keep the Stable 1.2.1 solid fill
-        run: flutter test --timeout 2m --plain-name "proxy group headers keep the Stable 1.2.1 solid card fill" test/views/proxy_group_order_test.dart
+      - name: Verify proxy group headers take the sampled card material fill
+        run: flutter test --timeout 2m --plain-name "proxy group headers take the sampled fill of the card material, never a pane or a CardSurface of their own" test/views/proxy_group_order_test.dart
 
       - name: Verify live material preview surfaces and hover intensity
         run: flutter test --timeout 2m --plain-name "material preview follows all four surfaces and hover intensity" test/views/theme_test.dart
@@ -1702,7 +1702,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m --plain-name "Windows exposes exactly opaque, Mica, Mica Alt and Acrylic" test/providers/window_material_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "layout ownership survives profile switches and config restart" test/widgets/managed_setting_test.dart
+          flutter test --timeout 2m --plain-name "column ownership survives profile switches and config restart" test/widgets/managed_setting_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m --plain-name "inherited additional Mihomo settings ask before local takeover" test/widgets/managed_setting_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

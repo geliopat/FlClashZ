@@ -1292,6 +1292,7 @@
   "forkCoreBusy": "请等待当前 Mihomo 操作完成",
   "forkCoreJournal": "核心日志",
   "forkJournals": "日志",
+  "forkUpdateChannel": "更新频道",
   "forkCoreRecoveryFailed": "检查或更新 Helper 后无法恢复 Mihomo",
   "forkCoreRecoveredZapretStopped": "Mihomo 已恢复，但 Zapret 未启动",
   "forkHelperCheckedZapretStopped": "Helper 已检查，但 Zapret 未启动",

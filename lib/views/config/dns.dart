@@ -4,10 +4,10 @@ import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/pages/editor.dart';
-import 'package:fl_clash/providers/state.dart';
+import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/config/additional_mihomo_settings.dart';
-import 'package:fl_clash/views/config/general.dart';
 import 'package:fl_clash/views/config/override.dart';
+import 'package:fl_clash/views/config/smart_hosts.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:material_ui/material_ui.dart';
@@ -135,17 +135,45 @@ ProfileOverrides _setProfileDns(ProfileOverrides overrides, _DnsState state) =>
 String _patchDnsDescription(AppLocalizations l) => l.dnsOverrideDesc;
 
 /// The core fields the DNS model does not describe still need a home on the
-/// page that owns their subject. The hosts record editor belongs here because
+/// page that owns their subject. The whole Hosts hub belongs here because
 /// hosts resolution is a DNS concern and the page already owns the hosts
-/// toggles; the advanced Hosts hub stays under General settings. The Mihomo
-/// additional-parameter section exists only where the app owns a Mihomo core.
+/// toggles, so the hub - record editor, smart hosts management and sources -
+/// lives here and General settings hosts no Hosts entry of its own. The
+/// Mihomo additional-parameter section exists only where the app owns a
+/// Mihomo core.
 List<Widget> _dnsCoreFields() => [
-  // The hosts editor sits with the page's own sections: a card group
-  // around the record row instead of a bare tile under the list.
-  generateSection(items: const [HostsItem()]),
+  // The whole Hosts hub lives on the DNS page: hosts resolution is a DNS
+  // concern, and the hub already carries the record editor, the smart
+  // hosts management and the sources, so General settings hosts no Hosts
+  // entry of its own.
+  generateSection(items: const [_HostsHubItem()]),
   if (system.isWindows)
     const AdditionalMihomoSection(destination: AdditionalMihomoDestination.dns),
 ];
+
+/// The DNS page's single Hosts entry: it opens the full hub, and states the
+/// manual record count as its value the way every other row does.
+class _HostsHubItem extends ConsumerWidget {
+  const _HostsHubItem();
+
+  @override
+  Widget build(BuildContext context, ref) {
+    final appLocalizations = context.appLocalizations;
+    final hosts = ref.watch(
+      patchClashConfigProvider.select((state) => state.hosts),
+    );
+    return ListItem.open(
+      title: const Text('Hosts'),
+      trailing: SettingValue(
+        value: hosts.length,
+        label: hosts.isEmpty
+            ? appLocalizations.none
+            : appLocalizations.itemsCount(hosts.length),
+      ),
+      widget: const SmartHostsView(),
+    );
+  }
+}
 
 class DnsView extends OverrideView<DnsOverrideKey, Dns> {
   /// The keys written over the DNS of every subscription and file profile.

@@ -1287,6 +1287,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkUndefined": MessageLookupByLibrary.simpleMessage("未确定"),
     "forkUnknownOther": MessageLookupByLibrary.simpleMessage("未知 / 其他"),
     "forkUnknownSource": MessageLookupByLibrary.simpleMessage("来源未确认"),
+    "forkUpdateChannel": MessageLookupByLibrary.simpleMessage("更新频道"),
     "forkUpdateInterval": MessageLookupByLibrary.simpleMessage("更新间隔"),
     "forkUpdateLists": MessageLookupByLibrary.simpleMessage("更新列表"),
     "forkUpdateListsHint": MessageLookupByLibrary.simpleMessage(

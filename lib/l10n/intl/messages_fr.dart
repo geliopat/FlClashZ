@@ -1871,6 +1871,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkUnknownSource": MessageLookupByLibrary.simpleMessage(
       "Source non confirmée",
     ),
+    "forkUpdateChannel": MessageLookupByLibrary.simpleMessage("Canal de mises à jour"),
     "forkUpdateInterval": MessageLookupByLibrary.simpleMessage(
       "Intervalle de mise à jour",
     ),

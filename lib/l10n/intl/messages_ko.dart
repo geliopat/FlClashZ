@@ -1431,6 +1431,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkUndefined": MessageLookupByLibrary.simpleMessage("미정"),
     "forkUnknownOther": MessageLookupByLibrary.simpleMessage("미확인 / 기타"),
     "forkUnknownSource": MessageLookupByLibrary.simpleMessage("소스 미확인"),
+    "forkUpdateChannel": MessageLookupByLibrary.simpleMessage("업데이트 채널"),
     "forkUpdateInterval": MessageLookupByLibrary.simpleMessage("업데이트 간격"),
     "forkUpdateLists": MessageLookupByLibrary.simpleMessage("목록 업데이트"),
     "forkUpdateListsHint": MessageLookupByLibrary.simpleMessage(
