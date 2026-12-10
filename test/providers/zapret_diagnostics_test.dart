@@ -9,6 +9,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('the HTTPS probe interval defaults to two minutes', () async {
+    SharedPreferences.setMockInitialValues({});
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    expect(container.read(zapretProbeIntervalProvider), 120);
+    await Future<void>.delayed(Duration.zero);
+    expect(container.read(zapretProbeIntervalProvider), 120);
+  });
+
   test('late interval load cannot override a newer explicit value', () async {
     SharedPreferences.setMockInitialValues({'zapret.httpsInterval': 120});
     final container = ProviderContainer();

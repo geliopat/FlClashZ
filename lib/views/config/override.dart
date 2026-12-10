@@ -793,6 +793,11 @@ class OverrideEntry<K extends OverrideKey, M> extends ConsumerWidget {
       return TitleBadge(
         badge: const SettingLock(locked: true),
         child: ListItem(
+        // A boolean read-out is a switch and takes the control padding,
+        // so it stays on the same line as the other switches on the page.
+        padding: effective is bool
+            ? listControlRowPadding
+            : const EdgeInsets.symmetric(horizontal: 16),
         title: Text(label),
         subtitle: Text(inheritedText, maxLines: 3, overflow: TextOverflow.ellipsis),
         trailing: SettingValue(value: effective, label: valueText),

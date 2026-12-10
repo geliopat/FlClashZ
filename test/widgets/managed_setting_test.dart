@@ -174,6 +174,70 @@ void main() {
     );
   });
 
+  testManagedWidgets(
+    'a locked toggle row keeps its switch on the line of the unlocked ones',
+    (tester) async {
+      // The read-out a locked row shows is a real switch, and it must sit at
+      // the very same distance from the row's edge as the live switches of
+      // the unlocked rows around it - otherwise the section's controls float
+      // left and right from row to row.
+      tester.view.physicalSize = const Size(1000, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      container = ProviderContainer(overrides: [
+        settingLockedProvider('app.minimizeOnExit').overrideWithValue(true),
+        settingReleasableProvider('app.minimizeOnExit').overrideWithValue(false),
+      ]);
+      activeContainer = container;
+      globalState.container = container;
+      container.listen(appSettingProvider, (_, _) {});
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: TestApp(
+            theme: ThemeData(platform: TargetPlatform.windows),
+            child: Scaffold(
+              body: Column(
+                children: [
+                  ConfigToggleItem(
+                    title: (l) => 'Minimize on exit',
+                    managedKey: 'app.minimizeOnExit',
+                    selector: appSettingProvider
+                        .select((state) => state.minimizeOnExit),
+                    onChanged: (ref, value) {},
+                  ),
+                  app_ui.ListItem.toggle(
+                    title: const Text('Plain toggle'),
+                    value: true,
+                    onChanged: (_) {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      Rect switchIn(String title) => tester.getRect(find.descendant(
+            of: find.widgetWithText(ListTile, title),
+            matching: find.byType(CommonSwitch),
+          ));
+      Rect tileIn(String title) =>
+          tester.getRect(find.widgetWithText(ListTile, title));
+      final locked = switchIn('Minimize on exit');
+      final plain = switchIn('Plain toggle');
+      // The two rows carry their switch at the very same distance from the
+      // row's right edge, whatever the lock state.
+      expect(locked.width, plain.width);
+      expect(locked.right, plain.right);
+      // And each switch sits at the vertical center of its own row.
+      expect(locked.center.dy, tileIn('Minimize on exit').center.dy);
+      expect(plain.center.dy, tileIn('Plain toggle').center.dy);
+    },
+  );
+
   testManagedWidgets('Enter on a locked row asks before a takeover', (tester) async {
     await pumpGeneral(tester);
     final detector = find

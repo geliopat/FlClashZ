@@ -6,6 +6,7 @@ import 'package:fl_clash/models/managed_settings.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/metrics.dart';
 import 'package:fl_clash/ui/popup.dart';
 import 'package:fl_clash/ui/list.dart';
 import 'package:flutter/foundation.dart' show listEquals;
@@ -172,7 +173,10 @@ class ConfigToggleItem extends _ConfigItem<bool> {
     if (Theme.of(context).platform == TargetPlatform.windows &&
         key != null && ref.watch(settingLockedProvider(key))) {
       // The ManagedSetting wrapper still accepts the explicit takeover action.
+      // The read-out keeps the control row's padding so its switch stays on
+      // the same line as the live switches of the unlocked rows around it.
       return ListItem(
+        padding: listControlRowPadding,
         leading: leading,
         title: Text(title(appLocalizations)),
         trailing: SettingValue(value: value, label: title(appLocalizations)),

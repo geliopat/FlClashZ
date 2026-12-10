@@ -15,6 +15,12 @@ part 'generated/outbound_ip.g.dart';
 @Riverpod(keepAlive: true)
 class OutboundIpProbe extends _$OutboundIpProbe
     with RoutedProbe<String, IpInfo> {
+  /// The dashboard widget's exit address and country are asked again on this
+  /// cadence while watched, so a load balancer moving between members is
+  /// followed even though the route itself never moves.
+  @override
+  Duration? get refreshInterval => const Duration(seconds: 120);
+
   @override
   RoutedProbeState<String, IpInfo> build() {
     final initial = buildProbe();

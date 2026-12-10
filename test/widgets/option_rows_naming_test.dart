@@ -16,9 +16,10 @@ void main() {
     final l = await AppLocalizations.delegate.load(const Locale('en'));
 
     // The enumeration itself: the canonical map of every relocated field.
-    // `tun.dns-mode` is no longer among them — the Network page owns it as a
-    // first-class row — but it is checked below so the naming rule still holds.
-    expect(additionalMihomoDestinations, hasLength(14));
+    // `tun.dns-mode` and `tun.icmp-timeout` are no longer among them — the
+    // Network and the network tests page own them as first-class rows — but
+    // they are checked below so the naming rule still holds.
+    expect(additionalMihomoDestinations, hasLength(13));
 
     for (final entry in additionalMihomoDestinations.entries) {
       final path = entry.key;
@@ -53,5 +54,13 @@ void main() {
     expect(dnsModeEditor.description('tun.dns-mode', l), isNot('tun.dns-mode'));
     expect('${dnsModeEditor.description('tun.dns-mode', l)} '
         '${dnsModeEditor.identifierOf('tun.dns-mode')}', endsWith('(tun.dns-mode)'));
+
+    // The first-class ICMP timeout row on the network tests page holds too.
+    const icmpEditor = AdditionalMihomoEditor(
+        profileId: 0, destination: AdditionalMihomoDestination.tun);
+    expect(icmpEditor.title('tun.icmp-timeout', l), isNot('tun.icmp-timeout'));
+    expect(icmpEditor.description('tun.icmp-timeout', l), isNot('tun.icmp-timeout'));
+    expect('${icmpEditor.description('tun.icmp-timeout', l)} '
+        '${icmpEditor.identifierOf('tun.icmp-timeout')}', endsWith('(tun.icmp-timeout)'));
   });
 }

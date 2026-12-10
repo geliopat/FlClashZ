@@ -90,6 +90,7 @@ mixin RoutedProbe<K, V>
   bool _verifying = false;
   bool _reverify = false;
   Timer? _settle;
+  Timer? _refresh;
   Duration _settleLength = Duration.zero;
   RouteState _route = const RouteState();
 
@@ -114,6 +115,12 @@ mixin RoutedProbe<K, V>
   @protected
   Duration get throttleDuration => probeThrottleDuration;
 
+  /// How often watched targets are asked again while they stay watched, so a
+  /// load balancer moving between members or a rotating exit is followed even
+  /// though the route itself never moves. Null disables the periodic re-probe.
+  @protected
+  Duration? get refreshInterval => null;
+
   @protected
   Future<RouteCheck?> checkRoutes(List<List<RouteHit>> routes) => ref
       .read(coreHandlerProvider)
@@ -124,6 +131,8 @@ mixin RoutedProbe<K, V>
     ref.onDispose(() {
       _settle?.cancel();
       _settle = null;
+      _refresh?.cancel();
+      _refresh = null;
       for (final timer in _cooling.values) {
         timer.cancel();
       }
@@ -148,18 +157,18 @@ mixin RoutedProbe<K, V>
   void watch(K target) {
     final count = _watchers[target] ?? 0;
     _watchers[target] = count + 1;
-    if (count > 0) {
-      return;
+    if (count == 0) {
+      if (_watchers.length == 1) {
+        ref.read(routeTrackerProvider.notifier).attach(
+          keepAliveWhenHidden: pollWhileHidden,
+        );
+      }
+      if (_entryOf(target).phase != ProbePhase.fresh &&
+          !_landed.containsKey(target)) {
+        _mark(target);
+      }
     }
-    if (_watchers.length == 1) {
-      ref.read(routeTrackerProvider.notifier).attach(
-        keepAliveWhenHidden: pollWhileHidden,
-      );
-    }
-    if (_entryOf(target).phase != ProbePhase.fresh &&
-        !_landed.containsKey(target)) {
-      _mark(target);
-    }
+    _syncRefreshTimer();
   }
 
   void unwatch(K target) {
@@ -182,6 +191,25 @@ mixin RoutedProbe<K, V>
         keepAliveWhenHidden: pollWhileHidden,
       );
     }
+    _syncRefreshTimer();
+  }
+
+  /// Keeps the periodic re-probe alive exactly while someone watches a
+  /// target, so an idle probe never runs a timer. The tick asks for the
+  /// watched targets as a refresh: the old answer stays on show until the
+  /// new one lands.
+  void _syncRefreshTimer() {
+    final interval = refreshInterval;
+    if (interval == null) return;
+    if (_watchers.isEmpty) {
+      _refresh?.cancel();
+      _refresh = null;
+      return;
+    }
+    _refresh ??= Timer.periodic(interval, (_) {
+      if (!ref.mounted || _watchers.isEmpty) return;
+      refresh(_watchers.keys.toList());
+    });
   }
 
   /// A re-probe dropped before it launched would leave its entry loading

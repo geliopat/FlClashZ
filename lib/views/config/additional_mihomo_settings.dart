@@ -25,10 +25,13 @@ typedef AdditionalMihomoSnapshot = ({
 class AdditionalMihomoEditor {
   const AdditionalMihomoEditor({
     required this.profileId,
-    required this.destination,
+    this.destination,
   });
   final int profileId;
-  final AdditionalMihomoDestination destination;
+  /// The destination whose keys the add-parameter rows enumerate. A host page
+  /// that only renders a first-class row of one key passes none: the machinery
+  /// still reads ownership and writes the same profile YAML.
+  final AdditionalMihomoDestination? destination;
 
   /// The plain-language name of a field. Every option row carries a name a
   /// user understands; the identifier travels in the description line.
@@ -76,7 +79,7 @@ class AdditionalMihomoEditor {
   String identifierOf(String path) => '($path)';
 
   bool _belongs(String path) =>
-      additionalMihomoDestinations[path] == destination;
+      destination != null && additionalMihomoDestinations[path] == destination;
 
   void _save(WidgetRef ref, String path, Object? value, {bool remove = false}) {
     ref.read(profilesProvider.notifier).updateProfile(profileId, (profile) {
@@ -263,6 +266,12 @@ class AdditionalMihomoEditor {
           final flipsInPlace =
               owned && additionalMihomoKeys[path] == MihomoValueKind.boolean;
           final row = ListItem(
+            // A boolean value carries a switch, live or read-only; the row
+            // takes the control padding so that switch lines up with the
+            // switches of every other settings page.
+            padding: value is bool
+                ? listControlRowPadding
+                : const EdgeInsets.symmetric(horizontal: 16),
             leading: const GlyphIcon(AppGlyphs.sliders),
             title: Text(title(path, l)),
             subtitle: Text('${description(path, l)} ${identifierOf(path)}'),
@@ -369,6 +378,74 @@ class AdditionalMihomoEditor {
     }
     return ManagedSettingRegion(
       key: const ValueKey('dns-mode'),
+      locked: false,
+      releasable: owned,
+      onTakeOver: () {},
+      onRelease: () => _save(ref, path, null, remove: true),
+      child: row,
+    );
+  }
+
+  /// The core's ICMP timeout row on the network tests page. Like the DNS mode
+  /// row it is a first-class setting rather than an additional parameter: a
+  /// subscription that states the key locks it behind the standard takeover
+  /// question, a profile-owned value hands back through the context menu, and
+  /// an unset row shows the core's own ten seconds over a picker.
+  Widget icmpTimeoutRow(
+    BuildContext context,
+    WidgetRef ref,
+    AdditionalMihomoSnapshot state,
+  ) {
+    const path = 'tun.icmp-timeout';
+    final l = context.appLocalizations;
+    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    final owned = state.local.containsKey(path);
+    final source = additionalSourceOf(state.explicit, path);
+    final stated = source.present && source.value is int;
+    final locked = source.present && !owned;
+    final value = owned && state.local[path] is int
+        ? state.local[path]! as int
+        : stated
+        ? source.value! as int
+        : defaultTunIcmpTimeout;
+    String seconds(int next) => ru ? '$next сек.' : '$next s';
+    final row = locked
+        ? ListItem(
+            leading: const GlyphIcon(AppGlyphs.clock),
+            title: Text(title(path, l)),
+            subtitle: Text('${description(path, l)} ${identifierOf(path)}'),
+            trailing: SettingValue(value: value, label: seconds(value)),
+            onTap: () => _takeOver(context, ref, path),
+          )
+        : ListItem<int>.options(
+            leading: const GlyphIcon(AppGlyphs.clock),
+            title: Text(title(path, l)),
+            subtitle: Text('${description(path, l)} ${identifierOf(path)}'),
+            options: tunIcmpTimeouts,
+            value: value,
+            textBuilder: seconds,
+            onChanged: (next) {
+              if (state.invalid) {
+                // The stored additional YAML cannot be decoded; point at the
+                // invalid-value notice rather than letting _save throw.
+                dialogs.showNotifier(
+                  l.forkMihomoInvalidNote,
+                  level: MessageLevel.error,
+                );
+                return;
+              }
+              _save(ref, path, next);
+            },
+          );
+    if (locked) {
+      return TitleBadge(
+        key: const ValueKey('icmp-timeout'),
+        badge: const SettingLock(locked: true),
+        child: row,
+      );
+    }
+    return ManagedSettingRegion(
+      key: const ValueKey('icmp-timeout'),
       locked: false,
       releasable: owned,
       onTakeOver: () {},

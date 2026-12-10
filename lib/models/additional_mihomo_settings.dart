@@ -30,7 +30,7 @@ const additionalMihomoKeys = <String, MihomoValueKind>{
 /// The page each relocated core field is edited on. The standalone "Additional
 /// Mihomo settings" page is gone: every key moved onto the page that already
 /// owns its subject, which you settled for all sixteen on 2026-12-06.
-enum AdditionalMihomoDestination { network, dns, profiles, tun, ports, tests }
+enum AdditionalMihomoDestination { network, dns, profiles, tun, ports }
 
 /// Where each relocated key lives. `geodata-mode` is deliberately absent: it is
 /// already edited per profile by `ProfileGeoModeItem` in Resources, writing the
@@ -54,7 +54,11 @@ const additionalMihomoDestinations = <String, AdditionalMihomoDestination>{
   // add-default path that read the core's empty legacy default. It stays in
   // additionalMihomoKeys so the value still stores and validates.
   'bind-address': AdditionalMihomoDestination.ports,
-  'tun.icmp-timeout': AdditionalMihomoDestination.tests,
+  // tun.icmp-timeout is deliberately absent: the network tests page owns it
+  // as a first-class row (its own lock, takeover and picker), so a second home
+  // in the additional editor would list it twice and re-expose the add
+  // parameter path. It stays in additionalMihomoKeys so the value still
+  // stores and validates.
 };
 
 /// The keys [destination] owns, in the declaration order of
@@ -72,6 +76,16 @@ List<String> additionalMihomoKeysOf(AdditionalMihomoDestination destination) =>
 /// survives and a profile override may pick any of the three names below.
 const tunDnsModes = ['disabled', 'native', 'hijack'];
 const defaultTunDnsMode = 'hijack';
+
+/// The pinned core's own ICMP timeout: `listener/sing/sing.go` keeps
+/// `ICMPTimeout = 10 * time.Second`, and a zero in the YAML keeps that
+/// default, so the first-class row shows ten seconds until a profile owns
+/// another value.
+const defaultTunIcmpTimeout = 10;
+
+/// The whole seconds the first-class ICMP timeout row offers; the core reads
+/// the value as seconds and the pinned listener validates the integer range.
+const tunIcmpTimeouts = [5, 10, 15, 30, 60];
 
 /// Z3 appends these address-family lists to the generic lists before
 /// splitting routes by family. They are compatibility inputs, not separate

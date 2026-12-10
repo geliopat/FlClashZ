@@ -1,6 +1,5 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/service_probe.dart';
-import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/network_probe_settings.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
@@ -25,6 +24,14 @@ class NetworkTestsView extends ConsumerWidget {
     ref.watch(customDelayUrlProvider);
     final probes = ref.watch(networkProbeSettingsProvider);
     final probeAction = ref.read(networkProbeSettingsProvider.notifier);
+    // The core's ICMP timeout is a first-class row of this page, stored per
+    // profile like the other profile-scoped TUN settings; it needs a selected
+    // profile and the Windows override pipeline to write into.
+    final activeId = ref.watch(currentProfileIdProvider);
+    final additional = system.isWindows && activeId != null
+        ? AdditionalMihomoEditor(profileId: activeId)
+        : null;
+    final additionalState = additional?.snapshot(ref, watch: true);
     String seconds(int value) => ru ? '$value сек.' : '$value s';
     return CommonScaffold(
       title: ru ? 'Сетевые тесты' : 'Network tests',
@@ -147,12 +154,9 @@ class NetworkTestsView extends ConsumerWidget {
                 value: probes.serviceTimeout, textBuilder: seconds,
                 onChanged: (value) => probeAction.update((current) => current.copyWith(serviceTimeout: value)),
               ),
+              if (additional != null && additionalState != null)
+                additional.icmpTimeoutRow(context, ref, additionalState),
             ],
-          ),
-          // The core's ICMP timeout is a network-test field; the probe
-          // settings above do not carry it.
-          const AdditionalMihomoSection(
-            destination: AdditionalMihomoDestination.tests,
           ),
         ],
       ),

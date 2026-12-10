@@ -27,6 +27,7 @@ class _Probe extends Notifier<RoutedProbeState<String, String>>
   Duration settle = Duration.zero;
   Duration moveSettle = Duration.zero;
   Duration throttle = Duration.zero;
+  Duration? refreshEvery;
 
   @override
   Duration get settleDuration => settle;
@@ -36,6 +37,9 @@ class _Probe extends Notifier<RoutedProbeState<String, String>>
 
   @override
   Duration get throttleDuration => throttle;
+
+  @override
+  Duration? get refreshInterval => refreshEvery;
 
   @override
   RoutedProbeState<String, String> build() => buildProbe();
@@ -136,6 +140,49 @@ void main() {
     probe.watch('a');
     await pumpEventQueue();
     expect(probe.calls, hasLength(1));
+  });
+
+  testWidgets('watched targets are asked again on the refresh interval', (
+    tester,
+  ) async {
+    final container = build();
+    final probe = container.read(_probeProvider.notifier)
+      ..refreshEvery = const Duration(seconds: 120);
+    probe.watch('a');
+    await tester.pump();
+    probe.answer({'a': _ok('a.example:443')});
+    await tester.pump();
+    expect(probe.calls, ['a']);
+
+    await tester.pump(const Duration(seconds: 119));
+    expect(probe.calls, ['a']);
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(probe.calls, ['a', 'a']);
+    // The tick keeps the old answer on show while it probes again.
+    final entry = container.read(_probeProvider).entryOf('a');
+    expect(entry.isLoading, isTrue);
+    expect(entry.value, 'ok');
+
+    probe.unwatch('a');
+    await tester.pump(const Duration(seconds: 240));
+    expect(probe.calls, ['a', 'a']);
+  });
+
+  testWidgets('a probe without a refresh interval never re-probes on its own', (
+    tester,
+  ) async {
+    final container = build();
+    final probe = container.read(_probeProvider.notifier);
+    probe.watch('a');
+    await tester.pump();
+    probe.answer({'a': _ok('a.example:443')});
+    await tester.pump();
+
+    await tester.pump(const Duration(minutes: 10));
+    expect(probe.calls, ['a']);
+    probe.unwatch('a');
   });
 
   test('probes nothing that nobody watches', () async {

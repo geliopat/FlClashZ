@@ -497,6 +497,11 @@ class TunSection extends ConsumerWidget {
         key: ValueKey('protected-$field'),
         badge: const SettingLock(locked: true),
         child: ListItem(
+          // A boolean read-out is a switch and takes the control padding,
+          // so it stays on the same line as the other switches on the page.
+          padding: effective is bool
+              ? listControlRowPadding
+              : const EdgeInsets.symmetric(horizontal: 16),
           leading: const GlyphIcon(AppGlyphs.vpn),
           title: Text(field),
           subtitle: Text(source),

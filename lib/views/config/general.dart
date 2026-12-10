@@ -546,6 +546,7 @@ class ProviderModeItem extends ConsumerWidget {
         badge: const SettingLock(locked: true),
         caption: context.appLocalizations.managedByProvider,
         child: ListItem(
+          padding: listControlRowPadding,
           leading: const GlyphIcon(AppGlyphs.lock),
           title: Text(label),
           trailing: SettingValue(value: enabled, label: label),

@@ -34,7 +34,7 @@ class ZapretProbeInterval extends Notifier<int> {
         // Unavailable preferences must not disable the current probes.
       }
     });
-    return 15;
+    return 120;
   }
 
   Future<void> update(int value) async {

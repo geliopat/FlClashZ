@@ -104,11 +104,13 @@ void main() {
     expect(() => decodeAdditionalSettings('tun.icmp-timeout: -1'), throwsFormatException);
   });
   test('every relocated core field has exactly one page', () {
-    // Two exceptions are edited outside the additional editor: `geodata-mode`
-    // through `ProfileGeoModeItem` in Resources, and `tun.dns-mode` through the
-    // Network page's first-class DNS-mode row. Both still write the same YAML
-    // key, so neither may also carry a second home here.
-    const editedElsewhere = {'geodata-mode', 'tun.dns-mode'};
+    // Three exceptions are edited outside the additional editor:
+    // `geodata-mode` through `ProfileGeoModeItem` in Resources, `tun.dns-mode`
+    // through the Network page's first-class DNS-mode row, and
+    // `tun.icmp-timeout` through the network tests page's first-class row.
+    // All still write the same YAML key, so none may also carry a second home
+    // here.
+    const editedElsewhere = {'geodata-mode', 'tun.dns-mode', 'tun.icmp-timeout'};
     final homeless = additionalMihomoKeys.keys
         .where((path) => !editedElsewhere.contains(path))
         .where((path) => !additionalMihomoDestinations.containsKey(path));

@@ -71,6 +71,7 @@ void main() {
 
     final container = ProviderContainer(overrides: [
       smartHostsProvider.overrideWithBuild((_, _) => const SmartHostsState()),
+      zapretControllerProvider.overrideWith(IdleZapret.new),
     ]);
     addTearDown(container.dispose);
     globalState.container = container;
@@ -123,5 +124,14 @@ void main() {
       findsAtLeastNWidgets(1),
     );
     expect(find.text(currentAppLocalizations.itemsCount(2)), findsNothing);
+
+    // The auto-hostlist learning toggle moved here from the Zapret page.
+    final learning = find.text(currentAppLocalizations.forkAutoHostlist);
+    await tester.scrollUntilVisible(
+      learning,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(learning, findsOneWidget);
   });
 }

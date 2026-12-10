@@ -20,6 +20,12 @@ EdgeInsets listHeaderPaddingOf(BuildContext context) =>
 
 const listRowMinHeight = 56.0;
 const listRowVerticalPadding = 10.0;
+
+/// The content padding of a row whose trailing slot carries a control - a
+/// switch, a checkbox or an options value button. Every control row uses it,
+/// locked read-outs included, so a switch sits at the same distance from the
+/// row's edge whatever state the row is in and nothing in a section floats.
+const listControlRowPadding = EdgeInsets.only(left: 16, right: 8);
 const pageToolbarHeight = 72.0;
 const sheetToolbarHeight = 48.0;
 const sheetAppBarHeight = 68.0;

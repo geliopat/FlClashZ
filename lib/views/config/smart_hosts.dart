@@ -15,6 +15,9 @@ class SmartHostsView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(smartHostsProvider);
     final controller = ref.read(smartHostsProvider.notifier);
+    // The auto-hostlist learning lives with the zapret engine, which only
+    // runs on Windows, so the toggle is offered there and nowhere else.
+    final zapret = system.isWindows ? ref.watch(zapretControllerProvider) : null;
     Widget source(String id, String label, String description) => ListItem(
       leading: const GlyphIcon(AppGlyphs.globe),
       title: Text(label),
@@ -177,6 +180,23 @@ class SmartHostsView extends ConsumerWidget {
           generateSection(
             title: AppLocalizations.of(context).forkReceivedHosts,
             items: [
+              if (zapret != null)
+                ListItem.toggle(
+                  leading: const GlyphIcon(AppGlyphs.memory),
+                  title: Text(AppLocalizations.of(context).forkAutoHostlist),
+                  subtitle: Text(AppLocalizations.of(context).forkAutoHostlistHint),
+                  value: zapret.autoHostlist,
+                  onChanged: zapret.busy
+                      ? null
+                      : (value) async {
+                          try {
+                            await ref.read(zapretControllerProvider.notifier)
+                                .setAutoHostlist(value);
+                          } catch (_) {
+                            // The controller exposes the failure in the error row.
+                          }
+                        },
+                ),
               ListItem.open(
                 leading: const GlyphIcon(AppGlyphs.filter),
                 title: Text(AppLocalizations.of(context).forkExclusions),

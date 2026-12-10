@@ -16,7 +16,7 @@ void main() {
     });
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    expect(container.read(autoDelayProvider), (active: 15, others: 60));
+    expect(container.read(autoDelayProvider), (active: 120, others: 120));
     await Future<void>.delayed(Duration.zero);
     expect(container.read(autoDelayProvider), (active: 10, others: 120));
     await container.read(autoDelayProvider.notifier).set(active: 0, others: 30);
@@ -24,6 +24,15 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getInt('delay.activeInterval'), 0);
     expect(prefs.getInt('delay.otherInterval'), 30);
+  });
+
+  test('the intervals default to two minutes when no preference exists', () async {
+    SharedPreferences.setMockInitialValues({});
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    expect(container.read(autoDelayProvider), (active: 120, others: 120));
+    await Future<void>.delayed(Duration.zero);
+    expect(container.read(autoDelayProvider), (active: 120, others: 120));
   });
 
   test('pending preference load cannot undo an explicit interval change', () async {

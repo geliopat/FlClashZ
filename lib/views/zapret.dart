@@ -184,22 +184,6 @@ class ZapretView extends ConsumerWidget {
                     }
                   },
           ),
-          ListItem.toggle(
-            leading: const GlyphIcon(AppGlyphs.memory),
-            title: Text(AppLocalizations.of(context).forkAutoHostlist),
-            subtitle: Text(AppLocalizations.of(context).forkAutoHostlistHint),
-            value: zapret.autoHostlist,
-            onChanged: zapret.busy
-                ? null
-                : (value) async {
-                    try {
-                      await ref.read(zapretControllerProvider.notifier)
-                          .setAutoHostlist(value);
-                    } catch (_) {
-                      // The controller exposes the failure in the error row.
-                    }
-                  },
-          ),
           if (zapret.running) ...[
             ListItem(
               leading: const GlyphIcon(AppGlyphs.cpu),

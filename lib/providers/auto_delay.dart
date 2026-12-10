@@ -55,14 +55,14 @@ class AutoDelayController extends Notifier<AutoDelayIntervals> {
         final active = prefs.getInt('delay.activeInterval');
         final others = prefs.getInt('delay.otherInterval');
         if (ref.mounted && revision == _revision) {
-          state = (active: values.contains(active) ? active! : 15,
-              others: values.contains(others) ? others! : 60);
+          state = (active: values.contains(active) ? active! : 120,
+              others: values.contains(others) ? others! : 120);
         }
       } catch (_) {
         commonPrint.log('Automatic delay settings unavailable', logLevel: LogLevel.warning);
       }
     });
-    return (active: 15, others: 60);
+    return (active: 120, others: 120);
   }
 
   Future<void> set({int? active, int? others}) async {
