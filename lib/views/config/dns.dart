@@ -140,7 +140,9 @@ String _patchDnsDescription(AppLocalizations l) => l.dnsOverrideDesc;
 /// toggles; the advanced Hosts hub stays under General settings. The Mihomo
 /// additional-parameter section exists only where the app owns a Mihomo core.
 List<Widget> _dnsCoreFields() => [
-  const HostsItem(),
+  // The hosts editor sits with the page's own sections: a card group
+  // around the record row instead of a bare tile under the list.
+  generateSection(items: const [HostsItem()]),
   if (system.isWindows)
     const AdditionalMihomoSection(destination: AdditionalMihomoDestination.dns),
 ];

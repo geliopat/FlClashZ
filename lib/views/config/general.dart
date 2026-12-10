@@ -204,10 +204,12 @@ class HostsItem extends ConsumerWidget {
       patchClashConfigProvider.select((state) => state.hosts),
     );
     return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.link),
       title: const Text('Hosts'),
-      subtitle: Text(
-        hosts.isEmpty
+      // The record count reads as the row's value on the right, the way
+      // every other settings row states its current state.
+      trailing: SettingValue(
+        value: hosts.length,
+        label: hosts.isEmpty
             ? appLocalizations.none
             : appLocalizations.itemsCount(hosts.length),
       ),
