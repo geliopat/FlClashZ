@@ -1061,6 +1061,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkOpenZapretLogs": MessageLookupByLibrary.simpleMessage(
       "打开 Zapret 日志文件夹",
     ),
+    "forkOrder": MessageLookupByLibrary.simpleMessage("顺序"),
     "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage("原始外观"),
     "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage(
       "原始地理数据文件",

@@ -1055,6 +1055,7 @@
   "forkDoctorTcpTimestamps": "TCP-метки времени",
   "forkDoctorConnectivity": "Связанность",
   "forkDoctorPlatform": "Платформа",
+  "forkOrder": "Порядок",
   "dnsDefaultNameserverDesc": "Опорный DNS для разрешения имён серверов, перечисленных ниже; только IP-адреса, шифрованные протоколы разрешены.",
   "dnsNameserverDesc": "Основные DNS-серверы, отвечающие на обычные доменные запросы.",
   "dnsNameserverPolicyDesc": "Правила по домены (ключи geosite допустимы); побеждают Nameserver и Fallback.",

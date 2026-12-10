@@ -1055,6 +1055,7 @@
   "forkDoctorTcpTimestamps": "TCP timestamps",
   "forkDoctorConnectivity": "Connectivity",
   "forkDoctorPlatform": "Platform",
+  "forkOrder": "Order",
   "dnsDefaultNameserverDesc": "Bootstrapping DNS used to resolve the hostnames of the servers listed below; plain IP addresses only, encrypted protocols allowed.",
   "dnsNameserverDesc": "The primary DNS servers answering ordinary domain queries.",
   "dnsNameserverPolicyDesc": "Per-domain server rules (geosite keys allowed); they win over Nameserver and Fallback.",

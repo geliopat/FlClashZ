@@ -1055,6 +1055,7 @@
   "forkDoctorTcpTimestamps": "Marcas de tiempo TCP",
   "forkDoctorConnectivity": "Conectividad",
   "forkDoctorPlatform": "Plataforma",
+  "forkOrder": "Orden",
   "dnsDefaultNameserverDesc": "DNS de arranque para resolver los nombres de host de los servidores enumerados abajo; solo direcciones IP, se permiten protocolos cifrados.",
   "dnsNameserverDesc": "Los servidores DNS principales que responden a las consultas de dominio habituales.",
   "dnsNameserverPolicyDesc": "Reglas de servidor por dominio (se admiten claves geosite); tienen prioridad sobre Nameserver y Fallback.",

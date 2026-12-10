@@ -1055,6 +1055,7 @@
   "forkDoctorTcpTimestamps": "Horodatages TCP",
   "forkDoctorConnectivity": "Connectivité",
   "forkDoctorPlatform": "Plateforme",
+  "forkOrder": "Ordre",
   "dnsDefaultNameserverDesc": "DNS d'amorçage utilisé pour résoudre les noms d'hôte des serveurs énumérés ci-dessous ; adresses IP uniquement, protocoles chiffrés autorisés.",
   "dnsNameserverDesc": "Serveurs DNS principaux répondant aux requêtes de domaine ordinaires.",
   "dnsNameserverPolicyDesc": "Règles de serveur par domaine (clés geosite autorisées) ; elles priment sur Nameserver et Fallback.",

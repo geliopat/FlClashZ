@@ -1055,6 +1055,7 @@
   "forkDoctorTcpTimestamps": "TCP 时间戳",
   "forkDoctorConnectivity": "连通性",
   "forkDoctorPlatform": "平台",
+  "forkOrder": "顺序",
   "dnsDefaultNameserverDesc": "用于解析下列服务器主机名的引导 DNS；仅支持 IP 地址，允许加密协议。",
   "dnsNameserverDesc": "响应常规域名查询的主要 DNS 服务器。",
   "dnsNameserverPolicyDesc": "按域名指定解析服务器（支持 geosite 键），优先于 Nameserver 和 Fallback。",

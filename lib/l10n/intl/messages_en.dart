@@ -1429,6 +1429,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkOpenZapretLogs": MessageLookupByLibrary.simpleMessage(
       "Open Zapret log folder",
     ),
+    "forkOrder": MessageLookupByLibrary.simpleMessage("Order"),
     "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage(
       "Original appearance",
     ),

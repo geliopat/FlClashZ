@@ -1171,6 +1171,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkOpenZapretLogs": MessageLookupByLibrary.simpleMessage(
       "Zapret 로그 폴더 열기",
     ),
+    "forkOrder": MessageLookupByLibrary.simpleMessage("순서"),
     "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage("원래 모양"),
     "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage(
       "원본 지리 데이터 파일",

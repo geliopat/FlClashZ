@@ -190,6 +190,60 @@ void main() {
     expect(find.byType(CommonPopupMenu), findsNothing);
   });
 
+  testWidgets(
+    'the proxies setting groups its rows into view, order and filter sections',
+    (tester) async {
+      final container = _containerFor(tester);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const TestApp(child: Scaffold(body: ProxiesSetting())),
+        ),
+      );
+      await tester.pump();
+      final l10n = AppLocalizations.current;
+
+      // Each heading paints exactly once, and the three card groups beneath
+      // carry exactly the rows the grouping promises: look and size under
+      // View, ordering under Order, the timeout filter under Filter.
+      expect(find.widgetWithText(ListHeader, l10n.view), findsOneWidget);
+      expect(find.widgetWithText(ListHeader, l10n.forkOrder), findsOneWidget);
+      expect(find.widgetWithText(ListHeader, l10n.filter), findsOneWidget);
+      final groups = find.byType(CardGroup);
+      expect(groups, findsNWidgets(3));
+      expect(
+        find.descendant(
+          of: groups.at(0),
+          matching: find.text(l10n.iconStyle),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: groups.at(0),
+          matching: find.text(l10n.layout),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: groups.at(1),
+          matching: find.text(l10n.sort),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: groups.at(2),
+          matching: find.text(l10n.hideTimeoutProxies),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), null);
+    },
+  );
+
   testWidgets('about view renders version and link sections', (tester) async {
     final container = _containerFor(tester);
 

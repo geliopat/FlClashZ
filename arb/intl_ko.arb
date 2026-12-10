@@ -1055,6 +1055,7 @@
   "forkDoctorTcpTimestamps": "TCP 타임스탬프",
   "forkDoctorConnectivity": "연결 상태",
   "forkDoctorPlatform": "플랫폼",
+  "forkOrder": "순서",
   "dnsDefaultNameserverDesc": "아래에 나열된 서버의 호스트명을 해석하는 부트스트래핑 DNS. 일반 IP 주소만 허용, 암호화 프로토콜 사용 가능.",
   "dnsNameserverDesc": "일반 도메인 쿼리에 응답하는 기본 DNS 서버.",
   "dnsNameserverPolicyDesc": "도메인별 서버 규칙(geosite 키 허용). Nameserver와 Fallback보다 우선합니다.",

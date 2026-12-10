@@ -52,7 +52,12 @@ class ProxiesSetting extends ConsumerWidget {
               },
               child: Text(appLocalizations.returnAllToProvider),
             )),
+          // The sheet groups by meaning: everything that shapes how the
+          // proxies look sits under View, the ordering control under Order,
+          // and the timeout filter under Filter, so a person looking for one
+          // knob reads one heading instead of scanning five rows.
           generateSection(
+            title: appLocalizations.view,
             items: [
               ConfigOptionsItem<ProxiesType>(
                 leading: const GlyphIcon(AppGlyphs.iconTile),
@@ -65,23 +70,6 @@ class ProxiesSetting extends ConsumerWidget {
                 ),
                 onChanged: _writer(
                   (state, value) => state.copyWith(type: value),
-                ),
-              ),
-              ConfigOptionsItem<ProxiesSortType>(
-                leading: const GlyphIcon(AppGlyphs.sort),
-                title: (l) => l.sort,
-                managedKey: 'view.proxies.sort',
-                options: ProxiesSortType.values,
-                textBuilder: (type) => switch (type) {
-                  ProxiesSortType.none => appLocalizations.defaultText,
-                  ProxiesSortType.delay => appLocalizations.delay,
-                  ProxiesSortType.name => appLocalizations.name,
-                },
-                selector: proxiesStyleSettingProvider.select(
-                  (state) => state.sortType,
-                ),
-                onChanged: _writer(
-                  (state, value) => state.copyWith(sortType: value),
                 ),
               ),
               ConfigOptionsItem<ProxiesLayout>(
@@ -132,6 +120,28 @@ class ProxiesSetting extends ConsumerWidget {
                     (state, value) => state.copyWith(iconStyle: value),
                   ),
                 ),
+            ],
+          ),
+          generateSection(
+            title: appLocalizations.forkOrder,
+            items: [
+              ConfigOptionsItem<ProxiesSortType>(
+                leading: const GlyphIcon(AppGlyphs.sort),
+                title: (l) => l.sort,
+                managedKey: 'view.proxies.sort',
+                options: ProxiesSortType.values,
+                textBuilder: (type) => switch (type) {
+                  ProxiesSortType.none => appLocalizations.defaultText,
+                  ProxiesSortType.delay => appLocalizations.delay,
+                  ProxiesSortType.name => appLocalizations.name,
+                },
+                selector: proxiesStyleSettingProvider.select(
+                  (state) => state.sortType,
+                ),
+                onChanged: _writer(
+                  (state, value) => state.copyWith(sortType: value),
+                ),
+              ),
             ],
           ),
           generateSection(

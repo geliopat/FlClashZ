@@ -1055,6 +1055,7 @@
   "forkDoctorTcpTimestamps": "TCP タイムスタンプ",
   "forkDoctorConnectivity": "接続性",
   "forkDoctorPlatform": "プラットフォーム",
+  "forkOrder": "並び順",
   "dnsDefaultNameserverDesc": "以下に列出したサーバーのホスト名を解決するためのブートストラップ DNS。IP アドレスのみ、暗号化プロトコルは使用可能。",
   "dnsNameserverDesc": "通常のドメインクエリに応答する主要な DNS サーバー。",
   "dnsNameserverPolicyDesc": "ドメインごとのサーバー規則（geosite キー可）。Nameserver と Fallback より優先されます。",

@@ -8901,6 +8901,11 @@ class AppLocalizations {
     );
   }
 
+  /// `Order`
+  String get forkOrder {
+    return Intl.message('Order', name: 'forkOrder', desc: '', args: []);
+  }
+
   /// `Bootstrapping DNS used to resolve the hostnames of the servers listed below; plain IP addresses only, encrypted protocols allowed.`
   String get dnsDefaultNameserverDesc {
     return Intl.message(
