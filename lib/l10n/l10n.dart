@@ -11561,24 +11561,24 @@ class AppLocalizations {
     );
   }
 
-  /// `Mbps`
+  /// `MB/s`
   String get forkSpeedMbps {
-    return Intl.message('Mbps', name: 'forkSpeedMbps', desc: '', args: []);
+    return Intl.message('MB/s', name: 'forkSpeedMbps', desc: '', args: []);
   }
-  /// `Kbps`
+  /// `KB/s`
   String get forkSpeedKbps {
     return Intl.message(
-      'Kbps',
+      'KB/s',
       name: 'forkSpeedKbps',
       desc: '',
       args: [],
     );
   }
 
-  /// `Gbps`
+  /// `GB/s`
   String get forkSpeedGbps {
     return Intl.message(
-      'Gbps',
+      'GB/s',
       name: 'forkSpeedGbps',
       desc: '',
       args: [],

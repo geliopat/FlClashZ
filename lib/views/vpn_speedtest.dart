@@ -181,16 +181,22 @@ class SpeedtestView extends ConsumerWidget {
     final downloadTone = NetworkTone.download.of(context);
     final uploadTone = NetworkTone.upload.of(context);
     final ping = state.ping;
-    String mbps(double? value) => value == null
-        ? '—'
-        : '${value.toStringAsFixed(value >= 100 ? 0 : 1)} Mbps';
+    final l = context.appLocalizations;
+    // The same adaptive byte units the proxy cards speak, so one number
+    // reads the same everywhere.
+    String speed(double? value) => formatSpeed(
+      value,
+      kbLabel: l.forkSpeedKbps,
+      mbLabel: l.forkSpeedMbps,
+      gbLabel: l.forkSpeedGbps,
+    );
     String ms(double? value) => value == null ? '—' : '${value.toStringAsFixed(1)} ms';
     return [
       ListItem(
         leading: const GlyphIcon(AppGlyphs.download),
         title: const Text('Download'),
         trailing: Text(
-          mbps(state.downloadMbps),
+          speed(state.downloadMbps),
           style: TextStyle(color: downloadTone),
         ),
       ),
@@ -198,7 +204,7 @@ class SpeedtestView extends ConsumerWidget {
         leading: const GlyphIcon(AppGlyphs.upload),
         title: const Text('Upload'),
         trailing: Text(
-          mbps(state.uploadMbps),
+          speed(state.uploadMbps),
           style: TextStyle(color: uploadTone),
         ),
       ),
@@ -279,7 +285,12 @@ class _SpeedtestRunCard extends StatelessWidget {
           if (transferring && state.busy) ...[
             const SizedBox(height: 4),
             Text(
-              '${state.liveMbps.toStringAsFixed(state.liveMbps >= 100 ? 0 : 1)} Mbps',
+              formatSpeed(
+                state.liveMbps,
+                kbLabel: context.appLocalizations.forkSpeedKbps,
+                mbLabel: context.appLocalizations.forkSpeedMbps,
+                gbLabel: context.appLocalizations.forkSpeedGbps,
+              ),
               style: AppTextStyle.display.of(context),
             ),
             if (progress != null) ...[

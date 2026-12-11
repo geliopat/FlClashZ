@@ -245,7 +245,11 @@ class ProxyCard extends ConsumerWidget {
                       )
                     : isNormal
                     ? Row(
-                        spacing: 8,
+                        // The twelve pixel reserve the owner asked for: the
+                        // name and description run up to the metrics column,
+                        // never into it, and the reserve equals the double
+                        // six pixel gap the group header buttons carry.
+                        spacing: 12,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Expanded(
@@ -526,13 +530,13 @@ class _ProxyMetricsColumn extends ConsumerWidget {
       leading: lineHeight,
       weight: FontWeight.w600,
     );
-    // Adaptive unit: below 1 Mbps the number only speaks in kilobits, and
-    // above a gigabit the megabit form just grows digits.
-    String format(double? value) => formatSpeedMbps(
+    // Adaptive unit: below one megabyte per second the number only speaks in
+    // kilobytes, and above a gigabyte the megabyte form just grows digits.
+    String format(double? value) => formatSpeed(
       value,
-      kbpsLabel: l.forkSpeedKbps,
-      mbpsLabel: l.forkSpeedMbps,
-      gbpsLabel: l.forkSpeedGbps,
+      kbLabel: l.forkSpeedKbps,
+      mbLabel: l.forkSpeedMbps,
+      gbLabel: l.forkSpeedGbps,
     );
     Widget metric(
       String arrow,

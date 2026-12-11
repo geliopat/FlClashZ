@@ -116,8 +116,9 @@ void main() {
         .showResult();
     await tester.pumpAndSettle();
     expect(speedAffordance(), findsNothing);
-    final measuredDown = find.textContaining('↓ 12.0');
-    final measuredUp = find.textContaining('↑ 5.0');
+    // 12 Mbps is 1.5 MB/s and 5 Mbps is 625 KB/s: the card reads in bytes.
+    final measuredDown = find.textContaining('↓ 1.5');
+    final measuredUp = find.textContaining('↑ 625');
     expect(measuredDown, findsOneWidget);
     expect(measuredUp, findsOneWidget);
     // The rows keep their places: only the values change, the delay does not
@@ -133,6 +134,71 @@ void main() {
         NetworkTone.upload.of(tester.element(measuredUp)));
     expect(tester.takeException(), isNull);
   }, skip: !Platform.isWindows);
+
+  testWidgets('the normal card keeps the twelve pixel reserve between its '
+      'text column and its metrics column', (tester) async {
+    final container = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        delayDataSourceProvider.overrideWithBuild(
+          (_, _) => {_testUrl: {_pinned: 123}},
+        ),
+        selectedProxyNameProvider('group').overrideWithValue(_pinned),
+      ],
+    );
+    addTearDown(container.dispose);
+    globalState.container = container;
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TestApp(
+          homeBuilder: (child) => Scaffold(body: child),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: Builder(
+              builder: (_) => SizedBox(
+                width: 320,
+                height: getItemHeight(ProxyCardType.normal),
+                child: const ProxyCard(
+                  groupName: 'group',
+                  testUrl: _testUrl,
+                  proxy: Proxy(name: _pinned, type: 'Shadowsocks'),
+                  groupType: GroupType.Selector,
+                  type: ProxyCardType.normal,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final card = find.byType(ProxyCard);
+    // The reserve is the row's own spacing: the name column is Expanded and
+    // the metrics column sizes to its glyphs, so the single spacing-bearing
+    // row on the normal card IS the reserve, and it reads the twelve the
+    // owner asked for — the double six pixel gap the group buttons carry.
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Row && widget.spacing == 12,
+        ),
+      ),
+      findsOneWidget,
+    );
+    // The old eight pixel reserve is gone for good.
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Row && widget.spacing == 8,
+        ),
+      ),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   // The redesign gives every composition two decisions: which rows it
   // carries and whether a check mark stands on it. No composition carries a
@@ -193,10 +259,10 @@ void main() {
       expect(tooltipWith(_pinned), findsOneWidget, reason: reason);
       // The selection shows through tint and outline, never a check mark.
       expect(find.byType(SelectionBadge), findsNothing, reason: reason);
-      final speed = find.textContaining('↓ 12.0');
+      final speed = find.textContaining('↓ 1.5');
       if (type == ProxyCardType.normal) {
         expect(speed, findsOneWidget, reason: reason);
-        expect(find.textContaining('↑ 5.0'), findsOneWidget, reason: reason);
+        expect(find.textContaining('↑ 625'), findsOneWidget, reason: reason);
         // The metrics column stacks download above delay.
         expect(
           tester.getRect(speed).bottom,

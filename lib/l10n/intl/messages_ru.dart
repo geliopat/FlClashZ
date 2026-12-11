@@ -1730,9 +1730,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "URL теста скачивания (GET)",
     ),
     "forkSpeedFailed": MessageLookupByLibrary.simpleMessage("Ошибка теста"),
-    "forkSpeedGbps": MessageLookupByLibrary.simpleMessage("Гбит/с"),
-    "forkSpeedKbps": MessageLookupByLibrary.simpleMessage("Кбит/с"),
-    "forkSpeedMbps": MessageLookupByLibrary.simpleMessage("Мбит/с"),
+    "forkSpeedGbps": MessageLookupByLibrary.simpleMessage("ГБ/с"),
+    "forkSpeedKbps": MessageLookupByLibrary.simpleMessage("КБ/с"),
+    "forkSpeedMbps": MessageLookupByLibrary.simpleMessage("МБ/с"),
     "forkSpeedTest": MessageLookupByLibrary.simpleMessage("Проверить скорость"),
     "forkSpeedTestAll": MessageLookupByLibrary.simpleMessage(
       "Проверить скорость всех узлов",

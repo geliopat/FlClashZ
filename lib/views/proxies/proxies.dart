@@ -177,11 +177,11 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
         ? ref.watch(speedTestProvider.select((s) => s.results[group]))
         : null;
     String groupSpeed(double? rate, String error) => rate != null
-        ? formatSpeedMbps(
+        ? formatSpeed(
             rate,
-            kbpsLabel: appLocalizations.forkSpeedKbps,
-            mbpsLabel: appLocalizations.forkSpeedMbps,
-            gbpsLabel: appLocalizations.forkSpeedGbps,
+            kbLabel: appLocalizations.forkSpeedKbps,
+            mbLabel: appLocalizations.forkSpeedMbps,
+            gbLabel: appLocalizations.forkSpeedGbps,
           )
         : error.isNotEmpty
         ? error

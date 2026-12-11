@@ -1771,9 +1771,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "URL de descarga (GET)",
     ),
     "forkSpeedFailed": MessageLookupByLibrary.simpleMessage("Prueba fallida"),
-    "forkSpeedGbps": MessageLookupByLibrary.simpleMessage("Gbps"),
-    "forkSpeedKbps": MessageLookupByLibrary.simpleMessage("Kbps"),
-    "forkSpeedMbps": MessageLookupByLibrary.simpleMessage("Mbps"),
+    "forkSpeedGbps": MessageLookupByLibrary.simpleMessage("GB/s"),
+    "forkSpeedKbps": MessageLookupByLibrary.simpleMessage("KB/s"),
+    "forkSpeedMbps": MessageLookupByLibrary.simpleMessage("MB/s"),
     "forkSpeedTest": MessageLookupByLibrary.simpleMessage(
       "Comprobar velocidad",
     ),
