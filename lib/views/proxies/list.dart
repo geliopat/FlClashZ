@@ -31,7 +31,12 @@ double lastRowGrowth(double spacing) => max(0.0, _headerInset - spacing);
 double lastRowBottom(double spacing) => _headerInset - lastRowGrowth(spacing);
 
 class ProxiesListView extends ConsumerStatefulWidget {
-  const ProxiesListView({super.key});
+  const ProxiesListView({super.key, this.picker = false});
+
+  /// The picker sheet reads as one column of group cards regardless of the
+  /// window width: the page's multi-column packing squeezes the sheet into
+  /// the sliver the owner saw and refused.
+  final bool picker;
 
   @override
   ConsumerState<ProxiesListView> createState() => _ProxiesListViewState();
@@ -180,16 +185,20 @@ class _ProxiesListViewState extends ConsumerState<ProxiesListView> {
             builder: (_, maxWidth) {
               const gap = proxiesGridSpacing;
               final width = max(maxWidth - _groupInset * 2, 0.0);
-              final packed = getProxiesGroupColumns(
-                viewWidth: maxWidth,
-                cardColumns: cardColumns,
-                groupColumns: groupColumns,
-                isMobile: viewMode == ViewMode.mobile,
-                spacing: gap,
-                groupInset: _groupInset,
-                cardInset: _headerInset,
-                minGroupWidth: _groupMinWidth,
-              );
+              // The sheet always reads as one column of group cards; the
+              // page keeps the packed columns the settings carry.
+              final packed = widget.picker
+                  ? 1
+                  : getProxiesGroupColumns(
+                      viewWidth: maxWidth,
+                      cardColumns: cardColumns,
+                      groupColumns: groupColumns,
+                      isMobile: viewMode == ViewMode.mobile,
+                      spacing: gap,
+                      groupInset: _groupInset,
+                      cardInset: _headerInset,
+                      minGroupWidth: _groupMinWidth,
+                    );
               final groupWidth = (width - gap * (packed - 1)) / packed;
               final double cardArea = max(groupWidth - _headerInset * 2, 0);
               final columns = getProxiesColumns(cardArea, cardColumns);
@@ -824,7 +833,7 @@ class _GroupIcon extends ConsumerWidget {
                 clipBehavior: Clip.antiAlias,
                 child: IconTheme.merge(
                   data: IconThemeData(
-                    size: constraints.maxHeight - 12.ap(context),
+                    size: groupIconSquareSize,
                     color: context.colorScheme.onSurfaceVariant,
                   ),
                   child: CommonTargetIcon(
@@ -839,16 +848,12 @@ class _GroupIcon extends ConsumerWidget {
       ),
       ProxiesIconStyle.plain => Container(
         margin: const EdgeInsets.only(left: 2, right: 10),
-        child: LayoutBuilder(
-          builder: (_, constraints) {
-            return IconTheme.merge(
-              data: IconThemeData(
-                size: constraints.maxHeight,
-                color: context.colorScheme.primary,
-              ),
-              child: CommonTargetIcon(src: src, fallback: GroupMonogram(name)),
-            );
-          },
+        child: IconTheme.merge(
+          data: IconThemeData(
+            size: groupIconSquareSize,
+            color: context.colorScheme.primary,
+          ),
+          child: CommonTargetIcon(src: src, fallback: GroupMonogram(name)),
         ),
       ),
       // Lines the title up with the proxy card names below, which sit at the

@@ -265,14 +265,15 @@ class ProxyCard extends ConsumerWidget {
                           ),
                           // The right column: download, upload and delay on
                           // three rows, all reading one font size — the
-                          // largest the card's own width carries.
+                          // largest the card's own width carries. The column
+                          // sizes to its own glyphs, so the name and
+                          // description read up to the full card width.
                           _ProxyMetricsColumn(
                             proxy: proxy,
                             testUrl: testUrl,
                             metricSize: proxyMetricsFontSize(
                               constraints.maxWidth,
                             ),
-                            maxWidth: constraints.maxWidth * .45,
                           ),
                         ],
                       )
@@ -500,22 +501,21 @@ class _DelayTextState extends ConsumerState<_DelayText> {
   }
 }
 
-/// The normal card's right column: download, upload and delay stacked on
-/// three rows, all reading one font size — the largest the card's own width
-/// carries. Before a measurement the speed rows hold an em dash, so the
-/// column keeps its shape from the first frame to the last.
+/// The normal card's right column: delay on one row, and download, upload
+/// and delay stacked on three rows once a speed test has run, all reading
+/// one font size — the largest the card's own width carries. Before the
+/// owner runs a test the speed rows stand down entirely, so the column
+/// carries the delay alone and the name reads up to the full card width.
 class _ProxyMetricsColumn extends ConsumerWidget {
   const _ProxyMetricsColumn({
     required this.proxy,
     required this.testUrl,
     required this.metricSize,
-    required this.maxWidth,
   });
 
   final Proxy proxy;
   final String? testUrl;
   final double metricSize;
-  final double maxWidth;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -560,35 +560,36 @@ class _ProxyMetricsColumn extends ConsumerWidget {
         ),
       ),
     );
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: maxWidth),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        // The speed rows join the column only once a measurement exists;
+        // before the first test the card shows the delay alone.
+        if (result != null) ...[
           metric(
             '↓',
             l.download,
-            result?.download,
-            result?.downloadError ?? '',
+            result.download,
+            result.downloadError,
             NetworkTone.download,
           ),
           metric(
             '↑',
             l.upload,
-            result?.upload,
-            result?.uploadError ?? '',
+            result.upload,
+            result.uploadError,
             NetworkTone.upload,
           ),
-          _DelayText(
-            proxy: proxy,
-            testUrl: testUrl,
-            alignment: Alignment.centerRight,
-            textStyle: style,
-            lineHeight: lineHeight,
-          ),
         ],
-      ),
+        _DelayText(
+          proxy: proxy,
+          testUrl: testUrl,
+          alignment: Alignment.centerRight,
+          textStyle: style,
+          lineHeight: lineHeight,
+        ),
+      ],
     );
   }
 }

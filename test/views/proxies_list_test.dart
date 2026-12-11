@@ -9,6 +9,7 @@ import 'package:fl_clash/ui/context.dart';
 import 'package:fl_clash/views/proxies/card.dart';
 import 'package:fl_clash/views/proxies/list.dart';
 import 'package:fl_clash/views/views.dart';
+import 'package:fl_clash/widgets/icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -664,5 +665,80 @@ void oneGroupTests() {
 
     expect(find.byType(ListHeader), findsNWidgets(2));
     expect(find.text('Proxy 1'), findsWidgets);
+  });
+
+  testWidgets('the picker sheet keeps one column of group cards however wide '
+      'the window is, and a group icon reads its one square', (tester) async {
+    tester.view.physicalSize = const Size(1400, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final profile = Profile.normal().copyWith(
+      currentGroupName: 'Auto',
+      unfoldSet: {'Auto'},
+    );
+    final groups = [
+      const Group(
+        name: 'Auto',
+        type: GroupType.Selector,
+        hidden: false,
+        now: 'Proxy 1',
+        all: [Proxy(name: 'Proxy 1', type: 'ss')],
+      ),
+      const Group(
+        name: 'Manual',
+        type: GroupType.Selector,
+        hidden: false,
+        now: 'Proxy 2',
+        all: [Proxy(name: 'Proxy 2', type: 'ss')],
+      ),
+    ];
+    final container = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(() => TestProfiles([profile])),
+        currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
+        groupsProvider.overrideWithValue(groups),
+      ],
+    );
+    addTearDown(container.dispose);
+    globalState.container = container;
+    container
+        .read(viewSizeProvider.notifier)
+        .update((_) => const Size(1400, 1000));
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: ProxiesView(picker: true)),
+      ),
+    );
+    container
+        .read(proxiesStyleSettingProvider.notifier)
+        .update((state) => state.copyWith(type: ProxiesType.list));
+    await tester.pumpAndSettle();
+
+    // One column: both group cards start at the same left edge and stack
+    // vertically, even though the page packs two columns at this width.
+    final autoRect = tester.getRect(find.text('Auto'));
+    final manualRect = tester.getRect(find.text('Manual'));
+    expect(autoRect.left, closeTo(manualRect.left, 1));
+    expect(autoRect.top, lessThan(manualRect.top));
+
+    // The group icon settles into the one square every surface agrees on:
+    // a group without an icon shows its monogram at that square.
+    expect(
+      find.descendant(
+        of: find.byType(ListHeader).first,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is SizedBox &&
+              widget.width == groupIconSquareSize &&
+              widget.height == groupIconSquareSize,
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
   });
 }

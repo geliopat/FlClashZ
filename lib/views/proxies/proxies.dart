@@ -429,7 +429,7 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
             ? const ProxiesOneGroupView()
             : switch (proxiesType) {
                 ProxiesType.tab => _tabView,
-                ProxiesType.list => const ProxiesListView(),
+                ProxiesType.list => ProxiesListView(picker: picker),
               },
       ),
     );

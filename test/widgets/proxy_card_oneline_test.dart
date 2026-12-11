@@ -93,20 +93,16 @@ void main() {
     expect(commonCard.isSelected, isTrue);
     expect(commonCard.tintsSelection, isTrue);
     expect(commonCard.outlinesSelection, isTrue);
-    // Before the first measurement the speed rows keep their shape with an
-    // em dash, so the column never jumps when a result arrives.
-    final down = find.textContaining('↓');
-    final up = find.textContaining('↑');
-    expect(down, findsOneWidget);
-    expect(up, findsOneWidget);
-    expect(tester.widget<Text>(down).data, contains('—'));
-    expect(tester.widget<Text>(up).data, contains('—'));
-    // The three metrics read top to bottom: download, upload, delay.
-    final downRect = tester.getRect(down);
-    final upRect = tester.getRect(up);
-    final delayRect = tester.getRect(delay);
-    expect(downRect.bottom, lessThanOrEqualTo(upRect.top));
-    expect(upRect.bottom, lessThanOrEqualTo(delayRect.top));
+    // Before the first measurement the speed rows stand down: the column
+    // carries the delay alone, and with no cap on the metrics column the
+    // name reads up to the full card width behind the twelve pixel reserve.
+    expect(find.textContaining('↓'), findsNothing);
+    expect(find.textContaining('↑'), findsNothing);
+    final cardRect = tester.getRect(card);
+    expect(
+      tester.getRect(find.text(_pinned)).width,
+      greaterThan(cardRect.width * 0.6),
+    );
     // The redesign measures a single server only from the context menu, so
     // the unmeasured card carries no speed glyph anywhere — no empty icon.
     expect(speedAffordance(), findsNothing);
@@ -121,13 +117,13 @@ void main() {
     final measuredUp = find.textContaining('↑ 625');
     expect(measuredDown, findsOneWidget);
     expect(measuredUp, findsOneWidget);
-    // The rows keep their places: only the values change, the delay does not
-    // move, and each speed reads in its own tone.
-    expect(tester.getRect(measuredDown).center.dy,
-        closeTo(downRect.center.dy, 1));
-    expect(tester.getRect(measuredUp).center.dy,
-        closeTo(upRect.center.dy, 1));
-    expect(tester.getRect(delay), delayRect);
+    // The three metrics read top to bottom: download, upload, delay, each
+    // speed reading in its own tone.
+    final downRect = tester.getRect(measuredDown);
+    final upRect = tester.getRect(measuredUp);
+    final delayRect = tester.getRect(delay);
+    expect(downRect.bottom, lessThanOrEqualTo(upRect.top));
+    expect(upRect.bottom, lessThanOrEqualTo(delayRect.top));
     expect(tester.widget<Text>(measuredDown).style?.color,
         NetworkTone.download.of(tester.element(measuredDown)));
     expect(tester.widget<Text>(measuredUp).style?.color,

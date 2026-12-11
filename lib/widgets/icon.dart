@@ -12,6 +12,11 @@ import 'package:flutter_svg/svg.dart';
 
 const _maxCachedIconBytes = 16 << 20;
 
+/// The one square a proxy group's target icon reads at, on every surface —
+/// the page's group headers, the dashboard tiles and the picker sheet. The
+/// server's own flag stays at the size its row sets.
+const groupIconSquareSize = 24.0;
+
 // The precache and the widget must resolve equal providers to share one
 // ImageCache entry; 192 physical pixels cover a 48 dp icon box at 4x.
 const _iconDecodeExtent = 192;

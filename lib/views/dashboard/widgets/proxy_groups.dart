@@ -82,7 +82,7 @@ class _GroupIcon extends StatelessWidget {
       child: Center(
         child: IconTheme.merge(
           data: IconThemeData(
-            size: size - inset * 2,
+            size: groupIconSquareSize,
             color: colorScheme.onSurfaceVariant,
           ),
           child: CommonTargetIcon(
