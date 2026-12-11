@@ -936,6 +936,10 @@ class _GroupActions extends StatelessWidget {
     return TonalButtonTheme(
       size: TonalButtonSize.compact,
       child: Row(
+        // One spacing governs every gap in the row: the test buttons and the
+        // expand button must read as one evenly spaced group, so the old
+        // extra SizedBox before the expand button is gone.
+        spacing: 6,
         children: [
           if (onChainHealth != null)
             IconButton(
@@ -959,7 +963,6 @@ class _GroupActions extends StatelessWidget {
                   ? CommonCircleLoading(size: TonalButtonSize.compact.icon)
                   : const GlyphIcon(AppGlyphs.speed),
             ),
-          const SizedBox(width: 6),
           ElasticPress(
             child: IconButton(
               tooltip: isExpand

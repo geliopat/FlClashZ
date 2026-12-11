@@ -177,6 +177,77 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the group header action row spaces every button evenly and '
+      'carries no extra gap before the expand button', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    const size = Size(1000, 700);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final profile = Profile.normal();
+    const group = Group(
+      name: 'Entry',
+      type: GroupType.Selector,
+      now: 'DIRECT',
+      all: [Proxy(name: 'DIRECT', type: 'Direct')],
+    );
+    final container = ProviderContainer(
+      overrides: [
+        zapretControllerProvider.overrideWith(IdleZapret.new),
+        profilesProvider.overrideWith(() => TestProfiles([profile])),
+        currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
+        groupsProvider.overrideWithValue([group]),
+      ],
+    );
+    addTearDown(container.dispose);
+    globalState.container = container;
+    container.read(viewSizeProvider.notifier).update((_) => size);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TestApp(
+          child: ListHeader(
+            group: group,
+            onChange: (_) {},
+            isExpand: false,
+            unfolded: false,
+            enterAnimated: false,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final header = find.byType(ListHeader);
+    // The action row is the single row that sets its own spacing: every gap
+    // between the test buttons and the expand button comes from that one
+    // spacing, so the row reads as one evenly spaced group on any host.
+    expect(
+      find.descendant(
+        of: header,
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Row && widget.spacing == 6,
+        ),
+      ),
+      findsOneWidget,
+    );
+    // The old extra SizedBox that opened a wider gap before the expand
+    // button is gone for good.
+    expect(
+      find.descendant(
+        of: header,
+        matching: find.byWidgetPredicate(
+          (widget) => widget is SizedBox && widget.width == 6,
+        ),
+      ),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   for (final (brightness, size, opacity) in [
     (Brightness.light, const Size(1000, 700), 1.0),
     (Brightness.dark, const Size(380, 420), .22),
