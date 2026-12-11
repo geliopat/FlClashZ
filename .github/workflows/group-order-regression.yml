@@ -1680,7 +1680,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m --plain-name "maximized restore resumes Windows window tickers" test/manager/window_manager_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "the normal card keeps speed on the name row and delay below" test/widgets/proxy_card_oneline_test.dart
+          flutter test --timeout 2m --plain-name "the normal card stacks download, upload and delay in its metrics column" test/widgets/proxy_card_oneline_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m --plain-name "statistics headings open their pages and the rows below stay inert" test/widgets/sidebar_statistics_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -1741,7 +1741,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test --timeout 2m --plain-name "the proxies page sorts from its own menu in the top row" test/views/proxies_sort_control_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter test --timeout 2m --plain-name "no card carries a check mark and only the normal one carries speed, on the name row" test/widgets/proxy_card_oneline_test.dart
+          flutter test --timeout 2m --plain-name "no card carries a check mark and only the normal one carries a metrics column" test/widgets/proxy_card_oneline_test.dart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # The touch long press opens the card menu, and the card tooltips
           # must not keep it: their default long-press recognizer won the
