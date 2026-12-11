@@ -17,7 +17,7 @@ env:
   CANDIDATE_SHA: '56544b83b26d38dfefa464a12a9bc844003549e3'
   CANDIDATE_DIGEST: 'fc4be7d00b0021710e8af33412570ba22ed6a41a3591a1a69ce60041650d5fcc'
   CORE_SHA: '96b984f7834867c6cfd1787ad500cc66b8b08462eab5fc736a3cb16f0b99f18c'
-  TAG: v1.7.0-dev
+  TAG: v1.7.1-dev
   UPDATE_PIN: '+TapdmU2HmgjH7pUORc89ZJXUlhFQGHwuXEYIhg5wjk='
 
 jobs:
@@ -59,7 +59,7 @@ jobs:
           c = json.loads((d/"candidate.json").read_text(encoding="utf-8-sig"))
           names = {"FlClashZ-windows-amd64.zip", "FlClashZ-windows-amd64-setup.exe"}
           assert {p.name for p in d.iterdir()} == names | {n + ".sha256" for n in names} | {"candidate.json"}
-          assert c["source"] == os.environ["CANDIDATE_SHA"] and c["version"] == "1.7.0-dev"
+          assert c["source"] == os.environ["CANDIDATE_SHA"] and c["version"] == "1.7.1-dev"
           assert c["core_sha256"] == os.environ["CORE_SHA"] and c["publication_authorized"] is False
           assert {a["name"] for a in c["files"]} == names
           for a in c["files"]:
