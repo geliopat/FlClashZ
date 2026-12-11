@@ -13,14 +13,14 @@ concurrency:
 
 env:
   TAG: v1.7.2-dev
-  CANDIDATE_SHA: '32e9ef98f897dfdc4d8217dbb9b47a190fd62f5c'
-  CANDIDATE_RUN: '48778752689'
-  CANDIDATE_ARTIFACT: '16521420548'
-  CANDIDATE_DIGEST: '4988754c9c025128f33476fdf31ec480392e189a8693c061c0c48a00323b360b'
-  PREFLIGHT_RUN: '48780692789'
-  PREFLIGHT_SHA: '4f428321f99d95fc99f125aa04f4ab486615b815'
-  MANIFEST_ARTIFACT: '16521120904'
-  MANIFEST_DIGEST: '081b6f6e7a215f592fb1e05422299159c5956aaa7368a0c56c0c2883c0c08326'
+  CANDIDATE_SHA: '0dc150a7f9e07e051361a3fa60b0856d4e0483ba'
+  CANDIDATE_RUN: '48806241624'
+  CANDIDATE_ARTIFACT: '16535092876'
+  CANDIDATE_DIGEST: '31ae21e4b6312d438033322b1bea48462f9641e70e74126064e24c61d04b909a'
+  PREFLIGHT_RUN: '48809192693'
+  PREFLIGHT_SHA: '0d401421c26172f66016718cb377772d38d3ec7f'
+  MANIFEST_ARTIFACT: '16536275905'
+  MANIFEST_DIGEST: '6c5b913d4c22cf36b69a04c59db4d520305276ed62ba89b9b449affa4a2a2235'
   CORE_SHA: '96b984f7834867c6cfd1787ad500cc66b8b08462eab5fc736a3cb16f0b99f18c'
   UPDATE_PIN: '+TapdmU2HmgjH7pUORc89ZJXUlhFQGHwuXEYIhg5wjk='
 
@@ -158,28 +158,30 @@ jobs:
             test "$code" = 404 || { echo "::error::Refusing publication: $endpoint returned $code"; exit 1; }
           done
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
-          ## FlClashZ 1.7.1-dev — предварительная версия
+          ## FlClashZ 1.7.2-dev — предварительная версия
 
           Сборка для ручной проверки Windows. Не является Stable-релизом.
 
-          - Закрытый speedtest-бутстрап: API-токен speedtest-сервера передаётся в приложение только запечатанным AES-256-GCM на /bootstrap (заголовок X-Bootstrap-Token, base64url nonce(12) || ciphertext || tag(16)) и расшифровывается на клиенте вшитым ключом; токен никогда не вводится вручную и не хранится в настройках, поле ручного ввода удалено со страницы speedtest.
-          - Замер скорости каждого узла против вашего speedtest-сервера: ядро ходит на сервер с заголовком X-API-Token, волна не меньше 10 МБ, число потоков клампится; если сервер не может выдать запечатанный токен, прогон откатывается на legacy-сервис скорости вместо провала очереди.
-          - Выбираемая цель пинга: в настройках сетевых тестов пресеты задержки дополнены опцией «мой speedtest-сервер» — по-узловой замер идёт на /ping текущего сервера и следует за его сменой; поле RTT туннеля и секция «Скорость» удалены.
-          - Карточки: скорость в адаптивных единицах (Кбит/с, Мбит/с, Гбит/с), имя и описание на всю ширину, никаких пустых иконок до замера; замер одного сервера — только из контекстного меню; у группы — третья кнопка, замеряющая все члены по очереди (только Windows).
-          - Вся клиентская тестовая база зелена целиком: 5869 пройдено, 17 пропущено, 0 падений.
+          - Карточки подписок показывают квоту, срок и управление прямо на карточке: расход трафика (использовано/всего) с полосой прогресса, компактный остаток срока (сегодня / N дней / истекла) с полной фразой в подсказке и красным после истечения, индикатор автообновления, кнопки обновления и редактора — всё читается без контекстного меню; карточка резервирует все три строки, а фиксированный контент уступает место на переходных кадрах ресайза вместо переполнения.
+          - Скорость читается в байтах (КБ/с, МБ/с, ГБ/с) на карточке, в меню группы и на странице speedtest; измерения внутри протокола остаются в Мбит/с.
+          - Переключение подписки при живом VPN: отказ, требующий нового процесса ядра (например, смена области геоданных), теперь автоматически перезапускает ядро вместо тоста.
+          - Все иконки-цели одного размера: провайдерская графика вписывается в квадрат темы и не растягивает строку.
+          - Ряд действий заголовка группы собран с равным зазором 6 px.
+          - Вся клиентская тестовая база зелена целиком: 5882 пройдено, 17 пропущено, 0 падений.
           - Манифест обновления подписан Ed25519; SHA-256 файлов проверены.
           - EXE не имеют подписи Authenticode, как в существующем Stable.
           - Ручная проверка на Windows ещё необходима.
 
-          What this build carries in addition to the previous Dev build (1.7.0-dev):
-          - The sealed speedtest bootstrap: the server's API token now travels to the app only AES-256-GCM-sealed on /bootstrap (the X-Bootstrap-Token header, base64url of nonce(12) || ciphertext || tag(16)) and is opened client-side with the key embedded in the build; the token is never typed by hand and never lives in the settings, and the manual token field retires from the speedtest page.
-          - Per-node speed against the user's own server: the core measures every non-DIRECT node through the server with the token in X-API-Token, keeps every wave above the server's ten-megabyte floor and clamps the stream count; an unreachable server or a missing seal falls back to the legacy speedtest service instead of failing the queue.
-          - The per-node delay target becomes selectable in the network-test settings: the latency presets gain a "my speedtest server" option that resolves to the configured server's /ping endpoint and re-points itself when the server changes; the tunnel RTT field and the obsolete Speed section leave the settings.
-          - Card speeds read in adaptive kilobit/megabit/gigabit units; names and descriptions take the full card width, no empty icon stands on an unmeasured card, a single server is measured only from the context menu, and the group header gains a Windows-only button that runs every member turn by turn.
-          - The whole client test suite is green: 5869 passed, 17 skipped, 0 failed.
+          What this build carries in addition to the previous Dev build (1.7.1-dev):
+          - The profile cards carry their quota, expiry and controls in plain sight: the used-over-total traffic with a progress bar, a compact expiry (today / N days / expired) with the full sentence as its tooltip and red once the plan has ended, the auto-update indicator chip, the sync button and the editor button on the card itself instead of behind the context menu; every card reserves all three rows and the fixed content stands down on the squeeze of a window resize instead of overflowing.
+          - Speed reads in bytes (KB/s, MB/s, GB/s) on the card, the group menu and the speedtest page, while the measurement pipeline keeps megabits.
+          - A profile switch refusal that names a fresh core process (a changed geodata scope, for instance) restarts the core automatically instead of toasting.
+          - Every target icon settles into one themed square, so provider art letterboxes instead of stretching the row.
+          - The group header action row carries one even six pixel spacing.
+          - The whole client test suite is green: 5882 passed, 17 skipped, 0 failed.
 
-          Candidate: 32e9ef98f897dfdc4d8217dbb9b47a190fd62f5c
-          CI: 48778752689; manifest preflight: 48780692789 (manifest job green, the Authenticode refusal is kept as the standing unsigned-PE policy).
+          Candidate: 0dc150a7f9e07e051361a3fa60b0856d4e0483ba
+          CI: 48806241624; manifest preflight: 48809192693 (manifest job green, the Authenticode refusal is kept as the standing unsigned-PE policy).
           NOTES
           # Direct API calls instead of `gh release create`: that command lists every
           # release first, and listing is exactly the call the five v1.3.1-dev attempts
