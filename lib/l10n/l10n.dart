@@ -8996,6 +8996,196 @@ class AppLocalizations {
     );
   }
 
+  /// `LRU or RLRU: how expired entries are evicted when the cache is full.`
+  String get dnsCacheAlgorithmDesc {
+    return Intl.message(
+      'LRU or RLRU: how expired entries are evicted when the cache is full.',
+      name: 'dnsCacheAlgorithmDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Maximum number of cache entries; 0 disables the DNS cache.`
+  String get dnsCacheMaxSizeDesc {
+    return Intl.message(
+      'Maximum number of cache entries; 0 disables the DNS cache.',
+      name: 'dnsCacheMaxSizeDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `How domains are mapped to addresses: normal, fake-ip or redir-host.`
+  String get dnsEnhancedModeDesc {
+    return Intl.message(
+      'How domains are mapped to addresses: normal, fake-ip or redir-host.',
+      name: 'dnsEnhancedModeDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Turn fake-ip into a pass-through that keeps real answers; only for debugging fake-ip.`
+  String get dnsFakeIpDisableMappingDesc {
+    return Intl.message(
+      'Turn fake-ip into a pass-through that keeps real answers; only for debugging fake-ip.',
+      name: 'dnsFakeIpDisableMappingDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Domains that keep their real addresses instead of fake-ip ones, e.g. localhost.`
+  String get dnsFakeIpFilterDesc {
+    return Intl.message(
+      'Domains that keep their real addresses instead of fake-ip ones, e.g. localhost.',
+      name: 'dnsFakeIpFilterDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The IPv6 pool for fake-ip addresses; empty falls back to fd00::/108.`
+  String get dnsFakeIpRange6Desc {
+    return Intl.message(
+      'The IPv6 pool for fake-ip addresses; empty falls back to fd00::/108.',
+      name: 'dnsFakeIpRange6Desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The IPv4 pool fake-ip draws fake addresses from; the mihomo default is 198.18.0.0/16.`
+  String get dnsFakeIpRangeDesc {
+    return Intl.message(
+      'The IPv4 pool fake-ip draws fake addresses from; the mihomo default is 198.18.0.0/16.',
+      name: 'dnsFakeIpRangeDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Seconds a fake-ip mapping stays cached before it is refreshed.`
+  String get dnsFakeIpTtlDesc {
+    return Intl.message(
+      'Seconds a fake-ip mapping stays cached before it is refreshed.',
+      name: 'dnsFakeIpTtlDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Domains whose fallback answers are accepted even when the fallback filter would reject them.`
+  String get dnsFallbackFilterDomainDesc {
+    return Intl.message(
+      'Domains whose fallback answers are accepted even when the fallback filter would reject them.',
+      name: 'dnsFallbackFilterDomainDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Country code a fallback answer must belong to; the default is CN.`
+  String get dnsFallbackFilterGeoipCodeDesc {
+    return Intl.message(
+      'Country code a fallback answer must belong to; the default is CN.',
+      name: 'dnsFallbackFilterGeoipCodeDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The GeoIP database used to judge fallback answers; empty disables the check.`
+  String get dnsFallbackFilterGeoipDesc {
+    return Intl.message(
+      'The GeoIP database used to judge fallback answers; empty disables the check.',
+      name: 'dnsFallbackFilterGeoipDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Geosite categories used alongside the GeoIP check when judging fallback answers.`
+  String get dnsFallbackFilterGeositeDesc {
+    return Intl.message(
+      'Geosite categories used alongside the GeoIP check when judging fallback answers.',
+      name: 'dnsFallbackFilterGeositeDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Accepted CIDR ranges for fallback answers; the default is 240.0.0.0/4.`
+  String get dnsFallbackFilterIpcidrDesc {
+    return Intl.message(
+      'Accepted CIDR ranges for fallback answers; the default is 240.0.0.0/4.',
+      name: 'dnsFallbackFilterIpcidrDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Answer AAAA queries; off by default so domains resolve to IPv4 only.`
+  String get dnsIpv6Desc {
+    return Intl.message(
+      'Answer AAAA queries; off by default so domains resolve to IPv4 only.',
+      name: 'dnsIpv6Desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `How long to wait for an AAAA answer before giving up, in seconds.`
+  String get dnsIpv6TimeoutDesc {
+    return Intl.message(
+      'How long to wait for an AAAA answer before giving up, in seconds.',
+      name: 'dnsIpv6TimeoutDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The address and port the embedded DNS server listens on, for example 127.0.0.1:1053.`
+  String get dnsListenDesc {
+    return Intl.message(
+      'The address and port the embedded DNS server listens on, for example 127.0.0.1:1053.',
+      name: 'dnsListenDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Prefer DNS over HTTP/3 when a server supports it.`
+  String get dnsPreferH3Desc {
+    return Intl.message(
+      'Prefer DNS over HTTP/3 when a server supports it.',
+      name: 'dnsPreferH3Desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Resolve names from the hosts records written in the configuration.`
+  String get dnsUseHostsDesc {
+    return Intl.message(
+      'Resolve names from the hosts records written in the configuration.',
+      name: 'dnsUseHostsDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Also read the operating system hosts file together with the configuration records.`
+  String get dnsUseSystemHostsDesc {
+    return Intl.message(
+      'Also read the operating system hosts file together with the configuration records.',
+      name: 'dnsUseSystemHostsDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Missing or damaged`
   String get forkMissingDamaged {
     return Intl.message(

@@ -603,7 +603,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "discoverNewVersion": MessageLookupByLibrary.simpleMessage(
       "新しいバージョンが見つかりました",
     ),
+    "dnsCacheAlgorithmDesc": MessageLookupByLibrary.simpleMessage("LRU または RLRU：キャッシュがいっぱいのとき期限切れエントリをどう追い出すか。"),
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage("DNSキャッシュをクリアしました"),
+    "dnsCacheMaxSizeDesc": MessageLookupByLibrary.simpleMessage("キャッシュエントリの最大数。0 はDNSキャッシュを無効化。"),
     "dnsDefaultNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "以下に列出したサーバーのホスト名を解決するためのブートストラップ DNS。IP アドレスのみ、暗号化プロトコルは使用可能。",
     ),
@@ -613,9 +615,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsDirectNameserverFollowPolicyDesc": MessageLookupByLibrary.simpleMessage(
       "直接出口の解決が Nameserver Policy の規則に従うようにします。デフォルトではオフで、Direct Nameserver が設定されている場合のみ有効です。",
     ),
+    "dnsEnhancedModeDesc": MessageLookupByLibrary.simpleMessage("ドメインをアドレスにどう映射するか：normal、fake-ip、redir-host。"),
+    "dnsFakeIpDisableMappingDesc": MessageLookupByLibrary.simpleMessage("fake-ipを素通しモードに変えて実際の応答を保持する。fake-ipのデバッグ専用。"),
+    "dnsFakeIpFilterDesc": MessageLookupByLibrary.simpleMessage("fake-ip の代わりに実際のアドレスを保持するドメイン（例: localhost）。"),
+    "dnsFakeIpRange6Desc": MessageLookupByLibrary.simpleMessage("fake-ip アドレス用のIPv6プール。空ならfd00::/108を使用。"),
+    "dnsFakeIpRangeDesc": MessageLookupByLibrary.simpleMessage("fake-ip が偽アドレスを取得するIPv4プール。mihomoのデフォルトは198.18.0.0/16。"),
+    "dnsFakeIpTtlDesc": MessageLookupByLibrary.simpleMessage("fake-ipマッピングが更新前にキャッシュに留まる秒数。"),
     "dnsFallbackDesc": MessageLookupByLibrary.simpleMessage(
       "応答の検証に用いるバックアップサーバー。設定するとデフォルトで geoip code CN の fallback フィルターが有効になります。",
     ),
+    "dnsFallbackFilterDomainDesc": MessageLookupByLibrary.simpleMessage("fallbackフィルタが拒否してもfallbackの応答を受け入れるドメイン。"),
+    "dnsFallbackFilterGeoipCodeDesc": MessageLookupByLibrary.simpleMessage("fallbackの応答が属する国のコード。デフォルトはCN。"),
+    "dnsFallbackFilterGeoipDesc": MessageLookupByLibrary.simpleMessage("fallbackの応答を判定ためのGeoIPデータベース。空ならチェックを無効化。"),
+    "dnsFallbackFilterGeositeDesc": MessageLookupByLibrary.simpleMessage("fallbackの応答を判定する際にGeoIPチェックと併用されるgeositeカテゴリ。"),
+    "dnsFallbackFilterIpcidrDesc": MessageLookupByLibrary.simpleMessage("fallbackの応答に許可されるCIDR範囲。デフォルトは240.0.0.0/4。"),
     "dnsFallbackLazyQueryDesc": MessageLookupByLibrary.simpleMessage(
       "Nameserver の応答が fallback フィルターを通過しなかった場合にのみ Fallback を照会します。両方に同時には照会しません。",
     ),
@@ -623,6 +636,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "追加しない場合、ポート 53 宛てのすべての DNS 問い合わせをハイジャックします（any:53）。",
     ),
     "dnsHijacking": MessageLookupByLibrary.simpleMessage("DNSハイジャック"),
+    "dnsIpv6Desc": MessageLookupByLibrary.simpleMessage("AAAAクエリに回答する。デフォルトではオフで、ドメインはIPv4にのみ解決される。"),
+    "dnsIpv6TimeoutDesc": MessageLookupByLibrary.simpleMessage("AAAA応答を諦めるまで待つ時間（秒）。"),
+    "dnsListenDesc": MessageLookupByLibrary.simpleMessage("組み込みDNSサーバーがリクエストをリッスンするアドレスとポート（例: 127.0.0.1:1053）。"),
     "dnsMode": MessageLookupByLibrary.simpleMessage("DNSモード"),
     "dnsNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "通常のドメインクエリに応答する主要な DNS サーバー。",
@@ -633,6 +649,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsOverrideDesc": MessageLookupByLibrary.simpleMessage(
       "ここで追加した項目は、すべての URL・ファイルプロファイルの DNS を上書きします。追加していない項目はプロファイル自身の設定のままです。カスタムプロファイルの DNS はその内容で設定します。",
     ),
+    "dnsPreferH3Desc": MessageLookupByLibrary.simpleMessage("サーバーが対応する場合、HTTP/3 上のDNSを優先する。"),
     "dnsProxyServerNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "プロキシノードのホスト名を解決するサーバー。空の場合は Nameserver Policy、Nameserver、Fallback に従います。",
     ),
@@ -640,6 +657,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "プロキシノード解決用のドメインごとの規則。Proxy Server Nameserver が設定されている場合のみ有効です。",
     ),
     "dnsQueries": MessageLookupByLibrary.simpleMessage("DNSクエリ"),
+    "dnsUseHostsDesc": MessageLookupByLibrary.simpleMessage("設定に記述された hosts レコードから名前を解決する。"),
+    "dnsUseSystemHostsDesc": MessageLookupByLibrary.simpleMessage("OS の hosts ファイルを設定レコードと一緒に読む。"),
     "docked": MessageLookupByLibrary.simpleMessage("固定"),
     "domain": MessageLookupByLibrary.simpleMessage("ドメイン"),
     "done": MessageLookupByLibrary.simpleMessage("完了"),

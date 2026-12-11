@@ -51,7 +51,7 @@ extension on DnsOverrideKey {
     DnsOverrideKey.fallbackFilterDomain => l.domain,
   };
 
-  ConfigLabel? get description => switch (this) {
+  ConfigLabel get description => switch (this) {
     DnsOverrideKey.enable => (l) => l.statusDesc,
     DnsOverrideKey.listenRoutingMark => (l) => l.listenRoutingMarkDesc,
     DnsOverrideKey.respectRules => (l) => l.respectRulesDesc,
@@ -68,7 +68,28 @@ extension on DnsOverrideKey {
     DnsOverrideKey.directNameserver => (l) => l.dnsDirectNameserverDesc,
     DnsOverrideKey.directNameserverFollowPolicy =>
       (l) => l.dnsDirectNameserverFollowPolicyDesc,
-    _ => null,
+    DnsOverrideKey.listen => (l) => l.dnsListenDesc,
+    DnsOverrideKey.useHosts => (l) => l.dnsUseHostsDesc,
+    DnsOverrideKey.useSystemHosts => (l) => l.dnsUseSystemHostsDesc,
+    DnsOverrideKey.ipv6 => (l) => l.dnsIpv6Desc,
+    DnsOverrideKey.ipv6Timeout => (l) => l.dnsIpv6TimeoutDesc,
+    DnsOverrideKey.preferH3 => (l) => l.dnsPreferH3Desc,
+    DnsOverrideKey.cacheAlgorithm => (l) => l.dnsCacheAlgorithmDesc,
+    DnsOverrideKey.cacheMaxSize => (l) => l.dnsCacheMaxSizeDesc,
+    DnsOverrideKey.enhancedMode => (l) => l.dnsEnhancedModeDesc,
+    DnsOverrideKey.fakeIpRange => (l) => l.dnsFakeIpRangeDesc,
+    DnsOverrideKey.fakeIpRange6 => (l) => l.dnsFakeIpRange6Desc,
+    DnsOverrideKey.fakeIpFilter => (l) => l.dnsFakeIpFilterDesc,
+    DnsOverrideKey.fakeIpTtl => (l) => l.dnsFakeIpTtlDesc,
+    DnsOverrideKey.fakeIpDisableMapping => (l) => l.dnsFakeIpDisableMappingDesc,
+    DnsOverrideKey.fallbackFilterDomain => (l) => l.dnsFallbackFilterDomainDesc,
+    DnsOverrideKey.fallbackFilterGeoip => (l) => l.dnsFallbackFilterGeoipDesc,
+    DnsOverrideKey.fallbackFilterGeoipCode =>
+      (l) => l.dnsFallbackFilterGeoipCodeDesc,
+    DnsOverrideKey.fallbackFilterGeosite =>
+      (l) => l.dnsFallbackFilterGeositeDesc,
+    DnsOverrideKey.fallbackFilterIpcidr =>
+      (l) => l.dnsFallbackFilterIpcidrDesc,
   };
 
   String section(AppLocalizations l) => switch (this) {

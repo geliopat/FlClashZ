@@ -554,7 +554,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "disconnected": MessageLookupByLibrary.simpleMessage("已断开"),
     "discoverNewVersion": MessageLookupByLibrary.simpleMessage("发现新版本"),
+    "dnsCacheAlgorithmDesc": MessageLookupByLibrary.simpleMessage("LRU 或 RLRU：缓存已满时如何淘汰过期条目。"),
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage("DNS缓存已清除"),
+    "dnsCacheMaxSizeDesc": MessageLookupByLibrary.simpleMessage("缓存条目最大数量；0 表示禁用 DNS 缓存。"),
     "dnsDefaultNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "用于解析下列服务器主机名的引导 DNS；仅支持 IP 地址，允许加密协议。",
     ),
@@ -564,9 +566,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsDirectNameserverFollowPolicyDesc": MessageLookupByLibrary.simpleMessage(
       "允许直连解析遵循 Nameserver Policy 规则；默认关闭，仅在设置了 Direct Nameserver 时生效。",
     ),
+    "dnsEnhancedModeDesc": MessageLookupByLibrary.simpleMessage("域名如何映射到地址：normal、fake-ip 或 redir-host。"),
+    "dnsFakeIpDisableMappingDesc": MessageLookupByLibrary.simpleMessage("将 fake-ip 变为保留真实响应的直通模式；仅用于调试 fake-ip。"),
+    "dnsFakeIpFilterDesc": MessageLookupByLibrary.simpleMessage("保留真实地址而非 fake-ip 地址的域名，例如 localhost。"),
+    "dnsFakeIpRange6Desc": MessageLookupByLibrary.simpleMessage("fake-ip 地址的 IPv6 地址池；为空时使用 fd00::/108。"),
+    "dnsFakeIpRangeDesc": MessageLookupByLibrary.simpleMessage("fake-ip 用于分配虚假地址的 IPv4 地址池；mihomo 默认为 198.18.0.0/16。"),
+    "dnsFakeIpTtlDesc": MessageLookupByLibrary.simpleMessage("fake-ip 映射在刷新前保留在缓存中的秒数。"),
     "dnsFallbackDesc": MessageLookupByLibrary.simpleMessage(
       "用于校验响应的备用服务器；配置后将默认启用 geoip-code CN 的 fallback 过滤器。",
     ),
+    "dnsFallbackFilterDomainDesc": MessageLookupByLibrary.simpleMessage("即使 fallback 过滤器会拒绝、仍接受其 fallback 响应的域名。"),
+    "dnsFallbackFilterGeoipCodeDesc": MessageLookupByLibrary.simpleMessage("fallback 响应所属的国家代码；默认为 CN。"),
+    "dnsFallbackFilterGeoipDesc": MessageLookupByLibrary.simpleMessage("用于判定 fallback 响应的 GeoIP 数据库；为空则禁用检查。"),
+    "dnsFallbackFilterGeositeDesc": MessageLookupByLibrary.simpleMessage("判定 fallback 响应时与 GeoIP 检查一同使用的 geosite 类别。"),
+    "dnsFallbackFilterIpcidrDesc": MessageLookupByLibrary.simpleMessage("fallback 响应允许的 CIDR 范围；默认为 240.0.0.0/4。"),
     "dnsFallbackLazyQueryDesc": MessageLookupByLibrary.simpleMessage(
       "仅当 Nameserver 应答未通过 fallback 过滤器时才查询 Fallback，而不是同时查询两者。",
     ),
@@ -574,6 +587,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "未添加时劫持所有发往 53 端口的 DNS 请求（any:53）。",
     ),
     "dnsHijacking": MessageLookupByLibrary.simpleMessage("DNS劫持"),
+    "dnsIpv6Desc": MessageLookupByLibrary.simpleMessage("响应 AAAA 查询；默认关闭，使域名仅解析为 IPv4。"),
+    "dnsIpv6TimeoutDesc": MessageLookupByLibrary.simpleMessage("等待 AAAA 响应直至放弃的时长（秒）。"),
+    "dnsListenDesc": MessageLookupByLibrary.simpleMessage("内置 DNS 服务器监听地址和端口，例如 127.0.0.1:1053。"),
     "dnsMode": MessageLookupByLibrary.simpleMessage("DNS模式"),
     "dnsNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "响应常规域名查询的主要 DNS 服务器。",
@@ -584,6 +600,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsOverrideDesc": MessageLookupByLibrary.simpleMessage(
       "添加的项会覆写所有 URL 和文件配置的 DNS，未添加的项沿用配置自身的设置。自定义配置的 DNS 在其内容中设置。",
     ),
+    "dnsPreferH3Desc": MessageLookupByLibrary.simpleMessage("服务器支持时优先使用基于 HTTP/3 的 DNS。"),
     "dnsProxyServerNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "解析代理节点主机名的服务器；为空时遵循 Nameserver Policy、Nameserver 和 Fallback。",
     ),
@@ -591,6 +608,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "代理节点解析的按域名规则；仅在设置了 Proxy Server Nameserver 时生效。",
     ),
     "dnsQueries": MessageLookupByLibrary.simpleMessage("DNS查询"),
+    "dnsUseHostsDesc": MessageLookupByLibrary.simpleMessage("根据配置中写入的 hosts 记录解析名称。"),
+    "dnsUseSystemHostsDesc": MessageLookupByLibrary.simpleMessage("同时读取操作系统的 hosts 文件及配置记录。"),
     "docked": MessageLookupByLibrary.simpleMessage("固定"),
     "domain": MessageLookupByLibrary.simpleMessage("域名"),
     "done": MessageLookupByLibrary.simpleMessage("完成"),

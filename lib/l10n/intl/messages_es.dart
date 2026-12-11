@@ -754,9 +754,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "discoverNewVersion": MessageLookupByLibrary.simpleMessage(
       "Nueva versión disponible",
     ),
+    "dnsCacheAlgorithmDesc": MessageLookupByLibrary.simpleMessage(
+      "LRU o RLRU: cómo se expulsan las entradas caducadas cuando la caché está llena.",
+    ),
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage(
       "Caché DNS borrada",
     ),
+    "dnsCacheMaxSizeDesc": MessageLookupByLibrary.simpleMessage("Número máximo de entradas de la caché; 0 desactiva la caché DNS."),
     "dnsDefaultNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "DNS de arranque para resolver los nombres de host de los servidores enumerados abajo; solo direcciones IP, se permiten protocolos cifrados.",
     ),
@@ -766,8 +770,35 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsDirectNameserverFollowPolicyDesc": MessageLookupByLibrary.simpleMessage(
       "Permitir que la resolución directa siga las reglas de Nameserver Policy; desactivado de forma predeterminada y solo efectivo cuando Direct Nameserver está configurado.",
     ),
+    "dnsEnhancedModeDesc": MessageLookupByLibrary.simpleMessage("Cómo se mapean los dominios a direcciones: normal, fake-ip o redir-host."),
+    "dnsFakeIpDisableMappingDesc": MessageLookupByLibrary.simpleMessage(
+      "Convierte fake-ip en un modo de paso que conserva las respuestas reales; solo para depurar fake-ip.",
+    ),
+    "dnsFakeIpFilterDesc": MessageLookupByLibrary.simpleMessage(
+      "Dominios que conservan sus direcciones reales en lugar de fake-ip, p. ej. localhost.",
+    ),
+    "dnsFakeIpRange6Desc": MessageLookupByLibrary.simpleMessage("El grupo IPv6 para direcciones fake-ip; vacío usa fd00::/108."),
+    "dnsFakeIpRangeDesc": MessageLookupByLibrary.simpleMessage(
+      "El grupo IPv4 del que fake-ip extrae direcciones ficticias; el predeterminado de mihomo es 198.18.0.0/16.",
+    ),
+    "dnsFakeIpTtlDesc": MessageLookupByLibrary.simpleMessage("Segundos que un mapeo fake-ip permanece en caché antes de refrescarse."),
     "dnsFallbackDesc": MessageLookupByLibrary.simpleMessage(
       "Servidores de respaldo consultados por confianza; configurarlos activa el filtro de fallback con el código geoip CN de forma predeterminada.",
+    ),
+    "dnsFallbackFilterDomainDesc": MessageLookupByLibrary.simpleMessage(
+      "Dominios cuyas respuestas de fallback se aceptan aunque el filtro de fallback las rechace.",
+    ),
+    "dnsFallbackFilterGeoipCodeDesc": MessageLookupByLibrary.simpleMessage(
+      "Código de país al que debe pertenecer una respuesta de fallback; el predeterminado es CN.",
+    ),
+    "dnsFallbackFilterGeoipDesc": MessageLookupByLibrary.simpleMessage(
+      "La base de datos GeoIP usada para juzgar las respuestas de fallback; vacía desactiva la comprobación.",
+    ),
+    "dnsFallbackFilterGeositeDesc": MessageLookupByLibrary.simpleMessage(
+      "Categorías geosite usadas junto con la comprobación GeoIP al juzgar respuestas de fallback.",
+    ),
+    "dnsFallbackFilterIpcidrDesc": MessageLookupByLibrary.simpleMessage(
+      "Rangos CIDR aceptados para respuestas de fallback; el predeterminado es 240.0.0.0/4.",
     ),
     "dnsFallbackLazyQueryDesc": MessageLookupByLibrary.simpleMessage(
       "Consultar Fallback solo después de que la respuesta de Nameserver falle el filtro de fallback, en lugar de consultar ambos a la vez.",
@@ -776,6 +807,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Sin esta entrada, TUN secuestra todas las consultas DNS al puerto 53 (any:53).",
     ),
     "dnsHijacking": MessageLookupByLibrary.simpleMessage("Secuestro de DNS"),
+    "dnsIpv6Desc": MessageLookupByLibrary.simpleMessage(
+      "Responder a las consultas AAAA; desactivado de forma predeterminada para que los dominios se resuelvan solo a IPv4.",
+    ),
+    "dnsIpv6TimeoutDesc": MessageLookupByLibrary.simpleMessage("Cuánto tiempo esperar una respuesta AAAA antes de desistir, en segundos."),
+    "dnsListenDesc": MessageLookupByLibrary.simpleMessage(
+      "La dirección y el puerto en los que escucha el servidor DNS integrado, por ejemplo 127.0.0.1:1053.",
+    ),
     "dnsMode": MessageLookupByLibrary.simpleMessage("Modo DNS"),
     "dnsNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "Los servidores DNS principales que responden a las consultas de dominio habituales.",
@@ -786,6 +824,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsOverrideDesc": MessageLookupByLibrary.simpleMessage(
       "Las entradas añadidas aquí sustituyen el DNS de todos los perfiles de URL y de archivo; lo que no añadas conserva el ajuste del propio perfil. Los perfiles personalizados definen su DNS en su contenido.",
     ),
+    "dnsPreferH3Desc": MessageLookupByLibrary.simpleMessage("Preferir DNS sobre HTTP/3 cuando un servidor lo admita."),
     "dnsProxyServerNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "Servidores que resuelven los nombres de host de los nodos proxy; si está vacío siguen Nameserver Policy, Nameserver y Fallback.",
     ),
@@ -793,6 +832,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Reglas por dominio para la resolución de nodos proxy; solo son efectivas cuando Proxy Server Nameserver está configurado.",
     ),
     "dnsQueries": MessageLookupByLibrary.simpleMessage("Consultas DNS"),
+    "dnsUseHostsDesc": MessageLookupByLibrary.simpleMessage("Resolver nombres desde los registros hosts escritos en la configuración."),
+    "dnsUseSystemHostsDesc": MessageLookupByLibrary.simpleMessage(
+      "Leer además el archivo hosts del sistema junto con los registros de la configuración.",
+    ),
     "docked": MessageLookupByLibrary.simpleMessage("Fija"),
     "domain": MessageLookupByLibrary.simpleMessage("Dominio"),
     "done": MessageLookupByLibrary.simpleMessage("Hecho"),

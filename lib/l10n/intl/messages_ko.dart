@@ -594,7 +594,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "disconnected": MessageLookupByLibrary.simpleMessage("연결 끊김"),
     "discoverNewVersion": MessageLookupByLibrary.simpleMessage("새 버전 발견"),
+    "dnsCacheAlgorithmDesc": MessageLookupByLibrary.simpleMessage("LRU 또는 RLRU: 캐시가 가득 찰 때 만료된 항목을 어떻게 제거할지."),
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage("DNS 캐시를 지웠습니다"),
+    "dnsCacheMaxSizeDesc": MessageLookupByLibrary.simpleMessage("캐시 항목 최대 수. 0이면 DNS 캐시 비활성화."),
     "dnsDefaultNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "아래에 나열된 서버의 호스트명을 해석하는 부트스트래핑 DNS. 일반 IP 주소만 허용, 암호화 프로토콜 사용 가능.",
     ),
@@ -604,9 +606,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsDirectNameserverFollowPolicyDesc": MessageLookupByLibrary.simpleMessage(
       "직접 출원 해석이 Nameserver Policy 규칙을 따르도록 합니다. 기본적으로 Off이며 Direct Nameserver가 설정된 경우에만 유효합니다.",
     ),
+    "dnsEnhancedModeDesc": MessageLookupByLibrary.simpleMessage("도메인을 주소에 어떻게 매핑할지: normal, fake-ip, redir-host."),
+    "dnsFakeIpDisableMappingDesc": MessageLookupByLibrary.simpleMessage("fake-ip을 패스스루 모드로 바꿔 실제 응답을 유지. fake-ip 디버깅 전용."),
+    "dnsFakeIpFilterDesc": MessageLookupByLibrary.simpleMessage("fake-ip 대신 실제 주소를 유지하는 도메인, 예: localhost."),
+    "dnsFakeIpRange6Desc": MessageLookupByLibrary.simpleMessage("fake-ip 주소용 IPv6 풀. 비어 있으면 fd00::/108 사용."),
+    "dnsFakeIpRangeDesc": MessageLookupByLibrary.simpleMessage("fake-ip이 가상 주소를 가져오는 IPv4 풀. mihomo 기본값은 198.18.0.0/16."),
+    "dnsFakeIpTtlDesc": MessageLookupByLibrary.simpleMessage("fake-ip 매핑이 갱신되기 전까지 캐시에 머무는 시간(초)."),
     "dnsFallbackDesc": MessageLookupByLibrary.simpleMessage(
       "응답 검증을 위해 조회하는 백업 서버. 설정하면 기본값으로 geoip code CN의 fallback 필터가 활성화됩니다.",
     ),
+    "dnsFallbackFilterDomainDesc": MessageLookupByLibrary.simpleMessage("fallback 필터가 거부해도 fallback 응답을 허용하는 도메인."),
+    "dnsFallbackFilterGeoipCodeDesc": MessageLookupByLibrary.simpleMessage("fallback 응답이 속해야 할 국가 코드. 기본값은 CN."),
+    "dnsFallbackFilterGeoipDesc": MessageLookupByLibrary.simpleMessage("fallback 응답을 판단하는 데 쓰는 GeoIP 데이터베이스. 비어 있으면 검사 비활성화."),
+    "dnsFallbackFilterGeositeDesc": MessageLookupByLibrary.simpleMessage("fallback 응답 판정 시 GeoIP 검사와 함께 사용되는 geosite 카테고리."),
+    "dnsFallbackFilterIpcidrDesc": MessageLookupByLibrary.simpleMessage("fallback 응답에 허용되는 CIDR 범위. 기본값은 240.0.0.0/4."),
     "dnsFallbackLazyQueryDesc": MessageLookupByLibrary.simpleMessage(
       "Nameserver 응답이 fallback 필터를 통과하지 못한 경우에만 Fallback을 조회하고, 두 서버에 동시에 조회하지는 않습니다.",
     ),
@@ -614,6 +627,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "추가하지 않으면 53번 포트로 가는 모든 DNS 쿼리를 하이재킹합니다(any:53).",
     ),
     "dnsHijacking": MessageLookupByLibrary.simpleMessage("DNS 하이재킹"),
+    "dnsIpv6Desc": MessageLookupByLibrary.simpleMessage("AAAA 쿼리에 응답. 기본값은 꺼짐이며 도메인은 IPv4로만 해석됨."),
+    "dnsIpv6TimeoutDesc": MessageLookupByLibrary.simpleMessage("AAAA 응답을 포기하기까지 기다리는 시간(초)."),
+    "dnsListenDesc": MessageLookupByLibrary.simpleMessage("내장 DNS 서버가 요청을 수신할 주소와 포트, 예: 127.0.0.1:1053."),
     "dnsMode": MessageLookupByLibrary.simpleMessage("DNS 모드"),
     "dnsNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "일반 도메인 쿼리에 응답하는 기본 DNS 서버.",
@@ -624,6 +640,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsOverrideDesc": MessageLookupByLibrary.simpleMessage(
       "여기에 추가한 항목은 모든 URL 및 파일 프로필의 DNS를 대체합니다. 추가하지 않은 항목은 프로필 자체 설정을 유지합니다. 사용자 지정 프로필은 내용에서 DNS를 설정합니다.",
     ),
+    "dnsPreferH3Desc": MessageLookupByLibrary.simpleMessage("서버가 지원하면 HTTP/3 기반 DNS를 우선 사용."),
     "dnsProxyServerNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "프록시 노드 호스트명을 해석하는 서버. 비어 있으면 Nameserver Policy, Nameserver, Fallback을 따릅니다.",
     ),
@@ -631,6 +648,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "프록시 노드 해석용 도메인별 규칙. Proxy Server Nameserver가 설정된 경우에만 유효합니다.",
     ),
     "dnsQueries": MessageLookupByLibrary.simpleMessage("DNS 쿼리"),
+    "dnsUseHostsDesc": MessageLookupByLibrary.simpleMessage("구성에 기록된 hosts 레코드에서 이름을 해석."),
+    "dnsUseSystemHostsDesc": MessageLookupByLibrary.simpleMessage("운영체제 hosts 파일도 구성 레코드와 함께 읽기."),
     "docked": MessageLookupByLibrary.simpleMessage("고정"),
     "domain": MessageLookupByLibrary.simpleMessage("도메인"),
     "done": MessageLookupByLibrary.simpleMessage("완료"),

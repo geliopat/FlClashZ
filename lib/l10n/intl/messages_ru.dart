@@ -739,7 +739,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "discoverNewVersion": MessageLookupByLibrary.simpleMessage(
       "Доступна новая версия",
     ),
+    "dnsCacheAlgorithmDesc": MessageLookupByLibrary.simpleMessage("LRU или RLRU: как выбрасывать устаревшие записи, когда кэш переполнен."),
     "dnsCacheCleared": MessageLookupByLibrary.simpleMessage("Кэш DNS очищен"),
+    "dnsCacheMaxSizeDesc": MessageLookupByLibrary.simpleMessage("Максимальное число записей кэша; 0 отключает DNS-кэш."),
     "dnsDefaultNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "Опорный DNS для разрешения имён серверов, перечисленных ниже; только IP-адреса, шифрованные протоколы разрешены.",
     ),
@@ -749,8 +751,31 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsDirectNameserverFollowPolicyDesc": MessageLookupByLibrary.simpleMessage(
       "Разрешение прямого выхода следует правилам Nameserver Policy; по умолчанию выключено и действует только при заданном Direct Nameserver.",
     ),
+    "dnsEnhancedModeDesc": MessageLookupByLibrary.simpleMessage("Как домены сопоставляются с адресами: normal, fake-ip или redir-host."),
+    "dnsFakeIpDisableMappingDesc": MessageLookupByLibrary.simpleMessage(
+      "Превращает fake-ip в сквозной режим с настоящими ответами; только для отладки fake-ip.",
+    ),
+    "dnsFakeIpFilterDesc": MessageLookupByLibrary.simpleMessage("Домены, сохраняющие настоящие адреса вместо fake-ip, например localhost."),
+    "dnsFakeIpRange6Desc": MessageLookupByLibrary.simpleMessage("IPv6-пул для fake-ip-адресов; пусто — используется fd00::/108."),
+    "dnsFakeIpRangeDesc": MessageLookupByLibrary.simpleMessage(
+      "IPv4-пул, из которого fake-ip берёт фиктивные адреса; по умолчанию mihomo — 198.18.0.0/16.",
+    ),
+    "dnsFakeIpTtlDesc": MessageLookupByLibrary.simpleMessage("Сколько секунд fake-ip-сопоставление остаётся в кэше до обновления."),
     "dnsFallbackDesc": MessageLookupByLibrary.simpleMessage(
       "Резервные серверы для проверки ответа; их настройка включает fallback-фильтр с geoip-code CN по умолчанию.",
+    ),
+    "dnsFallbackFilterDomainDesc": MessageLookupByLibrary.simpleMessage(
+      "Домены, ответы fallback-серверов которых принимаются, даже если fallback-фильтр их отклонил бы.",
+    ),
+    "dnsFallbackFilterGeoipCodeDesc": MessageLookupByLibrary.simpleMessage(
+      "Код страны, которому должен соответствовать ответ fallback; по умолчанию CN.",
+    ),
+    "dnsFallbackFilterGeoipDesc": MessageLookupByLibrary.simpleMessage("GeoIP-база для оценки ответов fallback; пусто отключает проверку."),
+    "dnsFallbackFilterGeositeDesc": MessageLookupByLibrary.simpleMessage(
+      "Категории geosite, используемые вместе с GeoIP-проверкой при оценке ответов fallback.",
+    ),
+    "dnsFallbackFilterIpcidrDesc": MessageLookupByLibrary.simpleMessage(
+      "Принимаемые CIDR-диапазоны для ответов fallback; по умолчанию 240.0.0.0/4.",
     ),
     "dnsFallbackLazyQueryDesc": MessageLookupByLibrary.simpleMessage(
       "Опрашивать Fallback только когда ответ Nameserver не проходит fallback-фильтр, а не одновременно с ним.",
@@ -759,6 +784,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Без этого параметра TUN перехватывает все DNS-запросы на порт 53 (any:53).",
     ),
     "dnsHijacking": MessageLookupByLibrary.simpleMessage("Перехват DNS"),
+    "dnsIpv6Desc": MessageLookupByLibrary.simpleMessage(
+      "Отвечать на AAAA-запросы; по умолчанию выключено, чтобы домены резолвились только в IPv4.",
+    ),
+    "dnsIpv6TimeoutDesc": MessageLookupByLibrary.simpleMessage("Сколько секунд ждать ответа на AAAA-запрос, прежде чем отступить."),
+    "dnsListenDesc": MessageLookupByLibrary.simpleMessage(
+      "Адрес и порт, на которых встроенный DNS-сервер принимает запросы, например 127.0.0.1:1053.",
+    ),
     "dnsMode": MessageLookupByLibrary.simpleMessage("Режим DNS"),
     "dnsNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "Основные DNS-серверы, отвечающие на обычные доменные запросы.",
@@ -769,6 +801,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsOverrideDesc": MessageLookupByLibrary.simpleMessage(
       "Добавленные здесь параметры заменяют DNS всех профилей из URL и файлов; остальные остаются такими, как в профиле. DNS пользовательского профиля задаётся в его содержимом.",
     ),
+    "dnsPreferH3Desc": MessageLookupByLibrary.simpleMessage("Предпочитать DNS через HTTP/3, когда сервер его поддерживает."),
     "dnsProxyServerNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "Серверы разрешения имён узлов прокси; пусто — следуют Nameserver Policy, Nameserver и Fallback.",
     ),
@@ -776,6 +809,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Правила по домены для разрешения узлов прокси; действуют только при заданном Proxy Server Nameserver.",
     ),
     "dnsQueries": MessageLookupByLibrary.simpleMessage("DNS-запросы"),
+    "dnsUseHostsDesc": MessageLookupByLibrary.simpleMessage("Разрешать имена по hosts-записям из конфигурации."),
+    "dnsUseSystemHostsDesc": MessageLookupByLibrary.simpleMessage("Также читать системный hosts-файл вместе с записями конфигурации."),
     "docked": MessageLookupByLibrary.simpleMessage("Закреплённая"),
     "domain": MessageLookupByLibrary.simpleMessage("Домен"),
     "done": MessageLookupByLibrary.simpleMessage("Готово"),
