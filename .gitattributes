@@ -1,2 +1,9 @@
 # freezed emits lines of trailing spaces, and generated code is never edited by hand.
 lib/**/generated/** -whitespace
+
+# The localization surface is LF-only and BOM-free: the arb sources and the
+# hand-maintained generated catalogs must never pick up CRLF from a checkout
+# on a core.autocrlf machine, which would break tool/add_l10n_keys.py.
+arb/*.arb text eol=lf
+lib/l10n/l10n.dart text eol=lf
+lib/l10n/intl/messages_*.dart text eol=lf
