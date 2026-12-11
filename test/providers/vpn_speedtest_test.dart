@@ -56,7 +56,6 @@ void main() {
       await controller.ready;
       final loaded = container.read(vpnSpeedtestSettingsProvider);
       expect(loaded.serverUrl, vpnSpeedtestDefaultServer);
-      expect(loaded.apiToken, '');
       expect(loaded.downloadSizeMb, 100);
       expect(loaded.uploadSizeMb, 100);
       expect(loaded.pingCount, 10);
@@ -74,6 +73,21 @@ void main() {
         'https://speed.example.com',
       );
       expect(prefs.getInt('vpnSpeedtest.pingCount'), 5);
+    });
+
+    test('a leftover manual token is removed on load', () async {
+      // The token used to be typed in and stored in preferences; the
+      // sealed /bootstrap flow replaced it, so the secret must not
+      // survive an upgrade.
+      SharedPreferences.setMockInitialValues({
+        'vpnSpeedtest.apiToken': 'secret-from-an-old-build',
+      });
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final controller = container.read(vpnSpeedtestSettingsProvider.notifier);
+      await controller.ready;
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('vpnSpeedtest.apiToken'), isNull);
     });
 
     test('an invalid saved URL falls back to the default', () async {

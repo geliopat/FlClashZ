@@ -18,7 +18,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// The server is NOT a VPN server. Every request leaves through the running
 /// core's mixed port with the same routing rules, DNS and split tunneling
 /// as the rest of the app, so the numbers show what the tunnel really
-/// delivers. The order is fixed: API check -> ping -> download -> upload.
+/// delivers. The order is fixed: token bootstrap -> API check -> ping ->
+/// download -> upload.
+///
+/// The API token never lives in the client's settings: the server seals it
+/// with the embedded AES-256-GCM seal key on /bootstrap, and the controller
+/// opens it here for the duration of one run.
 ///
 /// The pre-existing per-proxy speedtest (Go IPC, Yandex for DIRECT) is
 /// untouched; this is an independent measurement path.
@@ -38,7 +43,6 @@ const vpnSpeedtestLiveTick = Duration(milliseconds: 400);
 class VpnSpeedtestSettings {
   const VpnSpeedtestSettings({
     this.serverUrl = vpnSpeedtestDefaultServer,
-    this.apiToken = '',
     this.downloadSizeMb = 100,
     this.uploadSizeMb = 100,
     this.pingCount = 10,
@@ -47,7 +51,6 @@ class VpnSpeedtestSettings {
   });
 
   final String serverUrl;
-  final String apiToken;
   final int downloadSizeMb, uploadSizeMb;
   final int pingCount, timeoutSeconds, streams;
 
@@ -57,12 +60,14 @@ class VpnSpeedtestSettings {
   static const streamOptions = [1, 2, 4, 8];
 
   VpnSpeedtestSettings copyWith({
-    String? serverUrl, String? apiToken,
-    int? downloadSizeMb, int? uploadSizeMb,
-    int? pingCount, int? timeoutSeconds, int? streams,
+    String? serverUrl,
+    int? downloadSizeMb,
+    int? uploadSizeMb,
+    int? pingCount,
+    int? timeoutSeconds,
+    int? streams,
   }) => VpnSpeedtestSettings(
     serverUrl: serverUrl ?? this.serverUrl,
-    apiToken: apiToken ?? this.apiToken,
     downloadSizeMb: downloadSizeMb ?? this.downloadSizeMb,
     uploadSizeMb: uploadSizeMb ?? this.uploadSizeMb,
     pingCount: pingCount ?? this.pingCount,
@@ -108,12 +113,16 @@ class VpnSpeedtestSettingsController extends Notifier<VpnSpeedtestSettings> {
         return value != null && validTestEndpoint(value) ? value : fallback;
       }
 
+      // Migration: the API token used to be typed in by hand and stored
+      // here. It now arrives sealed from the server's /bootstrap, so any
+      // leftover secret is dropped instead of carried forward.
+      await prefs.remove('vpnSpeedtest.apiToken');
+
       state = VpnSpeedtestSettings(
         serverUrl: serverUrl(
           'vpnSpeedtest.serverUrl',
           vpnSpeedtestDefaultServer,
         ),
-        apiToken: read<String>('vpnSpeedtest.apiToken') ?? '',
         downloadSizeMb: option(
           'vpnSpeedtest.downloadMb',
           VpnSpeedtestSettings.sizeOptions,
@@ -166,7 +175,6 @@ class VpnSpeedtestSettingsController extends Notifier<VpnSpeedtestSettings> {
       try {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('vpnSpeedtest.serverUrl', latest.serverUrl);
-        await prefs.setString('vpnSpeedtest.apiToken', latest.apiToken);
         await prefs.setInt('vpnSpeedtest.downloadMb', latest.downloadSizeMb);
         await prefs.setInt('vpnSpeedtest.uploadMb', latest.uploadSizeMb);
         await prefs.setInt('vpnSpeedtest.pingCount', latest.pingCount);
@@ -309,7 +317,7 @@ enum VpnSpeedtestPhase {
 
 enum VpnSpeedtestFailure {
   vpnOff,
-  missingToken,
+  tokenUnavailable,
   unauthorized,
   unreachable,
   ipMismatch,
@@ -396,6 +404,10 @@ class _ServerFailure implements Exception {
 class VpnSpeedtestController extends Notifier<VpnSpeedtestState> {
   int _generation = 0;
   HttpClient? _client;
+
+  /// The API token opened from the server's sealed /bootstrap answer for
+  /// the run in flight; empty outside a run.
+  String _token = '';
   final _streams = <StreamSubscription<void>>[];
   Timer? _liveTimer;
 
@@ -422,19 +434,13 @@ class VpnSpeedtestController extends Notifier<VpnSpeedtestState> {
 
   bool _current(int generation) => ref.mounted && generation == _generation;
 
-  /// Run the whole measurement: API check, ping, download, upload.
+  /// Run the whole measurement: bootstrap, API check, ping, download,
+  /// upload.
   Future<void> start() async {
     if (state.busy) return;
     await ref.read(vpnSpeedtestSettingsProvider.notifier).ready;
     if (!ref.mounted) return;
     final settings = ref.read(vpnSpeedtestSettingsProvider);
-    if (settings.apiToken.trim().isEmpty) {
-      state = const VpnSpeedtestState(
-        phase: VpnSpeedtestPhase.failed,
-        failure: VpnSpeedtestFailure.missingToken,
-      );
-      return;
-    }
     final deps = ref.read(vpnSpeedtestDepsProvider);
     if (!deps.vpnRunning()) {
       state = const VpnSpeedtestState(
@@ -449,11 +455,22 @@ class VpnSpeedtestController extends Notifier<VpnSpeedtestState> {
       ..connectionTimeout = Duration(seconds: settings.timeoutSeconds)
       ..autoUncompress = false;
     _client = client;
+    _token = '';
     state = const VpnSpeedtestState(
       phase: VpnSpeedtestPhase.checking,
       busy: true,
     );
     try {
+      // 0. Bootstrap: the server seals its API token with the embedded
+      //    seal key; open it once here so no later step has to know
+      //    where the token came from.
+      _token = await openSpeedtestToken(
+        client,
+        settings.serverUrl,
+        timeout: Duration(seconds: settings.timeoutSeconds),
+      );
+      if (!_current(generation)) return;
+
       // 1. The API check warms the connection, proves the token and
       //    reveals the address the server saw — before any bulk data.
       final first = await _ping(client, settings);
@@ -524,6 +541,7 @@ class VpnSpeedtestController extends Notifier<VpnSpeedtestState> {
       final detail = switch (failure) {
         VpnSpeedtestFailure.server =>
           error is _ServerFailure ? '${error.status}' : compactError(error),
+        VpnSpeedtestFailure.tokenUnavailable ||
         VpnSpeedtestFailure.unauthorized ||
         VpnSpeedtestFailure.timeout ||
         VpnSpeedtestFailure.cancelled =>
@@ -578,6 +596,7 @@ class VpnSpeedtestController extends Notifier<VpnSpeedtestState> {
 
   VpnSpeedtestFailure _classify(Object error) => switch (error) {
     _Unauthorized() => VpnSpeedtestFailure.unauthorized,
+    SpeedtestTokenException() => VpnSpeedtestFailure.tokenUnavailable,
     _ServerFailure() => VpnSpeedtestFailure.server,
     TimeoutException() => VpnSpeedtestFailure.timeout,
     SocketException() || HttpException() => VpnSpeedtestFailure.unreachable,
@@ -799,7 +818,9 @@ class VpnSpeedtestController extends Notifier<VpnSpeedtestState> {
   }
 
   void _authorize(HttpClientRequest request, VpnSpeedtestSettings settings) {
-    request.headers.set('X-API-Token', settings.apiToken.trim());
+    // The token was opened from the sealed /bootstrap answer at the start
+    // of the run; it is never read from settings.
+    request.headers.set('X-API-Token', _token);
   }
 
   void _checkStatus(int status) {
@@ -807,11 +828,6 @@ class VpnSpeedtestController extends Notifier<VpnSpeedtestState> {
     if (status < 200 || status >= 300) throw _ServerFailure(status);
   }
 
-  Uri _endpoint(VpnSpeedtestSettings settings, String name) {
-    final base = Uri.parse(settings.serverUrl.trim());
-    final path = base.path.endsWith('/')
-        ? base.path.substring(0, base.path.length - 1)
-        : base.path;
-    return base.replace(path: '$path/$name');
-  }
+  Uri _endpoint(VpnSpeedtestSettings settings, String name) =>
+      speedtestEndpoint(settings.serverUrl, name);
 }

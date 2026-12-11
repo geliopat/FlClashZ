@@ -1336,6 +1336,9 @@
   "forkSpeedDownloadUrl": "下载测试 URL (GET)",
   "forkSpeedUploadUrl": "上传测试 URL (POST)",
   "forkSpeedMbps": "Mbps",
+  "forkSpeedKbps": "Kbps",
+  "forkSpeedGbps": "Gbps",
+  "testGroupServers": "测试组内节点",
   "forkSpeedFailed": "测试失败",
   "forkAdditionalCoreSettings": "附加核心参数",
   "forkInboundTfo": "TCP Fast Open",
@@ -1457,5 +1460,9 @@
   "forkCustomProfileBatTooLarge": "文件超过 64 KiB 限制。",
   "forkCustomProfileIncomplete": "名称和命令为必填项。",
   "forkCustomProfilesHint": "配置遵循 Flowseal .bat 格式：winws2 命令行会被解析，%BIN%、%LISTS% 和 game-filter 变量会被展开，结果会与内置目录一样经过相同的安全检查。",
-  "forkImportBat": "导入 .bat"
+  "forkImportBat": "导入 .bat",
+  "tunnelRtt": "隧道 RTT",
+  "tunnelRttDesc": "通过隧道测量到速度测试服务器的延迟，而非逐节点延迟测试。"
+
+
 }

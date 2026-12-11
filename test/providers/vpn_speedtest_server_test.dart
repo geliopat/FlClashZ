@@ -1,7 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:cryptography/cryptography.dart';
+import 'package:fl_clash/common/speedtest_token.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/vpn_speedtest.dart';
@@ -13,12 +16,30 @@ import 'package:riverpod/riverpod.dart';
 // the binding replaces HttpClient with a fake that answers 400 to every
 // request, which would make the whole suite meaningless.
 
-/// A minimal stand-in for the real speedtest server: it answers /ping,
-/// streams /download and counts /upload, all behind the same token gate.
+/// A minimal stand-in for the real speedtest server: it seals the token on
+/// /bootstrap, answers /ping, streams /download and counts /upload, all
+/// behind the same token gate.
 class _FakeServer {
-  _FakeServer({this.pingDelay = Duration.zero});
+  _FakeServer({
+    this.pingDelay = Duration.zero,
+    this.sealToken,
+    this.bootstrapMissing = false,
+    this.wrongKeySeal = false,
+  });
 
   final String token = 'test-token';
+
+  /// Which token /bootstrap seals; defaults to the gate [token]. Sealing a
+  /// different one simulates a server whose token rotated under the client.
+  final String? sealToken;
+
+  /// Simulates a server without a seal_key: /bootstrap answers 404 like an
+  /// unknown path.
+  final bool bootstrapMissing;
+
+  /// Simulates a server sealing under a different key than the client
+  /// embeds: the seal parses but never opens.
+  final bool wrongKeySeal;
   final String clientIp = '203.0.113.7';
   final double uploadMbps = 123.5;
   final Duration pingDelay;
@@ -36,9 +57,41 @@ class _FakeServer {
 
   Future<void> stop() => _server.close(force: true);
 
+  /// Seals [token] with the seal key, exactly the way the real server
+  /// does: AES-256-GCM, base64url of nonce || ciphertext || tag, no
+  /// padding. Built here from the raw package instead of the client
+  /// helper, so a wire-format mismatch fails the suite. With
+  /// [wrongKeySeal] the seal is made under a different key, which parses
+  /// but never opens on the client.
+  Future<String> _seal(String token) async {
+    final keyHex = wrongKeySeal
+        ? '0000000000000000000000000000000000000000000000000000000000000000'
+        : speedtestSealKeyHex;
+    final box = await AesGcm.with256bits().encrypt(
+      utf8.encode(token),
+      nonce: List<int>.filled(12, 0x5a),
+      secretKey: SecretKey(parseHexBytes(keyHex)),
+    );
+    return base64Url.encode(box.concatenation()).replaceAll('=', '');
+  }
+
   void _handle(HttpRequest request) {
     paths.add('${request.method} ${request.uri.path}');
     Future<void> run() async {
+      if (request.uri.path == '/bootstrap') {
+        if (bootstrapMissing) {
+          _respond(request, 404, '{"error":"not-found"}');
+          return;
+        }
+        request.response.headers.set(
+          'X-Bootstrap-Token',
+          await _seal(sealToken ?? token),
+        );
+        request.response.headers.set('Cache-Control', 'no-store');
+        request.response.statusCode = 200;
+        await request.response.close();
+        return;
+      }
       if (request.headers.value('X-API-Token') != token) {
         _respond(request, 401, '{"error":"unauthorized"}');
         return;
@@ -104,7 +157,6 @@ class _FixedSettings extends VpnSpeedtestSettingsController {
 VpnSpeedtestSettings _settings(String serverUrl, {int pingCount = 5}) =>
     VpnSpeedtestSettings(
       serverUrl: serverUrl,
-      apiToken: 'test-token',
       downloadSizeMb: 10,
       uploadSizeMb: 10,
       pingCount: pingCount,
@@ -159,18 +211,22 @@ void main() {
         server.paths.where((path) => path == 'POST /upload'),
         hasLength(1),
       );
-      // API check -> ping -> download -> upload.
-      expect(server.paths.first, 'GET /ping');
+      expect(
+        server.paths.where((path) => path == 'GET /bootstrap'),
+        hasLength(1),
+      );
+      // Bootstrap -> API check -> ping -> download -> upload.
+      expect(server.paths.first, 'GET /bootstrap');
       expect(server.paths.last, 'POST /upload');
     });
 
-    test('a missing token fails before any request', () async {
-      final server = _FakeServer();
+    test('a server without a seal fails with tokenUnavailable', () async {
+      final server = _FakeServer(bootstrapMissing: true);
       await server.start();
       addTearDown(server.stop);
       final container = ProviderContainer(overrides: [
         vpnSpeedtestSettingsProvider.overrideWith(
-          () => _FixedSettings(_settings(server.url).copyWith(apiToken: '')),
+          () => _FixedSettings(_settings(server.url)),
         ),
         vpnSpeedtestDepsProvider.overrideWithValue(_deps()),
       ]);
@@ -182,8 +238,33 @@ void main() {
 
       final state = container.read(vpnSpeedtestProvider);
       expect(state.phase, VpnSpeedtestPhase.failed);
-      expect(state.failure, VpnSpeedtestFailure.missingToken);
-      expect(server.paths, isEmpty);
+      expect(state.failure, VpnSpeedtestFailure.tokenUnavailable);
+      // Only the bootstrap attempt happened; no measured request followed.
+      expect(server.paths, ['GET /bootstrap']);
+    });
+
+    test('a seal under a foreign key fails the run as tampered', () async {
+      // The header parses as base64url of the right length, but the tag
+      // was made under a different key, so opening it must fail.
+      final server = _FakeServer(wrongKeySeal: true);
+      await server.start();
+      addTearDown(server.stop);
+      final container = ProviderContainer(overrides: [
+        vpnSpeedtestSettingsProvider.overrideWith(
+          () => _FixedSettings(_settings(server.url)),
+        ),
+        vpnSpeedtestDepsProvider.overrideWithValue(_deps()),
+      ]);
+      addTearDown(container.dispose);
+      final keepAlive = container.listen(vpnSpeedtestProvider, (_, _) {});
+      addTearDown(keepAlive.close);
+
+      await container.read(vpnSpeedtestProvider.notifier).start();
+
+      final state = container.read(vpnSpeedtestProvider);
+      expect(state.phase, VpnSpeedtestPhase.failed);
+      expect(state.failure, VpnSpeedtestFailure.tokenUnavailable);
+      expect(server.paths, ['GET /bootstrap']);
     });
 
     test('a closed VPN fails at the gate', () async {
@@ -209,14 +290,14 @@ void main() {
     });
 
     test('a rejected token surfaces as unauthorized', () async {
-      final server = _FakeServer();
+      // The server seals a token it does not honour anymore, as if it had
+      // rotated between the seal and the request.
+      final server = _FakeServer(sealToken: 'wrong-token');
       await server.start();
       addTearDown(server.stop);
       final container = ProviderContainer(overrides: [
         vpnSpeedtestSettingsProvider.overrideWith(
-          () => _FixedSettings(
-            _settings(server.url).copyWith(apiToken: 'wrong-token'),
-          ),
+          () => _FixedSettings(_settings(server.url)),
         ),
         vpnSpeedtestDepsProvider.overrideWithValue(_deps()),
       ]);
@@ -254,8 +335,8 @@ void main() {
       expect(state.failure, VpnSpeedtestFailure.ipMismatch);
       expect(state.observedIp, '203.0.113.7');
       expect(state.expectedOutboundIp, '198.51.100.9');
-      // Only the warm-up ping happened; no download or upload.
-      expect(server.paths, ['GET /ping']);
+      // Only bootstrap and the warm-up ping happened; no bulk transfer.
+      expect(server.paths, ['GET /bootstrap', 'GET /ping']);
     });
 
     test('a matching outbound lets the run continue', () async {

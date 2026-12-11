@@ -1336,6 +1336,9 @@
   "forkSpeedDownloadUrl": "Download test URL (GET)",
   "forkSpeedUploadUrl": "Upload test URL (POST)",
   "forkSpeedMbps": "Mbps",
+  "forkSpeedKbps": "Kbps",
+  "forkSpeedGbps": "Gbps",
+  "testGroupServers": "Test group members",
   "forkSpeedFailed": "Test failed",
   "forkAdditionalCoreSettings": "Additional core parameters",
   "forkInboundTfo": "TCP Fast Open",
@@ -1457,5 +1460,9 @@
   "forkCustomProfileBatTooLarge": "The file exceeds the 64 KiB limit.",
   "forkCustomProfileIncomplete": "The name and the command are required.",
   "forkCustomProfilesHint": "Profiles follow the Flowseal .bat format: the winws2 command line is parsed, %BIN%, %LISTS% and the game-filter variables are expanded, and the result passes the same safety checks as the built-in catalog.",
-  "forkImportBat": "Import .bat"
+  "forkImportBat": "Import .bat",
+  "tunnelRtt": "Tunnel RTT",
+  "tunnelRttDesc": "Measure the delay to the speedtest server through the tunnel instead of the per-node delay test."
+
+
 }

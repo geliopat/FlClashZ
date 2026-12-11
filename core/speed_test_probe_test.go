@@ -73,15 +73,15 @@ func TestSpeedSamplesCountActualBodiesAndRejectErrors(t *testing.T) {
     client:= &http.Client{}
     ctx,cancel:=context.WithTimeout(context.Background(),5*time.Second)
     defer cancel()
-    down:=runSpeedSample(ctx,client,"custom",server.URL,200000,nil,false,false)
+    down:=runSpeedSample(ctx,client,"custom",server.URL,200000,nil,false,false,"")
     if down.err!="" || down.bytes!=131072 { t.Fatalf("download sample: %+v",down) }
     for _,path:= range []string{"/html","/short"} {
-        if got:=runSpeedSample(ctx,client,"custom",server.URL+path,200000,nil,false,false); got.err=="" || got.bytes!=0 {
+        if got:=runSpeedSample(ctx,client,"custom",server.URL+path,200000,nil,false,false,""); got.err=="" || got.bytes!=0 {
             t.Fatalf("invalid body accepted: %+v",got)
         }
     }
     payload:=make([]byte,131072)
-    upload:=runSpeedSample(ctx,client,"custom",server.URL+"/upload",int64(len(payload)),payload,true,false)
+    upload:=runSpeedSample(ctx,client,"custom",server.URL+"/upload",int64(len(payload)),payload,true,false,"")
     if upload.err!="" || upload.bytes!=int64(len(payload)) || received.Load()!=upload.bytes {
         t.Fatalf("upload sample: %+v, server got %d",upload,received.Load())
     }
@@ -89,10 +89,18 @@ func TestSpeedSamplesCountActualBodiesAndRejectErrors(t *testing.T) {
 func TestSpeedOptionsAndEndpointCaps(t *testing.T) {
     opts:=normalizedSpeedOptions(&ProxySpeedRequest{Streams:99,Seconds:999,MaxMB:999})
     if opts.streams!=8 || opts.seconds!=25 || opts.maxBytes!=500000000 { t.Fatalf("invalid caps: %+v",opts) }
-    url,size:=speedDownloadEndpoint("cloudflare","",100000000)
+    url,size:=speedDownloadEndpoint("cloudflare","",100000000,"")
     if size!=99999999 || !strings.HasSuffix(url,"bytes=99999999") { t.Fatal(url,size) }
-    url,size=speedDownloadEndpoint("cachefly","",50000000)
+    url,size=speedDownloadEndpoint("cachefly","",50000000,"")
     if size!=50000000 || !strings.HasSuffix(url,"100mb.test") { t.Fatal(url,size) }
+    // A sealed-token request targets the user's own server: the wave size
+    // rides along as a size query so /download clears the server minimum.
+    url,size=speedDownloadEndpoint("custom","https://speed.example.com/download",10000000,"tok")
+    if size!=10000000 || url!="https://speed.example.com/download?size=10000000" { t.Fatal(url,size) }
+    url,_=speedDownloadEndpoint("custom","https://speed.example.com/download?x=1",10000000,"tok")
+    if url!="https://speed.example.com/download?x=1&size=10000000" { t.Fatal(url) }
+    url,_=speedDownloadEndpoint("custom","https://speed.example.com/download",10000000,"")
+    if url!="https://speed.example.com/download" { t.Fatal(url) }
 }
 type speedTestVPNAdapter struct { constant.ProxyAdapter }
 func (a speedTestVPNAdapter) Type() constant.AdapterType { return constant.Vless }
@@ -205,7 +213,7 @@ func TestSpeedCancellationStopsActiveBodyRead(t *testing.T) {
     done := make(chan string, 1)
     go func() {
         _, _, reason := measureSpeedPhaseContext(ctx, &http.Client{}, "custom",
-            server.URL, false, false, speedOptions{1, 25, 1000000, "download"})
+            server.URL, false, false, speedOptions{1, 25, 1000000, "download", ""})
         done <- reason
     }()
     select {
@@ -231,8 +239,64 @@ func TestSpeedPhaseAlreadyCancelled(t *testing.T) {
     ctx, cancel := context.WithCancel(context.Background())
     cancel()
     rate, n, reason := measureSpeedPhaseContext(ctx, &http.Client{}, "custom",
-        "http://127.0.0.1:1", false, false, speedOptions{1, 25, 1000000, "download"})
+        "http://127.0.0.1:1", false, false, speedOptions{1, 25, 1000000, "download", ""})
     if rate != nil || n != 0 || reason != "cancelled" {
         t.Fatalf("unexpected cancelled result: %v %d %s", rate, n, reason)
+    }
+}
+
+// The sealed-token server refuses /download below 10 MB and gates every
+// request on X-API-Token. The wave must therefore start at the minimum,
+// shrink the stream count until each request still clears it, and stop
+// before a wave that would fall below the floor.
+func TestSealedTokenWaveClearsServerMinimum(t *testing.T) {
+    var calls atomic.Int64
+    var badToken atomic.Int64
+    var badSize atomic.Int64
+    server := httptest.NewServer(stdhttp.HandlerFunc(func(w stdhttp.ResponseWriter, r *stdhttp.Request) {
+        calls.Add(1)
+        if r.Header.Get("X-API-Token") != "test-token" { badToken.Add(1) }
+        if r.URL.Query().Get("size") != "10000000" { badSize.Add(1) }
+        w.Header().Set("Content-Type", "application/octet-stream")
+        _, _ = io.WriteString(w, strings.Repeat("x", 131072))
+    }))
+    defer server.Close()
+
+    rate, n, reason := measureSpeedPhase(&http.Client{}, "custom", server.URL, false, false,
+        speedOptions{streams: 1, seconds: 5, maxBytes: 20000000, direction: "download", token: "test-token"})
+    if reason != "" || rate == nil {
+        t.Fatalf("sealed wave: rate=%v reason=%q", rate, reason)
+    }
+    if n != 262144 { t.Fatalf("expected two 131072-byte bodies, got %d", n) }
+    // 20 MB budget at a 10 MB floor: one wave of 10 MB, then the remaining
+    // 10 MB is exactly one more wave; a third would fall below the floor.
+    if calls.Load() != 2 || badToken.Load() != 0 || badSize.Load() != 0 {
+        t.Fatalf("calls=%d badToken=%d badSize=%d", calls.Load(), badToken.Load(), badSize.Load())
+    }
+}
+
+func TestSealedTokenWaveShrinksStreamsAndStopsBelowFloor(t *testing.T) {
+    var calls atomic.Int64
+    server := httptest.NewServer(stdhttp.HandlerFunc(func(w stdhttp.ResponseWriter, r *stdhttp.Request) {
+        calls.Add(1)
+        if r.Header.Get("X-API-Token") != "test-token" {
+            w.WriteHeader(401)
+            return
+        }
+        w.Header().Set("Content-Type", "application/octet-stream")
+        _, _ = io.WriteString(w, strings.Repeat("x", 131072))
+    }))
+    defer server.Close()
+
+    rate, _, reason := measureSpeedPhase(&http.Client{}, "custom", server.URL, false, false,
+        speedOptions{streams: 4, seconds: 5, maxBytes: 25000000, direction: "download", token: "test-token"})
+    if reason != "" || rate == nil {
+        t.Fatalf("shrunk wave: rate=%v reason=%q", rate, reason)
+    }
+    // 25 MB at a 10 MB floor: 4 streams clamp to 2 (2 * 10 MB <= 25 MB),
+    // one wave of two requests, then the remaining 5 MB cannot form a
+    // wave, so the loop stops instead of requesting an invalid size.
+    if calls.Load() != 2 {
+        t.Fatalf("expected 2 clamped requests, got %d", calls.Load())
     }
 }

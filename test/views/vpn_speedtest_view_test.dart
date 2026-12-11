@@ -36,7 +36,6 @@ void main() {
         () => _FixedSettings(
           const VpnSpeedtestSettings(
             serverUrl: 'https://speed.example.com',
-            apiToken: 'token',
           ),
         ),
       ),
@@ -75,7 +74,9 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Start test'), findsOne);
     // The server section's first rows are on screen without scrolling.
     expect(find.text('Server address'), findsOne);
-    expect(find.text('API token'), findsOne);
+    // The manual token entry is gone: the token now arrives sealed from
+    // the server, so no API token row may remain.
+    expect(find.text('API token'), findsNothing);
   });
 
   testWidgets('starting with a closed VPN shows the localized failure', (

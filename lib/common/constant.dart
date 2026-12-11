@@ -137,6 +137,14 @@ const repository = 'geliopat/FlClashZ';
 const maxMobileWidth = 600;
 const maxLaptopWidth = 840;
 const defaultTestUrl = 'https://www.gstatic.com/generate_204';
+
+/// A delay target that is not a fixed URL: selecting it points the per-node
+/// delay test at the user's own speedtest server's `/ping` endpoint. The
+/// value never reaches the network — `realTestUrl` resolves it to the
+/// currently configured server address, so changing that server re-points the
+/// target instead of leaving a stale URL behind. It deliberately fails
+/// [validTestEndpoint] so it is never mistaken for a custom URL.
+const speedtestServerDelayTarget = 'speedtest-server://ping';
 // Outside ui/, which an older MetaCubeXD fills and a profile's own external-ui
 // may have mihomo wipe on its next dashboard update.
 const defaultExternalUi = 'zashboard';

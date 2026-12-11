@@ -17,9 +17,6 @@ class NetworkTestsView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ru = Localizations.localeOf(context).languageCode == 'ru';
     final url = ref.watch(appSettingProvider.select((s) => s.testUrl));
-    final speed = ref.watch(speedTestSettingsProvider);
-    final speedService = speed.service;
-    final speedAction = ref.read(speedTestSettingsProvider.notifier);
     // Keep the saved custom value loaded while showing the preset selector.
     ref.watch(customDelayUrlProvider);
     final probes = ref.watch(networkProbeSettingsProvider);
@@ -42,7 +39,9 @@ class NetworkTestsView extends ConsumerWidget {
             title: ru ? 'Задержка' : 'Latency',
             items: [
               const TestUrlItem(),
-              if (!delayTestPresets.containsValue(url)) const CustomDelayUrlItem(),
+              if (!delayTestPresets.containsValue(url) &&
+                  url != speedtestServerDelayTarget)
+                const CustomDelayUrlItem(),
               const DelayTestTimeoutItem(),
               const AutoDelayIntervalItem(active: true),
               const AutoDelayIntervalItem(active: false),
@@ -55,45 +54,6 @@ class NetworkTestsView extends ConsumerWidget {
                     .update((s) => s.copyWith(unifiedDelay: value)),
               ),
             ],
-          ),
-          generateSection(
-            title: ru ? 'Скорость' : 'Speed',
-            items: [
-              const ListItem(
-                leading: const GlyphIcon(AppGlyphs.target),
-                title: Text('DIRECT'),
-                subtitle: Text('Yandex Internetometer')),
-              const SpeedTestUrlItem(),
-              if (speedService == SpeedTestService.custom) ...const [
-                CustomSpeedUrlItem(upload: false),
-                CustomSpeedUrlItem(upload: true),
-              ],
-              ListItem<int>.options(
-                leading: const GlyphIcon(AppGlyphs.split),
-                title: Text(ru ? 'Параллельные потоки' : 'Parallel streams'),
-                options: SpeedTestSettings.streamOptions, value: speed.streams,
-                textBuilder: (v) => '$v', onChanged: (v) => speedAction.update((current) => current.copyWith(streams: v))),
-              ListItem<int>.options(
-                leading: const GlyphIcon(AppGlyphs.latency),
-                title: Text(ru ? 'Тайм-аут направления' : 'Timeout per direction'),
-                options: SpeedTestSettings.timeOptions, value: speed.seconds,
-                textBuilder: seconds, onChanged: (v) => speedAction.update((current) => current.copyWith(seconds: v))),
-              ListItem<int>.options(
-                leading: const GlyphIcon(AppGlyphs.dataUsage),
-                title: Text(ru ? 'Лимит данных на направление' : 'Data cap per direction'),
-                options: SpeedTestSettings.volumeOptions, value: speed.maxMB,
-                textBuilder: (v) => '$v MB', onChanged: (v) => speedAction.update((current) => current.copyWith(maxMB: v))),
-              ListItem<String>.options(
-                leading: const GlyphIcon(AppGlyphs.send),
-                title: Text(ru ? 'Направление' : 'Direction'),
-                options: const ['both', 'download', 'upload'], value: speed.direction,
-                textBuilder: (v) => switch(v) {
-                  'download' => ru ? 'Загрузка' : 'Download',
-                  'upload' => ru ? 'Отправка' : 'Upload',
-                  _ => ru ? 'Оба' : 'Both',
-                }, onChanged: (v) => speedAction.update((current) => current.copyWith(direction: v))),
-            ],
-            footer: ru ? 'Тест скорости запускается только вручную.' : 'Speed measurements are manual only.',
           ),
           generateSection(
             title: ru ? 'Внешний IP' : 'Outbound IP',

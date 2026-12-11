@@ -54,6 +54,8 @@ export 'update_route.dart';
 export 'russian_packages.dart';
 export 'search.dart';
 export 'snowflake.dart';
+export 'speed_format.dart';
+export 'speedtest_token.dart';
 export 'string.dart';
 export 'system.dart';
 export 'system_fonts.dart';

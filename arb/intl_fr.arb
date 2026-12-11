@@ -1336,6 +1336,9 @@
   "forkSpeedDownloadUrl": "URL de téléchargement (GET)",
   "forkSpeedUploadUrl": "URL d’envoi (POST)",
   "forkSpeedMbps": "Mbit/s",
+  "forkSpeedKbps": "Kbit/s",
+  "forkSpeedGbps": "Gbit/s",
+  "testGroupServers": "Tester les membres du groupe",
   "forkSpeedFailed": "Échec du test",
   "forkAdditionalCoreSettings": "Paramètres supplémentaires du cœur",
   "forkInboundTfo": "TCP Fast Open",
@@ -1457,5 +1460,9 @@
   "forkCustomProfileBatTooLarge": "Le fichier depasse la limite de 64 KiB.",
   "forkCustomProfileIncomplete": "Le nom et la commande sont obligatoires.",
   "forkCustomProfilesHint": "Les profils suivent le format .bat de Flowseal : la ligne de commande winws2 est analysee, les variables %BIN%, %LISTS% et game-filter sont developpees, et le resultat passe les memes controles de securite que le catalogue integre.",
-  "forkImportBat": "Importer .bat"
+  "forkImportBat": "Importer .bat",
+  "tunnelRtt": "RTT du tunnel",
+  "tunnelRttDesc": "Mesure la latence jusqu'au serveur de débit via le tunnel au lieu du test par nœud."
+
+
 }

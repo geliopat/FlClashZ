@@ -238,9 +238,9 @@ class _ProxiesListViewState extends ConsumerState<ProxiesListView> {
                                   column++
                                 ) ...[
                                   if (column > 0)
-                                    SliverConstrainedCrossAxis(
+                                    const SliverConstrainedCrossAxis(
                                       maxExtent: gap,
-                                      sliver: const SliverToBoxAdapter(),
+                                      sliver: SliverToBoxAdapter(),
                                     ),
                                   SliverCrossAxisExpanded(
                                     flex: 1,
@@ -690,6 +690,11 @@ class ListHeader extends ConsumerWidget {
     final isDelayTesting = ref.watch(
       delayTestingGroupsProvider.select((state) => state.contains(groupName)),
     );
+    // The throughput run is serialized across the whole queue, so any busy
+    // speedtest disables the group's speed button while it is in flight.
+    final isSpeedTesting = ref.watch(
+      speedTestProvider.select((state) => state.busy),
+    );
     final colorScheme = context.colorScheme;
     final level = floating > 0
         ? SurfaceLevel.floatingOf(colorScheme)
@@ -721,6 +726,7 @@ class ListHeader extends ConsumerWidget {
             _GroupActions(
               isExpand: isExpand,
               isDelayTesting: isDelayTesting,
+              isSpeedTesting: isSpeedTesting,
               onChainHealth: system.isWindows && group.type == GroupType.LoadBalance
                   ? () => BaseNavigator.push<void>(context, ChainHealthView(groupName: groupName))
                   : null,
@@ -729,6 +735,11 @@ class ListHeader extends ConsumerWidget {
                     .read(proxiesActionProvider.notifier)
                     .delayTestPageGroup(groupName);
               },
+              onSpeedTest: system.isWindows
+                  ? () => ref
+                        .read(speedTestProvider.notifier)
+                        .testGroupMembers(groupName)
+                  : null,
               onToggle: () {
                 onChange(groupName);
               },
@@ -905,6 +916,8 @@ class _GroupActions extends StatelessWidget {
     required this.onDelayTest,
     required this.onToggle,
     this.onChainHealth,
+    this.onSpeedTest,
+    this.isSpeedTesting = false,
   });
 
   final bool isExpand;
@@ -912,6 +925,11 @@ class _GroupActions extends StatelessWidget {
   final VoidCallback onDelayTest;
   final VoidCallback onToggle;
   final VoidCallback? onChainHealth;
+
+  /// Starts the turn-by-turn throughput run over every member of the group;
+  /// null hides the button (it is Windows-only).
+  final VoidCallback? onSpeedTest;
+  final bool isSpeedTesting;
 
   @override
   Widget build(BuildContext context) {
@@ -933,6 +951,14 @@ class _GroupActions extends StatelessWidget {
                 ? CommonCircleLoading(size: TonalButtonSize.compact.icon)
                 : const GlyphIcon(AppGlyphs.latency),
           ),
+          if (onSpeedTest != null)
+            IconButton(
+              tooltip: context.appLocalizations.testGroupServers,
+              onPressed: isSpeedTesting ? null : onSpeedTest,
+              icon: isSpeedTesting
+                  ? CommonCircleLoading(size: TonalButtonSize.compact.icon)
+                  : const GlyphIcon(AppGlyphs.speed),
+            ),
           const SizedBox(width: 6),
           ElasticPress(
             child: IconButton(

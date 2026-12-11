@@ -19,8 +19,9 @@ import '../helpers/test_profiles.dart';
 const _testUrl = 'https://example.com/generate_204';
 const _pinned = 'A pinned proxy with a name far too long for one line';
 
-/// The control that starts a throughput test, which stands in the card's
-/// name row until a measurement fills the metrics column.
+/// The throughput control that used to stand in the card's name row. The
+/// redesign moved single-server measurement into the context menu, so no card
+/// carries the glyph any more; the finder stays as a regression guard.
 Finder speedAffordance() => find.byWidgetPredicate(
   (widget) => widget is GlyphIcon && widget.glyph == AppGlyphs.speed,
 );
@@ -106,18 +107,9 @@ void main() {
     final delayRect = tester.getRect(delay);
     expect(downRect.bottom, lessThanOrEqualTo(upRect.top));
     expect(upRect.bottom, lessThanOrEqualTo(delayRect.top));
-    // The corner holds the control that starts a test until there is a
-    // measurement to put there instead.
-    final affordance = speedAffordance();
-    expect(affordance, findsOneWidget);
-    final cardRect = tester.getRect(card);
-    final affordanceRect = tester.getRect(affordance);
-    expect(affordanceRect.left, greaterThan(cardRect.left));
-    expect(affordanceRect.right, lessThanOrEqualTo(cardRect.right));
-    // The control rides the name row: left of the metrics column, in the
-    // card's upper half.
-    expect(affordanceRect.right, lessThanOrEqualTo(downRect.left));
-    expect(affordanceRect.center.dy, lessThan(cardRect.center.dy));
+    // The redesign measures a single server only from the context menu, so
+    // the unmeasured card carries no speed glyph anywhere — no empty icon.
+    expect(speedAffordance(), findsNothing);
     expect(tester.getSize(card).height, getItemHeight(ProxyCardType.normal));
 
     (container.read(speedTestProvider.notifier) as _CardSpeedController)

@@ -22,6 +22,7 @@ import 'app.dart';
 import 'config.dart';
 import 'core.dart';
 import 'database.dart';
+import 'vpn_speedtest.dart';
 
 part 'generated/state.g.dart';
 part 'state/proxies.dart';

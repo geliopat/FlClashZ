@@ -1336,6 +1336,9 @@
   "forkSpeedDownloadUrl": "URL теста скачивания (GET)",
   "forkSpeedUploadUrl": "URL теста отправки (POST)",
   "forkSpeedMbps": "Мбит/с",
+  "forkSpeedKbps": "Кбит/с",
+  "forkSpeedGbps": "Гбит/с",
+  "testGroupServers": "Проверить серверы группы",
   "forkSpeedFailed": "Ошибка теста",
   "forkAdditionalCoreSettings": "Дополнительные параметры ядра",
   "forkInboundTfo": "TCP Fast Open",
@@ -1457,5 +1460,9 @@
   "forkCustomProfileBatTooLarge": "Файл превышает лимит 64 КиБ.",
   "forkCustomProfileIncomplete": "Название и команда обязательны.",
   "forkCustomProfilesHint": "Профили следуют формату .bat Flowseal: строка winws2 разбирается, переменные %BIN%, %LISTS% и game-filter раскрываются, а результат проходит те же проверки безопасности, что и встроенный каталог.",
-  "forkImportBat": "Импорт .bat"
+  "forkImportBat": "Импорт .bat",
+  "tunnelRtt": "RTT туннеля",
+  "tunnelRttDesc": "Замер задержки до speedtest-сервера через туннель вместо по-узлового замера."
+
+
 }

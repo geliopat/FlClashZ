@@ -18,6 +18,10 @@ type speedOptions struct {
 	streams, seconds int
 	maxBytes int64
 	direction string
+	// token, when present, marks the sealed-token speedtest server: the
+	// first wave must already clear its 10 MB minimum and every request
+	// carries X-API-Token.
+	token string
 }
 
 func normalizedSpeedOptions(p *ProxySpeedRequest) speedOptions {
@@ -27,7 +31,7 @@ func normalizedSpeedOptions(p *ProxySpeedRequest) speedOptions {
 	if mb == 0 { mb = 100 }
 	direction := p.Direction
 	if direction != "download" && direction != "upload" { direction = "both" }
-	return speedOptions{min(8,max(1,streams)), min(25,max(2,seconds)), int64(min(500,max(10,mb)))*1000000, direction}
+	return speedOptions{min(8,max(1,streams)), min(25,max(2,seconds)), int64(min(500,max(10,mb)))*1000000, direction, p.Token}
 }
 
 type speedSample struct {
@@ -58,7 +62,9 @@ func (r timedSpeedReader) Read(p []byte) (int,error) {
 
 // Sizes are requested, never assumed to equal transferred bytes. CacheFly
 // supports public test objects; 50 MB is a capped sample of the 100 MB file.
-func speedDownloadEndpoint(service, endpoint string, size int64) (string,int64) {
+// A sealed-token request targets the user's own server, which gates
+// /download on an explicit size query, so the wave size is appended.
+func speedDownloadEndpoint(service, endpoint string, size int64, token string) (string,int64) {
 	switch service {
 	case "cloudflare":
 		return fmt.Sprintf("https://speed.cloudflare.com/__down?bytes=%d", min(size,int64(99999999))), min(size,int64(99999999))
@@ -69,7 +75,12 @@ func speedDownloadEndpoint(service, endpoint string, size int64) (string,int64) 
 		default: return "https://cachefly.cachefly.net/100mb.test", min(size,int64(104857600))
 		}
 	default:
-		return endpoint,size
+		if token == "" {
+			return endpoint,size
+		}
+		sep := "?"
+		if strings.Contains(endpoint, "?") { sep = "&" }
+		return fmt.Sprintf("%s%ssize=%d", endpoint, sep, size), size
 	}
 }
 
@@ -84,13 +95,22 @@ func measureSpeedPhaseContext(parent context.Context, client *http.Client, servi
 	var measured int64
 	var elapsed time.Duration
 	size := int64(256000)
+	minChunk := int64(65536)
+	if options.token != "" {
+		// The sealed-token server refuses /download below its 10 MB
+		// minimum, so even the first wave must request enough, and the
+		// stream count shrinks until every request still clears it.
+		size = 10000000
+		minChunk = 10000000
+	}
 	failure := "timeout"
 	retried := false
 	// A wave has independent connections. Increase the chunk size only after
 	// successful waves. Retry a wholly failed transient wave at most once,
 	// inside the original deadline and traffic budget.
 	for remaining >= 65536 && ctx.Err() == nil {
-		streams := min(options.streams,int(remaining/65536))
+		streams := min(options.streams,int(remaining/minChunk))
+		if streams < 1 { break }
 		chunk := min(size,remaining/int64(streams))
 		if upload { chunk = min(chunk,int64(16000000)) }
 		var payload []byte
@@ -102,8 +122,8 @@ func measureSpeedPhaseContext(parent context.Context, client *http.Client, servi
 		for i := 0; i < streams; i++ {
 			go func() {
 				url,limit := endpoint,chunk
-				if !upload { url,limit = speedDownloadEndpoint(service,endpoint,chunk) }
-				wave <- runSpeedSample(ctx,client,service,url,limit,payload,upload,multipart)
+				if !upload { url,limit = speedDownloadEndpoint(service,endpoint,chunk,options.token) }
+				wave <- runSpeedSample(ctx,client,service,url,limit,payload,upload,multipart,options.token)
 			}()
 		}
 		// Reserve even unsuccessful/partial transfers against the traffic cap.
@@ -161,7 +181,7 @@ func measureSpeedPhaseContext(parent context.Context, client *http.Client, servi
 	return &rate,measured,""
 }
 
-func runSpeedSample(ctx context.Context, client *http.Client, service, endpoint string, limit int64, payload []byte, upload,multipart bool) speedSample {
+func runSpeedSample(ctx context.Context, client *http.Client, service, endpoint string, limit int64, payload []byte, upload,multipart bool, token string) speedSample {
 	s := speedSample{}
 	var mu sync.Mutex
 	fail := func(reason string) speedSample { return speedSample{err:reason} }
@@ -185,6 +205,7 @@ func runSpeedSample(ctx context.Context, client *http.Client, service, endpoint 
 	req,err:=http.NewRequestWithContext(ctx,method,endpoint,body)
 	if err!=nil { return fail("invalid-url") }
 	speedHeaders(req)
+	if token != "" { req.Header.Set("X-API-Token", token) }
 	if upload { req.ContentLength=bodyLength; req.Header.Set("Content-Type",contentType) }
 	if !upload && service=="cachefly" { req.Header.Set("Range",fmt.Sprintf("bytes=0-%d",limit-1)) }
 	resp,err:=client.Do(req)

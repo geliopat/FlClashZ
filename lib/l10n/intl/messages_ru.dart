@@ -1730,6 +1730,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "URL теста скачивания (GET)",
     ),
     "forkSpeedFailed": MessageLookupByLibrary.simpleMessage("Ошибка теста"),
+    "forkSpeedGbps": MessageLookupByLibrary.simpleMessage("Гбит/с"),
+    "forkSpeedKbps": MessageLookupByLibrary.simpleMessage("Кбит/с"),
     "forkSpeedMbps": MessageLookupByLibrary.simpleMessage("Мбит/с"),
     "forkSpeedTest": MessageLookupByLibrary.simpleMessage("Проверить скорость"),
     "forkSpeedTestAll": MessageLookupByLibrary.simpleMessage(
@@ -3021,6 +3023,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tcpConcurrent": MessageLookupByLibrary.simpleMessage(
       "Параллельные TCP-подключения",
     ),
+    "testGroupServers": MessageLookupByLibrary.simpleMessage("Проверить серверы группы"),
     "testInterval": MessageLookupByLibrary.simpleMessage(
       "Интервал тестирования",
     ),
@@ -3066,6 +3069,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "tunStartFailed": MessageLookupByLibrary.simpleMessage(
       "Не удалось запустить TUN, поэтому он выключен.",
+    ),
+    "tunnelRtt": MessageLookupByLibrary.simpleMessage("RTT туннеля"),
+    "tunnelRttDesc": MessageLookupByLibrary.simpleMessage(
+      "Замер задержки до speedtest-сервера через туннель вместо по-узлового замера.",
     ),
     "turnOff": MessageLookupByLibrary.simpleMessage("Выключить"),
     "turnOn": MessageLookupByLibrary.simpleMessage("Включить"),

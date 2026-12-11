@@ -1783,6 +1783,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "URL de téléchargement (GET)",
     ),
     "forkSpeedFailed": MessageLookupByLibrary.simpleMessage("Échec du test"),
+    "forkSpeedGbps": MessageLookupByLibrary.simpleMessage("Gbit/s"),
+    "forkSpeedKbps": MessageLookupByLibrary.simpleMessage("Kbit/s"),
     "forkSpeedMbps": MessageLookupByLibrary.simpleMessage("Mbit/s"),
     "forkSpeedTest": MessageLookupByLibrary.simpleMessage("Tester la vitesse"),
     "forkSpeedTestAll": MessageLookupByLibrary.simpleMessage(
@@ -3114,6 +3116,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "target": MessageLookupByLibrary.simpleMessage("Cible"),
     "tcpConcurrent": MessageLookupByLibrary.simpleMessage("TCP simultané"),
+    "testGroupServers": MessageLookupByLibrary.simpleMessage("Tester les membres du groupe"),
     "testInterval": MessageLookupByLibrary.simpleMessage("Intervalle de test"),
     "testUrl": MessageLookupByLibrary.simpleMessage("URL de test"),
     "testWhenUsed": MessageLookupByLibrary.simpleMessage(
@@ -3157,6 +3160,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "tunStartFailed": MessageLookupByLibrary.simpleMessage(
       "TUN n’a pas pu démarrer et a donc été désactivé.",
+    ),
+    "tunnelRtt": MessageLookupByLibrary.simpleMessage("RTT du tunnel"),
+    "tunnelRttDesc": MessageLookupByLibrary.simpleMessage(
+      "Mesure la latence jusqu'au serveur de débit via le tunnel au lieu du test par nœud.",
     ),
     "turnOff": MessageLookupByLibrary.simpleMessage("Désactiver"),
     "turnOn": MessageLookupByLibrary.simpleMessage("Activer"),

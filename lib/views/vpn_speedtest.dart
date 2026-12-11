@@ -43,8 +43,8 @@ class SpeedtestView extends ConsumerWidget {
               ),
             ],
             footer: ru
-                ? 'Порядок: проверка API → Ping → Download → Upload. Весь трафик идёт через активный VPN-туннель.'
-                : 'Order: API check → Ping → Download → Upload. All traffic goes through the active VPN tunnel.',
+                ? 'Порядок: токен сервера → проверка API → Ping → Download → Upload. Весь трафик идёт через активный VPN-туннель.'
+                : 'Order: server token -> API check -> Ping -> Download -> Upload. All traffic goes through the active VPN tunnel.',
           ),
           if (_hasResults(state))
             generateSection(
@@ -77,22 +77,6 @@ class SpeedtestView extends ConsumerWidget {
                     );
                   }
                 },
-              ),
-              ListItem.input(
-                leading: const GlyphIcon(AppGlyphs.key),
-                title: const Text('API token'),
-                subtitle: Text(
-                  ru
-                      ? 'Секретный токен из config.json на сервере (заголовок X-API-Token).'
-                      : 'The secret token from the server config.json (the X-API-Token header).',
-                ),
-                dialogTitle: 'API token',
-                value: settings.apiToken,
-                maxLength: TextInputLimits.name,
-                onChanged: (value) => settingsController.update(
-                  (current) =>
-                      current.copyWith(apiToken: value?.trim() ?? ''),
-                ),
               ),
               ListItem<int>.options(
                 leading: const GlyphIcon(AppGlyphs.download),
@@ -175,8 +159,8 @@ class SpeedtestView extends ConsumerWidget {
               ),
             ],
             footer: ru
-                ? 'Адрес и токен — из вывода установочного скрипта на сервере.'
-                : 'The address and the token come from the installer output on the server.',
+                ? 'Адрес — из вывода установочного скрипта на сервере. Токен сервер передаёт сам при каждом тесте, вводить его не нужно.'
+                : 'The address comes from the installer output on the server. The server hands over its token automatically on every test; there is nothing to type in.',
           ),
         ],
       ),
@@ -361,14 +345,14 @@ String _failureText(VpnSpeedtestState state, bool ru) {
       ru
           ? 'VPN не запущен. Включите туннель и повторите тест.'
           : 'The VPN is not running. Start the tunnel and repeat the test.',
-    VpnSpeedtestFailure.missingToken =>
+    VpnSpeedtestFailure.tokenUnavailable =>
       ru
-          ? 'Не указан API token. Вставьте токен из config.json сервера в настройках ниже.'
-          : 'No API token. Paste the token from the server config.json in the settings below.',
+          ? 'Сервер не выдал токен (/bootstrap). Обновите сервер до версии с seal_key и повторите тест.'
+          : 'The server did not hand out a token (/bootstrap). Update the server to a version with a seal_key and repeat the test.',
     VpnSpeedtestFailure.unauthorized =>
       ru
-          ? 'Сервер отклонил API token (401). Проверьте токен в настройках ниже.'
-          : 'The server rejected the API token (401). Check the token in the settings below.',
+          ? 'Сервер отклонил токен (401). Токен на сервере сменился — перезапустите инсталлятор, чтобы раздать новый запечатанный токен.'
+          : 'The server rejected the token (401). The token on the server changed — run the installer again to hand out the new sealed token.',
     VpnSpeedtestFailure.ipMismatch =>
       ru
           ? 'Трафик к серверу идёт мимо VPN: сервер видит IP $observed, а текущий выход VPN — $expected. Проверьте маршруты для этого домена.'

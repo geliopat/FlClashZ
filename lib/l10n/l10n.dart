@@ -11565,6 +11565,36 @@ class AppLocalizations {
   String get forkSpeedMbps {
     return Intl.message('Mbps', name: 'forkSpeedMbps', desc: '', args: []);
   }
+  /// `Kbps`
+  String get forkSpeedKbps {
+    return Intl.message(
+      'Kbps',
+      name: 'forkSpeedKbps',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Gbps`
+  String get forkSpeedGbps {
+    return Intl.message(
+      'Gbps',
+      name: 'forkSpeedGbps',
+      desc: '',
+      args: [],
+    );
+  }
+  /// `Test group members`
+  String get testGroupServers {
+    return Intl.message(
+      'Test group members',
+      name: 'testGroupServers',
+      desc: '',
+      args: [],
+    );
+  }
+
+
 
   /// `Test failed`
   String get forkSpeedFailed {
@@ -12730,6 +12760,26 @@ class AppLocalizations {
       args: [],
     );
   }
+  /// `Tunnel RTT`
+  String get tunnelRtt {
+    return Intl.message(
+      'Tunnel RTT',
+      name: 'tunnelRtt',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Measure the delay to the speedtest server through the tunnel instead of the per-node delay test.`
+  String get tunnelRttDesc {
+    return Intl.message(
+      'Measure the delay to the speedtest server through the tunnel instead of the per-node delay test.',
+      name: 'tunnelRttDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

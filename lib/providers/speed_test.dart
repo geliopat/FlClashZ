@@ -4,6 +4,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/providers/vpn_speedtest.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -278,9 +279,19 @@ class SpeedTestController extends Notifier<SpeedTestState> {
     state = SpeedTestState(pending: {...pending}, results: {...results}, busy: true);
     try {
       await ref.read(speedTestSettingsProvider.notifier).ready;
+      await ref.read(vpnSpeedtestSettingsProvider.notifier).ready;
       _awaitingSettings = false;
       if (!ref.mounted || generation != _generation) return;
       final settings = ref.read(speedTestSettingsProvider);
+      // One bootstrap per run: the sealed token from the user's speedtest
+      // server, handed to the Go core for every non-DIRECT target. An
+      // unreachable server or a missing seal falls back to the legacy
+      // service settings instead of failing the whole queue.
+      final speedtestServer = ref.read(vpnSpeedtestSettingsProvider).serverUrl;
+      final serverToken = targets.any((name) => name != 'DIRECT')
+          ? await _bootstrapServerToken(speedtestServer)
+          : '';
+      if (!ref.mounted || generation != _generation) return;
       for (final name in targets) {
         if (!ref.mounted || generation != _generation) break;
         state = SpeedTestState(pending: {...pending}, running: name,
@@ -293,18 +304,29 @@ class SpeedTestController extends Notifier<SpeedTestState> {
             .supportsSpeedTestCancel;
         final id = supportsCancel ? generateRandomSecret(32) : '';
         _activeRequestId = supportsCancel ? id : null;
+        final direct = name == 'DIRECT';
+        final useServer = !direct && serverToken.isNotEmpty;
         try {
           result = await ref.read(coreHandlerProvider).speedTest(
             ProxySpeedRequest(
               proxyName: name,
               requestId: id,
-              service: name == 'DIRECT' ? 'yandex' : vpnSpeedService(settings.service).name,
-              downloadUrl: settings.downloadUrl,
-              uploadUrl: settings.uploadUrl,
+              service: direct
+                  ? 'yandex'
+                  : useServer
+                      ? 'custom'
+                      : vpnSpeedService(settings.service).name,
+              downloadUrl: useServer
+                  ? speedtestEndpoint(speedtestServer, 'download').toString()
+                  : settings.downloadUrl,
+              uploadUrl: useServer
+                  ? speedtestEndpoint(speedtestServer, 'upload').toString()
+                  : settings.uploadUrl,
               streams: settings.streams,
               seconds: settings.seconds,
               maxMB: settings.maxMB,
               direction: settings.direction,
+              token: useServer ? serverToken : '',
             ),
           );
         } catch (_) {
@@ -322,6 +344,24 @@ class SpeedTestController extends Notifier<SpeedTestState> {
     } finally {
       _awaitingSettings = false;
       if (ref.mounted) state = SpeedTestState(results: state.results);
+    }
+  }
+
+  /// Opens the server's sealed /bootstrap token through the running
+  /// core's mixed port. Any failure yields an empty token, which sends
+  /// the run back to the legacy service settings.
+  Future<String> _bootstrapServerToken(String serverUrl) async {
+    final client = ref.read(vpnSpeedtestDepsProvider).createClient();
+    try {
+      return await openSpeedtestToken(
+        client,
+        serverUrl,
+        timeout: const Duration(seconds: 10),
+      );
+    } catch (_) {
+      return '';
+    } finally {
+      client.close(force: true);
     }
   }
 }

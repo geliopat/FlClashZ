@@ -34,6 +34,10 @@ type ProxySpeedRequest struct {
 	MaxMB int `json:"max-mb"`
 	Direction string `json:"direction"`
 	UploadURL string `json:"upload-url"`
+	// Token is the sealed API token opened from the speedtest server's
+	// /bootstrap answer. Only the custom service carries it; its presence
+	// also raises the first wave above the server's 10 MB minimum.
+	Token string `json:"token,omitempty"`
 }
 
 type ProxySpeedResult struct {
@@ -174,6 +178,9 @@ func handleSpeedTest(params *ProxySpeedRequest) *ProxySpeedResult {
 	}}
 	service, err := speedServiceForRoute(direct, params.Service)
 	if err != nil { return failed("unsupported") }
+	// The sealed token belongs to the user's own speedtest server only;
+	// public services never see it.
+	if service != "custom" { params.Token = "" }
 	down, up := params.DownloadURL, params.UploadURL
 	multipart := false
 	switch service {

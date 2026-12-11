@@ -139,12 +139,6 @@ class ProxyCard extends ConsumerWidget {
           label: appLocalizations.forkSpeedTest,
           onPressed: speedReady ? () => ref.read(speedTestProvider.notifier).testProxy(proxy) : null,
         ),
-      if (system.isWindows && isSpeedGroup)
-        CommonPopupMenuItem(
-          glyph: AppGlyphs.speed,
-          label: Localizations.localeOf(context).languageCode == 'ru' ? 'Проверить серверы группы' : 'Test group members',
-          onPressed: speedReady ? () => ref.read(speedTestProvider.notifier).testGroupMembers(proxy.name) : null,
-        ),
       if (system.isWindows && (isSpeedGroup || speedTestableProxy(proxy)))
         CommonPopupMenuItem(
           glyph: AppGlyphs.latency,
@@ -172,23 +166,9 @@ class ProxyCard extends ConsumerWidget {
     final measure = globalState.measure;
     final isNormal = type == ProxyCardType.normal;
     final isRow = type == ProxyCardType.row;
-    // Only the normal composition offers a speed test, and it offers it in
-    // the name row's corner until a measurement fills the card's metrics
-    // column; compact and row never grow a speed.
-    final showSpeed = isNormal &&
-        (speedTestableProxy(proxy) ||
-            ref
-                .watch(
-                  groupsProvider.select(
-                    (groups) => groups.getGroup(proxy.name) != null,
-                  ),
-                ));
-    final hasMeasuredSpeed = showSpeed &&
-        ref.watch(
-          speedTestProvider.select(
-            (state) => state.results.containsKey(proxy.name),
-          ),
-        );
+    // Only the normal composition offers a speed test, and it does so from
+    // the context menu alone: the name and description keep their full
+    // width, and no control stands where the measured speed will appear.
     final delayText = _DelayText(
       proxy: proxy,
       testUrl: testUrl,
@@ -273,18 +253,7 @@ class ProxyCard extends ConsumerWidget {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
-                                  spacing: 4,
-                                  children: [
-                                    Expanded(child: proxyNameText),
-                                    // Before the first measurement the name
-                                    // row keeps the control that starts one;
-                                    // once the metrics column carries the
-                                    // values, it steps aside.
-                                    if (showSpeed && !hasMeasuredSpeed)
-                                      _SpeedTestAction(proxy: proxy),
-                                  ],
-                                ),
+                                proxyNameText,
                                 const SizedBox(height: 8),
                                 _ProxyDesc(proxy: proxy, style: typeStyle),
                               ],
@@ -321,43 +290,6 @@ class ProxyCard extends ConsumerWidget {
           ),
         );
       },
-    );
-  }
-}
-
-/// The control that starts a throughput test for one proxy, drawn where the
-/// measured speed goes once there is one.
-class _SpeedTestAction extends ConsumerWidget {
-  const _SpeedTestAction({required this.proxy});
-
-  final Proxy proxy;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final size = globalState.measure.textHeight(AppTextStyle.caption2);
-    final pending = ref.watch(
-      speedTestProvider.select((state) => state.pending.contains(proxy.name)),
-    );
-    final running = pending &&
-        ref.watch(speedTestProvider.select((state) => state.running == proxy.name));
-    final ready =
-        !ref.watch(speedTestProvider.select((state) => state.busy)) &&
-        ref.watch(coreStatusProvider) == CoreStatus.connected;
-    return _hoverTooltip(
-      message: context.appLocalizations.forkSpeedTest,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: ready && !pending
-            ? () => ref.read(speedTestProvider.notifier).testProxy(proxy)
-            : null,
-        child: running
-            ? CommonCircleLoading(size: size)
-            : GlyphIcon(
-                AppGlyphs.speed,
-                size: size,
-                color: context.colorScheme.onSurfaceVariant.opacity38,
-              ),
-      ),
     );
   }
 }
@@ -594,9 +526,14 @@ class _ProxyMetricsColumn extends ConsumerWidget {
       leading: lineHeight,
       weight: FontWeight.w600,
     );
-    String format(double? value) => value == null
-        ? '—'
-        : '${value.toStringAsFixed(value >= 100 ? 0 : 1)} ${l.forkSpeedMbps}';
+    // Adaptive unit: below 1 Mbps the number only speaks in kilobits, and
+    // above a gigabit the megabit form just grows digits.
+    String format(double? value) => formatSpeedMbps(
+      value,
+      kbpsLabel: l.forkSpeedKbps,
+      mbpsLabel: l.forkSpeedMbps,
+      gbpsLabel: l.forkSpeedGbps,
+    );
     Widget metric(
       String arrow,
       String label,

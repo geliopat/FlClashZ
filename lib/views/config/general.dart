@@ -47,17 +47,41 @@ class TestUrlItem extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.appLocalizations;
     final url = ref.watch(appSettingProvider.select((state) => state.testUrl));
-    final choices = [...delayTestPresets.keys, 'custom'];
-    final chosen = delayTestPresets.entries
-        .where((entry) => entry.value == url).firstOrNull?.key ?? 'custom';
+    // The speedtest server sits between the popular presets and the custom
+    // URL: a ready target that always points at the user's own server.
+    final choices = [
+      ...delayTestPresets.keys,
+      speedtestServerDelayTarget,
+      'custom',
+    ];
+    final chosen = url == speedtestServerDelayTarget
+        ? speedtestServerDelayTarget
+        : delayTestPresets.entries
+                  .where((entry) => entry.value == url)
+                  .firstOrNull
+                  ?.key ??
+              'custom';
+    String label(String value) => switch (value) {
+      'custom' => l.custom,
+      speedtestServerDelayTarget => l.tunnelRtt,
+      _ => value,
+    };
     return ListItem<String>.options(
       leading: const GlyphIcon(AppGlyphs.link),
       title: Text(l.testUrl),
-      subtitle: Text(url),
+      subtitle: Text(label(url)),
       options: choices,
       value: chosen,
-      textBuilder: (value) => value == 'custom' ? l.custom : value,
+      textBuilder: label,
       onChanged: (value) {
+        if (value == speedtestServerDelayTarget) {
+          // Not a custom URL, so it bypasses the custom-URL controller and is
+          // stored as the sentinel; realTestUrl resolves it to the server.
+          ref
+              .read(appSettingProvider.notifier)
+              .update((state) => state.copyWith(testUrl: speedtestServerDelayTarget));
+          return;
+        }
         ref.read(customDelayUrlProvider.notifier).choose(value);
       },
     );
@@ -87,62 +111,6 @@ class CustomDelayUrlItem extends ConsumerWidget {
           ref.read(appSettingProvider.notifier)
               .update((state) => state.copyWith(testUrl: value.trim()));
         }
-      },
-    );
-  }
-}
-
-class SpeedTestUrlItem extends ConsumerWidget {
-  const SpeedTestUrlItem({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.appLocalizations;
-    final settings = ref.watch(speedTestSettingsProvider);
-    final action = ref.read(speedTestSettingsProvider.notifier);
-    return ListItem<SpeedTestService>.options(
-      leading: const GlyphIcon(AppGlyphs.speed),
-      title: Text(l.forkSpeedTestUrl),
-      subtitle: Text(l.forkDirectYandex),
-      options: const [SpeedTestService.cloudflare, SpeedTestService.cachefly, SpeedTestService.custom],
-      value: vpnSpeedService(settings.service),
-      textBuilder: (value) => switch (value) {
-        SpeedTestService.cloudflare => 'Cloudflare',
-        SpeedTestService.cachefly => 'CacheFly (download)',
-        SpeedTestService.yandex => 'Yandex Internetometer',
-        SpeedTestService.custom => l.custom,
-      },
-      onChanged: (value) => action.update((current) => current.copyWith(service: value)),
-    );
-  }
-}
-
-class CustomSpeedUrlItem extends ConsumerWidget {
-  const CustomSpeedUrlItem({super.key, required this.upload});
-  final bool upload;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.appLocalizations;
-    final settings = ref.watch(speedTestSettingsProvider);
-    final value = upload ? settings.uploadUrl : settings.downloadUrl;
-    final title = upload ? l.forkSpeedUploadUrl : l.forkSpeedDownloadUrl;
-    return ListItem.input(
-      leading: GlyphIcon(upload ? AppGlyphs.upload : AppGlyphs.download),
-      title: Text(title),
-      subtitle: Text(value),
-      dialogTitle: title,
-      value: value,
-      resetValue: upload ? speedTestDefaultUpload : speedTestDefaultDownload,
-      maxLength: TextInputLimits.url,
-      validator: (text) => validTestEndpoint(text?.trim() ?? '')
-          ? null : l.urlTip(title),
-      onChanged: (text) {
-        if (text == null || !validTestEndpoint(text.trim())) return;
-        final controller = ref.read(speedTestSettingsProvider.notifier);
-        controller.update((current) => upload
-            ? current.copyWith(uploadUrl: text.trim(), service: SpeedTestService.custom)
-            : current.copyWith(downloadUrl: text.trim(), service: SpeedTestService.custom));
       },
     );
   }

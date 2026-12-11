@@ -200,7 +200,19 @@ bool currentGroupDelayTesting(Ref ref) {
 @riverpod
 String realTestUrl(Ref ref, [String? testUrl]) {
   final currentTestUrl = ref.watch(appSettingProvider).testUrl;
-  return testUrl.takeFirstValid([currentTestUrl]);
+  final resolved = testUrl.takeFirstValid([currentTestUrl]);
+  if (resolved != speedtestServerDelayTarget) {
+    return resolved;
+  }
+  // The user's own speedtest server is the delay target. Its address is
+  // watched, so changing the server re-points the target instead of leaving a
+  // stale URL behind; an unset server falls back to the default probe.
+  final serverUrl = ref.watch(
+    vpnSpeedtestSettingsProvider.select((state) => state.serverUrl),
+  );
+  return serverUrl.isEmpty
+      ? defaultTestUrl
+      : speedtestEndpoint(serverUrl, 'ping').toString();
 }
 
 @riverpod

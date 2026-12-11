@@ -177,7 +177,12 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
         ? ref.watch(speedTestProvider.select((s) => s.results[group]))
         : null;
     String groupSpeed(double? rate, String error) => rate != null
-        ? '${rate.toStringAsFixed(1)} ${appLocalizations.forkSpeedMbps}'
+        ? formatSpeedMbps(
+            rate,
+            kbpsLabel: appLocalizations.forkSpeedKbps,
+            mbpsLabel: appLocalizations.forkSpeedMbps,
+            gbpsLabel: appLocalizations.forkSpeedGbps,
+          )
         : error.isNotEmpty
         ? error
         : '—';
@@ -193,14 +198,8 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
               ? () => ref.read(speedTestProvider.notifier).testGroup(group)
               : null,
         ),
-        CommonPopupMenuItem(
-          glyph: AppGlyphs.speed,
-          label: ru ? 'Проверить серверы группы' : 'Test group members',
-          onPressed: speedReady
-              ? () =>
-                    ref.read(speedTestProvider.notifier).testGroupMembers(group)
-              : null,
-        ),
+        // The members' turn-by-turn run lives on the group's own action
+        // button now, so the menu does not carry a second copy of it.
       ],
       if (system.isWindows && !widget.picker) ...[
         CommonPopupMenuItem(

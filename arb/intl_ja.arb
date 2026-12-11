@@ -1336,6 +1336,9 @@
   "forkSpeedDownloadUrl": "ダウンロード URL (GET)",
   "forkSpeedUploadUrl": "アップロード URL (POST)",
   "forkSpeedMbps": "Mbps",
+  "forkSpeedKbps": "Kbps",
+  "forkSpeedGbps": "Gbps",
+  "testGroupServers": "グループのノードをテスト",
   "forkSpeedFailed": "測定失敗",
   "forkAdditionalCoreSettings": "コア追加パラメータ",
   "forkInboundTfo": "TCP Fast Open",
@@ -1457,5 +1460,9 @@
   "forkCustomProfileBatTooLarge": "ファイルが64 KiBの制限を超えています。",
   "forkCustomProfileIncomplete": "名前とコマンドは必須です。",
   "forkCustomProfilesHint": "プロファイルはFlowsealの.bat形式に従います：winws2コマンドラインが解析され、%BIN%、%LISTS%、game-filter変数が展開され、結果は組み込みカタログと同じセキュリティチェックを通過します。",
-  "forkImportBat": ".batをインポート"
+  "forkImportBat": ".batをインポート",
+  "tunnelRtt": "トンネル RTT",
+  "tunnelRttDesc": "ノードごとの遅延テストの代わりに、トンネル経由で速度テストサーバーまでの遅延を計測します。"
+
+
 }

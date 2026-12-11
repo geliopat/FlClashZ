@@ -1771,6 +1771,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "URL de descarga (GET)",
     ),
     "forkSpeedFailed": MessageLookupByLibrary.simpleMessage("Prueba fallida"),
+    "forkSpeedGbps": MessageLookupByLibrary.simpleMessage("Gbps"),
+    "forkSpeedKbps": MessageLookupByLibrary.simpleMessage("Kbps"),
     "forkSpeedMbps": MessageLookupByLibrary.simpleMessage("Mbps"),
     "forkSpeedTest": MessageLookupByLibrary.simpleMessage(
       "Comprobar velocidad",
@@ -3112,6 +3114,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "target": MessageLookupByLibrary.simpleMessage("Destino"),
     "tcpConcurrent": MessageLookupByLibrary.simpleMessage("TCP concurrente"),
+    "testGroupServers": MessageLookupByLibrary.simpleMessage("Probar los miembros del grupo"),
     "testInterval": MessageLookupByLibrary.simpleMessage("Intervalo de prueba"),
     "testUrl": MessageLookupByLibrary.simpleMessage("URL de prueba"),
     "testWhenUsed": MessageLookupByLibrary.simpleMessage("Probar al usarse"),
@@ -3153,6 +3156,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "tunStartFailed": MessageLookupByLibrary.simpleMessage(
       "No se pudo iniciar TUN, por lo que se desactivó.",
+    ),
+    "tunnelRtt": MessageLookupByLibrary.simpleMessage("RTT del túnel"),
+    "tunnelRttDesc": MessageLookupByLibrary.simpleMessage(
+      "Mide la latencia al servidor de velocidad a través del túnel en lugar de la prueba por nodo.",
     ),
     "turnOff": MessageLookupByLibrary.simpleMessage("Desactivar"),
     "turnOn": MessageLookupByLibrary.simpleMessage("Activar"),

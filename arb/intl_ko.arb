@@ -1336,6 +1336,9 @@
   "forkSpeedDownloadUrl": "다운로드 URL (GET)",
   "forkSpeedUploadUrl": "업로드 URL (POST)",
   "forkSpeedMbps": "Mbps",
+  "forkSpeedKbps": "Kbps",
+  "forkSpeedGbps": "Gbps",
+  "testGroupServers": "그룹 노드 테스트",
   "forkSpeedFailed": "테스트 실패",
   "forkAdditionalCoreSettings": "추가 코어 매개변수",
   "forkInboundTfo": "TCP Fast Open",
@@ -1457,5 +1460,9 @@
   "forkCustomProfileBatTooLarge": "파일이 64KiB 제한을 초과합니다.",
   "forkCustomProfileIncomplete": "이름과 명령어는 필수입니다.",
   "forkCustomProfilesHint": "프로필은 Flowseal .bat 형식을 따릅니다: winws2 명령줄이 파싱되고 %BIN%, %LISTS%, game-filter 변수가 확장되며, 결과가 내장 카탈로그와 동일한 보안 검사를 통과합니다.",
-  "forkImportBat": ".bat 가져오기"
+  "forkImportBat": ".bat 가져오기",
+  "tunnelRtt": "터널 RTT",
+  "tunnelRttDesc": "노드별 지연 테스트 대신 터널을 통해 속도 테스트 서버까지의 지연을 측정합니다."
+
+
 }

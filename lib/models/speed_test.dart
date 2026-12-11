@@ -1,5 +1,8 @@
 /// The speed measurement uses a named outbound without changing the selected
 /// group. DIRECT is always resolved by the core using Yandex Internetometer.
+/// Non-DIRECT targets measure the user's own speedtest server: the Go core
+/// receives the sealed token opened from /bootstrap and sends it as
+/// X-API-Token.
 class ProxySpeedRequest {
   const ProxySpeedRequest({
     required this.proxyName,
@@ -11,6 +14,7 @@ class ProxySpeedRequest {
     this.seconds = 8,
     this.maxMB = 100,
     this.direction = 'both',
+    this.token = '',
   });
   final String proxyName;
   final String service;
@@ -19,6 +23,10 @@ class ProxySpeedRequest {
   final String uploadUrl;
   final int streams, seconds, maxMB;
   final String direction;
+
+  /// The sealed API token for the user's speedtest server; empty for
+  /// every other service, which never sees it.
+  final String token;
   Map<String, Object?> toJson() => {
     'proxy-name': proxyName,
     if (requestId.isNotEmpty) 'request-id': requestId,
@@ -29,6 +37,7 @@ class ProxySpeedRequest {
     'seconds': seconds,
     'max-mb': maxMB,
     'direction': direction,
+    if (token.isNotEmpty) 'token': token,
   };
 }
 
