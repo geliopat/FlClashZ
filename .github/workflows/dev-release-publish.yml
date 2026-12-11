@@ -13,14 +13,14 @@ concurrency:
 
 env:
   TAG: v1.7.3-dev
-  CANDIDATE_SHA: '0dc150a7f9e07e051361a3fa60b0856d4e0483ba'
-  CANDIDATE_RUN: '48806241624'
-  CANDIDATE_ARTIFACT: '16535092876'
-  CANDIDATE_DIGEST: '31ae21e4b6312d438033322b1bea48462f9641e70e74126064e24c61d04b909a'
-  PREFLIGHT_RUN: '48809192693'
-  PREFLIGHT_SHA: '0d401421c26172f66016718cb377772d38d3ec7f'
-  MANIFEST_ARTIFACT: '16536275905'
-  MANIFEST_DIGEST: '6c5b913d4c22cf36b69a04c59db4d520305276ed62ba89b9b449affa4a2a2235'
+  CANDIDATE_SHA: 'ec90f65c98bd9db0e3cfb23afd9ff9a25096fefa'
+  CANDIDATE_RUN: '48851043539'
+  CANDIDATE_ARTIFACT: '16558688106'
+  CANDIDATE_DIGEST: '56db82e8b260b70acdcca688bdc0a05c6f934af8eb681ddd059bedd17e1349b6'
+  PREFLIGHT_RUN: '48853732497'
+  PREFLIGHT_SHA: '10d51ae0cc681d7abbf01437114f5aa23e8d1860'
+  MANIFEST_ARTIFACT: '16558663769'
+  MANIFEST_DIGEST: '22fea3e68849a7c5a1032dfcc0da19d927877e538f0e42192d19ec86ff539cf1'
   CORE_SHA: '96b984f7834867c6cfd1787ad500cc66b8b08462eab5fc736a3cb16f0b99f18c'
   UPDATE_PIN: '+TapdmU2HmgjH7pUORc89ZJXUlhFQGHwuXEYIhg5wjk='
 
@@ -158,30 +158,28 @@ jobs:
             test "$code" = 404 || { echo "::error::Refusing publication: $endpoint returned $code"; exit 1; }
           done
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
-          ## FlClashZ 1.7.2-dev — предварительная версия
+          ## FlClashZ 1.7.3-dev — предварительная версия
 
           Сборка для ручной проверки Windows. Не является Stable-релизом.
 
-          - Карточки подписок показывают квоту, срок и управление прямо на карточке: расход трафика (использовано/всего) с полосой прогресса, компактный остаток срока (сегодня / N дней / истекла) с полной фразой в подсказке и красным после истечения, индикатор автообновления, кнопки обновления и редактора — всё читается без контекстного меню; карточка резервирует все три строки, а фиксированный контент уступает место на переходных кадрах ресайза вместо переполнения.
-          - Скорость читается в байтах (КБ/с, МБ/с, ГБ/с) на карточке, в меню группы и на странице speedtest; измерения внутри протокола остаются в Мбит/с.
-          - Переключение подписки при живом VPN: отказ, требующий нового процесса ядра (например, смена области геоданных), теперь автоматически перезапускает ядро вместо тоста.
-          - Все иконки-цели одного размера: провайдерская графика вписывается в квадрат темы и не растягивает строку.
-          - Ряд действий заголовка группы собран с равным зазором 6 px.
-          - Вся клиентская тестовая база зелена целиком: 5882 пройдено, 17 пропущено, 0 падений.
+          - Строки серверов на всей ширине: имя и описание читаются до правого края карточки (снят кап 45% на метрико-колонку), резерв между именем/описанием и скоростью/пингом — 12 пикселей, как двойной зазор кнопок шапки группы.
+          - До speedtest правая колонка показывает только пинг; строки скорости (даунлоад, аплоад, пинг в байтах) появляются после измерения — никаких тире и иконок скорости на нетестированной карточке.
+          - Модальное меню виджета прокси — одна колонка карточек групп на любой ширине окна, как на эталонном скрине; на карточках модалки — та же трёхстрочная скорость в байтах с той же шириной имён и резервом 12 px.
+          - Иконки групп прокси — квадрат 24 px везде (страница «Серверы», дашборд, модалка); флаги серверов не тронуты.
+          - Вся клиентская тестовая база зелена целиком: 5884 пройдено, 17 пропущено, 0 падений.
           - Манифест обновления подписан Ed25519; SHA-256 файлов проверены.
           - EXE не имеют подписи Authenticode, как в существующем Stable.
           - Ручная проверка на Windows ещё необходима.
 
-          What this build carries in addition to the previous Dev build (1.7.1-dev):
-          - The profile cards carry their quota, expiry and controls in plain sight: the used-over-total traffic with a progress bar, a compact expiry (today / N days / expired) with the full sentence as its tooltip and red once the plan has ended, the auto-update indicator chip, the sync button and the editor button on the card itself instead of behind the context menu; every card reserves all three rows and the fixed content stands down on the squeeze of a window resize instead of overflowing.
-          - Speed reads in bytes (KB/s, MB/s, GB/s) on the card, the group menu and the speedtest page, while the measurement pipeline keeps megabits.
-          - A profile switch refusal that names a fresh core process (a changed geodata scope, for instance) restarts the core automatically instead of toasting.
-          - Every target icon settles into one themed square, so provider art letterboxes instead of stretching the row.
-          - The group header action row carries one even six pixel spacing.
-          - The whole client test suite is green: 5882 passed, 17 skipped, 0 failed.
+          What this build carries in addition to the previous Dev build (1.7.2-dev):
+          - The server rows read at their full width: the name and description run up to the card's right edge (the forty-five percent cap on the metrics column is gone), with the twelve pixel reserve the group header buttons carry between them and the speed/ping column.
+          - Before a speed test the column carries the delay alone; the download, upload and delay rows in bytes appear only once a measurement exists — no dashes and no speed glyph stand on an untested card.
+          - The proxy widget's picker sheet becomes a single column of group cards however wide the window is, the way the owner's screenshot shows it, with the same three row byte-speed column on its cards.
+          - Every proxy group target icon settles into the twenty-four pixel square across the page, the dashboard and the sheet; the server's own flag keeps the size its row sets.
+          - The whole client test suite is green: 5884 passed, 17 skipped, 0 failed.
 
-          Candidate: 0dc150a7f9e07e051361a3fa60b0856d4e0483ba
-          CI: 48806241624; manifest preflight: 48809192693 (manifest job green, the Authenticode refusal is kept as the standing unsigned-PE policy).
+          Candidate: ec90f65c98bd9db0e3cfb23afd9ff9a25096fefa
+          CI: 48851043539; manifest preflight: 48853732497 (manifest job green, the Authenticode refusal is kept as the standing unsigned-PE policy).
           NOTES
           # Direct API calls instead of `gh release create`: that command lists every
           # release first, and listing is exactly the call the five v1.3.1-dev attempts
