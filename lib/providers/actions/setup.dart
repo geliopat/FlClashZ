@@ -2,6 +2,27 @@ part of '../action.dart';
 
 enum _SetupTaskResult { completed, handoffToCoreRestart, handoffToGeoRestart, failed }
 
+// The Core owns one immutable profile geodata scope per process. When a
+// switch changes that scope it refuses the apply and names the remedy:
+// relaunch the process. The current adapter refuses with a coded MethodError;
+// an older or wrapped Core delivers the same sentence as a plain message.
+// Both forms mean the same thing, so the setup handoff recognizes both.
+final _geoRestartPhrase = RegExp(
+  'restart the core process|a new core process is required',
+  caseSensitive: false,
+);
+
+/// A coded Core refusal that only a fresh process can answer.
+@visibleForTesting
+bool isGeoRestartRejection(Object error) =>
+    error is CoreMethodException &&
+    (error.code == 'geo_scope_restart_required' ||
+        _geoRestartPhrase.hasMatch(error.message));
+
+/// The same refusal after the code was lost on the way out of the Core.
+@visibleForTesting
+bool isGeoRestartMessage(String message) => _geoRestartPhrase.hasMatch(message);
+
 typedef _SetupInputs = (
   SetupState,
   PatchClashConfig,
@@ -1345,8 +1366,12 @@ class SetupAction extends _$SetupAction {
                 preloadInvoke: system.isWindows ? null : preloadInvoke,
               );
             } on CoreMethodException catch (error) {
-              if (scopedGeo && error.code == 'geo_scope_restart_required' && currentCore()) {
+              if (isGeoRestartRejection(error) && currentCore()) {
                 // The old process refused the setup before native parsing.
+                // A changed geodata scope can never be patched into a
+                // running process, so hand off to the restart worker
+                // whatever the capability gate reports: the refusal itself
+                // proves the process must relaunch.
                 globalState.lastConfigCounts = previousCounts;
                 _appliedHostCandidates = previousHosts;
                 geoRestartRequired = true;
@@ -1358,6 +1383,15 @@ class SetupAction extends _$SetupAction {
             }
             checkCurrentCore();
             if (message.isNotEmpty) {
+              if (isGeoRestartMessage(message)) {
+                // An older or wrapped Core delivered the refusal as a plain
+                // message. Keep the last acknowledged display metadata and
+                // hand the retry to the restart worker instead of toasting.
+                globalState.lastConfigCounts = previousCounts;
+                _appliedHostCandidates = previousHosts;
+                geoRestartRequired = true;
+                return;
+              }
               if (system.isWindows) {
                 // An explicit rejection (unlike a lost IPC response) proves
                 // the old config remains in the same native process.

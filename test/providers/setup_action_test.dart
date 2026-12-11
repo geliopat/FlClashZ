@@ -120,6 +120,17 @@ class _IdleZapret extends ZapretController {
   Future<bool> stopAlongsideMihomo() async => false;
 }
 
+/// Records the geo-scope restart handoff without launching a real Core.
+class _GeoRestartRecordingCoreAction extends CoreAction {
+  int geoRestarts = 0;
+
+  @override
+  Future<bool> restartForGeoScope() async {
+    geoRestarts++;
+    return true;
+  }
+}
+
 class TestCommonAction extends CommonAction {
   int trafficUpdates = 0;
 
@@ -1904,6 +1915,129 @@ void main() {
         expect(scoped.read(currentProfileProvider)?.selectedMap, {
           'Proxy': 'HK-00',
         });
+      });
+    });
+
+    group('a geodata scope refusal hands off to a core restart', () {
+      Future<(ProviderContainer, _GeoRestartRecordingCoreAction)> refuse(
+        Future<String> Function() answer,
+      ) async {
+        final profile = Profile.normal(label: 'p');
+        final core = _MockCoreHandlerInterface();
+        when(() => core.setupConfig(any())).thenAnswer((_) => answer());
+        final scoped = ProviderContainer(
+          overrides: [
+            trafficHistoryProvider.overrideWith((ref) => TrafficHistory(persist: false)),
+            zapretControllerProvider.overrideWith(_IdleZapret.new),
+            profilesProvider.overrideWith(() => TestProfiles([profile])),
+            currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
+            setupStateProvider.overrideWith((_, _) => nullProfileSetupState),
+            coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+            patchClashConfigProvider.overrideWithBuild((_, _) => _tunOff),
+            // The capability gate reports no scoped geo support, and the
+            // handoff must still honour the refusal it receives.
+            coreActionProvider.overrideWith(_GeoRestartRecordingCoreAction.new),
+            setupActionProvider.overrideWith(SetupAction.new),
+          ],
+        );
+        addTearDown(scoped.dispose);
+        final geoAction =
+            scoped.read(coreActionProvider.notifier)
+                as _GeoRestartRecordingCoreAction;
+        return (scoped, geoAction);
+      }
+
+      test('the coded refusal restarts the core instead of failing', () async {
+        final (scoped, geoAction) = await refuse(() async {
+          throw const CoreMethodException(
+            code: 'geo_scope_restart_required',
+            message: 'Profile geodata scope changed; restart the core process',
+          );
+        });
+
+        final applied = await scoped
+            .read(setupActionProvider.notifier)
+            .applyProfile(force: true);
+
+        expect(applied, isTrue);
+        expect(geoAction.geoRestarts, 1);
+      });
+
+      test('the same refusal as a plain message also restarts', () async {
+        final (scoped, geoAction) = await refuse(
+          () async => 'Profile geodata scope changed; restart the core process',
+        );
+
+        final applied = await scoped
+            .read(setupActionProvider.notifier)
+            .applyProfile(force: true);
+
+        expect(applied, isTrue);
+        expect(geoAction.geoRestarts, 1);
+      });
+
+      test('a wrapped refusal naming a new core process also restarts', () async {
+        final (scoped, geoAction) = await refuse(
+          () async =>
+              'geodata profile or source changed; a new core process is required',
+        );
+
+        final applied = await scoped
+            .read(setupActionProvider.notifier)
+            .applyProfile(force: true);
+
+        expect(applied, isTrue);
+        expect(geoAction.geoRestarts, 1);
+      });
+
+      test('an unrelated rejection still fails the apply', () async {
+        final (scoped, geoAction) =
+            await refuse(() async => 'proxy definition is invalid');
+
+        final applied = await scoped
+            .read(setupActionProvider.notifier)
+            .applyProfile(force: true);
+
+        expect(applied, isFalse);
+        expect(geoAction.geoRestarts, 0);
+      });
+
+      test('the matchers read both refusal forms and nothing else', () {
+        expect(
+          isGeoRestartRejection(const CoreMethodException(
+            code: 'geo_scope_restart_required',
+            message: 'Profile geodata scope changed; restart the core process',
+          )),
+          isTrue,
+        );
+        expect(
+          isGeoRestartRejection(const CoreMethodException(
+            code: 'core_error',
+            message:
+                'geodata profile or source changed; a new core process is required',
+          )),
+          isTrue,
+        );
+        expect(
+          isGeoRestartRejection(
+            const CoreMethodException(code: 'core_error', message: 'boom'),
+          ),
+          isFalse,
+        );
+        expect(isGeoRestartRejection(const MessageException('boom')), isFalse);
+        expect(
+          isGeoRestartMessage(
+            'Profile geodata scope changed; Restart the Core Process',
+          ),
+          isTrue,
+        );
+        expect(
+          isGeoRestartMessage(
+            'geodata profile or source changed; a new core process is required',
+          ),
+          isTrue,
+        );
+        expect(isGeoRestartMessage('invalid proxy field'), isFalse);
       });
     });
 
