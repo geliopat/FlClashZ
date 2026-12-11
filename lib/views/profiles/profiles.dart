@@ -21,11 +21,29 @@ import 'preview.dart';
 
 const _infoGap = 4.0;
 
+// Every card reserves the quota bar and the gaps around it, with or without
+// a quota, so the grid keeps even rows. The compact action button is the
+// tallest thing in the control row and sets its height.
+const _quotaBarGap = 4.0;
+const _quotaBarHeight = 4.0;
+final _cardControlsHeight = TonalButtonSize.compact.button;
+
+// A window resize lays the title out for one or two frames at a few pixels
+// wide before the grid settles. The adaptive text rows survive that, but the
+// fixed-size expiry read-out and the action buttons cannot shrink, so they
+// stand down until the slot can actually hold them instead of overflowing.
+const _expiryMinRowWidth = 96.0;
+const _controlsMinWidth = 128.0;
+
 double get _profileItemHeight {
   final measure = globalState.measure;
   return measure.textHeight(AppTextStyle.headline) +
       _infoGap +
       measure.textHeight(AppTextStyle.footnote) +
+      _quotaBarGap +
+      _quotaBarHeight +
+      _infoGap +
+      _cardControlsHeight +
       2 * listRowVerticalPadding;
 }
 
@@ -366,20 +384,6 @@ class ProfileItem extends ConsumerWidget {
   SubscriptionInfo? get _subscriptionInfo =>
       profile.type == ProfileType.url ? profile.subscriptionInfo : null;
 
-  String _subtitle(BuildContext context) {
-    final info = _subscriptionInfo;
-    if (info != null && info.usage != null) {
-      final used = info.upload + info.download;
-      return '${used.quota.show} / ${info.total.quota.show}';
-    }
-    final appLocalizations = context.appLocalizations;
-    return switch (profile.type) {
-      ProfileType.url => appLocalizations.profileTypeSubscription,
-      ProfileType.file => appLocalizations.profileTypeFile,
-      ProfileType.custom => appLocalizations.profileTypeCustom,
-    };
-  }
-
   Widget _buildTrailing(BuildContext context, {required bool isUpdating}) {
     return AnimatedSwitcher(
       duration: context.motionDuration(commonDuration),
@@ -578,8 +582,10 @@ class ProfileItem extends ConsumerWidget {
           ),
           title: _ProfileCardTitle(
             profile: profile,
-            expire: subscriptionInfo?.expireDate,
-            subtitle: _subtitle(context),
+            subscriptionInfo: subscriptionInfo,
+            isUpdating: isUpdating,
+            onSync: () => updateProfile(ref),
+            onEdit: () => _handleEdit(context),
           ),
         ),
       ),
@@ -587,36 +593,215 @@ class ProfileItem extends ConsumerWidget {
   }
 }
 
-class _ProfileCardTitle extends StatelessWidget {
+/// The three rows of the card: the name with its expiry chip, the quota
+/// read-out with its bar, and the control row. Every card keeps all three
+/// rows even when one of them has nothing to say, so the grid stays even.
+class _ProfileCardTitle extends ConsumerWidget {
   const _ProfileCardTitle({
     required this.profile,
-    required this.expire,
-    required this.subtitle,
+    required this.subscriptionInfo,
+    required this.isUpdating,
+    required this.onSync,
+    required this.onEdit,
   });
 
   final Profile profile;
-  final DateTime? expire;
-  final String subtitle;
+  final SubscriptionInfo? subscriptionInfo;
+  final bool isUpdating;
+  final VoidCallback onSync;
+  final VoidCallback onEdit;
+
+  /// The compact expiry read-out for the quota row, plus the full sentence
+  /// its tooltip carries. Null when the subscription never announced one.
+  (String, String)? _expiryReadout(BuildContext context) {
+    final expire = subscriptionInfo?.expireDate;
+    if (expire == null) return null;
+    final appLocalizations = context.appLocalizations;
+    final left = expire.difference(DateTime.now());
+    if (left.isNegative) {
+      return (appLocalizations.expiredShort, appLocalizations.subscriptionExpired);
+    }
+    if (left.inDays == 0) {
+      return (
+        appLocalizations.expiresTodayShort,
+        appLocalizations.subscriptionExpiresToday,
+      );
+    }
+    return (
+      '${left.inDays} ${appLocalizations.daysShort}',
+      appLocalizations.subscriptionExpiresInDays(left.inDays),
+    );
+  }
+
+  /// The auto-update interval in the app's days/hours/minutes ladder.
+  static String intervalLabel(BuildContext context, Duration duration) {
+    final appLocalizations = context.appLocalizations;
+    if (duration.inDays >= 1) return '${duration.inDays} ${appLocalizations.daysShort}';
+    if (duration.inHours >= 1) {
+      return '${duration.inHours} ${appLocalizations.hoursShort}';
+    }
+    return '${duration.inMinutes} ${appLocalizations.minutesShort}';
+  }
+
+  Widget _buildQuotaRow(BuildContext context) {
+    final info = subscriptionInfo;
+    final usage = info?.usage;
+    if (info == null || usage == null) {
+      // Without a quota the row keeps the type label the card carried.
+      final appLocalizations = context.appLocalizations;
+      return Text(
+        switch (profile.type) {
+          ProfileType.url => appLocalizations.profileTypeSubscription,
+          ProfileType.file => appLocalizations.profileTypeFile,
+          ProfileType.custom => appLocalizations.profileTypeCustom,
+        },
+        style: AppTextStyle.footnote.of(context).toLighter,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
+    final used = info.upload + info.download;
+    final readout = _expiryReadout(context);
+    final expired = subscriptionInfo?.expireDate?.isBeforeNow ?? false;
+    final metaStyle = AppTextStyle.footnote.of(context).toLighter;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        LayoutBuilder(
+          builder: (context, constraints) => Row(
+            spacing: 8,
+            children: [
+              Expanded(
+                child: Text(
+                  '${used.quota.show} / ${info.total.quota.show}',
+                  style: metaStyle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              // The read-out keeps the right edge until the squeeze of a
+              // resize leaves no room for it beside the traffic.
+              if (readout != null &&
+                  constraints.maxWidth >= _expiryMinRowWidth)
+                Tooltip(
+                  message: readout.$2,
+                  child: Text(
+                    readout.$1,
+                    // The compact read-out carries the expiry signal; the
+                    // title chip already shows the date, so only this side
+                    // turns red once the plan is past its end.
+                    style: expired
+                        ? metaStyle.copyWith(color: context.colorScheme.error)
+                        : metaStyle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: _quotaBarGap),
+        SizedBox(
+          height: _quotaBarHeight,
+          width: double.infinity,
+          child: LinearProgressIndicator(
+            minHeight: _quotaBarHeight,
+            value: usage,
+            backgroundColor: context.colorScheme.primary.opacity15,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildControlsRow(BuildContext context, WidgetRef ref) {
+    final appLocalizations = context.appLocalizations;
+    final isUrl = profile.type == ProfileType.url;
+    final simple = ref.watch(simpleModeProvider);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // The fixed-size buttons have no room to shrink, so on the squeeze
+        // of a window resize the row stands down instead of overflowing; the
+        // grid reserves its height regardless.
+        if (constraints.maxWidth < _controlsMinWidth) {
+          return const SizedBox.shrink();
+        }
+        return TonalButtonTheme(
+          size: TonalButtonSize.compact,
+          child: Row(
+            spacing: 6,
+            children: [
+              if (isUrl) ...[
+                Flexible(
+                  child: Tooltip(
+                    message: appLocalizations.autoUpdateInterval,
+                    child: _AutoUpdateChip(profile: profile),
+                  ),
+                ),
+                IconButton(
+                  tooltip: appLocalizations.sync,
+                  onPressed: isUpdating ? null : onSync,
+                  icon: isUpdating
+                      ? CommonCircleLoading(size: TonalButtonSize.compact.icon)
+                      : const GlyphIcon(AppGlyphs.sync),
+                ),
+              ],
+              // The editor is an advanced action; simple mode keeps the menu
+              // as the only door into it, like the rest of the card menu.
+              if (!simple)
+                IconButton(
+                  tooltip: appLocalizations.edit,
+                  onPressed: onEdit,
+                  icon: const GlyphIcon(AppGlyphs.edit),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ChipTitle(
           title: profile.realLabel,
-          expire: expire,
+          expire: subscriptionInfo?.expireDate,
           style: AppTextStyle.headline.of(context),
         ),
         const SizedBox(height: _infoGap),
-        Text(
-          subtitle,
-          style: AppTextStyle.footnote.of(context).toLighter,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+        _buildQuotaRow(context),
+        const SizedBox(height: _infoGap),
+        _buildControlsRow(context, ref),
       ],
+    );
+  }
+}
+
+/// Indicator only, as the owner asked: it reads the auto-update state, and
+/// switching it stays in the editor and the context menu.
+class _AutoUpdateChip extends StatelessWidget {
+  const _AutoUpdateChip({required this.profile});
+
+  final Profile profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final appLocalizations = context.appLocalizations;
+    final colorScheme = context.colorScheme;
+    final on = profile.autoUpdate;
+    return TonalChip(
+      label: on
+          ? '${appLocalizations.autoUpdate} · ${_ProfileCardTitle.intervalLabel(context, profile.autoUpdateDuration)}'
+          : appLocalizations.autoUpdate,
+      color: on
+          ? colorScheme.primary.opacity15
+          : context.raisedSurfaceLevel.colorOf(colorScheme),
+      foregroundColor: on ? colorScheme.primary : colorScheme.onSurfaceVariant,
     );
   }
 }

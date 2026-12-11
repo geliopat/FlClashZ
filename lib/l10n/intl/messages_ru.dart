@@ -636,6 +636,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "daysAgo": m19,
     "daysAgoShort": m20,
+    "daysShort": MessageLookupByLibrary.simpleMessage("дн."),
     "defaultSelected": MessageLookupByLibrary.simpleMessage(
       "Выбор по умолчанию",
     ),
@@ -884,6 +885,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "exitNodes": MessageLookupByLibrary.simpleMessage("Выходные узлы"),
     "expectedStatus": MessageLookupByLibrary.simpleMessage("Ожидаемый статус"),
     "expireTime": MessageLookupByLibrary.simpleMessage("Срок действия"),
+    "expiredShort": MessageLookupByLibrary.simpleMessage("истекла"),
+    "expiresTodayShort": MessageLookupByLibrary.simpleMessage("сегодня"),
     "exportFile": MessageLookupByLibrary.simpleMessage("Экспорт файла"),
     "exportLogs": MessageLookupByLibrary.simpleMessage("Экспорт логов"),
     "exportSuccess": MessageLookupByLibrary.simpleMessage("Экспорт выполнен"),
@@ -1992,6 +1995,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "hours": MessageLookupByLibrary.simpleMessage("ч"),
     "hoursAgo": m39,
     "hoursAgoShort": m40,
+    "hoursShort": MessageLookupByLibrary.simpleMessage("ч"),
     "hue": MessageLookupByLibrary.simpleMessage("Оттенок"),
     "icon": MessageLookupByLibrary.simpleMessage("Значок"),
     "iconSets": MessageLookupByLibrary.simpleMessage("Наборы значков"),
@@ -2280,6 +2284,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "minutes": MessageLookupByLibrary.simpleMessage("мин"),
     "minutesAgo": m51,
     "minutesAgoShort": m52,
+    "minutesShort": MessageLookupByLibrary.simpleMessage("мин"),
     "mixedPort": MessageLookupByLibrary.simpleMessage("Смешанный порт"),
     "mode": MessageLookupByLibrary.simpleMessage("Режим"),
     "monochromeIcon": MessageLookupByLibrary.simpleMessage(

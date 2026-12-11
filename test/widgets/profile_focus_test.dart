@@ -3,6 +3,7 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/profiles/profiles.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../helpers/context_menu.dart';
+import '../helpers/glyph_finders.dart';
 import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
 
@@ -37,6 +39,18 @@ class _RecordingProfilesAction extends ProfilesAction {
 
   @override
   Future<void> deleteProfile(int id) async => deleted.add(id);
+}
+
+class _CountingProfilesAction extends ProfilesAction {
+  final synced = <int>[];
+
+  @override
+  Future<void> updateProfile(
+    Profile profile, {
+    bool showLoading = false,
+  }) async {
+    synced.add(profile.id);
+  }
 }
 
 Future<ProviderContainer> pumpProfiles(
@@ -142,15 +156,14 @@ void main() {
     }
   });
 
-  testWidgets('a card shows its traffic under the title and its update time '
-      'at the end, without an edit button', (tester) async {
+  testWidgets('a card shows its quota under the title and its update time '
+      'at the end', (tester) async {
     final file = Profile.normal(label: 'file');
     final url = urlProfile('url').copyWith(
       lastUpdateDate: DateTime.now().subtract(const Duration(minutes: 5)),
     );
     final container = await pumpProfiles(tester, profiles: [url, file]);
 
-    expect(find.byTooltip(currentAppLocalizations.edit), findsNothing);
     expect(find.text('3KB / 4KB'), findsOneWidget);
     expect(find.text('5m ago'), findsOneWidget);
 
@@ -159,6 +172,8 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.text('5m ago'), findsNothing);
+    // Both the update-time text and the card's sync button spin while the
+    // subscription refreshes.
     expect(
       find.descendant(
         of: find.ancestor(
@@ -167,7 +182,7 @@ void main() {
         ),
         matching: find.byType(CommonCircleLoading),
       ),
-      findsOneWidget,
+      findsNWidgets(2),
     );
   });
 
@@ -314,6 +329,130 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(action.deleted, [home.id]);
+  });
+
+  group('the card carries its quota and its controls', () {
+    testWidgets('a subscription card shows the quota bar, the used over '
+        'total read-out and the expiry it has left', (tester) async {
+      await pumpProfiles(tester, profiles: [urlProfile('sub')]);
+
+      final card = find.byType(ProfileItem);
+      expect(
+        find.descendant(of: card, matching: find.text('3KB / 4KB')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.byType(LinearProgressIndicator),
+        ),
+        findsOneWidget,
+      );
+      // The fixture's expiry is long past, so the card says so in short.
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.text(currentAppLocalizations.expiredShort),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a file card keeps its type label and hides the quota bar', (
+      tester,
+    ) async {
+      await pumpProfiles(tester, profiles: [Profile.normal(label: 'file 1')]);
+
+      final card = find.byType(ProfileItem);
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.text(currentAppLocalizations.profileTypeFile),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.byType(LinearProgressIndicator),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('the auto-update chip reads the state and the interval', (
+      tester,
+    ) async {
+      final l = currentAppLocalizations;
+      await pumpProfiles(tester, profiles: [urlProfile('sub')]);
+
+      final card = find.byType(ProfileItem);
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.text('${l.autoUpdate} · 1 ${l.daysShort}'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the card\'s sync button refreshes the subscription', (
+      tester,
+    ) async {
+      final action = _CountingProfilesAction();
+      final sub = urlProfile('sub');
+      await pumpProfiles(
+        tester,
+        profiles: [sub],
+        overrides: [profilesActionProvider.overrideWith(() => action)],
+      );
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ProfileItem),
+          matching: find.byGlyph(AppGlyphs.sync),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(action.synced, [sub.id]);
+    });
+
+    testWidgets('simple mode keeps the sync button and hides the editor', (
+      tester,
+    ) async {
+      await pumpProfiles(
+        tester,
+        profiles: [urlProfile('sub')],
+        overrides: [simpleModeProvider.overrideWithValue(true)],
+      );
+
+      final card = find.byType(ProfileItem);
+      expect(
+        find.descendant(of: card, matching: find.byGlyph(AppGlyphs.sync)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.byGlyph(AppGlyphs.edit)),
+        findsNothing,
+      );
+    });
+
+    testWidgets('cards keep one row height with and without a quota', (
+      tester,
+    ) async {
+      await pumpProfiles(tester, profiles: [
+        urlProfile('sub'),
+        Profile.normal(label: 'file 1'),
+        Profile.custom(label: 'mine'),
+      ]);
+
+      final heights = {
+        for (var i = 0; i < 3; i++)
+          tester.getSize(find.byType(ProfileItem).at(i)).height,
+      };
+      expect(heights.length, 1);
+    });
   });
 
   group('the selected profile is revealed', () {

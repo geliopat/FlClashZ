@@ -655,6 +655,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "daysAgo": m19,
     "daysAgoShort": m20,
+    "daysShort": MessageLookupByLibrary.simpleMessage("d"),
     "defaultSelected": MessageLookupByLibrary.simpleMessage(
       "Selección predeterminada",
     ),
@@ -913,6 +914,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "exitNodes": MessageLookupByLibrary.simpleMessage("Nodos de salida"),
     "expectedStatus": MessageLookupByLibrary.simpleMessage("Estado esperado"),
     "expireTime": MessageLookupByLibrary.simpleMessage("Fecha de vencimiento"),
+    "expiredShort": MessageLookupByLibrary.simpleMessage("caducada"),
+    "expiresTodayShort": MessageLookupByLibrary.simpleMessage("hoy"),
     "exportFile": MessageLookupByLibrary.simpleMessage("Exportar archivo"),
     "exportLogs": MessageLookupByLibrary.simpleMessage("Exportar registros"),
     "exportSuccess": MessageLookupByLibrary.simpleMessage(
@@ -2047,6 +2050,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "hours": MessageLookupByLibrary.simpleMessage("horas"),
     "hoursAgo": m39,
     "hoursAgoShort": m40,
+    "hoursShort": MessageLookupByLibrary.simpleMessage("h"),
     "hue": MessageLookupByLibrary.simpleMessage("Tono"),
     "icon": MessageLookupByLibrary.simpleMessage("Icono"),
     "iconSets": MessageLookupByLibrary.simpleMessage("Conjuntos de iconos"),
@@ -2341,6 +2345,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "minutes": MessageLookupByLibrary.simpleMessage("minutos"),
     "minutesAgo": m51,
     "minutesAgoShort": m52,
+    "minutesShort": MessageLookupByLibrary.simpleMessage("min"),
     "mixedPort": MessageLookupByLibrary.simpleMessage("Puerto mixto"),
     "mode": MessageLookupByLibrary.simpleMessage("Modo"),
     "monochromeIcon": MessageLookupByLibrary.simpleMessage("Icono monocromo"),

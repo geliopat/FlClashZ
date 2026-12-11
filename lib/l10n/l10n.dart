@@ -7737,6 +7737,56 @@ class AppLocalizations {
       args: [],
     );
   }
+  /// `today`
+  String get expiresTodayShort {
+    return Intl.message(
+      'today',
+      name: 'expiresTodayShort',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `expired`
+  String get expiredShort {
+    return Intl.message(
+      'expired',
+      name: 'expiredShort',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `d`
+  String get daysShort {
+    return Intl.message(
+      'd',
+      name: 'daysShort',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `h`
+  String get hoursShort {
+    return Intl.message(
+      'h',
+      name: 'hoursShort',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `m`
+  String get minutesShort {
+    return Intl.message(
+      'm',
+      name: 'minutesShort',
+      desc: '',
+      args: [],
+    );
+  }
+
 
   /// `Renew`
   String get renew {

@@ -657,6 +657,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "daysAgo": m19,
     "daysAgoShort": m20,
+    "daysShort": MessageLookupByLibrary.simpleMessage("j"),
     "defaultSelected": MessageLookupByLibrary.simpleMessage(
       "Sélection par défaut",
     ),
@@ -915,6 +916,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "exitNodes": MessageLookupByLibrary.simpleMessage("Nœuds de sortie"),
     "expectedStatus": MessageLookupByLibrary.simpleMessage("Statut attendu"),
     "expireTime": MessageLookupByLibrary.simpleMessage("Date d’expiration"),
+    "expiredShort": MessageLookupByLibrary.simpleMessage("expirée"),
+    "expiresTodayShort": MessageLookupByLibrary.simpleMessage("aujourd'hui"),
     "exportFile": MessageLookupByLibrary.simpleMessage("Exporter le fichier"),
     "exportLogs": MessageLookupByLibrary.simpleMessage("Exporter les journaux"),
     "exportSuccess": MessageLookupByLibrary.simpleMessage(
@@ -2051,6 +2054,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "hours": MessageLookupByLibrary.simpleMessage("heures"),
     "hoursAgo": m39,
     "hoursAgoShort": m40,
+    "hoursShort": MessageLookupByLibrary.simpleMessage("h"),
     "hue": MessageLookupByLibrary.simpleMessage("Teinte"),
     "icon": MessageLookupByLibrary.simpleMessage("Icône"),
     "iconSets": MessageLookupByLibrary.simpleMessage("Jeux d’icônes"),
@@ -2341,6 +2345,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "minutes": MessageLookupByLibrary.simpleMessage("minutes"),
     "minutesAgo": m51,
     "minutesAgoShort": m52,
+    "minutesShort": MessageLookupByLibrary.simpleMessage("min"),
     "mixedPort": MessageLookupByLibrary.simpleMessage("Port mixte"),
     "mode": MessageLookupByLibrary.simpleMessage("Mode"),
     "monochromeIcon": MessageLookupByLibrary.simpleMessage("Icône monochrome"),
