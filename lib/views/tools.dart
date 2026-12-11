@@ -24,6 +24,7 @@ import 'diagnostics.dart';
 import 'resources.dart';
 import 'disclaimer.dart';
 import 'theme.dart';
+import 'vpn_speedtest.dart';
 
 class ToolsView extends ConsumerStatefulWidget {
   const ToolsView({super.key});
@@ -65,6 +66,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
           if (Platform.isWindows) const _ResourcesItem(),
           const _GeneralItem(),
           if (Platform.isWindows) const _NetworkTestsItem(),
+          if (Platform.isWindows) const _SpeedtestItem(),
         ],
       );
     }
@@ -81,6 +83,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
           if (Platform.isWindows) const _ResourcesItem(),
         const _GeneralItem(),
         if (Platform.isWindows) const _NetworkTestsItem(),
+        if (Platform.isWindows) const _SpeedtestItem(),
       ],
       footer: [
         if (system.isAndroid) appLocalizations.accessControlDesc,
@@ -339,4 +342,18 @@ class _NetworkTestsItem extends StatelessWidget {
     title: Text(context.appLocalizations.forkNetworkTests),
     widget: const NetworkTestsView(),
   );
+}
+
+class _SpeedtestItem extends ConsumerWidget {
+  const _SpeedtestItem();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    return ListItem.open(
+      leading: const GlyphIcon(AppGlyphs.bolt),
+      title: Text(ru ? 'Speedtest через VPN' : 'Speedtest over VPN'),
+      widget: const SpeedtestView(),
+    );
+  }
 }

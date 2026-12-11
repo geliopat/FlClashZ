@@ -1,0 +1,120 @@
+import 'package:fl_clash/providers/app.dart';
+import 'package:fl_clash/providers/vpn_speedtest.dart';
+import 'package:fl_clash/state.dart';
+import 'package:fl_clash/views/vpn_speedtest.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../helpers/test_app.dart';
+
+class _FixedSettings extends VpnSpeedtestSettingsController {
+  _FixedSettings(this.fixed);
+  final VpnSpeedtestSettings fixed;
+
+  @override
+  VpnSpeedtestSettings build() => fixed;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late ProviderContainer container;
+
+  Future<void> pumpView(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    // The inherited settings controller persists edits; keep that write off
+    // the real platform channel.
+    SharedPreferences.setMockInitialValues({});
+
+    container = ProviderContainer(overrides: [
+      vpnSpeedtestSettingsProvider.overrideWith(
+        () => _FixedSettings(
+          const VpnSpeedtestSettings(
+            serverUrl: 'https://speed.example.com',
+            apiToken: 'token',
+          ),
+        ),
+      ),
+      // The gate is closed, so Start fails before any client or request is
+      // ever created; the widget test stays fully offline.
+      vpnSpeedtestDepsProvider.overrideWithValue(
+        VpnSpeedtestDeps(
+          vpnRunning: () => false,
+          knownOutboundIp: () async => null,
+          createClient: () => throw StateError('no network in widget tests'),
+        ),
+      ),
+    ]);
+    addTearDown(container.dispose);
+    globalState.container = container;
+    container
+        .read(viewSizeProvider.notifier)
+        .update((_) => const Size(1200, 1000));
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: SpeedtestView()),
+      ),
+    );
+    await tester.pump();
+  }
+
+  testWidgets('the view renders the run card and the server settings', (
+    tester,
+  ) async {
+    await pumpView(tester);
+
+    expect(find.text('Speedtest over VPN'), findsOne);
+    expect(find.text('Ready to run'), findsOne);
+    expect(find.widgetWithText(FilledButton, 'Start test'), findsOne);
+    // The server section's first rows are on screen without scrolling.
+    expect(find.text('Server address'), findsOne);
+    expect(find.text('API token'), findsOne);
+  });
+
+  testWidgets('starting with a closed VPN shows the localized failure', (
+    tester,
+  ) async {
+    await pumpView(tester);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Start test'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'The VPN is not running. Start the tunnel and repeat the test.',
+      ),
+      findsOne,
+    );
+    // The action flips back to Start once the run has failed.
+    expect(find.widgetWithText(FilledButton, 'Start test'), findsOne);
+  });
+
+  testWidgets('the server address edit reaches the settings provider', (
+    tester,
+  ) async {
+    await pumpView(tester);
+
+    await tester.tap(find.text('Server address'));
+    await tester.pumpAndSettle();
+    // The input dialog is open with a single field; replace the URL.
+    await tester.enterText(
+      find.byType(TextFormField),
+      'https://new.example.com',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Submit'));
+    await tester.pumpAndSettle();
+
+    expect(
+      container.read(vpnSpeedtestSettingsProvider).serverUrl,
+      'https://new.example.com',
+    );
+  });
+}
