@@ -14,24 +14,50 @@ double get listHeaderHeight {
       2;
 }
 
-/// Compact and normal are both two rows — name, then detail/delay — and the
-/// normal card keeps its speed inside the name row's corner, so no third row
-/// is reserved for an unmeasured speed either. `row` is one line.
-double getItemHeight(ProxyCardType proxyCardType) {
+/// The font size every metric on a normal card reads in. The three metrics —
+/// download, upload, delay — stack in the card's right column, so the size is
+/// the largest step the card can carry at its width: a wider card, which
+/// fewer columns give it, reads a larger step.
+double proxyMetricsFontSize(double cardWidth) => switch (cardWidth) {
+  >= 330 => 14,
+  >= 250 => 13,
+  >= 190 => 12,
+  _ => 11,
+};
+
+/// The leading one metric row takes at [fontSize]. The three rows and the
+/// card height derive from it, so it stays a pure function of the size.
+double proxyMetricsLineHeight(double fontSize) => fontSize * 1.4;
+
+/// Compact and normal are both two rows — name, then detail/delay — and
+/// `row` is one line. A normal card additionally stacks its three metrics in
+/// a right column, which sets the card height once they outgrow the two left
+/// rows at the card's [cardWidth]; compact and row keep their two rows (one)
+/// whatever the width is.
+double getItemHeight(
+  ProxyCardType proxyCardType, {
+  double cardWidth = proxyCardColumnWidth,
+}) {
   final measure = globalState.measure;
-  if (proxyCardType != ProxyCardType.row) {
-    return 16 +
-        measure.textHeight(AppTextStyle.subheadline) +
-        measure.textHeight(AppTextStyle.footnote) +
-        8 +
-        4;
+  if (proxyCardType == ProxyCardType.row) {
+    return 20 + measure.textHeight(AppTextStyle.subheadline);
   }
-  return 20 + measure.textHeight(AppTextStyle.subheadline);
+  final left =
+      measure.textHeight(AppTextStyle.subheadline) +
+      8 +
+      measure.textHeight(AppTextStyle.footnote);
+  if (proxyCardType == ProxyCardType.compact) {
+    return 16 + left + 4;
+  }
+  final metrics =
+      3 * proxyMetricsLineHeight(proxyMetricsFontSize(cardWidth));
+  return 16 + (left > metrics ? left : metrics) + 4;
 }
 
 double getRowExtent(
-  ProxyCardType proxyCardType,
-) => getItemHeight(proxyCardType) + proxiesGridSpacing;
+  ProxyCardType proxyCardType, {
+  double cardWidth = proxyCardColumnWidth,
+}) => getItemHeight(proxyCardType, cardWidth: cardWidth) + proxiesGridSpacing;
 
 class GroupOffsets {
   const GroupOffsets(this.groups, this.offsets);

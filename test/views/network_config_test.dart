@@ -287,6 +287,22 @@ void main() {
       expect(toggle.value, isTrue);
       expect(toggle.onChanged, isNull);
       expect(toggle.readOnlyState, isTrue);
+      // The protected rows read with the plain-language name of the key,
+      // never the raw YAML key, and their descriptions live in the footer.
+      expect(find.text('Automatic routing'), findsOneWidget);
+      expect(find.text('Outbound interface auto-detection'), findsOneWidget);
+      expect(find.text('auto-route'), findsNothing);
+      expect(find.text('auto-detect-interface'), findsNothing);
+      expect(
+        find.textContaining('Automatic routing: the core routes all traffic'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(
+          'Outbound interface auto-detection: the core picks the outbound',
+        ),
+        findsOneWidget,
+      );
       expect(find.text(currentAppLocalizations.dnsHijacking), findsOneWidget);
       expect(find.text('any:53'), findsOneWidget);
       final hijack = find.byKey(const ValueKey('default-dns-hijack'));

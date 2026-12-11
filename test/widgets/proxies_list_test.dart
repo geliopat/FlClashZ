@@ -289,9 +289,12 @@ void main() {
     final card = tester.getRect(lastCard);
     final nextHeader = tester.getRect(headerOf('G1'));
     final sideInset = header.right - card.right;
+    // The metrics column's line heights are decimal multiples of the font
+    // size, so the sum carries a floating-point tail; the gap still equals
+    // the side inset to well within a pixel.
     expect(
       nextHeader.top - proxiesGridSpacing - card.bottom,
-      sideInset,
+      closeTo(sideInset, .01),
     );
   });
 

@@ -31,7 +31,7 @@ class AdvancedConfigView extends ConsumerWidget {
       ListItem.open(
         title: const Text('DNS'),
         leading: const GlyphIcon(AppGlyphs.dns),
-        widget: DnsView(),
+        widget: const DnsView(),
       ),
       if (system.isWindows && activeId != null)
         ListItem.open(

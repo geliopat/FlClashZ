@@ -3,6 +3,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/views/proxies/common.dart';
 import 'package:fl_clash/views/chain_health.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/network_palette.dart';
@@ -171,8 +172,9 @@ class ProxyCard extends ConsumerWidget {
     final measure = globalState.measure;
     final isNormal = type == ProxyCardType.normal;
     final isRow = type == ProxyCardType.row;
-    // Only the normal composition carries a speed, and it carries it in the
-    // name row's corner; compact and row never grow a speed row.
+    // Only the normal composition offers a speed test, and it offers it in
+    // the name row's corner until a measurement fills the card's metrics
+    // column; compact and row never grow a speed.
     final showSpeed = isNormal &&
         (speedTestableProxy(proxy) ||
             ref
@@ -199,8 +201,9 @@ class ProxyCard extends ConsumerWidget {
           overflow: TextOverflow.ellipsis,
           color: context.colorScheme.onSurface.opacity80,
         );
-    // The detail row: description on the left, delay on the right. Compact
-    // and normal share it; the row composition drops it for a bare delay.
+    // The detail row: description on the left, delay on the right. The
+    // compact composition keeps it; the normal card moves its delay into the
+    // metrics column, and the row composition drops the row for a bare delay.
     final details = SizedBox(
       height: measure.textHeight(AppTextStyle.footnote),
       child: Row(
@@ -248,47 +251,72 @@ class ProxyCard extends ConsumerWidget {
             // The selection shows through tint and outline on every
             // composition; no card carries a check mark any more.
             tintsSelection: true,
-            child: Container(
-              alignment: Alignment.centerLeft,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: isRow
-                  ? Row(
-                      spacing: 8,
-                      children: [
-                        Expanded(child: proxyNameText),
-                        delayText,
-                      ],
-                    )
-                  : Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          spacing: 4,
-                          children: [
-                            Expanded(
-                              flex: isNormal ? 3 : 1,
-                              child: proxyNameText,
+            child: LayoutBuilder(
+              builder: (context, constraints) => Container(
+                alignment: Alignment.centerLeft,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: isRow
+                    ? Row(
+                        spacing: 8,
+                        children: [
+                          Expanded(child: proxyNameText),
+                          delayText,
+                        ],
+                      )
+                    : isNormal
+                    ? Row(
+                        spacing: 8,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  spacing: 4,
+                                  children: [
+                                    Expanded(child: proxyNameText),
+                                    // Before the first measurement the name
+                                    // row keeps the control that starts one;
+                                    // once the metrics column carries the
+                                    // values, it steps aside.
+                                    if (showSpeed && !hasMeasuredSpeed)
+                                      _SpeedTestAction(proxy: proxy),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                _ProxyDesc(proxy: proxy, style: typeStyle),
+                              ],
                             ),
-                            if (isNormal && showSpeed)
-                              hasMeasuredSpeed
-                                  ? Flexible(
-                                    flex: 2,
-                                    child: _ProxySpeedText(
-                                      proxyName: proxy.name,
-                                      measuredOnly: true,
-                                    ),
-                                  )
-                                  // Before the first measurement the same
-                                  // corner holds the control that starts one,
-                                  // so the row says what it can do instead of
-                                  // leaving the corner empty.
-                                  : _SpeedTestAction(proxy: proxy),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        details,
-                      ],
-                    ),
+                          ),
+                          // The right column: download, upload and delay on
+                          // three rows, all reading one font size — the
+                          // largest the card's own width carries.
+                          _ProxyMetricsColumn(
+                            proxy: proxy,
+                            testUrl: testUrl,
+                            metricSize: proxyMetricsFontSize(
+                              constraints.maxWidth,
+                            ),
+                            maxWidth: constraints.maxWidth * .45,
+                          ),
+                        ],
+                      )
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
+                            spacing: 4,
+                            children: [
+                              Expanded(child: proxyNameText),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          details,
+                        ],
+                      ),
+              ),
             ),
           ),
         );
@@ -378,11 +406,18 @@ class _DelayText extends ConsumerStatefulWidget {
     required this.proxy,
     required this.testUrl,
     required this.alignment,
+    this.textStyle,
+    this.lineHeight,
   });
 
   final Proxy proxy;
   final String? testUrl;
   final Alignment alignment;
+
+  /// The metrics column hands the delay its shared style and row height so
+  /// all three metrics read alike; a bare card keeps the caption size.
+  final TextStyle? textStyle;
+  final double? lineHeight;
 
   @override
   ConsumerState<_DelayText> createState() => _DelayTextState();
@@ -451,6 +486,11 @@ class _DelayTextState extends ConsumerState<_DelayText> {
   @override
   Widget build(BuildContext context) {
     final measure = globalState.measure;
+    final rowHeight =
+        widget.lineHeight ?? measure.textHeight(AppTextStyle.caption2);
+    final baseStyle =
+        widget.textStyle ??
+        AppTextStyle.caption2.of(context, emphasized: true);
     final delay = ref.watch(
       delayProvider(proxyName: widget.proxy.name, testUrl: widget.testUrl),
     );
@@ -472,20 +512,20 @@ class _DelayTextState extends ConsumerState<_DelayText> {
       child: Focus(
         focusNode: _focusNode,
         child: SizedBox(
-          height: measure.textHeight(AppTextStyle.caption2),
+          height: rowHeight,
           child: FadeBox(
             alignment: widget.alignment,
             child: phase != null || delay == null
                 ? SizedBox(
-                    height: measure.textHeight(AppTextStyle.caption2),
-                    width: measure.textHeight(AppTextStyle.caption2),
+                    height: rowHeight,
+                    width: rowHeight,
                     child: _withFocusRing(context, switch (phase) {
                       DelayTestPhase.running => CommonCircleLoading(
-                        size: measure.textHeight(AppTextStyle.caption2),
+                        size: rowHeight,
                       ),
                       DelayTestPhase.queued => GlyphIcon(
                         AppGlyphs.clock,
-                        size: measure.textHeight(AppTextStyle.caption2),
+                        size: rowHeight,
                         color: context.colorScheme.onSurfaceVariant.opacity38,
                       ),
                       null => _hoverTooltip(
@@ -495,7 +535,7 @@ class _DelayTextState extends ConsumerState<_DelayText> {
                           onTap: _handleTestCurrentDelay,
                           child: GlyphIcon(
                             AppGlyphs.latency,
-                            size: measure.textHeight(AppTextStyle.caption2),
+                            size: rowHeight,
                           ),
                         ),
                       ),
@@ -510,12 +550,10 @@ class _DelayTextState extends ConsumerState<_DelayText> {
                             ? '$delay ms'
                             : delayFailureText(delay, context.appLocalizations),
                         maxLines: 1,
-                        style: AppTextStyle.caption2
-                            .of(context, emphasized: true)
-                            .copyWith(
-                              overflow: TextOverflow.ellipsis,
-                              color: context.colorScheme.delayColor(delay),
-                            ),
+                        style: baseStyle.copyWith(
+                          overflow: TextOverflow.ellipsis,
+                          color: context.colorScheme.delayColor(delay),
+                        ),
                       ),
                     ),
                   ),
@@ -526,64 +564,90 @@ class _DelayTextState extends ConsumerState<_DelayText> {
   }
 }
 
-class _ProxySpeedText extends ConsumerWidget {
-  const _ProxySpeedText({
-    required this.proxyName,
-    this.measuredOnly = false,
+/// The normal card's right column: download, upload and delay stacked on
+/// three rows, all reading one font size — the largest the card's own width
+/// carries. Before a measurement the speed rows hold an em dash, so the
+/// column keeps its shape from the first frame to the last.
+class _ProxyMetricsColumn extends ConsumerWidget {
+  const _ProxyMetricsColumn({
+    required this.proxy,
+    required this.testUrl,
+    required this.metricSize,
+    required this.maxWidth,
   });
-  final String proxyName;
-  final bool measuredOnly;
+
+  final Proxy proxy;
+  final String? testUrl;
+  final double metricSize;
+  final double maxWidth;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final result = ref.watch(speedTestProvider.select((state) => state.results[proxyName]));
-    if (measuredOnly && result == null) return const SizedBox.shrink();
-    final pending = !measuredOnly &&
-        ref.watch(speedTestProvider.select((state) => state.pending.contains(proxyName)));
-    final running = pending &&
-        ref.watch(speedTestProvider.select((state) => state.running == proxyName));
     final l = context.appLocalizations;
-    final style = AppTextStyle.caption2.of(context).copyWith(
-      color: context.colorScheme.onSurfaceVariant,
+    final result = ref.watch(
+      speedTestProvider.select((state) => state.results[proxy.name]),
     );
-    String format(double? value) => value == null ? '—'
+    final lineHeight = proxyMetricsLineHeight(metricSize);
+    final style = AppTextStyle.custom(
+      context,
+      size: metricSize,
+      leading: lineHeight,
+      weight: FontWeight.w600,
+    );
+    String format(double? value) => value == null
+        ? '—'
         : '${value.toStringAsFixed(value >= 100 ? 0 : 1)} ${l.forkSpeedMbps}';
-    Widget metric(String arrow, String label, double? value, String error,
-        NetworkTone tone) =>
-        Expanded(
-          child: _hoverTooltip(
-            message: error.isEmpty ? label : '$label: ${l.forkSpeedFailed} ($error)',
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  '$arrow ${format(value)}',
-                  style: measuredOnly
-                      ? style.copyWith(color: (value == null
-                            ? NetworkTone.inactive : tone).of(context))
-                      : style,
-                  maxLines: 1,
-                ),
-              ),
-            ),
+    Widget metric(
+      String arrow,
+      String label,
+      double? value,
+      String error,
+      NetworkTone tone,
+    ) => SizedBox(
+      height: lineHeight,
+      child: _hoverTooltip(
+        message: error.isEmpty
+            ? label
+            : '$label: ${l.forkSpeedFailed} ($error)',
+        child: Text(
+          '$arrow ${format(value)}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: style.copyWith(
+            color: (value == null ? NetworkTone.inactive : tone).of(context),
           ),
-        );
-    return SizedBox(
-      height: globalState.measure.textHeight(AppTextStyle.caption2) + 2,
-      child: pending
-          ? Row(children: [
-              if (running) const CommonCircleLoading(size: 12)
-              else const GlyphIcon(AppGlyphs.clock, size: 12),
-              const SizedBox(width: 6),
-              Expanded(child: Text(l.forkSpeedTest, style: style,
-                  maxLines: 1, overflow: TextOverflow.ellipsis)),
-            ])
-          : Row(spacing: 6, children: [
-              metric('↓', l.download, result?.download, result?.downloadError ?? '', NetworkTone.download),
-              metric('↑', l.upload, result?.upload, result?.uploadError ?? '', NetworkTone.upload),
-            ]),
+        ),
+      ),
+    );
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          metric(
+            '↓',
+            l.download,
+            result?.download,
+            result?.downloadError ?? '',
+            NetworkTone.download,
+          ),
+          metric(
+            '↑',
+            l.upload,
+            result?.upload,
+            result?.uploadError ?? '',
+            NetworkTone.upload,
+          ),
+          _DelayText(
+            proxy: proxy,
+            testUrl: testUrl,
+            alignment: Alignment.centerRight,
+            textStyle: style,
+            lineHeight: lineHeight,
+          ),
+        ],
+      ),
     );
   }
 }

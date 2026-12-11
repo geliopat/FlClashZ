@@ -1092,4 +1092,48 @@ void main() {
     },
   );
 
+  testManagedWidgets('a long value reads on one line in a quarter-wider box', (
+    tester,
+  ) async {
+    // At 800 dp wide the box takes 35% of the screen, capped at 225 dp, and
+    // the label stays on a single line — the tooltip carries the full text.
+    tester.view.physicalSize = const Size(800, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    const label = 'a server list far too long for the value box to hold';
+    container = ProviderContainer();
+    activeContainer = container;
+    globalState.container = container;
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(
+          child: Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: SettingValue(value: 1, label: label),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final box = tester.widget<ConstrainedBox>(
+      find
+          .ancestor(
+            of: find.text(label),
+            matching: find.byType(ConstrainedBox),
+          )
+          .first,
+    );
+    expect(box.constraints.maxWidth, 225.0);
+    final text = tester.widget<Text>(find.text(label));
+    expect(text.maxLines, 1);
+    expect(text.overflow, TextOverflow.ellipsis);
+    expect(find.byTooltip(label), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }

@@ -48,7 +48,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: TestApp(child: DnsView()),
+        child: const TestApp(child: DnsView()),
       ),
     );
     await tester.pump();

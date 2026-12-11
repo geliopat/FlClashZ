@@ -55,7 +55,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: TestApp(
-          child: profile ? DnsView.profile(_profileId) : DnsView(),
+          child: profile ? DnsView.profile(_profileId) : const DnsView(),
         ),
       ),
     );
@@ -309,6 +309,44 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the hosts hub anchors under the hosts toggles as a plain row', (
+    tester,
+  ) async {
+    await pumpView(tester);
+    setKeys({DnsOverrideKey.useHosts, DnsOverrideKey.useSystemHosts});
+    await tester.pumpAndSettle();
+
+    // The hub rides the override list, right under the two rows that decide
+    // whether hosts resolution runs at all.
+    final dnsList = find.byType(AnimatedEntries);
+    final hosts = find.text('Hosts');
+    expect(hosts, findsOneWidget);
+    expect(find.descendant(of: dnsList, matching: hosts), findsOneWidget);
+    // The row reads as a plain open row: the hub states its counts inside,
+    // so no value chip trails it.
+    final row = find.ancestor(of: hosts, matching: find.byType(ListItem));
+    expect(
+      find.descendant(of: row, matching: find.byType(SettingValue)),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the hosts hub falls back to the bottom of the list when the '
+      'hosts toggles are not listed', (tester) async {
+    await pumpView(tester);
+    setKeys({DnsOverrideKey.ipv6});
+    await tester.pumpAndSettle();
+
+    // With no hosts key to anchor under, the hub keeps its place at the
+    // bottom of the page, outside the override list.
+    final dnsList = find.byType(AnimatedEntries);
+    final hosts = find.text('Hosts');
+    expect(hosts, findsOneWidget);
+    expect(find.descendant(of: dnsList, matching: hosts), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('empty optional listen is preserved but required DNS servers are not cleared', (

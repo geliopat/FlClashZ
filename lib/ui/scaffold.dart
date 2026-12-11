@@ -602,9 +602,14 @@ class CommonScaffoldState extends State<CommonScaffold>
       onDoubleTap: caption.onDoubleTap,
       child: child,
     );
-    // Interactive title widgets keep their own gestures. Only the adjacent
-    // empty space is draggable; ordinary text can be dragged as well.
-    if (widget.titleWidget != null || widget.titleMenuItems.isNotEmpty) {
+    // A title widget with gestures of its own — a tab strip — owns the whole
+    // title width: it runs up to the pinned action buttons and offers its
+    // submenu only once the tabs cannot fit beside them, so the strip ends
+    // exactly where the actions begin.
+    if (widget.titleWidget != null) return title;
+    // A title menu keeps its narrow button; only the adjacent empty space is
+    // draggable, so the menu and the drag area share the row.
+    if (widget.titleMenuItems.isNotEmpty) {
       return Row(
         children: [
           Flexible(child: title),

@@ -42,6 +42,7 @@ class _ProxiesListViewState extends ConsumerState<ProxiesListView> {
   int _columns = 1;
   int _groupColumns = 1;
   double _gap = 0;
+  double _cardWidth = proxyCardColumnWidth;
 
   @override
   void initState() {
@@ -69,7 +70,7 @@ class _ProxiesListViewState extends ConsumerState<ProxiesListView> {
   GroupOffsets _getGroupOffsets() {
     final state = ref.read(proxiesListStateProvider);
     final offsets = <double>[];
-    final rowExtent = getRowExtent(state.proxyCardType);
+    final rowExtent = getRowExtent(state.proxyCardType, cardWidth: _cardWidth);
     final growth = lastRowGrowth(proxiesGridSpacing);
     final columnOffsets = List.filled(_groupColumns, 0.0);
     for (final (index, group) in state.groups.indexed) {
@@ -190,17 +191,23 @@ class _ProxiesListViewState extends ConsumerState<ProxiesListView> {
                 minGroupWidth: _groupMinWidth,
               );
               final groupWidth = (width - gap * (packed - 1)) / packed;
-              final columns = getProxiesColumns(
-                max(groupWidth - _headerInset * 2, 0),
-                cardColumns,
-              );
+              final double cardArea = max(groupWidth - _headerInset * 2, 0);
+              final columns = getProxiesColumns(cardArea, cardColumns);
+              // The width one card takes at this column count: the rows and
+              // the grid derive their extent from it, and the card derives
+              // its metrics font size from its own layout width — the same
+              // number.
+              final cardWidth =
+                  max(cardArea - gap * (columns - 1), 0.0) / columns;
               _columns = columns;
               _groupColumns = packed;
               _gap = gap;
+              _cardWidth = cardWidth;
               Widget buildGroup(Group group) => _GroupSliver(
                 key: _GroupSliverKey(group.name),
                 group: group,
                 columns: columns,
+                cardWidth: cardWidth,
                 cardType: cardType,
                 gap: gap,
                 onChange: _handleChange,
@@ -281,6 +288,7 @@ class _GroupSliver extends ConsumerStatefulWidget {
     super.key,
     required this.group,
     required this.columns,
+    required this.cardWidth,
     required this.cardType,
     required this.gap,
     required this.onChange,
@@ -288,6 +296,7 @@ class _GroupSliver extends ConsumerStatefulWidget {
 
   final Group group;
   final int columns;
+  final double cardWidth;
   final ProxyCardType cardType;
   final double gap;
   final void Function(String groupName) onChange;
@@ -338,6 +347,7 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
     super.didUpdateWidget(oldWidget);
     if (widget.group != oldWidget.group ||
         widget.columns != oldWidget.columns ||
+        widget.cardWidth != oldWidget.cardWidth ||
         widget.cardType != oldWidget.cardType) {
       _rows = null;
     }
@@ -384,7 +394,7 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
         .map<Widget>(
           (keyed) => Flexible(
             child: SizedBox(
-              height: getItemHeight(cardType),
+              height: getItemHeight(cardType, cardWidth: widget.cardWidth),
               child: _buildCard(keyed.$1, keyed.$2),
             ),
           ),
@@ -495,7 +505,10 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
     final unfolded = _controller.isCompleted;
     Widget? rows;
     if (!_controller.isDismissed && widget.group.all.isNotEmpty) {
-      final extent = getRowExtent(widget.cardType);
+      final extent = getRowExtent(
+        widget.cardType,
+        cardWidth: widget.cardWidth,
+      );
       // The group's background follows the card material setting like the
       // rows inside it: the sampled colour of the configured pane rather
       // than a pane of its own, and the plain layer colour with none set.
@@ -583,7 +596,7 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
             ? 0.0
             : _rowsExtent(
                 rowCount,
-                getRowExtent(widget.cardType),
+                getRowExtent(widget.cardType, cardWidth: widget.cardWidth),
                 lastRowGrowth(spacing),
               ));
     (double, double, double, Color)? headerState;

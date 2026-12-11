@@ -27,6 +27,7 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
   TabController? _tabController;
   final Map<String, ScrollController> _scrollControllers = {};
   int _columns = 1;
+  double _cardWidth = proxyCardColumnWidth;
 
   @override
   void initState() {
@@ -95,7 +96,7 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
       proxies: group.all,
       selectedProxyName: ref.read(selectedProxyNameProvider(group.name)),
       columns: _columns,
-      rowExtent: getRowExtent(cardType),
+      rowExtent: getRowExtent(cardType, cardWidth: _cardWidth),
     );
     if (rowOffset == null) {
       return;
@@ -213,11 +214,20 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
                   Expanded(
                     child: WidthBuilder(
                       builder: (_, width) {
+                        final double cardArea = max(width - 32, 0);
                         final columns = getProxiesColumns(
-                          max(width - 32, 0),
+                          cardArea,
                           cardColumns,
                         );
+                        // The width one card takes at this column count: the
+                        // grid derives its extent from it, and the card
+                        // derives its metrics font size from its own layout
+                        // width — the same number.
+                        final cardWidth =
+                            max(cardArea - proxiesGridSpacing * (columns - 1), 0.0) /
+                            columns;
                         _columns = columns;
+                        _cardWidth = cardWidth;
                         return TabBarView(
                           controller: controller,
                           children: [
@@ -227,6 +237,7 @@ class ProxiesTabViewState extends ConsumerState<ProxiesTabView>
                                 controller: _scrollControllerOf(group.name),
                                 group: group,
                                 columns: columns,
+                                cardWidth: cardWidth,
                                 cardType: cardType,
                               ),
                           ],
@@ -245,6 +256,7 @@ class ProxyGroupView extends ConsumerWidget {
   final Group group;
   final ScrollController controller;
   final int columns;
+  final double cardWidth;
   final ProxyCardType cardType;
 
   const ProxyGroupView({
@@ -252,6 +264,7 @@ class ProxyGroupView extends ConsumerWidget {
     required this.group,
     required this.controller,
     required this.columns,
+    required this.cardWidth,
     required this.cardType,
   });
 
@@ -295,7 +308,7 @@ class ProxyGroupView extends ConsumerWidget {
           crossAxisCount: columns,
           mainAxisSpacing: proxiesGridSpacing,
           crossAxisSpacing: proxiesGridSpacing,
-          mainAxisExtent: getItemHeight(cardType),
+          mainAxisExtent: getItemHeight(cardType, cardWidth: cardWidth),
         ),
         itemCount: proxies.length,
         addAutomaticKeepAlives: false,
@@ -376,15 +389,20 @@ class _ProxiesOneGroupViewState extends ConsumerState<ProxiesOneGroupView> {
                   top: context.contentTopPadding - context.appBarInset,
                 ),
                 child: WidthBuilder(
-                  builder: (_, width) => ProxyGroupView(
-                    controller: _controller,
-                    group: group,
-                    columns: getProxiesColumns(
-                      max(width - 32, 0),
-                      cardColumns,
-                    ),
-                    cardType: cardType,
-                  ),
+                  builder: (_, width) {
+                    final double cardArea = max(width - 32, 0);
+                    final columns = getProxiesColumns(cardArea, cardColumns);
+                    final cardWidth =
+                        max(cardArea - proxiesGridSpacing * (columns - 1), 0.0) /
+                        columns;
+                    return ProxyGroupView(
+                      controller: _controller,
+                      group: group,
+                      columns: columns,
+                      cardWidth: cardWidth,
+                      cardType: cardType,
+                    );
+                  },
                 ),
               ),
             ),

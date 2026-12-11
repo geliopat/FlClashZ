@@ -487,7 +487,11 @@ class TunSection extends ConsumerWidget {
       profileId: activeId, destination: AdditionalMihomoDestination.tun);
     final additionalState = additional?.snapshot(ref, watch: true);
     final ru = Localizations.localeOf(context).languageCode == 'ru';
-    Widget protectedRow(String field, Object effective) {
+    // The protected rows read with the plain-language name of the key, never
+    // the raw YAML key: the subtitle keeps what the row states — that the
+    // application owns it and what the subscription pinned — while the
+    // description of each key lives in the section footer with the others.
+    Widget protectedRow(String field, Object effective, {required String title}) {
       final raw = rawTun;
       final description = ru ? 'Защищено приложением' : 'Managed by the application';
       final source = raw is Map && raw.containsKey(field)
@@ -503,7 +507,7 @@ class TunSection extends ConsumerWidget {
               ? listControlRowPadding
               : const EdgeInsets.symmetric(horizontal: 16),
           leading: const GlyphIcon(AppGlyphs.vpn),
-          title: Text(field),
+          title: Text(title),
           subtitle: Text(source),
           trailing: SettingValue(value: effective,
             label: inheritedOverrideValueLabel(effective, russian: ru)),
@@ -547,8 +551,18 @@ class TunSection extends ConsumerWidget {
       items: [
         const BypassPrivateRouteItem(key: ValueKey(#bypassPrivateRoute)),
         if (isWindows) ...[
-          protectedRow('auto-route', true),
-          protectedRow('auto-detect-interface', true),
+          protectedRow(
+            'auto-route',
+            true,
+            title: ru ? 'Автомаршрутизация' : 'Automatic routing',
+          ),
+          protectedRow(
+            'auto-detect-interface',
+            true,
+            title: ru
+                ? 'Автоопределение выходного интерфейса'
+                : 'Outbound interface auto-detection',
+          ),
           if (additional != null && additionalState != null)
             additional.dnsModeRow(
               context,
@@ -608,6 +622,16 @@ class TunSection extends ConsumerWidget {
       ],
       footer: [
         appLocalizations.bypassPrivateRouteDesc,
+        // The protected keys' descriptions, beside the rows that are always
+        // present on Windows.
+        if (isWindows) ...[
+          ru
+              ? 'Автомаршрутизация: ядро само направляет весь трафик через TUN-интерфейс.'
+              : 'Automatic routing: the core routes all traffic through the TUN interface by itself.',
+          ru
+              ? 'Автоопределение выходного интерфейса: ядро само выбирает выходной сетевой интерфейс; при нескольких выходах его лучше задать вручную.'
+              : 'Outbound interface auto-detection: the core picks the outbound network interface by itself; with several exits it is best set by hand.',
+        ],
         appLocalizations.tunOverrideDesc,
         if (sourcePending) Localizations.localeOf(context).languageCode == 'ru'
             ? 'Параметры подписки пока недоступны.' : 'Subscription settings are not available yet.',

@@ -134,50 +134,24 @@ ProfileOverrides _setProfileDns(ProfileOverrides overrides, _DnsState state) =>
 
 String _patchDnsDescription(AppLocalizations l) => l.dnsOverrideDesc;
 
-/// The core fields the DNS model does not describe still need a home on the
-/// page that owns their subject. The whole Hosts hub belongs here because
-/// hosts resolution is a DNS concern and the page already owns the hosts
-/// toggles, so the hub - record editor, smart hosts management and sources -
-/// lives here and General settings hosts no Hosts entry of its own. The
-/// Mihomo additional-parameter section exists only where the app owns a
-/// Mihomo core.
-List<Widget> _dnsCoreFields() => [
-  // The whole Hosts hub lives on the DNS page: hosts resolution is a DNS
-  // concern, and the hub already carries the record editor, the smart
-  // hosts management and the sources, so General settings hosts no Hosts
-  // entry of its own.
-  generateSection(items: const [_HostsHubItem()]),
-  if (system.isWindows)
-    const AdditionalMihomoSection(destination: AdditionalMihomoDestination.dns),
-];
-
-/// The DNS page's single Hosts entry: it opens the full hub, and states the
-/// manual record count as its value the way every other row does.
-class _HostsHubItem extends ConsumerWidget {
+/// The DNS page's single Hosts entry: it opens the full hub — the record
+/// editor, the smart hosts management and the sources — and reads as a plain
+/// open row, the hub stating the record counts inside itself. It anchors
+/// under the two hosts toggles, and the Mihomo additional-parameter section
+/// exists only where the app owns a Mihomo core.
+class _HostsHubItem extends StatelessWidget {
   const _HostsHubItem();
 
   @override
-  Widget build(BuildContext context, ref) {
-    final appLocalizations = context.appLocalizations;
-    final hosts = ref.watch(
-      patchClashConfigProvider.select((state) => state.hosts),
-    );
-    return ListItem.open(
-      title: const Text('Hosts'),
-      trailing: SettingValue(
-        value: hosts.length,
-        label: hosts.isEmpty
-            ? appLocalizations.none
-            : appLocalizations.itemsCount(hosts.length),
-      ),
-      widget: const SmartHostsView(),
-    );
-  }
+  Widget build(BuildContext context) => ListItem.open(
+    title: const Text('Hosts'),
+    widget: const SmartHostsView(),
+  );
 }
 
 class DnsView extends OverrideView<DnsOverrideKey, Dns> {
   /// The keys written over the DNS of every subscription and file profile.
-  DnsView({super.key})
+  const DnsView({super.key})
     : super(
         spec: const _DnsOverrideSpec(
           PatchOverrideTarget(
@@ -187,7 +161,6 @@ class DnsView extends OverrideView<DnsOverrideKey, Dns> {
           ),
           keys: DnsOverrideKey.normalProfileKeys,
         ),
-        extra: _dnsCoreFields(),
       );
 
   DnsView.profile(int profileId, {super.key, bool preserveEmpty = false})
@@ -240,6 +213,24 @@ class _DnsOverrideSpec extends OverrideSpec<DnsOverrideKey, Dns> {
 
   @override
   ConfigLabel? description(DnsOverrideKey key) => key.description;
+
+  @override
+  List<Widget> underKey(DnsOverrideKey key, AppLocalizations l) =>
+      // The hub anchors under the second hosts toggle, beside the two rows
+      // that decide whether hosts resolution runs at all.
+      key == DnsOverrideKey.useSystemHosts
+          ? const [_HostsHubItem()]
+          : const [];
+
+  @override
+  List<Widget> hostedRows(Set<DnsOverrideKey> listed, AppLocalizations l) => [
+    // With the anchor key not listed there is nothing to hang the hub under,
+    // and it falls back to the bottom of the list.
+    if (!listed.contains(DnsOverrideKey.useSystemHosts))
+      generateSection(items: const [_HostsHubItem()]),
+    if (system.isWindows)
+      const AdditionalMihomoSection(destination: AdditionalMihomoDestination.dns),
+  ];
 
   @override
   OverrideField<Dns> fieldOf(DnsOverrideKey key) => switch (key) {
@@ -398,6 +389,15 @@ class _DnsOverrideSpec extends OverrideSpec<DnsOverrideKey, Dns> {
 class _ProfileDnsOverrideSpec extends _DnsOverrideSpec
     with OverrideQuickEdit<DnsOverrideKey, Dns> {
   const _ProfileDnsOverrideSpec(super.target);
+
+  // The custom profile's DNS page hosts neither the hub nor the additional
+  // parameters: both belong to the app-wide page.
+  @override
+  List<Widget> underKey(DnsOverrideKey key, AppLocalizations l) => const [];
+
+  @override
+  List<Widget> hostedRows(Set<DnsOverrideKey> listed, AppLocalizations l) =>
+      const [];
 
   @override
   String overrideYaml(Dns model, Set<DnsOverrideKey> keys) =>

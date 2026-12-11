@@ -456,6 +456,16 @@ abstract class OverrideSpec<K extends OverrideKey, M> {
       for (final MapEntry(:key, :value) in sections.entries) (key, value),
     ];
   }
+
+  /// Widgets hosted directly under the row of [key], so a page can anchor a
+  /// hub beside the rows it belongs to.
+  List<Widget> underKey(K key, AppLocalizations l) => const [];
+
+  /// Widgets hosted under the whole list, given the keys the page lists: a
+  /// page may own core fields the override model does not describe, and a
+  /// hub anchored through [underKey] falls back to here when the key it
+  /// anchors under is not listed.
+  List<Widget> hostedRows(Set<K> listed, AppLocalizations l) => const [];
 }
 
 mixin OverrideQuickEdit<K extends OverrideKey, M> on OverrideSpec<K, M> {
@@ -567,14 +577,9 @@ class OverrideView<K extends OverrideKey, M> extends ConsumerWidget {
   const OverrideView({
     super.key,
     required this.spec,
-    this.extra = const [],
   });
 
   final OverrideSpec<K, M> spec;
-
-  /// Widgets that follow the override list: a page may own core fields the
-  /// override model does not describe, and they must stay on this page.
-  final List<Widget> extra;
 
   void _handleAdd(BuildContext context, WidgetRef ref) =>
       showOverrideAddSheet(context, ref, spec);
@@ -663,8 +668,10 @@ class OverrideView<K extends OverrideKey, M> extends ConsumerWidget {
     final sourcePending = spec.sourcePending(ref, watch: true);
     final canAdd = !sourcePending && spec.values.any((key) => !listed.contains(key));
     final addEntry = target.addEntry(appLocalizations);
-    // Fields hosted beside the list keep the page from going empty.
-    final isEmpty = !spec.values.any(listed.contains) && extra.isEmpty;
+    // Fields the spec hosts beside the list keep the page from going empty.
+    final isEmpty =
+        !spec.values.any(listed.contains) &&
+        spec.hostedRows(listed, appLocalizations).isEmpty;
     return CommonScaffold(
       title: spec.title(appLocalizations),
       iconActions: [
@@ -696,25 +703,25 @@ class OverrideView<K extends OverrideKey, M> extends ConsumerWidget {
             onPressed: canAdd ? () => _handleAdd(context, ref) : null,
           ),
         ),
-        child: _OverrideList(spec: spec, extra: extra),
+        child: _OverrideList(spec: spec),
       ),
     );
   }
 }
 
 class _OverrideList<K extends OverrideKey, M> extends ConsumerWidget {
-  const _OverrideList({required this.spec, this.extra = const []});
+  const _OverrideList({required this.spec});
 
   final OverrideSpec<K, M> spec;
-
-  /// Hosted widgets shown under the override list, on the same page.
-  final List<Widget> extra;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
     final keys = spec.listedKeys(ref, watch: true);
     final entries = spec.values.where(keys.contains);
+    // The spec owns everything hosted beside the list: rows anchored under a
+    // listed key, and the rows that follow the whole list.
+    final hosted = spec.hostedRows(keys, appLocalizations);
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(
         top: context.sectionsTopPadding,
@@ -735,19 +742,21 @@ class _OverrideList<K extends OverrideKey, M> extends ConsumerWidget {
                   title: title,
                   footer: system.isWindows && spec.yamlSection != null ? null : spec.footerOf(keys, appLocalizations),
                   items: [
-                    for (final key in keys)
+                    for (final key in keys) ...[
                       OverrideEntry(
                         key: ValueKey(key),
                         spec: spec,
                         overrideKey: key,
                       ),
+                      ...spec.underKey(key, appLocalizations),
+                    ],
                   ],
                 ),
               ),
           ],
         ),
-        if (extra.isNotEmpty) const ListSectionGap(),
-        ...extra,
+        if (hosted.isNotEmpty) const ListSectionGap(),
+        ...hosted,
         Padding(
           padding: EdgeInsets.only(top: 16.mAp(context)),
           child: ListFooter(text: spec.target.description(appLocalizations)),

@@ -32,14 +32,14 @@
 |---|---|
 | `proxies.type` | `list`, `tab` |
 | `proxies.sort` | `none`, `delay`, `name` |
-| `proxies.layout` | `loose`, `standard`, `tight` |
+| `proxies.card-columns` | `auto`, 1–6 |
+| `proxies.group-columns` | `auto`, 1–6 |
 | `proxies.icon` | `filled`, `plain`, `hidden` |
-| `proxies.card` | `loose`, `standard`, `compact`, `oneline` |
+| `proxies.card` | `compact`, `normal`, `row` |
 | `proxies.hidetimeout` | `true`, `false` |
 | `app.theme` | `auto`, `light`, `dark` |
 | `app.navbar` | `floating`, `docked` |
 | `app.tabs` | `slide`, `fade` |
-| `app.glass` | `none`, `standard`, `ultra` |
 | `app.color` | HEX `RRGGBB` или `AARRGGBB`, необязательный # |
 | `app.style` | `vivid`, `tinted`, `soft`, `monochrome` |
 | `app.black` | `true`, `false` |
@@ -47,7 +47,7 @@
 Для логических ключей также принимаются yes/no и 1/0. Неизвестные значения игнорируются. Неуказанные ключи не навязывают настройку.
 
 ```http
-flclashz-view: proxies.type:tab;proxies.sort:delay;app.theme:dark;app.glass:standard
+flclashz-view: proxies.type:tab;proxies.sort:delay;proxies.card-columns:2;app.theme:dark
 ```
 
 ## flclashz-widgets
@@ -129,7 +129,7 @@ flclashz-zapret: autostart,mode:fullbypass,autofallback,autotune,tunemode:fast,t
 | autofallback | Флаг, смена на подтверждённую стратегию |
 | autotune | Флаг, первоначальный подбор при отсутствии подтверждённой стратегии и неудачных проверках |
 | tuneonfail | Флаг, повторный подбор при сбое |
-| mode | `mode:strictsplit`, `mode:fullbypass` |
+| mode | `mode:strictsplit`, `mode:fullbypass`, `mode:game` |
 | tunemode | `tunemode:veryfast`, `tunemode:fast`, `tunemode:full` |
 
 Наличие флага означает включение, отсутствие — выключение, если сам заголовок присутствует. Без заголовка сохраняются личные настройки. Без mode используется личный режим, без tunemode — fast. Полное описание, условия проверок, ограничения и примеры: [flclashz-zapret-headers.md](flclashz-zapret-headers.md).
@@ -178,7 +178,7 @@ flclashz-update-core: https://example.com/core-manifest.json
 ```http
 profile-title: My VPN
 profile-update-interval: 12
-flclashz-view: app.theme:dark;app.glass:standard
+flclashz-view: app.theme:dark
 flclashz-widgets: profiles,networkSpeed,networkTakeover,zapret
 flclashz-settings: minimize,autorun,autostart
 flclashz-special: providermodeon

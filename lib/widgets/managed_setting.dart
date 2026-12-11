@@ -324,13 +324,15 @@ class SettingValue extends StatelessWidget {
         semanticLabel: label, readOnlyState: true);
     }
     return ConstrainedBox(
+      // A quarter wider than the old 28%/180-dp box, so a long server list
+      // reads on one line; the tooltip still carries the full text.
       constraints: BoxConstraints(
-        maxWidth: (MediaQuery.sizeOf(context).width * .28).clamp(72.0, 180.0).toDouble(),
+        maxWidth: (MediaQuery.sizeOf(context).width * .35).clamp(90.0, 225.0).toDouble(),
       ),
       child: Tooltip(
         message: label,
         child: Text(label, style: context.listTitleStyle,
-          textAlign: TextAlign.end, maxLines: 2, overflow: TextOverflow.ellipsis),
+          textAlign: TextAlign.end, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
     );
   }
