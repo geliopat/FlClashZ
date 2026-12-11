@@ -166,6 +166,35 @@ void main() {
       expect(imageCache.currentSize, 1);
     });
 
+    testWidgets('provider icons of different shapes occupy one themed '
+        'square', (tester) async {
+      final wide = (await tester.runAsync(() => _rectPng(64, 32)))!;
+      final tall = (await tester.runAsync(() => _rectPng(32, 64)))!;
+      readRemoteIcon = (src) =>
+          Stream.value(src.endsWith('/wide.png') ? wide : tall);
+      await _pump(
+        tester,
+        const Row(
+          children: [
+            CommonTargetIcon(src: 'https://example.com/wide.png'),
+            CommonTargetIcon(src: 'https://example.com/tall.png'),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      // The provider art keeps its ratio inside the themed square instead
+      // of stretching the card row to its own intrinsic size.
+      expect(
+        tester.getSize(find.byType(CommonTargetIcon).first),
+        const Size(32, 32),
+      );
+      expect(
+        tester.getSize(find.byType(CommonTargetIcon).last),
+        const Size(32, 32),
+      );
+    });
+
     testWidgets('shows the fallback once a load ends without an image', (
       tester,
     ) async {
@@ -187,13 +216,15 @@ void main() {
   });
 }
 
-Future<Uint8List> _squarePng(int size) async {
+Future<Uint8List> _squarePng(int size) => _rectPng(size, size);
+
+Future<Uint8List> _rectPng(int width, int height) async {
   final recorder = ui.PictureRecorder();
   Canvas(recorder).drawRect(
-    Rect.fromLTWH(0, 0, size.toDouble(), size.toDouble()),
+    Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
     Paint()..color = const Color(0xFF2196F3),
   );
-  final image = await recorder.endRecording().toImage(size, size);
+  final image = await recorder.endRecording().toImage(width, height);
   final data = await image.toByteData(format: ui.ImageByteFormat.png);
   return data!.buffer.asUint8List();
 }

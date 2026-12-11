@@ -193,13 +193,25 @@ class _BytesImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return isSvg
-        ? SvgPicture.memory(bytes, errorBuilder: (_, _, _) => _buildFallback())
+    // A provider icon arrives at its own intrinsic size, so without a box
+    // every card would show a different icon size. The themed square is
+    // the one size the page agrees on: every image fits inside it, keeping
+    // its ratio, and the fallbacks read the same theme value.
+    final size = IconTheme.of(context).size ?? 24;
+    final image = isSvg
+        ? SvgPicture.memory(
+            bytes,
+            errorBuilder: (_, _, _) => _buildFallback(),
+          )
         : Image(
             image: _iconImage(bytes),
             gaplessPlayback: true,
             errorBuilder: (_, _, _) => _buildFallback(),
           );
+    return SizedBox.square(
+      dimension: size,
+      child: FittedBox(fit: BoxFit.contain, child: image),
+    );
   }
 }
 
