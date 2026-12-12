@@ -25,27 +25,16 @@ func handleEncodeShareLinks(mappings []map[string]any) []string {
 func handleDecodeShareLinks(lines []string) [][]map[string]any {
 	results := make([][]map[string]any, len(lines))
 	for i, line := range lines {
+		// The engine unescapes a link's user info itself since v1.19.35,
+		// so the credentials come back as the original bytes; unescaping
+		// them here as well would decode them twice.
 		proxies, err := convert.ConvertsV2Ray([]byte(line))
 		if err != nil {
 			proxies = []map[string]any{}
 		}
-		for _, proxy := range proxies {
-			unescapeHysteria2Password(proxy)
-		}
 		results[i] = proxies
 	}
 	return results
-}
-
-func unescapeHysteria2Password(proxy map[string]any) {
-	if proxy["type"] != "hysteria2" || proxy["realm-opts"] != nil {
-		return
-	}
-	if password, ok := proxy["password"].(string); ok {
-		if unescaped, err := url.PathUnescape(password); err == nil {
-			proxy["password"] = unescaped
-		}
-	}
 }
 
 type proxyFields map[string]any
