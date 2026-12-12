@@ -59,7 +59,7 @@ jobs:
     timeout-minutes: 90
     env:
       FLCLASHZ_UPDATE_PUBLIC_KEY: ${{ needs.public-key.outputs.key }}
-      CORE_SHA: 'dc779dd6cc607fc29f5544c2bac996725298f863fe699096732d462bb77f4818'
+      CORE_SHA: '3fa0f808b71a85574ec7394032647c18c9ab1d5038af0aca0c612018f4823425'
       CARGO_INCREMENTAL: '0'
     steps:
       - uses: actions/checkout@v5
@@ -68,13 +68,13 @@ jobs:
           persist-credentials: false
           submodules: true
 
-      - name: Confirm exact Dev source and stage pinned z.8
+      - name: Confirm exact Dev source and stage pinned z.1
         shell: pwsh
         run: |
           if ((git rev-parse HEAD).Trim() -cne $env:GITHUB_SHA) { throw 'Unexpected source SHA' }
           $path = 'pubspec.yaml'
           $yaml = Get-Content -LiteralPath $path -Raw
-          if ($yaml -cnotmatch '(?m)^version: 1\.7\.4-dev\+2026121201\s*$') { throw 'Unexpected Dev version' }
+          if ($yaml -cnotmatch '(?m)^version: 1\.7\.5-dev\+2026121202\s*$') { throw 'Unexpected Dev version' }
           $actual = (& ./scripts/stage_dev_core.ps1 | Select-Object -Last 1).Trim()
           if ($actual -cne $env:CORE_SHA) { throw 'Unexpected staged core hash' }
           # Checkout line endings are not guaranteed. Preserve the existing
@@ -86,7 +86,7 @@ jobs:
           $nl = if ($entry.Value.Contains("`r`n")) { "`r`n" } else { "`n" }
           $updated = $yaml.Remove($entry.Index, $entry.Length).Insert($entry.Index, $entry.Value + $nl + "      prebuilt_windows_core_sha256: '$env:CORE_SHA'")
           [IO.File]::WriteAllText($path, $updated, [Text.UTF8Encoding]::new($false))
-          "Source: $env:GITHUB_SHA; bundled z.8: $env:CORE_SHA" >> $env:GITHUB_STEP_SUMMARY
+          "Source: $env:GITHUB_SHA; bundled z.1: $env:CORE_SHA" >> $env:GITHUB_STEP_SUMMARY
 
       - name: Setup Rust toolchain for Helper and native client
         uses: dtolnay/rust-toolchain@stable
@@ -116,7 +116,7 @@ jobs:
             if ($LASTEXITCODE -ne 0 -or !(Test-Path $iscc)) { throw 'Inno Setup 6 is unavailable' }
           }
 
-      - name: Build Windows Dev client and installer using prebuilt z.8
+      - name: Build Windows Dev client and installer using prebuilt z.1
         shell: pwsh
         run: |
           dart setup.dart windows --env dev --arch amd64 --targets zip,exe -v
@@ -137,12 +137,12 @@ jobs:
           $bundle = Join-Path $env:RUNNER_TEMP 'flclashz-dev-portable'
           Expand-Archive -LiteralPath $zip -DestinationPath $bundle -Force
           $core = Join-Path $bundle 'FlClashCore.exe'
-          if ((Get-FileHash -LiteralPath $core -Algorithm SHA256).Hash -ine $env:CORE_SHA) { throw 'Packaged core differs from z.8' }
+          if ((Get-FileHash -LiteralPath $core -Algorithm SHA256).Hash -ine $env:CORE_SHA) { throw 'Packaged core differs from z.1' }
           $manifest = Get-Content -LiteralPath (Join-Path $bundle 'manifest.json') -Raw | ConvertFrom-Json
           if ($manifest.coreSha256 -cne $env:CORE_SHA) { throw 'Bundled manifest does not match pinned core' }
           $app = Join-Path $bundle 'FlClashZ.exe'
           $info = (Get-Item -LiteralPath $app).VersionInfo
-          if ($info.ProductVersion -notmatch '^1\.7\.4(\b|-)') { throw "Unexpected Windows version: $($info.ProductVersion)" }
+          if ($info.ProductVersion -notmatch '^1\.7\.5(\b|-)') { throw "Unexpected Windows version: $($info.ProductVersion)" }
           $artifacts = @(
             foreach ($file in @($zip, $exe)) {
               $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -159,7 +159,7 @@ jobs:
           )
           @{
             source=$env:GITHUB_SHA
-            version='1.7.4-dev'
+            version='1.7.5-dev'
             core_sha256=$env:CORE_SHA
             files=$artifacts
             authenticode=$signatures
@@ -204,7 +204,7 @@ jobs:
       - name: Upload Dev candidate for acceptance (not a release)
         uses: actions/upload-artifact@v6
         with:
-          name: FlClashZ-1.7.4-dev-Windows-amd64-candidate
+          name: FlClashZ-1.7.5-dev-Windows-amd64-candidate
           if-no-files-found: error
           path: |
             dist/FlClashZ-windows-amd64.zip

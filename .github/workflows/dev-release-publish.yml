@@ -8,11 +8,11 @@ permissions:
   actions: read
 
 concurrency:
-  group: flclashz-dev-publish-v1.7.4
+  group: flclashz-dev-publish-v1.7.5
   cancel-in-progress: false
 
 env:
-  TAG: v1.7.4-dev
+  TAG: v1.7.5-dev
   CANDIDATE_SHA: '1b983130a4fdcf683a1997e7287f3e0247b510c0'
   CANDIDATE_RUN: '48945693116'
   CANDIDATE_ARTIFACT: '16604796191'
@@ -21,12 +21,12 @@ env:
   PREFLIGHT_SHA: '81e907b6fc637d460c91d9cac6fbf85763dddefd'
   MANIFEST_ARTIFACT: '16605007722'
   MANIFEST_DIGEST: 'bfb1769c3be126b7c19243f12ef60835363f3343ea9a872ba3caf4478f0199f7'
-  CORE_SHA: 'dc779dd6cc607fc29f5544c2bac996725298f863fe699096732d462bb77f4818'
+  CORE_SHA: '3fa0f808b71a85574ec7394032647c18c9ab1d5038af0aca0c612018f4823425'
   UPDATE_PIN: '+TapdmU2HmgjH7pUORc89ZJXUlhFQGHwuXEYIhg5wjk='
 
 jobs:
   publish:
-    if: github.repository == 'geliopat/FlClashZ' && github.ref == 'refs/heads/fix/interface-settings' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publish-dev-1.7.4]'))
+    if: github.repository == 'geliopat/FlClashZ' && github.ref == 'refs/heads/fix/interface-settings' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publish-dev-1.7.5]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -100,7 +100,7 @@ jobs:
           unzip -q "$RUNNER_TEMP/manifest.zip" -d signed
           test -s signed/manifest.json
           cp signed/manifest.json dist/manifest.json
-      - name: Independently verify signed assets and the pinned z.8 core
+      - name: Independently verify signed assets and the pinned z.1 core
         shell: bash
         run: |
           set -euo pipefail
@@ -110,7 +110,7 @@ jobs:
           names = {"FlClashZ-windows-amd64.zip", "FlClashZ-windows-amd64-setup.exe"}
           assert {f.name for f in d.iterdir()} == names | {n+".sha256" for n in names} | {"candidate.json","manifest.json"}
           c = json.loads((d/"candidate.json").read_text(encoding="utf-8-sig"))
-          assert c["source"] == os.environ["CANDIDATE_SHA"] and c["version"] == "1.7.4-dev"
+          assert c["source"] == os.environ["CANDIDATE_SHA"] and c["version"] == "1.7.5-dev"
           assert c["core_sha256"] == os.environ["CORE_SHA"] and c["publication_authorized"] is False
           assert {a["name"] for a in c["files"]} == names
           assert len(c["authenticode"]) == 4 and all(s["status"] == "NotSigned" for s in c["authenticode"])
