@@ -1,7 +1,7 @@
 name: fl_clash
 description: FlClashX, a fork of FlClash - a multi-platform proxy client based on ClashMeta for Remnawave users.
 publish_to: 'none'
-version: 1.7.3-dev+2026121104
+version: 1.7.4-dev+2026121201
 environment:
   sdk: '>=3.10.0 <4.0.0'
 

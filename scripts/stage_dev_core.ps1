@@ -1,4 +1,4 @@
-# Stage the already-published Windows amd64 z.7 core for a Dev client build.
+# Stage the already-published Windows amd64 z.8 core for a Dev client build.
 # This script never runs or rebuilds the executable.
 [CmdletBinding()]
 param()
@@ -6,8 +6,8 @@ param()
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $target = Join-Path $root 'libclash\windows\FlClashCore.exe'
-$expected = '96b984f7834867c6cfd1787ad500cc66b8b08462eab5fc736a3cb16f0b99f18c'
-$url = 'https://github.com/geliopat/Clash.Meta/releases/download/flclashz-core-v1.19.34-z.7/FlClashCore.exe'
+$expected = 'dc779dd6cc607fc29f5544c2bac996725298f863fe699096732d462bb77f4818'
+$url = 'https://github.com/geliopat/Clash.Meta/releases/download/flclashz-core-v1.19.34-z.8/FlClashCore.exe'
 $parent = Split-Path -Parent $target
 New-Item -ItemType Directory -Force -Path $parent | Out-Null
 if (Test-Path -LiteralPath $target) {
@@ -20,15 +20,15 @@ if (Test-Path -LiteralPath $target) {
         return
     }
 }
-$temp = Join-Path $parent ('.z7-' + [Guid]::NewGuid().ToString('N') + '.tmp')
+$temp = Join-Path $parent ('.z8-' + [Guid]::NewGuid().ToString('N') + '.tmp')
 try {
     Invoke-WebRequest -Uri $url -OutFile $temp
     if ((Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash -ine $expected) {
-        throw 'Published z.7 asset does not match the reviewed SHA-256 pin'
+        throw 'Published z.8 asset does not match the reviewed SHA-256 pin'
     }
     Move-Item -LiteralPath $temp -Destination $target -Force
     if ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -ine $expected) {
-        throw 'Staged z.7 core hash mismatch'
+        throw 'Staged z.8 core hash mismatch'
     }
     Write-Output $expected
 } finally {
