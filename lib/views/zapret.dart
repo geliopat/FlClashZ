@@ -406,6 +406,55 @@ class ZapretResultsView extends ConsumerWidget {
       }
     }
 
+    Widget trialCard(ZapretTrial trial) {
+      return Padding(
+        padding: const EdgeInsets.all(4),
+        child: CardSurface(
+          // A result card is a card: its fill follows the card material
+          // setting like every other card, sampled through the card pane
+          // instead of a pane of its own. The ranked card keeps the
+          // selection tint, and with no material the fill stays the plain
+          // layer colour of the approved Stable 1.2.1 rollback.
+          color: ranks.containsKey(trial.id)
+              ? context.colorScheme.primaryContainer
+              : governedFill(
+                  context,
+                  context.raisedSurfaceLevel.colorOf(context.colorScheme),
+                  surface: AppearanceSurface.card,
+                ),
+          radius: AppRadius.xl,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Expanded(child: Text(
+                    '${ranks.containsKey(trial.id) ? '#${ranks[trial.id]} · ' : ''}${nameOf(trial)}',
+                    style: AppTextStyle.headline.of(context),
+                  )),
+                  if (run == null && zapret.activeStrategyId == trial.id)
+                    const GlyphIcon(AppGlyphs.checkCircle),
+                  if (run == null && trial.confirmed)
+                    TextButton(onPressed: zapret.busy ? null : () => apply(trial), child: Text(AppLocalizations.of(context).submit)),
+                ]),
+                Text('${trial.localizedResultLabel(AppLocalizations.of(context))} · ${trial.score}/${trial.screenedOnly ? 2 : 6} · '
+                    '${trial.delay > 0 ? '${trial.delay} ms (${AppLocalizations.of(context).forkAverage})' : '—'}'),
+                if (trial.screenedOnly)
+                  Text(AppLocalizations.of(context).forkScreeningHint),
+                if (trial.error != null)
+                  Text(trial.error!, style: TextStyle(color: context.colorScheme.error)),
+                for (final detail in trial.details)
+                  SelectableText(detail),
+                if (trial.details.isEmpty)
+                  Text(AppLocalizations.of(context).forkNoVerifiedResult),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return CommonScaffold(
       title: AppLocalizations.of(context).forkTuneResults,
       body: ListView(
@@ -427,53 +476,7 @@ class ZapretResultsView extends ConsumerWidget {
               : run == null ? AppLocalizations.of(context).forkLiveTopFive : AppLocalizations.of(context).forkHistoryTopFive),
           Text(AppLocalizations.of(context).forkScoringHint),
           const SizedBox(height: 12),
-          for (final trial in ranked)
-            Padding(
-              padding: const EdgeInsets.all(4),
-              child: CardSurface(
-                // A result card is a card: its fill follows the card material
-                // setting like every other card, sampled through the card pane
-                // instead of a pane of its own. The ranked card keeps the
-                // selection tint, and with no material the fill stays the plain
-                // layer colour of the approved Stable 1.2.1 rollback.
-                color: ranks.containsKey(trial.id)
-                    ? context.colorScheme.primaryContainer
-                    : governedFill(
-                        context,
-                        context.raisedSurfaceLevel.colorOf(context.colorScheme),
-                        surface: AppearanceSurface.card,
-                      ),
-                radius: AppRadius.xl,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(children: [
-                        Expanded(child: Text(
-                          '${ranks.containsKey(trial.id) ? '#${ranks[trial.id]} · ' : ''}${nameOf(trial)}',
-                          style: AppTextStyle.headline.of(context),
-                        )),
-                        if (run == null && zapret.activeStrategyId == trial.id)
-                          const GlyphIcon(AppGlyphs.checkCircle),
-                        if (run == null && trial.confirmed)
-                          TextButton(onPressed: zapret.busy ? null : () => apply(trial), child: Text(AppLocalizations.of(context).submit)),
-                      ]),
-                      Text('${trial.localizedResultLabel(AppLocalizations.of(context))} · ${trial.score}/${trial.screenedOnly ? 2 : 6} · '
-                          '${trial.delay > 0 ? '${trial.delay} ms (${AppLocalizations.of(context).forkAverage})' : '—'}'),
-                      if (trial.screenedOnly)
-                        Text(AppLocalizations.of(context).forkScreeningHint),
-                      if (trial.error != null)
-                        Text(trial.error!, style: TextStyle(color: context.colorScheme.error)),
-                      for (final detail in trial.details)
-                        SelectableText(detail),
-                      if (trial.details.isEmpty)
-                        Text(AppLocalizations.of(context).forkNoVerifiedResult),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+          for (final trial in ranked) trialCard(trial),
         ],
       ),
     );
