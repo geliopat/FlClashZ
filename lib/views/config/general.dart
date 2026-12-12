@@ -20,6 +20,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 part 'general/port_form.dart';
+part 'general/toggle_builders.dart';
 
 class LogLevelItem extends ConsumerWidget {
   const LogLevelItem({super.key});
@@ -458,42 +459,6 @@ class ResetAppItem extends ConsumerWidget {
       onTap: () => _reset(context, ref),
     );
   }
-}
-
-ConfigToggleItem _clashToggle({
-  required ConfigLabel title,
-    Widget? leading,
-  required bool Function(PatchClashConfig state) select,
-  required PatchClashConfig Function(PatchClashConfig state, bool value) update,
-  String? managedKey,
-}) {
-  return ConfigToggleItem(
-    title: title,
-      leading: leading,
-    managedKey: managedKey,
-    selector: patchClashConfigProvider.select(select),
-    onChanged: (ref, value) => ref
-        .read(patchClashConfigProvider.notifier)
-        .update((state) => update(state, value)),
-  );
-}
-
-ConfigToggleItem _appSettingToggle({
-  required ConfigLabel title,
-    Widget? leading,
-  required bool Function(AppSettingProps state) select,
-  required AppSettingProps Function(AppSettingProps state, bool value) update,
-  String? managedKey,
-}) {
-  return ConfigToggleItem(
-    title: title,
-      leading: leading,
-    managedKey: managedKey,
-    selector: appSettingProvider.select(select),
-    onChanged: (ref, value) => ref
-        .read(appSettingProvider.notifier)
-        .update((state) => update(state, value)),
-  );
 }
 
 /// A subscription's explicit provider-mode policy is mandatory, not an
