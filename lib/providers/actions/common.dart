@@ -371,8 +371,11 @@ class CommonAction extends _$CommonAction {
         client?['tag_name'] == ref.read(appSettingProvider).hiddenUpdate) {
       client = null;
     }
-    final clientOffer = client;
-    final coreOffer = core;
+    // A client offer supersedes the core one: the new client bundles its
+    // core, and the client installer exits the application mid-sequence.
+    final offers = preferClientUpdate(client: client, core: core);
+    final clientOffer = offers.client;
+    final coreOffer = offers.core;
     final unavailable = tr('Описание релиза недоступно.', 'Release notes unavailable.');
     final errors = [
       if (clientError != null) tr('Не удалось проверить клиент: $clientError', 'Client check failed: $clientError'),

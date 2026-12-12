@@ -31,6 +31,16 @@ Future<void> installApprovedComponents<C, K>({
   if (client != null && current()) await installClient(client);
 }
 
+/// A client offer supersedes a core offer: the new client bundles its core,
+/// and the client installer exits the application, which would interrupt a
+/// separate core activation. The next check offers the core again if the
+/// bundled one is still older.
+({C? client, K? core}) preferClientUpdate<C, K>({
+  required C? client,
+  required K? core,
+}) =>
+    client != null ? (client: client, core: null) : (client: client, core: core);
+
 /// Own a single check/confirmation/install sequence, including synchronous
 /// reentry from its first UI notification. A manual request joins an automatic
 /// request without opening a second dialog, but upgrades its feedback policy.

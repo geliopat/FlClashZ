@@ -101,4 +101,44 @@ void main() {
       installCore: (_) async => throw StateError('unexpected core'),
       installClient: (_) async => throw StateError('unexpected client'));
   });
+
+  group('preferClientUpdate', () {
+    test('a client offer supersedes the core offer', () {
+      final offers = preferClientUpdate(client: 'client', core: 'core');
+      expect(offers.client, 'client');
+      expect(offers.core, isNull);
+    });
+
+    test('a lone client offer passes through', () {
+      final offers = preferClientUpdate(client: 'client', core: null);
+      expect(offers.client, 'client');
+      expect(offers.core, isNull);
+    });
+
+    test('a lone core offer passes through', () {
+      final offers = preferClientUpdate(client: null, core: 'core');
+      expect(offers.client, isNull);
+      expect(offers.core, 'core');
+    });
+
+    test('no offers stay absent', () {
+      final offers = preferClientUpdate(client: null, core: null);
+      expect(offers.client, isNull);
+      expect(offers.core, isNull);
+    });
+
+    test('the superseded core is never activated when the client updates',
+        () async {
+      final offers = preferClientUpdate(client: 'client', core: 'core');
+      final calls = <String>[];
+      await installApprovedComponents(client: offers.client, core: offers.core,
+        current: () => true,
+        installCore: (value) async {
+          calls.add(value);
+          return CoreUpdateOutcome.applied;
+        },
+        installClient: (value) async { calls.add(value); });
+      expect(calls, ['client']);
+    });
+  });
 }
