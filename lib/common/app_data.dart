@@ -36,6 +36,12 @@ Future<void> clearAppData() async {
 Future<void> resetAppData() async {
   await clearAppData();
   await fileLogger.dispose();
+  // Every logger that writes under the logs root must be quiesced before
+  // the sweep: a pending application, zapret or crash line can otherwise
+  // hold a handle inside logs/ while the sweep deletes it (errno 32).
+  await appFileLogger.dispose();
+  await zapretFileLogger.dispose();
+  await crashFileLogger.dispose();
   final home = Directory(await appPath.homeDirPath);
   final lockPath = await appPath.lockFilePath;
   final consentPath = system.isWindows ? await appPath.disclaimerConsentPath : null;
