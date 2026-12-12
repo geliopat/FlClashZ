@@ -17,10 +17,10 @@ env:
   CANDIDATE_RUN: '48982991980'
   CANDIDATE_ARTIFACT: '16620493023'
   CANDIDATE_DIGEST: '53b5e8c999bf05bb67cf93b419aa1111902c54538753f7ae1556b94732165b2e'
-  PREFLIGHT_RUN: '48947100881'
-  PREFLIGHT_SHA: '81e907b6fc637d460c91d9cac6fbf85763dddefd'
-  MANIFEST_ARTIFACT: '16605007722'
-  MANIFEST_DIGEST: 'bfb1769c3be126b7c19243f12ef60835363f3343ea9a872ba3caf4478f0199f7'
+  PREFLIGHT_RUN: '48984274755'
+  PREFLIGHT_SHA: '6bfc5729eba6fc111bafdfe661bcb5c84e453007'
+  MANIFEST_ARTIFACT: '16620867606'
+  MANIFEST_DIGEST: '862b1c1f206e690bb1bde29c91bcda4e6f92d631dd6098b3d7457ceb5e35a03a'
   CORE_SHA: '3fa0f808b71a85574ec7394032647c18c9ab1d5038af0aca0c612018f4823425'
   UPDATE_PIN: '+TapdmU2HmgjH7pUORc89ZJXUlhFQGHwuXEYIhg5wjk='
 
@@ -158,24 +158,28 @@ jobs:
             test "$code" = 404 || { echo "::error::Refusing publication: $endpoint returned $code"; exit 1; }
           done
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
-          ## FlClashZ 1.7.4-dev — предварительная версия
+          ## FlClashZ 1.7.5-dev — предварительная версия
 
           Сборка для ручной проверки Windows. Не является Stable-релизом.
 
-          - Починен тест скорости узлов и групп: ядро z.8 передаёт запечатанный API-токен speedtest на ваш speedtest-сервер, поэтому на карточках появляются реальные измерения вместо тире из-за 401.
-          - Ядро v1.19.34-z.8 (engine fa3e0d51, host 4f9d1c86, sha256 dc779dd6cc607fc29f5544c2bac996725298f863fe699096732d462bb77f4818) — байт-в-байт совпадает с CI-артефактом и прошло полный набор тестов ядра.
-          - Код клиента идентичен 1.7.3-dev, кроме версии и пина ядра: все исправления интерфейса прошлого сбора (полная ширина строк серверов, резерв 12 px, одна колонка модалки, иконки групп 24 px) сохранены.
+          - Ядро переведено на базу Mihomo v1.19.35: v1.19.35-z.1 (engine a8705078, host fa602cda, sha256 3fa0f808b71a85574ec7394032647c18c9ab1d5038af0aca0c612018f4823425) — байт-в-байт совпадает с опубликованным CI-артефактом и является надмножеством z.8. Апстрим принёс TUIC ECH, snell-сервер, TUN IPv6, декодирование userinfo и разделение портов в конвертере hysteria2, WSS ALPN-защиту при ECH и фикс DIRECT UDP self-loop.
+          - Обновления приоритизируются: при одновременном наличии обновлений клиента и ядра обновляется только клиент — новый клиент несёт новое ядро в комплекте. Исчезла последовательность «окно клиента → окно ядра → активация ядра с запуском → установщик клиента»; предложение ядра возвращается при следующей проверке, если встроенное ядро ещё старее.
+          - Исправлена регрессия двойного декодирования hysteria2-пароля из share-ссылок: конвертер v1.19.35 сам декодирует userinfo, поэтому избыточный хост-патч удалён — движок остался единственным декодером (A/B против базы v1.19.34 подтвердил, что слияние и было причиной).
+          - Список «Инструментов» перестроен по задаче: общие настройки подняты к повседневным строкам (язык, тема, горячие клавиши), диагностика опущена вниз, после контента профиля и сетевых инструментов.
+          - Полный сброс данных теперь гарантированно удаляет и logs/: все логгеры глушатся перед зачисткой, гонка с дескриптором на Windows закрыта.
           - Манифест обновления подписан Ed25519; SHA-256 файлов проверены.
           - EXE не имеют подписи Authenticode, как в существующем Stable.
-          - Ручная проверка на Windows ещё необходима — тест скорости на VPN-узле.
+          - Ручная проверка на Windows ещё необходима — сценарии обновления (только ядро, только клиент, оба сразу) и новый порядок строк в «Инструментах».
 
-          What this build carries in addition to the previous Dev build (1.7.3-dev):
-          - The z.8 core carries the sealed speedtest API token forwarding the z.7 core never had, so the proxy-node and group speed tests reach the user's own speedtest server again instead of dying on a 401 and leaving dashes on every card.
-          - The client code itself is unchanged from 1.7.3-dev apart from the version and the pinned core; every UI fix from that build stays exactly as it is.
-          - The z.8 build ran the full core suite including the sealed-token wave tests on the paced body (run 48944569751), and the published binary matches the CI artifact byte for byte.
+          What this build carries in addition to the previous Dev build (1.7.4-dev):
+          - The core moves to the Mihomo v1.19.35 base (v1.19.35-z.1, engine a8705078, host fa602cda): upstream brings the TUIC ECH options, the snell server, TUN IPv6, the hysteria2 converter's userinfo decoding and port splitting, the WSS ALPN guard when ECH is used and the DIRECT UDP self-loop fix; the published binary matches the CI artifact byte for byte and is a superset of v1.19.34-z.8.
+          - Update ordering: when a client update and a core update are offered at once, only the client is updated now — the new client bundles its core, so the two-window sequence that activated the core and started it before handing off to the client installer is gone; a lone core offer keeps its exact behavior and a bundled core that is still older is offered again at the next check.
+          - The hysteria2 share-link password is decoded once again: the v1.19.35 converter decodes the userinfo itself, so the fork's post-conversion unescape that decoded credentials twice was retired; an A/B against the v1.19.34 base proved the merge caused the double decode, and the engine stays the single decoder.
+          - The tools settings list follows the reader's task: general settings rise to the everyday appearance rows and diagnostics sinks to the bottom; simple mode is untouched.
+          - The full data reset quiesces every logger before the sweep, so logs/ is deleted with the rest instead of surviving a Windows sharing violation.
 
-          Candidate: 1b983130a4fdcf683a1997e7287f3e0247b510c0
-          CI: 48945693116; manifest preflight: 48947100881 (manifest job green, the Authenticode refusal is kept as the standing unsigned-PE policy).
+          Candidate: d1364c635a5caad0978125c4106bed822217f938
+          CI: 48982991980; manifest preflight: 48984274755 (manifest job green, the Authenticode refusal is kept as the standing unsigned-PE policy).
           NOTES
           # Direct API calls instead of `gh release create`: that command lists every
           # release first, and listing is exactly the call the five v1.3.1-dev attempts
