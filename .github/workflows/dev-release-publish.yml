@@ -13,14 +13,14 @@ concurrency:
 
 env:
   TAG: v1.7.4-dev
-  CANDIDATE_SHA: 'ec90f65c98bd9db0e3cfb23afd9ff9a25096fefa'
-  CANDIDATE_RUN: '48851043539'
-  CANDIDATE_ARTIFACT: '16558688106'
-  CANDIDATE_DIGEST: '56db82e8b260b70acdcca688bdc0a05c6f934af8eb681ddd059bedd17e1349b6'
-  PREFLIGHT_RUN: '48853732497'
-  PREFLIGHT_SHA: '10d51ae0cc681d7abbf01437114f5aa23e8d1860'
-  MANIFEST_ARTIFACT: '16558663769'
-  MANIFEST_DIGEST: '22fea3e68849a7c5a1032dfcc0da19d927877e538f0e42192d19ec86ff539cf1'
+  CANDIDATE_SHA: '1b983130a4fdcf683a1997e7287f3e0247b510c0'
+  CANDIDATE_RUN: '48945693116'
+  CANDIDATE_ARTIFACT: '16604796191'
+  CANDIDATE_DIGEST: 'e8e39f531876f01dc4dd0ce5fc1142889d582eca7c6cbdca53bfd943069e46b2'
+  PREFLIGHT_RUN: '48947100881'
+  PREFLIGHT_SHA: '81e907b6fc637d460c91d9cac6fbf85763dddefd'
+  MANIFEST_ARTIFACT: '16605007722'
+  MANIFEST_DIGEST: 'bfb1769c3be126b7c19243f12ef60835363f3343ea9a872ba3caf4478f0199f7'
   CORE_SHA: 'dc779dd6cc607fc29f5544c2bac996725298f863fe699096732d462bb77f4818'
   UPDATE_PIN: '+TapdmU2HmgjH7pUORc89ZJXUlhFQGHwuXEYIhg5wjk='
 
@@ -158,28 +158,24 @@ jobs:
             test "$code" = 404 || { echo "::error::Refusing publication: $endpoint returned $code"; exit 1; }
           done
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
-          ## FlClashZ 1.7.3-dev — предварительная версия
+          ## FlClashZ 1.7.4-dev — предварительная версия
 
           Сборка для ручной проверки Windows. Не является Stable-релизом.
 
-          - Строки серверов на всей ширине: имя и описание читаются до правого края карточки (снят кап 45% на метрико-колонку), резерв между именем/описанием и скоростью/пингом — 12 пикселей, как двойной зазор кнопок шапки группы.
-          - До speedtest правая колонка показывает только пинг; строки скорости (даунлоад, аплоад, пинг в байтах) появляются после измерения — никаких тире и иконок скорости на нетестированной карточке.
-          - Модальное меню виджета прокси — одна колонка карточек групп на любой ширине окна, как на эталонном скрине; на карточках модалки — та же трёхстрочная скорость в байтах с той же шириной имён и резервом 12 px.
-          - Иконки групп прокси — квадрат 24 px везде (страница «Серверы», дашборд, модалка); флаги серверов не тронуты.
-          - Вся клиентская тестовая база зелена целиком: 5884 пройдено, 17 пропущено, 0 падений.
+          - Починен тест скорости узлов и групп: ядро z.8 передаёт запечатанный API-токен speedtest на ваш speedtest-сервер, поэтому на карточках появляются реальные измерения вместо тире из-за 401.
+          - Ядро v1.19.34-z.8 (engine fa3e0d51, host 4f9d1c86, sha256 dc779dd6cc607fc29f5544c2bac996725298f863fe699096732d462bb77f4818) — байт-в-байт совпадает с CI-артефактом и прошло полный набор тестов ядра.
+          - Код клиента идентичен 1.7.3-dev, кроме версии и пина ядра: все исправления интерфейса прошлого сбора (полная ширина строк серверов, резерв 12 px, одна колонка модалки, иконки групп 24 px) сохранены.
           - Манифест обновления подписан Ed25519; SHA-256 файлов проверены.
           - EXE не имеют подписи Authenticode, как в существующем Stable.
-          - Ручная проверка на Windows ещё необходима.
+          - Ручная проверка на Windows ещё необходима — тест скорости на VPN-узле.
 
-          What this build carries in addition to the previous Dev build (1.7.2-dev):
-          - The server rows read at their full width: the name and description run up to the card's right edge (the forty-five percent cap on the metrics column is gone), with the twelve pixel reserve the group header buttons carry between them and the speed/ping column.
-          - Before a speed test the column carries the delay alone; the download, upload and delay rows in bytes appear only once a measurement exists — no dashes and no speed glyph stand on an untested card.
-          - The proxy widget's picker sheet becomes a single column of group cards however wide the window is, the way the owner's screenshot shows it, with the same three row byte-speed column on its cards.
-          - Every proxy group target icon settles into the twenty-four pixel square across the page, the dashboard and the sheet; the server's own flag keeps the size its row sets.
-          - The whole client test suite is green: 5884 passed, 17 skipped, 0 failed.
+          What this build carries in addition to the previous Dev build (1.7.3-dev):
+          - The z.8 core carries the sealed speedtest API token forwarding the z.7 core never had, so the proxy-node and group speed tests reach the user's own speedtest server again instead of dying on a 401 and leaving dashes on every card.
+          - The client code itself is unchanged from 1.7.3-dev apart from the version and the pinned core; every UI fix from that build stays exactly as it is.
+          - The z.8 build ran the full core suite including the sealed-token wave tests on the paced body (run 48944569751), and the published binary matches the CI artifact byte for byte.
 
-          Candidate: ec90f65c98bd9db0e3cfb23afd9ff9a25096fefa
-          CI: 48851043539; manifest preflight: 48853732497 (manifest job green, the Authenticode refusal is kept as the standing unsigned-PE policy).
+          Candidate: 1b983130a4fdcf683a1997e7287f3e0247b510c0
+          CI: 48945693116; manifest preflight: 48947100881 (manifest job green, the Authenticode refusal is kept as the standing unsigned-PE policy).
           NOTES
           # Direct API calls instead of `gh release create`: that command lists every
           # release first, and listing is exactly the call the five v1.3.1-dev attempts
