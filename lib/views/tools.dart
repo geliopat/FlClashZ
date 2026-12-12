@@ -70,6 +70,8 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         ],
       );
     }
+    // Everyday appearance and app settings first, then the profile content
+    // and the data behind it, the network tools, and diagnostics last.
     return generateSection(
       title: appLocalizations.settings,
       items: [
@@ -77,13 +79,13 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         const _ThemeItem(),
         if (system.isDesktop) const _HotkeyItem(),
         if (system.isAndroid) const _AccessItem(),
+        const _GeneralItem(),
         const _AdvancedConfigItem(),
         const _CustomResourcesItem(),
-          if (Platform.isWindows) const _DiagnosticsItem(),
-          if (Platform.isWindows) const _ResourcesItem(),
-        const _GeneralItem(),
+        if (Platform.isWindows) const _ResourcesItem(),
         if (Platform.isWindows) const _NetworkTestsItem(),
         if (Platform.isWindows) const _SpeedtestItem(),
+        if (Platform.isWindows) const _DiagnosticsItem(),
       ],
       footer: [
         if (system.isAndroid) appLocalizations.accessControlDesc,
