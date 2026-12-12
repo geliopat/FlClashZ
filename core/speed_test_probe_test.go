@@ -257,8 +257,7 @@ func TestSealedTokenWaveClearsServerMinimum(t *testing.T) {
         calls.Add(1)
         if r.Header.Get("X-API-Token") != "test-token" { badToken.Add(1) }
         if r.URL.Query().Get("size") != "10000000" { badSize.Add(1) }
-        w.Header().Set("Content-Type", "application/octet-stream")
-        _, _ = io.WriteString(w, strings.Repeat("x", 131072))
+        writeTimedSpeedTestBody(w)
     }))
     defer server.Close()
 
@@ -267,7 +266,7 @@ func TestSealedTokenWaveClearsServerMinimum(t *testing.T) {
     if reason != "" || rate == nil {
         t.Fatalf("sealed wave: rate=%v reason=%q", rate, reason)
     }
-    if n != 262144 { t.Fatalf("expected two 131072-byte bodies, got %d", n) }
+    if n != 512000 { t.Fatalf("expected two 256000-byte bodies, got %d", n) }
     // 20 MB budget at a 10 MB floor: one wave of 10 MB, then the remaining
     // 10 MB is exactly one more wave; a third would fall below the floor.
     if calls.Load() != 2 || badToken.Load() != 0 || badSize.Load() != 0 {
@@ -283,8 +282,7 @@ func TestSealedTokenWaveShrinksStreamsAndStopsBelowFloor(t *testing.T) {
             w.WriteHeader(401)
             return
         }
-        w.Header().Set("Content-Type", "application/octet-stream")
-        _, _ = io.WriteString(w, strings.Repeat("x", 131072))
+        writeTimedSpeedTestBody(w)
     }))
     defer server.Close()
 
