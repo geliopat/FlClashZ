@@ -35,6 +35,20 @@ abstract final class TextInputLimits {
     return [LengthLimitingTextInputFormatter(maxLength)];
   }
 
+  /// The editable fields' canonical combination: a caller's own formatters
+  /// first, the length limiter on top, and the caller's list returned
+  /// untouched when no limit is set. A limit holds as iOS and macOS hold
+  /// one, without a counter under the field.
+  static List<TextInputFormatter>? limitExisting(
+    List<TextInputFormatter>? formatters,
+    int? maxLength,
+  ) {
+    if (maxLength == null) {
+      return formatters;
+    }
+    return [...?formatters, ...limit(maxLength)];
+  }
+
   /// A rule line joins its fields with commas, so no rule could name a policy
   /// holding one.
   static List<TextInputFormatter> policyName(int maxLength) {

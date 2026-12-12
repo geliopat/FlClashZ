@@ -1,3 +1,4 @@
+import 'package:fl_clash/common/input_limits.dart';
 import 'package:fl_clash/ui/context.dart';
 import 'package:fl_clash/ui/dialog.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
@@ -77,7 +78,10 @@ class _SecretTextFormFieldState extends State<SecretTextFormField> {
       keyboardType: TextInputType.visiblePassword,
       maxLines: _obscure ? 1 : widget.maxLines,
       minLines: 1,
-      inputFormatters: _limited(widget.inputFormatters, widget.maxLength),
+      inputFormatters: TextInputLimits.limitExisting(
+        widget.inputFormatters,
+        widget.maxLength,
+      ),
       textInputAction: widget.textInputAction,
       onFieldSubmitted: widget.onFieldSubmitted,
       validator: widget.validator,
@@ -96,17 +100,6 @@ class _SecretTextFormFieldState extends State<SecretTextFormField> {
       ),
     );
   }
-}
-
-// A limit holds as iOS and macOS hold one, without a counter under the field.
-List<TextInputFormatter>? _limited(
-  List<TextInputFormatter>? formatters,
-  int? maxLength,
-) {
-  if (maxLength == null) {
-    return formatters;
-  }
-  return [...?formatters, LengthLimitingTextInputFormatter(maxLength)];
 }
 
 class InputDialog extends StatefulWidget {
@@ -239,7 +232,7 @@ class _InputDialogState extends State<InputDialog> {
             else
               TextFormField(
                 autofocus: widget.selectAll,
-                inputFormatters: _limited(
+                inputFormatters: TextInputLimits.limitExisting(
                   widget.inputFormatters,
                   widget.maxLength,
                 ),
@@ -334,11 +327,13 @@ class FilledInputTheme extends StatelessWidget {
     return InputDecorationTheme(
       data: InputDecorationTheme.of(context).copyWith(
         filled: true,
-        fillColor: fillColor ?? governedFill(
-          context,
-          context.raisedSurfaceLevel.colorOf(colorScheme),
-          surface: AppearanceSurface.card,
-        ),
+        fillColor:
+            fillColor ??
+            governedFill(
+              context,
+              context.raisedSurfaceLevel.colorOf(colorScheme),
+              surface: AppearanceSurface.card,
+            ),
         hoverColor: Colors.transparent,
         floatingLabelBehavior: FloatingLabelBehavior.never,
         contentPadding: contentPadding,
