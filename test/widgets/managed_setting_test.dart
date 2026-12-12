@@ -16,6 +16,7 @@ import 'package:fl_clash/views/proxies/setting.dart';
 import 'package:fl_clash/views/resources.dart';
 import 'package:fl_clash/views/theme.dart';
 import 'package:fl_clash/widgets/managed_setting.dart';
+import 'package:fl_clash/widgets/managed_setting_yaml.dart';
 import 'package:fl_clash/widgets/config_item.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
