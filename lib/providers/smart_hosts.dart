@@ -4,7 +4,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/common/path.dart';
+import 'package:fl_clash/common/print.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/providers/app.dart';
@@ -175,6 +177,153 @@ class CdnMeasurement {
   );
 }
 
+/// One pinned address the liveness probe could not confirm: the entry is
+/// retired so the domain resolves through DNS, and a later probe that gets
+/// an answer brings it back. Only failed verdicts are kept — an address
+/// that answered needs no record, the absence of one is the answer — which
+/// keeps the persisted map to the handful of dead pins. The address travels
+/// with the verdict because a refreshed list may pin a different one, and a
+/// different address is a fresh question.
+class DeadHost {
+  const DeadHost(this.ip, this.markedAt);
+  final String ip;
+  final DateTime markedAt;
+
+  Map<String, dynamic> toJson() => {
+    'ip': ip, 'markedAt': markedAt.millisecondsSinceEpoch,
+  };
+
+  factory DeadHost.fromJson(Map value) => DeadHost(
+    value['ip'] as String,
+    DateTime.fromMillisecondsSinceEpoch(value['markedAt'] as int),
+  );
+}
+
+/// The liveness verdict for one pinned address: a real HTTP answer, even an
+/// error status, keeps the entry; every failure retires it to DNS. The
+/// question runs twice so one transient failure does not retire an address,
+/// and any answer on either attempt wins.
+Future<bool> probeHostLiveness(
+  String domain,
+  String ip, {
+  Future<bool> Function(String domain, String ip)? attempt,
+}) async {
+  final probe = attempt ?? _tlsHostAlive;
+  for (var attemptIndex = 0; attemptIndex < 2; attemptIndex++) {
+    try {
+      if (await probe(domain, ip)) return true;
+    } catch (_) {
+      // An error is an answer of its own: the entry retires to DNS.
+    }
+  }
+  return false;
+}
+
+/// One TLS request to the pinned address with the domain in the Host header.
+/// The certificate is accepted as it comes, because the question is whether
+/// the address serves, not whether it serves as the domain claims to; the
+/// request carries no domain SNI, and an address that serves TLS only to a
+/// matching SNI reads as dead, which retires the entry to DNS — the safe
+/// side of the same rule.
+Future<bool> _tlsHostAlive(String domain, String ip) async {
+  final client = HttpClient()
+    ..badCertificateCallback = (_, _, _) => true;
+  client.connectionTimeout = const Duration(seconds: 5);
+  try {
+    final host = ip.contains(':') ? '[$ip]' : ip;
+    final request = await client
+        .getUrl(Uri.parse('https://$host/'))
+        .timeout(const Duration(seconds: 5));
+    request.headers.set('Host', domain);
+    request.headers.set('User-Agent', '$appName smart-hosts-liveness');
+    final response = await request.close().timeout(const Duration(seconds: 5));
+    return response.statusCode > 0;
+  } catch (_) {
+    return false;
+  } finally {
+    client.close(force: true);
+  }
+}
+
+/// Null-route addresses are deliberate: the YouTube list pins 127.0.0.2 to
+/// block, adblock pins 0.0.0.0, and neither is an endpoint to probe.
+bool routableHostAddress(String ip) {
+  final address = InternetAddress.tryParse(ip);
+  return address != null &&
+      !address.isLoopback &&
+      !address.rawAddress.every((byte) => byte == 0);
+}
+
+/// The entries the core receives: an address a failed probe retired leaves
+/// its entry to DNS, while an entry whose address changed since the verdict
+/// stays in place for a fresh question.
+Map<String, String> withoutRetiredHosts(
+  Map<String, String> entries,
+  Map<String, DeadHost> deadHosts,
+) {
+  if (deadHosts.isEmpty) return entries;
+  return Map.fromEntries(entries.entries.where((entry) {
+    final record = deadHosts[entry.key];
+    return record == null || record.ip != entry.value;
+  }));
+}
+
+/// The question list for one liveness run. Retired addresses whose verdict
+/// has aged out get a second chance first — an address that came back to
+/// life should return to the config quickly — then every applied routable
+/// entry, rotated by [cursor]: a run the budget cut short leaves the cursor
+/// past what it asked, so consecutive runs keep moving forward through the
+/// list instead of re-asking the same head while the tail goes unprobed.
+List<MapEntry<String, String>> livenessTargets(
+  Map<String, String> entries,
+  Map<String, DeadHost> deadHosts, {
+  required bool Function(String domain) stillPinned,
+  required DateTime now,
+  int cursor = 0,
+  Duration verdictTtl = const Duration(hours: 24),
+}) {
+  final pending = <MapEntry<String, String>>[
+    for (final entry in deadHosts.entries)
+      if (now.difference(entry.value.markedAt) >= verdictTtl &&
+          stillPinned(entry.key))
+        MapEntry(entry.key, entry.value.ip),
+    for (final entry in entries.entries)
+      if (routableHostAddress(entry.value)) entry,
+  ];
+  if (pending.isEmpty || cursor <= 0) return pending;
+  final start = cursor % pending.length;
+  return [...pending.skip(start), ...pending.take(start)];
+}
+
+/// Verdicts for every entry through a small worker pool: each worker pulls
+/// the next entry, so one slow address holds one slot and not the run. The
+/// budget only stops new questions — entries left unprobed keep what they
+/// had, and a verdict only lands through [onVerdict].
+Future<void> runHostLivenessCheck({
+  required Map<String, String> entries,
+  required Future<bool> Function(String domain, String ip) probe,
+  required void Function(String domain, String ip, bool alive) onVerdict,
+  int concurrency = 10,
+  Duration budget = const Duration(minutes: 4),
+  bool Function()? shouldContinue,
+}) async {
+  final list = entries.entries.toList();
+  final started = DateTime.now();
+  var next = 0;
+  Future<void> worker() async {
+    while (next < list.length) {
+      if (DateTime.now().difference(started) >= budget) return;
+      if (shouldContinue != null && !shouldContinue()) return;
+      final entry = list[next++];
+      onVerdict(entry.key, entry.value, await probe(entry.key, entry.value));
+    }
+  }
+  await Future.wait([
+    for (var workerIndex = 0; workerIndex < concurrency; workerIndex++)
+      worker(),
+  ]);
+}
+
 String smartHostLabel(String id) => switch (id) {
   'malw' => 'MALW.link',
   'geohide' => 'GeoHide',
@@ -305,6 +454,10 @@ class SmartHostsController extends Notifier<SmartHostsState> {
   DateTime? _lastCdn;
   String? _cdnMessage;
   final _cdnMeasurements = <String, CdnMeasurement>{};
+  final _deadHosts = <String, DeadHost>{};
+  bool _livenessChecking = false;
+  bool _livenessQueued = false;
+  int _livenessCursor = 0;
 
   @override
   SmartHostsState build() {
@@ -366,6 +519,18 @@ class SmartHostsController extends Notifier<SmartHostsState> {
           }
         }
       }
+      final dead = json['deadHosts'];
+      if (dead is Map) {
+        for (final entry in dead.entries) {
+          try {
+            if (entry.key is String && entry.value is Map) {
+              _deadHosts[entry.key as String] = DeadHost.fromJson(entry.value as Map);
+            }
+          } catch (_) {}
+        }
+      }
+      final cursor = json['livenessCursor'];
+      if (cursor is int && cursor >= 0) _livenessCursor = cursor;
       for (final (key, target) in [
         ('sourceSuccess', _lastSuccess),
         ('sourceFailure', _lastFailure),
@@ -423,6 +588,8 @@ class SmartHostsController extends Notifier<SmartHostsState> {
       'sourceFailure': _lastFailure.map((key, value) => MapEntry(key, value.millisecondsSinceEpoch)),
       'fallbackSources': _fallbackSources.toList(),
       'sourceErrors': {for (final entry in _errors.entries) if (_urls.containsKey(entry.key)) entry.key: entry.value},
+      'deadHosts': {for (final entry in _deadHosts.entries) entry.key: entry.value.toJson()},
+      'livenessCursor': _livenessCursor,
       'blockSlowCdn': _blockSlow,
       'autoCdn': _autoCdn,
       'cdnThreshold': _threshold,
@@ -464,8 +631,17 @@ class SmartHostsController extends Notifier<SmartHostsState> {
         }
       }
     }
-    if (entries.length != state.entries.length ||
-        entries.entries.any((entry) => state.entries[entry.key] != entry.value)) {
+    // Verdicts whose domain left the sources entirely go with them, so the
+    // record never grows stale; a retired address stays recorded because the
+    // domain is still pinned, just left to DNS until a probe answers again.
+    // A disabled feature publishes nothing, so its verdicts survive to the
+    // next time it is switched on rather than being wiped with the list.
+    if (_enabled) {
+      _deadHosts.removeWhere((domain, _) => !entries.containsKey(domain));
+    }
+    final applied = withoutRetiredHosts(entries, _deadHosts);
+    if (applied.length != state.entries.length ||
+        applied.entries.any((entry) => state.entries[entry.key] != entry.value)) {
       _revision++;
     }
     state = SmartHostsState(
@@ -476,7 +652,7 @@ class SmartHostsController extends Notifier<SmartHostsState> {
       intervalHours: _hours,
       customSources: Map.unmodifiable(_custom),
       exclusions: Set.unmodifiable(_exclusions),
-      entries: Map.unmodifiable(entries),
+      entries: Map.unmodifiable(applied),
       candidates: Map.unmodifiable(candidates.map((key, value) => MapEntry(key, Map<String, String>.unmodifiable(value)))),
       sourceCounts: Map.unmodifiable(counts),
       errors: Map.unmodifiable(_errors),
@@ -522,8 +698,10 @@ class SmartHostsController extends Notifier<SmartHostsState> {
     _adblock = includeAdblock ?? _adblock;
     _auto = autoUpdate ?? _auto;
     _hours = intervalHours ?? _hours;
+    var sourceAdded = false;
     if (source != null && _urls.containsKey(source)) {
       if (sourceEnabled == true) {
+        sourceAdded = !_sources.contains(source);
         _sources.add(source);
       } else {
         _sources.remove(source);
@@ -562,6 +740,7 @@ class SmartHostsController extends Notifier<SmartHostsState> {
     if (_enabled && _sources.any((id) => !_rawCache.containsKey(id))) {
       unawaited(refresh());
     }
+    if (sourceAdded) unawaited(_checkHostLiveness());
     unawaited(_checkCdnIfDue());
   }
 
@@ -658,6 +837,74 @@ class SmartHostsController extends Notifier<SmartHostsState> {
     }
   }
 
+  /// Asks in the background which pinned addresses actually answer. A probe
+  /// that gets no answer retires the entry back to DNS; entries left
+  /// unprobed (budget spent, run stopped) keep whatever verdict they had.
+  /// A request arriving while a run is in flight is queued rather than
+  /// dropped, so entries that landed mid-run still get asked.
+  Future<void> _checkHostLiveness() async {
+    if (!_loaded || !_enabled || _updating) return;
+    if (_livenessChecking) {
+      _livenessQueued = true;
+      return;
+    }
+    do {
+      _livenessQueued = false;
+      await _runHostLivenessOnce();
+    } while (_livenessQueued && ref.mounted && _enabled);
+  }
+
+  /// One run of the question list: retired addresses whose verdict aged out
+  /// first, then the applied entries rotated by the persisted cursor. Only
+  /// failed verdicts are kept, so the run's cost is bounded by the budget
+  /// and its progress survives restarts.
+  Future<void> _runHostLivenessOnce() async {
+    if (!_loaded || !_enabled || _updating || _livenessChecking) return;
+    final pending = livenessTargets(
+      state.entries,
+      _deadHosts,
+      stillPinned: (domain) => state.candidates.containsKey(domain),
+      now: DateTime.now(),
+      cursor: _livenessCursor,
+    );
+    if (pending.isEmpty) return;
+    _livenessChecking = true;
+    var probed = 0;
+    try {
+      await runHostLivenessCheck(
+        entries: {for (final entry in pending) entry.key: entry.value},
+        probe: probeHostLiveness,
+        shouldContinue: () => ref.mounted && _enabled,
+        onVerdict: (domain, ip, alive) {
+          probed++;
+          if (!ref.mounted) return;
+          if (alive) {
+            _deadHosts.remove(domain);
+          } else {
+            _deadHosts[domain] = DeadHost(ip, DateTime.now());
+            commonPrint.log(
+              'Smart hosts: $domain -> $ip failed the liveness probe, retired to DNS',
+              logLevel: LogLevel.warning,
+            );
+          }
+        },
+      );
+      if (!ref.mounted) return;
+      // The cursor moves past what this run asked, so the next run picks up
+      // where it stopped; a run that covered everything wraps back to zero.
+      _livenessCursor = (_livenessCursor + probed) % pending.length;
+      _publish();
+      await _save();
+    } catch (error) {
+      commonPrint.log(
+        'Smart hosts liveness check stopped: $error',
+        logLevel: LogLevel.warning,
+      );
+    } finally {
+      _livenessChecking = false;
+    }
+  }
+
   Future<void> _refreshIfDue() async {
     if (!_loaded || !_enabled || !_auto || _updating) return;
     final now = DateTime.now();
@@ -751,6 +998,9 @@ class SmartHostsController extends Notifier<SmartHostsState> {
       _updating = false;
       _publish();
     }
+    // Freshly downloaded lists pin fresh addresses: ask the liveness probe
+    // about whatever it has not answered yet, in the background.
+    unawaited(_checkHostLiveness());
   }
 }
 
