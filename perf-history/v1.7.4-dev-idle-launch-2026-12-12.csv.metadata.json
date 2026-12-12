@@ -1,0 +1,31 @@
+﻿{
+    "version":  "1.7.4-dev",
+    "commit":  "1b983130a4fdcf683a1997e7287f3e0247b510c0",
+    "scenario":  "idle-launch",
+    "guiSha256":  "9E712C263C986414BABD42B916CAF70C649D0460796318DFF30BF1EBB3146317",
+    "workloadId":  "",
+    "fileVersion":  "1.7.4-dev+2026121201",
+    "productVersion":  "1.7.4-dev+2026121201",
+    "bundle":  "C:\\Program Files\\FlClashZ",
+    "guiPath":  "C:\\Program Files\\FlClashZ\\FlClashZ.exe",
+    "processPathVerified":  true,
+    "sampledPids":  [
+                        26980
+                    ],
+    "pidBinding":  "launched-by-script",
+    "os":  "Майкрософт Windows 11 Pro Insider Preview",
+    "osBuild":  "26340",
+    "cpu":  [
+                "AMD Ryzen 5 7600X 6-Core Processor             "
+            ],
+    "logicalProcessors":  12,
+    "memoryBytes":  33944973312,
+    "durationSeconds":  120,
+    "actualDurationSeconds":  120.016,
+    "intervalMs":  1000,
+    "sampleCount":  119,
+    "readFailures":  0,
+    "components":  [
+                       "GUI"
+                   ]
+}

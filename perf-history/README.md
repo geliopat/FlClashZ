@@ -87,3 +87,31 @@ The first entry, and the reference point for everything that follows.
 - Machine profile (comparisons are valid only under this profile): AMD Ryzen 5
   7600X 6-Core, 12 logical processors, 33944973312 memory bytes, Windows 11
   Pro Insider Preview, OS build 26340.
+
+### v1.7.4-dev idle-launch, 2026-12-12
+
+The second entry, recorded against the installed 1.7.4-dev bundle after the
+z.8 core reached the client (the sealed speedtest API token build).
+
+- Build: `1.7.4-dev+2026121201`, tag commit `1b983130a4fdcf683a1997e7287f3e0247b510c0`,
+  installed at `C:\Program Files\FlClashZ`, GUI sha256
+  `9E712C263C986414BABD42B916CAF70C649D0460796318DFF30BF1EBB3146317`.
+- Run: `-Launch`, pid 26980 bound by construction (`processPathVerified: true`,
+  `pidBinding: launched-by-script`), 120 s at 1 s intervals, 119 samples,
+  zero read failures.
+- GUI component: CPU mean 0.828% of the machine (baseline 0.624%), peak 14.3%
+  (baseline 8.11%, the launch spike in the first seconds); working set mean
+  191 MiB once settled (baseline 167 MiB).
+- Coverage: the **GUI component only**, identical to the baseline — Mihomo,
+  Helper and Zapret were not sampled inside the window, so the comparison
+  stays like-for-like.
+- Verdict: `perf_compare.py` reports no regression against the recorded
+  thresholds (exit 0): the CPU mean rise of 0.204 pp stays under the 0.5 pp
+  floor and the working set rise of 14.3% stays under the 15% gate. Recorded
+  honestly: all three metrics moved up against the 1.3.2-dev baseline (CPU
+  mean +33%, launch peak 14.3% against 8.11%, working set +24 MiB). One run
+  cannot separate accumulated features since 1.3.2 from machine state, so the
+  next entry decides whether this is a trend or noise.
+- Machine profile: identical to the baseline (AMD Ryzen 5 7600X 6-Core, 12
+  logical processors, 33944973312 memory bytes, Windows 11 Pro Insider
+  Preview, OS build 26340), so the comparison is valid.
