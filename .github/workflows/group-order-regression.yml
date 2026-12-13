@@ -503,7 +503,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
@@ -596,7 +596,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
@@ -642,7 +642,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
@@ -689,7 +689,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
@@ -738,7 +738,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
@@ -774,7 +774,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
@@ -810,7 +810,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
@@ -852,7 +852,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
@@ -900,7 +900,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
@@ -942,7 +942,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
@@ -996,7 +996,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
@@ -1042,7 +1042,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
@@ -1101,7 +1101,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
@@ -1154,7 +1154,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
@@ -1209,7 +1209,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
@@ -1506,7 +1506,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
@@ -1620,7 +1620,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
@@ -1667,7 +1667,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
@@ -1800,7 +1800,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
@@ -1842,7 +1842,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
@@ -1898,7 +1898,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
@@ -1951,7 +1951,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
@@ -2011,7 +2011,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.50.1'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Install Flutter dependencies
