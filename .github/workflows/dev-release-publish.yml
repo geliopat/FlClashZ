@@ -17,10 +17,10 @@ env:
   CANDIDATE_RUN: '49041880685'
   CANDIDATE_ARTIFACT: '16645911564'
   CANDIDATE_DIGEST: 'f33c1b4fac8725c568c6d4442190b69d1603d98bdb599a7b3033ffc46419a640'
-  PREFLIGHT_RUN: '48984274755'
-  PREFLIGHT_SHA: '6bfc5729eba6fc111bafdfe661bcb5c84e453007'
-  MANIFEST_ARTIFACT: '16620867606'
-  MANIFEST_DIGEST: '862b1c1f206e690bb1bde29c91bcda4e6f92d631dd6098b3d7457ceb5e35a03a'
+  PREFLIGHT_RUN: '49043419848'
+  PREFLIGHT_SHA: 'f7f6bdf81c2cd8f970e40041c720553d8bfb40f5'
+  MANIFEST_ARTIFACT: '16645992349'
+  MANIFEST_DIGEST: 'e747ac4e8852ef05b159067792bdb66d0317eb6d46d60f3451082038419835b8'
   CORE_SHA: '3fa0f808b71a85574ec7394032647c18c9ab1d5038af0aca0c612018f4823425'
   UPDATE_PIN: '+TapdmU2HmgjH7pUORc89ZJXUlhFQGHwuXEYIhg5wjk='
 
@@ -158,28 +158,24 @@ jobs:
             test "$code" = 404 || { echo "::error::Refusing publication: $endpoint returned $code"; exit 1; }
           done
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
-          ## FlClashZ 1.7.5-dev — предварительная версия
+          ## FlClashZ 1.7.6-dev — предварительная версия
 
           Сборка для ручной проверки Windows. Не является Stable-релизом.
 
-          - Ядро переведено на базу Mihomo v1.19.35: v1.19.35-z.1 (engine a8705078, host fa602cda, sha256 3fa0f808b71a85574ec7394032647c18c9ab1d5038af0aca0c612018f4823425) — байт-в-байт совпадает с опубликованным CI-артефактом и является надмножеством z.8. Апстрим принёс TUIC ECH, snell-сервер, TUN IPv6, декодирование userinfo и разделение портов в конвертере hysteria2, WSS ALPN-защиту при ECH и фикс DIRECT UDP self-loop.
-          - Обновления приоритизируются: при одновременном наличии обновлений клиента и ядра обновляется только клиент — новый клиент несёт новое ядро в комплекте. Исчезла последовательность «окно клиента → окно ядра → активация ядра с запуском → установщик клиента»; предложение ядра возвращается при следующей проверке, если встроенное ядро ещё старее.
-          - Исправлена регрессия двойного декодирования hysteria2-пароля из share-ссылок: конвертер v1.19.35 сам декодирует userinfo, поэтому избыточный хост-патч удалён — движок остался единственным декодером (A/B против базы v1.19.34 подтвердил, что слияние и было причиной).
-          - Список «Инструментов» перестроен по задаче: общие настройки подняты к повседневным строкам (язык, тема, горячие клавиши), диагностика опущена вниз, после контента профиля и сетевых инструментов.
-          - Полный сброс данных теперь гарантированно удаляет и logs/: все логгеры глушатся перед зачисткой, гонка с дескриптором на Windows закрыта.
+          - Smart-hosts: фоновая проверка живости закреплённых адресов. Каждый IP из подключённых списков опрашивается напрямую по HTTPS с заголовком Host (две попытки, по 5 секунд на ответ); адрес, не ответивший на обе попытки, исключается из hosts — домен резолвится обычным DNS. Только провалившиеся вердикты хранятся локально рядом с настройками и снимаются лишь успешной проверкой; вердикт живости устаревает через 24 часа, поэтому вернувшийся в строй адрес возвращается сам. Проверка идёт в фоне (до 10 одновременных запросов, бюджет 4 минуты, курсорная ротация), не блокирует приложение и не может его уронить: любая ошибка прогона пишется в application-лог, каждая отсечка — строкой «retired to DNS».
+          - Ядро без изменений: v1.19.35-z.1, как в 1.7.5-dev.
+          - Внутренний аудит кода: перенос валидаторов полей конфига, YAML-справочника управляемых настроек, toggle-билдеров общих настроек, карточки пикера иконок и карточки результата zapret — без изменения поведения.
           - Манифест обновления подписан Ed25519; SHA-256 файлов проверены.
           - EXE не имеют подписи Authenticode, как в существующем Stable.
-          - Ручная проверка на Windows ещё необходима — сценарии обновления (только ядро, только клиент, оба сразу) и новый порядок строк в «Инструментах».
+          - Ручная проверка на Windows ещё необходима — сценарий живости smart-hosts: мёртвый закреплённый адрес уходит в DNS-резолв, живой остаётся в hosts, строки retired to DNS видны в application-логе.
 
-          What this build carries in addition to the previous Dev build (1.7.4-dev):
-          - The core moves to the Mihomo v1.19.35 base (v1.19.35-z.1, engine a8705078, host fa602cda): upstream brings the TUIC ECH options, the snell server, TUN IPv6, the hysteria2 converter's userinfo decoding and port splitting, the WSS ALPN guard when ECH is used and the DIRECT UDP self-loop fix; the published binary matches the CI artifact byte for byte and is a superset of v1.19.34-z.8.
-          - Update ordering: when a client update and a core update are offered at once, only the client is updated now — the new client bundles its core, so the two-window sequence that activated the core and started it before handing off to the client installer is gone; a lone core offer keeps its exact behavior and a bundled core that is still older is offered again at the next check.
-          - The hysteria2 share-link password is decoded once again: the v1.19.35 converter decodes the userinfo itself, so the fork's post-conversion unescape that decoded credentials twice was retired; an A/B against the v1.19.34 base proved the merge caused the double decode, and the engine stays the single decoder.
-          - The tools settings list follows the reader's task: general settings rise to the everyday appearance rows and diagnostics sinks to the bottom; simple mode is untouched.
-          - The full data reset quiesces every logger before the sweep, so logs/ is deleted with the rest instead of surviving a Windows sharing violation.
+          What this build carries in addition to the previous Dev build (1.7.5-dev):
+          - Smart hosts grow a background liveness probe: every pinned address from the connected lists is asked directly over HTTPS with the domain in the Host header — two attempts, five seconds each — and an address that answers neither attempt leaves the hosts file so the domain resolves through DNS. Only the failed verdicts are kept, beside the settings, and only a successful probe lifts one; verdicts age out after 24 hours, so an address that comes back to life returns by itself. The check runs detached with at most ten concurrent requests and a four-minute budget, rotated by a persisted cursor, never blocks the app and cannot crash it: any failure of a run is written to the application log and every retirement as a "retired to DNS" line.
+          - The core stays on v1.19.35-z.1, unchanged from 1.7.5-dev.
+          - The audit round lands as pure relocations — the config field validators, the managed settings' YAML catalog, the general settings' toggle builders, the icon picker's card and the zapret results card each move to their own file — with no behavior change.
 
-          Candidate: d1364c635a5caad0978125c4106bed822217f938
-          CI: 48982991980; manifest preflight: 48984274755 (manifest job green, the Authenticode refusal is kept as the standing unsigned-PE policy).
+          Candidate: b2e662615e98dc30c7bf2a2d3280003f5f9beb81
+          CI: 49041880685; manifest preflight: 49043419848 (manifest job green, the Authenticode refusal is kept as the standing unsigned-PE policy).
           NOTES
           # Direct API calls instead of `gh release create`: that command lists every
           # release first, and listing is exactly the call the five v1.3.1-dev attempts
