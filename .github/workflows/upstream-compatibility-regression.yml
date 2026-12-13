@@ -4,6 +4,7 @@ on:
   push:
     branches: [fix/interface-settings]
     paths:
+      - '.github/actions/flutter-unzip-shim/**'
       - '.github/workflows/upstream-compatibility-regression.yml'
       - 'pubspec.yaml'
       - 'pubspec.lock'

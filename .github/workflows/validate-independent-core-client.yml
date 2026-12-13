@@ -3,6 +3,7 @@ on:
   push:
     branches: [work/v1.1.5-ui-config]
     paths:
+      - '.github/actions/flutter-unzip-shim/**'
       - '.github/workflows/validate-independent-core-client.yml'
       - 'lib/**'
       - 'test/**'

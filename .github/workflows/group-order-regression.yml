@@ -12,6 +12,7 @@ on:
   push:
     branches: [develop, fix/interface-settings]
     paths:
+      - '.github/actions/flutter-unzip-shim/**'
       - '.github/workflows/group-order-regression.yml'
       - 'test/widgets/sidebar_hit_target_test.dart'
       - 'lib/manager/window_manager.dart'
@@ -262,6 +263,7 @@ on:
   pull_request:
     branches: [develop]
     paths:
+      - '.github/actions/flutter-unzip-shim/**'
       - '.github/workflows/group-order-regression.yml'
       - 'lib/manager/window_manager.dart'
       - 'lib/views/proxies/proxies.dart'
