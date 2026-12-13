@@ -6,7 +6,9 @@ description: >-
   git-for-windows/git#6585), and the Flutter action's setup.sh extracts
   its zip archive with the bare unzip command, so every cold-cache setup
   on Windows exits 127. The shim translates the flags the action uses
-  onto tar, whose libarchive backend reads zip archives. No-op off
+  onto the System32 bsdtar, whose libarchive backend reads zip archives —
+  a bare `tar` on the runners is Git for Windows' GNU tar, which cannot
+  read zip and misreads drive-letter paths as remote hosts. No-op off
   Windows. Delete this action and its references once the Flutter action
   extracts without unzip upstream.
 runs:

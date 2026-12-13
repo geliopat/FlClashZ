@@ -4,9 +4,10 @@
 # git-for-windows/git#6585), and subosito's Flutter action setup.sh
 # extracts its zip archive with the bare unzip command, so every cold-cache
 # setup on Windows exits 127. This shim translates the flags the action
-# uses onto tar, whose libarchive backend reads zip archives — the same
-# fallback the action's open fix proposal uses. Delete it, and the
-# references to it, once the action extracts without unzip upstream.
+# uses onto the System32 bsdtar, whose libarchive backend reads zip
+# archives — the same fallback the action's open fix proposal uses.
+# Delete it, and the references to it, once the action extracts without
+# unzip upstream.
 set -euo pipefail
 
 archive=""
@@ -40,4 +41,14 @@ if [ -z "$archive" ] || [ -z "$dest" ]; then
 fi
 
 mkdir -p "$dest"
-tar -xf "$archive" -C "$dest"
+
+# Extract through the bsdtar Windows ships in System32: libarchive reads
+# zip archives natively and takes drive-letter paths as they come. A bare
+# `tar` would be wrong twice over on the Windows runners — the bash steps
+# resolve it to Git for Windows' GNU tar, which cannot read zip at all,
+# and GNU tar also parses a drive-letter path as a remote host
+# ("tar: Cannot connect to D: resolve failed", exit 128), the exact cliff
+# the first shim run hit after the archive finished downloading.
+# cygpath --sysdir points at System32 the way the action's open fix
+# proposal subosito/flutter-action#409 does.
+"$(cygpath --sysdir)/tar.exe" -xf "$archive" -C "$dest"

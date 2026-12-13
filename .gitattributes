@@ -7,3 +7,8 @@ lib/**/generated/** -whitespace
 arb/*.arb text eol=lf
 lib/l10n/l10n.dart text eol=lf
 lib/l10n/intl/messages_*.dart text eol=lf
+
+# The unzip shim is a bash script the Windows runners execute straight from
+# the checkout, so a CRLF checkout would break its shebang; shell scripts
+# stay LF everywhere regardless of the checkout's core.autocrlf.
+*.sh text eol=lf
