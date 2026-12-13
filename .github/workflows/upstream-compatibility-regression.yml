@@ -51,6 +51,8 @@ jobs:
           go-version: '1.27.1'
           cache: false
 
+      - name: Provide the unzip shim the runner image lacks
+        uses: ./.github/actions/flutter-unzip-shim
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:

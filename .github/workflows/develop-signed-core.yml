@@ -143,6 +143,8 @@ jobs:
         shell: pwsh
         run: |
           & .github/scripts/test-signed-core-system.ps1
+      - name: Provide the unzip shim the runner image lacks
+        uses: ./.github/actions/flutter-unzip-shim
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -276,6 +278,8 @@ jobs:
           cache-dependency-path: |
             core/go.sum
             core/third_party/mihomo/go.sum
+      - name: Provide the unzip shim the runner image lacks
+        uses: ./.github/actions/flutter-unzip-shim
       - uses: subosito/flutter-action@v2
         with:
           channel: stable

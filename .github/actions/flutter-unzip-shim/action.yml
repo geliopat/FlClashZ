@@ -1,0 +1,23 @@
+name: Flutter action unzip shim
+description: >-
+  Puts a tar-based unzip stand-in on PATH before the Flutter action sets
+  itself up. The windows-latest image 20261207.335 stopped shipping unzip
+  (Git for Windows dropped it — actions/runner-images#15504,
+  git-for-windows/git#6585), and the Flutter action's setup.sh extracts
+  its zip archive with the bare unzip command, so every cold-cache setup
+  on Windows exits 127. The shim translates the flags the action uses
+  onto tar, whose libarchive backend reads zip archives. No-op off
+  Windows. Delete this action and its references once the Flutter action
+  extracts without unzip upstream.
+runs:
+  using: composite
+  steps:
+    - name: Install the unzip shim
+      if: runner.os == 'Windows'
+      shell: bash
+      run: |
+        shim_dir="$RUNNER_TEMP/flutter-unzip-shim"
+        mkdir -p "$shim_dir"
+        cp "$GITHUB_ACTION_PATH/unzip.sh" "$shim_dir/unzip"
+        chmod +x "$shim_dir/unzip"
+        echo "$shim_dir" >> "$GITHUB_PATH"

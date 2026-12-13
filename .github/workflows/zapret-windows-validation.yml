@@ -74,6 +74,8 @@ jobs:
           cache: ${{ env.BUILD_MODE != 'clean' }}
           cache-dependency-path: core/go.sum
 
+      - name: Provide the unzip shim the runner image lacks
+        uses: ./.github/actions/flutter-unzip-shim
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:

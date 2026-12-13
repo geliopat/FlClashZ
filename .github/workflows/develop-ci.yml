@@ -228,6 +228,8 @@ jobs:
             core/go.sum
             core/third_party/mihomo/go.sum
       - uses: dtolnay/rust-toolchain@stable
+      - name: Provide the unzip shim the runner image lacks
+        uses: ./.github/actions/flutter-unzip-shim
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
