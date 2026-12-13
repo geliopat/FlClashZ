@@ -22,6 +22,7 @@ import 'config/custom_resources.dart';
 import 'developer.dart';
 import 'diagnostics.dart';
 import 'resources.dart';
+import 'traffic_statistics.dart';
 import 'disclaimer.dart';
 import 'theme.dart';
 import 'vpn_speedtest.dart';
@@ -119,6 +120,13 @@ class _ToolViewState extends ConsumerState<ToolsView> {
                 _buildNavigationMenuItem(item),
                 if (item.label == PageLabel.resources && controller.isNotEmpty)
                   const _DashboardItem(),
+                // The compact window has no sidebar footer to carry traffic
+                // statistics, so the settings more-section does: the row
+                // follows the resources block it monitors beside, and the
+                // section only exists where the more pages do — on Windows
+                // that is the mobile view, so the wide window is untouched.
+                if (item.label == PageLabel.resources)
+                  const _TrafficStatisticsItem(),
               ],
             ],
           );
@@ -163,6 +171,24 @@ class _DashboardItem extends ConsumerWidget {
       subtitle: Text(controller),
       trailing: const GlyphIcon(AppGlyphs.link),
       onTap: () => unawaited(launchUrl(Uri.parse(url))),
+    );
+  }
+}
+
+/// The traffic statistics entry for the compact window: the sidebar footer
+/// that carries it exists only in the wide Windows window, so the settings
+/// more-section offers the same page where the footer is absent. Opened as a
+/// route it gets the view's default back — a pop — because the footer's own
+/// close handling does not exist here.
+class _TrafficStatisticsItem extends StatelessWidget {
+  const _TrafficStatisticsItem();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListItem.open(
+      leading: const GlyphIcon(AppGlyphs.speed),
+      title: Text(context.appLocalizations.forkTrafficStatistics),
+      widget: const TrafficStatisticsView(),
     );
   }
 }

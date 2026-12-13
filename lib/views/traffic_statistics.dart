@@ -15,8 +15,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TrafficStatisticsView extends ConsumerStatefulWidget {
-  const TrafficStatisticsView({super.key, required this.onBack});
-  final VoidCallback onBack;
+  const TrafficStatisticsView({super.key, this.onBack});
+
+  /// The sidebar footer swaps this view in and out and closes it itself; a
+  /// page opened from a route — the compact window's settings — leaves it
+  /// null and the scaffold's leading button pops the route.
+  final VoidCallback? onBack;
 
   @override
   ConsumerState<TrafficStatisticsView> createState() => _TrafficStatisticsViewState();
