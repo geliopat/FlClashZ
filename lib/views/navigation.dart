@@ -86,7 +86,10 @@ class Navigation implements NavigationPort {
           glyph: AppGlyphs.shieldOff,
           label: PageLabel.zapret,
           builder: (_) => const ZapretView(key: GlobalObjectKey(PageLabel.zapret)),
-          modes: [NavigationItemMode.desktop],
+          // The compact window has no sidebar, so the dock carries the whole
+          // Zapret page too: its strategies, autotune, history and results
+          // stay one tap away instead of collapsing to the dashboard toggle.
+          modes: [NavigationItemMode.desktop, NavigationItemMode.mobile],
         ),
       if (Platform.isWindows)
         NavigationItem(
