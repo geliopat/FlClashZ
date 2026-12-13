@@ -142,8 +142,47 @@ const commonSharedXPageTransitions = SharedAxisPageTransitionsBuilder(
   fillColor: Colors.transparent,
 );
 
+/// Keeps the route's overlay entry opaque for as long as the route is the top
+/// one, so the pages below it stay out of paint while it transitions in and
+/// out.
+///
+/// The framework marks a route opaque only when its entrance completes and
+/// clears the flag on every forward/reverse status. A page without a backdrop
+/// would then composite over the page below for the whole entrance (the
+/// settings-menu overlap), and a pop would bring the page below back under the
+/// fading page. Holding the flag from the first frame keeps the pages below
+/// hidden until this route is gone, in both directions.
+mixin HoldOpaqueRouteMixin<T> on ModalRoute<T> {
+  @override
+  TickerFuture didPush() {
+    final pushed = super.didPush();
+    // This push's forward status fired inside super.didPush() and cleared the
+    // flag, hence the hold after it.
+    _holdOpaque();
+    // The listener runs after the framework's own status handler, which clears
+    // the flag on every reverse, so the hold survives the route leaving too.
+    animation!.addStatusListener(_holdOpaqueOnStatus);
+    return pushed;
+  }
+
+  void _holdOpaqueOnStatus(AnimationStatus status) {
+    if (status == AnimationStatus.reverse) {
+      _holdOpaque();
+    }
+  }
+
+  void _holdOpaque() {
+    if (overlayEntries.isNotEmpty) {
+      overlayEntries.first.opaque = true;
+    }
+  }
+}
+
 class CommonDesktopRoute<T> extends PageRoute<T>
-    with DragBackRouteMixin<T>, DeferredPushRouteMixin<T> {
+    with
+        DragBackRouteMixin<T>,
+        DeferredPushRouteMixin<T>,
+        HoldOpaqueRouteMixin<T> {
   final Widget Function(BuildContext context) builder;
 
   CommonDesktopRoute({required this.builder});
@@ -195,7 +234,8 @@ class CommonRoute<T> extends PageRoute<T>
     with
         DragBackRouteMixin<T>,
         DeferredPushRouteMixin<T>,
-        SharedXPageRouteMixin<T> {
+        SharedXPageRouteMixin<T>,
+        HoldOpaqueRouteMixin<T> {
   final Widget Function(BuildContext context) builder;
 
   CommonRoute({required this.builder});
