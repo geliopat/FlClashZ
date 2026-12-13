@@ -118,16 +118,15 @@ MoreToolsSelectorState moreToolsSelectorState(Ref ref) {
 double overlayTopOffset(Ref ref) {
   final isMobileView = ref.watch(isMobileViewProvider);
   final version = ref.watch(versionProvider);
-  ref.watch(viewSizeProvider);
   final showsHeader = showsWindowHeader(
     isDesktop: system.isDesktop,
     isMacOS: system.isMacOS,
     version: version,
     isMobileView: isMobileView,
   );
-  final integrated = useIntegratedWindowHeader(
-    isWindows: system.isWindows,
-    width: ref.watch(viewWidthProvider),
-  );
+  // The integrated caption reserves nothing above the page at any width, so
+  // the offset no longer depends on the window size; isMobileViewProvider
+  // already rebuilds this provider when the view mode changes.
+  final integrated = useIntegratedWindowHeader(isWindows: system.isWindows);
   return pageToolbarHeight + (showsHeader && !integrated ? kHeaderHeight : 0);
 }

@@ -835,15 +835,25 @@ void main() {
           .setMockMethodCallHandler(_windowChannel, null);
     });
 
-    testWidgets('a narrow desktop window carries the header', (tester) async {
+    testWidgets('a narrow desktop window carries its caption over the page', (
+      tester,
+    ) async {
       await pumpContainer(tester, version: 15, viewSize: const Size(420, 800));
 
       final shows = _hostShowsHeader(version: 15, isMobileView: true);
       expect(find.byType(WindowHeader), shows ? findsOneWidget : findsNothing);
+      // The integrated caption reserves no strip above the page at any width,
+      // so the content starts at the very top and the buttons overlay it.
       expect(
         tester.getTopLeft(find.byKey(_contentKey)).dy,
-        shows ? kHeaderHeight : 0,
+        shows && !system.isWindows ? kHeaderHeight : 0,
       );
+      if (system.isWindows && shows) {
+        expect(
+          tester.getRect(find.byType(WindowHeader)).width,
+          integratedCaptionWidth(kHeaderHeight),
+        );
+      }
     });
 
     testWidgets('a wide window follows the same rule as the offset', (
@@ -876,7 +886,7 @@ void main() {
         expect(
           container.read(overlayTopOffsetProvider),
           pageToolbarHeight + (shows && !useIntegratedWindowHeader(
-            isWindows: system.isWindows, width: viewSize.width,
+            isWindows: system.isWindows,
           ) ? kHeaderHeight : 0),
           reason: 'view size $viewSize',
         );

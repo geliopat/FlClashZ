@@ -251,7 +251,6 @@ class WindowHeaderContainer extends StatelessWidget {
         }
         final integrated = useIntegratedWindowHeader(
           isWindows: system.isWindows,
-          width: ref.watch(viewWidthProvider),
         );
         return WindowHeaderLayout(
           height: kHeaderHeight,

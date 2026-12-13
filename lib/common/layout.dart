@@ -19,10 +19,12 @@ const captionButtonWidth = 46.0;
 /// square slot the height of the bar, with a regular icon size.
 const pinIconSize = 16.0;
 
-/// At narrow widths keep the compact separate caption so page actions and
-/// search fields never compete for the same horizontal space.
-bool useIntegratedWindowHeader({required bool isWindows, required double width}) =>
-    isWindows && width >= 1000;
+/// Windows draws its caption buttons over the page at every width, so the
+/// title row stays one piece with the window from a compact window up: the
+/// page reserves the buttons' slot through IntegratedWindowHeaderScope's
+/// clearance, which shifts toolbar actions left instead of letting them
+/// compete for the same corner.
+bool useIntegratedWindowHeader({required bool isWindows}) => isWindows;
 
 double integratedCaptionWidth(double height) => height + captionButtonWidth * 3;
 
