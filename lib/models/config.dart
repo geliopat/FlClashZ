@@ -469,12 +469,17 @@ abstract class WindowProps with _$WindowProps {
 /// The compact window's toolbars and journal tabs stay legible down to
 /// [compactWindowMinimumSize], so the fresh-install default starts there:
 /// still below maxMobileWidth, a fresh install opens in the phone layout.
-const defaultWindowSize = Size(480, 900);
+const defaultWindowSize = Size(520, 900);
 
 /// The window never shrinks below this while the work area allows; on a
 /// smaller work area the minimum yields to what the screen leaves, as the
 /// resize guard has always done.
-const compactWindowMinimumSize = Size(480, 900);
+///
+/// The width answers the toolbar's own budget: the menu-only title tabs need
+/// a 40-pixel button plus the back button, the page actions and the caption
+/// clearance, and the slot only stops squeezing the button at 494 — 520 is
+/// the first round width above it, leaving the button room to breathe.
+const compactWindowMinimumSize = Size(520, 900);
 
 extension WindowPropsExt on WindowProps {
   Size? get savedSize {

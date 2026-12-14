@@ -187,7 +187,7 @@ void main() {
         final minimum = methodCalls.lastWhere(
           (call) => call.method == 'setMinimumSize',
         );
-        expect(minimum.arguments, {'width': 480.0, 'height': 364 * 0.9});
+        expect(minimum.arguments, {'width': 520.0, 'height': 364 * 0.9});
         expect(bounds().first, {
           'width': defaultWindowSize.width,
           'height': 364 * 0.9,
@@ -202,9 +202,9 @@ void main() {
         (call) => call.method == 'setMinimumSize',
       );
       // The work area is 728 tall, so the 900 height yields to the screen
-      // while the 480 width holds: the compact layout starts legible.
-      expect(minimum.arguments, {'width': 480.0, 'height': 728.0});
-      expect(bounds().first, {'width': 480.0, 'height': 728.0});
+      // while the 520 width holds: the compact layout starts legible.
+      expect(minimum.arguments, {'width': 520.0, 'height': 728.0});
+      expect(bounds().first, {'width': 520.0, 'height': 728.0});
     });
 
     test('a saved window below the minimum opens at it on a tall screen', () async {
@@ -215,8 +215,8 @@ void main() {
       final minimum = methodCalls.lastWhere(
         (call) => call.method == 'setMinimumSize',
       );
-      expect(minimum.arguments, {'width': 480.0, 'height': 900.0});
-      expect(bounds().first, {'width': 480.0, 'height': 900.0});
+      expect(minimum.arguments, {'width': 520.0, 'height': 900.0});
+      expect(bounds().first, {'width': 520.0, 'height': 900.0});
     });
   });
 

@@ -1,7 +1,12 @@
 import 'dart:ui' show PointerDeviceKind;
 
+import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/l10n/l10n.dart';
+import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/ui/hover_glow.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/material_appearance.dart' show LocalMaterialPane;
+import 'package:fl_clash/ui/models.dart';
 import 'package:fl_clash/ui/popup.dart';
 import 'package:fl_clash/ui/scaffold.dart';
 import 'package:fl_clash/ui/segmented_control.dart';
@@ -223,6 +228,87 @@ void main() {
     expect(find.text('One'), findsOneWidget);
     expect(find.text('Two'), findsOneWidget);
     expect(find.byTooltip('More tabs'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the compact window minimum keeps the menu-only tab button full size', (
+    tester,
+  ) async {
+    // The title slot's budget: the back button, the menu-only tabs button,
+    // the page's actions and the caption clearance. At the compact minimum
+    // the slot must still leave the button its whole 40-pixel square — the
+    // window minimum is pinned to this by the toolbar measurements, so
+    // lowering it below the layout threshold fails here too.
+    final width = compactWindowMinimumSize.width;
+    tester.view.physicalSize = Size(width, compactWindowMinimumSize.height);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        AppUiLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      supportedLocales: AppLocalizations.delegate.supportedLocales,
+      builder: (context, child) => ViewScope(
+        isMobile: true,
+        fullWindow: false,
+        child: IntegratedWindowHeaderScope(
+          clearance: integratedCaptionWidth(32),
+          child: child!,
+        ),
+      ),
+      home: Builder(
+        builder: (context) => ElevatedButton(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => CommonScaffold(
+              title: 'Journal',
+              backAction: () {},
+              titleWidget: PageTitleTabs(
+                labels: const ['One', 'Two', 'Three'],
+                selectedIndex: 0,
+                onSelected: (_) {},
+              ),
+              iconActions: [
+                IconButtonData(
+                  glyph: AppGlyphs.refresh,
+                  tooltip: 'Update',
+                  onPressed: () {},
+                ),
+                IconButtonData(
+                  glyph: AppGlyphs.clearAll,
+                  tooltip: 'Clear',
+                  onPressed: () {},
+                ),
+                IconButtonData(
+                  glyph: AppGlyphs.openExternal,
+                  tooltip: 'Folder',
+                  onPressed: () {},
+                ),
+                IconButtonData(
+                  glyph: AppGlyphs.copy,
+                  tooltip: 'Copy',
+                  onPressed: () {},
+                ),
+              ],
+              groupActions: true,
+              searchState: AppBarSearchState(onSearch: (_) {}),
+              body: const SizedBox.expand(),
+            ),
+          )),
+          child: const Text('open'),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    final more = find.byTooltip('More tabs');
+    expect(more, findsOneWidget);
+    expect(tester.getSize(more), const Size(40, 40));
     expect(tester.takeException(), isNull);
   });
 
