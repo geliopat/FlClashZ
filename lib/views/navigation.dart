@@ -69,9 +69,14 @@ class Navigation implements NavigationPort {
         builder: (_) => Platform.isWindows
             ? const DiagnosticsView(key: GlobalObjectKey(PageLabel.resources))
             : const ResourcesView(key: GlobalObjectKey(PageLabel.resources)),
-        modes: Platform.isWindows
-            ? [NavigationItemMode.desktop, NavigationItemMode.more]
-            : simple ? [] : [NavigationItemMode.more],
+        // The simple client drops the resources and diagnostics pages: the
+        // engineering views leave the sidebar, the dock and the footer's
+        // resources button, whose index points into this very list.
+        modes: simple
+            ? []
+            : Platform.isWindows
+                ? [NavigationItemMode.desktop, NavigationItemMode.more]
+                : [NavigationItemMode.more],
       ),
       NavigationItem(
         glyph: AppGlyphs.fileText,

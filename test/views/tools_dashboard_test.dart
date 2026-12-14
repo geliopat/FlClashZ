@@ -100,14 +100,16 @@ void main() {
       PageLabel.logs,
       PageLabel.tools,
       if (Platform.isWindows) ...[
-        PageLabel.resources,
         PageLabel.zapret,
       ],
     });
-    // The service journal leaves the simple navigation altogether: the
-    // engineering log stays out of the minimal client's way.
+    // The engineering views leave the simple navigation altogether: the
+    // service journal and the resources/diagnostics page both drop out,
+    // and the sidebar footer's resources button goes with the empty mode
+    // list because its index points into this very list.
     if (Platform.isWindows) {
       expect(labels, isNot(contains(PageLabel.serviceJournal)));
+      expect(labels, isNot(contains(PageLabel.resources)));
     }
   });
 
@@ -140,13 +142,13 @@ void main() {
       expect(find.text(shown), findsOneWidget, reason: shown);
     }
     expect(find.text('Zapret'), findsNothing);
-    if (Platform.isWindows) {
-      expect(find.text('State'), findsOneWidget);
-    }
     for (final hidden in [
       'Backup and restore',
       'Advanced configuration',
       'Disclaimer',
+      // The engineering views leave the simple settings with their pages:
+      // diagnostics ("State") and the resources list.
+      if (Platform.isWindows) ...['State', 'Resources'],
     ]) {
       expect(find.text(hidden), findsNothing, reason: hidden);
     }
