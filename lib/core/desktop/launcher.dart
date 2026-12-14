@@ -28,7 +28,7 @@ final class DirectCoreLauncher implements CoreProcessLauncher {
   DirectCoreLauncher({CoreProcessStarter? startProcess, String? corePath})
     : _startProcess = startProcess ?? Process.start,
       _corePath = corePath == null
-          ? system.launchableCorePath
+          ? (() async => appPath.corePath)
           : (() async => corePath);
 
   @override

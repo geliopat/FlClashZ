@@ -2,10 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dynamic_color/dynamic_color.dart';
-import 'package:fl_clash/common/boot_guard.dart';
 import 'package:fl_clash/common/disclaimer_consent.dart';
 import 'package:fl_clash/common/component_integrity.dart';
-import 'package:fl_clash/common/boot_record.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/system_notification.dart';
 import 'package:fl_clash/common/launch.dart';
@@ -38,8 +36,6 @@ class Bootstrap {
     _instance ??= Bootstrap._internal();
     return _instance!;
   }
-
-  BootDecision _bootDecision = const BootDecision();
 
   Future<ProviderContainer> init(int version) async {
     windowPort = window;
@@ -135,14 +131,7 @@ class Bootstrap {
     // Off the boot path: the digests land in the application log and in
     // globalState.buildIdentity, and a slow hash never delays the first frame.
     unawaited(_recordBuildIdentity());
-    var config = await migration.run();
-    _bootDecision = await preferences.isInit
-        ? await bootGuard.evaluate(profileId: config.currentProfileId)
-        : const BootDecision();
-    if (_bootDecision.recovery == BootRecovery.clearProfile) {
-      config = config.copyWith(currentProfileId: null);
-      await preferences.saveConfig(config);
-    }
+    final config = await migration.run();
     final appState = AppState(
       brightness: WidgetsBinding.instance.platformDispatcher.platformBrightness,
       version: version,
@@ -236,7 +225,6 @@ class Bootstrap {
       autoLaunch?.updateStatus(_container.read(appSettingProvider).autoLaunch),
     );
 
-    await _showCrashRecoveryTip();
     await _showPreChannelTip();
     // Keep the resource timer available even after a startup recovery path.
     _container.read(resourcesActionProvider.notifier).startAutoUpdates();
@@ -272,7 +260,6 @@ class Bootstrap {
         // Leave recovery controls available, but do not restore the VPN or
         // start either engine using an unverified service.
         _container.read(initProvider.notifier).value = true;
-        await bootGuard.markRunning();
         _startStartupDiagnostics();
         return;
       }
@@ -285,23 +272,16 @@ class Bootstrap {
       startupStage('VPN restoration skipped: core not connected',
           level: LogLevel.warning);
       _container.read(initProvider.notifier).value = true;
-      await bootGuard.markRunning();
       _startStartupDiagnostics();
       return;
     }
-    if (!_bootDecision.isDegraded) {
-      startupStage('restoring profile and VPN; autoRun=${_container.read(appSettingProvider).autoRun}');
-      await _container.read(setupActionProvider.notifier).initStatus();
-      startupStage('VPN restore finished; running=${_container.read(isStartProvider)}, listener acknowledged=${_container.read(runningVpnOptionsProvider) != null}');
-    } else {
-      startupStage('automatic VPN restoration skipped by boot recovery',
-          level: LogLevel.warning);
-    }
+    startupStage('restoring profile and VPN; autoRun=${_container.read(appSettingProvider).autoRun}');
+    await _container.read(setupActionProvider.notifier).initStatus();
+    startupStage('VPN restore finished; running=${_container.read(isStartProvider)}, listener acknowledged=${_container.read(runningVpnOptionsProvider) != null}');
     _container.read(initProvider.notifier).value = true;
     unawaited(_refreshProfilesAfterStart());
     final resources = _container.read(resourcesActionProvider.notifier);
     unawaited(resources.autoUpdate());
-    await bootGuard.markRunning();
     _startStartupDiagnostics();
     unawaited(_container.read(locationPermissionsProvider.notifier).refresh());
   }
@@ -321,36 +301,6 @@ class Bootstrap {
       message: TextSpan(text: currentAppLocalizations.preChannelTip),
     );
     await preferences.setPreChannelTipShown();
-  }
-
-  Future<void> _showCrashRecoveryTip() async {
-    switch (_bootDecision.recovery) {
-      case BootRecovery.none:
-        return;
-      case BootRecovery.skipAutoSetup:
-        await dialogs.showAlert(
-          title: currentAppLocalizations.launchInterrupted,
-          dismissible: false,
-          message: TextSpan(text: currentAppLocalizations.launchInterruptedTip),
-        );
-      case BootRecovery.clearProfile:
-        await dialogs.showAlert(
-          title: currentAppLocalizations.crashDetected,
-          dismissible: false,
-          message: TextSpan(
-            text: currentAppLocalizations.crashDetectedTip(_failedProfileLabel),
-          ),
-        );
-    }
-  }
-
-  String get _failedProfileLabel {
-    final profileId = _bootDecision.failedProfileId;
-    if (profileId == null) {
-      return '';
-    }
-    final profile = _container.read(profilesProvider).getProfile(profileId);
-    return profile?.label.takeFirstValid(['$profileId']) ?? '$profileId';
   }
 
   Future<bool> _handleFailedPreference() async {

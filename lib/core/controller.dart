@@ -87,7 +87,6 @@ class CoreController {
     if (!isExists) {
       await homeDir.create(recursive: true);
     }
-    await system.grantHomeDirAccess(homePath);
   }
 
   static Future<void> initGeo() async {

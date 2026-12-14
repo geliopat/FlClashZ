@@ -29,13 +29,13 @@ class CoreService extends CoreHandlerInterface {
   }
 
   factory CoreService._create() {
-    final address = system.isWindows ? windowsPipeName : unixSocketPath;
+    final address = windowsPipeName;
     final directLauncher = DirectCoreLauncher();
 
     final lifecycle = DesktopCoreLifecycle(
       transportFactory: () => IpcCoreTransport(address: address),
       launcherResolver: HelperLauncherResolver(
-        hasHelper: system.hasHelperService && !safeModeBuild,
+        hasHelper: !safeModeBuild,
         directLauncher: directLauncher,
         helperLauncher: HelperLauncher(helperClient),
         requireHelper: system.isWindows && !safeModeBuild,

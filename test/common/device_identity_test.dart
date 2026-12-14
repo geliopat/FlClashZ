@@ -1,46 +1,55 @@
-import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _channel = MethodChannel('dev.fluttercommunity.plus/device_info');
 
-const _macInfo = {
-  'computerName': 'Studio',
-  'hostName': 'studio.local',
-  'arch': 'arm64',
-  'model': 'Mac14,13',
-  'modelName': 'Mac Studio',
-  'kernelVersion': 'Darwin 27.0.0',
-  'osRelease': '26.0.1',
-  'majorVersion': 26,
-  'minorVersion': 0,
-  'patchVersion': 1,
-  'activeCPUs': 12,
-  'memorySize': 68719476736,
-  'cpuFrequency': 0,
-  'systemGUID': '0F1E2D3C-4B5A-6978-8796-A5B4C3D2E1F0',
-};
+WindowsDeviceInfo _windowsInfo() => WindowsDeviceInfo(
+  computerName: 'DESKTOP-TEST',
+  numberOfCores: 8,
+  systemMemoryInMegabytes: 16384,
+  userName: 'alice',
+  majorVersion: 10,
+  minorVersion: 0,
+  buildNumber: 22631,
+  platformId: 2,
+  csdVersion: '',
+  servicePackMajor: 0,
+  servicePackMinor: 0,
+  suitMask: 256,
+  productType: 1,
+  reserved: 0,
+  buildLab: '',
+  buildLabEx: '',
+  digitalProductId: Uint8List(0),
+  displayVersion: '23H2',
+  editionId: 'Professional',
+  installDate: DateTime.utc(2024),
+  productId: '00331-12345',
+  productName: 'Windows 11 Pro',
+  registeredOwner: '',
+  releaseId: '23H2',
+  deviceId: '12345678',
+);
+
+/// The Windows plugin reads the machine itself; tests hand it one instead.
+class _WindowsPlugin extends DeviceInfoPlugin {
+  _WindowsPlugin(this._info);
+
+  final WindowsDeviceInfo _info;
+
+  @override
+  Future<BaseDeviceInfo> get deviceInfo async => _info;
+
+  @override
+  Future<WindowsDeviceInfo> get windowsInfo async => _info;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-
-  void answerDeviceInfo(
-    WidgetTester tester,
-    Future<Map<String, Object?>> Function() answer,
-  ) {
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      _channel,
-      (call) async => call.method == 'getDeviceInfo' ? await answer() : null,
-    );
-    addTearDown(
-      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        _channel,
-        null,
-      ),
-    );
-  }
 
   test('the compact id is 16 upper-case hex digits of the SHA-256', () {
     expect(compactHwid('machine'), matches(RegExp(r'^[0-9A-F]{16}$')));
@@ -59,49 +68,46 @@ void main() {
     );
   });
 
-  test('a leanback or television feature marks an Android TV', () {
-    expect(isTelevision(['android.software.leanback']), isTrue);
-    expect(isTelevision(['android.hardware.type.television']), isTrue);
-    expect(isTelevision(['android.hardware.touchscreen']), isFalse);
-    expect(isTelevision(const []), isFalse);
+  testWidgets('Windows sends the machine id with the OS, version and model', (
+    tester,
+  ) async {
+    final identity = DeviceIdentity(plugin: _WindowsPlugin(_windowsInfo()));
+
+    final headers = await identity.headers();
+
+    expect(headers[deviceOsHeader], 'Windows');
+    expect(headers[deviceOsVersionHeader], '23H2');
+    expect(headers[deviceModelHeader], 'Windows 11 Pro');
+    // The id is the machine's registry GUID where it reads, else the
+    // plugin's computer, device and product ids; either way compacted.
+    expect(headers[hwidHeader], matches(RegExp(r'^[0-9A-F]{16}$')));
   });
 
-  testWidgets(
-    'macOS sends the hashed system GUID with the OS, version and model',
-    (tester) async {
-      answerDeviceInfo(tester, () async => _macInfo);
-
-      final headers = await DeviceIdentity().headers();
-
-      expect(headers, {
-        hwidHeader: compactHwid('0F1E2D3C-4B5A-6978-8796-A5B4C3D2E1F0'),
-        deviceOsHeader: 'macOS',
-        deviceOsVersionHeader: '26.0.1',
-        deviceModelHeader: 'Mac14,13',
-      });
-    },
-    skip: !Platform.isMacOS,
-  );
-
   testWidgets('the id is resolved once and then remembered', (tester) async {
-    var asked = 0;
-    answerDeviceInfo(tester, () async {
-      asked++;
-      return _macInfo;
-    });
-    final identity = DeviceIdentity();
+    final identity = DeviceIdentity(plugin: _WindowsPlugin(_windowsInfo()));
 
     final first = await identity.headers();
     final second = await identity.headers();
 
     expect(second, first);
-    expect(asked, 1);
-  }, skip: !Platform.isMacOS);
+    expect(identical(first, second), isTrue);
+  });
 
-  testWidgets('a platform without the plugin sends no device headers', (
+  testWidgets('a machine that answers nothing sends no device headers', (
     tester,
   ) async {
-    answerDeviceInfo(tester, () async => throw MissingPluginException());
+    // Without a handler the test binding never answers the plugin's channel,
+    // so the refusal has to come from the handler itself.
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      _channel,
+      (call) async => throw MissingPluginException(),
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        _channel,
+        null,
+      ),
+    );
 
     expect(await DeviceIdentity().headers(), isEmpty);
   });

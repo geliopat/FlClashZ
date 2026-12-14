@@ -5,9 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:fl_clash/common/settings_recovery.dart';
 import 'package:fl_clash/common/preferences_store.dart';
 
-import 'package:fl_clash/common/boot_record.dart';
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/common/system_dns.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:flutter/foundation.dart';
@@ -260,36 +258,6 @@ class Preferences {
     return operation;
   }
 
-  Future<SystemDnsRecord?> getSystemDnsRecord() async {
-    try {
-      final sharedPreferencesIns = await _store.value;
-      final raw = sharedPreferencesIns?.getString(systemDnsRecordKey);
-      if (raw == null) {
-        return null;
-      }
-      return SystemDnsRecord.fromJson(json.decode(raw));
-    } catch (e) {
-      commonPrint.log(
-        'getSystemDnsRecord error ${e.toString()}',
-        logLevel: LogLevel.warning,
-      );
-      return null;
-    }
-  }
-
-  Future<void> saveSystemDnsRecord(SystemDnsRecord record) async {
-    final sharedPreferencesIns = await _store.value;
-    await sharedPreferencesIns?.setString(
-      systemDnsRecordKey,
-      json.encode(record),
-    );
-  }
-
-  Future<void> clearSystemDnsRecord() async {
-    final sharedPreferencesIns = await _store.value;
-    await sharedPreferencesIns?.remove(systemDnsRecordKey);
-  }
-
   Future<bool> getSystemProxyApplied() async {
     final sharedPreferencesIns = await _store.value;
     return sharedPreferencesIns?.getBool(systemProxyAppliedKey) ?? false;
@@ -303,28 +271,6 @@ class Preferences {
     return applied
         ? sharedPreferencesIns.setBool(systemProxyAppliedKey, true)
         : sharedPreferencesIns.remove(systemProxyAppliedKey);
-  }
-
-  Future<BootRecord?> getBootRecord() async {
-    try {
-      final sharedPreferencesIns = await _store.value;
-      final raw = sharedPreferencesIns?.getString(bootRecordKey);
-      if (raw == null) {
-        return null;
-      }
-      return BootRecord.fromJson(json.decode(raw));
-    } catch (e) {
-      commonPrint.log(
-        'getBootRecord error ${e.toString()}',
-        logLevel: LogLevel.warning,
-      );
-      return null;
-    }
-  }
-
-  Future<void> saveBootRecord(BootRecord record) async {
-    final sharedPreferencesIns = await _store.value;
-    await sharedPreferencesIns?.setString(bootRecordKey, json.encode(record));
   }
 
   Future<void> clearPreferences() async {

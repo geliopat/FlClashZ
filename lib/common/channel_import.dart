@@ -19,9 +19,7 @@ const _promotedManifest = '.stable-import-promoted';
 
 /// What the stable process did to the system, which a copy must not undo.
 const runtimePreferenceKeys = [
-  systemDnsRecordKey,
   systemProxyAppliedKey,
-  bootRecordKey,
   appliedConfigMd5Key,
 ];
 

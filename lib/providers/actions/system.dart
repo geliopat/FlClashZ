@@ -124,8 +124,6 @@ class SystemAction extends _$SystemAction {
       if (system.isWindows) zapretFileLogger.flush(),
       if (system.isWindows) crashFileLogger.flush(),
       if (system.isWindows) recoveryJournal.flush(),
-      bootGuard.markClosed(),
-      if (systemDnsCoordinator != null) systemDnsCoordinator!.shutdown(),
       ?systemProxyQueue?.close(),
     ]);
   }
@@ -184,7 +182,6 @@ class SystemAction extends _$SystemAction {
 
   @protected
   Future<void> exitApplication() async {
-    await system.exit();
     windowPort?.forceExit();
   }
 
@@ -193,7 +190,6 @@ class SystemAction extends _$SystemAction {
       if (system.isDesktop) {
         await _savePreferencesSafely();
       }
-      await system.back();
       await windowPort?.hide();
     } else {
       await handleExit();

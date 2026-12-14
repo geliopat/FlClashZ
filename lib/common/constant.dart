@@ -1,6 +1,5 @@
 // ignore_for_file: constant_identifier_names
 
-import 'dart:io';
 import 'dart:math';
 
 import 'package:collection/collection.dart';
@@ -17,17 +16,14 @@ const coreManifestName = 'manifest.json';
 const browserUa =
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 const packageName = 'com.sweetyyoba.clashz';
-final unixSocketPath = '/tmp/FlClashSocket_${Random().nextInt(10000)}.sock';
 final windowsPipeName = '\\\\.\\pipe\\FlClashCore_${_randomPipeId()}';
 const helperPort = 47891;
 final helperPortKey = helperPortKeyFor(appHelperService);
 const helperPortValue = 'Port';
 final helperSocketPath = helperSocketPathFor(pre: isPreDesktopApp);
 final helperUnitPath = helperUnitPathFor(pre: isPreDesktopApp);
-final helperProtocolVersionHeader = Platform.isWindows
-    ? 'x-flclashz-helper-protocol'
-    : 'x-flclashx-helper-protocol';
-final helperProtocolVersion = Platform.isWindows ? '11' : '6';
+const helperProtocolVersionHeader = 'x-flclashz-helper-protocol';
+const helperProtocolVersion = '11';
 const maxTextScale = 1.4;
 const minTextScale = 0.8;
 
@@ -128,11 +124,8 @@ const rulesProviderDirectoryName = 'rules';
 const localhost = '127.0.0.1';
 const clashConfigKey = 'clash_config';
 const configKey = 'config';
-const systemDnsRecordKey = 'system_dns_record';
 const systemProxyAppliedKey = 'system_proxy_applied';
-const bootRecordKey = 'boot_record';
 const appliedConfigMd5Key = 'applied_config_md5';
-const defaultSystemDnsFallback = '1.1.1.1';
 const repository = 'geliopat/FlClashZ';
 const maxMobileWidth = 600;
 const maxLaptopWidth = 840;

@@ -140,6 +140,5 @@ Future<bool> _restartCoreByCommand(ProviderContainer container) async {
 }
 
 Future<void> _exitAfterInitFailure() async {
-  await system.exit();
   window?.forceExit();
 }

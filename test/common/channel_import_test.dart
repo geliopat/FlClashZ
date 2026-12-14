@@ -342,12 +342,7 @@ void main() {
   test('runtime records stay with the stable app', () {
     expect(
       runtimePreferenceKeys,
-      containsAll([
-        systemDnsRecordKey,
-        systemProxyAppliedKey,
-        bootRecordKey,
-        appliedConfigMd5Key,
-      ]),
+      containsAll([systemProxyAppliedKey, appliedConfigMd5Key]),
     );
   });
 

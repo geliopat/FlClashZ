@@ -3,10 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fl_clash/common/app_data.dart';
-import 'package:fl_clash/common/boot_guard.dart';
 import 'package:fl_clash/common/recovery_journal.dart';
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/common/system_dns.dart';
 import 'package:fl_clash/common/traffic_history.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/core/desktop/core_release_selection.dart';
