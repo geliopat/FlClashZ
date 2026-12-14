@@ -103,19 +103,27 @@ flclashz-settings: minimize,autorun,autostart,autoupdate
 | noglobal | Скрыть глобальный режим |
 | onlytun | Только TUN, системный прокси недоступен |
 | hideip | Скрыть IP |
-| simple | Упрощённый интерфейс |
 | novibrate | Отключить вибрацию |
 | onegroup | Показывать прокси только серверной группы без заголовков групп и тестов задержки |
-| providermodeon | Включить режим провайдера и заблокировать переключатель |
-| providermodeoff | Выключить режим провайдера и заблокировать переключатель |
 | nologo | Скрыть логотип в режиме провайдера |
 | noservice | Скрыть строку сервиса в режиме провайдера |
 
 ```http
-flclashz-special: providermodeon,denywidgets,noglobal
+flclashz-special: denywidgets,noglobal
 ```
 
-Без обоих флагов настройка «Общие → Режим провайдера» доступна пользователю; прежний флаг `providermode` не управляет ей. Если переданы оба новых флага, `providermodeoff` имеет приоритет.
+## flclashz-clientmode
+
+```http
+flclashz-clientmode: full
+```
+
+| Значение | Действие |
+|---|---|
+| full | Полный клиент: режим провайдера включён, переключатель «Общие → Режим провайдера» заблокирован во включённом состоянии |
+| simple | Простой клиент: минимальный интерфейс, переключатель заблокирован в выключенном состоянии |
+
+Значения нечувствительны к регистру; неизвестное значение игнорируется. simple — это ровно выключенный режим провайдера: без заголовка настройка «Общие → Режим провайдера» доступна пользователю (по умолчанию выключена — простой интерфейс). Долгое нажатие на «О себе» открывает полный клиент до перезапуска приложения. Прежние флаги `providermodeon`/`providermodeoff` и `simple` больше не действуют.
 
 ## flclashz-zapret (Windows)
 
@@ -181,6 +189,6 @@ profile-update-interval: 12
 flclashz-view: app.theme:dark
 flclashz-widgets: profiles,networkSpeed,networkTakeover,zapret
 flclashz-settings: minimize,autorun,autostart
-flclashz-special: providermodeon
+flclashz-clientmode: full
 flclashz-zapret: autostart,mode:fullbypass,autofallback,autotune,tunemode:fast,tuneonfail
 ```

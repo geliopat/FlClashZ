@@ -122,6 +122,8 @@ void main() {
         profilesProvider.overrideWith(() => TestProfiles([profile])),
         currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
         noCore(),
+        // The managed rows these tests walk sit in the full client's list.
+        simpleModeProvider.overrideWithValue(false),
       ],
     );
     activeContainer = container;

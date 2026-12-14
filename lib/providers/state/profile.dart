@@ -134,14 +134,14 @@ Future<String?> panelLogoPath(Ref ref, String url) async {
 
 @riverpod
 bool simpleMode(Ref ref) {
+  // The About page's long-press lifts simple mode for this run only.
   if (ref.watch(fullSettingsUnlockedProvider)) {
     return false;
   }
-  return ref.watch(
-    currentProfileProvider.select(
-      (profile) => profile?.headers.simpleMode ?? false,
-    ),
-  );
+  // Simple mode is provider mode off and nothing else: the panel's
+  // clientmode policy where it speaks, the local switch where it stays
+  // silent.
+  return !ref.watch(providerModeProvider);
 }
 
 @riverpod

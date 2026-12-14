@@ -583,6 +583,9 @@ void main() {
         providersProvider.overrideWithBuild(
           (_, _) => [_provider('nodes', 'Proxy', 5)],
         ),
+        // The sheet's config, extend and resource sections belong to the
+        // full client; the test right below pins simple mode's own shape.
+        simpleModeProvider.overrideWithValue(false),
       ],
     );
     container.read(currentProfileIdProvider.notifier).value = 1;

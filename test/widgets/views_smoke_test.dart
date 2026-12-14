@@ -130,7 +130,12 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       final container = ProviderContainer(
-        overrides: [zapretControllerProvider.overrideWith(IdleZapret.new), profilesProvider.overrideWith(TestProfiles.new)],
+        overrides: [
+          zapretControllerProvider.overrideWith(IdleZapret.new),
+          profilesProvider.overrideWith(TestProfiles.new),
+          // The tools list these tests walk is the full client's.
+          simpleModeProvider.overrideWithValue(false),
+        ],
       );
       addTearDown(container.dispose);
       globalState.container = container;

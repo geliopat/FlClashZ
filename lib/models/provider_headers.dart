@@ -112,24 +112,25 @@ class ProviderHeaders {
 
   bool get hideIp => specials?.contains('hideip') ?? false;
 
-  /// `flclashz-special: simple` hides the fine settings while the profile is
-  /// selected.
-  bool get simpleMode => specials?.contains('simple') ?? false;
-
   bool get noVibration => specials?.contains('novibrate') ?? false;
 
   /// `flclashz-special: onegroup` shows the proxies page as the server group's
   /// proxies alone, without group headers or delay tests.
   bool get oneGroup => specials?.contains('onegroup') ?? false;
 
-  /// A mandatory dashboard mode, or null when the user may choose.
-  /// If conflicting flags arrive, explicit off takes precedence.
-  bool? get providerModePolicy {
-    final flags = specials;
-    if (flags?.contains('providermodeoff') ?? false) return false;
-    if (flags?.contains('providermodeon') ?? false) return true;
-    return null;
-  }
+  /// `flclashz-clientmode: full|simple` — the shape of the client the panel
+  /// mandates: `full` runs the provider client, `simple` the minimal one.
+  /// Any other value, or no header at all, leaves the choice to the user.
+  String? get clientMode => text('flclashz-clientmode')?.toLowerCase();
+
+  /// The panel's mandatory provider-mode policy behind [clientMode], or null
+  /// when the user may choose: `full` turns the provider mode on and
+  /// `simple` off, and either locks the local switch.
+  bool? get providerModePolicy => switch (clientMode) {
+    'full' => true,
+    'simple' => false,
+    _ => null,
+  };
 
   /// Whether the subscription explicitly enables provider mode.
   bool get providerMode => providerModePolicy == true;

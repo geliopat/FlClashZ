@@ -29,10 +29,10 @@ void main() {
       (tester) async {
     const ordinary = Profile(id: 1, autoUpdateDuration: Duration.zero);
     final managed = ordinary.copyWith(
-      id: 2, providerHeaders: {'flclashz-special': 'providermodeon'},
+      id: 2, providerHeaders: {'flclashz-clientmode': 'full'},
     );
     final forcedOff = ordinary.copyWith(
-      id: 3, providerHeaders: {'flclashz-special': 'providermodeoff'},
+      id: 3, providerHeaders: {'flclashz-clientmode': 'simple'},
     );
     final container = ProviderContainer(overrides: [
       profilesProvider.overrideWith(() => TestProfiles([ordinary, managed, forcedOff])),

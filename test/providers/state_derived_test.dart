@@ -26,7 +26,12 @@ void main() {
     navigationPort = navigation;
     addTearDown(() => navigationPort = null);
     container = ProviderContainer(
-      overrides: [profilesProvider.overrideWith(TestProfiles.new)],
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        // These tests walk the navigation and page state of the full client;
+        // simple mode is pinned by its own tests.
+        simpleModeProvider.overrideWithValue(false),
+      ],
     );
   });
 

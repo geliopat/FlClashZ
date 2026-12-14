@@ -3,6 +3,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/database.dart';
+import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/profiles/add.dart';
 import 'package:flutter/services.dart';
@@ -49,6 +50,8 @@ ProviderContainer _containerFor(
       profilesProvider.overrideWith(() => TestProfiles(profiles)),
       if (profilesAction != null)
         profilesActionProvider.overrideWith(() => profilesAction),
+      // Every entry the menu offers belongs to the full client.
+      simpleModeProvider.overrideWithValue(false),
     ],
   );
   addTearDown(container.dispose);

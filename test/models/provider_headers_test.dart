@@ -214,26 +214,43 @@ void main() {
       );
     });
 
-    test('provider mode policy distinguishes on, off and absence', () {
-      expect(const ProviderHeaders({
-        'flclashz-special': 'hideip, ProviderModeOn',
-      }).providerModePolicy, isTrue);
-      expect(const ProviderHeaders({
-        'flclashz-special': 'providermodeoff',
-      }).providerModePolicy, isFalse);
-      expect(const ProviderHeaders({
-        'flclashz-special': 'providermodeon,providermodeoff',
-      }).providerModePolicy, isFalse);
-      expect(const ProviderHeaders({
-        'flclashz-special': 'providermode',
-      }).providerModePolicy, isNull);
-      expect(const ProviderHeaders({
-        'flclashz-special': 'hideip',
-      }).providerModePolicy, isNull);
+    test('the clientmode header decides the provider-mode policy', () {
+      expect(
+        const ProviderHeaders({
+          'flclashz-clientmode': 'full',
+        }).providerModePolicy,
+        isTrue,
+      );
+      expect(
+        const ProviderHeaders({
+          'flclashz-clientmode': ' FULL ',
+        }).providerModePolicy,
+        isTrue,
+      );
+      expect(
+        const ProviderHeaders({
+          'flclashz-clientmode': 'Simple',
+        }).providerModePolicy,
+        isFalse,
+      );
+      expect(
+        const ProviderHeaders({
+          'flclashz-clientmode': 'hybrid',
+        }).providerModePolicy,
+        isNull,
+      );
+      expect(
+        const ProviderHeaders({'flclashz-special': 'hideip'})
+            .providerModePolicy,
+        isNull,
+      );
       expect(const ProviderHeaders({}).providerModePolicy, isNull);
-      expect(const ProviderHeaders({
-        'flclashx-special': 'ProviderModeOn',
-      }).providerMode, isTrue);
+      expect(
+        const ProviderHeaders({
+          'flclashx-clientmode': 'full',
+        }).providerMode,
+        isTrue,
+      );
     });
   });
 

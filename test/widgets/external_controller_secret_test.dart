@@ -29,7 +29,12 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     container = ProviderContainer(
-      overrides: [zapretControllerProvider.overrideWith(IdleZapret.new), profilesProvider.overrideWith(TestProfiles.new)],
+      overrides: [
+        zapretControllerProvider.overrideWith(IdleZapret.new),
+        profilesProvider.overrideWith(TestProfiles.new),
+        // The controller row sits in the full client's settings.
+        simpleModeProvider.overrideWithValue(false),
+      ],
     );
     addTearDown(container.dispose);
     globalState.container = container;
@@ -81,6 +86,7 @@ void main() {
       overrides: [zapretControllerProvider.overrideWith(IdleZapret.new), 
         profilesProvider.overrideWith(TestProfiles.new),
         androidSecureProvider.overrideWithValue(true),
+        simpleModeProvider.overrideWithValue(false),
       ],
     );
     addTearDown(container.dispose);

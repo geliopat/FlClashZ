@@ -550,6 +550,8 @@ void main() {
             () => _TestCustomProxies(const []),
           ),
           customProxyCoreErrorsProvider.overrideWith((_) async => const {}),
+          // The add menu and its custom entry belong to the full client.
+          simpleModeProvider.overrideWithValue(false),
         ],
       );
       addTearDown(container.dispose);

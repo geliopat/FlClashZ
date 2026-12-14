@@ -751,7 +751,7 @@ void main() {
         _profile(
           headers: const {
             'flclashx-servicename': 'Proxeyed',
-            'flclashx-special': 'providermodeon',
+            'flclashx-clientmode': 'full',
           },
         ),
       ],
@@ -777,7 +777,7 @@ void main() {
   ) async {
     setUp_(
       profiles: [
-        _profile(headers: const {'flclashx-special': 'providermodeon'}),
+        _profile(headers: const {'flclashx-clientmode': 'full'}),
       ],
       groups: logoGroups(),
     );

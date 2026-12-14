@@ -16,6 +16,7 @@ Profile _profile(
   String? widgets,
   String? special,
   String? settings,
+  String? clientMode,
   DateTime? updatedAt,
 }) => Profile(
   id: id,
@@ -26,6 +27,7 @@ Profile _profile(
     'flclashx-widgets': ?widgets,
     'flclashx-special': ?special,
     'flclashx-settings': ?settings,
+    'flclashx-clientmode': ?clientMode,
   },
 );
 
@@ -305,21 +307,45 @@ void main() {
     },
   );
 
-  test('the simple special holds the simple mode until the full settings '
-      'are unlocked', () async {
-    expect(container.read(simpleModeProvider), isFalse);
+  test('without provider mode the client runs simple', () async {
+    await select(_profile(1));
 
-    await select(_profile(1, special: 'simple'));
-
+    expect(container.read(providerModeProvider), isFalse);
     expect(container.read(simpleModeProvider), isTrue);
-    container.read(fullSettingsUnlockedProvider.notifier).value = true;
+  });
+
+  test('the local provider-mode switch lifts simple mode', () async {
+    container
+        .read(appSettingProvider.notifier)
+        .update((state) => state.copyWith(localProviderMode: true));
+    await select(_profile(1));
+
+    expect(container.read(providerModeProvider), isTrue);
     expect(container.read(simpleModeProvider), isFalse);
   });
 
-  test('a profile without the simple special shows everything', () async {
-    await select(_profile(1, special: 'simple'));
-    await select(_profile(2, special: 'onlytun'));
+  test("the panel's clientmode decides over the local switch", () async {
+    await select(_profile(1, clientMode: 'full'));
+    expect(container.read(providerModeProvider), isTrue);
+    expect(container.read(simpleModeProvider), isFalse);
 
+    container
+        .read(appSettingProvider.notifier)
+        .update((state) => state.copyWith(localProviderMode: true));
+    await select(_profile(2, clientMode: 'simple'));
+    expect(container.read(providerModeProvider), isFalse);
+    expect(container.read(simpleModeProvider), isTrue);
+
+    await select(_profile(3, clientMode: 'hybrid'));
+    expect(container.read(providerModeProvider), isTrue);
+    expect(container.read(simpleModeProvider), isFalse);
+  });
+
+  test('the About long-press lifts simple mode for the run', () async {
+    await select(_profile(1));
+    expect(container.read(simpleModeProvider), isTrue);
+
+    container.read(fullSettingsUnlockedProvider.notifier).value = true;
     expect(container.read(simpleModeProvider), isFalse);
   });
 

@@ -250,7 +250,12 @@ void main() {
   testWidgets('an external profile lists extend and keeps its final config '
       'under more', (tester) async {
     final l = currentAppLocalizations;
-    await pumpProfiles(tester, profiles: [urlProfile('url')]);
+    await pumpProfiles(
+      tester,
+      profiles: [urlProfile('url')],
+      // The extend and more entries belong to the full client's menu.
+      overrides: [simpleModeProvider.overrideWithValue(false)],
+    );
 
     await openProfileMenu(tester, 'url');
     expect(find.text(l.extend), findsOneWidget);
@@ -286,7 +291,12 @@ void main() {
     tester,
   ) async {
     final l = currentAppLocalizations;
-    await pumpProfiles(tester, profiles: [Profile.custom(label: 'mine')]);
+    await pumpProfiles(
+      tester,
+      profiles: [Profile.custom(label: 'mine')],
+      // The final config row belongs to the full client's menu.
+      overrides: [simpleModeProvider.overrideWithValue(false)],
+    );
 
     await openProfileMenu(tester, 'mine');
     expect(find.text(l.runtimeConfig), findsOneWidget);
