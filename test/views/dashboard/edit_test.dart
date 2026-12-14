@@ -565,7 +565,7 @@ void main() {
     expect(find.byType(MemoryInfo), findsOneWidget);
     expect(find.byType(ProxyGroupsCard), findsOneWidget);
     expect(find.byType(ProfilesCard), findsNothing);
-    expect(find.byType(OutboundModeBar), findsNothing);
+    expect(find.byType(OutboundModeCard), findsNothing);
     expect(tester.takeException(), isNull);
 
     await teardown(tester);

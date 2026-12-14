@@ -5,7 +5,6 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
-import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/widgets/outbound_mode.dart';
 import 'package:fl_clash/views/dashboard/widgets/card.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -236,26 +235,6 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
     expect(swellOf(Mode.rule), moreOrLessEquals(1));
-  });
-
-  testWidgets('the desktop bar fills its height and switches the mode', (
-    tester,
-  ) async {
-    await pump(
-      tester,
-      const DashboardDensityScope(
-        density: DashboardDensity.standard,
-        scale: 1,
-        child: SizedBox(height: 64, child: OutboundModeBar()),
-      ),
-      width: 600,
-    );
-    expect(tester.getSize(buttonOf(Mode.rule)).height, 64 - 8 * 2);
-
-    await tester.tap(buttonOf(Mode.global));
-    await tester.pumpAndSettle();
-
-    expect(container.read(patchClashConfigProvider).mode, Mode.global);
   });
 
   testWidgets('large text on a narrow phone still fits', (tester) async {

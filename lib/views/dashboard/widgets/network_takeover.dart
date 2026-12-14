@@ -27,25 +27,6 @@ const _RowMetrics _cardRowMetrics = (
   subtitle: true,
 );
 
-/// A tile's icon and switch sit as far in from its ends as from its edges, so
-/// a full pill keeps both concentric with its corners. Without the icon, the
-/// title lines up with the content of the cards above and below.
-_RowMetrics _tileMetricsOf(DashboardDensity density) => density.isCompact
-    ? (
-        padding: const EdgeInsets.fromLTRB(10, 0, 12, 0),
-        titleStart: dashboardCardPadding(density).left,
-        radius: dashboardCardRadius(density),
-        icon: 36,
-        subtitle: false,
-      )
-    : (
-        padding: const EdgeInsets.fromLTRB(12, 0, 16, 0),
-        titleStart: dashboardCardPadding(density).left,
-        radius: dashboardCardRadius(density),
-        icon: 40,
-        subtitle: true,
-      );
-
 enum TakeoverSwitch { systemProxy, tun }
 
 class _TakeoverRow extends ConsumerWidget {
@@ -53,13 +34,11 @@ class _TakeoverRow extends ConsumerWidget {
     required this.kind,
     required this.metrics,
     required this.showIcon,
-    this.color,
   });
 
   final TakeoverSwitch kind;
   final _RowMetrics metrics;
   final bool showIcon;
-  final Color? color;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -113,7 +92,6 @@ class _TakeoverRow extends ConsumerWidget {
           ? metrics.padding
           : metrics.padding.copyWith(left: metrics.titleStart),
       radius: metrics.radius,
-      color: color,
       showIcon: showIcon,
       onTap: locked ? null : () => change(!value),
       onChanged: locked ? null : change,
@@ -184,73 +162,9 @@ class NetworkTakeoverCard extends StatelessWidget {
   }
 }
 
-/// One switch as a card of its own, in the desktop's control row.
-class NetworkTakeoverTile extends StatelessWidget {
-  const NetworkTakeoverTile(this.kind, {super.key});
-
-  final TakeoverSwitch kind;
-
-  @override
-  Widget build(BuildContext context) {
-    final metrics = _tileMetricsOf(DashboardDensityScope.of(context));
-    return DashboardCard(
-      padding: EdgeInsets.zero,
-      child: LayoutBuilder(
-        builder: (context, constraints) => _TakeoverRow(
-          kind: kind,
-          metrics: metrics,
-          color: Colors.transparent,
-          showIcon: DashboardSwitchRow.iconFits(
-            context,
-            width: constraints.maxWidth,
-            iconSize: metrics.icon,
-            padding: metrics.padding,
-            titles: [
-              for (final kind in TakeoverSwitch.values) _titleOf(context, kind),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 void _setVpn(WidgetRef ref, bool value) => ref
     .read(vpnSettingProvider.notifier)
     .update((state) => state.copyWith(enable: value));
-
-/// The VPN switch in the grid's control row, in place of the takeover tiles.
-class VpnTile extends ConsumerWidget {
-  const VpnTile({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final appLocalizations = context.appLocalizations;
-    final metrics = _tileMetricsOf(DashboardDensityScope.of(context));
-    final enabled = ref.watch(
-      vpnSettingProvider.select((state) => state.enable),
-    );
-    return DashboardCard(
-      padding: EdgeInsets.zero,
-      child: DashboardSwitchRow(
-        glyph: AppGlyphs.vpn,
-        title: 'VPN',
-        subtitle: metrics.subtitle
-            ? enabled
-                  ? appLocalizations.enabled
-                  : appLocalizations.disabled
-            : null,
-        value: enabled,
-        iconSize: metrics.icon,
-        padding: metrics.padding,
-        radius: metrics.radius,
-        color: Colors.transparent,
-        onTap: () => _setVpn(ref, !enabled),
-        onChanged: (value) => _setVpn(ref, value),
-      ),
-    );
-  }
-}
 
 class VpnCard extends ConsumerWidget {
   const VpnCard({super.key});

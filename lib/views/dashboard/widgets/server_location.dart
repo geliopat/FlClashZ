@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:collection/collection.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/service_probe.dart' show routedOutbound;
 import 'package:fl_clash/models/models.dart';
@@ -6,13 +9,14 @@ import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/button.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_new_shapes/material_new_shapes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'card.dart';
-import 'current_outbound.dart';
 import 'proxy_groups.dart';
 
 const _flagSize = 52.0;
@@ -505,5 +509,229 @@ class _CompactGroupIpState extends ConsumerState<_CompactGroupIp> {
     final value = ref.watch(outboundIpProbeProvider.select((s) => s.entryOf(widget.target).value));
     return value == null ? const SizedBox.shrink() : Text(value.ip,
       maxLines: 1, overflow: TextOverflow.ellipsis, style: DashboardText.label(context));
+  }
+}
+
+/// The country of the first flag emoji on [name], the pick of [group]: in the
+/// name itself, the panel's description of it, or the node it resolves to.
+String? serverFlagCode(Group group, String name, SelectedProxyState? leaf) =>
+    name.flagCountryCode ??
+    group.all
+        .firstWhereOrNull((proxy) => proxy.name == name)
+        ?.serverDescription
+        ?.flagCountryCode ??
+    leaf?.proxyName.flagCountryCode;
+
+/// The country of the exit address [info] names, for the flag beside it.
+String? exitCountryCode(IpInfo? info) {
+  final code = info?.countryCode.trim().toUpperCase();
+  return code == null || code.isEmpty ? null : code;
+}
+
+/// Looks the exit address up while the user shows it; with the address hidden
+/// no checker is asked at all.
+mixin ExitIpLookup<T extends ConsumerStatefulWidget> on ConsumerState<T> {
+  late final OutboundIpProbe _exitProbe;
+  var _following = false;
+  var _pageActive = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _exitProbe = ref.read(outboundIpProbeProvider.notifier);
+    ref.listenManual(
+      appSettingProvider.select((state) => state.hideIp),
+      (_, hideIp) => _follow(_pageActive && !hideIp),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _pageActive = PageActivityScope.isActiveOf(context) &&
+        TickerMode.valuesOf(context).enabled;
+    _follow(_pageActive && !ref.read(appSettingProvider).hideIp);
+  }
+
+  @override
+  void dispose() {
+    _follow(false);
+    super.dispose();
+  }
+
+  void _follow(bool wanted) {
+    if (wanted == _following) {
+      return;
+    }
+    _following = wanted;
+    if (wanted) {
+      _exitProbe.watch(routedOutbound);
+    } else {
+      _exitProbe.unwatch(routedOutbound);
+    }
+  }
+
+  void refreshExitIp() {
+    if (_following) {
+      _exitProbe.refresh(const [routedOutbound]);
+    }
+  }
+}
+
+const _spinPeriod = Duration(milliseconds: 1500);
+
+const _badgeMorphDuration = Duration(milliseconds: 350);
+
+final _badgeMorph = Morph(MaterialShapes.circle, MaterialShapes.clover4Leaf);
+
+Path _badgePath(double progress) => _badgeMorph.toPath(
+  progress: progress,
+  rotationPivotX: 0.5,
+  rotationPivotY: 0.5,
+);
+
+/// The exit's country on a circle that checks the exit again when tapped and
+/// grows into a turning clover while it is being checked: a turning circle
+/// would show nothing. Without [onRefresh] it is a plain flag.
+class CountryBadge extends StatefulWidget {
+  const CountryBadge({
+    super.key,
+    required this.countryCode,
+    required this.size,
+    required this.active,
+    required this.checking,
+    required this.onRefresh,
+  });
+
+  final String? countryCode;
+  final double size;
+  final bool active;
+  final bool checking;
+  final VoidCallback? onRefresh;
+
+  @override
+  State<CountryBadge> createState() => _CountryBadgeState();
+}
+
+class _CountryBadgeState extends State<CountryBadge>
+    with TickerProviderStateMixin {
+  late final AnimationController _turns = AnimationController(
+    vsync: this,
+    duration: _spinPeriod,
+  );
+  late final AnimationController _morph = AnimationController(
+    vsync: this,
+    duration: _badgeMorphDuration,
+  );
+  late final Animation<double> _shape = CurvedAnimation(
+    parent: _morph,
+    curve: Curves.easeInOutCubic,
+  );
+  var _hovered = false;
+  var _focused = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _spin();
+  }
+
+  @override
+  void didUpdateWidget(CountryBadge oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.checking != widget.checking) {
+      _spin();
+    }
+  }
+
+  @override
+  void dispose() {
+    _turns.dispose();
+    _morph.dispose();
+    super.dispose();
+  }
+
+  void _spin() {
+    if (context.disableAnimations) {
+      _turns.value = 0;
+      _morph.value = widget.checking ? 1 : 0;
+    } else if (widget.checking) {
+      _morph.forward();
+      _turns.repeat();
+    } else {
+      // A clover looks the same every quarter turn, so it stops on the next
+      // and only then rounds off again.
+      final rest = (_turns.value * 4).ceil() / 4;
+      _turns
+          .animateTo(rest, duration: _spinPeriod * (rest - _turns.value))
+          .whenComplete(() {
+            if (mounted && !widget.checking) {
+              _morph.reverse();
+            }
+          });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final foreground = widget.active
+        ? colorScheme.onSurface
+        : colorScheme.onSurfaceVariant;
+    final onRefresh = widget.onRefresh;
+    final enabled = onRefresh != null && !widget.checking;
+    final size = widget.size;
+    final code = widget.countryCode;
+    final tooltip = context.appLocalizations.retry;
+    final color = Color.alphaBlend(
+      foreground.withValues(alpha: enabled && _hovered ? 0.08 : 0),
+      DashboardColors.of(context).tone2,
+    );
+    final Widget? flag = CountryFlag.has(code)
+        ? CountryFlag(countryCode: code!)
+        : null;
+    final codeStyle = AppTextStyle.footnote
+        .of(context, emphasized: true)
+        .copyWith(
+          color: readableForeground(foreground, color),
+          letterSpacing: 0.04 * AppTextStyle.footnote.size,
+        );
+    final badge = AnimatedBuilder(
+      animation: Listenable.merge([_turns, _shape]),
+      builder: (_, child) => ShapeBadge.path(
+        path: _badgePath(_shape.value),
+        color: color,
+        size: size,
+        rotation: _turns.value * 2 * math.pi,
+        ring: _focused ? focusRingSide(colorScheme) : null,
+        background: flag,
+        child: child,
+      ),
+      child: flag != null
+          ? null
+          : code == null || code.isEmpty
+          ? GlyphIcon(AppGlyphs.globe, size: size * 0.42, color: readableForeground(foreground, color))
+          : Text(code.toUpperCase(), maxLines: 1, style: codeStyle),
+    );
+    if (onRefresh == null) {
+      return badge;
+    }
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        enabled: enabled,
+        label: tooltip,
+        child: InkResponse(
+          mouseCursor: clickableCursor,
+          onTap: enabled ? onRefresh : null,
+          onHover: (value) => setState(() => _hovered = value),
+          onFocusChange: (value) => setState(() => _focused = value),
+          overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+          splashFactory: NoSplash.splashFactory,
+          child: ElasticPress(enabled: enabled, child: badge),
+        ),
+      ),
+    );
   }
 }

@@ -133,7 +133,7 @@ void main() {
     await mount(const Scaffold(body: Center(
       child: SizedBox(width: 440, child: DashboardDensityScope(
         density: DashboardDensity.standard, scale: 1,
-        child: SpeedCard(direction: TrafficDirection.download),
+        child: NetworkSpeedCard(),
       )),
     )));
     final desktop = find.byGlyph(AppGlyphs.arrowDown);

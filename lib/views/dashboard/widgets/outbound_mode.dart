@@ -5,7 +5,6 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
-import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/widgets/managed_setting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -88,100 +87,6 @@ class OutboundModeCard extends ConsumerWidget {
               ],
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The desktop control row's mode switch; its buttons sit as far in from the
-/// card's ends as from its edges so their corners stay concentric.
-class OutboundModeBar extends ConsumerWidget {
-  const OutboundModeBar({super.key});
-
-  static const _inset = 8.0;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final density = DashboardDensityScope.of(context);
-    final mode = ref.watch(
-      patchClashConfigProvider.select((state) => state.mode),
-    );
-    final modes = ref.watch(availableModesProvider);
-    final appLocalizations = context.appLocalizations;
-    final outer = dashboardCardRadius(density) - _inset;
-    final style = AppTextStyle.subheadline.of(context, emphasized: true);
-    return ManagedSetting(
-      settingKey: 'clash.mode',
-      dimsWhenLocked: false,
-      showsLock: false,
-      child: DashboardCard(
-        semanticLabel: appLocalizations.outboundMode,
-        padding: EdgeInsetsDirectional.fromSTEB(
-          dashboardCardPadding(density).left,
-          _inset,
-          _inset,
-          _inset,
-        ),
-        child: LayoutBuilder(
-          builder: (context, constraints) => Row(
-            spacing: 16,
-            children: [
-              GlyphIcon(
-                AppGlyphs.split,
-                size: 18,
-                color: context.colorScheme.onSurfaceVariant,
-              ),
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: constraints.maxWidth / 4),
-                child: Text(
-                  appLocalizations.outboundMode,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: DashboardText.cardTitle(context),
-                ),
-              ),
-              Expanded(
-                child: DashboardConnectedGroup(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final (index, item) in modes.indexed)
-                      Expanded(
-                        child: DashboardConnectedButton(
-                          selected: item == mode,
-                          first: index == 0,
-                          last: index == modes.length - 1,
-                          outer: outer,
-                          inner: 10,
-                          background: DashboardColors.of(context).tone,
-                          semanticLabel: item.label,
-                          onTap: () => _changeMode(ref, item),
-                          builder: (foreground) => Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            spacing: 6,
-                            children: [
-                              GlyphIcon(
-                                _glyphOf(item),
-                                size: 18,
-                                color: foreground,
-                              ),
-                              Flexible(
-                                child: Text(
-                                  item.label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: style.copyWith(color: foreground),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );

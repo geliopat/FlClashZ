@@ -202,7 +202,6 @@ void main() {
     expect(status.top, closeTo(mode.top, .01));
     expect(status.left, lessThan(speed.left));
     expect(speed.left, lessThan(mode.left));
-    expect(find.byType(CurrentOutboundCard), findsNothing);
 
     await pumpDashboard(tester, const Size(1320, 900), platform: SupportPlatform.Windows);
     final mediumStatus = rectOf(tester, CompactServerGroupsCard);

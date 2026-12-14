@@ -15,7 +15,6 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/views/dashboard/provider_mode.dart';
-import 'package:fl_clash/views/dashboard/wide.dart';
 import 'package:fl_clash/views/dashboard/widgets/widgets.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -766,7 +765,6 @@ void main() {
       find.byType(system.isWindows ? CompactServerGroupsCard : ServerLocationCard),
       findsOneWidget,
     );
-    expect(find.byType(CurrentOutboundCard), findsNothing);
     expect(find.byType(ProviderConnectButton), findsOneWidget);
     expect(find.byTooltip('Edit dashboard'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -788,7 +786,6 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byType(WideDashboard), findsNothing);
     final card = tester.getRect(find.byType(ServerLocationCard));
     expect(card.width, lessThanOrEqualTo(560));
     expect(card.height, lessThan(120));
@@ -810,7 +807,6 @@ void main() {
           : ServerLocationCard),
       findsOneWidget,
     );
-    expect(find.byType(CurrentOutboundCard), findsNothing);
     expect(find.byType(ProviderConnectButton), findsOneWidget);
     expect(find.byTooltip('Edit dashboard'), findsOneWidget);
     expect(tester.takeException(), isNull);

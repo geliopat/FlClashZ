@@ -16,8 +16,6 @@ import 'card.dart';
 
 const _minSpeedScale = 8 * 1024.0;
 
-const _chartBleed = 3.0;
-
 enum TrafficDirection {
   upload,
   download;
@@ -96,105 +94,7 @@ class _SpeedChart extends StatelessWidget {
   }
 }
 
-/// The upload or the download on its own desktop card.
-class SpeedCard extends ConsumerWidget {
-  const SpeedCard({super.key, required this.direction});
-
-  final TrafficDirection direction;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final density = DashboardDensityScope.of(context);
-    final compact = density.isCompact;
-    final scale = DashboardDensityScope.scaleOf(context);
-    final padding = dashboardCardPadding(density);
-    final appLocalizations = context.appLocalizations;
-    final traffics = ref.watch(trafficsProvider);
-    final total = ref.watch(
-      totalTrafficProvider.select((state) => direction.of(state)),
-    );
-    final current = direction.of(traffics.list.safeLast(const Traffic()));
-    final peak = traffics.list.fold<num>(
-      0,
-      (peak, traffic) => math.max(peak, direction.of(traffic)),
-    );
-    final speed = current.traffic;
-    return DashboardCard(
-      padding: EdgeInsets.zero,
-      semanticLabel: direction.labelOf(context),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          Positioned(
-            left: -_chartBleed,
-            right: -_chartBleed,
-            bottom: -_chartBleed,
-            height: compact ? 62 : 88,
-            child: RepaintBoundary(
-              child: _SpeedChart(direction: direction, traffics: traffics),
-            ),
-          ),
-          Padding(
-            padding: padding,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  height: 24 * scale,
-                  child: Row(
-                    spacing: 8,
-                    children: [
-                      Builder(
-                        builder: (context) => GlyphIcon(
-                          direction.glyph,
-                          size: 18,
-                          color: direction.glyphColorOf(context),
-                        ),
-                      ),
-                      Text(
-                        direction.labelOf(context),
-                        maxLines: 1,
-                        style: DashboardText.cardTitle(context),
-                      ),
-                      Expanded(
-                        child: Text(
-                          appLocalizations.trafficPeak(
-                            '${dashboardTraffic(peak)}/s',
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.end,
-                          style: DashboardText.label(context),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: compact ? 6 : 10),
-                _Figure(
-                  show: speed,
-                  unit: _speedUnit(speed),
-                  style: compact
-                      ? AppTextStyle.largeTitle
-                      : AppTextStyle.display,
-                  unitStyle: AppTextStyle.subheadline,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  appLocalizations.trafficTotal(dashboardTraffic(total)),
-                  maxLines: 1,
-                  style: DashboardText.label(context),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The phone's single card: both directions side by side.
+/// The single traffic card: both directions side by side.
 class NetworkSpeedCard extends ConsumerWidget {
   const NetworkSpeedCard({super.key});
 
