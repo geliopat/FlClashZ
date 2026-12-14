@@ -64,8 +64,6 @@ class _ToolViewState extends ConsumerState<ToolsView> {
           const _LocaleItem(),
           const _ThemeItem(),
           const _GeneralItem(),
-          if (Platform.isWindows) const _NetworkTestsItem(),
-          if (Platform.isWindows) const _SpeedtestItem(),
         ],
       );
     }

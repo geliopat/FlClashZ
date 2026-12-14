@@ -146,9 +146,15 @@ void main() {
       'Backup and restore',
       'Advanced configuration',
       'Disclaimer',
-      // The engineering views leave the simple settings with their pages:
-      // diagnostics ("State") and the resources list.
-      if (Platform.isWindows) ...['State', 'Resources'],
+      // The engineering views and network tools leave the simple settings
+      // with their pages: diagnostics ("State"), the resources list, the
+      // network tests and the speedtest.
+      if (Platform.isWindows) ...[
+        'State',
+        'Resources',
+        'Network tests',
+        'Speedtest over VPN',
+      ],
     ]) {
       expect(find.text(hidden), findsNothing, reason: hidden);
     }
