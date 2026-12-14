@@ -36,7 +36,6 @@ const _liftGrowth = 0.03;
 class DashboardEditor extends ConsumerStatefulWidget {
   const DashboardEditor({
     super.key,
-    required this.platform,
     required this.widgets,
     required this.cardKeyOf,
     required this.padding,
@@ -44,7 +43,6 @@ class DashboardEditor extends ConsumerStatefulWidget {
     required this.onDone,
   });
 
-  final SupportPlatform platform;
   final List<DashboardWidget> widgets;
 
   /// Shared with the cards outside edit mode, so each keeps its state.
@@ -114,8 +112,8 @@ class _DashboardEditorState extends ConsumerState<DashboardEditor>
         );
   }
 
-  /// Cards not shown here, for another platform or an announcement the
-  /// subscription stopped sending, stay where they were among the rest.
+  /// Cards not shown here, an announcement the subscription stopped sending,
+  /// stay where they were among the rest.
   List<DashboardWidget> _keepingHidden(
     List<DashboardWidget> saved,
     List<DashboardWidget> shown,
@@ -124,9 +122,8 @@ class _DashboardEditorState extends ConsumerState<DashboardEditor>
     var at = 0;
     for (final card in saved) {
       final hidden =
-          !card.platforms.contains(widget.platform) ||
           card == DashboardWidget.announcement &&
-              !widget.widgets.contains(card);
+          !widget.widgets.contains(card);
       if (!hidden) {
         final index = result.indexOf(card);
         if (index != -1) at = index + 1;
@@ -171,10 +168,8 @@ class _DashboardEditorState extends ConsumerState<DashboardEditor>
     final addable = [
       for (final card in DashboardWidget.values)
         if (card.removable &&
-            card.platforms.contains(widget.platform) &&
             !shown.contains(card) &&
-            !(widget.platform == SupportPlatform.Windows &&
-                isCompactGroupAlias(card) &&
+            !(isCompactGroupAlias(card) &&
                 (card == DashboardWidget.currentOutbound ||
                     shown.any(isCompactGroupAlias))))
           card,
@@ -222,18 +217,20 @@ class _DashboardEditorState extends ConsumerState<DashboardEditor>
               },
               // The held card rides in the overlay, outside the density scope,
               // and takes its key along while the list leaves its place empty.
-              proxyDecorator: (_, index, animation) => DashboardDensityScope(
-                density: DashboardDensity.mobile,
-                scale: scale,
-                child: spaced(
-                  _LiftedCard(
-                    animation: animation,
-                    child: AbsorbPointer(
-                      child: RepaintBoundary(
-                        key: widget.cardKeyOf(cards[index]),
-                        child: widget.platform == SupportPlatform.Windows
-                            ? AdaptiveDashboardScope(child: cards[index].card)
-                            : cards[index].card,
+              // The adaptive scope sits above the keyed boundary, so the move
+              // keeps the card's state like the in-place item does.
+              proxyDecorator: (_, index, animation) => AdaptiveDashboardScope(
+                child: DashboardDensityScope(
+                  density: DashboardDensity.mobile,
+                  scale: scale,
+                  child: spaced(
+                    _LiftedCard(
+                      animation: animation,
+                      child: AbsorbPointer(
+                        child: RepaintBoundary(
+                          key: widget.cardKeyOf(cards[index]),
+                          child: cards[index].card,
+                        ),
                       ),
                     ),
                   ),

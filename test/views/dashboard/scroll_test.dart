@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../helpers/idle_zapret.dart';
 import '../../helpers/test_app.dart';
 import '../../helpers/test_profiles.dart';
 
@@ -27,7 +28,12 @@ void main() {
 
   setUp(() {
     container = ProviderContainer(
-      overrides: [profilesProvider.overrideWith(TestProfiles.new)],
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        // The dashboard foot always carries the Zapret button now, and the
+        // real controller polls on a timer the tests would have to drain.
+        zapretControllerProvider.overrideWith(IdleZapret.new),
+      ],
     );
     globalState.container = container;
   });
@@ -37,7 +43,6 @@ void main() {
   Future<ScrollPosition> pumpDashboard(
     WidgetTester tester,
     Size size,
-    SupportPlatform platform,
   ) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -47,7 +52,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: TestApp(child: DashboardView(platform: platform)),
+        child: TestApp(child: const DashboardView()),
       ),
     );
     await tester.pump();
@@ -70,7 +75,6 @@ void main() {
     final position = await pumpDashboard(
       tester,
       const Size(412, 700),
-      SupportPlatform.Android,
     );
     final end = position.maxScrollExtent;
     expect(end, greaterThan(0));

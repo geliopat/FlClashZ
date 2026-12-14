@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../helpers/idle_zapret.dart';
 import '../../helpers/test_app.dart';
 import '../../helpers/test_profiles.dart';
 
@@ -21,7 +22,12 @@ void main() {
 
   setUp(() {
     container = ProviderContainer(
-      overrides: [profilesProvider.overrideWith(TestProfiles.new)],
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        // The dashboard foot always carries the Zapret button now, and the
+        // real controller polls on a timer the tests would have to drain.
+        zapretControllerProvider.overrideWith(IdleZapret.new),
+      ],
     );
     globalState.container = container;
   });
@@ -46,7 +52,6 @@ void main() {
 
   Future<void> pumpDashboard(
     WidgetTester tester, {
-    SupportPlatform platform = SupportPlatform.Android,
     Size size = const Size(412, 1400),
     ThemeData? theme,
   }) async {
@@ -61,7 +66,7 @@ void main() {
         container: container,
         child: TestApp(
           theme: theme,
-          child: DashboardView(platform: platform),
+          child: const DashboardView(),
         ),
       ),
     );
@@ -75,13 +80,11 @@ void main() {
 
   Future<void> pumpEditor(
     WidgetTester tester, {
-    SupportPlatform platform = SupportPlatform.Android,
     Size size = const Size(412, 1400),
     ThemeData? theme,
   }) async {
     await pumpDashboard(
       tester,
-      platform: platform,
       size: size,
       theme: theme,
     );
@@ -125,11 +128,11 @@ void main() {
     expect(find.byTooltip('Edit dashboard'), findsNothing);
     expect(find.byType(ServerLocationCard), findsNothing);
     expect(find.byType(MemoryInfo), findsOneWidget);
-    expect(find.byType(ProxyGroupsCard), findsOneWidget);
+    expect(find.byType(CompactServerGroupsCard), findsOneWidget);
     expect(find.byType(ProfilesCard), findsNothing);
     expect(
       top(tester, find.byType(MemoryInfo)),
-      lessThan(top(tester, find.byType(ProxyGroupsCard))),
+      lessThan(top(tester, find.byType(CompactServerGroupsCard))),
     );
     expect(tester.takeException(), isNull);
 
@@ -174,22 +177,22 @@ void main() {
   ) async {
     seed(const [
       DashboardWidget.currentOutbound,
-      DashboardWidget.proxyGroups,
       DashboardWidget.networkSpeed,
+      DashboardWidget.profiles,
     ]);
     await pumpEditor(tester);
 
     expect(find.byType(DashboardEditor), findsOneWidget);
-    final current = top(tester, find.byType(ServerLocationCard));
-    final groups = top(tester, find.byType(ProxyGroupsCard));
+    final current = top(tester, find.byType(CompactServerGroupsCard));
     final speed = top(tester, find.byType(NetworkSpeedCard));
-    expect(current, lessThan(groups));
-    expect(groups, lessThan(speed));
-    expect(speed, lessThan(top(tester, find.text('Available to add'))));
+    final profiles = top(tester, find.byType(ProfilesCard));
+    expect(current, lessThan(speed));
+    expect(speed, lessThan(profiles));
+    expect(profiles, lessThan(top(tester, find.text('Available to add'))));
     expect(find.byTooltip('Add Memory info'), findsOneWidget);
     expect(find.byType(SortHandle), findsNothing);
-    // The desktop-only card has no row on a phone.
-    expect(find.byTooltip('Add Traffic takeover'), findsNothing);
+    // Every card but the announcement is addable now, the takeover card too.
+    expect(find.byTooltip('Add Traffic takeover'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await teardown(tester);
@@ -267,29 +270,6 @@ void main() {
       greaterThan(top(tester, find.byType(ProfilesCard))),
     );
     expect(find.byTooltip('Add Network speed'), findsNothing);
-
-    await teardown(tester);
-  });
-
-  testWidgets('an edit keeps the cards only another platform shows', (
-    tester,
-  ) async {
-    seed(const [
-      DashboardWidget.currentOutbound,
-      DashboardWidget.networkTakeover,
-      DashboardWidget.networkSpeed,
-      DashboardWidget.profiles,
-    ]);
-    await pumpEditor(tester);
-
-    await tester.tap(find.byTooltip('Remove Network speed'));
-    await tester.pump();
-
-    expect(saved(), const [
-      DashboardWidget.currentOutbound,
-      DashboardWidget.networkTakeover,
-      DashboardWidget.profiles,
-    ]);
 
     await teardown(tester);
   });
@@ -468,14 +448,11 @@ void main() {
     ]);
     await pumpEditor(
       tester,
-      platform: SupportPlatform.MacOS,
       size: const Size(620, 1400),
     );
 
     expect(find.byType(DashboardEditor), findsOneWidget);
-    expect(find.byTooltip('Add VPN'), findsNothing);
-    final current = find.byType(ServerLocationCard);
-    expect(tester.getSize(current).width, 560);
+    final current = find.byType(CompactServerGroupsCard);
     expect(tester.getCenter(current).dx, closeTo(310, 0.01));
 
     final card = find.byType(ProfilesCard);
@@ -516,7 +493,7 @@ void main() {
 
     expect(find.byTooltip('Edit dashboard'), findsOneWidget);
     expect(find.byType(DashboardEditor), findsNothing);
-    expect(find.byType(ServerLocationCard), findsOneWidget);
+    expect(find.byType(CompactServerGroupsCard), findsOneWidget);
     expect(find.byType(ProfilesCard), findsOneWidget);
 
     await teardown(tester);
@@ -563,7 +540,7 @@ void main() {
     expect(find.byTooltip('Edit dashboard'), findsNothing);
     expect(find.byType(ServerLocationCard), findsNothing);
     expect(find.byType(MemoryInfo), findsOneWidget);
-    expect(find.byType(ProxyGroupsCard), findsOneWidget);
+    expect(find.byType(CompactServerGroupsCard), findsOneWidget);
     expect(find.byType(ProfilesCard), findsNothing);
     expect(find.byType(OutboundModeCard), findsNothing);
     expect(tester.takeException(), isNull);

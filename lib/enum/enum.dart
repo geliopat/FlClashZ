@@ -1,41 +1,12 @@
 // ignore_for_file: constant_identifier_names
 
-import 'dart:io';
-
 import 'package:fl_clash/common/context.dart';
-import 'package:fl_clash/common/system.dart';
 import 'package:fl_clash/ui/color.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/surface.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-
-enum SupportPlatform {
-  Windows,
-  MacOS,
-  Linux,
-  Android;
-
-  static SupportPlatform get currentPlatform {
-    if (system.isWindows) {
-      return SupportPlatform.Windows;
-    } else if (system.isMacOS) {
-      return SupportPlatform.MacOS;
-    } else if (Platform.isLinux) {
-      return SupportPlatform.Linux;
-    } else if (system.isAndroid) {
-      return SupportPlatform.Android;
-    }
-    throw UnsupportedError('Unsupported platform: ${Platform.operatingSystem}');
-  }
-}
-
-const desktopPlatforms = [
-  SupportPlatform.Linux,
-  SupportPlatform.MacOS,
-  SupportPlatform.Windows,
-];
 
 enum GroupName { GLOBAL }
 
@@ -461,19 +432,15 @@ enum DashboardWidget {
   announcement,
   networkSpeed,
   outboundMode,
-  vpnButton(platforms: [SupportPlatform.Android]),
-  networkTakeover(platforms: desktopPlatforms),
+  vpnButton,
+  networkTakeover,
   serviceStatus,
   profiles,
   proxyGroups,
   connectionStats,
   intranetIp,
   memoryInfo,
-  zapret(platforms: [SupportPlatform.Windows]);
-
-  final List<SupportPlatform> platforms;
-
-  const DashboardWidget({this.platforms = SupportPlatform.values});
+  zapret;
 }
 
 enum DnsQueryInitiator { app, rule, direct, proxy, other }

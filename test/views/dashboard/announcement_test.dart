@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../helpers/idle_zapret.dart';
 import '../../helpers/test_app.dart';
 import '../../helpers/test_profiles.dart';
 
@@ -29,7 +30,12 @@ void main() {
 
   void setUpProfiles(List<Profile> profiles) {
     container = ProviderContainer(
-      overrides: [profilesProvider.overrideWith(() => TestProfiles(profiles))],
+      overrides: [
+        profilesProvider.overrideWith(() => TestProfiles(profiles)),
+        // The dashboard foot always carries the Zapret button now, and the
+        // real controller polls on a timer the tests would have to drain.
+        zapretControllerProvider.overrideWith(IdleZapret.new),
+      ],
     );
     globalState.container = container;
     container.listen(currentProfileIdProvider, (_, _) {});
@@ -42,7 +48,6 @@ void main() {
     WidgetTester tester, {
     Size size = const Size(412, 1400),
     bool navigator = false,
-    SupportPlatform platform = SupportPlatform.Android,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -54,7 +59,7 @@ void main() {
         container: container,
         child: TestApp(
           includeNavigatorKey: navigator,
-          child: DashboardView(platform: platform),
+          child: const DashboardView(),
         ),
       ),
     );
@@ -96,7 +101,7 @@ void main() {
     expect(find.textContaining('Servers moved'), findsOneWidget);
     expect(
       tester.getTopLeft(find.byType(AnnouncementCard)).dy,
-      lessThan(tester.getTopLeft(find.byType(ServerLocationCard)).dy),
+      lessThan(tester.getTopLeft(find.byType(CompactServerGroupsCard)).dy),
     );
 
     await teardown(tester);
@@ -177,7 +182,7 @@ void main() {
 
     double topOf(Finder finder) => tester.getTopLeft(finder).dy;
     final announcement = find.byType(AnnouncementCard);
-    final status = find.byType(ServerLocationCard);
+    final status = find.byType(CompactServerGroupsCard);
     expect(topOf(announcement), lessThan(topOf(status)));
     final rise = topOf(status) - topOf(announcement) + 10;
     final gesture = await tester.startGesture(tester.getCenter(status));
@@ -214,15 +219,12 @@ void main() {
     await pumpDashboard(
       tester,
       size: const Size(1000, 1200),
-      platform: SupportPlatform.MacOS,
     );
     await tester.pump();
 
     final card = tester.getRect(find.byType(AnnouncementCard));
     final last = tester.getRect(find.textContaining(lines.last));
     expect(last.bottom, lessThanOrEqualTo(card.bottom));
-    final next = tester.getRect(find.byType(ServerLocationCard));
-    expect(next.top, greaterThan(card.bottom));
     expect(tester.takeException(), isNull);
 
     await teardown(tester);
@@ -236,7 +238,6 @@ void main() {
     await pumpDashboard(
       tester,
       size: const Size(1600, 1000),
-      platform: SupportPlatform.MacOS,
     );
     expect(tester.takeException(), isNull);
     await tester.pump();

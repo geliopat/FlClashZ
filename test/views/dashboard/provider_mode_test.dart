@@ -781,13 +781,15 @@ void main() {
     );
     await pump(
       tester,
-      child: const DashboardView(platform: SupportPlatform.MacOS),
+      child: const DashboardView(),
       size: const Size(1400, 900),
     );
     await tester.pump();
 
-    final card = tester.getRect(find.byType(ServerLocationCard));
-    expect(card.width, lessThanOrEqualTo(560));
+    final card = tester.getRect(find.byType(CompactServerGroupsCard));
+    // A wide window keeps the card in a column of the adaptive dashboard,
+    // no wider than half of it, instead of stretching it across the screen.
+    expect(card.width, lessThanOrEqualTo(700));
     expect(card.height, lessThan(120));
     expect(tester.takeException(), isNull);
   });

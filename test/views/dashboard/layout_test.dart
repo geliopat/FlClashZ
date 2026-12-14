@@ -143,7 +143,6 @@ void main() {
   Future<void> pumpDashboard(
     WidgetTester tester,
     Size size, {
-    SupportPlatform platform = SupportPlatform.MacOS,
     double textScale = 1,
   }) async {
     tester.view.physicalSize = size;
@@ -156,7 +155,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: TestApp(child: DashboardView(platform: platform)),
+        child: TestApp(child: const DashboardView()),
       ),
     );
     await tester.pump();
@@ -179,7 +178,7 @@ void main() {
               DashboardWidget.networkSpeed,
               DashboardWidget.outboundMode,
             ]));
-    await pumpDashboard(tester, const Size(1440, 900), platform: SupportPlatform.Windows);
+    await pumpDashboard(tester, const Size(1440, 900));
     final status = rectOf(tester, CompactServerGroupsCard);
     final speed = rectOf(tester, NetworkSpeedCard);
     final mode = rectOf(tester, OutboundModeCard);
@@ -203,12 +202,12 @@ void main() {
     expect(status.left, lessThan(speed.left));
     expect(speed.left, lessThan(mode.left));
 
-    await pumpDashboard(tester, const Size(1320, 900), platform: SupportPlatform.Windows);
+    await pumpDashboard(tester, const Size(1320, 900));
     final mediumStatus = rectOf(tester, CompactServerGroupsCard);
     final mediumMode = rectOf(tester, OutboundModeCard);
     expect(mediumMode.top, greaterThan(mediumStatus.top));
 
-    await pumpDashboard(tester, const Size(500, 900), platform: SupportPlatform.Windows);
+    await pumpDashboard(tester, const Size(500, 900));
     final narrowStatus = rectOf(tester, CompactServerGroupsCard);
     final narrowSpeed = rectOf(tester, NetworkSpeedCard);
     expect(narrowStatus.left, closeTo(narrowSpeed.left, .01));
@@ -228,16 +227,15 @@ void main() {
             paragraph.size.height + 0.5)
           paragraph.text.toPlainText(),
     ];
-    for (final (size, platform) in const [
-      (Size(1440, 900), SupportPlatform.MacOS),
-      (Size(1000, 1000), SupportPlatform.MacOS),
-      (Size(412, 915), SupportPlatform.Android),
+    for (final size in const [
+      Size(1440, 900),
+      Size(1000, 1000),
+      Size(412, 915),
     ]) {
       for (final textScale in const [1.2, 1.4]) {
         await pumpDashboard(
           tester,
           size,
-          platform: platform,
           textScale: textScale,
         );
         expect(clipped(), isEmpty, reason: '$size x$textScale');

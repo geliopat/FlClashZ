@@ -309,7 +309,7 @@ void main() {
         child: _DashboardTestApp(
           child: _PageActivityTestScope(
             isActive: isActive,
-            child: const DashboardView(platform: SupportPlatform.Android),
+            child: const DashboardView(),
           ),
         ),
       ),
@@ -453,7 +453,7 @@ class _DashboardTestApp extends StatelessWidget {
   final Widget child;
 
   const _DashboardTestApp({
-    this.child = const DashboardView(platform: SupportPlatform.Android),
+    this.child = const DashboardView(),
   });
 
   @override

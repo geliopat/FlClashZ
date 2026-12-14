@@ -299,7 +299,7 @@ void main() {
             container: container,
             child: TestApp(
               theme: theme,
-              child: const ProxiesView(platform: SupportPlatform.Windows),
+              child: const ProxiesView(),
             ),
           ),
         );

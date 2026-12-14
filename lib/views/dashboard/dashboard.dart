@@ -17,13 +17,9 @@ import 'widget_registry.dart';
 import 'widgets/core_status_button.dart';
 import 'widgets/engine_controls.dart';
 import 'widgets/zapret_status_button.dart';
-import 'widgets/profile_detail.dart';
 
 class DashboardView extends ConsumerStatefulWidget {
-  const DashboardView({super.key, this.platform});
-
-  /// The host's platform when null.
-  final SupportPlatform? platform;
+  const DashboardView({super.key});
 
   @override
   ConsumerState<DashboardView> createState() => _DashboardViewState();
@@ -54,7 +50,6 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
 
   @override
   Widget build(BuildContext context) {
-    final platform = widget.platform ?? SupportPlatform.currentPlatform;
     final scale = math.max(1.0, MediaQuery.textScalerOf(context).scale(1));
     final providerMode = ref.watch(providerModeProvider);
     final zapretWidgetEnabled = ref.watch(
@@ -115,7 +110,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
         builder: (context, constraints) {
           final gap = cardSpacingOf(context, ref.watch(viewModeProvider));
           final dashboard = _MobileDashboard(
-            platform: platform, gap: gap,
+            gap: gap,
             editing: editing, providerMode: providerMode,
             zapretWidgetEnabled: zapretWidgetEnabled,
             cardKeyOf: _cardKeyOf, onDone: () => _setEditing(false),
@@ -123,9 +118,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
           return DashboardDensityScope(
             density: DashboardDensity.mobile,
             scale: scale,
-            child: platform == SupportPlatform.Windows
-                ? AdaptiveDashboardScope(child: dashboard)
-                : dashboard,
+            child: AdaptiveDashboardScope(child: dashboard),
           );
         },
       ),
@@ -135,7 +128,6 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
 
 class _MobileDashboard extends ConsumerWidget {
   const _MobileDashboard({
-    required this.platform,
     required this.gap,
     required this.editing,
     required this.providerMode,
@@ -144,7 +136,6 @@ class _MobileDashboard extends ConsumerWidget {
     required this.onDone,
   });
 
-  final SupportPlatform platform;
   final double gap;
   final bool editing;
   final bool providerMode;
@@ -161,14 +152,6 @@ class _MobileDashboard extends ConsumerWidget {
     final top = MediaQuery.paddingOf(context).top + 4;
     // The start button takes the bottom inset when it holds the foot.
     final bottom = 12.0;
-    final pullable =
-        !editing &&
-        platform == SupportPlatform.Android &&
-        ref.watch(
-          currentProfileProvider.select(
-            (profile) => profile?.type == ProfileType.url,
-          ),
-        );
     final Widget scroll = CustomScrollView(
       // A viewport per card lays them all out and holds the scroll end still.
       scrollCacheExtent: editing
@@ -177,90 +160,41 @@ class _MobileDashboard extends ConsumerWidget {
       slivers: [
         SliverLayoutBuilder(
           builder: (context, constraints) {
-            final side = dashboardMobileSideOf(constraints.crossAxisExtent);
             final fixed = withFixedCards(
-              [
-                for (final widget in saved)
-                  if (widget.platforms.contains(platform)) widget,
-              ],
+              saved,
               announcement: announcement,
             );
-            final widgets = platform == SupportPlatform.Windows
-                ? windowsDashboardCards(fixed)
-                : fixed;
+            final widgets = windowsDashboardCards(fixed);
             if (editing) {
               return DashboardEditor(
-                platform: platform,
                 widgets: widgets,
                 cardKeyOf: cardKeyOf,
-                padding: EdgeInsets.fromLTRB(side, top, side, bottom),
+                padding: EdgeInsets.fromLTRB(16, top, 16, bottom),
                 gap: gap,
                 onDone: onDone,
               );
             }
-            if (platform == SupportPlatform.Windows) {
-              return SliverPadding(
-                padding: EdgeInsets.fromLTRB(16, top, 16, bottom),
-                sliver: SliverToBoxAdapter(child: _AdaptiveCards(
-                  widgets: widgets, gap: gap, cardKeyOf: cardKeyOf,
-                )),
-              );
-            }
             return SliverPadding(
-              padding: EdgeInsets.fromLTRB(side, top, side, bottom),
-              // A lazy list estimates the cards it has not laid out from the
-              // ones it has; cards this uneven move the scroll end as it goes.
-              sliver: SliverToBoxAdapter(
-                child: Column(
-                  spacing: gap,
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 4),
-                      child: ProviderHeader(),
-                    ),
-                    for (final widget in widgets)
-                      RepaintBoundary(
-                        key: cardKeyOf(widget),
-                        child: widget.card,
-                      ),
-                  ],
-                ),
-              ),
+              padding: EdgeInsets.fromLTRB(16, top, 16, bottom),
+              sliver: SliverToBoxAdapter(child: _AdaptiveCards(
+                widgets: widgets, gap: gap, cardKeyOf: cardKeyOf,
+              )),
             );
           },
         ),
       ],
     );
-    final appLocalizations = context.appLocalizations;
-    final content = pullable
-        ? PullAction(
-            labels: (
-              pull: appLocalizations.pullToUpdateSubscription,
-              release: appLocalizations.releaseToUpdateSubscription,
-              running: appLocalizations.updatingSubscription,
-              done: appLocalizations.subscriptionUpdated,
-            ),
-            onPull: () async {
-              final profile = ref.read(currentProfileProvider);
-              if (profile == null || profile.type != ProfileType.url) {
-                return false;
-              }
-              return syncProfile(ref, profile);
-            },
-            child: scroll,
-          )
-        : scroll;
-    final side = dashboardMobileSideOf(MediaQuery.sizeOf(context).width);
     return Column(
       children: [
-        Expanded(child: content),
+        Expanded(child: scroll),
         Padding(
-          padding: EdgeInsets.fromLTRB(platform == SupportPlatform.Windows ? 0 : side,
-            0, platform == SupportPlatform.Windows ? 0 : side, 16 + context.bottomInset),
-          child: platform == SupportPlatform.Windows
-              ? EngineControlsLayout(vpn: const ProviderConnectButton(),
-                  zapret: !providerMode || zapretWidgetEnabled ? const ProviderZapretButton() : null)
-              : const ProviderConnectButton(),
+          padding: EdgeInsets.fromLTRB(0, 0, 0, 16 + context.bottomInset),
+          child: EngineControlsLayout(
+            vpn: const ProviderConnectButton(),
+            zapret: !providerMode || zapretWidgetEnabled
+                ? const ProviderZapretButton()
+                : null,
+          ),
         ),
       ],
     );
