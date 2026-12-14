@@ -17,19 +17,6 @@ class SystemAction extends _$SystemAction {
   @override
   void build() {}
 
-  Future<List<Package>> getPackages() async {
-    ref.read(packagesProvider.notifier).value = await app?.getPackages() ?? [];
-    return ref.read(packagesProvider);
-  }
-
-  Future<bool> isInstalledAppsPermissionGranted() async {
-    return await app?.isInstalledAppsPermissionGranted() ?? true;
-  }
-
-  Future<bool> requestInstalledAppsPermission() async {
-    return await app?.requestInstalledAppsPermission() ?? false;
-  }
-
   Future<void> handleExit([bool needSave = true]) {
     if (_deferredExit case final waiting?) return waiting;
     final pending = pendingCoreRelease;
@@ -157,17 +144,7 @@ class SystemAction extends _$SystemAction {
       }
     }
     await preferences.saveConfig(ref.read(configProvider));
-    if (savesSharedState) {
-      // The save AndroidManager debounces would die with the engine.
-      debouncer.cancel(FunctionTag.saveSharedFile);
-      await ref.read(vpnOptionsProvider.future);
-      await preferences.saveShareState(ref.read(sharedStateProvider));
-    }
   }
-
-  /// A Quick Settings start without Flutter reads the VPN options from it.
-  @protected
-  bool get savesSharedState => system.isAndroid;
 
   @protected
   Future<void> closeWindow() async {

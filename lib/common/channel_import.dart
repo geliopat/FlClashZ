@@ -357,11 +357,3 @@ Future<int> _run(String executable, List<String> arguments) async {
     return -1;
   }
 }
-
-/// Android keeps the stable app's data out of a pre-release's reach.
-bool preChannelTipDue({
-  required bool isAndroid,
-  required String packageName,
-  required bool hasProfiles,
-  required bool shown,
-}) => isAndroid && packageName.endsWith('.pre') && !hasProfiles && !shown;

@@ -4,17 +4,14 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'style.dart';
 import 'widgets/engine_controls.dart';
 
 const _logoSize = 56.0;
-const _connectHeight = 56.0;
 
 /// The service's logo and name over a `providermode` dashboard: `nologo`
 /// leaves the logo out and sets the name a size larger, `noservice` leaves the
@@ -95,12 +92,9 @@ class _ServiceLogo extends ConsumerWidget {
 class ProviderConnectButton extends ConsumerWidget {
   const ProviderConnectButton({super.key});
 
-  static const _duration = Duration(milliseconds: 300);
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
-    final colorScheme = context.colorScheme;
     final isStart = ref.watch(isStartProvider);
     final suspended = isStart && ref.watch(suspendProvider);
     final runTime = ref.watch(runTimeProvider);
@@ -109,87 +103,16 @@ class ProviderConnectButton extends ConsumerWidget {
         : isStart
         ? appLocalizations.stop
         : appLocalizations.start;
-    final duration = context.motionDuration(_duration);
     void toggle() => ref.read(commonActionProvider.notifier).toggleRunning();
-    if (system.isWindows) {
-      final initialized = ref.watch(initProvider);
-      final connecting = ref.watch(coreStatusProvider) == CoreStatus.connecting;
-      final restarting = initialized && !ref.watch(safeModeProvider) &&
-          ref.watch(zapretControllerProvider.select((s) => s.dashboardRestarting));
-      return EngineControlButton(
-        name: 'VPN', actionLabel: label, running: isStart,
-        suspended: suspended, elapsedMilliseconds: runTime,
-        busy: connecting || restarting,
-        onPressed: initialized && !connecting && !restarting ? toggle : null,
-      );
-    }
-    return Tooltip(
-      message: label,
-      child: Semantics(
-        button: true,
-        label: label,
-        child: RisingHold(
-          enabled: system.isAndroid,
-          onHeld: toggle,
-          child: SizedBox(
-            width: double.infinity,
-            height: _connectHeight,
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(end: isStart ? 1 : 0),
-              duration: duration,
-              curve: Curves.easeInOut,
-              builder: (context, progress, _) {
-                final ink = Color.lerp(
-                  colorScheme.onPrimary,
-                  colorScheme.primary,
-                  progress,
-                )!;
-                final content = suspended
-                    ? const GlyphIcon(AppGlyphs.wifiOff, size: 26, fill: 1)
-                    : isStart
-                    ? Row(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: 10,
-                        children: [
-                          const GlyphIcon(AppGlyphs.stop, size: 22, fill: 1),
-                          Text(
-                            getTimeText(runTime),
-                            style: DashboardText.figure(
-                              context,
-                              AppTextStyle.headline,
-                              color: ink,
-                            ),
-                          ),
-                        ],
-                      )
-                    : GlyphIcon(AppGlyphs.playPause(0), size: 28, fill: 1);
-                return FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: colorScheme.primary.withValues(
-                      alpha: 1 - progress,
-                    ),
-                    foregroundColor: ink,
-                    side: BorderSide(
-                      color: colorScheme.primary.withValues(alpha: progress),
-                      width: 1.5,
-                    ),
-                  ),
-                  onPressed: toggle,
-                  child: AnimatedSwitcher(
-                    duration: duration,
-                    switchInCurve: Curves.easeInOut,
-                    switchOutCurve: Curves.easeInOut,
-                    child: KeyedSubtree(
-                      key: ValueKey((isStart, suspended)),
-                      child: content,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
+    final initialized = ref.watch(initProvider);
+    final connecting = ref.watch(coreStatusProvider) == CoreStatus.connecting;
+    final restarting = initialized && !ref.watch(safeModeProvider) &&
+        ref.watch(zapretControllerProvider.select((s) => s.dashboardRestarting));
+    return EngineControlButton(
+      name: 'VPN', actionLabel: label, running: isStart,
+      suspended: suspended, elapsedMilliseconds: runTime,
+      busy: connecting || restarting,
+      onPressed: initialized && !connecting && !restarting ? toggle : null,
     );
   }
 }

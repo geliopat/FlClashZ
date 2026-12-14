@@ -142,22 +142,11 @@ void main() {
           AppSettingProps.fromJson(json).dashboardWidgetsChosen;
 
       expect(chosen({}), isFalse);
-      for (final defaults in const [
-        ['currentOutbound', 'profiles'],
-        [
-          'currentOutbound',
-          'networkSpeed',
-          'outboundMode',
-          'profiles',
-          'proxyGroups',
-        ],
-      ]) {
-        expect(
-          chosen({'dashboardWidgets': defaults}),
-          isFalse,
-          reason: '$defaults',
-        );
-      }
+      expect(
+        chosen({'dashboardWidgets': ['currentOutbound', 'profiles']}),
+        isFalse,
+        reason: 'the saved list equals the default',
+      );
       expect(
         chosen({
           'dashboardWidgets': ['currentOutbound', 'memoryInfo'],

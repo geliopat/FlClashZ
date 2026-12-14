@@ -28,9 +28,6 @@ Matcher _fails(UpdateErrorKind kind) =>
 void main() {
   group('selectUpdateAsset', () {
     const allAssets = [
-      'FlClashX-android-arm64-v8a.apk',
-      'FlClashX-android-armeabi-v7a.apk',
-      'FlClashX-android-universal.apk',
       'FlClashZ-windows-amd64-setup.exe',
       'FlClashZ-windows-amd64.zip',
       'FlClashZ-windows-arm64-setup.exe',
@@ -49,28 +46,6 @@ void main() {
           repository: _repository,
           pre: false,
         ).name;
-
-    test('takes the first supported ABI a release builds', () {
-      final archs = androidUpdateArchs(['x86', 'arm64-v8a', 'armeabi-v7a']);
-      expect(archs, ['arm64-v8a', 'armeabi-v7a', 'universal']);
-      expect(
-        () => select(const UpdateTarget(UpdateInstallKind.android, ['x86_64'])),
-        _fails(UpdateErrorKind.noAsset),
-      );
-      expect(
-        select(UpdateTarget(UpdateInstallKind.android, archs)),
-        'FlClashX-android-arm64-v8a.apk',
-      );
-    });
-
-    test('falls back to the universal APK', () {
-      expect(
-        select(
-          UpdateTarget(UpdateInstallKind.android, androidUpdateArchs(['x86'])),
-        ),
-        'FlClashX-android-universal.apk',
-      );
-    });
 
     test('picks the desktop package for the install type and arch', () {
       expect(

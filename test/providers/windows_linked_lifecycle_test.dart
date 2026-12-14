@@ -81,9 +81,6 @@ class _Core extends CoreAction {
   _Core(this.events);
   final List<String> events;
 
-  @override
-  bool get coreIsEmbedded => false;
-
   // This lifecycle double does not launch an executable. The real identity
   // gate is covered separately by the candidate IPC and manifest tests.
   @override

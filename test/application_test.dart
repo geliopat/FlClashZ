@@ -16,13 +16,10 @@ Widget? _childOf(Widget widget) {
     TrayManager(:final child) => child,
     HotKeyManager(:final child) => child,
     ProxyManager(:final child) => child,
-    AndroidManager(:final child) => child,
-    TileManager(:final child) => child,
     AppStateManager(:final child) => child,
     CoreManager(:final child) => child,
     ConnectivityManager(:final child) => child,
     WindowHeaderContainer(:final child) => child,
-    VpnManager(:final child) => child,
     _ => null,
   };
 }
@@ -47,17 +44,13 @@ Widget? _innermostChildOf(Widget root) {
   return current ?? previous;
 }
 
-Widget _stack({required bool isDesktop}) {
-  return buildManagerStack(
-    isDesktop: isDesktop,
-    onConnectivityChanged: (_) async {},
-    child: _leaf,
-  );
+Widget _stack() {
+  return buildManagerStack(onConnectivityChanged: (_) async {}, child: _leaf);
 }
 
 void main() {
-  test('the desktop manager stack nests in ownership order', () {
-    expect(_chainFrom(_stack(isDesktop: true)), [
+  test('the manager stack nests in ownership order', () {
+    expect(_chainFrom(_stack()), [
       AppEnvManager,
       LocaleManager,
       StatusManager,
@@ -73,72 +66,21 @@ void main() {
     ]);
   });
 
-  test('the mobile manager stack nests in ownership order', () {
-    expect(_chainFrom(_stack(isDesktop: false)), [
-      AppEnvManager,
-      LocaleManager,
-      StatusManager,
-      ThemeManager,
-      AndroidManager,
-      TileManager,
-      AppStateManager,
-      CoreManager,
-      ConnectivityManager,
-      VpnManager,
-    ]);
-  });
-
-  test('desktop-only managers never appear on mobile', () {
-    final mobile = _chainFrom(_stack(isDesktop: false));
-
-    expect(
-      mobile,
-      isNot(
-        anyOf(
-          contains(WindowManager),
-          contains(TrayManager),
-          contains(HotKeyManager),
-          contains(ProxyManager),
-          contains(WindowHeaderContainer),
-        ),
-      ),
-    );
-  });
-
-  test('mobile-only managers never appear on desktop', () {
-    final desktop = _chainFrom(_stack(isDesktop: true));
-
-    expect(
-      desktop,
-      isNot(
-        anyOf(
-          contains(AndroidManager),
-          contains(TileManager),
-          contains(VpnManager),
-        ),
-      ),
-    );
-  });
-
   test('Core is mounted before the connectivity callback can fire', () {
-    for (final isDesktop in [true, false]) {
-      final chain = _chainFrom(_stack(isDesktop: isDesktop));
+    final chain = _chainFrom(_stack());
 
-      expect(
-        chain.indexOf(CoreManager),
-        lessThan(chain.indexOf(ConnectivityManager)),
-        reason: 'connectivity changes read Core-backed state',
-      );
-    }
+    expect(
+      chain.indexOf(CoreManager),
+      lessThan(chain.indexOf(ConnectivityManager)),
+      reason: 'connectivity changes read Core-backed state',
+    );
   });
 
   test('the app content stays the innermost child', () {
-    for (final isDesktop in [true, false]) {
-      expect(
-        _innermostChildOf(_stack(isDesktop: isDesktop)),
-        same(_leaf),
-        reason: 'every manager must wrap the app content, not replace it',
-      );
-    }
+    expect(
+      _innermostChildOf(_stack()),
+      same(_leaf),
+      reason: 'every manager must wrap the app content, not replace it',
+    );
   });
 }

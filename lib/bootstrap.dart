@@ -166,9 +166,6 @@ class Bootstrap {
       config.windowProps,
       menuBarMode: system.isMacOS && config.appSettingProps.menuBarMode,
     );
-    if (system.isAndroid) {
-      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    }
     return container;
   }
 
@@ -225,7 +222,6 @@ class Bootstrap {
       autoLaunch?.updateStatus(_container.read(appSettingProvider).autoLaunch),
     );
 
-    await _showPreChannelTip();
     // Keep the resource timer available even after a startup recovery path.
     _container.read(resourcesActionProvider.notifier).startAutoUpdates();
     // Complete machine-wide Helper migration before starting either engine.
@@ -284,23 +280,6 @@ class Bootstrap {
     unawaited(resources.autoUpdate());
     _startStartupDiagnostics();
     unawaited(_container.read(locationPermissionsProvider.notifier).refresh());
-  }
-
-  Future<void> _showPreChannelTip() async {
-    final due = preChannelTipDue(
-      isAndroid: system.isAndroid,
-      packageName: globalState.packageInfo.packageName,
-      hasProfiles: _container.read(profilesProvider).isNotEmpty,
-      shown: await preferences.getPreChannelTipShown(),
-    );
-    if (!due) {
-      return;
-    }
-    await dialogs.showAlert(
-      title: currentAppLocalizations.preChannelTipTitle,
-      message: TextSpan(text: currentAppLocalizations.preChannelTip),
-    );
-    await preferences.setPreChannelTipShown();
   }
 
   Future<bool> _handleFailedPreference() async {

@@ -1,8 +1,6 @@
 import 'package:fl_clash/ui/network_palette.dart';
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
-import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -62,18 +60,11 @@ class TrackerInfoItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
-    final showIcon = ref.watch(
-      patchClashConfigProvider.select(
-        (state) =>
-            state.findProcessMode != FindProcessMode.off && system.isAndroid,
-      ),
-    );
     return RecordListItem(
       onTap: () => showTrackerInfoDetail(context, trackerInfo, detailTitle),
       header: _buildHeader(context),
       body: _TrackerInfoBody(
         trackerInfo: trackerInfo,
-        showIcon: showIcon,
         onClickKeyword: onClickKeyword,
       ),
     );
@@ -109,12 +100,10 @@ class TrackerInfoItem extends ConsumerWidget {
 
 class _TrackerInfoBody extends StatelessWidget {
   final TrackerInfo trackerInfo;
-  final bool showIcon;
   final Function(String)? onClickKeyword;
 
   const _TrackerInfoBody({
     required this.trackerInfo,
-    required this.showIcon,
     this.onClickKeyword,
   });
 
@@ -135,16 +124,12 @@ class _TrackerInfoBody extends StatelessWidget {
         ],
       ),
     );
-    final process = metadata.process;
-    final keyword = showIcon && process.isNotEmpty
-        ? process
-        : destinationCountryOf(trackerInfo)?.toUpperCase();
+    final keyword = destinationCountryOf(trackerInfo)?.toUpperCase();
     return Row(
       spacing: 10,
       children: [
         TrackerAvatar(
           trackerInfo: trackerInfo,
-          packageIcon: showIcon,
           onTap: keyword == null ? null : () => onClickKeyword?.call(keyword),
         ),
         Flexible(child: title),

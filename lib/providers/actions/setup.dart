@@ -224,8 +224,9 @@ class SetupAction extends _$SetupAction {
               startTime.millisecondsSinceEpoch;
   }
 
+  /// The Windows Core has no separate service whose run time to restore.
   @protected
-  Future<DateTime?> serviceStartTime() async => service?.getRunTime();
+  Future<DateTime?> serviceStartTime() async => null;
 
   Future<void> initStatus() async {
     if (!globalState.needInitStatus) {

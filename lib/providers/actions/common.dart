@@ -610,7 +610,6 @@ class CommonAction extends _$CommonAction {
                 return _updateInstallBlocker();
               },
             );
-            app?.onPackageInstallStatus = controller.onInstallStatus;
             return controller;
           },
         ),

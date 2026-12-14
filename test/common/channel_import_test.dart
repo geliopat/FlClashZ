@@ -410,30 +410,4 @@ void main() {
       expect(exists('database.sqlite'), isFalse);
     });
   });
-
-  group('preChannelTipDue', () {
-    bool due({
-      bool isAndroid = true,
-      String packageName = 'com.follow.clashx.pre',
-      bool hasProfiles = false,
-      bool shown = false,
-    }) => preChannelTipDue(
-      isAndroid: isAndroid,
-      packageName: packageName,
-      hasProfiles: hasProfiles,
-      shown: shown,
-    );
-
-    test('is due once on an Android pre-release without profiles', () {
-      expect(due(), isTrue);
-      expect(due(shown: true), isFalse);
-      expect(due(hasProfiles: true), isFalse);
-    });
-
-    test('is never due for the stable or debug app or off Android', () {
-      expect(due(packageName: 'com.follow.clashx'), isFalse);
-      expect(due(packageName: 'com.follow.clashx.dev'), isFalse);
-      expect(due(isAndroid: false), isFalse);
-    });
-  });
 }

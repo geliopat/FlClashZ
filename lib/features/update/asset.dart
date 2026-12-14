@@ -14,7 +14,6 @@ const updateSizeCeiling = 512 * 1024 * 1024;
 
 /// How this copy of the app was installed, which decides what replaces it.
 enum UpdateInstallKind {
-  android,
   windows,
   macos,
   appImage,
@@ -62,7 +61,6 @@ class UpdateTarget {
   bool get downloads => archs.isNotEmpty && assetName(archs.first) != null;
 
   String? assetName(String arch) => switch (kind) {
-    UpdateInstallKind.android => 'FlClashX-android-$arch.apk',
     UpdateInstallKind.windows => 'FlClashZ-windows-$arch-setup.exe',
     UpdateInstallKind.macos => 'FlClashX-macos-$arch.dmg',
     UpdateInstallKind.appImage => 'FlClashX-linux-$arch.AppImage',
@@ -143,14 +141,6 @@ UpdateAsset manifestUpdateAsset(
   }
   throw const UpdateException(UpdateErrorKind.noAsset);
 }
-
-/// Android ABIs as `Build.SUPPORTED_ABIS` lists them, mapped onto the split
-/// APKs a release carries, with the universal one last.
-List<String> androidUpdateArchs(List<String> supportedAbis) => [
-  for (final abi in supportedAbis)
-    if (const {'arm64-v8a', 'armeabi-v7a', 'x86_64'}.contains(abi)) abi,
-  'universal',
-];
 
 final _tagPattern = RegExp(r'^v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$');
 

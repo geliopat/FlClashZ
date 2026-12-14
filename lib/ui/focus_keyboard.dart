@@ -1,14 +1,9 @@
 part of 'focus.dart';
 
-// Android TV's keyboard covers about the lower 45% of the screen.
-const _floatingKeyboardShare = 0.5;
-const _maxRevealFrames = 30;
-
 /// A text field the remote focuses opens the keyboard only on select.
 class _RemoteKeyboard extends StatefulWidget {
-  const _RemoteKeyboard({required this.floatingKeyboard, required this.child});
+  const _RemoteKeyboard({required this.child});
 
-  final ValueListenable<bool>? floatingKeyboard;
   final Widget child;
 
   @override
@@ -23,23 +18,12 @@ class _RemoteKeyboardState extends State<_RemoteKeyboard> {
   @override
   void initState() {
     super.initState();
-    widget.floatingKeyboard?.addListener(_handleFloatingKeyboard);
     FocusManager.instance.addListener(_handleFocusChange);
     _watchOutgoing(FocusManager.instance.primaryFocus);
   }
 
   @override
-  void didUpdateWidget(_RemoteKeyboard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.floatingKeyboard != widget.floatingKeyboard) {
-      oldWidget.floatingKeyboard?.removeListener(_handleFloatingKeyboard);
-      widget.floatingKeyboard?.addListener(_handleFloatingKeyboard);
-    }
-  }
-
-  @override
   void dispose() {
-    widget.floatingKeyboard?.removeListener(_handleFloatingKeyboard);
     FocusManager.instance.removeListener(_handleFocusChange);
     _watchOutgoing(null);
     super.dispose();
@@ -78,48 +62,8 @@ class _RemoteKeyboardState extends State<_RemoteKeyboard> {
     }
   }
 
-  bool get _keyboardFloating => widget.floatingKeyboard?.value ?? false;
-
   bool get _keyboardShown =>
-      _openedKeyboard ||
-      _keyboardFloating ||
-      (View.maybeOf(context)?.viewInsets.bottom ?? 0) > 0;
-
-  void _handleFloatingKeyboard() {
-    setState(() {});
-    if (_keyboardFloating) {
-      _revealFocusedField();
-    }
-  }
-
-  // Containers ease into a new inset, so reveal the field until they settle.
-  void _revealFocusedField([int frame = 0]) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final editable = _editableOf(FocusManager.instance.primaryFocus);
-      if (!mounted || !_keyboardFloating || editable == null) {
-        return;
-      }
-      final box = editable.renderEditable;
-      box.showOnScreen(
-        rect: editable.widget.scrollPadding.inflateRect(Offset.zero & box.size),
-      );
-      if (frame < _maxRevealFrames &&
-          WidgetsBinding.instance.hasScheduledFrame) {
-        _revealFocusedField(frame + 1);
-      }
-    });
-  }
-
-  MediaQueryData _withFloatingKeyboard(MediaQueryData data) {
-    if (!_keyboardFloating || data.viewInsets.bottom > 0) {
-      return data;
-    }
-    return data.copyWith(
-      viewInsets: data.viewInsets.copyWith(
-        bottom: data.size.height * _floatingKeyboardShare,
-      ),
-    );
-  }
+      _openedKeyboard || (View.maybeOf(context)?.viewInsets.bottom ?? 0) > 0;
 
   static EditableTextState? _editableOf(FocusNode? focus) {
     final editable = focus?.context
@@ -161,10 +105,7 @@ class _RemoteKeyboardState extends State<_RemoteKeyboard> {
         skipTraversal: true,
         includeSemantics: false,
         onKeyEvent: _handleKeyEvent,
-        child: MediaQuery(
-          data: _withFloatingKeyboard(MediaQuery.of(context)),
-          child: widget.child,
-        ),
+        child: widget.child,
       ),
     );
   }

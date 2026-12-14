@@ -53,14 +53,11 @@ final remoteSelectKeys = {
 class RemoteFocusAdapter extends StatefulWidget {
   final bool enabled;
 
-  /// Whether a keyboard is up that covers the screen without insetting it.
-  final ValueListenable<bool>? floatingKeyboard;
   final Widget child;
 
   const RemoteFocusAdapter({
     super.key,
     required this.enabled,
-    this.floatingKeyboard,
     required this.child,
   });
 
@@ -96,7 +93,6 @@ class _RemoteFocusAdapterState extends State<RemoteFocusAdapter> {
               child: _RemoteArrowKeys(
                 // Keys bubble outward; the keyboard must hear those arrows take.
                 child: _RemoteKeyboard(
-                  floatingKeyboard: widget.floatingKeyboard,
                   child: FocusTraversalGroup(
                     policy: _policy,
                     child: widget.child,

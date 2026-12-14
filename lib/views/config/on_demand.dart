@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/button.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
@@ -15,9 +14,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:wifi_ssid/wifi_ssid.dart';
 
 class OnDemandView extends ConsumerStatefulWidget {
-  const OnDemandView({super.key, this.isAndroid, this.isMacOS, this.isWindows});
+  const OnDemandView({super.key, this.isMacOS, this.isWindows});
 
-  final bool? isAndroid;
   final bool? isMacOS;
   final bool? isWindows;
 
@@ -30,13 +28,11 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
   static const _authorizeButtonPadding = 12.0;
   static const _minAuthorizeButtonWidth = 80.0;
 
-  bool get _isAndroid => widget.isAndroid ?? system.isAndroid;
-
   bool get _isMacOS => widget.isMacOS ?? system.isMacOS;
 
   bool get _isWindows => widget.isWindows ?? system.isWindows;
 
-  bool get _needsLocationPermission => _isAndroid || _isMacOS || _isWindows;
+  bool get _needsLocationPermission => _isMacOS || _isWindows;
 
   void _handlePermanentlyDeniedLocationPermission() {
     if (_isMacOS) {
@@ -48,8 +44,6 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
           text: appLocalizations.locationPermissionGuide(appName),
         ),
       );
-    } else if (_isAndroid) {
-      app?.openAppSettings();
     } else if (_isWindows) {
       unawaited(_promptLocationSettings());
     }
@@ -67,8 +61,6 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
     }
     if (_isWindows) {
       unawaited(launchUrl(Uri.parse('ms-settings:privacy-location')));
-    } else {
-      unawaited(app?.openAppSettings());
     }
   }
 
@@ -100,13 +92,6 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
       case WifiSsidPermission.denied:
         await _promptLocationSettings();
     }
-  }
-
-  void _handleRequestIgnoreBatteryOptimization() {
-    if (ref.read(batteryOptimizationIgnoredProvider).value == true) {
-      return;
-    }
-    unawaited(ref.read(batteryOptimizationIgnoredProvider.notifier).request());
   }
 
   Future<void> _handleAddOrUpdate([String? ssid]) async {
@@ -267,32 +252,6 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
     );
   }
 
-  Widget _buildBatteryOptimizationItem() {
-    final appLocalizations = context.appLocalizations;
-    final ignored = ref.watch(batteryOptimizationIgnoredProvider);
-    final isLoading = ignored.isLoading;
-    return _buildPrerequisiteItem(
-      title: appLocalizations.ignoreBatteryOptimization,
-      leading: const GlyphIcon(AppGlyphs.bolt),
-      action: Stack(
-        alignment: Alignment.centerRight,
-        children: [
-          Visibility(
-            visible: !isLoading,
-            maintainSize: true,
-            maintainAnimation: true,
-            maintainState: true,
-            child: _buildAuthorizeButton(
-              authorized: ignored.value ?? false,
-              onPressed: _handleRequestIgnoreBatteryOptimization,
-            ),
-          ),
-          if (isLoading) const CommonCircleLoading(size: 24),
-        ],
-      ),
-    );
-  }
-
   Widget _buildLocationPermissionItem() {
     final appLocalizations = context.appLocalizations;
     final granted = ref.watch(
@@ -315,11 +274,9 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
     return generateSection(
       title: appLocalizations.prerequisites,
       items: [
-        if (_isAndroid) _buildBatteryOptimizationItem(),
         if (_needsLocationPermission) _buildLocationPermissionItem(),
       ],
       footer: [
-        if (_isAndroid) appLocalizations.batteryOptimizationDesc,
         if (_needsLocationPermission) appLocalizations.locationPermissionDesc,
       ].join('\n'),
     );

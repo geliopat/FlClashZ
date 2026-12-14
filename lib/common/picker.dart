@@ -3,8 +3,6 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:fl_clash/common/common.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
 
 class Picker {
   Future<PlatformFile?> pickerFile() async {
@@ -17,7 +15,7 @@ class Picker {
       initialDirectory: await appPath.downloadDirPath,
       bytes: bytes,
     );
-    if (!system.isAndroid && uri != null && uri.scheme == 'file') {
+    if (uri != null && uri.scheme == 'file') {
       final file = File(uri.toFilePath());
       await file.safeWriteAsBytes(bytes);
     }
@@ -40,28 +38,23 @@ class Picker {
   }
 
   Future<String?> pickerConfigQRCode() async {
-    final xFile = await ImagePicker().pickImage(source: ImageSource.gallery);
-    if (xFile == null) {
+    final file = await FilePicker.pickFile(
+      initialDirectory: await appPath.downloadDirPath,
+      type: FileType.custom,
+      allowedExtensions: const ['png', 'jpg', 'jpeg', 'webp', 'bmp'],
+    );
+    if (file == null) {
       return null;
     }
-    final url = profileUrlFromQrCodes(await _qrCodesIn(xFile.path));
+    final path = file.path;
+    if (path == null) {
+      return null;
+    }
+    final url = profileUrlFromQrCodes(await qrCodesInImageFile(path));
     if (url == null) {
       throw MessageException(currentAppLocalizations.pleaseUploadValidQrcode);
     }
     return url;
-  }
-
-  Future<Iterable<String?>> _qrCodesIn(String path) async {
-    if (system.isWindows || system.isLinux) {
-      return qrCodesInImageFile(path);
-    }
-    // Not through a throwaway MobileScannerController: disposing one clears
-    // the platform scan window of a scanner page that is still open.
-    final capture = await MobileScannerPlatform.instance.analyzeImage(
-      path,
-      formats: const [BarcodeFormat.qrCode],
-    );
-    return capture?.barcodes.map((barcode) => barcode.rawValue) ?? const [];
   }
 }
 

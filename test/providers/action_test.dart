@@ -706,72 +706,6 @@ void main() {
           .thenAnswer((_) async => requiredWindowsCoreCapabilities.toList());
       await expectLater(action.verify(), completes);
     });
-    test('an embedded core is stopped, shut down and started again', () async {
-      final core = _MockCoreHandlerInterface();
-      when(() => core.shutdown()).thenAnswer((_) async => true);
-      final container = ProviderContainer(
-        overrides: [
-          trafficHistoryProvider.overrideWith((ref) => TrafficHistory(persist: false)),
-          zapretControllerProvider.overrideWith(_FakeZapret.new),
-          coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
-          coreActionProvider.overrideWith(
-            () => _TestCoreAction()..embedded = true,
-          ),
-          setupActionProvider.overrideWith(_TestSetupAction.new),
-        ],
-      );
-      addTearDown(container.dispose);
-      container.read(runTimeProvider.notifier).value = 0;
-      final coreAction =
-          container.read(coreActionProvider.notifier) as _TestCoreAction;
-      final setupAction =
-          container.read(setupActionProvider.notifier) as _TestSetupAction;
-
-      await coreAction.restartCore();
-
-      verify(() => core.shutdown()).called(1);
-      expect(coreAction.lifecycleRestartCount, 1);
-      expect(setupAction.runningCalls, [(false, false), (true, true)]);
-      expect(setupAction.applyProfileCount, 0);
-    });
-
-    test(
-      'a stop made while an embedded core shuts down keeps it off',
-      () async {
-        final core = _MockCoreHandlerInterface();
-        final shutdown = Completer<bool>();
-        when(() => core.shutdown()).thenAnswer((_) => shutdown.future);
-        final container = ProviderContainer(
-          overrides: [
-            trafficHistoryProvider.overrideWith((ref) => TrafficHistory(persist: false)),
-          zapretControllerProvider.overrideWith(_FakeZapret.new),
-            initProvider.overrideWithBuild((_, _) => true),
-            commonActionProvider.overrideWith(_RaceCommonAction.new),
-            coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
-            coreActionProvider.overrideWith(
-              () => _TestCoreAction()..embedded = true,
-            ),
-            setupActionProvider.overrideWith(_RestartSetupAction.new),
-          ],
-        );
-        addTearDown(container.dispose);
-        final coreAction =
-            container.read(coreActionProvider.notifier) as _TestCoreAction;
-        final setupAction =
-            container.read(setupActionProvider.notifier) as _RestartSetupAction;
-        await setupAction.setRunning(true);
-
-        final restart = coreAction.restartCore();
-        await Future<void>.delayed(Duration.zero);
-        await setupAction.setRunning(false);
-        shutdown.complete(true);
-        await restart;
-
-        expect(container.read(isStartProvider), isFalse);
-        expect(setupAction.transitions.last, isFalse);
-        expect(setupAction.applyProfileCount, 1);
-      },
-    );
 
     test(
       'clears the DNS cache on a network change only while connected',
@@ -1918,11 +1852,8 @@ class _TestCoreAction extends CoreAction {
   @override
   Future<void> verifyRunningCore() async {}
 
-  bool embedded = false;
   int lifecycleRestartCount = 0;
 
-  @override
-  bool get coreIsEmbedded => embedded;
   int initCoreCount = 0;
   Completer<void>? initCompleter;
   void Function()? onInit;

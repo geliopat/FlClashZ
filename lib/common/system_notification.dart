@@ -8,7 +8,6 @@ import 'app_ports.dart';
 import 'constant.dart';
 import 'desktop_channel.dart';
 import 'print.dart';
-import 'system.dart';
 
 const _channelId = 'subscription';
 const _windowsGuid = 'd1075ef0-c7d2-42bc-8f5c-c79bdf4d2c24';
@@ -46,14 +45,6 @@ class SystemNotifications implements NotificationPort {
         onDidReceiveNotificationResponse: _onTap,
       );
       _ready = initialized ?? false;
-      if (_ready == true && system.isAndroid) {
-        final granted = await _plugin
-            .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin
-            >()
-            ?.requestNotificationsPermission();
-        _ready = granted ?? true;
-      }
     } catch (error) {
       commonPrint.log(
         'system notifications unavailable: $error',

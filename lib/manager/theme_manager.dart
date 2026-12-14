@@ -113,34 +113,6 @@ class ThemeManager extends ConsumerWidget {
 
   const ThemeManager({super.key, required this.child});
 
-  Widget _buildSystemUi(Widget child) {
-    if (!system.isAndroid) {
-      return child;
-    }
-    return Consumer(
-      builder: (context, ref, _) {
-        final brightness = ref.watch(currentBrightnessProvider);
-        final iconBrightness = brightness == Brightness.light
-            ? Brightness.dark
-            : Brightness.light;
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle(
-            statusBarColor: Colors.transparent,
-            statusBarIconBrightness: iconBrightness,
-            systemNavigationBarIconBrightness: iconBrightness,
-            systemNavigationBarColor: Colors.transparent,
-            systemNavigationBarDividerColor: Colors.transparent,
-            // Pages scroll under the navigation bar. Android scrims only a
-            // three-button bar for it; the gesture handle stays clear.
-            systemNavigationBarContrastEnforced: true,
-          ),
-          sized: false,
-          child: child,
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context, ref) {
     final textScale = ref.read(
@@ -168,7 +140,7 @@ class ThemeManager extends ConsumerWidget {
                     .updateViewSize(
                       Size(constraints.maxWidth, constraints.maxHeight),
                     );
-                return _PanelBackdrop(child: _buildSystemUi(child));
+                return _PanelBackdrop(child: child);
               },
           ),
         ),

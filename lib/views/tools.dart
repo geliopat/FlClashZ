@@ -8,7 +8,6 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/about.dart';
-import 'package:fl_clash/views/access.dart';
 import 'package:fl_clash/views/config/general.dart';
 import 'package:fl_clash/views/hotkey.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -75,7 +74,6 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         const _LocaleItem(),
         const _ThemeItem(),
         if (system.isDesktop) const _HotkeyItem(),
-        if (system.isAndroid) const _AccessItem(),
         const _GeneralItem(),
         const _AdvancedConfigItem(),
         const _CustomResourcesItem(),
@@ -85,7 +83,6 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         if (Platform.isWindows) const _DiagnosticsItem(),
       ],
       footer: [
-        if (system.isAndroid) appLocalizations.accessControlDesc,
         appLocalizations.advancedConfigDesc,
         appLocalizations.customProfileResourcesDesc,
       ].join('\n'),
@@ -261,19 +258,6 @@ class _HotkeyItem extends StatelessWidget {
       leading: const GlyphIcon(AppGlyphs.keyboard),
       title: Text(context.appLocalizations.hotkeyManagement),
       widget: const HotKeyView(),
-    );
-  }
-}
-
-class _AccessItem extends StatelessWidget {
-  const _AccessItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.appsList),
-      title: Text(context.appLocalizations.accessControl),
-      widget: const AccessView(),
     );
   }
 }

@@ -9,9 +9,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
-import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/config/additional_mihomo_settings.dart';
 import 'package:fl_clash/views/config/on_demand.dart';
@@ -359,51 +357,6 @@ class _ExportAllLogsItemState extends ConsumerState<ExportAllLogsItem> {
   }
 }
 
-class ShareLogsItem extends StatefulWidget {
-  const ShareLogsItem({super.key});
-
-  @override
-  State<ShareLogsItem> createState() => _ShareLogsItemState();
-}
-
-class _ShareLogsItemState extends State<ShareLogsItem> {
-  var _sharing = false;
-
-  Future<void> _share() async {
-    if (_sharing) {
-      return;
-    }
-    _sharing = true;
-    final appLocalizations = context.appLocalizations;
-    try {
-      final shared = await globalState.safeRun(() async {
-        final directory = Directory(await appPath.shareDirPath);
-        await directory.create(recursive: true);
-        final archive = await fileLogger.archiveToday(directory.path);
-        if (archive == null) {
-          return false;
-        }
-        await app?.shareFile(archive, mimeType: 'application/zip');
-        return true;
-      }, title: appLocalizations.shareLogs);
-      if (shared == false) {
-        dialogs.showNotifier(appLocalizations.noLogsToday);
-      }
-    } finally {
-      _sharing = false;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem(
-      leading: const GlyphIcon(AppGlyphs.export),
-      title: Text(context.appLocalizations.shareLogs),
-      onTap: _share,
-    );
-  }
-}
-
 class ReturnToProviderItem extends ConsumerWidget {
   const ReturnToProviderItem({super.key});
 
@@ -553,21 +506,6 @@ class GeneralView extends ConsumerWidget {
         select: (state) => state.minimizeOnExit,
         update: (state, value) => state.copyWith(minimizeOnExit: value),
       ),
-      if (system.isAndroid) ...[
-        _appSettingToggle(
-          leading: const GlyphIcon(AppGlyphs.deselect),
-          title: (l) => l.exclude,
-          select: (state) => state.hidden,
-          update: (state, value) => state.copyWith(hidden: value),
-        ),
-        _appSettingToggle(
-          leading: const GlyphIcon(AppGlyphs.stopCircle),
-          title: (l) => l.showNotificationStopAction,
-          select: (state) => state.showNotificationStopAction,
-          update: (state, value) =>
-              state.copyWith(showNotificationStopAction: value),
-        ),
-      ],
     ];
   }
 
@@ -733,7 +671,6 @@ class GeneralView extends ConsumerWidget {
         select: (state) => state.openLogs,
         update: (state, value) => state.copyWith(openLogs: value),
       ),
-      if (system.isAndroid) const ShareLogsItem(),
       if (system.isWindows)
         ListItem(
           leading: const GlyphIcon(AppGlyphs.logs),

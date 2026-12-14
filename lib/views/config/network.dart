@@ -16,18 +16,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' show dirname, join;
 
-typedef _VpnUpdate<T> = VpnProps Function(VpnProps state, T value);
-
 typedef _NetworkUpdate<T> = NetworkProps Function(NetworkProps state, T value);
 
 typedef _TunUpdate<T> =
     PatchClashConfig Function(PatchClashConfig state, T value);
-
-ConfigWriter<T> _vpnWriter<T>(_VpnUpdate<T> update) {
-  return (ref, value) => ref
-      .read(vpnSettingProvider.notifier)
-      .update((state) => update(state, value));
-}
 
 ConfigWriter<T> _networkWriter<T>(_NetworkUpdate<T> update) {
   return (ref, value) => ref
@@ -39,20 +31,6 @@ ConfigWriter<T> _tunWriter<T>(_TunUpdate<T> update) {
   return (ref, value) => ref
       .read(patchClashConfigProvider.notifier)
       .update((state) => update(state, value));
-}
-
-ConfigToggleItem _vpnToggle({
-  required ConfigLabel title,
-    Widget? leading,
-  required bool Function(VpnProps state) select,
-  required _VpnUpdate<bool> update,
-}) {
-  return ConfigToggleItem(
-    title: title,
-      leading: leading,
-    selector: vpnSettingProvider.select(select),
-    onChanged: _vpnWriter(update),
-  );
 }
 
 ConfigToggleItem _networkToggle({
@@ -69,20 +47,6 @@ ConfigToggleItem _networkToggle({
   );
 }
 
-class VPNItem extends ConsumerWidget {
-  const VPNItem({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    return _vpnToggle(
-      leading: const GlyphIcon(AppGlyphs.vpn),
-      title: (l) => 'VPN',
-      select: (state) => state.enable,
-      update: (state, value) => state.copyWith(enable: value),
-    );
-  }
-}
-
 class TUNItem extends ConsumerWidget {
   const TUNItem({super.key});
 
@@ -96,37 +60,6 @@ class TUNItem extends ConsumerWidget {
       onChanged: _tunWriter(
         (state, value) => state.copyWith.tun(enable: value),
       ),
-    );
-  }
-}
-
-class AllowBypassItem extends ConsumerWidget {
-  const AllowBypassItem({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    return _vpnToggle(
-      leading: const GlyphIcon(AppGlyphs.split),
-      title: (l) => l.allowBypass,
-      select: (state) => state.allowBypass,
-      update: (state, value) => state.copyWith(allowBypass: value),
-    );
-  }
-}
-
-class VpnSystemProxyItem extends ConsumerWidget {
-  const VpnSystemProxyItem({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    if (!ref.watch(systemProxyAllowedProvider)) {
-      return const _LockedSystemProxyItem();
-    }
-    return _vpnToggle(
-      leading: const GlyphIcon(AppGlyphs.devices),
-      title: (l) => l.systemProxy,
-      select: (state) => state.systemProxy,
-      update: (state, value) => state.copyWith(systemProxy: value),
     );
   }
 }
@@ -164,20 +97,6 @@ class _LockedSystemProxyItem extends StatelessWidget {
   }
 }
 
-class Ipv6Item extends ConsumerWidget {
-  const Ipv6Item({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    return _vpnToggle(
-      leading: const GlyphIcon(AppGlyphs.network),
-      title: (l) => 'IPv6',
-      select: (state) => state.ipv6,
-      update: (state, value) => state.copyWith(ipv6: value),
-    );
-  }
-}
-
 class AutoSetSystemDnsItem extends ConsumerWidget {
   const AutoSetSystemDnsItem({super.key});
 
@@ -188,20 +107,6 @@ class AutoSetSystemDnsItem extends ConsumerWidget {
       title: (l) => l.autoSetSystemDns,
       select: (state) => state.autoSetSystemDns,
       update: (state, value) => state.copyWith(autoSetSystemDns: value),
-    );
-  }
-}
-
-class DNSHijackingItem extends ConsumerWidget {
-  const DNSHijackingItem({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    return _vpnToggle(
-      leading: const GlyphIcon(AppGlyphs.swap),
-      title: (l) => l.dnsHijacking,
-      select: (state) => state.dnsHijacking,
-      update: (state, value) => state.copyWith(dnsHijacking: value),
     );
   }
 }
@@ -707,42 +612,6 @@ List<Widget> networkOptionsItems({
   ];
 }
 
-class VpnSections extends ConsumerWidget {
-  const VpnSections({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final appLocalizations = context.appLocalizations;
-    final authenticationEnable = ref.watch(
-      networkSettingProvider.select((state) => state.authentication.enable),
-    );
-    return Column(
-      children: [
-        generateSection(
-          items: const [VPNItem()],
-          footer: appLocalizations.vpnEnableDesc,
-        ),
-        generateSection(
-          title: 'VPN',
-          items: const [
-            VpnSystemProxyItem(),
-            BypassDomainItem(),
-            AllowBypassItem(),
-            Ipv6Item(),
-            DNSHijackingItem(),
-          ],
-          footer: [
-            if (authenticationEnable)
-              appLocalizations.authenticationSystemProxyDesc,
-            appLocalizations.bypassDomainDesc,
-            appLocalizations.ipv6InboundDesc,
-          ].join('\n'),
-        ),
-      ],
-    );
-  }
-}
-
 class SystemProxySection extends StatelessWidget {
   const SystemProxySection({super.key});
 
@@ -802,7 +671,6 @@ class NetworkListView extends StatelessWidget {
       ),
       children: [
         const ManagedSettingsHint(keys: networkPageKeys),
-        if (system.isAndroid) const VpnSections(),
         if (system.isDesktop) const SystemProxySection(),
         const NetworkOptionsSection(),
         // The core's transport and LAN-ACL fields belong to the network page.

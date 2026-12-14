@@ -154,20 +154,6 @@ const List<DashboardWidget> defaultDashboardWidgets = [
   DashboardWidget.profiles,
 ];
 
-/// A phone starts without the VPN switch and the diagnostic cards, which stay
-/// addable. The field default keeps the shared list because it must be const.
-final List<DashboardWidget> platformDefaultDashboardWidgets = system.isAndroid
-    ? _androidDefaultDashboardWidgets
-    : defaultDashboardWidgets;
-
-const _androidDefaultDashboardWidgets = [
-  DashboardWidget.currentOutbound,
-  DashboardWidget.networkSpeed,
-  DashboardWidget.outboundMode,
-  DashboardWidget.profiles,
-  DashboardWidget.proxyGroups,
-];
-
 const _legacyDefaultDashboardWidgets = {
   'networkSpeed',
   'systemProxyButton',
@@ -234,7 +220,7 @@ List<DashboardWidget> dashboardWidgetsFromJson(Object? saved) {
     _ => null,
   };
   if (dashboardWidgets == null) {
-    return platformDefaultDashboardWidgets;
+    return defaultDashboardWidgets;
   }
   final byName = DashboardWidget.values.asNameMap();
   if (current ||
@@ -245,7 +231,7 @@ List<DashboardWidget> dashboardWidgetsFromJson(Object? saved) {
         .toSet()
         .toList();
     return known.isEmpty && dashboardWidgets.isNotEmpty
-        ? platformDefaultDashboardWidgets
+        ? defaultDashboardWidgets
         : known;
   }
   final names = {
@@ -254,14 +240,14 @@ List<DashboardWidget> dashboardWidgetsFromJson(Object? saved) {
   };
   if (names.length == _legacyDefaultDashboardWidgets.length &&
       names.containsAll(_legacyDefaultDashboardWidgets)) {
-    return platformDefaultDashboardWidgets;
+    return defaultDashboardWidgets;
   }
   final kept = dashboardWidgets
       .map((e) => _legacyDashboardWidgets[e] ?? byName[e])
       .nonNulls;
   if (kept.isEmpty &&
       !dashboardWidgets.every(_retiredDashboardWidgets.contains)) {
-    return platformDefaultDashboardWidgets;
+    return defaultDashboardWidgets;
   }
   return {DashboardWidget.currentOutbound, ...kept}.toList();
 }
@@ -275,11 +261,8 @@ Object? _readDashboardWidgetsChosen(Map<dynamic, dynamic> json, String key) {
     return false;
   }
   final widgets = dashboardWidgetsFromJson(saved);
-  // A backup carries another platform's default across.
-  return !const [
-    defaultDashboardWidgets,
-    _androidDefaultDashboardWidgets,
-  ].any((defaults) => listEquals(widgets, defaults));
+  // A backup carries the default list across.
+  return !listEquals(widgets, defaultDashboardWidgets);
 }
 
 Object? _readSidebarExpanded(Map<dynamic, dynamic> json, String key) {
@@ -674,7 +657,7 @@ abstract class Config with _$Config {
         themeProps: defaultThemeProps,
         hotKeyActions: defaultHotKeyActions,
         appSettingProps: AppSettingProps(
-          dashboardWidgets: platformDefaultDashboardWidgets,
+          dashboardWidgets: defaultDashboardWidgets,
           panelSetSettings: withYamlSources(const {}, const {}),
         ),
       );

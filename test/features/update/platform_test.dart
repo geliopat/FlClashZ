@@ -4,8 +4,6 @@ import 'dart:io';
 import 'package:fl_clash/features/update/asset.dart';
 import 'package:fl_clash/features/update/identity.dart';
 import 'package:fl_clash/features/update/platform.dart';
-import 'package:fl_clash/plugins/app.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
@@ -214,98 +212,12 @@ void main() {
         );
         expect(Directory(bundle).existsSync(), isTrue);
         expect(
-          Directory(p.join(root.path, 'Applications'))
-              .listSync()
-              .map((e) => p.normalize(e.path)),
+          Directory(
+            p.join(root.path, 'Applications'),
+          ).listSync().map((e) => p.normalize(e.path)),
           [bundle],
         );
       },
     );
-  });
-
-  group('Android', () {
-    late App app;
-    late List<MethodCall> calls;
-    late Map<String, Object? Function(MethodCall)> answers;
-
-    setUp(() {
-      app = App();
-      calls = [];
-      answers = {};
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(app.methodChannel, (call) async {
-            calls.add(call);
-            return answers[call.method]?.call(call);
-          });
-    });
-
-    tearDown(() {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(app.methodChannel, null);
-    });
-
-    AndroidUpdatePlatform platform() => AndroidUpdatePlatform(
-      app: app,
-      target: const UpdateTarget(UpdateInstallKind.android, ['universal']),
-    );
-
-    Map<String, Object> identity(String package, int code, String signer) => {
-      'packageName': package,
-      'versionCode': code,
-      'signers': [signer],
-    };
-
-    test('verifies the APK against the running app', () async {
-      answers['inspectSelf'] = (_) => identity('com.follow.clashx', 10, 'aa');
-      answers['inspectPackage'] = (_) =>
-          identity('com.follow.clashx', 11, 'aa');
-      await platform().verify(File('/cache/update/1/a.apk'));
-      expect(calls.last.arguments, {'path': '/cache/update/1/a.apk'});
-
-      answers['inspectPackage'] = (_) =>
-          identity('com.follow.clashx', 11, 'bb');
-      await expectLater(
-        platform().verify(File('/cache/update/1/a.apk')),
-        _fails(UpdateErrorKind.identityMismatch),
-      );
-
-      answers['inspectPackage'] = (_) => null;
-      await expectLater(
-        platform().verify(File('/cache/update/1/a.apk')),
-        _fails(UpdateErrorKind.identityMismatch),
-      );
-    });
-
-    test('maps the installer answers', () async {
-      final file = File('/cache/update/1/a.apk');
-      answers['installPackage'] = (_) => 'committed';
-      expect(await platform().install(file), UpdateInstallResult.handedOff);
-      answers['installPackage'] = (_) => 'permission';
-      await expectLater(
-        platform().install(file),
-        _fails(UpdateErrorKind.installPermission),
-      );
-      answers['installPackage'] = (_) => 'busy';
-      await expectLater(platform().install(file), _fails(UpdateErrorKind.busy));
-    });
-
-    test('reports installer verdicts that arrive later', () async {
-      final verdicts = <(String, String?)>[];
-      app.onPackageInstallStatus = (status, message) =>
-          verdicts.add((status, message));
-      await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .handlePlatformMessage(
-            app.methodChannel.name,
-            app.methodChannel.codec.encodeMethodCall(
-              const MethodCall('packageInstallStatus', {
-                'status': 'failed',
-                'message': 'INSTALL_FAILED_UPDATE_INCOMPATIBLE',
-              }),
-            ),
-            (_) {},
-          );
-      expect(verdicts, [('failed', 'INSTALL_FAILED_UPDATE_INCOMPATIBLE')]);
-      app.onPackageInstallStatus = null;
-    });
   });
 }

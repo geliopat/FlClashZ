@@ -10,7 +10,6 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/manager/hotkey_manager.dart';
 import 'package:fl_clash/manager/manager.dart';
 import 'package:fl_clash/models/models.dart';
-import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/ui.dart';
@@ -21,31 +20,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'pages/pages.dart';
 
 Widget buildManagerStack({
-  required bool isDesktop,
   required Future<void> Function(List<ConnectivityResult> results)
   onConnectivityChanged,
-  Stream<ProcessSignal>? terminateSignals,
   required Widget child,
 }) {
-  final platformApp = isDesktop
-      ? WindowHeaderContainer(child: child)
-      : VpnManager(child: child);
   final state = AppStateManager(
     child: CoreManager(
       child: ConnectivityManager(
         onConnectivityChanged: onConnectivityChanged,
-        child: platformApp,
+        child: WindowHeaderContainer(child: child),
       ),
     ),
   );
-  final platformState = isDesktop
-      ? WindowManager(
-          terminateSignals: terminateSignals,
-          child: TrayManager(
-            child: HotKeyManager(child: ProxyManager(child: state)),
-          ),
-        )
-      : AndroidManager(child: TileManager(child: state));
+  final platformState = WindowManager(
+    child: TrayManager(
+      child: HotKeyManager(child: ProxyManager(child: state)),
+    ),
+  );
   return AppEnvManager(
     child: LocaleManager(
       child: StatusManager(child: ThemeManager(child: platformState)),
@@ -63,10 +54,6 @@ class Application extends ConsumerStatefulWidget {
 class ApplicationState extends ConsumerState<Application> {
   Timer? _autoUpdateProfilesTaskTimer;
   bool _preHasVpn = false;
-  // Windows can only watch SIGINT and SIGHUP.
-  final _terminateSignals = system.isDesktop && !system.isWindows
-      ? ProcessSignal.sigterm.watch()
-      : null;
 
   @override
   void initState() {
@@ -80,9 +67,6 @@ class ApplicationState extends ConsumerState<Application> {
       }
       _autoUpdateProfilesTask();
       _initLink();
-      if (!safeModeBuild) {
-        unawaited(app?.initShortcuts());
-      }
     });
   }
 
@@ -158,14 +142,8 @@ class ApplicationState extends ConsumerState<Application> {
           builder: (context, child) {
             return ThemeCrossFade(
               child: buildManagerStack(
-                isDesktop: system.isDesktop,
                 onConnectivityChanged: _handleConnectivityChanged,
-                terminateSignals: _terminateSignals,
-                child: RemoteFocusAdapter(
-                  enabled: system.isTV,
-                  floatingKeyboard: app?.floatingKeyboard,
-                  child: child!,
-                ),
+                child: RemoteFocusAdapter(enabled: system.isTV, child: child!),
               ),
             );
           },

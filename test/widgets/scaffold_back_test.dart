@@ -5,7 +5,6 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/views/access.dart';
 import 'package:fl_clash/views/dashboard/dashboard.dart';
 import 'package:fl_clash/views/dashboard/edit.dart';
 import 'package:fl_clash/views/logs.dart';
@@ -326,36 +325,6 @@ void main() {
 
     expect(find.byType(DashboardEditor), findsNothing);
     expect(find.byTooltip('Edit dashboard'), findsOneWidget);
-  });
-
-  testWidgets('inactive page scope exits access search layer', (tester) async {
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    globalState.container = container;
-    final isActive = ValueNotifier(true);
-    addTearDown(isActive.dispose);
-
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: _DashboardTestApp(
-          child: _PageActivityTestScope(
-            isActive: isActive,
-            child: const AccessView(),
-          ),
-        ),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 301));
-
-    await tester.tap(find.byGlyph(AppGlyphs.search));
-    await tester.pumpAndSettle();
-    expect(find.byType(TextField), findsOneWidget);
-
-    isActive.value = false;
-    await tester.pumpAndSettle();
-
-    expect(find.byType(TextField), findsNothing);
   });
 
   testWidgets('done and system back cannot re-enter dashboard edit mode', (

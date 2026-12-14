@@ -467,11 +467,6 @@ class CoreAction extends _$CoreAction {
     return _coreReleaseOperation ?? operation;
   }
 
-  /// An in-process core (Android) cannot be relaunched, so a restart stops
-  /// the tunnel, shuts mihomo down inside the process and initializes again.
-  @protected
-  bool get coreIsEmbedded => coreLib != null;
-
   Future<bool> _runRestartWorker({bool? running, required bool repairHelper}) async {
     final action = _restartingAfterCrash ? 'watchdog' : 'restart';
     final recoveryId = system.isWindows ? recoveryJournal.begin('Mihomo', action) : null;
@@ -497,15 +492,6 @@ class CoreAction extends _$CoreAction {
       if (_exiting) return false;
       lifecycleStarted = true;
       ref.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
-      final stopping = coreIsEmbedded && wasRunning
-          ? setupAction.setRunning(false)
-          : null;
-      if (coreIsEmbedded) {
-        // Embedded restart deliberately issues its own stop first.
-        runIntent = setupAction.runIntent;
-        await stopping;
-        await _core.shutdown();
-      }
       var applied = true;
       do {
         if (_exiting) return false;

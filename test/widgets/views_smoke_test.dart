@@ -65,7 +65,6 @@ void main() {
     'on demand config': const OnDemandView(),
     'theme': const ThemeView(),
     'hotkeys': const HotKeyView(),
-    'access control': const AccessView(),
     'added rules': const AddedRulesView(),
     'scripts': const ScriptsView(),
     'filters': const FiltersView(),
@@ -97,9 +96,6 @@ void main() {
         ),
       );
       await tester.pump();
-      if (entry.key == 'access control') {
-        await tester.pump(const Duration(milliseconds: 301));
-      }
       final scrollables = find.byType(Scrollable);
       if (scrollables.evaluate().isNotEmpty) {
         for (var index = 0; index < 8; index++) {

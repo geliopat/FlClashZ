@@ -30,26 +30,10 @@ class _ToggleCase {
 
 final _toggleCases = <_ToggleCase>[
   _ToggleCase(
-    'VPN',
-    const VPNItem(),
-    (c) => c.read(vpnSettingProvider).enable,
-    initial: true,
-  ),
-  _ToggleCase(
     'TUN',
     const TUNItem(),
     (c) => c.read(patchClashConfigProvider).tun.enable,
     initial: true,
-  ),
-  _ToggleCase(
-    'allow bypass',
-    const AllowBypassItem(),
-    (c) => c.read(vpnSettingProvider).allowBypass,
-  ),
-  _ToggleCase(
-    'vpn system proxy',
-    const VpnSystemProxyItem(),
-    (c) => c.read(vpnSettingProvider).systemProxy,
   ),
   _ToggleCase(
     'system proxy',
@@ -57,21 +41,10 @@ final _toggleCases = <_ToggleCase>[
     (c) => c.read(networkSettingProvider).systemProxy,
   ),
   _ToggleCase(
-    'ipv6',
-    const Ipv6Item(),
-    (c) => c.read(vpnSettingProvider).ipv6,
-    initial: true,
-  ),
-  _ToggleCase(
     'auto set system dns',
     const AutoSetSystemDnsItem(),
     (c) => c.read(networkSettingProvider).autoSetSystemDns,
     initial: true,
-  ),
-  _ToggleCase(
-    'dns hijacking',
-    const DNSHijackingItem(),
-    (c) => c.read(vpnSettingProvider).dnsHijacking,
   ),
   _ToggleCase(
     'bypass private route',

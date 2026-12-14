@@ -147,33 +147,25 @@ class LetterAvatar extends StatelessWidget {
   }
 }
 
-/// The app's icon where the platform knows it, else the destination's flag,
-/// else the first letter of the host.
+/// The destination's flag where the platform knows it, else the first letter
+/// of the host.
 class TrackerAvatar extends StatelessWidget {
   final TrackerInfo trackerInfo;
   final double size;
-  final bool packageIcon;
   final VoidCallback? onTap;
 
   const TrackerAvatar({
     super.key,
     required this.trackerInfo,
     this.size = 28,
-    this.packageIcon = false,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final process = trackerInfo.metadata.process;
     final country = destinationCountryOf(trackerInfo);
     final Widget avatar;
-    if (packageIcon && process.isNotEmpty) {
-      avatar = ClipRSuperellipse(
-        borderRadius: AppRadius.all(size / 4),
-        child: PackageIcon(packageName: process, size: size),
-      );
-    } else if (country != null) {
+    if (country != null) {
       avatar = CountryMark(countryCode: country, size: size);
     } else {
       avatar = LetterAvatar(trackerInfo.title, size: size);

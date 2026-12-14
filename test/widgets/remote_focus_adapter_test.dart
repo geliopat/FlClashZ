@@ -1,21 +1,12 @@
 import 'package:fl_clash/widgets/widgets.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-Widget _buildApp({
-  required bool enabled,
-  required Widget home,
-  ValueListenable<bool>? floatingKeyboard,
-}) {
+Widget _buildApp({required bool enabled, required Widget home}) {
   return MaterialApp(
     builder: (context, child) {
-      return RemoteFocusAdapter(
-        enabled: enabled,
-        floatingKeyboard: floatingKeyboard,
-        child: child!,
-      );
+      return RemoteFocusAdapter(enabled: enabled, child: child!);
     },
     home: home,
   );
@@ -455,106 +446,6 @@ void main() {
 
     expect(_hasFocus(tester, const ValueKey('url')), isTrue);
     expect(tester.testTextInput.isVisible, isTrue);
-  });
-
-  testWidgets('the next field keeps a floating keyboard', (tester) async {
-    final floating = ValueNotifier(false);
-    addTearDown(floating.dispose);
-    await tester.pumpWidget(
-      _buildApp(
-        enabled: true,
-        floatingKeyboard: floating,
-        home: _buildFieldsBelowButton(),
-      ),
-    );
-    await focusText(tester, 'top');
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('name')));
-    await tester.pump();
-    await tester.sendKeyEvent(LogicalKeyboardKey.shiftLeft);
-    floating.value = true;
-    await tester.pump();
-
-    await tester.testTextInput.receiveAction(TextInputAction.next);
-    await tester.pump();
-
-    expect(_hasFocus(tester, const ValueKey('url')), isTrue);
-    expect(tester.testTextInput.isVisible, isTrue);
-  });
-
-  testWidgets('a floating keyboard insets the screen while it is up', (
-    tester,
-  ) async {
-    final floating = ValueNotifier(false);
-    addTearDown(floating.dispose);
-    await tester.pumpWidget(
-      _buildApp(
-        enabled: true,
-        floatingKeyboard: floating,
-        home: const SizedBox(key: ValueKey('page')),
-      ),
-    );
-    double bottomInset() => MediaQuery.viewInsetsOf(
-      tester.element(find.byKey(const ValueKey('page'))),
-    ).bottom;
-
-    floating.value = true;
-    await tester.pump();
-    expect(bottomInset(), 300);
-
-    floating.value = false;
-    await tester.pump();
-    expect(bottomInset(), 0);
-  });
-
-  testWidgets('a dialog field a floating keyboard covers is revealed', (
-    tester,
-  ) async {
-    final floating = ValueNotifier(false);
-    addTearDown(floating.dispose);
-    await tester.pumpWidget(
-      _buildApp(
-        enabled: true,
-        floatingKeyboard: floating,
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => TextButton(
-              onPressed: () {
-                showDialog<void>(
-                  context: context,
-                  builder: (_) => const AlertDialog(
-                    content: SingleChildScrollView(
-                      child: Column(
-                        children: [
-                          SizedBox(height: 360),
-                          TextField(key: ValueKey('field'), autofocus: true),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              },
-              child: const Text('open'),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
-    expect(
-      tester.getRect(find.byKey(const ValueKey('field'))).bottom,
-      greaterThan(300),
-    );
-
-    floating.value = true;
-    await tester.pumpAndSettle();
-
-    expect(
-      tester.getRect(find.byKey(const ValueKey('field'))).bottom,
-      lessThanOrEqualTo(300),
-    );
   });
 
   testWidgets('the keyboard follows focus when disabled', (tester) async {

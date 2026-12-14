@@ -4,7 +4,6 @@ import 'dart:math';
 
 import 'package:fl_clash/features/update/asset.dart';
 import 'package:fl_clash/features/update/identity.dart';
-import 'package:fl_clash/plugins/app.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 
@@ -54,16 +53,6 @@ Future<UpdatePlatform> resolveUpdatePlatform({required ExitApp exitApp}) async {
   final executable = Platform.resolvedExecutable;
   final arch = desktopArch(Abi.current());
   final archs = [?arch];
-  if (Platform.isAndroid) {
-    final app = App();
-    return AndroidUpdatePlatform(
-      app: app,
-      target: UpdateTarget(
-        UpdateInstallKind.android,
-        androidUpdateArchs(await app.getSupportedAbis()),
-      ),
-    );
-  }
   if (Platform.isMacOS) {
     return MacosUpdatePlatform(
       bundle: macosBundleOf(executable),
@@ -216,41 +205,6 @@ const _restartScript =
     'Start-Process -FilePath \$env:$_restartExecutableVariable';
 
 String _randomSuffix() => Random.secure().nextInt(1 << 32).toRadixString(36);
-
-class AndroidUpdatePlatform implements UpdatePlatform {
-  final App app;
-
-  @override
-  final UpdateTarget target;
-
-  AndroidUpdatePlatform({required this.app, required this.target});
-
-  @override
-  Future<void> verify(File file) async {
-    final installed = await app.inspectSelf();
-    final candidate = await app.inspectPackage(file.path);
-    if (installed == null || candidate == null) {
-      throw const UpdateException(UpdateErrorKind.identityMismatch, 'apk');
-    }
-    checkAndroidUpdate(
-      installed: AndroidPackageIdentity.fromMap(installed),
-      candidate: AndroidPackageIdentity.fromMap(candidate),
-    );
-  }
-
-  @override
-  Future<UpdateInstallResult> install(File file) async {
-    final status = await app.installPackage(file.path);
-    return switch (status) {
-      'committed' => UpdateInstallResult.handedOff,
-      'permission' => throw const UpdateException(
-        UpdateErrorKind.installPermission,
-      ),
-      'busy' => throw const UpdateException(UpdateErrorKind.busy),
-      _ => throw UpdateException(UpdateErrorKind.installFailed, status),
-    };
-  }
-}
 
 class WindowsUpdatePlatform implements UpdatePlatform {
   final String executable;

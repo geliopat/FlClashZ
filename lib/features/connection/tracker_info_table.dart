@@ -3,11 +3,8 @@ import 'dart:math';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/models/models.dart';
-import 'package:fl_clash/providers/config.dart';
-import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'tracker_info_item.dart';
 import 'tracker_info_visuals.dart';
@@ -164,35 +161,14 @@ RecordColumn<TrackerInfo> _amountColumn(
   );
 }
 
-class _ProcessCell extends ConsumerWidget {
+class _ProcessCell extends StatelessWidget {
   final TrackerInfo info;
 
   const _ProcessCell(this.info);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final process = info.metadata.process;
-    final showIcon =
-        system.isAndroid &&
-        process.isNotEmpty &&
-        ref.watch(
-          patchClashConfigProvider.select(
-            (state) => state.findProcessMode != FindProcessMode.off,
-          ),
-        );
-    if (!showIcon) {
-      return RecordCellText(info.progressText);
-    }
-    return Row(
-      spacing: 6,
-      children: [
-        ClipRSuperellipse(
-          borderRadius: AppRadius.all(4),
-          child: PackageIcon(packageName: process, size: 18),
-        ),
-        Flexible(child: RecordCellText(info.progressText)),
-      ],
-    );
+  Widget build(BuildContext context) {
+    return RecordCellText(info.progressText);
   }
 }
 

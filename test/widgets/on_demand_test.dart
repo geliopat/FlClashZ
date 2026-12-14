@@ -36,22 +36,6 @@ class _TestLocationPermissions extends LocationPermissions {
   WifiSsidPermission build() => _initial;
 }
 
-class _TestBatteryOptimizationIgnored extends BatteryOptimizationIgnored {
-  _TestBatteryOptimizationIgnored(this._initial);
-
-  final bool _initial;
-  int requests = 0;
-
-  @override
-  Stream<bool> build() => Stream.value(_initial);
-
-  @override
-  Future<void> request() async {
-    requests++;
-    state = const AsyncData(true);
-  }
-}
-
 void main() {
   late ProviderContainer container;
 
@@ -59,8 +43,6 @@ void main() {
     WidgetTester tester, {
     List<String> ssids = const [],
     WifiSsidPermission permission = WifiSsidPermission.denied,
-    bool batteryIgnored = false,
-    bool isAndroid = false,
     bool isMacOS = false,
     bool isWindows = false,
     bool isStart = false,
@@ -78,9 +60,6 @@ void main() {
         locationPermissionsProvider.overrideWith(
           () => _TestLocationPermissions(permission),
         ),
-        batteryOptimizationIgnoredProvider.overrideWith(
-          () => _TestBatteryOptimizationIgnored(batteryIgnored),
-        ),
         isStartProvider.overrideWithValue(isStart),
       ],
     );
@@ -92,11 +71,7 @@ void main() {
         container: container,
         child: TestApp(
           locale: locale,
-          child: OnDemandView(
-            isAndroid: isAndroid,
-            isMacOS: isMacOS,
-            isWindows: isWindows,
-          ),
+          child: OnDemandView(isMacOS: isMacOS, isWindows: isWindows),
         ),
       ),
     );
@@ -268,75 +243,6 @@ void main() {
     expect(find.text('Go'), findsOneWidget);
   });
 
-  testWidgets('Android also asks to be left out of battery optimization', (
-    tester,
-  ) async {
-    await pumpView(tester, isAndroid: true);
-
-    expect(find.text('Ignore battery optimization'), findsOneWidget);
-    expect(find.text('Location permission'), findsOneWidget);
-  });
-
-  testWidgets('authorizing the battery item asks and shows the answer', (
-    tester,
-  ) async {
-    await pumpView(tester, isAndroid: true);
-    final batteryItem = find.ancestor(
-      of: find.text('Ignore battery optimization'),
-      matching: find.byType(DecorationListItem),
-    );
-
-    await tester.tap(
-      find.descendant(of: batteryItem, matching: find.text('Tap to authorize')),
-    );
-    await tester.pumpAndSettle();
-
-    final notifier =
-        container.read(batteryOptimizationIgnoredProvider.notifier)
-            as _TestBatteryOptimizationIgnored;
-    expect(notifier.requests, 1);
-    expect(
-      find.descendant(
-        of: batteryItem,
-        matching: find.bySemanticsLabel('Authorized'),
-      ),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('an exempt app does not ask again', (tester) async {
-    await pumpView(tester, isAndroid: true, batteryIgnored: true);
-    final batteryItem = find.ancestor(
-      of: find.text('Ignore battery optimization'),
-      matching: find.byType(DecorationListItem),
-    );
-
-    await tester.tap(
-      find.descendant(of: batteryItem, matching: find.text('Authorized')),
-    );
-    await tester.pumpAndSettle();
-
-    final notifier =
-        container.read(batteryOptimizationIgnoredProvider.notifier)
-            as _TestBatteryOptimizationIgnored;
-    expect(notifier.requests, 0);
-  });
-
-  testWidgets('while running the battery item still shows and asks', (
-    tester,
-  ) async {
-    await pumpView(tester, isAndroid: true, isStart: true);
-
-    await tester.tap(find.text('Tap to authorize').first);
-    await tester.pumpAndSettle();
-
-    final notifier =
-        container.read(batteryOptimizationIgnoredProvider.notifier)
-            as _TestBatteryOptimizationIgnored;
-    expect(notifier.requests, 1);
-    expect(find.byTooltip('Tip'), findsNothing);
-  });
-
   testWidgets('the authorize action trails its row, the reason the group', (
     tester,
   ) async {
@@ -366,7 +272,6 @@ void main() {
   ) async {
     await pumpView(tester);
 
-    expect(find.text('Ignore battery optimization'), findsNothing);
     expect(find.text('Location permission'), findsNothing);
     expect(find.bySemanticsLabel('Tap to authorize'), findsNothing);
   });

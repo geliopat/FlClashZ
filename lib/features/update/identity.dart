@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:fl_clash/features/update/asset.dart';
-import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
 typedef ProcessRunner =
@@ -10,57 +9,6 @@ typedef ProcessRunner =
       List<String> arguments, {
       Map<String, String>? environment,
     });
-
-@immutable
-class AndroidPackageIdentity {
-  final String packageName;
-  final int versionCode;
-
-  /// SHA-256 of each signing certificate, lowercase hex.
-  final Set<String> signers;
-
-  const AndroidPackageIdentity({
-    required this.packageName,
-    required this.versionCode,
-    required this.signers,
-  });
-
-  factory AndroidPackageIdentity.fromMap(Map<Object?, Object?> map) {
-    final packageName = map['packageName'];
-    final versionCode = map['versionCode'];
-    final signers = map['signers'];
-    if (packageName is! String || versionCode is! int || signers is! List) {
-      throw const UpdateException(UpdateErrorKind.identityMismatch, 'apk');
-    }
-    return AndroidPackageIdentity(
-      packageName: packageName,
-      versionCode: versionCode,
-      signers: {for (final signer in signers) '$signer'.toLowerCase()},
-    );
-  }
-}
-
-void checkAndroidUpdate({
-  required AndroidPackageIdentity installed,
-  required AndroidPackageIdentity candidate,
-}) {
-  if (candidate.packageName != installed.packageName) {
-    throw UpdateException(
-      UpdateErrorKind.identityMismatch,
-      candidate.packageName,
-    );
-  }
-  if (candidate.signers.isEmpty ||
-      !setEquals(candidate.signers, installed.signers)) {
-    throw const UpdateException(UpdateErrorKind.identityMismatch, 'signer');
-  }
-  if (candidate.versionCode <= installed.versionCode) {
-    throw UpdateException(
-      UpdateErrorKind.notNewer,
-      '${candidate.versionCode} <= ${installed.versionCode}',
-    );
-  }
-}
 
 class MacosCodeSign {
   final ProcessRunner run;
