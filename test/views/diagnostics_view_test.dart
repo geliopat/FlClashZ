@@ -196,6 +196,10 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           zapretControllerProvider.overrideWith(_RunningZapret.new),
+          // The full client shape under test, pinned explicitly: the
+          // settings sections the simple client drops are part of what
+          // this case asserts.
+          simpleModeProvider.overrideWithValue(false),
         ],
       );
       addTearDown(container.dispose);

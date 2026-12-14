@@ -15,6 +15,13 @@ class ZapretView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final zapret = ref.watch(zapretControllerProvider);
+    // The simple client keeps the Zapret controls a minimal user needs —
+    // the switch, restart, start-with-Mihomo, the strategy sheet, the
+    // selected mode, the error row, the refresh action and the auto-tuning
+    // start/cancel/result — and drops the engineering extras: the QUIC
+    // override, the process and filter details, the settings sections and
+    // the auto-tuning history and tuning knobs.
+    final simple = ref.watch(simpleModeProvider);
     final active = zapret.strategies.where(
       (item) => item.id == zapret.activeStrategyId,
     );
@@ -168,23 +175,24 @@ class ZapretView extends ConsumerWidget {
                 onChanged: (mode) => ref.read(zapretControllerProvider.notifier).setMode(mode),
               ),
             ),
-          ListItem.toggle(
-            leading: const GlyphIcon(AppGlyphs.globe),
-            title: Text(AppLocalizations.of(context).forkQuicToTcp),
-            subtitle: Text(AppLocalizations.of(context).forkQuicToTcpHint),
-            value: zapret.quicToTcp,
-            onChanged: zapret.busy
-                ? null
-                : (value) async {
-                    try {
-                      await ref.read(zapretControllerProvider.notifier)
-                          .setQuicToTcp(value);
-                    } catch (_) {
-                      // The controller exposes the failure in the error row.
-                    }
-                  },
-          ),
-          if (zapret.running) ...[
+          if (!simple)
+            ListItem.toggle(
+              leading: const GlyphIcon(AppGlyphs.globe),
+              title: Text(AppLocalizations.of(context).forkQuicToTcp),
+              subtitle: Text(AppLocalizations.of(context).forkQuicToTcpHint),
+              value: zapret.quicToTcp,
+              onChanged: zapret.busy
+                  ? null
+                  : (value) async {
+                      try {
+                        await ref.read(zapretControllerProvider.notifier)
+                            .setQuicToTcp(value);
+                      } catch (_) {
+                        // The controller exposes the failure in the error row.
+                      }
+                    },
+            ),
+          if (!simple && zapret.running) ...[
             ListItem(
               leading: const GlyphIcon(AppGlyphs.cpu),
               title: Text(AppLocalizations.of(context).forkEngineProcess),
@@ -215,9 +223,11 @@ class ZapretView extends ConsumerWidget {
           ),
         ],
       ),
-      const ListSectionGap(),
-      const ZapretSettingsSections(),
-      const ListSectionGap(),
+      if (!simple) ...[
+        const ListSectionGap(),
+        const ZapretSettingsSections(),
+        const ListSectionGap(),
+      ],
       generateSection(
         title: AppLocalizations.of(context).forkAutoTune,
         items: [
@@ -245,61 +255,66 @@ class ZapretView extends ConsumerWidget {
               trailing: const GlyphIcon(AppGlyphs.chevronForward),
               onTap: showAllTrials,
             ),
-          ListItem(
-            leading: const GlyphIcon(AppGlyphs.clock),
-            title: Text(AppLocalizations.of(context).forkAutoTuneHistory),
-            subtitle: Text(AppLocalizations.of(context).forkLastThirtyRuns),
-            trailing: const GlyphIcon(AppGlyphs.chevronForward),
-            onTap: () => BaseNavigator.push<void>(context, const _ZapretHistoryView()),
-          ),
-          ManagedSetting(
-            settingKey: zapretFallbackSetting,
-            onTakenOver: zapret.busy ? null : () => ref
-                .read(zapretControllerProvider.notifier)
-                .setAutoFallback(!zapret.autoFallback),
-            child: ListItem(
-              leading: const GlyphIcon(AppGlyphs.undo),
-              title: Text(AppLocalizations.of(context).forkAutoFallback),
-              subtitle: Text(AppLocalizations.of(context).forkFallbackHint),
-              trailing: Switch(value: zapret.autoFallback,
-                onChanged: zapret.busy ? null : ref.read(zapretControllerProvider.notifier).setAutoFallback),
+          // The history page and the four tuning knobs are engineering
+          // controls; the simple client keeps only the start, cancel and
+          // result rows of the auto-tuning above.
+          if (!simple) ...[
+            ListItem(
+              leading: const GlyphIcon(AppGlyphs.clock),
+              title: Text(AppLocalizations.of(context).forkAutoTuneHistory),
+              subtitle: Text(AppLocalizations.of(context).forkLastThirtyRuns),
+              trailing: const GlyphIcon(AppGlyphs.chevronForward),
+              onTap: () => BaseNavigator.push<void>(context, const _ZapretHistoryView()),
             ),
-          ),
-          ManagedSetting(
-            settingKey: zapretAutoTuneSetting,
-            onTakenOver: zapret.busy ? null : () => ref
-                .read(zapretControllerProvider.notifier)
-                .setAutoTune(!zapret.autoTune),
-            child: ListItem(
-              leading: const GlyphIcon(AppGlyphs.wrench),
-              title: Text(AppLocalizations.of(context).forkAutoTuneOnFailureWithoutResults),
-              trailing: Switch(value: zapret.autoTune,
-                onChanged: zapret.busy ? null : ref.read(zapretControllerProvider.notifier).setAutoTune),
+            ManagedSetting(
+              settingKey: zapretFallbackSetting,
+              onTakenOver: zapret.busy ? null : () => ref
+                  .read(zapretControllerProvider.notifier)
+                  .setAutoFallback(!zapret.autoFallback),
+              child: ListItem(
+                leading: const GlyphIcon(AppGlyphs.undo),
+                title: Text(AppLocalizations.of(context).forkAutoFallback),
+                subtitle: Text(AppLocalizations.of(context).forkFallbackHint),
+                trailing: Switch(value: zapret.autoFallback,
+                  onChanged: zapret.busy ? null : ref.read(zapretControllerProvider.notifier).setAutoFallback),
+              ),
             ),
-          ),
-          ManagedSetting(
-            settingKey: zapretTuneOnFailSetting,
-            onTakenOver: zapret.busy ? null : () => ref
-                .read(zapretControllerProvider.notifier)
-                .setTuneOnFail(!zapret.tuneOnFail),
-            child: ListItem(
-              leading: const GlyphIcon(AppGlyphs.sync),
-              title: Text(AppLocalizations.of(context).forkRetuneOnFailure),
-              trailing: Switch(value: zapret.tuneOnFail,
-                onChanged: zapret.busy ? null : ref.read(zapretControllerProvider.notifier).setTuneOnFail),
+            ManagedSetting(
+              settingKey: zapretAutoTuneSetting,
+              onTakenOver: zapret.busy ? null : () => ref
+                  .read(zapretControllerProvider.notifier)
+                  .setAutoTune(!zapret.autoTune),
+              child: ListItem(
+                leading: const GlyphIcon(AppGlyphs.wrench),
+                title: Text(AppLocalizations.of(context).forkAutoTuneOnFailureWithoutResults),
+                trailing: Switch(value: zapret.autoTune,
+                  onChanged: zapret.busy ? null : ref.read(zapretControllerProvider.notifier).setAutoTune),
+              ),
             ),
-          ),
-          ManagedSetting(
-            settingKey: zapretTuneModeSetting,
-            child: ListItem<ZapretAutoTuneMode>.options(
-              leading: const GlyphIcon(AppGlyphs.sliders),
-              title: Text(AppLocalizations.of(context).forkAutoTuneMode),
-              options: ZapretAutoTuneMode.values,
-              value: zapret.tuneMode,
-              textBuilder: (mode) => mode.localizedLabel(AppLocalizations.of(context)),
-              onChanged: (mode) => ref.read(zapretControllerProvider.notifier).setTuneMode(mode),
+            ManagedSetting(
+              settingKey: zapretTuneOnFailSetting,
+              onTakenOver: zapret.busy ? null : () => ref
+                  .read(zapretControllerProvider.notifier)
+                  .setTuneOnFail(!zapret.tuneOnFail),
+              child: ListItem(
+                leading: const GlyphIcon(AppGlyphs.sync),
+                title: Text(AppLocalizations.of(context).forkRetuneOnFailure),
+                trailing: Switch(value: zapret.tuneOnFail,
+                  onChanged: zapret.busy ? null : ref.read(zapretControllerProvider.notifier).setTuneOnFail),
+              ),
             ),
-          ),
+            ManagedSetting(
+              settingKey: zapretTuneModeSetting,
+              child: ListItem<ZapretAutoTuneMode>.options(
+                leading: const GlyphIcon(AppGlyphs.sliders),
+                title: Text(AppLocalizations.of(context).forkAutoTuneMode),
+                options: ZapretAutoTuneMode.values,
+                value: zapret.tuneMode,
+                textBuilder: (mode) => mode.localizedLabel(AppLocalizations.of(context)),
+                onChanged: (mode) => ref.read(zapretControllerProvider.notifier).setTuneMode(mode),
+              ),
+            ),
+          ],
         ],
       ),
     ];

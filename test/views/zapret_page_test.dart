@@ -44,6 +44,23 @@ class _MeasuredProbes extends ZapretDiagnosticsController {
   }
 }
 
+/// A running service with the engineering details the simple client drops.
+class _RunningZapret extends IdleZapret {
+  @override
+  ZapretState build() => const ZapretState(
+        available: true,
+        running: true,
+        activeEngine: 'winws',
+        pid: 4242,
+        winDivertFilters: ['filter-a'],
+        processingLists: ['list-a'],
+        error: 'boom',
+      );
+
+  @override
+  Future<void> refresh() async {}
+}
+
 /// A Zapret service that is available but stopped, records the enable flips
 /// instead of reaching for the Helper, and never refreshes.
 class _SwitchableZapret extends IdleZapret {
@@ -188,5 +205,101 @@ void main() {
     await tester.tap(checkNow);
     await tester.pumpAndSettle();
     expect(probes.requested, hasLength(1));
+  });
+
+  testWidgets('the simple Zapret page keeps the core controls only', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final container = ProviderContainer(overrides: [
+      zapretControllerProvider.overrideWith(_QuietZapret.new),
+      zapretDiagnosticsProvider.overrideWith(_MeasuredProbes.new),
+      // The simple client shape under test, pinned explicitly.
+      simpleModeProvider.overrideWithValue(true),
+    ]);
+    addTearDown(container.dispose);
+    globalState.container = container;
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: ZapretView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // The controls the minimal user needs stay: the switch, start with
+    // Mihomo, the strategy sheet, the refresh action and the auto-tuning
+    // start row.
+    for (final kept in [
+      'Zapret',
+      'Start Zapret with Mihomo',
+      'Strategy',
+      'Refresh status',
+      'Strategy auto-tuning',
+      'Start auto-tuning',
+    ]) {
+      expect(find.text(kept), findsWidgets, reason: kept);
+    }
+
+    // The engineering extras leave the page: the QUIC override, the
+    // protection and lists sections, and the tuning history and knobs.
+    for (final hidden in [
+      'Force TCP instead of QUIC',
+      'Mihomo connection protection',
+      'Zapret lists',
+      'Auto-tuning history',
+      'Automatic fallback strategy',
+      'Auto-tune when no confirmed results exist',
+      'Repeat auto-tuning on failure',
+      'Auto-tuning mode',
+    ]) {
+      expect(find.text(hidden), findsNothing, reason: hidden);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the simple Zapret page hides the running engine details', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final container = ProviderContainer(overrides: [
+      zapretControllerProvider.overrideWith(_RunningZapret.new),
+      zapretDiagnosticsProvider.overrideWith(_MeasuredProbes.new),
+      simpleModeProvider.overrideWithValue(true),
+    ]);
+    addTearDown(container.dispose);
+    globalState.container = container;
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: ZapretView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // The restart row and the error row stay — they are part of the core
+    // controls the minimal user keeps even while the service runs.
+    expect(find.text('Restart Zapret'), findsOneWidget);
+    expect(find.text('Helper error'), findsOneWidget);
+    expect(find.text('boom'), findsOneWidget);
+
+    // The process, filter and list details the running service reports
+    // leave the simple page.
+    for (final hidden in [
+      'Engine and process',
+      'WinDivert filters',
+      'Traffic processing lists',
+    ]) {
+      expect(find.text(hidden), findsNothing, reason: hidden);
+    }
+    expect(tester.takeException(), isNull);
   });
 }

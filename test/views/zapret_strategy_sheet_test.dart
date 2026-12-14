@@ -44,7 +44,7 @@ class _CatalogZapret extends IdleZapret {
   }
 }
 
-Future<_CatalogZapret> _openSheet(WidgetTester tester) async {
+Future<_CatalogZapret> _openSheet(WidgetTester tester, {bool simple = false}) async {
   const size = Size(1200, 1600);
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -56,6 +56,10 @@ Future<_CatalogZapret> _openSheet(WidgetTester tester) async {
     overrides: [
       viewSizeProvider.overrideWithBuild((_, _) => size),
       zapretControllerProvider.overrideWith(() => controller),
+      // The mode the sheet is built for, pinned here so the tests walk one
+      // coherent client shape: the full client carries the custom profile
+      // section, the simple client drops it.
+      simpleModeProvider.overrideWithValue(simple),
     ],
     child: Builder(
       builder: (context) => Scaffold(
@@ -110,5 +114,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Import .bat'), findsNothing);
     expect(find.text('Add profile'), findsOneWidget);
+  });
+
+  testWidgets('the simple sheet keeps the families and drops custom profiles', (
+    tester,
+  ) async {
+    await _openSheet(tester, simple: true);
+
+    // The builtin family still lists its strategy; the custom section
+    // leaves the simple sheet with its add row and the stored profile,
+    // which belongs to no builtin family either.
+    expect(find.text('Flowseal 2'), findsOneWidget);
+    expect(find.text('Alternative GFPA'), findsOneWidget);
+    expect(find.text('Custom profiles'), findsNothing);
+    expect(find.text('Add profile'), findsNothing);
+    expect(find.text('My tune'), findsNothing);
   });
 }
