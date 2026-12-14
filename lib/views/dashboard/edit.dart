@@ -168,15 +168,15 @@ class _DashboardEditorState extends ConsumerState<DashboardEditor>
   Widget build(BuildContext context) {
     final cards = _cards;
     final shown = _shown;
-    final providerMode = ref.watch(providerModeProvider);
     final addable = [
       for (final card in DashboardWidget.values)
-        if (card.removable(providerMode: providerMode, platform: widget.platform) &&
+        if (card.removable &&
             card.platforms.contains(widget.platform) &&
             !shown.contains(card) &&
-            !(widget.platform == SupportPlatform.Windows && providerMode &&
+            !(widget.platform == SupportPlatform.Windows &&
                 isCompactGroupAlias(card) &&
-                (card == DashboardWidget.currentOutbound || shown.any(isCompactGroupAlias))))
+                (card == DashboardWidget.currentOutbound ||
+                    shown.any(isCompactGroupAlias))))
           card,
     ];
     final scale = DashboardDensityScope.scaleOf(context);
@@ -215,9 +215,7 @@ class _DashboardEditorState extends ConsumerState<DashboardEditor>
                       cardKey: widget.cardKeyOf(card),
                       index: index,
                       sway: sway,
-                      onRemove: card.removable(providerMode: providerMode, platform: widget.platform)
-                          ? () => _remove(card)
-                          : null,
+                      onRemove: card.removable ? () => _remove(card) : null,
                     ),
                   ),
                 );

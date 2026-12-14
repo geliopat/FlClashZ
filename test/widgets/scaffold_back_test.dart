@@ -433,7 +433,6 @@ void main() {
 
     expect(find.byType(DashboardEditor), findsNothing);
     expect(container.read(appSettingProvider).dashboardWidgets, [
-      DashboardWidget.currentOutbound,
       DashboardWidget.outboundMode,
     ]);
   });

@@ -87,28 +87,4 @@ void main() {
 
     await teardown(tester);
   });
-
-  testWidgets('the desktop grid bounces when it fits the window', (
-    tester,
-  ) async {
-    final position = await pumpDashboard(
-      tester,
-      const Size(1220, 900),
-      SupportPlatform.MacOS,
-    );
-    expect(position.maxScrollExtent, 0);
-
-    final gesture = await tester.startGesture(const Offset(600, 450));
-    await gesture.moveBy(const Offset(0, 20));
-    await gesture.moveBy(const Offset(0, 80));
-    await tester.pump(const Duration(milliseconds: 16));
-    expect(position.pixels, lessThan(0));
-
-    await gesture.up();
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 2));
-    expect(position.pixels, closeTo(0, 1));
-
-    await teardown(tester);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 }

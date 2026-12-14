@@ -7,7 +7,6 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
-import 'package:fl_clash/views/dashboard/dashboard.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/widgets/widgets.dart';
 import 'package:flutter/gestures.dart';
@@ -77,8 +76,20 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const TestApp(
-          child: DashboardView(platform: SupportPlatform.MacOS),
+        child: TestApp(
+          child: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 1100,
+                height: 700,
+                child: DashboardDensityScope(
+                  density: DashboardDensity.standard,
+                  scale: 1,
+                  child: const ConnectionsTableCard(),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );

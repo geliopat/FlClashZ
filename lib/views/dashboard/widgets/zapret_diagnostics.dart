@@ -1,6 +1,4 @@
 import 'package:fl_clash/l10n/l10n.dart';
-import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -9,33 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../style.dart';
 import 'card.dart';
-import 'network_takeover.dart';
 import 'zapret_strategy_sheet.dart';
-
-/// The `zapret` item from `flclashx-widgets`.
-/// ProviderMode uses it for latency diagnostics; the regular dashboard uses
-/// the native Zapret on/off card.
-class ZapretWidgetCard extends ConsumerWidget {
-  const ZapretWidgetCard({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final providerMode = ref.watch(providerModeProvider);
-    if (providerMode) {
-      final enabled = ref.watch(
-        currentProfileProvider.select(
-          (profile) =>
-              profile?.headers.dashboardWidgets?.contains(DashboardWidget.zapret) ??
-              false,
-        ),
-      );
-      return enabled
-          ? const ZapretDiagnosticsCard()
-          : const SizedBox.shrink();
-    }
-    return const ZapretTile();
-  }
-}
 
 class ZapretDiagnosticsCard extends ConsumerWidget {
   const ZapretDiagnosticsCard({super.key});

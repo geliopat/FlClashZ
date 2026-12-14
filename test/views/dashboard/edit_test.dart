@@ -123,7 +123,7 @@ void main() {
     await tester.pump();
 
     expect(find.byTooltip('Edit dashboard'), findsNothing);
-    expect(find.byType(CurrentOutboundCard), findsOneWidget);
+    expect(find.byType(ServerLocationCard), findsNothing);
     expect(find.byType(MemoryInfo), findsOneWidget);
     expect(find.byType(ProxyGroupsCard), findsOneWidget);
     expect(find.byType(ProfilesCard), findsNothing);
@@ -180,7 +180,7 @@ void main() {
     await pumpEditor(tester);
 
     expect(find.byType(DashboardEditor), findsOneWidget);
-    final current = top(tester, find.byType(CurrentOutboundCard));
+    final current = top(tester, find.byType(ServerLocationCard));
     final groups = top(tester, find.byType(ProxyGroupsCard));
     final speed = top(tester, find.byType(NetworkSpeedCard));
     expect(current, lessThan(groups));
@@ -195,7 +195,7 @@ void main() {
     await teardown(tester);
   });
 
-  testWidgets('the current outbound holds the start button and stays', (
+  testWidgets('every card but the announcement wears a remove badge', (
     tester,
   ) async {
     seed(const [
@@ -209,7 +209,8 @@ void main() {
       (widget) =>
           widget is Tooltip && (widget.message?.startsWith('Remove ') ?? false),
     );
-    expect(removeBadges, findsNWidgets(2));
+    expect(removeBadges, findsNWidgets(3));
+    expect(find.byTooltip('Remove Status'), findsOneWidget);
     expect(find.byTooltip('Remove Network speed'), findsOneWidget);
     expect(find.byTooltip('Remove Profile'), findsOneWidget);
 
@@ -473,7 +474,7 @@ void main() {
 
     expect(find.byType(DashboardEditor), findsOneWidget);
     expect(find.byTooltip('Add VPN'), findsNothing);
-    final current = find.byType(CurrentOutboundCard);
+    final current = find.byType(ServerLocationCard);
     expect(tester.getSize(current).width, 560);
     expect(tester.getCenter(current).dx, closeTo(310, 0.01));
 
@@ -507,7 +508,7 @@ void main() {
     await teardown(tester);
   });
 
-  testWidgets('a landscape phone keeps the full grid until cards are picked', (
+  testWidgets('a landscape window shows the saved cards as it stands', (
     tester,
   ) async {
     seed(const [DashboardWidget.currentOutbound, DashboardWidget.profiles]);
@@ -515,12 +516,13 @@ void main() {
 
     expect(find.byTooltip('Edit dashboard'), findsOneWidget);
     expect(find.byType(DashboardEditor), findsNothing);
-    expect(find.byType(OutboundModeBar), findsOneWidget);
+    expect(find.byType(ServerLocationCard), findsOneWidget);
+    expect(find.byType(ProfilesCard), findsOneWidget);
 
     await teardown(tester);
   });
 
-  testWidgets('editing carries on across a turn to the wide grid', (
+  testWidgets('editing carries on across a resize', (
     tester,
   ) async {
     seed(const [DashboardWidget.currentOutbound, DashboardWidget.profiles]);
@@ -541,78 +543,7 @@ void main() {
     await teardown(tester);
   });
 
-  testWidgets('the desktop grid edits its full arrangement', (tester) async {
-    await pumpEditor(
-      tester,
-      platform: SupportPlatform.MacOS,
-      size: const Size(1220, 900),
-    );
-
-    expect(find.byType(DashboardEditor), findsOneWidget);
-    expect(find.byType(NetworkTakeoverCard), findsOneWidget);
-
-    await teardown(tester);
-  });
-
-  testWidgets('a resize keeps the arrangement editing started from', (
-    tester,
-  ) async {
-    await pumpEditor(
-      tester,
-      platform: SupportPlatform.MacOS,
-      size: const Size(1220, 900),
-    );
-    expect(find.byType(NetworkTakeoverCard), findsOneWidget);
-
-    tester.view.physicalSize = const Size(412, 1400);
-    container.read(viewSizeProvider.notifier).value = const Size(412, 1400);
-    await settle(tester);
-
-    expect(find.byType(DashboardEditor), findsOneWidget);
-    expect(find.byType(NetworkTakeoverCard), findsOneWidget);
-    expect(container.read(appSettingProvider).dashboardWidgetsChosen, isFalse);
-
-    await teardown(tester);
-  });
-
-  testWidgets('the wide grid shows the picked cards in their order', (
-    tester,
-  ) async {
-    container
-        .read(appSettingProvider.notifier)
-        .update(
-          (state) => state.copyWith(
-            dashboardWidgets: const [
-              DashboardWidget.currentOutbound,
-              DashboardWidget.memoryInfo,
-              DashboardWidget.profiles,
-            ],
-            dashboardWidgetsChosen: true,
-          ),
-        );
-    await pumpDashboard(
-      tester,
-      platform: SupportPlatform.MacOS,
-      size: const Size(1220, 900),
-    );
-
-    expect(find.byType(OutboundModeBar), findsNothing);
-    expect(find.byType(SpeedCard), findsNothing);
-    final memory = tester.getRect(find.byType(MemoryInfo));
-    final profiles = tester.getRect(find.byType(ProfilesCard));
-    expect(memory.left, lessThan(profiles.left));
-    expect(memory.top, profiles.top);
-    expect(memory.height, profiles.height);
-    expect(
-      memory.top,
-      greaterThan(tester.getRect(find.byType(CurrentOutboundCard)).bottom),
-    );
-    expect(tester.takeException(), isNull);
-
-    await teardown(tester);
-  });
-
-  testWidgets('a panel picks the cards of a wide TV and can deny editing', (
+  testWidgets('a panel picks the cards and can deny editing', (
     tester,
   ) async {
     const profile = Profile(
@@ -630,15 +561,11 @@ void main() {
     await tester.pump();
 
     expect(find.byTooltip('Edit dashboard'), findsNothing);
-    expect(find.byType(CurrentOutboundCard), findsOneWidget);
+    expect(find.byType(ServerLocationCard), findsNothing);
     expect(find.byType(MemoryInfo), findsOneWidget);
-    expect(find.byType(ProxyGroupsSummaryCard), findsOneWidget);
+    expect(find.byType(ProxyGroupsCard), findsOneWidget);
     expect(find.byType(ProfilesCard), findsNothing);
     expect(find.byType(OutboundModeBar), findsNothing);
-    expect(
-      tester.getRect(find.byType(ProxyGroupsSummaryCard)).top,
-      lessThan(tester.getRect(find.byType(MemoryInfo)).top),
-    );
     expect(tester.takeException(), isNull);
 
     await teardown(tester);

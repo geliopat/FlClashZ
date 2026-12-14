@@ -1,6 +1,5 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/widgets/widgets.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
@@ -21,7 +20,7 @@ extension DashboardWidgetView on DashboardWidget {
     DashboardWidget.connectionStats => const ConnectionStatsCard(),
     DashboardWidget.intranetIp => const IntranetIpCard(),
     DashboardWidget.memoryInfo => const MemoryInfo(),
-    DashboardWidget.zapret => const ZapretWidgetCard(),
+    DashboardWidget.zapret => const ZapretDiagnosticsCard(),
   };
 
   Glyph get glyph => switch (this) {
@@ -69,28 +68,21 @@ extension DashboardWidgetView on DashboardWidget {
     };
   }
 
-  /// The status card holds the start button, which has nowhere else to go
-  /// unless [providerMode] puts it at the foot of the page, and the
-  /// announcement comes and goes with the subscription.
-  bool removable({
-    required bool providerMode,
-    SupportPlatform? platform,
-  }) =>
-      (providerMode || this != DashboardWidget.currentOutbound) &&
-      this != DashboardWidget.announcement &&
-      !(platform == SupportPlatform.Windows && !providerMode &&
-          this == DashboardWidget.zapret);
+  /// The announcement comes and goes with the subscription, so it is the one
+  /// card the editor cannot remove; every other card can come and go.
+  bool get removable => this != DashboardWidget.announcement;
 }
 
-/// The status card, or under `providermode` the server's location.
+/// The server's location: the compact group card inside an adaptive dashboard,
+/// the full card everywhere else.
 class _StatusCard extends ConsumerWidget {
   const _StatusCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
-      ref.watch(providerModeProvider)
-      ? (AdaptiveDashboardScope.of(context) ? const CompactServerGroupsCard() : const ServerLocationCard())
-      : const CurrentOutboundCard();
+      AdaptiveDashboardScope.of(context)
+      ? const CompactServerGroupsCard()
+      : const ServerLocationCard();
 }
 
 class _GroupListCard extends StatelessWidget {
@@ -100,48 +92,33 @@ class _GroupListCard extends StatelessWidget {
     ? const CompactServerGroupsCard() : const ProxyGroupsCard();
 }
 
-/// The saved cards with the status card, unless [providerMode] lets it go,
-/// and, while the subscription sends one, the announcement; a card the list
-/// never placed goes on top.
+/// The saved cards with the announcement, which comes and goes with the
+/// subscription; a card the list never placed goes on top.
 List<DashboardWidget> withFixedCards(
   List<DashboardWidget> saved, {
   required bool announcement,
-  bool providerMode = false,
-  SupportPlatform? platform,
 }) {
-  final result = <DashboardWidget>[
+  return <DashboardWidget>[
     if (announcement && !saved.contains(DashboardWidget.announcement))
       DashboardWidget.announcement,
-    if (!providerMode && !saved.contains(DashboardWidget.currentOutbound))
-      DashboardWidget.currentOutbound,
     for (final card in saved)
       if (announcement || card != DashboardWidget.announcement) card,
   ];
-  // The regular Windows dashboard always keeps Zapret as a standalone card.
-  // ProviderMode gets it only through the flclashx-widgets header.
-  if (!providerMode &&
-      platform == SupportPlatform.Windows &&
-      !result.contains(DashboardWidget.zapret)) {
-    result.add(DashboardWidget.zapret);
-  }
-  return result;
 }
 
-/// Windows ProviderMode's historical status and group entries are aliases for
+/// Windows' historical status and group entries are aliases for
 /// one compact group card. Keep the first saved position and do not render a
 /// duplicate GlobalKey, even if imported settings contain repeated entries.
 bool isCompactGroupAlias(DashboardWidget widget) =>
     widget == DashboardWidget.currentOutbound || widget == DashboardWidget.proxyGroups;
 
-List<DashboardWidget> windowsDashboardCards(
-  List<DashboardWidget> widgets, {required bool providerMode}
-) {
+List<DashboardWidget> windowsDashboardCards(List<DashboardWidget> widgets) {
   final seen = <DashboardWidget>{};
   var groupsSeen = false;
   final result = <DashboardWidget>[];
   for (final widget in widgets) {
     if (!seen.add(widget)) continue;
-    if (providerMode && isCompactGroupAlias(widget)) {
+    if (isCompactGroupAlias(widget)) {
       if (groupsSeen) continue;
       groupsSeen = true;
     }

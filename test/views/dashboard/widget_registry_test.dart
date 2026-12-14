@@ -8,7 +8,7 @@ void main() {
   const speed = DashboardWidget.networkSpeed;
   const profiles = DashboardWidget.profiles;
 
-  test('keeps the saved places of the status card and the announcement', () {
+  test('keeps the saved places of the announcement', () {
     expect(
       withFixedCards(const [
         speed,
@@ -20,44 +20,28 @@ void main() {
     );
   });
 
-  test('puts an unplaced status card and announcement on top', () {
+  test('puts an unplaced announcement on top', () {
     expect(withFixedCards(const [speed, profiles], announcement: true), const [
       announcement,
-      status,
       speed,
       profiles,
     ]);
   });
 
   test('keeps only the widgets selected by the dashboard header', () {
-    final result = withFixedCards(
-      const [speed, profiles],
-      announcement: false,
-    );
-    expect(result, isNot(contains(DashboardWidget.zapret)));
+    const zapret = DashboardWidget.zapret;
     expect(
-      DashboardWidget.zapret.removable(providerMode: false),
-      isTrue,
+      withFixedCards(const [speed, profiles], announcement: false),
+      const [speed, profiles],
     );
+    expect(zapret.removable, isTrue);
     expect(
       withFixedCards(
-        const [speed, DashboardWidget.zapret, profiles],
+        const [speed, zapret, profiles],
         announcement: false,
-        providerMode: true,
       ),
-      contains(DashboardWidget.zapret),
+      contains(zapret),
     );
-  });
-
-  test('Windows Zapret is fixed only outside ProviderMode', () {
-    const zapret = DashboardWidget.zapret;
-    const platform = SupportPlatform.Windows;
-    expect(withFixedCards([status], announcement: false,
-      platform: platform), contains(zapret));
-    expect(zapret.removable(providerMode: false, platform: platform), isFalse);
-    expect(withFixedCards([speed], announcement: false,
-      providerMode: true, platform: platform), isNot(contains(zapret)));
-    expect(zapret.removable(providerMode: true, platform: platform), isTrue);
   });
 
   test('leaves the announcement out while the subscription sends none', () {

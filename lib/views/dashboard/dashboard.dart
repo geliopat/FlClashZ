@@ -13,7 +13,6 @@ import 'edit.dart';
 import 'provider_mode.dart';
 import 'layout.dart';
 import 'style.dart';
-import 'wide.dart';
 import 'widget_registry.dart';
 import 'widgets/core_status_button.dart';
 import 'widgets/engine_controls.dart';
@@ -40,24 +39,14 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     final active = SectionActivityScope.isActiveOf(context);
     if (_sectionActive == true && !active) {
       _editing = false;
-      _editedArrangement = null;
     }
     _sectionActive = active;
   }
-  var _wide = false;
 
-  /// What editing started from, kept across resizes until the cards are picked.
-  List<DashboardWidget>? _editedArrangement;
   final _cardKeys = <DashboardWidget, GlobalKey>{};
 
-  void _setEditing(bool editing, SupportPlatform platform) {
-    final chosen = ref.read(appSettingProvider).dashboardWidgetsChosen;
-    setState(() {
-      _editing = editing;
-      _editedArrangement = editing && _wide && !chosen
-          ? wideDashboardWidgetsOf(platform)
-          : null;
-    });
+  void _setEditing(bool editing) {
+    setState(() => _editing = editing);
   }
 
   GlobalKey _cardKeyOf(DashboardWidget widget) =>
@@ -79,14 +68,10 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     final widgetsReleasable = ref.watch(
       settingReleasableProvider(dashboardWidgetsSetting),
     );
-    final chosen = ref.watch(
-      appSettingProvider.select((state) => state.dashboardWidgetsChosen),
-    );
     if (!editable) {
       _editing = false;
     }
     final editing = _editing;
-    final gap = cardSpacingOf(context, ref.watch(viewModeProvider));
     final appLocalizations = context.appLocalizations;
     return CommonScaffold(
       backgroundColor: DashboardColors.of(context).page,
@@ -105,7 +90,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
               data: IconButtonData(
                 glyph: AppGlyphs.edit,
                 tooltip: appLocalizations.editDashboard,
-                onPressed: () => _setEditing(true, platform),
+                onPressed: () => _setEditing(true),
               ),
             ),
           ),
@@ -114,7 +99,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
           ? IconButtonData(
               glyph: AppGlyphs.check,
               tooltip: appLocalizations.done,
-              onPressed: () => _setEditing(false, platform),
+              onPressed: () => _setEditing(false),
             )
           : null,
       iconActions: [
@@ -122,60 +107,25 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
           IconButtonData(
             glyph: AppGlyphs.edit,
             tooltip: appLocalizations.editDashboard,
-            onPressed: () => _setEditing(true, platform),
+            onPressed: () => _setEditing(true),
           ),
       ],
       // The providers learn a resize a frame late, too late for the cards.
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final room = constraints.biggest / scale;
-          final layout = DashboardDensity.of(room);
-          // Windows shares one adaptive arrangement across window sizes.
-          // Other platforms keep their existing density-specific layouts.
-          final adaptive = platform == SupportPlatform.Windows;
-          final grid = layout.isDesktop && !providerMode;
-          _wide = adaptive ? !providerMode : grid;
-          final arranged = editing
-              ? (chosen ? null : _editedArrangement)
-              : _wide && !chosen
-              ? wideDashboardWidgetsOf(platform)
-              : null;
-          if (adaptive) {
-            return DashboardDensityScope(
-              density: DashboardDensity.mobile, scale: scale,
-              child: AdaptiveDashboardScope(child: _MobileDashboard(
-                platform: platform, arranged: arranged, gap: gap,
-                editing: editing, providerMode: providerMode,
-                zapretWidgetEnabled: zapretWidgetEnabled,
-                cardKeyOf: _cardKeyOf, onDone: () => _setEditing(false, platform),
-              )),
-            );
-          }
-          if (grid && !editing) {
-            return DashboardDensityScope(
-              density: layout,
-              scale: scale,
-              child: _WideCards(
-                platform: platform,
-                arranged: arranged,
-                columns: dashboardColumnsOf(room.width),
-                gap: gap,
-              ),
-            );
-          }
+          final gap = cardSpacingOf(context, ref.watch(viewModeProvider));
+          final dashboard = _MobileDashboard(
+            platform: platform, gap: gap,
+            editing: editing, providerMode: providerMode,
+            zapretWidgetEnabled: zapretWidgetEnabled,
+            cardKeyOf: _cardKeyOf, onDone: () => _setEditing(false),
+          );
           return DashboardDensityScope(
             density: DashboardDensity.mobile,
             scale: scale,
-            child: _MobileDashboard(
-              platform: platform,
-              arranged: arranged,
-              gap: gap,
-              editing: editing,
-              providerMode: providerMode,
-              zapretWidgetEnabled: zapretWidgetEnabled,
-              cardKeyOf: _cardKeyOf,
-              onDone: () => _setEditing(false, platform),
-            ),
+            child: platform == SupportPlatform.Windows
+                ? AdaptiveDashboardScope(child: dashboard)
+                : dashboard,
           );
         },
       ),
@@ -183,42 +133,9 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
   }
 }
 
-class _WideCards extends ConsumerWidget {
-  const _WideCards({
-    required this.platform,
-    required this.arranged,
-    required this.columns,
-    required this.gap,
-  });
-
-  final SupportPlatform platform;
-  final List<DashboardWidget>? arranged;
-  final int columns;
-  final double gap;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final List<DashboardWidget> saved =
-        arranged ??
-        ref.watch(
-          dashboardStateProvider.select((state) => state.dashboardWidgets),
-        );
-    final announcement = ref.watch(announcementProvider) != null;
-    return WideDashboard(
-      cards: withFixedCards([
-        for (final widget in saved)
-          if (widget.platforms.contains(platform)) widget,
-      ], announcement: announcement, platform: platform),
-      columns: columns,
-      gap: gap,
-    );
-  }
-}
-
 class _MobileDashboard extends ConsumerWidget {
   const _MobileDashboard({
     required this.platform,
-    required this.arranged,
     required this.gap,
     required this.editing,
     required this.providerMode,
@@ -228,9 +145,6 @@ class _MobileDashboard extends ConsumerWidget {
   });
 
   final SupportPlatform platform;
-
-  /// The wide arrangement a wide window edits until someone picks the cards.
-  final List<DashboardWidget>? arranged;
   final double gap;
   final bool editing;
   final bool providerMode;
@@ -240,16 +154,13 @@ class _MobileDashboard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final List<DashboardWidget> saved =
-        arranged ??
-        ref.watch(
-          dashboardStateProvider.select((state) => state.dashboardWidgets),
-        );
+    final List<DashboardWidget> saved = ref.watch(
+      dashboardStateProvider.select((state) => state.dashboardWidgets),
+    );
     final announcement = ref.watch(announcementProvider) != null;
     final top = MediaQuery.paddingOf(context).top + 4;
-    final footed = !editing && (providerMode || platform == SupportPlatform.Windows);
     // The start button takes the bottom inset when it holds the foot.
-    final bottom = footed ? 12.0 : 16 + context.bottomInset;
+    final bottom = 12.0;
     final pullable =
         !editing &&
         platform == SupportPlatform.Android &&
@@ -273,11 +184,9 @@ class _MobileDashboard extends ConsumerWidget {
                   if (widget.platforms.contains(platform)) widget,
               ],
               announcement: announcement,
-              providerMode: providerMode,
-              platform: platform,
             );
             final widgets = platform == SupportPlatform.Windows
-                ? windowsDashboardCards(fixed, providerMode: providerMode)
+                ? windowsDashboardCards(fixed)
                 : fixed;
             if (editing) {
               return DashboardEditor(
@@ -293,8 +202,7 @@ class _MobileDashboard extends ConsumerWidget {
               return SliverPadding(
                 padding: EdgeInsets.fromLTRB(16, top, 16, bottom),
                 sliver: SliverToBoxAdapter(child: _AdaptiveCards(
-                  widgets: widgets, gap: gap, providerMode: providerMode,
-                  cardKeyOf: cardKeyOf,
+                  widgets: widgets, gap: gap, cardKeyOf: cardKeyOf,
                 )),
               );
             }
@@ -306,11 +214,10 @@ class _MobileDashboard extends ConsumerWidget {
                 child: Column(
                   spacing: gap,
                   children: [
-                    if (providerMode)
-                      const Padding(
-                        padding: EdgeInsets.only(bottom: 4),
-                        child: ProviderHeader(),
-                      ),
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 4),
+                      child: ProviderHeader(),
+                    ),
                     for (final widget in widgets)
                       RepaintBoundary(
                         key: cardKeyOf(widget),
@@ -343,9 +250,6 @@ class _MobileDashboard extends ConsumerWidget {
             child: scroll,
           )
         : scroll;
-    if (!footed) {
-      return content;
-    }
     final side = dashboardMobileSideOf(MediaQuery.sizeOf(context).width);
     return Column(
       children: [
@@ -369,10 +273,9 @@ class _MobileDashboard extends ConsumerWidget {
 /// once per changed model, not by a second layout of every live card.
 class _AdaptiveCards extends ConsumerWidget {
   const _AdaptiveCards({required this.widgets, required this.gap,
-    required this.providerMode, required this.cardKeyOf});
+    required this.cardKeyOf});
   final List<DashboardWidget> widgets;
   final double gap;
-  final bool providerMode;
   final GlobalKey Function(DashboardWidget) cardKeyOf;
 
   @override
@@ -384,7 +287,7 @@ class _AdaptiveCards extends ConsumerWidget {
       labels.add(ref.watch(currentProfileProvider.select((p) => p?.realLabel)) ?? '');
     }
     if (widgets.contains(DashboardWidget.proxyGroups) ||
-        (providerMode && widgets.contains(DashboardWidget.currentOutbound))) {
+        widgets.contains(DashboardWidget.currentOutbound)) {
       for (final group in ref.watch(currentGroupsStateProvider).value) {
         labels.add(group.name);
         final effective = ref.watch(
@@ -403,7 +306,7 @@ class _AdaptiveCards extends ConsumerWidget {
     double preferred = 300 * scale;
     for (final widget in cards) {
       final base = switch (widget) {
-        DashboardWidget.currentOutbound => providerMode ? 340.0 : 420.0,
+        DashboardWidget.currentOutbound => 340.0,
         DashboardWidget.zapret => 400.0,
         DashboardWidget.networkSpeed => 420.0,
         DashboardWidget.profiles => 340.0,
@@ -432,7 +335,7 @@ class _AdaptiveCards extends ConsumerWidget {
       return Center(child: SizedBox(width: total, child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (providerMode) const Padding(
+          const Padding(
             padding: EdgeInsets.only(bottom: 12), child: ProviderHeader()),
           AdaptiveDashboardColumns(
             width: size.width,

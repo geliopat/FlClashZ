@@ -795,18 +795,25 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testDashboardWidgets('without providermode the dashboard keeps its status card', (
+  testDashboardWidgets('the dashboard dresses as the provider without a providermode header', (
     tester,
   ) async {
     setUp_(profiles: [_profile()], groups: logoGroups());
     await pump(tester, child: const DashboardView());
     await tester.pump();
 
-    expect(find.byType(CurrentOutboundCard), findsOneWidget);
-    expect(find.byType(ServerLocationCard), findsNothing);
-    expect(find.byType(ProviderHeader), findsNothing);
-    expect(find.byType(ProviderConnectButton),
-        Platform.isWindows ? findsOneWidget : findsNothing);
+    expect(find.byType(ProviderHeader), findsOneWidget);
+    expect(find.text(appName), findsOneWidget);
+    expect(
+      find.byType(system.isWindows
+          ? CompactServerGroupsCard
+          : ServerLocationCard),
+      findsOneWidget,
+    );
+    expect(find.byType(CurrentOutboundCard), findsNothing);
+    expect(find.byType(ProviderConnectButton), findsOneWidget);
+    expect(find.byTooltip('Edit dashboard'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
 

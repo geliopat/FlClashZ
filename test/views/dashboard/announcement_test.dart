@@ -96,7 +96,7 @@ void main() {
     expect(find.textContaining('Servers moved'), findsOneWidget);
     expect(
       tester.getTopLeft(find.byType(AnnouncementCard)).dy,
-      lessThan(tester.getTopLeft(find.byType(CurrentOutboundCard)).dy),
+      lessThan(tester.getTopLeft(find.byType(ServerLocationCard)).dy),
     );
 
     await teardown(tester);
@@ -161,8 +161,9 @@ void main() {
     await teardown(tester);
   });
 
-  testWidgets('cannot be removed while editing, nor can the status card, '
-      'yet both drag to a new place', (tester) async {
+  testWidgets('announcement cannot be removed, the other cards drag to a new place', (
+    tester,
+  ) async {
     setUpProfiles([_profile(announce: _text)]);
     seed(const [DashboardWidget.currentOutbound, DashboardWidget.networkSpeed]);
     await pumpDashboard(tester);
@@ -170,13 +171,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.byTooltip('Remove Announcement'), findsNothing);
-    expect(find.byTooltip('Remove Status'), findsNothing);
+    expect(find.byTooltip('Remove Status'), findsOneWidget);
     expect(find.byTooltip('Remove Network speed'), findsOneWidget);
     expect(find.text('Announcement'), findsOneWidget);
 
     double topOf(Finder finder) => tester.getTopLeft(finder).dy;
     final announcement = find.byType(AnnouncementCard);
-    final status = find.byType(CurrentOutboundCard);
+    final status = find.byType(ServerLocationCard);
     expect(topOf(announcement), lessThan(topOf(status)));
     final rise = topOf(status) - topOf(announcement) + 10;
     final gesture = await tester.startGesture(tester.getCenter(status));
@@ -220,14 +221,14 @@ void main() {
     final card = tester.getRect(find.byType(AnnouncementCard));
     final last = tester.getRect(find.textContaining(lines.last));
     expect(last.bottom, lessThanOrEqualTo(card.bottom));
-    final next = tester.getRect(find.byType(CurrentOutboundCard));
+    final next = tester.getRect(find.byType(ServerLocationCard));
     expect(next.top, greaterThan(card.bottom));
     expect(tester.takeException(), isNull);
 
     await teardown(tester);
   });
 
-  testWidgets('a tall one never overflows a four column window', (
+  testWidgets('a tall one never overflows its card', (
     tester,
   ) async {
     final text = [for (var line = 1; line <= 14; line++) 'Line $line'];
