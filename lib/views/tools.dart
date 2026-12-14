@@ -111,7 +111,23 @@ class _ToolViewState extends ConsumerState<ToolsView> {
               (state) => state.externalController,
             ),
           );
-          if (state.navigationItems.isEmpty) {
+          // The sidebar footer that carries connections and traffic
+          // statistics only renders inside an expanded desktop sidebar. Where
+          // it cannot show — the laptop range, whose sidebar stays icons-only,
+          // or a desktop window with the sidebar collapsed — the settings
+          // more-section takes over the footer's menu instead, so those pages
+          // keep an entry at every width the footer hides. The connections
+          // row follows the page's own mode list, so simple mode keeps
+          // hiding it exactly as it hides the page everywhere else.
+          final viewMode = ref.watch(viewModeProvider);
+          final sidebarExpanded = ref.watch(
+            appSettingProvider.select((state) => state.sidebarExpanded),
+          );
+          final footerHidden =
+              Platform.isWindows &&
+              (viewMode == ViewMode.laptop ||
+                  (viewMode == ViewMode.desktop && !sidebarExpanded));
+          if (state.navigationItems.isEmpty && !footerHidden) {
             return Container();
           }
           return generateSection(
@@ -122,11 +138,16 @@ class _ToolViewState extends ConsumerState<ToolsView> {
                   const _DashboardItem(),
                 // The compact window has no sidebar footer to carry traffic
                 // statistics, so the settings more-section does: the row
-                // follows the resources block it monitors beside, and the
-                // section only exists where the more pages do — on Windows
-                // that is the mobile view, so the wide window is untouched.
+                // follows the resources block it monitors beside.
                 if (item.label == PageLabel.resources)
                   const _TrafficStatisticsItem(),
+              ],
+              if (footerHidden) ...[
+                for (final item in ref.watch(navigationItemsStateProvider).value)
+                  if (item.label == PageLabel.connections &&
+                      item.modes.isNotEmpty)
+                    _buildNavigationMenuItem(item),
+                const _TrafficStatisticsItem(),
               ],
             ],
           );

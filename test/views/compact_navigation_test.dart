@@ -58,9 +58,20 @@ void main() {
     expect(journal.modes, isNot(contains(NavigationItemMode.mobile)));
   });
 
+  test('simple mode keeps hiding the connections page', () {
+    if (!Platform.isWindows) return;
+    final connections = navigation
+        .getItems(simple: true)
+        .singleWhere((item) => item.label == PageLabel.connections);
+    // The footer-menu rows in the settings follow the page's own mode list,
+    // so simple mode keeps the page hidden everywhere at once.
+    expect(connections.modes, isEmpty);
+  });
+
   Future<ProviderContainer> pumpTools(
     WidgetTester tester, {
     required Size viewSize,
+    bool sidebarExpanded = true,
   }) async {
     tester.view.physicalSize = viewSize;
     tester.view.devicePixelRatio = 1;
@@ -72,6 +83,9 @@ void main() {
         profilesProvider.overrideWith(TestProfiles.new),
         navigationItemsStateProvider.overrideWithValue(
           NavigationItemsState(value: navigation.getItems()),
+        ),
+        appSettingProvider.overrideWithBuild(
+          (_, _) => AppSettingProps(sidebarExpanded: sidebarExpanded),
         ),
       ],
     );
@@ -111,18 +125,60 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the laptop-range settings carry the footer menu the icons-only sidebar hides', (
+    tester,
+  ) async {
+    if (!Platform.isWindows) return;
+    await pumpTools(tester, viewSize: const Size(700, 800));
+
+    // The sidebar footer only renders inside an expanded desktop sidebar, and
+    // the laptop sidebar stays icons-only, so connections and traffic
+    // statistics — the two pages the footer carries that settings lack — get
+    // their rows in the more-section instead.
+    expect(find.text(currentAppLocalizations.connections), findsOneWidget);
+    expect(find.byGlyph(AppGlyphs.network), findsOneWidget);
+    expect(
+      find.text(currentAppLocalizations.forkTrafficStatistics),
+      findsOneWidget,
+    );
+    expect(find.byGlyph(AppGlyphs.speed), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a collapsed desktop sidebar hands the footer menu to the settings too', (
+    tester,
+  ) async {
+    if (!Platform.isWindows) return;
+    await pumpTools(
+      tester,
+      viewSize: const Size(1400, 1000),
+      sidebarExpanded: false,
+    );
+
+    // Collapsing the desktop sidebar hides the footer the same way the laptop
+    // range does, so the settings more-section keeps the entries alive.
+    expect(find.text(currentAppLocalizations.connections), findsOneWidget);
+    expect(
+      find.text(currentAppLocalizations.forkTrafficStatistics),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the wide window keeps traffic and the journal in their wide entries', (
     tester,
   ) async {
     if (!Platform.isWindows) return;
     await pumpTools(tester, viewSize: const Size(1400, 1000));
 
-    // The wide window's more-section stays empty: the footer keeps the only
-    // traffic entry and the sidebar keeps the journal row, exactly as before.
+    // The wide window's more-section stays empty: the expanded sidebar footer
+    // keeps the only traffic and connections entries, and the sidebar keeps
+    // the journal row, exactly as before.
     expect(
       find.text(currentAppLocalizations.forkTrafficStatistics),
       findsNothing,
     );
+    expect(find.text(currentAppLocalizations.connections), findsNothing);
     expect(
       find.text(currentAppLocalizations.forkServiceJournal),
       findsNothing,
