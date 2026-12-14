@@ -43,6 +43,21 @@ void main() {
     expect(zapret.modes, contains(NavigationItemMode.mobile));
   });
 
+  test('the compact settings reach the service journal beside the core journal', () {
+    if (!Platform.isWindows) return;
+    final journal = navigation.getItems().singleWhere(
+      (item) => item.label == PageLabel.serviceJournal,
+    );
+    expect(journal.glyph, AppGlyphs.clipboardList);
+    // The wide window keeps its sidebar row ...
+    expect(journal.modes, contains(NavigationItemMode.desktop));
+    // ... and the compact window carries the journal in its settings
+    // more-section, after the core journal it groups with.
+    expect(journal.modes, contains(NavigationItemMode.moreFull));
+    // The dock keeps its five destinations; the journal lives in settings.
+    expect(journal.modes, isNot(contains(NavigationItemMode.mobile)));
+  });
+
   Future<ProviderContainer> pumpTools(
     WidgetTester tester, {
     required Size viewSize,
@@ -74,32 +89,42 @@ void main() {
     return container;
   }
 
-  testWidgets('the compact settings carry traffic statistics beside resources', (
+  testWidgets('the compact settings carry the traffic statistics and the service journal', (
     tester,
   ) async {
     if (!Platform.isWindows) return;
     await pumpTools(tester, viewSize: const Size(500, 800));
 
     // The sidebar footer that carries traffic statistics only exists in the
-    // wide window, so the settings more-section offers the page instead.
+    // wide window, so the settings more-section offers the page instead; the
+    // service journal joins it after the resources block.
     expect(
       find.text(currentAppLocalizations.forkTrafficStatistics),
       findsOneWidget,
     );
     expect(find.byGlyph(AppGlyphs.speed), findsOneWidget);
+    expect(
+      find.text(currentAppLocalizations.forkServiceJournal),
+      findsOneWidget,
+    );
+    expect(find.byGlyph(AppGlyphs.clipboardList), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the wide window keeps traffic statistics in its sidebar footer', (
+  testWidgets('the wide window keeps traffic and the journal in their wide entries', (
     tester,
   ) async {
     if (!Platform.isWindows) return;
     await pumpTools(tester, viewSize: const Size(1400, 1000));
 
-    // The wide window's more-section stays empty and the footer keeps the
-    // only traffic entry, exactly as before.
+    // The wide window's more-section stays empty: the footer keeps the only
+    // traffic entry and the sidebar keeps the journal row, exactly as before.
     expect(
       find.text(currentAppLocalizations.forkTrafficStatistics),
+      findsNothing,
+    );
+    expect(
+      find.text(currentAppLocalizations.forkServiceJournal),
       findsNothing,
     );
     expect(tester.takeException(), isNull);

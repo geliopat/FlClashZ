@@ -97,7 +97,10 @@ class Navigation implements NavigationPort {
           label: PageLabel.serviceJournal,
           builder: (_) => const ZapretLogsView(
             key: GlobalObjectKey(PageLabel.serviceJournal), journalOnly: true),
-          modes: [NavigationItemMode.desktop],
+          // The wide window keeps its sidebar row; the compact window's
+          // settings more-section carries the journal too, after the core
+          // journal it groups with. The dock stays at its five destinations.
+          modes: [NavigationItemMode.desktop, NavigationItemMode.moreFull],
         ),
       NavigationItem(
         glyph: AppGlyphs.settings,
