@@ -221,17 +221,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the simple laptop settings keep the footer menu out of it too', (
+  testWidgets('the simple laptop settings carry the traffic row the footer hands over', (
     tester,
   ) async {
     if (!Platform.isWindows) return;
     await pumpTools(tester, viewSize: const Size(700, 800), simple: true);
 
     // The laptop range takes the footer's menu over into the more-section;
-    // simple mode keeps the engineering pages out of even that hand-over.
+    // the traffic page stays open to the simple client, so its row hands
+    // over the same way, while the connections item keeps empty under
+    // simple mode.
     expect(
       find.text(currentAppLocalizations.forkTrafficStatistics),
-      findsNothing,
+      findsOneWidget,
     );
     expect(find.text(currentAppLocalizations.connections), findsNothing);
     expect(tester.takeException(), isNull);
