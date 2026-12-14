@@ -193,6 +193,12 @@ class _Sidebar extends ConsumerWidget {
     final sidebarExpanded = ref.watch(
       appSettingProvider.select((state) => state.sidebarExpanded),
     );
+    // The simple client carries no traffic statistics page: the footer's
+    // traffic block stays as the live figures it is, and its tap into the
+    // engineering page goes inert — the same way the connections and
+    // resources blocks lose their taps when simple mode empties their
+    // navigation items.
+    final simple = ref.watch(simpleModeProvider);
     final version = ref.watch(versionProvider);
     final connectionsIndex = items.indexWhere((item) => item.label == PageLabel.connections);
     final resourcesIndex = items.indexWhere((item) => item.label == PageLabel.resources);
@@ -206,7 +212,7 @@ class _Sidebar extends ConsumerWidget {
           ),
       ],
       footer: system.isWindows ? SidebarStatistics(
-        onTraffic: onTraffic,
+        onTraffic: simple ? null : onTraffic,
         trafficSelected: trafficSelected,
         onConnections: connectionsIndex < 0 ? null : () => onSelected(connectionsIndex),
         onResources: resourcesIndex < 0 ? null : () => onSelected(resourcesIndex),

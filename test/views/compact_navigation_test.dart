@@ -82,6 +82,7 @@ void main() {
     WidgetTester tester, {
     required Size viewSize,
     bool sidebarExpanded = true,
+    bool simple = false,
   }) async {
     tester.view.physicalSize = viewSize;
     tester.view.devicePixelRatio = 1;
@@ -91,8 +92,11 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         profilesProvider.overrideWith(TestProfiles.new),
+        // The mode the item list is built for, pinned here so the
+        // more-section tests walk one coherent client shape.
+        simpleModeProvider.overrideWithValue(simple),
         navigationItemsStateProvider.overrideWithValue(
-          NavigationItemsState(value: navigation.getItems()),
+          NavigationItemsState(value: navigation.getItems(simple: simple)),
         ),
         appSettingProvider.overrideWithBuild(
           (_, _) => AppSettingProps(sidebarExpanded: sidebarExpanded),
@@ -193,6 +197,43 @@ void main() {
       find.text(currentAppLocalizations.forkServiceJournal),
       findsNothing,
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the simple compact settings carry no engineering rows', (
+    tester,
+  ) async {
+    if (!Platform.isWindows) return;
+    await pumpTools(tester, viewSize: const Size(500, 800), simple: true);
+
+    // Simple mode empties the journal, the connections and the resources
+    // items, so the more-section has no engineering entries to carry, and
+    // the traffic row that hung beside the resources block goes with it.
+    expect(
+      find.text(currentAppLocalizations.forkTrafficStatistics),
+      findsNothing,
+    );
+    expect(
+      find.text(currentAppLocalizations.forkServiceJournal),
+      findsNothing,
+    );
+    expect(find.text(currentAppLocalizations.connections), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the simple laptop settings keep the footer menu out of it too', (
+    tester,
+  ) async {
+    if (!Platform.isWindows) return;
+    await pumpTools(tester, viewSize: const Size(700, 800), simple: true);
+
+    // The laptop range takes the footer's menu over into the more-section;
+    // simple mode keeps the engineering pages out of even that hand-over.
+    expect(
+      find.text(currentAppLocalizations.forkTrafficStatistics),
+      findsNothing,
+    );
+    expect(find.text(currentAppLocalizations.connections), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

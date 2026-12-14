@@ -114,7 +114,9 @@ class _ToolViewState extends ConsumerState<ToolsView> {
           // more-section takes over the footer's menu instead, so those pages
           // keep an entry at every width the footer hides. The connections
           // row follows the page's own mode list, so simple mode keeps
-          // hiding it exactly as it hides the page everywhere else.
+          // hiding it exactly as it hides the page everywhere else. The
+          // traffic row leaves the simple client the same way: the page it
+          // opens is engineering detail the minimal user does not carry.
           final viewMode = ref.watch(viewModeProvider);
           final sidebarExpanded = ref.watch(
             appSettingProvider.select((state) => state.sidebarExpanded),
@@ -134,7 +136,9 @@ class _ToolViewState extends ConsumerState<ToolsView> {
                   const _DashboardItem(),
                 // The compact window has no sidebar footer to carry traffic
                 // statistics, so the settings more-section does: the row
-                // follows the resources block it monitors beside.
+                // follows the resources block it monitors beside. Under
+                // simple mode the resources block itself is gone, and the
+                // row never appears.
                 if (item.label == PageLabel.resources)
                   const _TrafficStatisticsItem(),
               ],
@@ -143,7 +147,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
                   if (item.label == PageLabel.connections &&
                       item.modes.isNotEmpty)
                     _buildNavigationMenuItem(item),
-                const _TrafficStatisticsItem(),
+                if (!simple) const _TrafficStatisticsItem(),
               ],
             ],
           );
