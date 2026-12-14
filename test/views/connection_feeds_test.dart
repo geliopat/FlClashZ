@@ -4,7 +4,8 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/core.dart';
-import 'package:fl_clash/providers/app.dart' show coreStatusProvider;
+import 'package:fl_clash/providers/app.dart'
+    show coreStatusProvider, viewSizeProvider;
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/inherited.dart';
@@ -41,6 +42,9 @@ void main() {
       ],
     );
     globalState.container = container;
+    // The layout reads the view size, not just the surface: the full window
+    // is the only mode that paints the feed tabs as a strip.
+    container.read(viewSizeProvider.notifier).value = const Size(1400, 1000);
   });
 
   tearDown(() => container.dispose());

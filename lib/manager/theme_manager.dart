@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
@@ -206,8 +207,12 @@ class AppViewScope extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isMobile = ref.watch(isMobileViewProvider);
+    // Only the full desktop window paints title tabs as a strip; the laptop
+    // range and the compact window collapse them into their menu button.
+    final fullWindow = ref.watch(viewModeProvider) == ViewMode.desktop;
     return ViewScope(
       isMobile: isMobile,
+      fullWindow: fullWindow,
       windowControls: windowControlsOverPage(
         isMacOS: system.isMacOS,
         version: ref.watch(versionProvider),

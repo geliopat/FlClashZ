@@ -12,6 +12,7 @@ void main() {
       TestApp(
         child: ViewScope(
           isMobile: true,
+          fullWindow: true,
           child: Scaffold(
             body: TitleBadge(
               badge: const Text('badge'),

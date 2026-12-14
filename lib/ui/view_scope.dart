@@ -1,16 +1,23 @@
 import 'package:flutter/widgets.dart';
 
-enum ViewScopeAspect { isMobile, windowControls }
+enum ViewScopeAspect { isMobile, fullWindow, windowControls }
 
 class ViewScope extends InheritedModel<ViewScopeAspect> {
   const ViewScope({
     super.key,
     required this.isMobile,
+    required this.fullWindow,
     this.windowControls = Size.zero,
     required super.child,
   });
 
   final bool isMobile;
+
+  /// The full desktop window — the only mode where title tabs paint as a
+  /// strip. Narrower modes collapse them into their menu button, so the
+  /// tabs can never be squeezed into collisions the narrow title slot
+  /// produces.
+  final bool fullWindow;
 
   /// Caption controls the window draws over a page's top trailing corner.
   final Size windowControls;
@@ -33,12 +40,24 @@ class ViewScope extends InheritedModel<ViewScopeAspect> {
     return scope!.isMobile;
   }
 
+  /// The full-window flag, or the legacy tab strip when no scope sits above:
+  /// widgets mounted without one — standalone tests, embedded previews —
+  /// keep the shape they had before the flag existed.
+  static bool fullWindowOf(BuildContext context) {
+    final scope = InheritedModel.inheritFrom<ViewScope>(
+      context,
+      aspect: ViewScopeAspect.fullWindow,
+    );
+    return scope?.fullWindow ?? true;
+  }
+
   static Size windowControlsOf(BuildContext context) =>
       _of(context, ViewScopeAspect.windowControls).windowControls;
 
   @override
   bool updateShouldNotify(ViewScope oldWidget) =>
       isMobile != oldWidget.isMobile ||
+      fullWindow != oldWidget.fullWindow ||
       windowControls != oldWidget.windowControls;
 
   @override
@@ -48,6 +67,7 @@ class ViewScope extends InheritedModel<ViewScopeAspect> {
   ) => dependencies.any(
     (aspect) => switch (aspect) {
       ViewScopeAspect.isMobile => isMobile != oldWidget.isMobile,
+      ViewScopeAspect.fullWindow => fullWindow != oldWidget.fullWindow,
       ViewScopeAspect.windowControls =>
         windowControls != oldWidget.windowControls,
     },

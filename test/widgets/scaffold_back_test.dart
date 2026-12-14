@@ -29,6 +29,7 @@ void main() {
         includeNavigatorKey: false,
         child: ViewScope(
           isMobile: true,
+          fullWindow: true,
           child: CommonScaffold(
             title: 'Page title',
             backAction: nested ? () {} : null,

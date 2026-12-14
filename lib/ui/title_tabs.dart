@@ -6,11 +6,16 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/popup.dart';
 import 'package:fl_clash/ui/scaffold.dart';
 import 'package:fl_clash/ui/typography.dart';
+import 'package:fl_clash/ui/view_scope.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A compact page switcher in the title slot. Use the application's own
 /// buttons and theme, not Flutter Material's unrelated TabBar scopes.
+///
+/// Only the full desktop window paints the tabs as a strip; narrower modes
+/// collapse them into the menu button alone, so the title slot can never
+/// squeeze the labels into collisions the way a narrow strip did.
 class PageTitleTabs extends StatefulWidget {
   const PageTitleTabs({
     super.key,
@@ -146,6 +151,20 @@ class _PageTitleTabsState extends State<PageTitleTabs> {
     final colors = context.colorScheme;
     final glow = HoverGlowTheme.of(context);
     final reclaim = AppBarTitleInsetScope.maybeOf(context)?.inset ?? 0.0;
+    // Outside the full window the tabs never paint as a strip: the menu
+    // button is the whole control, sitting at the leading edge where the
+    // first tab would start. The selected tab stays reachable there, the
+    // menu marks it with its check, and no label can be squeezed into the
+    // collisions a narrow title slot produced.
+    if (!ViewScope.fullWindowOf(context)) {
+      return SizedBox(
+        height: 40,
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: _overflowMenu(context),
+        ),
+      );
+    }
     return SizedBox(
       height: 40,
       child: Stack(

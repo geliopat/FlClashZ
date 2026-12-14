@@ -36,6 +36,9 @@ void main() {
     container = ProviderContainer();
     addTearDown(container.dispose);
     globalState.container = container;
+    // The view size the layout reads, not just the surface: the full window
+    // is the only mode that paints the level tabs as a strip.
+    container.read(viewSizeProvider.notifier).value = const Size(1400, 1000);
     final notifier = container.read(logsProvider.notifier);
     if (initialLogs != null) {
       // Synthetic UI snapshot; do not write fixtures to the disk journal.
@@ -255,6 +258,9 @@ void main() {
     container = ProviderContainer();
     addTearDown(container.dispose);
     globalState.container = container;
+    // The layout reads the view size, not just the surface: the full window
+    // is the only mode that paints the level tabs as a strip.
+    container.read(viewSizeProvider.notifier).value = const Size(1400, 1000);
     container.read(logsProvider.notifier).value = FixedList<Log>(
       3,
       list: [

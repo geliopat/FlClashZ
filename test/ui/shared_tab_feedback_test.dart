@@ -6,6 +6,7 @@ import 'package:fl_clash/ui/popup.dart';
 import 'package:fl_clash/ui/scaffold.dart';
 import 'package:fl_clash/ui/segmented_control.dart';
 import 'package:fl_clash/ui/title_tabs.dart';
+import 'package:fl_clash/ui/view_scope.dart';
 import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart' show Row, Scrollable, ScrollableState;
@@ -167,6 +168,61 @@ void main() {
     expect(selected.value, 4);
     expect(selectedLabel.left, greaterThanOrEqualTo(viewport.left - 1));
     expect(selectedLabel.right, lessThanOrEqualTo(viewport.right + 1));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('outside the full window the title tabs collapse into the menu button alone', (
+    tester,
+  ) async {
+    var selected = 2;
+    Widget scene({required bool fullWindow}) => MaterialApp(
+      theme: ThemeData(extensions: [HoverGlowTheme(0)]),
+      home: Scaffold(
+        body: ViewScope(
+          isMobile: !fullWindow,
+          fullWindow: fullWindow,
+          child: Center(
+            child: SizedBox(
+              width: 600,
+              child: StatefulBuilder(
+                builder: (context, setState) => PageTitleTabs(
+                  labels: const ['One', 'Two', 'Three'],
+                  selectedIndex: selected,
+                  onSelected: (value) => setState(() => selected = value),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    // Narrow mode never paints the strip: the labels are gone and the menu
+    // button is the whole control, so nothing can be squeezed into the
+    // title slot the way a narrow strip was.
+    await tester.pumpWidget(scene(fullWindow: false));
+    await tester.pumpAndSettle();
+    expect(find.text('One'), findsNothing);
+    expect(find.text('Two'), findsNothing);
+    expect(find.text('Three'), findsNothing);
+    final more = find.byTooltip('More tabs');
+    expect(more, findsOneWidget);
+
+    // The menu still carries every tab and marks the selected one.
+    await tester.tap(more);
+    await tester.pumpAndSettle();
+    final menu = tester.widget<CommonPopupMenu>(find.byType(CommonPopupMenu));
+    expect(menu.items.map((item) => item.checked), <bool?>[false, false, true]);
+    await tester.tap(find.text('Two'));
+    await tester.pumpAndSettle();
+    expect(selected, 1);
+
+    // The full window keeps the strip exactly as it was.
+    await tester.pumpWidget(scene(fullWindow: true));
+    await tester.pumpAndSettle();
+    expect(find.text('One'), findsOneWidget);
+    expect(find.text('Two'), findsOneWidget);
+    expect(find.byTooltip('More tabs'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
