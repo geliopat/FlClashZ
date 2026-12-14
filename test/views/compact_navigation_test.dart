@@ -68,6 +68,16 @@ void main() {
     expect(connections.modes, isEmpty);
   });
 
+  test('simple mode hides the service journal everywhere', () {
+    if (!Platform.isWindows) return;
+    final journal = navigation
+        .getItems(simple: true)
+        .singleWhere((item) => item.label == PageLabel.serviceJournal);
+    // The journal leaves both its entries at once: the sidebar row and the
+    // settings more-section row both follow the item's own mode list.
+    expect(journal.modes, isEmpty);
+  });
+
   Future<ProviderContainer> pumpTools(
     WidgetTester tester, {
     required Size viewSize,

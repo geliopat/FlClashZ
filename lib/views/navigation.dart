@@ -100,7 +100,11 @@ class Navigation implements NavigationPort {
           // The wide window keeps its sidebar row; the compact window's
           // settings more-section carries the journal too, after the core
           // journal it groups with. The dock stays at its five destinations.
-          modes: [NavigationItemMode.desktop, NavigationItemMode.moreFull],
+          // The simple client drops the journal everywhere: the service log
+          // is engineering noise the minimal user never opens.
+          modes: simple
+              ? []
+              : [NavigationItemMode.desktop, NavigationItemMode.moreFull],
         ),
       NavigationItem(
         glyph: AppGlyphs.settings,

@@ -102,9 +102,13 @@ void main() {
       if (Platform.isWindows) ...[
         PageLabel.resources,
         PageLabel.zapret,
-        PageLabel.serviceJournal,
       ],
     });
+    // The service journal leaves the simple navigation altogether: the
+    // engineering log stays out of the minimal client's way.
+    if (Platform.isWindows) {
+      expect(labels, isNot(contains(PageLabel.serviceJournal)));
+    }
   });
 
   testWidgets('the simple mode leaves only the basic settings', (tester) async {
