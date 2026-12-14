@@ -466,8 +466,15 @@ abstract class WindowProps with _$WindowProps {
 
 /// Four dashboard columns at full density beside the expanded sidebar, with
 /// room for the Windows and Linux title bar.
-/// Below maxMobileWidth, so a fresh install opens in the phone layout.
-const defaultWindowSize = Size(450, 900);
+/// The compact window's toolbars and journal tabs stay legible down to
+/// [compactWindowMinimumSize], so the fresh-install default starts there:
+/// still below maxMobileWidth, a fresh install opens in the phone layout.
+const defaultWindowSize = Size(480, 900);
+
+/// The window never shrinks below this while the work area allows; on a
+/// smaller work area the minimum yields to what the screen leaves, as the
+/// resize guard has always done.
+const compactWindowMinimumSize = Size(480, 900);
 
 extension WindowPropsExt on WindowProps {
   Size? get savedSize {

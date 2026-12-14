@@ -187,13 +187,37 @@ void main() {
         final minimum = methodCalls.lastWhere(
           (call) => call.method == 'setMinimumSize',
         );
-        expect(minimum.arguments, {'width': 380.0, 'height': 364 * 0.9});
+        expect(minimum.arguments, {'width': 480.0, 'height': 364 * 0.9});
         expect(bounds().first, {
           'width': defaultWindowSize.width,
           'height': 364 * 0.9,
         });
       },
     );
+
+    test('a saved window below the minimum opens at the minimum', () async {
+      await Window().placeWindow(const WindowProps(width: 380, height: 790));
+
+      final minimum = methodCalls.lastWhere(
+        (call) => call.method == 'setMinimumSize',
+      );
+      // The work area is 728 tall, so the 900 height yields to the screen
+      // while the 480 width holds: the compact layout starts legible.
+      expect(minimum.arguments, {'width': 480.0, 'height': 728.0});
+      expect(bounds().first, {'width': 480.0, 'height': 728.0});
+    });
+
+    test('a saved window below the minimum opens at it on a tall screen', () async {
+      screen = _screen(1920, 1080);
+
+      await Window().placeWindow(const WindowProps(width: 380, height: 790));
+
+      final minimum = methodCalls.lastWhere(
+        (call) => call.method == 'setMinimumSize',
+      );
+      expect(minimum.arguments, {'width': 480.0, 'height': 900.0});
+      expect(bounds().first, {'width': 480.0, 'height': 900.0});
+    });
   });
 
   group('restoredWindowPosition', () {

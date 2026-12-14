@@ -103,10 +103,20 @@ class Window implements WindowPort {
       await desktopWindow.setPosition(restored);
       return;
     }
+    // A window saved below the compact minimum — from before the minimum
+    // existed — opens at the minimum when the work area allows it, so the
+    // compact layout never starts under the size its toolbars were sized
+    // for; on a smaller work area the saved size yields as it always did.
     final size = switch (props.savedSize) {
       final saved? => Size(
-        math.min(saved.width, workArea.width),
-        math.min(saved.height, workArea.height),
+        math.max(
+          math.min(saved.width, workArea.width),
+          math.min(compactWindowMinimumSize.width, workArea.width),
+        ),
+        math.max(
+          math.min(saved.height, workArea.height),
+          math.min(compactWindowMinimumSize.height, workArea.height),
+        ),
       ),
       null => fittedWindowSize(workArea.size),
     };
@@ -120,7 +130,10 @@ class Window implements WindowPort {
   /// than that the minimum gives way to the size the window was fitted to.
   Future<void> _resize(Size size) async {
     await desktopWindow.setMinimumSize(
-      Size(math.min(380, size.width), math.min(400, size.height)),
+      Size(
+        math.min(compactWindowMinimumSize.width, size.width),
+        math.min(compactWindowMinimumSize.height, size.height),
+      ),
     );
     await desktopWindow.setSize(size);
   }
