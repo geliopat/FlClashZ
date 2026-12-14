@@ -82,9 +82,15 @@ class Navigation implements NavigationPort {
         glyph: AppGlyphs.fileText,
         label: PageLabel.logs,
         builder: (_) => const LogsView(key: GlobalObjectKey(PageLabel.logs)),
-        modes: openLogs
-            ? [NavigationItemMode.desktop, NavigationItemMode.more]
-            : [],
+        // The simple client drops the core journal even with the openLogs
+        // setting on: the engineering log stays out of the minimal user's
+        // way, and the setting's row in the general settings keeps the
+        // panel's own management of it untouched.
+        modes: simple
+            ? []
+            : openLogs
+                  ? [NavigationItemMode.desktop, NavigationItemMode.more]
+                  : [],
       ),
       if (Platform.isWindows)
         NavigationItem(

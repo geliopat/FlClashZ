@@ -97,20 +97,21 @@ void main() {
       PageLabel.dashboard,
       PageLabel.proxies,
       PageLabel.profiles,
-      PageLabel.logs,
       PageLabel.tools,
       if (Platform.isWindows) ...[
         PageLabel.zapret,
       ],
     });
     // The engineering views leave the simple navigation altogether: the
-    // service journal and the resources/diagnostics page both drop out,
-    // and the sidebar footer's resources button goes with the empty mode
-    // list because its index points into this very list.
+    // service journal, the resources/diagnostics page and the core journal
+    // — which the openLogs setting cannot bring back — all drop out, and
+    // the sidebar footer's resources button goes with the empty mode list
+    // because its index points into this very list.
     if (Platform.isWindows) {
       expect(labels, isNot(contains(PageLabel.serviceJournal)));
       expect(labels, isNot(contains(PageLabel.resources)));
     }
+    expect(labels, isNot(contains(PageLabel.logs)));
   });
 
   testWidgets('the simple mode leaves only the basic settings', (tester) async {
