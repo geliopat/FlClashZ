@@ -1,8 +1,6 @@
 (() => {
   'use strict';
 
-  const PLATFORMS = ['android', 'windows', 'macos', 'linux'];
-  const PLATFORM_NAMES = { android: 'Android', windows: 'Windows', macos: 'macOS', linux: 'Linux' };
   const PAGE = 15;
   const { REPO, FIRST_PAGE, parseChangelog, translate, formatDate, changelogMeta, timelineHtml } =
     globalThis.FlClashSite;
@@ -20,10 +18,6 @@
 
   const state = {
     lang: root.lang.startsWith('zh') ? 'zh' : 'en',
-    platform: 'android',
-    arch: 'x64',
-    detected: { platform: null, arch: 'x64', ios: false },
-    platformChosen: false,
     release: null,
     releaseFailed: false,
     versions: [],
@@ -63,10 +57,6 @@
 
   const ICON_DOWN =
     '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3.5v11m0 0-4.5-4.5m4.5 4.5 4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const ICON_COPY =
-    '<svg class="ico-copy" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="6.75" y="6.75" width="9.5" height="9.5" rx="2.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13.25 4.75v-.5a1.5 1.5 0 0 0-1.5-1.5h-6.5a2.5 2.5 0 0 0-2.5 2.5v6.5a1.5 1.5 0 0 0 1.5 1.5h.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
-  const ICON_CHECK =
-    '<svg class="ico-check" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   const LANE_IN = [
     { opacity: 0, transform: 'translate(-16px, 9px)' },
@@ -96,45 +86,21 @@
     return `${(bytes / 1048576).toFixed(1)} MB`;
   }
 
-  function goArch(arch) {
-    return arch === 'arm64' ? 'arm64' : 'amd64';
+  // The releases carry the two Windows x64 builds and nothing else.
+  function builds() {
+    return [
+      { id: 'windows-amd64-setup.exe', kind: 'EXE', titleKey: 'winSetup', note: 'noteWinSetup', rec: true },
+      { id: 'windows-amd64.zip', kind: 'ZIP', titleKey: 'winPortable', note: 'noteWinPortable' },
+    ];
   }
 
-  function buildsFor(platform, arch) {
-    switch (platform) {
-      case 'android':
-        return [
-          { id: 'android-arm64-v8a.apk', kind: 'APK', title: 'arm64-v8a', note: 'noteAndroidArm64', rec: true },
-          { id: 'android-armeabi-v7a.apk', kind: 'APK', title: 'armeabi-v7a', note: 'noteAndroidArm32' },
-          { id: 'android-x86_64.apk', kind: 'APK', title: 'x86_64', note: 'noteAndroidX64' },
-        ];
-      case 'windows':
-        return [
-          { id: `windows-${goArch(arch)}-setup.exe`, kind: 'EXE', titleKey: 'winSetup', note: 'noteWinSetup', rec: true },
-          { id: `windows-${goArch(arch)}.zip`, kind: 'ZIP', titleKey: 'winPortable', note: 'noteWinPortable' },
-        ];
-      case 'macos':
-        return [
-          { id: 'macos-arm64.dmg', kind: 'DMG', title: 'Apple Silicon', note: 'noteMacArm', rec: arch === 'arm64' },
-          { id: 'macos-amd64.dmg', kind: 'DMG', title: 'Intel', note: 'noteMacIntel', rec: arch !== 'arm64' },
-        ];
-      case 'linux':
-        return [
-          { id: `linux-${goArch(arch)}.deb`, kind: 'DEB', title: 'Debian / Ubuntu', short: '.deb', note: 'noteDeb', rec: true },
-          { id: `linux-${goArch(arch)}.rpm`, kind: 'RPM', title: 'Fedora / openSUSE', short: '.rpm', note: 'noteRpm' },
-          { id: `linux-${goArch(arch)}.AppImage`, kind: 'APPIMAGE', title: 'AppImage', note: 'noteAppImage' },
-        ];
-      default:
-        return [];
-    }
-  }
-
-  function resolveBuilds(platform, arch) {
+  function resolveBuilds() {
     const release = state.release;
     if (!release) return [];
-    return buildsFor(platform, arch)
+    return builds()
       .map((build) => {
-        const name = `FlClash-${release.version}-${build.id}`;
+        // The releases carry the assets under plain names, without a version segment.
+        const name = `FlClashZ-${build.id}`;
         const asset = release.assets ? release.assets.get(name) : null;
         if (release.assets && !asset) return null;
         return {
@@ -147,35 +113,6 @@
         };
       })
       .filter(Boolean);
-  }
-
-  async function detectDevice() {
-    const ua = navigator.userAgent;
-    const result = { platform: null, arch: null, ios: false };
-    if (/android/i.test(ua)) result.platform = 'android';
-    else if (/iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) result.ios = true;
-    else if (/windows/i.test(ua)) result.platform = 'windows';
-    else if (/macintosh|mac os x/i.test(ua)) result.platform = 'macos';
-    else if (/linux|x11|cros/i.test(ua)) result.platform = 'linux';
-    if (/aarch64|arm64/i.test(ua)) result.arch = 'arm64';
-    try {
-      const hints = await navigator.userAgentData?.getHighEntropyValues(['architecture']);
-      if (hints?.architecture === 'arm') result.arch = 'arm64';
-      else if (hints?.architecture === 'x86') result.arch = 'x64';
-    } catch {}
-    if (result.platform === 'macos' && !result.arch) result.arch = guessMacArch();
-    if (!result.arch) result.arch = result.platform === 'macos' ? 'arm64' : 'x64';
-    return result;
-  }
-
-  function guessMacArch() {
-    try {
-      const gl = document.createElement('canvas').getContext('webgl');
-      const info = gl && gl.getExtension('WEBGL_debug_renderer_info');
-      const renderer = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
-      if (/intel|amd|radeon|nvidia/i.test(renderer)) return 'x64';
-    } catch {}
-    return 'arm64';
   }
 
   async function loadData() {
@@ -220,9 +157,6 @@
     langToggle.setAttribute('aria-label', t('langLabel'));
     langToggle.lang = state.lang === 'zh' ? 'en' : 'zh-CN';
     $('#theme-toggle').setAttribute('aria-label', t('themeLabel'));
-    $('#reel').setAttribute('aria-label', `${t('reelLabel')}: ${PLATFORM_NAMES[state.platform]}`);
-    $('#platform-seg').setAttribute('aria-label', t('platformLabel'));
-    $('#arch-seg').setAttribute('aria-label', t('archLabel'));
   }
 
   function renderReleaseMeta() {
@@ -290,10 +224,7 @@
     const cta = $('#cta');
     const title = $('#cta-title');
     const sub = $('#cta-sub');
-    const note = $('#cta-note');
-    note.hidden = !state.detected.ios;
-    note.textContent = state.detected.ios ? t('ctaIos') : '';
-    const builds = state.detected.ios && !state.platformChosen ? [] : resolveBuilds(state.platform, state.arch);
+    const builds = resolveBuilds();
     const pick = builds.find((b) => b.rec) || builds[0];
     if (!pick) {
       title.textContent = t('ctaChoose');
@@ -301,60 +232,12 @@
       cta.href = '#download';
       return;
     }
-    title.textContent = t('ctaDownload', PLATFORM_NAMES[state.platform]);
+    title.textContent = t('ctaDownload', 'Windows');
     const parts = [pick.short || pick.title];
-    if (state.platform === 'windows' || state.platform === 'linux') parts.unshift(state.arch === 'arm64' ? 'ARM64' : 'x64');
     if (pick.size) parts.push(formatSize(pick.size));
     sub.textContent = parts.join(' · ');
     sub.hidden = false;
     cta.href = pick.href;
-  }
-
-  function moveInk(seg, withMotion) {
-    const ink = $('.seg-ink', seg);
-    const active = $('[aria-selected="true"]', seg);
-    if (!ink || !active) return;
-    const left = active.offsetLeft;
-    const previous = parseFloat(ink.style.left);
-    ink.classList.toggle('to-end', withMotion && left > previous);
-    ink.classList.toggle('to-start', withMotion && left < previous);
-    if (!withMotion) ink.style.transition = 'none';
-    ink.style.left = `${left}px`;
-    ink.style.right = `${seg.clientWidth - left - active.offsetWidth}px`;
-    if (!withMotion) {
-      void ink.offsetWidth;
-      ink.style.transition = '';
-    }
-  }
-
-  function selectTab(seg, value, withMotion) {
-    for (const button of seg.querySelectorAll('[role="tab"]')) {
-      const selected = button.dataset.value === value;
-      button.setAttribute('aria-selected', String(selected));
-      button.tabIndex = selected ? 0 : -1;
-    }
-    moveInk(seg, withMotion);
-  }
-
-  function wireTabs(seg, onSelect) {
-    seg.addEventListener('click', (event) => {
-      const button = event.target.closest('[role="tab"]');
-      if (button) onSelect(button.dataset.value);
-    });
-    seg.addEventListener('keydown', (event) => {
-      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-      const tabs = [...seg.querySelectorAll('[role="tab"]')];
-      const index = tabs.indexOf(document.activeElement);
-      if (index < 0) return;
-      event.preventDefault();
-      let next = index;
-      if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
-      if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
-      if (event.key === 'Home') next = 0;
-      if (event.key === 'End') next = tabs.length - 1;
-      tabs[next].focus();
-      onSelect(tabs[next].dataset.value);
-    });
   }
 
   function fileRow(build) {
@@ -384,89 +267,16 @@
     );
   }
 
-  function commandBlock(text) {
-    return el(
-      'div',
-      { class: 'cmd' },
-      el('pre', {}, el('code', { text })),
-      el(
-        'button',
-        {
-          class: 'copy',
-          type: 'button',
-          'aria-label': t('copy'),
-          onclick: (event) => copyText(text, event.currentTarget),
-        },
-        svg(ICON_COPY),
-        svg(ICON_CHECK),
-      ),
-    );
-  }
-
-  function tip(titleKey, textKey, ...extra) {
-    return el('div', { class: 'tip' }, el('h3', { text: t(titleKey) }), el('p', { text: t(textKey) }), ...extra);
-  }
-
-  function extrasFor(platform) {
-    switch (platform) {
-      case 'android':
-        return [
-          tip(
-            'tipFdroidTitle',
-            'tipFdroid',
-            el(
-              'p',
-              {},
-              el('a', {
-                href: 'https://chen08209.github.io/FlClash-fdroid-repo/repo?fingerprint=789D6D32668712EF7672F9E58DEEB15FBD6DCEEC5AE7A4371EA72F2AAE8A12FD',
-                text: t('tipFdroidLink'),
-              }),
-            ),
-          ),
-          tip(
-            'tipIntentTitle',
-            'tipIntent',
-            commandBlock(
-              ['com.follow.clash.action.START', 'com.follow.clash.action.STOP', 'com.follow.clash.action.TOGGLE'].join(
-                '\n',
-              ),
-            ),
-          ),
-        ];
-      case 'macos':
-        return [tip('tipBrewTitle', 'tipBrew', commandBlock('brew tap chen08209/tap\nbrew install --cask flclash'))];
-      case 'linux':
-        return [
-          tip(
-            'tipTrayTitle',
-            'tipTray',
-            commandBlock('sudo apt-get install libayatana-appindicator3-1   # Debian, Ubuntu'),
-            commandBlock('sudo dnf install libayatana-appindicator-gtk3     # Fedora'),
-          ),
-        ];
-      default:
-        return [];
-    }
-  }
-
   function renderPanel(withMotion) {
     const panel = $('#panel');
     const startHeight = panel.offsetHeight;
-    const hints = { android: 'hintAndroid', windows: 'hintWindows', macos: 'hintMacos', linux: 'hintLinux' };
-    $('#panel-hint').textContent = t(hints[state.platform]);
-    panel.setAttribute('aria-labelledby', `tab-${state.platform}`);
-
-    const archSeg = $('#arch-seg');
-    const archWasHidden = archSeg.hidden;
-    archSeg.hidden = !(state.platform === 'windows' || state.platform === 'linux');
-    if (!archSeg.hidden) selectTab(archSeg, state.arch, withMotion && !archWasHidden);
+    $('#panel-hint').textContent = t('hintWindows');
 
     const files = $('#files');
-    const builds = resolveBuilds(state.platform, state.arch);
+    const builds = resolveBuilds();
     files.replaceChildren(...builds.map(fileRow));
     $('#dl-error').hidden = !state.releaseFailed;
     $('#dl-error').textContent = state.releaseFailed ? t('dlError') : '';
-    $('#extras').replaceChildren(...extrasFor(state.platform));
 
     if (!withMotion) return;
     const endHeight = panel.offsetHeight;
@@ -479,79 +289,9 @@
       if (resize) resize.onfinish = resize.oncancel = () => (panel.style.overflow = '');
       else panel.style.overflow = '';
     }
-    [...files.children, ...$('#extras').children].forEach((node, index) => {
+    [...files.children].forEach((node, index) => {
       animate(node, LANE_IN, { duration: 700, delay: 45 * index, easing: springEasing, fill: 'backwards' });
     });
-  }
-
-  const reel = {
-    index: 0,
-    build() {
-      const words = [];
-      for (let cycle = 0; cycle < 3; cycle++) {
-        for (const platform of PLATFORMS) words.push(el('span', { text: PLATFORM_NAMES[platform] }));
-      }
-      $('#reel-track').replaceChildren(...words);
-      this.apply(0);
-    },
-    apply(duration) {
-      const button = $('#reel');
-      const track = $('#reel-track');
-      const motion = duration > 0 && !reducedMotion.matches;
-      track.style.transition = motion ? `transform ${duration}ms ${springEasing}` : 'none';
-      button.style.transition = motion ? `width ${duration}ms ${springEasing}` : 'none';
-      track.style.transform = `translateY(${-this.index * 1.12}em)`;
-      button.style.width = `${track.children[this.index].getBoundingClientRect().width}px`;
-      $('#reel-current').textContent = PLATFORM_NAMES[PLATFORMS[this.index % PLATFORMS.length]];
-      if (!motion) void track.offsetWidth;
-    },
-    roll(platform, { full = false } = {}) {
-      const n = PLATFORMS.length;
-      let steps = (PLATFORMS.indexOf(platform) - (this.index % n) + n) % n;
-      if (full) steps += n;
-      if (!steps) return;
-      if (this.index + steps >= n * 3) {
-        this.index -= n;
-        this.apply(0);
-      }
-      this.index += steps;
-      this.apply(full ? 1500 : 700);
-      if (reducedMotion.matches) this.settle();
-    },
-    settle() {
-      const n = PLATFORMS.length;
-      if (this.index >= n && this.index < 2 * n) return;
-      this.index = n + (this.index % n);
-      this.apply(0);
-    },
-    refit() {
-      const button = $('#reel');
-      button.style.transition = 'none';
-      button.style.width = `${$('#reel-track').children[this.index].getBoundingClientRect().width}px`;
-    },
-  };
-
-  function setPlatform(platform, { from } = {}) {
-    if (!PLATFORM_NAMES[platform]) return;
-    const changed = platform !== state.platform;
-    state.platform = platform;
-    state.platformChosen = true;
-    if (platform === 'macos' || platform === 'windows' || platform === 'linux') {
-      state.arch = state.detected.platform === platform ? state.detected.arch : platform === 'macos' ? 'arm64' : 'x64';
-    }
-    selectTab($('#platform-seg'), platform, true);
-    if (from !== 'reel' && changed) reel.roll(platform);
-    if (changed) field?.surge();
-    $('#reel').setAttribute('aria-label', `${t('reelLabel')}: ${PLATFORM_NAMES[platform]}`);
-    renderCta();
-    renderPanel(changed);
-  }
-
-  function setArch(arch) {
-    if (arch === state.arch) return;
-    state.arch = arch;
-    renderCta();
-    renderPanel(true);
   }
 
   function matchVersion(version, query) {
@@ -813,10 +553,6 @@
   function carryView(link) {
     if (!link.dataset.base) link.dataset.base = link.getAttribute('href');
     const url = new URL(link.dataset.base, location.href);
-    if (state.platformChosen) {
-      url.searchParams.set('platform', state.platform);
-      url.searchParams.set('arch', state.arch);
-    }
     const query = state.query.trim();
     if (query) url.searchParams.set('q', query);
     url.hash = anchorAtTop();
@@ -825,9 +561,9 @@
 
   function takeCarriedView() {
     const params = new URLSearchParams(location.search);
-    const view = { platform: params.get('platform'), arch: params.get('arch'), query: params.get('q') };
-    if (!['platform', 'arch', 'q'].some((key) => params.has(key))) return view;
-    for (const key of ['platform', 'arch', 'q']) params.delete(key);
+    const view = { query: params.get('q') };
+    if (!params.has('q')) return view;
+    params.delete('q');
     const search = params.toString();
     history.replaceState(history.state, '', `${location.pathname}${search ? `?${search}` : ''}${location.hash}`);
     return view;
@@ -841,8 +577,6 @@
     renderCta();
     renderPanel(false);
     renderTimeline();
-    reel.refit();
-    moveInk($('#platform-seg'), false);
     field?.refresh();
   }
 
@@ -919,16 +653,14 @@
   }
 
   function taglineBox() {
-    const box = layoutBox($('#tagline'));
-    const widest = Math.max(...[...$('#reel-track').children].map((word) => word.offsetWidth));
-    return { ...box, right: box.right - $('#reel').offsetWidth + widest };
+    return layoutBox($('#tagline'));
   }
 
   function wireField() {
     field = globalThis.FlClashField?.mount($('#field'), {
       avoid: () => [
         taglineBox(),
-        ...[...document.querySelectorAll('#hero-release, #wordmark, .lede, .cta, #cta-note, #facts')]
+        ...[...document.querySelectorAll('#hero-release, #wordmark, .lede, .cta, #facts')]
           .filter((node) => node.offsetWidth)
           .map(layoutBox),
       ],
@@ -957,17 +689,6 @@
   }
 
   function wireEvents() {
-    wireTabs($('#platform-seg'), (value) => setPlatform(value));
-    wireTabs($('#arch-seg'), (value) => setArch(value));
-
-    $('#reel').addEventListener('click', () => {
-      const next = PLATFORMS[(PLATFORMS.indexOf(state.platform) + 1) % PLATFORMS.length];
-      reel.roll(next);
-      setPlatform(next, { from: 'reel' });
-    });
-    $('#reel-track').addEventListener('transitionend', (event) => {
-      if (event.propertyName === 'transform') reel.settle();
-    });
     for (const group of document.querySelectorAll('[data-ink]')) wireHoverInk(group);
     wireMagnet($('#cta'));
     $('#cta').addEventListener('click', () => field?.surge());
@@ -1021,9 +742,6 @@
     addEventListener('resize', () => {
       cancelAnimationFrame(resizeFrame);
       resizeFrame = requestAnimationFrame(() => {
-        moveInk($('#platform-seg'), false);
-        moveInk($('#arch-seg'), false);
-        reel.refit();
         followScroll();
       });
     });
@@ -1034,8 +752,6 @@
     syncShot();
     splitWordmark();
     applyStaticText();
-    reel.build();
-    selectTab($('#platform-seg'), state.platform, false);
     wireEvents();
     wireGlyph();
     wireField();
@@ -1043,22 +759,13 @@
     if (stars.dataset.count && !stars.hidden) countUp(stars, Number(stars.dataset.count), starFormat());
     stageReveal(document.querySelectorAll('.section .rail, .dl, #facts, .foot'));
 
-    const [device] = await Promise.all([detectDevice(), loadData()]);
-    state.detected = device;
-    state.platform = device.platform || 'android';
-    state.arch = device.arch;
-    if (PLATFORMS.includes(carried.platform)) {
-      state.platform = carried.platform;
-      state.platformChosen = true;
-      if (carried.arch === 'x64' || carried.arch === 'arm64') state.arch = carried.arch;
-    }
+    await loadData();
     if (carried.query) {
       state.query = carried.query;
       $('#cl-search').value = carried.query;
     }
 
     renderReleaseMeta();
-    selectTab($('#platform-seg'), state.platform, false);
     renderCta();
     renderPanel(false);
     renderTimeline();
@@ -1066,11 +773,8 @@
 
     field?.refresh();
     document.fonts?.ready.then(() => {
-      moveInk($('#platform-seg'), false);
-      reel.refit();
       field?.refresh();
     });
-    setTimeout(() => reel.roll(state.platform, { full: true }), reducedMotion.matches ? 0 : 450);
   }
 
   start();
