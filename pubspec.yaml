@@ -34,7 +34,6 @@ dependencies:
   file_picker: ^12.3.0
   file_selector_platform_interface: 2.7.0
   file_selector_windows: 0.9.3+6
-  mobile_scanner: ^7.4.2
   app_links: ^7.2.2
   win32_registry: ^3.0.3
   tray:
@@ -46,7 +45,6 @@ dependencies:
   package_info_plus: ^10.2.2
   url_launcher: ^6.3.3
   freezed_annotation: ^3.1.0
-  image_picker: ^1.2.4
   ffi: ^2.2.0
 
   dio: ^5.11.1
@@ -110,10 +108,6 @@ flutter:
     - assets/images/flags/
     - assets/images/services/
     - assets/ca/ca-certificates.crt
-    - path: assets/images/tray/unix/
-      platforms: [ linux, macos ]
-    - path: assets/images/tray/macos/
-      platforms: [ macos ]
     - path: assets/images/tray/windows/
       platforms: [ windows ]
   fonts:

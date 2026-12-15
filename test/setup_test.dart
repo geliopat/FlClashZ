@@ -24,78 +24,17 @@ void main() {
     test('the Windows app always names the one Helper service', () {
       expect(appHelperServiceName, 'FlClashZHelperService');
     });
-    test('a pre build of macOS takes its own bundle id and name', () {
-      final config = setup.macosChannelConfig('pre')!;
-
-      expect(
-        config,
-        contains('PRODUCT_BUNDLE_IDENTIFIER = com.follow.clashx.pre'),
-      );
-      expect(config, contains('APP_DISPLAY_NAME = FlClashX Pre'));
-      expect(setup.macosBundleName('pre'), 'FlClashX Pre.app');
-    });
-
-    test('stable and dev builds of macOS keep the stable identity', () {
-      for (final env in ['stable', 'dev']) {
-        expect(setup.macosChannelConfig(env), isNull);
-        expect(setup.macosBundleName(env), 'FlClashX.app');
-      }
-    });
-
-    test('the xcconfig the pre build writes is optional and ignored', () {
-      final appInfo = File(
-        p.join('macos', 'Runner', 'Configs', 'AppInfo.xcconfig'),
-      ).readAsStringSync();
-      final gitignore = File('.gitignore').readAsStringSync();
-
-      expect(appInfo, contains('#include? "Channel.xcconfig"'));
-      expect(gitignore, contains('/macos/Runner/Configs/Channel.xcconfig'));
-    });
-
-    test('a macOS release build fails when its defines and bundle id part', () {
-      final project = File(
-        p.join('macos', 'Runner.xcodeproj', 'project.pbxproj'),
-      ).readAsStringSync();
-      final check = project.indexOf(
-        'F5C0FFEE2F10000100000002 /* Check Channel */,',
-      );
-      final sources = project.indexOf(
-        '33CC10E92044A3C60003C045 /* Sources */,',
-      );
-
-      expect(check, isNonNegative);
-      expect(check, lessThan(sources));
-      expect(project, contains(r'expected=com.follow.clashx.pre'));
-      expect(
-        project,
-        contains(r'[ \"$CONFIGURATION\" = \"Debug\" ] && exit 0'),
-      );
-    });
-
-    test('Android reads the channel as Dart does', () {
-      final gradle = File(
-        p.join('android', 'app', 'build.gradle.kts'),
-      ).readAsStringSync();
-
-      expect(gradle, contains('.associate {'));
-      expect(gradle, contains('(dartDefines["APP_ENV"] ?: "pre") == "pre"'));
-      expect(gradle, contains('applicationIdSuffix = ".pre"'));
-    });
 
     test('parses -v as verbose mode', () {
-      final results = setup.createSetupArgParser().parse(['android', '-v']);
+      final results = setup.createSetupArgParser().parse(['windows', '-v']);
 
       expect(results['verbose'], isTrue);
-      expect(results.rest, ['android']);
+      expect(results.rest, ['windows']);
     });
 
     test('Windows packaging defaults to the stable release', () {
-      expect(setup.defaultPackageEnvironment(platform: 'windows'), 'stable');
-      expect(
-        setup.defaultPackageEnvironment(platform: 'windows', explicit: 'pre'),
-        'pre',
-      );
-      expect(setup.defaultPackageEnvironment(platform: 'linux'), 'pre');
+      expect(setup.defaultPackageEnvironment(), 'stable');
+      expect(setup.defaultPackageEnvironment(explicit: 'pre'), 'pre');
       final state = File('lib/state.dart').readAsStringSync();
       expect(state, contains('defaultTargetPlatform == TargetPlatform.windows'));
       final manager = File('lib/manager/app_manager.dart').readAsStringSync();
@@ -105,7 +44,7 @@ void main() {
 
     test('accepts dev application environment', () {
       final results = setup.createSetupArgParser().parse([
-        'android',
+        'windows',
         '--env',
         'dev',
       ]);
@@ -118,25 +57,15 @@ void main() {
     });
 
     test('omits verbose from flutter build args by default', () {
-      final args = setup.createFlutterBuildArgs(
-        platform: 'android',
-        verbose: false,
-      );
+      final args = setup.createFlutterBuildArgs(verbose: false);
 
-      expect(args, ['dart-define-from-file=env.json', 'split-per-abi']);
+      expect(args, ['dart-define-from-file=env.json']);
     });
 
     test('adds verbose to flutter build args with -v', () {
-      final args = setup.createFlutterBuildArgs(
-        platform: 'android',
-        verbose: true,
-      );
+      final args = setup.createFlutterBuildArgs(verbose: true);
 
-      expect(args, [
-        'verbose',
-        'dart-define-from-file=env.json',
-        'split-per-abi',
-      ]);
+      expect(args, ['verbose', 'dart-define-from-file=env.json']);
     });
 
     test('refuses to package while a native build hook is skipped', () {
@@ -153,10 +82,9 @@ hooks:
       expect(setup.packagesNotBuildingAssets('name: x\n'), isEmpty);
     });
 
-    test('packages every Linux format on every architecture', () {
-      expect(setup.createPackageTargets('linux', null), 'deb,appimage,rpm');
-      expect(setup.createPackageTargets('linux', 'deb'), 'deb');
-      expect(setup.createPackageTargets('macos', null), 'dmg');
+    test('packages the Windows formats by default', () {
+      expect(setup.createPackageTargets('windows', null), 'exe,zip');
+      expect(setup.createPackageTargets('windows', 'zip'), 'zip');
     });
 
     test('names artifacts by platform and architecture', () {
@@ -165,39 +93,9 @@ hooks:
         'FlClashZ-windows-amd64-setup.exe',
       );
       expect(
-        setup.artifactName('android', 'arm64-v8a', '.apk'),
-        'FlClashX-android-arm64-v8a.apk',
+        setup.artifactName('windows', 'arm64', '.zip'),
+        'FlClashZ-windows-arm64.zip',
       );
-    });
-
-    test('signs the code inside the macOS app before the app', () {
-      final root = Directory.systemTemp.createTempSync('setup_sign');
-      addTearDown(() => root.deleteSync(recursive: true));
-      final app = p.join(root.path, 'FlClashX.app');
-      String at(String path) => p.joinAll([app, ...path.split('/')]);
-      for (final dir in [
-        'Contents/Frameworks/FlutterMacOS.framework',
-        'Contents/Frameworks/App.framework',
-        'Contents/Library/LoginItems/Helper.app',
-        'Contents/Resources/plugin.bundle',
-      ]) {
-        Directory(at(dir)).createSync(recursive: true);
-      }
-      for (final file in [
-        'Contents/MacOS/FlClashX',
-        'Contents/MacOS/FlClashCore',
-        'Contents/Frameworks/Info.plist',
-      ]) {
-        File(at(file)).createSync(recursive: true);
-      }
-
-      expect(setup.macosSigningOrder(app), [
-        at('Contents/Frameworks/App.framework'),
-        at('Contents/Frameworks/FlutterMacOS.framework'),
-        at('Contents/Library/LoginItems/Helper.app'),
-        at('Contents/MacOS/FlClashCore'),
-        app,
-      ]);
     });
 
     test('a release tag is the app version, else the pubspec one', () {
@@ -362,7 +260,7 @@ hooks:
       expect(setupSource, contains("_preWindowsAppId = '87F299A5-9634-45C1-915B-24E3A90B56A2'"));
     });
 
-    group('a Windows or Linux pre-release', () {
+    group('a Windows pre-release', () {
       final template = File(
         'windows/packaging/exe/inno_setup.iss',
       ).readAsStringSync();
@@ -415,106 +313,10 @@ hooks:
         expect(template, contains(r'$_.Path.StartsWith('));
       });
 
-      test('packages for Linux under its own names', () {
-        final linuxConfig = {
-          'display_name': 'FlClashX',
-          'startup_wm_class': 'com.follow.clashx',
-          'maintainer': {'name': 'pluralplay', 'email': 'x@example.com'},
-          'postuninstall_scripts': [
-            'rm -f /etc/systemd/system/flclashx-helper.service',
-          ],
-        };
-        final control = setup.debControlOf(
-          linuxConfig,
-          setup.preDesktop,
-          version: '0.5.1',
-          arch: 'amd64',
-        );
-        expect(control, contains('Package: flclashx-pre'));
-        expect(control, contains('Description: FlClashX Pre'));
-        final spec = setup.rpmSpecOf(
-          linuxConfig,
-          setup.preDesktop,
-          version: '0.5.1',
-        );
-        expect(spec, contains('Name: flclashx-pre'));
-        expect(spec, contains('/opt/FlClashXPre/*'));
-        expect(
-          spec,
-          contains('/usr/share/applications/com.follow.clashx.pre.desktop'),
-        );
-        expect(spec, contains('apps/FlClashXPre.png'));
-        expect(spec, contains('flclashx-pre-helper.service'));
-        expect(spec, isNot(contains('/flclashx-helper.service')));
-        final entry = setup.desktopEntry(
-          linuxConfig,
-          exec: setup.linuxExecOf(setup.preDesktop),
-          identity: setup.preDesktop,
-        );
-        expect(entry, contains('Name=FlClashX Pre'));
-        expect(entry, contains('Exec=/opt/FlClashXPre/FlClashXPre %u'));
-        expect(entry, contains('Icon=FlClashXPre'));
-        expect(entry, contains('StartupWMClass=com.follow.clashx.pre'));
-        expect(
-          setup.debControlOf(
-            linuxConfig,
-            setup.stableDesktop,
-            version: '0.5.1',
-            arch: 'amd64',
-          ),
-          contains('Package: flclashx\n'),
-        );
-        expect(
-          setup.desktopEntry(linuxConfig, exec: '/opt/FlClashX/FlClashX'),
-          allOf(
-            contains('Icon=FlClashX\n'),
-            contains('StartupWMClass=com.follow.clashx\n'),
-          ),
-        );
-      });
-
-      test('Windows pre bundle renames only the app and keeps shared Helper', () {
-        final dir = Directory.systemTemp.createTempSync('channel_windows_helper');
-        addTearDown(() => dir.deleteSync(recursive: true));
-        File('${dir.path}/FlClashX.exe').writeAsStringSync('app');
-        File('${dir.path}/FlClashXHelperService.exe').writeAsStringSync('helper');
-
-        setup.renameForChannel(
-          dir.path,
-          setup.preDesktop,
-          ext: '.exe',
-          renameHelper: false,
-        );
-
-        expect(File('${dir.path}/FlClashXPre.exe').readAsStringSync(), 'app');
-        expect(
-          File('${dir.path}/FlClashXHelperService.exe').readAsStringSync(),
-          'helper',
-        );
-        expect(File('${dir.path}/FlClashXPreHelperService.exe').existsSync(), isFalse);
-      });
-
-      test('renames the app and Helper in the staged bundle only for pre', () {
-        final dir = Directory.systemTemp.createTempSync('channel_bundle');
-        addTearDown(() => dir.deleteSync(recursive: true));
-        for (final name in ['FlClashX.exe', 'FlClashXHelperService.exe']) {
-          File('${dir.path}/$name').writeAsStringSync('x');
-        }
-        setup.renameForChannel(dir.path, setup.stableDesktop, ext: '.exe');
-        expect(File('${dir.path}/FlClashX.exe').existsSync(), isTrue);
-        setup.renameForChannel(dir.path, setup.preDesktop, ext: '.exe');
-        expect(File('${dir.path}/FlClashXPre.exe').existsSync(), isTrue);
-        expect(
-          File('${dir.path}/FlClashXPreHelperService.exe').existsSync(),
-          isTrue,
-        );
-        expect(File('${dir.path}/FlClashX.exe').existsSync(), isFalse);
-      });
-
       test('refuses a pre build the channel never reached', () {
         final dir = Directory.systemTemp.createTempSync('channel_marker');
         addTearDown(() => dir.deleteSync(recursive: true));
-        final binary = File('${dir.path}/FlClashX.exe')
+        final binary = File('${dir.path}/FlClashZ.exe')
           ..writeAsBytesSync([0, ...setup.utf16le('clashz.pre'), 0]);
         setup.requireChannelMarker(binary.path, setup.utf16le('clashz.pre'));
         binary.writeAsBytesSync(setup.utf16le('clashz'));
@@ -531,34 +333,6 @@ hooks:
         expect(setup.desktopIdentityOf('stable'), same(setup.stableDesktop));
         expect(setup.desktopIdentityOf('dev'), same(setup.stableDesktop));
       });
-    });
-
-    test('bundles the AppIndicator libraries the tray links', () {
-      const ldd = '''
-\tlinux-vdso.so.1 (0x00007ffd)
-\tlibflutter_linux_gtk.so => /opt/bundle/lib/libflutter_linux_gtk.so (0x7f)
-\tlibayatana-appindicator3.so.1 => /lib/x86_64-linux-gnu/libayatana-appindicator3.so.1 (0x7f)
-\tlibgtk-3.so.0 => /lib/x86_64-linux-gnu/libgtk-3.so.0 (0x7f)
-\tlibayatana-indicator3.so.7 => /lib/x86_64-linux-gnu/libayatana-indicator3.so.7 (0x7f)
-\tlibayatana-ido3-0.4.so.0 => /lib/x86_64-linux-gnu/libayatana-ido3-0.4.so.0 (0x7f)
-\tlibdbusmenu-gtk3.so.4 => /lib/x86_64-linux-gnu/libdbusmenu-gtk3.so.4 (0x7f)
-\tlibdbusmenu-glib.so.4 => /lib/x86_64-linux-gnu/libdbusmenu-glib.so.4 (0x7f)
-''';
-
-      expect(setup.appIndicatorLibraries(ldd), [
-        '/lib/x86_64-linux-gnu/libayatana-appindicator3.so.1',
-        '/lib/x86_64-linux-gnu/libayatana-indicator3.so.7',
-        '/lib/x86_64-linux-gnu/libayatana-ido3-0.4.so.0',
-        '/lib/x86_64-linux-gnu/libdbusmenu-gtk3.so.4',
-        '/lib/x86_64-linux-gnu/libdbusmenu-glib.so.4',
-      ]);
-    });
-
-    test('downloads the appimagetool build matching the host', () {
-      expect(setup.appImageToolArch('arm64'), 'aarch64');
-      expect(setup.appImageToolArch('amd64'), 'x86_64');
-      expect(setup.appImageEnvArch('arm64'), 'arm_aarch64');
-      expect(setup.appImageEnvArch('amd64'), 'x86_64');
     });
   });
 }

@@ -10,7 +10,7 @@ const _maxBytes = 20 << 20;
 
 typedef RgbaImage = ({Uint8List rgba, int width, int height});
 
-/// For Windows and Linux, which mobile_scanner has no implementation for.
+/// Decodes the QR codes a picked image file carries.
 Future<List<String>> qrCodesInImageFile(String path) async {
   if (await File(path).length() > _maxBytes) {
     return const [];
