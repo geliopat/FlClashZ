@@ -1,5 +1,5 @@
 name: window
-description: Desktop window control for FlClash on Linux, macOS and Windows.
+description: Desktop window control for FlClash on Windows.
 version: 0.0.1
 
 environment:
@@ -19,9 +19,5 @@ dev_dependencies:
 flutter:
   plugin:
     platforms:
-      linux:
-        pluginClass: WindowPlugin
-      macos:
-        pluginClass: WindowPlugin
       windows:
         pluginClass: WindowPluginCApi
