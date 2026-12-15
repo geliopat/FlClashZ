@@ -382,7 +382,7 @@ void main() {
     final scheme = Theme.of(context).colorScheme;
     expect(
       (sliver.decoration as ShapeDecoration).color,
-      paneColor(SurfaceLevel.card.colorOf(scheme), scheme, appearance.card!),
+      paneColor(SurfaceLevel.card.colorOf(scheme), defaultPaneAccent, appearance.card!),
     );
   });
 

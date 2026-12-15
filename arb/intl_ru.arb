@@ -185,7 +185,6 @@
   "autoCloseConnections": "Автозакрытие соединений",
   "autoCloseConnectionsDesc": "Автозакрытие соединений обрывает открытые соединения при смене прокси.",
   "onlyStatisticsProxy": "Учитывать только трафик прокси",
-  "pureBlackMode": "Чисто чёрный режим",
   "keepAliveIntervalDesc": "Интервал TCP keep-alive",
   "local": "Локально",
   "remote": "Удалённо",

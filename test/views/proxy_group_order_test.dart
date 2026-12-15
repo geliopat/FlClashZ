@@ -170,7 +170,7 @@ void main() {
       (cover.decoration as ShapeDecoration).color,
       paneColor(
         SurfaceLevel.card.colorOf(builtScheme),
-        builtScheme,
+        defaultPaneAccent,
         appearance.card!,
       ),
     );

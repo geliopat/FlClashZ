@@ -65,11 +65,6 @@ class ThemeView extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           const ManagedSetting(
-            settingKey: 'view.app.black',
-            child: _PureBlackItem(),
-          ),
-          const SizedBox(height: 16),
-          const ManagedSetting(
             settingKey: 'view.app.color',
             child: _PrimaryColorItem(key: ValueKey('theme-primary-color')),
           ),
@@ -209,12 +204,20 @@ class _MaterialAppearancePreview extends ConsumerWidget {
     final glow = ref.watch(glowIntensityProvider);
     final scheme = context.colorScheme;
     final l = context.appLocalizations;
+    // The preview leans on the same accent the app paints with: the colour
+    // the owner picked, or the system accent while it follows the system.
+    final primaryColor = ref.watch(
+      themeSettingProvider.select((state) => state.primaryColor),
+    );
+    final accent = primaryColor != null
+        ? Color(primaryColor)
+        : ref.watch(dynamicColorProvider).seedOf(scheme.brightness);
     // The window leans toward the accent through its tint alone; the cards
     // and the buttons carry the pane settings the sliders above write.
     final windowPane = (opacity: 1.0, tint: settings.windowTint);
     final cardPane = settings.card ?? defaultPaneAppearance;
     final buttonPane = settings.button ?? defaultPaneAppearance;
-    final buttonFill = paneColor(scheme.primary, scheme, buttonPane);
+    final buttonFill = paneColor(scheme.primary, accent, buttonPane);
     final buttonForeground = readableForeground(
       scheme.onPrimary,
       estimatedBackdrop(scheme, buttonFill),
@@ -525,22 +528,39 @@ class _ThemeModeItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
-    final themeMode = ref.watch(
-      themeSettingProvider.select((state) => state.themeMode),
+    final setting = ref.watch(
+      themeSettingProvider.select(
+        (state) => (themeMode: state.themeMode, pureBlack: state.pureBlack),
+      ),
     );
-    return _ThemeChoiceCard<ThemeMode>(
+    // The pure black preset rides the theme mode: black is the dark theme on
+    // the true black base, so each segment names a (theme mode, pure black)
+    // pair and picking one writes the whole pair.
+    final value = switch ((setting.themeMode, setting.pureBlack)) {
+      (ThemeMode.dark, true) => (ThemeMode.dark, true),
+      (ThemeMode.dark, false) => (ThemeMode.dark, false),
+      (ThemeMode.light, _) => (ThemeMode.light, false),
+      _ => (ThemeMode.system, false),
+    };
+    return _ThemeChoiceCard<(ThemeMode, bool)>(
       key: const ValueKey('theme-choice-themeMode'),
       info: Info(label: appLocalizations.themeMode, glyph: AppGlyphs.sun),
-      value: themeMode,
+      value: value,
       segments: [
-        (ThemeMode.system, appLocalizations.auto),
-        (ThemeMode.light, appLocalizations.light),
-        (ThemeMode.dark, appLocalizations.dark),
+        ((ThemeMode.system, false), appLocalizations.auto),
+        ((ThemeMode.light, false), appLocalizations.light),
+        ((ThemeMode.dark, false), appLocalizations.dark),
+        ((ThemeMode.dark, true), appLocalizations.pureBlack),
       ],
-      onChanged: (value) {
+      onChanged: (segment) {
         ref
             .read(themeSettingProvider.notifier)
-            .update((state) => state.copyWith(themeMode: value));
+            .update(
+              (state) => state.copyWith(
+                themeMode: segment.$1,
+                pureBlack: segment.$2,
+              ),
+            );
       },
     );
   }
@@ -1038,32 +1058,6 @@ class _AddColorButton extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _PureBlackItem extends ConsumerWidget {
-  const _PureBlackItem();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final appLocalizations = context.appLocalizations;
-    final pureBlack = ref.watch(
-      themeSettingProvider.select((state) => state.pureBlack),
-    );
-    return _ThemeChoiceCard<bool>(
-      key: const ValueKey('theme-choice-pureBlack'),
-      info: Info(label: appLocalizations.pureBlackMode, glyph: AppGlyphs.pureBlack),
-      value: pureBlack,
-      segments: [
-        (false, appLocalizations.standard),
-        (true, appLocalizations.pureBlack),
-      ],
-      onChanged: (value) {
-        ref
-            .read(themeSettingProvider.notifier)
-            .update((state) => state.copyWith(pureBlack: value));
-      },
     );
   }
 }

@@ -23,8 +23,10 @@ const MaterialAppearance defaultMaterialAppearance = (
 
 const PaneAppearance defaultPaneAppearance = (opacity: 1.0, tint: 0.0);
 
-/// How strongly a tint of one leans toward the accent colour.
-const double paneTintStrength = 0.35;
+/// The accent a governed surface leans toward when no theme provides one:
+/// the app's default primary colour, so a stray pane paints a sensible blue
+/// rather than an arbitrary hue.
+const Color defaultPaneAccent = Color(0xFF03A9F4);
 
 /// A pane paints its surface differently from the plain colour only when a
 /// slider moved; with both at rest the surface keeps its layer colour.
@@ -62,15 +64,21 @@ Map<String, Object?> encodeMaterialAppearance(MaterialAppearance value) {
   };
 }
 
-/// The colour a governed surface takes: the accent mixed in by the tint and
-/// the surface thinned by the opacity.
-Color paneColor(Color base, ColorScheme scheme, PaneAppearance appearance) =>
-    Color.lerp(base, scheme.primary, appearance.tint * paneTintStrength)!
+/// The colour a governed surface takes: the surface thinned by the opacity
+/// and leaned toward the chosen accent by the tint across its full range, so
+/// a tint of one paints exactly the accent the owner picked.
+Color paneColor(Color base, Color accent, PaneAppearance appearance) =>
+    Color.lerp(base, accent, appearance.tint)!
         .withValues(alpha: appearance.opacity);
 
 class MaterialAppearanceTheme extends ThemeExtension<MaterialAppearanceTheme> {
-  const MaterialAppearanceTheme(this.settings);
+  /// [accent] is the colour the owner picked in the theme settings: the
+  /// panes lean toward it across the tint's full range. It defaults to the
+  /// app's primary colour so a theme built without one still paints a
+  /// sensible surface.
+  const MaterialAppearanceTheme(this.settings, [this.accent = defaultPaneAccent]);
   final MaterialAppearance settings;
+  final Color accent;
 
   static MaterialAppearanceTheme? of(BuildContext context) =>
       Theme.of(context).extension<MaterialAppearanceTheme>();
@@ -84,8 +92,10 @@ class MaterialAppearanceTheme extends ThemeExtension<MaterialAppearanceTheme> {
   };
 
   @override
-  MaterialAppearanceTheme copyWith({MaterialAppearance? settings}) =>
-      MaterialAppearanceTheme(settings ?? this.settings);
+  MaterialAppearanceTheme copyWith({
+    MaterialAppearance? settings,
+    Color? accent,
+  }) => MaterialAppearanceTheme(settings ?? this.settings, accent ?? this.accent);
 
   @override
   MaterialAppearanceTheme lerp(MaterialAppearanceTheme? other, double t) =>
@@ -93,10 +103,12 @@ class MaterialAppearanceTheme extends ThemeExtension<MaterialAppearanceTheme> {
 
   @override
   bool operator ==(Object other) =>
-      other is MaterialAppearanceTheme && settings == other.settings;
+      other is MaterialAppearanceTheme &&
+      settings == other.settings &&
+      accent == other.accent;
 
   @override
-  int get hashCode => settings.hashCode;
+  int get hashCode => Object.hash(settings, accent);
 }
 
 /// Use the same contrast calculation for semantic text and local material
@@ -148,7 +160,7 @@ Color governedFill(
   if (theme == null) return base;
   final pane = theme.pane(surface);
   if (pane == null || !paneGoverns(pane)) return base;
-  return paneColor(base, Theme.of(context).colorScheme, pane);
+  return paneColor(base, theme.accent, pane);
 }
 
 /// Estimated effective pane color for semantic labels. DWM pixels are
@@ -188,8 +200,11 @@ class LocalMaterialPane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final fill = paneColor(color, scheme, appearance);
+    final fill = paneColor(
+      color,
+      MaterialAppearanceTheme.of(context)?.accent ?? defaultPaneAccent,
+      appearance,
+    );
     return DecoratedBox(
       decoration: ShapeDecoration(color: fill, shape: shape),
       child: PaneBackdropEstimate(

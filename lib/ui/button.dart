@@ -116,15 +116,15 @@ ButtonStyle buttonMaterialStyleOf(
   required Color surfaceColor,
 }) {
   if (!ModalButtonMaterialScope.isEnabledOf(context)) return style;
-  final appearance = MaterialAppearanceTheme.of(context)
-      ?.pane(AppearanceSurface.button);
+  final materialTheme = MaterialAppearanceTheme.of(context);
+  final appearance = materialTheme?.pane(AppearanceSurface.button);
   if (appearance == null || !paneGoverns(appearance)) {
     return style;
   }
   final scheme = Theme.of(context).colorScheme;
   final background = composedPaneBackdrop(
     context,
-    paneColor(surfaceColor, scheme, appearance),
+    paneColor(surfaceColor, materialTheme?.accent ?? defaultPaneAccent, appearance),
   );
   return style.copyWith(
     backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
@@ -500,8 +500,8 @@ class TonalButtonTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    final configuredAppearance =
-        MaterialAppearanceTheme.of(context)?.pane(AppearanceSurface.button);
+    final materialTheme = MaterialAppearanceTheme.of(context);
+    final configuredAppearance = materialTheme?.pane(AppearanceSurface.button);
     // A pane only paints when the settings govern it: a tint above rest or a
     // transparency below solid. At rest the button keeps its plain fill.
     final governed = configuredAppearance != null &&
@@ -525,13 +525,14 @@ class TonalButtonTheme extends StatelessWidget {
       required bool Function(Set<WidgetState>) tinted,
     }) {
       if (!activeMaterial && groupBackdrop == null) return null;
+      final accent = materialTheme?.accent ?? defaultPaneAccent;
       final normalBackdrop = groupBackdrop ?? composedPaneBackdrop(
         context,
-        paneColor(baseSurface, colorScheme, appearance!),
+        paneColor(baseSurface, accent, appearance!),
       );
       final tintedBackdrop = groupBackdrop ?? composedPaneBackdrop(
         context,
-        paneColor(colorScheme.primaryContainer, colorScheme, appearance!),
+        paneColor(colorScheme.primaryContainer, accent, appearance!),
       );
       final normal = readableForeground(preferred, normalBackdrop);
       final highlighted = readableForeground(preferred, tintedBackdrop);

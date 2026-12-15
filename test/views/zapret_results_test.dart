@@ -79,9 +79,9 @@ void main() {
       // The card material governs the unranked card's fill through the card
       // pane's sample of the plain layer colour, and not through the button
       // pane set beside it.
-      final expected = paneColor(plain[1], scheme, appearance.card!);
+      final expected = paneColor(plain[1], defaultPaneAccent, appearance.card!);
       expect(governed[1], expected);
-      expect(governed[1], isNot(paneColor(plain[1], scheme, appearance.button!)));
+      expect(governed[1], isNot(paneColor(plain[1], defaultPaneAccent, appearance.button!)));
       // The selection tint is not governed.
       expect(governed[0], scheme.primaryContainer);
       // Governance samples the pane colour; it stacks no pane of its own.

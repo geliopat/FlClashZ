@@ -68,14 +68,16 @@ class _EngineControlButtonState extends State<EngineControlButton> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final appearance = MaterialAppearanceTheme.of(context)?.pane(AppearanceSurface.button)
+    final materialTheme = MaterialAppearanceTheme.of(context);
+    final appearance = materialTheme?.pane(AppearanceSurface.button)
         ?? defaultPaneAppearance;
     final background = SurfaceLevel.card.colorOf(scheme);
     final enabled = widget.onPressed != null && !widget.busy;
     final preferred = widget.running ? scheme.primary : scheme.onSurface;
     final ink = enabled
         ? readableForeground(preferred, composedPaneBackdrop(
-            context, paneColor(background, scheme, appearance)))
+            context,
+            paneColor(background, materialTheme?.accent ?? defaultPaneAccent, appearance)))
         : scheme.onSurfaceVariant;
     final shadows = HoverGlowTheme.of(context).shadows(ink, hovered: enabled && _hovered);
     final uptime = engineUptime(widget.running, widget.elapsedMilliseconds);

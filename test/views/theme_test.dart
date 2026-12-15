@@ -477,18 +477,32 @@ void main() {
     });
   });
 
-  group('pure black', () {
-    testWidgets('switches both ways', (tester) async {
+  group('appearance mode', () {
+    testWidgets('switches through the four modes', (tester) async {
       await pumpThemeView(tester);
 
       expect(readTheme().pureBlack, isFalse);
 
+      // The pure black preset rides the theme mode now: it selects dark
+      // with the true black base.
       await tester.tap(find.text('Pure black'));
       await tester.pumpAndSettle();
+      expect(readTheme().themeMode, ThemeMode.dark);
       expect(readTheme().pureBlack, isTrue);
 
-      await tester.tap(inSection('theme-choice-pureBlack', find.text('Standard')));
+      await tester.tap(inSection('theme-choice-themeMode', find.text('Dark')));
       await tester.pumpAndSettle();
+      expect(readTheme().themeMode, ThemeMode.dark);
+      expect(readTheme().pureBlack, isFalse);
+
+      await tester.tap(inSection('theme-choice-themeMode', find.text('Light')));
+      await tester.pumpAndSettle();
+      expect(readTheme().themeMode, ThemeMode.light);
+      expect(readTheme().pureBlack, isFalse);
+
+      await tester.tap(inSection('theme-choice-themeMode', find.text('Auto')));
+      await tester.pumpAndSettle();
+      expect(readTheme().themeMode, ThemeMode.system);
       expect(readTheme().pureBlack, isFalse);
     });
   });

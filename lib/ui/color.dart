@@ -336,7 +336,6 @@ extension ColorSchemeExtension on ColorScheme {
       Color(palette.get(brightness == Brightness.dark ? dark : light));
 
   Color get success => _toneOf(_successPalette, 40, 80);
-
   Color get successContainer => _toneOf(_successPalette, 90, 30);
 
   Color get onSuccessContainer => _toneOf(_successPalette, 30, 90);
@@ -353,4 +352,28 @@ extension ColorSchemeExtension on ColorScheme {
     if (delay < 600) return success;
     return warning;
   }
+}
+
+/// The window, the cards and the buttons are built from one neutral base per
+/// mode: white in the light theme, a near-black in the dark one, true black
+/// on the pure black preset. The tonal steps keep the surface levels apart
+/// the way the seeded scheme spaces them, so a card still stands off the
+/// window it sits on and the deeper levels stay readable.
+ColorScheme neutralSurfaceFamily(ColorScheme scheme, Color base) {
+  final dark = scheme.brightness == Brightness.dark;
+  final tone = Hct.fromInt(base.toARGB32()).tone;
+  Color at(double target) =>
+      Color(Hct.from(0, 0, clampDouble(target, 0, 100)).toInt());
+  return scheme.copyWith(
+    // The window's own level carries the base colour in both modes.
+    surface: at(tone),
+    surfaceContainer: at(dark ? tone + 6 : tone),
+    surfaceDim: at(tone - (dark ? 4 : 10)),
+    surfaceContainerLowest: at(tone - 2),
+    surfaceContainerLow: at(dark ? tone + 3 : tone - 1),
+    // The card level, then the deeper ones, step away from the base.
+    surfaceBright: at(dark ? tone + 8 : tone - 5),
+    surfaceContainerHigh: at(tone + (dark ? 10 : -4)),
+    surfaceContainerHighest: at(tone + (dark ? 14 : -8)),
+  );
 }

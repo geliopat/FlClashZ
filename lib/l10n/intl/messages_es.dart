@@ -2461,7 +2461,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "pruneCache": MessageLookupByLibrary.simpleMessage("Depurar caché"),
     "publicKey": MessageLookupByLibrary.simpleMessage("Clave pública"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("Negro puro"),
-    "pureBlackMode": MessageLookupByLibrary.simpleMessage("Modo negro puro"),
     "qrcode": MessageLookupByLibrary.simpleMessage("Código QR"),
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "Este enlace es demasiado largo para un código QR. Usa Copiar enlace.",

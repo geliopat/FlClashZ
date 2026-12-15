@@ -1453,16 +1453,6 @@ class AppLocalizations {
   }
 
 
-  /// `Pure black mode`
-  String get pureBlackMode {
-    return Intl.message(
-      'Pure black mode',
-      name: 'pureBlackMode',
-      desc: '',
-      args: [],
-    );
-  }
-
 
 
   /// `TCP keep-alive interval`

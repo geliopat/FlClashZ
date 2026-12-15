@@ -185,7 +185,6 @@
   "autoCloseConnections": "Fermer les connexions automatiquement",
   "autoCloseConnectionsDesc": "La fermeture automatique coupe les connexions ouvertes lorsque vous changez de proxy.",
   "onlyStatisticsProxy": "Ne compter que le trafic proxy",
-  "pureBlackMode": "Mode noir pur",
   "keepAliveIntervalDesc": "Intervalle keep-alive TCP",
   "local": "Local",
   "remote": "Distant",

@@ -427,7 +427,7 @@ void main() {
 
     await tester.pumpWidget(app(appearance));
     await tester.pumpAndSettle();
-    final expected = paneColor(plainRow, scheme, appearance.card!);
+    final expected = paneColor(plainRow, defaultPaneAccent, appearance.card!);
     expect(expected, isNot(plainRow), reason: 'the test material must move the fill');
     expect(rowFill(), expected, reason: 'the row card ignores the card material setting');
     expect(recordFill(), expected, reason: 'the record card ignores the card material setting');
@@ -761,7 +761,7 @@ void main() {
         final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: brightness);
         for (final opacity in [0.0, .25, .5, 1.0]) {
           for (final tint in [0.0, .5, 1.0]) {
-            final fill = paneColor(scheme.surface, scheme,
+            final fill = paneColor(scheme.surface, seed,
                 (opacity: opacity, tint: tint));
             final background = estimatedBackdrop(scheme, fill);
             for (final preferred in [scheme.onSurface, scheme.onSurfaceVariant, scheme.primary]) {
@@ -776,10 +776,10 @@ void main() {
 
   test('opaque stays opaque and acrylic respects local opacity', () {
     final scheme = ColorScheme.fromSeed(seedColor: Colors.blue);
-    final opaque = paneColor(scheme.surface, scheme, defaultPaneAppearance);
+    final opaque = paneColor(scheme.surface, scheme.primary, defaultPaneAppearance);
     expect(opaque.a, 1);
     final pane = decodePane({'effect': 'acrylic', 'opacity': .4})!;
-    expect(paneColor(scheme.surface, scheme, pane).a, closeTo(.4, .0001));
+    expect(paneColor(scheme.surface, scheme.primary, pane).a, closeTo(.4, .0001));
   });
 
   // The row and field controls the settings menus carry are one surface class,
@@ -882,8 +882,8 @@ void main() {
 
       final governed = await fillsFor(appearance);
       debugPrint('card material: $governed');
-      debugPrint('expected: ${paneColor(plain['base']!, scheme, appearance.card!)}');
-      final expected = paneColor(plain['base']!, scheme, appearance.card!);
+      debugPrint('expected: ${paneColor(plain['base']!, defaultPaneAccent, appearance.card!)}');
+      final expected = paneColor(plain['base']!, defaultPaneAccent, appearance.card!);
       expect(expected, isNot(plain['base']!));
       for (final key in ['chip', 'meta', 'control', 'field']) {
         expect(

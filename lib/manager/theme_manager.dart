@@ -49,23 +49,61 @@ ThemeData watchAppTheme(WidgetRef ref, Brightness brightness) {
   );
   final baseScheme = ref.watch(genColorSchemeProvider(brightness));
   final glowIntensity = ref.watch(glowIntensityProvider);
-  final appearance = system.isWindows && !safeModeBuild
-      ? ref.watch(materialAppearanceProvider) : defaultMaterialAppearance;
-  // The window paints its own background: the tint mixes the accent into the
-  // surface colours, independent of the card and button panes.
-  Color windowFill(Color base) => paneColor(
-        base,
-        baseScheme,
+  final pureBlack = ref.watch(
+    themeSettingProvider.select((state) => state.pureBlack),
+  );
+  final primaryColor = ref.watch(
+    themeSettingProvider.select((state) => state.primaryColor),
+  );
+  final dynamicColor = ref.watch(dynamicColorProvider);
+  final windows = system.isWindows && !safeModeBuild;
+  final appearance = windows
+      ? ref.watch(materialAppearanceProvider)
+      : defaultMaterialAppearance;
+  // The accent the owner picked drives every tint: the window's own colour
+  // and the card and button panes lean toward it across the tint's full
+  // range, so a tint of one paints exactly the picked colour.
+  final accent = primaryColor != null
+      ? Color(primaryColor)
+      : dynamicColor.seedOf(brightness);
+  ColorScheme colorScheme = baseScheme;
+  if (windows) {
+    // The window, the cards and the buttons are built from one neutral base
+    // per mode: white by day, a near-black by night, true black on the pure
+    // black preset.
+    final base = switch ((brightness, pureBlack)) {
+      (Brightness.light, _) => const Color(0xFFFFFFFF),
+      (Brightness.dark, true) => const Color(0xFF000000),
+      (Brightness.dark, false) => const Color(0xFF161616),
+    };
+    colorScheme = neutralSurfaceFamily(baseScheme, base);
+    if (appearance.windowTint > 0) {
+      // The window leans toward the accent by its tint alone; the cards and
+      // the buttons carry their own panes on top of their levels.
+      Color windowFill(Color level) => paneColor(
+        level,
+        accent,
         (opacity: 1.0, tint: appearance.windowTint),
       );
-  final colorScheme = appearance.windowTint > 0
-      ? baseScheme.copyWith(
-          surface: windowFill(baseScheme.surface),
-          surfaceContainer: brightness == Brightness.light
-              ? windowFill(baseScheme.surfaceContainer)
-              : baseScheme.surfaceContainer,
-        )
-      : baseScheme;
+      colorScheme = brightness == Brightness.dark
+          ? colorScheme.copyWith(surface: windowFill(colorScheme.surface))
+          : colorScheme.copyWith(
+              surfaceContainer: windowFill(colorScheme.surfaceContainer),
+            );
+    }
+    // A tint strong enough to flip the window's light keeps the text
+    // readable: readableForeground leaves an ink alone while it still
+    // passes the contrast over the level it paints on, and walks it toward
+    // the readable end when the tint turns the window dark (or light).
+    final page = brightness == Brightness.dark
+        ? colorScheme.surface
+        : colorScheme.surfaceContainer;
+    colorScheme = colorScheme.copyWith(
+      onSurface: readableForeground(colorScheme.onSurface, page),
+      onSurfaceVariant: readableForeground(colorScheme.onSurfaceVariant, page),
+      onBackground: readableForeground(colorScheme.onBackground, page),
+    );
+  }
   final locales = [
     ?getLocaleForString(locale),
     ...WidgetsBinding.instance.platformDispatcher.locales,
@@ -76,6 +114,7 @@ ThemeData watchAppTheme(WidgetRef ref, Brightness brightness) {
     colorScheme: colorScheme,
     glowIntensity: glowIntensity,
     appearance: appearance,
+    accent: accent,
     locales: locales.join(','),
   );
   if (_appThemes[brightness] case (
@@ -97,9 +136,9 @@ ThemeData watchAppTheme(WidgetRef ref, Brightness brightness) {
     ),
     extensions: [
       HoverGlowTheme(glowIntensity),
-      if (system.isWindows && !safeModeBuild) MaterialAppearanceTheme(appearance),
+      if (windows) MaterialAppearanceTheme(appearance, accent),
       if (brightness == Brightness.dark)
-        ElevatedColorScheme(baseScheme.elevated),
+        ElevatedColorScheme(colorScheme.elevated),
     ],
   ).withAppShapes.withAppSurfaces.withAppTypography.withPointerCursor;
   _appThemes[brightness] = (inputs: inputs, theme: theme);

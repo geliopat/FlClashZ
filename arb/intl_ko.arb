@@ -185,7 +185,6 @@
   "autoCloseConnections": "연결 자동 종료",
   "autoCloseConnectionsDesc": "연결 자동 종료는 프록시를 전환할 때 열려 있는 연결을 끊습니다.",
   "onlyStatisticsProxy": "프록시 트래픽만 집계",
-  "pureBlackMode": "퓨어 블랙 모드",
   "keepAliveIntervalDesc": "TCP 킵얼라이브 간격",
   "local": "로컬",
   "remote": "원격",

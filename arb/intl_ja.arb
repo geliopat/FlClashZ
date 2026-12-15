@@ -185,7 +185,6 @@
   "autoCloseConnections": "接続を自動的に閉じる",
   "autoCloseConnectionsDesc": "プロキシを切り替えると、既存の接続を自動的に閉じます。",
   "onlyStatisticsProxy": "プロキシトラフィックのみ集計",
-  "pureBlackMode": "ピュアブラックモード",
   "keepAliveIntervalDesc": "TCPキープアライブ間隔",
   "local": "ローカル",
   "remote": "リモート",
