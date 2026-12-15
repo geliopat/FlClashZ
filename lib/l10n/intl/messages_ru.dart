@@ -907,9 +907,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Активная стратегия",
     ),
     "forkAdBlock": MessageLookupByLibrary.simpleMessage("Блокировка рекламы"),
+    "forkAdaptiveBalanceNote": MessageLookupByLibrary.simpleMessage(
+      "Учитывает задержку, нестабильность и ошибки недавних проверок; распределяет между близкими по оценке узлами.",
+    ),
     "forkAddCustomProfile": MessageLookupByLibrary.simpleMessage(
       "Добавить профиль",
     ),
+    "forkAddRecords": MessageLookupByLibrary.simpleMessage("Добавить записи"),
     "forkAdditional": MessageLookupByLibrary.simpleMessage("доп."),
     "forkAdditionalCoreSettings": MessageLookupByLibrary.simpleMessage(
       "Дополнительные параметры ядра",
@@ -1022,11 +1026,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkCdnWatchHttp": MessageLookupByLibrary.simpleMessage(
       "Ошибка страницы YouTube",
     ),
+    "forkChainHealth": MessageLookupByLibrary.simpleMessage("Проверка каскада"),
     "forkCheckCdn": MessageLookupByLibrary.simpleMessage(
       "Проверить скорость CDN",
     ),
     "forkCheckFailed": MessageLookupByLibrary.simpleMessage("Ошибка проверки"),
     "forkCheckNow": MessageLookupByLibrary.simpleMessage("Проверить сейчас"),
+    "forkCheckStarted": MessageLookupByLibrary.simpleMessage("Начало проверки"),
     "forkChecking": MessageLookupByLibrary.simpleMessage("Проверка"),
     "forkChooseStrategy": MessageLookupByLibrary.simpleMessage(
       "Выбрать стратегию Zapret",
@@ -1159,6 +1165,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Маршрут DIRECT не подтверждён",
     ),
     "forkDisabled": MessageLookupByLibrary.simpleMessage("Отключено"),
+    "forkDnsStages": MessageLookupByLibrary.simpleMessage("Этапы DNS"),
     "forkDoctor": MessageLookupByLibrary.simpleMessage("Сетевой доктор"),
     "forkDoctorArpPurge": MessageLookupByLibrary.simpleMessage("Кэш ARP"),
     "forkDoctorConflicts": MessageLookupByLibrary.simpleMessage(
@@ -1369,6 +1376,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkLiveTopFive": MessageLookupByLibrary.simpleMessage(
       "Топ-5 выделены цветом и номером. Подтверждённые можно применить.",
     ),
+    "forkLoadingProfileParams": MessageLookupByLibrary.simpleMessage("Загрузка параметров профиля"),
     "forkLogFooter": MessageLookupByLibrary.simpleMessage(
       "Последние 500 событий. Локальный архив собирается в фоне во время работы приложения.",
     ),
@@ -1428,6 +1436,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Ответ ядра отсутствует",
     ),
     "forkNoEvents": MessageLookupByLibrary.simpleMessage("Нет событий"),
+    "forkNoExplicitParams": MessageLookupByLibrary.simpleMessage("Нет явно заданных параметров"),
     "forkNoFinalists": MessageLookupByLibrary.simpleMessage(
       "Нет финалистов с положительной оценкой. Предварительный отбор показан отдельно.",
     ),
@@ -1674,6 +1683,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkStopPending": MessageLookupByLibrary.simpleMessage(
       "Операция Zapret не завершилась после остановки",
     ),
+    "forkStopQueuedTests": MessageLookupByLibrary.simpleMessage("Остановить очередь тестов"),
+    "forkStopSpeedTests": MessageLookupByLibrary.simpleMessage("Остановить тесты скорости"),
     "forkStopUnconfirmed": MessageLookupByLibrary.simpleMessage(
       "Helper недоступен: остановка Zapret не подтверждена",
     ),
@@ -1682,6 +1693,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkStopZapret": MessageLookupByLibrary.simpleMessage("Остановить Zapret"),
     "forkStopped": MessageLookupByLibrary.simpleMessage("Остановлен"),
+    "forkStoppingMeasurement": MessageLookupByLibrary.simpleMessage("Остановка измерения"),
     "forkStoreFakeIp": MessageLookupByLibrary.simpleMessage(
       "Сохранять Fake IP",
     ),
@@ -1793,6 +1805,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Загрузить актуальные списки с сохранением локальных записей",
     ),
     "forkUpdateNow": MessageLookupByLibrary.simpleMessage("Обновить сейчас"),
+    "forkUpdateSourceChanged": MessageLookupByLibrary.simpleMessage("Источник обновлений изменился. Повторите проверку."),
     "forkUseCache": MessageLookupByLibrary.simpleMessage(
       "Используется сохранённый или встроенный список",
     ),
@@ -1810,6 +1823,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage(
       "Просмотр автоматических записей",
     ),
+    "forkWarnings": MessageLookupByLibrary.simpleMessage("Предупреждения"),
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "Фильтры WinDivert",
     ),

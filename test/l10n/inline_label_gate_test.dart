@@ -7,35 +7,32 @@ import 'package:flutter_test/flutter_test.dart';
 /// A label painted by an inline `languageCode == 'ru' ? … : …` ternary is
 /// invisible to `arb/intl_*.arb`, to the generated message maps and to
 /// `test/l10n/localization_contract_test.dart`, which only compares catalog
-/// keys. The five files the report names are migrated and are asserted clean.
-///
-/// The rest of the tree still carries inline labels. They are recorded here so
-/// the debt can only shrink: a recorded file may not gain a site and a new file
-/// may not appear. Migrating one of these is how the list comes down.
+/// keys. Every file the report ever named is migrated and is asserted clean;
+/// the recorded debt list is empty, so any new inline label site fails the
+/// scan below instead of joining a shrinking list.
 void main() {
   final sentinels = RegExp(r"languageCode == 'ru'|getCurrentLocale\(\)");
   final cyrillic = RegExp(r'[\u0400-\u04FF]');
 
-  /// Files whose inline labels have not been migrated yet, with the number of
-  /// sites each holds. Recorded 2026-12-06, after the five named files were
-  /// moved into the catalog.
-  const recorded = <String, int>{
-    'lib/providers/actions/common.dart': 1,
-    'lib/views/config/network.dart': 1,
-    'lib/views/config/override.dart': 1,
-    'lib/views/config/smart_hosts.dart': 1,
-    'lib/views/diagnostics.dart': 1,
-    'lib/views/dns_queries.dart': 1,
-    'lib/views/logs.dart': 1,
-    'lib/views/profiles/custom/groups.dart': 1,
-    'lib/views/proxies/card.dart': 2,
-    'lib/views/proxies/list.dart': 1,
-    'lib/views/proxies/proxies.dart': 1,
-  };
+  /// The files whose inline labels have been migrated, with the number of
+  /// sites each held before the migration. Emptied 2026-12-15, when the last
+  /// recorded site left for the catalog.
+  const recorded = <String, int>{};
 
   /// The files the report names. They must stay free of inline labels.
   const migrated = <String>[
+    'lib/providers/actions/common.dart',
     'lib/providers/app_diagnostics.dart',
+    'lib/views/config/network.dart',
+    'lib/views/config/override.dart',
+    'lib/views/config/smart_hosts.dart',
+    'lib/views/diagnostics.dart',
+    'lib/views/dns_queries.dart',
+    'lib/views/logs.dart',
+    'lib/views/profiles/custom/groups.dart',
+    'lib/views/proxies/card.dart',
+    'lib/views/proxies/list.dart',
+    'lib/views/proxies/proxies.dart',
     'lib/views/theme.dart',
     'lib/views/tools.dart',
     'lib/views/traffic_statistics.dart',

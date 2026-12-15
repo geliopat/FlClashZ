@@ -735,7 +735,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkActiveStrategy": MessageLookupByLibrary.simpleMessage("実行中のストラテジー"),
     "forkAdBlock": MessageLookupByLibrary.simpleMessage("広告ブロック"),
+    "forkAdaptiveBalanceNote": MessageLookupByLibrary.simpleMessage("最近の遅延、ジッター、失敗をもとに、スコアの近いノード間で分散します。"),
     "forkAddCustomProfile": MessageLookupByLibrary.simpleMessage("プロファイルを追加"),
+    "forkAddRecords": MessageLookupByLibrary.simpleMessage("レコードを追加"),
     "forkAdditional": MessageLookupByLibrary.simpleMessage("追加"),
     "forkAdditionalCoreSettings": MessageLookupByLibrary.simpleMessage(
       "コア追加パラメータ",
@@ -816,9 +818,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkCdnStreamHttp": MessageLookupByLibrary.simpleMessage("CDN 応答エラー"),
     "forkCdnStreamUrls": MessageLookupByLibrary.simpleMessage("動画 URL を取得しました"),
     "forkCdnWatchHttp": MessageLookupByLibrary.simpleMessage("YouTube ページエラー"),
+    "forkChainHealth": MessageLookupByLibrary.simpleMessage("チェーン健全性"),
     "forkCheckCdn": MessageLookupByLibrary.simpleMessage("CDN 速度を確認"),
     "forkCheckFailed": MessageLookupByLibrary.simpleMessage("確認に失敗しました"),
     "forkCheckNow": MessageLookupByLibrary.simpleMessage("今すぐ確認"),
+    "forkCheckStarted": MessageLookupByLibrary.simpleMessage("チェック開始"),
     "forkChecking": MessageLookupByLibrary.simpleMessage("確認中"),
     "forkChooseStrategy": MessageLookupByLibrary.simpleMessage(
       "Zapret ストラテジーを選択",
@@ -929,6 +933,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "DIRECT 経路を確認できませんでした",
     ),
     "forkDisabled": MessageLookupByLibrary.simpleMessage("無効"),
+    "forkDnsStages": MessageLookupByLibrary.simpleMessage("DNS のステージ"),
     "forkDoctor": MessageLookupByLibrary.simpleMessage("ネットワークドクター"),
     "forkDoctorArpPurge": MessageLookupByLibrary.simpleMessage("ARP キャッシュ"),
     "forkDoctorConflicts": MessageLookupByLibrary.simpleMessage("競合ソフトウェア"),
@@ -1095,6 +1100,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkLiveTopFive": MessageLookupByLibrary.simpleMessage(
       "上位 5 件が強調表示され、順位が付けられます。確認済みの戦略を適用できます。",
     ),
+    "forkLoadingProfileParams": MessageLookupByLibrary.simpleMessage("プロファイルのパラメータを読み込み中"),
     "forkLogFooter": MessageLookupByLibrary.simpleMessage(
       "直近500件。アプリ実行中にローカルアーカイブを収集します。",
     ),
@@ -1140,6 +1146,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkNoConnection": MessageLookupByLibrary.simpleMessage("接続なし"),
     "forkNoCoreResponse": MessageLookupByLibrary.simpleMessage("コアの応答なし"),
     "forkNoEvents": MessageLookupByLibrary.simpleMessage("イベントなし"),
+    "forkNoExplicitParams": MessageLookupByLibrary.simpleMessage("明示的に設定されたパラメータはありません"),
     "forkNoFinalists": MessageLookupByLibrary.simpleMessage(
       "正のスコアを得た最終候補はありません。予備選考は別に表示されます。",
     ),
@@ -1320,6 +1327,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkStopPending": MessageLookupByLibrary.simpleMessage(
       "停止後も Zapret 操作が完了しませんでした",
     ),
+    "forkStopQueuedTests": MessageLookupByLibrary.simpleMessage("キュー内のテストを停止"),
+    "forkStopSpeedTests": MessageLookupByLibrary.simpleMessage("速度テストを停止"),
     "forkStopUnconfirmed": MessageLookupByLibrary.simpleMessage(
       "Helper を利用できません：Zapret の停止を確認できません",
     ),
@@ -1328,6 +1337,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkStopZapret": MessageLookupByLibrary.simpleMessage("Zapret を停止"),
     "forkStopped": MessageLookupByLibrary.simpleMessage("停止中"),
+    "forkStoppingMeasurement": MessageLookupByLibrary.simpleMessage("計測を停止中"),
     "forkStoreFakeIp": MessageLookupByLibrary.simpleMessage("Fake IP マッピングを保持"),
     "forkStoreFakeIpDesc": MessageLookupByLibrary.simpleMessage(
       "再起動をまたいで Fake IP マッピングを保持する",
@@ -1411,6 +1421,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "ローカル項目を保持して最新リストをダウンロード",
     ),
     "forkUpdateNow": MessageLookupByLibrary.simpleMessage("今すぐ更新"),
+    "forkUpdateSourceChanged": MessageLookupByLibrary.simpleMessage("更新ソースが変更されました。再確認してください。"),
     "forkUseCache": MessageLookupByLibrary.simpleMessage("キャッシュまたは同梱リストを使用中"),
     "forkUserFilesKept": MessageLookupByLibrary.simpleMessage(
       "ユーザーファイル (*-user.txt) は上書きされていません。",
@@ -1424,6 +1435,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "適用済み Hosts を表示",
     ),
     "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage("自動エントリを表示"),
+    "forkWarnings": MessageLookupByLibrary.simpleMessage("警告"),
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "WinDivert フィルター",
     ),

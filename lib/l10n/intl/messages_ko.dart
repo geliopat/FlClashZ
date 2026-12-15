@@ -724,7 +724,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage("강조 색 강도"),
     "forkActiveStrategy": MessageLookupByLibrary.simpleMessage("활성 전략"),
     "forkAdBlock": MessageLookupByLibrary.simpleMessage("광고 차단"),
+    "forkAdaptiveBalanceNote": MessageLookupByLibrary.simpleMessage("최근 지연, 지터, 실패를 고려해 점수가 비슷한 노드 사이에 분배합니다."),
     "forkAddCustomProfile": MessageLookupByLibrary.simpleMessage("프로필 추가"),
+    "forkAddRecords": MessageLookupByLibrary.simpleMessage("레코드 추가"),
     "forkAdditional": MessageLookupByLibrary.simpleMessage("추가"),
     "forkAdditionalCoreSettings": MessageLookupByLibrary.simpleMessage(
       "추가 코어 매개변수",
@@ -801,9 +803,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkCdnStreamHttp": MessageLookupByLibrary.simpleMessage("CDN 응답 오류"),
     "forkCdnStreamUrls": MessageLookupByLibrary.simpleMessage("동영상 URL을 받았습니다"),
     "forkCdnWatchHttp": MessageLookupByLibrary.simpleMessage("YouTube 페이지 오류"),
+    "forkChainHealth": MessageLookupByLibrary.simpleMessage("체인 상태"),
     "forkCheckCdn": MessageLookupByLibrary.simpleMessage("CDN 속도 검사"),
     "forkCheckFailed": MessageLookupByLibrary.simpleMessage("검사 실패"),
     "forkCheckNow": MessageLookupByLibrary.simpleMessage("지금 검사"),
+    "forkCheckStarted": MessageLookupByLibrary.simpleMessage("검사 시작"),
     "forkChecking": MessageLookupByLibrary.simpleMessage("검사 중"),
     "forkChooseStrategy": MessageLookupByLibrary.simpleMessage("Zapret 전략 선택"),
     "forkClear": MessageLookupByLibrary.simpleMessage("지우기"),
@@ -910,6 +914,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "DIRECT 경로가 확인되지 않았습니다",
     ),
     "forkDisabled": MessageLookupByLibrary.simpleMessage("비활성화"),
+    "forkDnsStages": MessageLookupByLibrary.simpleMessage("DNS 단계"),
     "forkDoctor": MessageLookupByLibrary.simpleMessage("네트워크 닥터"),
     "forkDoctorArpPurge": MessageLookupByLibrary.simpleMessage("ARP 캐시"),
     "forkDoctorConflicts": MessageLookupByLibrary.simpleMessage("충돌 소프트웨어"),
@@ -1078,6 +1083,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkLiveTopFive": MessageLookupByLibrary.simpleMessage(
       "상위 5개 전략이 강조 표시되고 순위가 매겨집니다. 확인된 전략을 적용할 수 있습니다.",
     ),
+    "forkLoadingProfileParams": MessageLookupByLibrary.simpleMessage("프로필 매개변수를 불러오는 중"),
     "forkLogFooter": MessageLookupByLibrary.simpleMessage(
       "최근 500개 이벤트. 앱 실행 중 로컬 기록을 수집합니다.",
     ),
@@ -1123,6 +1129,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkNoConnection": MessageLookupByLibrary.simpleMessage("연결 없음"),
     "forkNoCoreResponse": MessageLookupByLibrary.simpleMessage("코어 응답 없음"),
     "forkNoEvents": MessageLookupByLibrary.simpleMessage("이벤트 없음"),
+    "forkNoExplicitParams": MessageLookupByLibrary.simpleMessage("명시적으로 설정된 매개변수가 없습니다"),
     "forkNoFinalists": MessageLookupByLibrary.simpleMessage(
       "양의 점수를 받은 최종 후보가 없습니다. 사전 선별 결과는 별도로 표시됩니다.",
     ),
@@ -1301,6 +1308,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkStopPending": MessageLookupByLibrary.simpleMessage(
       "중지 후 Zapret 작업이 완료되지 않았습니다",
     ),
+    "forkStopQueuedTests": MessageLookupByLibrary.simpleMessage("대기열 테스트 중지"),
+    "forkStopSpeedTests": MessageLookupByLibrary.simpleMessage("속도 테스트 중지"),
     "forkStopUnconfirmed": MessageLookupByLibrary.simpleMessage(
       "Helper를 사용할 수 없음: Zapret 중지가 확인되지 않았습니다",
     ),
@@ -1309,6 +1318,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkStopZapret": MessageLookupByLibrary.simpleMessage("Zapret 중지"),
     "forkStopped": MessageLookupByLibrary.simpleMessage("중지됨"),
+    "forkStoppingMeasurement": MessageLookupByLibrary.simpleMessage("측정 중지 중"),
     "forkStoreFakeIp": MessageLookupByLibrary.simpleMessage("Fake IP 매핑 유지"),
     "forkStoreFakeIpDesc": MessageLookupByLibrary.simpleMessage(
       "재시작에도 Fake IP 매핑을 유지합니다",
@@ -1392,6 +1402,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "로컬 항목을 유지하면서 최신 목록 다운로드",
     ),
     "forkUpdateNow": MessageLookupByLibrary.simpleMessage("지금 업데이트"),
+    "forkUpdateSourceChanged": MessageLookupByLibrary.simpleMessage("업데이트 소스가 변경되었습니다. 다시 확인하세요."),
     "forkUseCache": MessageLookupByLibrary.simpleMessage("캐시 또는 내장 목록 사용 중"),
     "forkUserFilesKept": MessageLookupByLibrary.simpleMessage(
       "사용자 파일 (*-user.txt)을 덮어쓰지 않았습니다.",
@@ -1405,6 +1416,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "적용된 Hosts 보기",
     ),
     "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage("자동 항목 보기"),
+    "forkWarnings": MessageLookupByLibrary.simpleMessage("경고"),
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "WinDivert 필터",
     ),

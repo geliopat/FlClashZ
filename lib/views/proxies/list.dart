@@ -948,8 +948,7 @@ class _GroupActions extends StatelessWidget {
         children: [
           if (onChainHealth != null)
             IconButton(
-              tooltip: Localizations.localeOf(context).languageCode == 'ru'
-                  ? 'Проверка каскада' : 'Chain Health',
+              tooltip: context.appLocalizations.forkChainHealth,
               onPressed: onChainHealth,
               icon: const GlyphIcon(AppGlyphs.cpu),
             ),

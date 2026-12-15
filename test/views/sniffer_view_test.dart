@@ -67,8 +67,7 @@ void main() {
         );
   }
 
-  String emptyLabel() =>
-      currentAppLocalizations.nullTip(currentAppLocalizations.settingEntries);
+  String emptyLabel() => currentAppLocalizations.forkNoExplicitParams;
 
   testWidgets('a fresh profile lists no entry', (tester) async {
     await pumpView(tester);

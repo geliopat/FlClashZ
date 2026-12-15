@@ -361,17 +361,11 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
           IconButtonData(
             glyph: speedBusy ? AppGlyphs.stopCircle : AppGlyphs.speed,
             tooltip: speedBusy
-                ? (Localizations.localeOf(context).languageCode == 'ru'
-                      ? (speedStopping
-                            ? 'Остановка измерения'
-                            : supportsActiveCancel
-                            ? 'Остановить тесты скорости'
-                            : 'Остановить очередь тестов')
-                      : (speedStopping
-                            ? 'Stopping measurement'
-                            : supportsActiveCancel
-                            ? 'Stop speed tests'
-                            : 'Stop queued tests'))
+                ? (speedStopping
+                      ? appLocalizations.forkStoppingMeasurement
+                      : supportsActiveCancel
+                      ? appLocalizations.forkStopSpeedTests
+                      : appLocalizations.forkStopQueuedTests)
                 : appLocalizations.forkSpeedTestAll,
             onPressed: speedBusy
                 ? (speedStopping

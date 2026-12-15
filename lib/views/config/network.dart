@@ -450,8 +450,7 @@ class TunSection extends ConsumerWidget {
             ? 'Автоопределение выходного интерфейса: ядро само выбирает выходной сетевой интерфейс; при нескольких выходах его лучше задать вручную.'
             : 'Outbound interface auto-detection: the core picks the outbound network interface by itself; with several exits it is best set by hand.',
         appLocalizations.tunOverrideDesc,
-        if (sourcePending) Localizations.localeOf(context).languageCode == 'ru'
-            ? 'Параметры подписки пока недоступны.' : 'Subscription settings are not available yet.',
+        if (sourcePending) appLocalizations.forkMihomoPendingNote,
         ?spec.footerOf(listed, appLocalizations),
         if (additionalState != null && additionalState.listed.isNotEmpty)
           ru ? 'Параметры с префиксом tun. сохраняются в выбранном профиле.'

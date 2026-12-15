@@ -1362,7 +1362,19 @@
   "forkCustomProfileIncomplete": "Название и команда обязательны.",
   "forkCustomProfilesHint": "Профили следуют формату .bat Flowseal: строка winws2 разбирается, переменные %BIN%, %LISTS% и game-filter раскрываются, а результат проходит те же проверки безопасности, что и встроенный каталог.",
   "forkImportBat": "Импорт .bat",
-  "tunnelRtt": "RTT туннеля"
+  "tunnelRtt": "RTT туннеля",
+  "forkUpdateSourceChanged": "Источник обновлений изменился. Повторите проверку.",
+  "forkLoadingProfileParams": "Загрузка параметров профиля",
+  "forkNoExplicitParams": "Нет явно заданных параметров",
+  "forkAddRecords": "Добавить записи",
+  "forkCheckStarted": "Начало проверки",
+  "forkDnsStages": "Этапы DNS",
+  "forkWarnings": "Предупреждения",
+  "forkChainHealth": "Проверка каскада",
+  "forkStoppingMeasurement": "Остановка измерения",
+  "forkStopSpeedTests": "Остановить тесты скорости",
+  "forkStopQueuedTests": "Остановить очередь тестов",
+  "forkAdaptiveBalanceNote": "Учитывает задержку, нестабильность и ошибки недавних проверок; распределяет между близкими по оценке узлами."
 
 
 }

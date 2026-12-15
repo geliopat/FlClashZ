@@ -1362,7 +1362,19 @@
   "forkCustomProfileIncomplete": "名前とコマンドは必須です。",
   "forkCustomProfilesHint": "プロファイルはFlowsealの.bat形式に従います：winws2コマンドラインが解析され、%BIN%、%LISTS%、game-filter変数が展開され、結果は組み込みカタログと同じセキュリティチェックを通過します。",
   "forkImportBat": ".batをインポート",
-  "tunnelRtt": "トンネル RTT"
+  "tunnelRtt": "トンネル RTT",
+  "forkUpdateSourceChanged": "更新ソースが変更されました。再確認してください。",
+  "forkLoadingProfileParams": "プロファイルのパラメータを読み込み中",
+  "forkNoExplicitParams": "明示的に設定されたパラメータはありません",
+  "forkAddRecords": "レコードを追加",
+  "forkCheckStarted": "チェック開始",
+  "forkDnsStages": "DNS のステージ",
+  "forkWarnings": "警告",
+  "forkChainHealth": "チェーン健全性",
+  "forkStoppingMeasurement": "計測を停止中",
+  "forkStopSpeedTests": "速度テストを停止",
+  "forkStopQueuedTests": "キュー内のテストを停止",
+  "forkAdaptiveBalanceNote": "最近の遅延、ジッター、失敗をもとに、スコアの近いノード間で分散します。"
 
 
 }

@@ -1362,7 +1362,19 @@
   "forkCustomProfileIncomplete": "Le nom et la commande sont obligatoires.",
   "forkCustomProfilesHint": "Les profils suivent le format .bat de Flowseal : la ligne de commande winws2 est analysee, les variables %BIN%, %LISTS% et game-filter sont developpees, et le resultat passe les memes controles de securite que le catalogue integre.",
   "forkImportBat": "Importer .bat",
-  "tunnelRtt": "RTT du tunnel"
+  "tunnelRtt": "RTT du tunnel",
+  "forkUpdateSourceChanged": "La source de mise à jour a changé. Vérifiez à nouveau.",
+  "forkLoadingProfileParams": "Chargement des paramètres du profil",
+  "forkNoExplicitParams": "Aucun paramètre défini explicitement",
+  "forkAddRecords": "Ajouter des entrées",
+  "forkCheckStarted": "Début de la vérification",
+  "forkDnsStages": "Étapes DNS",
+  "forkWarnings": "Avertissements",
+  "forkChainHealth": "Santé de la chaîne",
+  "forkStoppingMeasurement": "Arrêt de la mesure",
+  "forkStopSpeedTests": "Arrêter les tests de débit",
+  "forkStopQueuedTests": "Arrêter les tests en file",
+  "forkAdaptiveBalanceNote": "Tient compte de la latence, de la gigue et des échecs récents ; répartit entre les nœuds de score proche."
 
 
 }

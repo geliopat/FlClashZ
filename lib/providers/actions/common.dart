@@ -602,9 +602,7 @@ class CommonAction extends _$CommonAction {
               manifest: data['_isManifest'] == true,
               installBlocker: () {
                 if (isCurrent?.call() == false) {
-                  dialogs.showNotifier(Intl.getCurrentLocale().startsWith('ru')
-                    ? 'Источник обновлений изменился. Повторите проверку.'
-                    : 'Update source changed. Check again.');
+                  dialogs.showNotifier(currentAppLocalizations.forkUpdateSourceChanged);
                   return UpdateErrorKind.busy;
                 }
                 return _updateInstallBlocker();

@@ -11977,6 +11977,126 @@ class AppLocalizations {
       args: [],
     );
   }
+  /// `Update source changed. Check again.`
+  String get forkUpdateSourceChanged {
+    return Intl.message(
+      'Update source changed. Check again.',
+      name: 'forkUpdateSourceChanged',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Loading profile parameters`
+  String get forkLoadingProfileParams {
+    return Intl.message(
+      'Loading profile parameters',
+      name: 'forkLoadingProfileParams',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No explicitly set parameters`
+  String get forkNoExplicitParams {
+    return Intl.message(
+      'No explicitly set parameters',
+      name: 'forkNoExplicitParams',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add records`
+  String get forkAddRecords {
+    return Intl.message(
+      'Add records',
+      name: 'forkAddRecords',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Check started`
+  String get forkCheckStarted {
+    return Intl.message(
+      'Check started',
+      name: 'forkCheckStarted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `DNS stages`
+  String get forkDnsStages {
+    return Intl.message(
+      'DNS stages',
+      name: 'forkDnsStages',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Warnings`
+  String get forkWarnings {
+    return Intl.message(
+      'Warnings',
+      name: 'forkWarnings',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Chain Health`
+  String get forkChainHealth {
+    return Intl.message(
+      'Chain Health',
+      name: 'forkChainHealth',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Stopping measurement`
+  String get forkStoppingMeasurement {
+    return Intl.message(
+      'Stopping measurement',
+      name: 'forkStoppingMeasurement',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Stop speed tests`
+  String get forkStopSpeedTests {
+    return Intl.message(
+      'Stop speed tests',
+      name: 'forkStopSpeedTests',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Stop queued tests`
+  String get forkStopQueuedTests {
+    return Intl.message(
+      'Stop queued tests',
+      name: 'forkStopQueuedTests',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Uses recent latency, jitter and failures; balances across similarly scored nodes.`
+  String get forkAdaptiveBalanceNote {
+    return Intl.message(
+      'Uses recent latency, jitter and failures; balances across similarly scored nodes.',
+      name: 'forkAdaptiveBalanceNote',
+      desc: '',
+      args: [],
+    );
+  }
+
 
 
 }

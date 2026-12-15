@@ -229,11 +229,7 @@ class _DiagnosticsViewState extends ConsumerState<DiagnosticsView> {
               if (diagnostics.observedAt != null)
                 ListItem(
                   leading: const GlyphIcon(AppGlyphs.clock),
-                  title: Text(
-                    Localizations.localeOf(context).languageCode == 'ru'
-                        ? 'Начало проверки'
-                        : 'Check started',
-                  ),
+                  title: Text(l.forkCheckStarted),
                   subtitle: Text(
                     diagnostics.observedAt!.toLocal().toString().split('.').first,
                   ),

@@ -451,7 +451,7 @@ void main() {
       final l = currentAppLocalizations;
       await pumpView(tester, profile: true);
 
-      expect(find.text(l.nullTip(l.settingEntries)), findsOneWidget);
+      expect(find.text(l.forkNoExplicitParams), findsOneWidget);
       expect(find.text(l.profileSettingsDesc), findsOneWidget);
       expect(find.text(l.dnsOverrideDesc), findsNothing);
 

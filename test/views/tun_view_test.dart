@@ -74,7 +74,7 @@ void main() {
   ) async {
     await pumpView(tester);
     final l = currentAppLocalizations;
-    expect(find.text(l.nullTip(l.settingEntries)), findsOneWidget);
+    expect(find.text(l.forkNoExplicitParams), findsOneWidget);
 
     await tester.tap(find.text(l.addSettingEntry));
     await tester.pumpAndSettle();

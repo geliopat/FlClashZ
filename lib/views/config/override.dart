@@ -691,8 +691,10 @@ class OverrideView<K extends OverrideKey, M> extends ConsumerWidget {
       body: NullStatusSwitcher(
         isEmpty: isEmpty,
         nullStatus: NullStatus(
-          label: Localizations.localeOf(context).languageCode == 'ru' && spec.yamlSection != null
-              ? (sourcePending ? 'Загрузка параметров профиля' : 'Нет явно заданных параметров')
+          label: spec.yamlSection != null
+              ? (sourcePending
+                    ? appLocalizations.forkLoadingProfileParams
+                    : appLocalizations.forkNoExplicitParams)
               : appLocalizations.nullTip(target.entries(appLocalizations)),
           description: target.description(appLocalizations),
           illustration: spec.illustration,

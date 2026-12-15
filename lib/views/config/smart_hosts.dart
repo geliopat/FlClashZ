@@ -364,8 +364,7 @@ class ManualHostsItem extends ConsumerWidget {
     );
     return ListItem.open(
       leading: const GlyphIcon(AppGlyphs.listAdd),
-      title: Text(Localizations.localeOf(context).languageCode == 'ru'
-          ? 'Добавить записи' : 'Add records'),
+      title: Text(appLocalizations.forkAddRecords),
       subtitle: Text(
         hosts.isEmpty
             ? appLocalizations.none

@@ -210,7 +210,7 @@ class _LogsViewState extends ConsumerState<LogsView>
       title: appLocalizations.forkCoreJournal,
       titleWidget: system.isWindows ? PageTitleTabs(
         labels: [appLocalizations.forkAllEvents, appLocalizations.forkInfo,
-          Localizations.localeOf(context).languageCode == 'ru' ? 'Предупреждения' : 'Warnings',
+          appLocalizations.forkWarnings,
           appLocalizations.forkErrors, appLocalizations.forkDebug],
         selectedIndex: _levels.indexOf(_level),
         onSelected: (index) => setState(() => _level = _levels[index]),

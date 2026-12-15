@@ -520,7 +520,7 @@ class DnsQueryDetailView extends StatelessWidget {
         dnsQuery.cached ? appLocalizations.yes : appLocalizations.no,
       ),
       if (dnsQuery.stages.isNotEmpty)
-        (Localizations.localeOf(context).languageCode == 'ru' ? 'Этапы DNS' : 'DNS stages', dnsQuery.stages.join(' → ')),
+        (appLocalizations.forkDnsStages, dnsQuery.stages.join(' → ')),
       (appLocalizations.responseCode, dnsQuery.rcode),
       (appLocalizations.delay, '${dnsQuery.delay} ms'),
     ];

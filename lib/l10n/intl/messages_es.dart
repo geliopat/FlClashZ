@@ -934,9 +934,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Estrategia activa",
     ),
     "forkAdBlock": MessageLookupByLibrary.simpleMessage("Bloqueo de anuncios"),
+    "forkAdaptiveBalanceNote": MessageLookupByLibrary.simpleMessage(
+      "Usa la latencia, la variación y los fallos recientes; reparte entre nodos con puntuaciones similares.",
+    ),
     "forkAddCustomProfile": MessageLookupByLibrary.simpleMessage(
       "Añadir perfil",
     ),
+    "forkAddRecords": MessageLookupByLibrary.simpleMessage("Añadir registros"),
     "forkAdditional": MessageLookupByLibrary.simpleMessage("adicional"),
     "forkAdditionalCoreSettings": MessageLookupByLibrary.simpleMessage(
       "Parámetros adicionales del núcleo",
@@ -1047,6 +1051,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkCdnWatchHttp": MessageLookupByLibrary.simpleMessage(
       "Error de la página de YouTube",
     ),
+    "forkChainHealth": MessageLookupByLibrary.simpleMessage("Salud de la cadena"),
     "forkCheckCdn": MessageLookupByLibrary.simpleMessage(
       "Comprobar velocidad CDN",
     ),
@@ -1054,6 +1059,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Error de comprobación",
     ),
     "forkCheckNow": MessageLookupByLibrary.simpleMessage("Comprobar ahora"),
+    "forkCheckStarted": MessageLookupByLibrary.simpleMessage("Inicio de la comprobación"),
     "forkChecking": MessageLookupByLibrary.simpleMessage("Comprobando"),
     "forkChooseStrategy": MessageLookupByLibrary.simpleMessage(
       "Elegir estrategia Zapret",
@@ -1192,6 +1198,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Ruta DIRECT no confirmada",
     ),
     "forkDisabled": MessageLookupByLibrary.simpleMessage("Desactivado"),
+    "forkDnsStages": MessageLookupByLibrary.simpleMessage("Etapas de DNS"),
     "forkDoctor": MessageLookupByLibrary.simpleMessage("Doctor de red"),
     "forkDoctorArpPurge": MessageLookupByLibrary.simpleMessage("Caché ARP"),
     "forkDoctorConflicts": MessageLookupByLibrary.simpleMessage(
@@ -1398,6 +1405,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkLiveTopFive": MessageLookupByLibrary.simpleMessage(
       "Las cinco mejores estrategias están resaltadas y ordenadas. Las confirmadas se pueden aplicar.",
     ),
+    "forkLoadingProfileParams": MessageLookupByLibrary.simpleMessage("Cargando parámetros del perfil"),
     "forkLogFooter": MessageLookupByLibrary.simpleMessage(
       "Últimos 500 eventos. El archivo local se recopila mientras la aplicación está activa.",
     ),
@@ -1457,6 +1465,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Sin respuesta del núcleo",
     ),
     "forkNoEvents": MessageLookupByLibrary.simpleMessage("Sin eventos"),
+    "forkNoExplicitParams": MessageLookupByLibrary.simpleMessage("Sin parámetros definidos explícitamente"),
     "forkNoFinalists": MessageLookupByLibrary.simpleMessage(
       "No hay finalistas con puntuación positiva. La preselección se muestra por separado.",
     ),
@@ -1709,6 +1718,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkStopPending": MessageLookupByLibrary.simpleMessage(
       "La operación de Zapret no terminó después de detenerlo",
     ),
+    "forkStopQueuedTests": MessageLookupByLibrary.simpleMessage("Detener las pruebas en cola"),
+    "forkStopSpeedTests": MessageLookupByLibrary.simpleMessage("Detener las pruebas de velocidad"),
     "forkStopUnconfirmed": MessageLookupByLibrary.simpleMessage(
       "Helper no disponible: no se confirmó la detención de Zapret",
     ),
@@ -1717,6 +1728,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkStopZapret": MessageLookupByLibrary.simpleMessage("Detener Zapret"),
     "forkStopped": MessageLookupByLibrary.simpleMessage("Detenido"),
+    "forkStoppingMeasurement": MessageLookupByLibrary.simpleMessage("Deteniendo la medición"),
     "forkStoreFakeIp": MessageLookupByLibrary.simpleMessage(
       "Conservar mapas de IP falsa",
     ),
@@ -1832,6 +1844,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Descargar listas actuales conservando las entradas locales",
     ),
     "forkUpdateNow": MessageLookupByLibrary.simpleMessage("Actualizar ahora"),
+    "forkUpdateSourceChanged": MessageLookupByLibrary.simpleMessage("La fuente de actualizaciones cambió. Comprueba de nuevo."),
     "forkUseCache": MessageLookupByLibrary.simpleMessage(
       "Usando lista guardada o incluida",
     ),
@@ -1849,6 +1862,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage(
       "Ver entradas automáticas",
     ),
+    "forkWarnings": MessageLookupByLibrary.simpleMessage("Advertencias"),
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "Filtros WinDivert",
     ),

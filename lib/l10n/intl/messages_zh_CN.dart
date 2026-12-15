@@ -678,7 +678,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage("强调色强度"),
     "forkActiveStrategy": MessageLookupByLibrary.simpleMessage("当前策略"),
     "forkAdBlock": MessageLookupByLibrary.simpleMessage("广告拦截"),
+    "forkAdaptiveBalanceNote": MessageLookupByLibrary.simpleMessage("考虑近期延迟、抖动与失败情况；在评分相近的节点之间分配。"),
     "forkAddCustomProfile": MessageLookupByLibrary.simpleMessage("添加配置"),
+    "forkAddRecords": MessageLookupByLibrary.simpleMessage("添加记录"),
     "forkAdditional": MessageLookupByLibrary.simpleMessage("附加"),
     "forkAdditionalCoreSettings": MessageLookupByLibrary.simpleMessage(
       "附加核心参数",
@@ -741,9 +743,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkCdnStreamHttp": MessageLookupByLibrary.simpleMessage("CDN 响应错误"),
     "forkCdnStreamUrls": MessageLookupByLibrary.simpleMessage("已获得视频链接"),
     "forkCdnWatchHttp": MessageLookupByLibrary.simpleMessage("YouTube 页面错误"),
+    "forkChainHealth": MessageLookupByLibrary.simpleMessage("链路健康检查"),
     "forkCheckCdn": MessageLookupByLibrary.simpleMessage("检测 CDN 速度"),
     "forkCheckFailed": MessageLookupByLibrary.simpleMessage("检查失败"),
     "forkCheckNow": MessageLookupByLibrary.simpleMessage("立即检查"),
+    "forkCheckStarted": MessageLookupByLibrary.simpleMessage("检查开始时间"),
     "forkChecking": MessageLookupByLibrary.simpleMessage("检查中"),
     "forkChooseStrategy": MessageLookupByLibrary.simpleMessage("选择 Zapret 策略"),
     "forkClear": MessageLookupByLibrary.simpleMessage("清除"),
@@ -840,6 +844,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "DIRECT 路由未确认",
     ),
     "forkDisabled": MessageLookupByLibrary.simpleMessage("已禁用"),
+    "forkDnsStages": MessageLookupByLibrary.simpleMessage("DNS 阶段"),
     "forkDoctor": MessageLookupByLibrary.simpleMessage("网络医生"),
     "forkDoctorArpPurge": MessageLookupByLibrary.simpleMessage("ARP 缓存"),
     "forkDoctorConflicts": MessageLookupByLibrary.simpleMessage("冲突软件"),
@@ -978,6 +983,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkLiveTopFive": MessageLookupByLibrary.simpleMessage(
       "前五名以高亮和排名显示。可以应用已确认的策略。",
     ),
+    "forkLoadingProfileParams": MessageLookupByLibrary.simpleMessage("正在加载配置参数"),
     "forkLogFooter": MessageLookupByLibrary.simpleMessage(
       "最近 500 条事件。应用运行时收集本地归档。",
     ),
@@ -1019,6 +1025,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkNoConnection": MessageLookupByLibrary.simpleMessage("未连接"),
     "forkNoCoreResponse": MessageLookupByLibrary.simpleMessage("核心无响应"),
     "forkNoEvents": MessageLookupByLibrary.simpleMessage("暂无事件"),
+    "forkNoExplicitParams": MessageLookupByLibrary.simpleMessage("没有明确设置的参数"),
     "forkNoFinalists": MessageLookupByLibrary.simpleMessage(
       "没有得分为正的入围策略。初筛结果单独显示。",
     ),
@@ -1173,6 +1180,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkStopPending": MessageLookupByLibrary.simpleMessage(
       "停止后 Zapret 操作仍未完成",
     ),
+    "forkStopQueuedTests": MessageLookupByLibrary.simpleMessage("停止排队测试"),
+    "forkStopSpeedTests": MessageLookupByLibrary.simpleMessage("停止测速"),
     "forkStopUnconfirmed": MessageLookupByLibrary.simpleMessage(
       "Helper 不可用：未确认 Zapret 已停止",
     ),
@@ -1181,6 +1190,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkStopZapret": MessageLookupByLibrary.simpleMessage("停止 Zapret"),
     "forkStopped": MessageLookupByLibrary.simpleMessage("已停止"),
+    "forkStoppingMeasurement": MessageLookupByLibrary.simpleMessage("正在停止测量"),
     "forkStoreFakeIp": MessageLookupByLibrary.simpleMessage("保留 Fake IP 映射"),
     "forkStoreFakeIpDesc": MessageLookupByLibrary.simpleMessage(
       "在重启之间保留 Fake IP 映射",
@@ -1254,6 +1264,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "下载最新列表并保留本地条目",
     ),
     "forkUpdateNow": MessageLookupByLibrary.simpleMessage("立即更新"),
+    "forkUpdateSourceChanged": MessageLookupByLibrary.simpleMessage("更新源已更改。请重新检查。"),
     "forkUseCache": MessageLookupByLibrary.simpleMessage("使用缓存或内置列表"),
     "forkUserFilesKept": MessageLookupByLibrary.simpleMessage(
       "未覆盖用户文件 (*-user.txt)。",
@@ -1267,6 +1278,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "查看已应用的 Hosts",
     ),
     "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage("查看自动记录"),
+    "forkWarnings": MessageLookupByLibrary.simpleMessage("警告"),
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "WinDivert 过滤器",
     ),

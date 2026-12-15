@@ -73,8 +73,7 @@ void main() {
         );
   }
 
-  String emptyLabel() =>
-      currentAppLocalizations.nullTip(currentAppLocalizations.settingEntries);
+  String emptyLabel() => currentAppLocalizations.forkNoExplicitParams;
 
   Future<void> openAddSheet(WidgetTester tester) async {
     await tester.tap(find.text(currentAppLocalizations.addSettingEntry));

@@ -142,8 +142,7 @@ class ProxyCard extends ConsumerWidget {
       if (system.isWindows && (isSpeedGroup || speedTestableProxy(proxy)))
         CommonPopupMenuItem(
           glyph: AppGlyphs.latency,
-          label: Localizations.localeOf(context).languageCode == 'ru'
-              ? 'Проверка каскада' : 'Chain Health',
+          label: appLocalizations.forkChainHealth,
           onPressed: () => BaseNavigator.push<void>(
             context,
             ChainHealthView(
