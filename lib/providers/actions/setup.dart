@@ -1076,16 +1076,10 @@ class SetupAction extends _$SetupAction {
     final authorized =
         ref.read(authorizedTunEnableProvider) ==
         TunAuthorizationState.authorized;
-    final secure = ref.read(androidSecureProvider);
     return patchConfig.copyWith(
       tun: patchConfig.tun.copyWith(
         enable: patchConfig.tun.enable && authorized,
       ),
-      mixedPort: secure ? 0 : patchConfig.mixedPort,
-      port: secure ? 0 : patchConfig.port,
-      socksPort: secure ? 0 : patchConfig.socksPort,
-      redirPort: secure ? 0 : patchConfig.redirPort,
-      tproxyPort: secure ? 0 : patchConfig.tproxyPort,
     );
   }
 

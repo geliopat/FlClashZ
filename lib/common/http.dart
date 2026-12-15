@@ -47,7 +47,6 @@ class FlClashHttpOverrides extends HttpOverrides {
     if (!isStart || suspend) return 'DIRECT';
     // A safe mode Core runs without its listeners, so the port is closed.
     if (read(safeModeProvider)) return 'DIRECT';
-    if (read(androidSecureProvider)) return 'DIRECT';
     final localPort = read(
       patchClashConfigProvider.select(
         (state) => state.mixedPort != 0 ? state.mixedPort : state.port,

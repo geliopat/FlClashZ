@@ -29,8 +29,6 @@ class System {
 
   bool get isWindows => Platform.isWindows;
 
-  bool get isAndroid => Platform.isAndroid;
-
   Future<int> init() async {
     final BaseDeviceInfo deviceInfo;
     try {

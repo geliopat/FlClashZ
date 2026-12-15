@@ -550,13 +550,13 @@ void main() {
       expect(const ProviderHeaders({}).globalModeAllowed, isTrue);
       expect(
         const ProviderHeaders({
-          'flclashx-special': 'androidsecure',
+          'flclashx-special': 'novibrate',
         }).globalModeAllowed,
         isTrue,
       );
       expect(
         const ProviderHeaders({
-          'flclashx-special': 'androidsecure, NoGlobal',
+          'flclashx-special': 'novibrate, NoGlobal',
         }).globalModeAllowed,
         isFalse,
       );
@@ -763,15 +763,13 @@ void main() {
   });
 
   group('specials', () {
-    test('androidsecure is one of the special flags', () {
-      const headers = ProviderHeaders({'flclashx-special': 'AndroidSecure, x'});
-      expect(headers.specials, {'androidsecure', 'x'});
-      expect(headers.androidSecure, isTrue);
+    test('special flags are lowercased and kept as a set', () {
+      const headers = ProviderHeaders({'flclashx-special': 'HideIP, x'});
+      expect(headers.specials, {'hideip', 'x'});
     });
 
     test('without the header nothing special is asked', () {
       expect(const ProviderHeaders({}).specials, isNull);
-      expect(const ProviderHeaders({}).androidSecure, isFalse);
     });
   });
 

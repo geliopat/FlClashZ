@@ -6,7 +6,6 @@ import 'package:fl_clash/common/http.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
-import 'package:fl_clash/providers/state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod/riverpod.dart';
 
@@ -43,13 +42,11 @@ void main() {
     int mixedPort = 7890,
     int httpPort = 0,
     bool checkCertificate = true,
-    bool androidSecure = false,
     bool safeMode = false,
   }) {
     final container = ProviderContainer(
       overrides: [
         excludeSSIDsProvider.overrideWithValue(excludeSSIDs),
-        androidSecureProvider.overrideWithValue(androidSecure),
         safeModeProvider.overrideWithValue(safeMode),
       ],
     );
@@ -128,13 +125,6 @@ void main() {
   test('goes direct when the core listens on no local port', () {
     expect(
       FlClashHttpOverrides.findProxyFor(buildContainer(mixedPort: 0), remote),
-      'DIRECT',
-    );
-    expect(
-      FlClashHttpOverrides.findProxyFor(
-        buildContainer(androidSecure: true),
-        remote,
-      ),
       'DIRECT',
     );
   });

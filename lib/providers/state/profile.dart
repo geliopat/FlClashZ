@@ -49,16 +49,6 @@ bool systemProxyAllowed(Ref ref) {
 }
 
 @riverpod
-bool androidSecure(Ref ref) {
-  return system.isAndroid &&
-      ref.watch(
-        currentProfileProvider.select(
-          (profile) => profile?.headers.androidSecure ?? false,
-        ),
-      );
-}
-
-@riverpod
 PanelBackground? panelBackground(Ref ref) {
   return ref.watch(
     currentProfileProvider.select((profile) => profile?.headers.background),

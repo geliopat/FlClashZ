@@ -59,7 +59,6 @@ abstract class TrayState with _$TrayState {
     required bool showTrayTitle,
     @Default(true) bool monochromeTrayIcon,
     required bool safeMode,
-    @Default(false) bool menuBarMode,
     @Default({}) Map<HotAction, HotKeyAction> hotKeys,
     @Default(true) bool globalModeAllowed,
     @Default(false) bool onlyTun,

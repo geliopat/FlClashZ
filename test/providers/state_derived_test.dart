@@ -617,7 +617,6 @@ void main() {
           (state) => state.copyWith(
             systemProxy: false,
             bypassDomain: const ['localhost'],
-            autoSetSystemDns: true,
           ),
         );
     container
@@ -629,7 +628,6 @@ void main() {
             tun: state.tun.copyWith(enable: true),
           ),
         );
-    expect(container.read(shouldPatchSystemDnsProvider), isFalse);
 
     container
         .read(authorizedTunEnableProvider.notifier)
@@ -653,20 +651,9 @@ void main() {
     expect(vpn.port, 8899);
     expect(vpn.bypassDomain, ['localhost']);
 
-    expect(container.read(shouldPatchSystemDnsProvider), isTrue);
-
-    container
-        .read(networkSettingProvider.notifier)
-        .update((state) => state.copyWith(autoSetSystemDns: false));
-    expect(container.read(shouldPatchSystemDnsProvider), isFalse);
-    container
-        .read(networkSettingProvider.notifier)
-        .update((state) => state.copyWith(autoSetSystemDns: true));
-
     container
         .read(authorizedTunEnableProvider.notifier)
         .update((_) => TunAuthorizationState.unauthorized);
-    expect(container.read(shouldPatchSystemDnsProvider), isFalse);
 
     container.read(excludeSSIDsProvider.notifier).update((_) => ['Office']);
     container.read(currentSSIDProvider.notifier).update((_) => 'Office');
@@ -717,7 +704,7 @@ void main() {
     scoped
         .read(networkSettingProvider.notifier)
         .update(
-          (state) => state.copyWith(systemProxy: true, autoSetSystemDns: true),
+          (state) => state.copyWith(systemProxy: true),
         );
     scoped
         .read(patchClashConfigProvider.notifier)
@@ -752,7 +739,6 @@ void main() {
     expect(tray.showTrayTitle, isTrue);
     expect(tray.hotKeys.keys, [HotAction.view]);
     expect(scoped.read(trayTitleStateProvider).showTrayTitle, isTrue);
-    expect(scoped.read(shouldPatchSystemDnsProvider), isFalse);
     await scoped.read(vpnOptionsProvider.future);
     final vpnOptions = scoped.read(sharedStateProvider).vpnOptions!;
     expect(vpnOptions.enable, isFalse);
@@ -1118,24 +1104,6 @@ void main() {
     await container.read(vpnOptionsProvider.future);
     expect(container.read(sharedStateProvider).vpnOptions?.systemProxy, true);
     expect(container.read(updateParamsProvider).authentication, isEmpty);
-  });
-
-  test('androidsecure withholds the VPN system proxy', () async {
-    final scoped = ProviderContainer(
-      overrides: [
-        profilesProvider.overrideWith(TestProfiles.new),
-        androidSecureProvider.overrideWithValue(true),
-      ],
-    );
-    addTearDown(scoped.dispose);
-    scoped.listen(sharedStateProvider, (_, _) {});
-    scoped
-        .read(vpnSettingProvider.notifier)
-        .update((state) => state.copyWith(systemProxy: true));
-
-    await scoped.read(vpnOptionsProvider.future);
-
-    expect(scoped.read(sharedStateProvider).vpnOptions?.systemProxy, false);
   });
 
   test('the setup patch changes only with what a re-apply carries', () {

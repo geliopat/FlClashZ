@@ -77,35 +77,6 @@ void main() {
     expect(find.text(_secretLabel), findsOneWidget);
   });
 
-  testWidgets('androidsecure hides the port row', (tester) async {
-    tester.view.physicalSize = const Size(1000, 3000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    container = ProviderContainer(
-      overrides: [zapretControllerProvider.overrideWith(IdleZapret.new), 
-        profilesProvider.overrideWith(TestProfiles.new),
-        androidSecureProvider.overrideWithValue(true),
-        simpleModeProvider.overrideWithValue(false),
-      ],
-    );
-    addTearDown(container.dispose);
-    globalState.container = container;
-    container
-        .read(viewSizeProvider.notifier)
-        .update((_) => const Size(1000, 3000));
-
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const TestApp(child: GeneralView()),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byType(PortItem), findsNothing);
-  });
-
   testWidgets('the footer shows the address the subscription gave', (
     tester,
   ) async {

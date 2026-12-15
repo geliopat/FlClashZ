@@ -326,7 +326,6 @@ abstract class AppSettingProps with _$AppSettingProps {
     bool sidebarExpanded,
     @Default(0) int acceptedDisclaimerVersion,
     @Default(false) bool minimizeOnExit,
-    @Default(false) bool menuBarMode,
     @Default(false) bool hidden,
     @Default(false) bool developerMode,
     @Default(false) bool localProviderMode,
@@ -515,7 +514,6 @@ abstract class NetworkProps with _$NetworkProps {
     @JsonKey(fromJson: bypassDomainFromJson)
     List<String> bypassDomain,
     @Default(true) bool bypassPrivateRoute,
-    @Default(true) bool autoSetSystemDns,
     @Default(false) bool appendSystemDns,
     @Default(defaultAuthenticationProps) AuthenticationProps authentication,
   }) = _NetworkProps;

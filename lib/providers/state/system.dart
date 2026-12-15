@@ -54,7 +54,6 @@ TrayState trayState(Ref ref) {
       (state) => (
         autoLaunch: state.autoLaunch,
         showTrayTitle: state.showTrayTitle,
-        menuBarMode: state.menuBarMode,
         monochromeTrayIcon: state.monochromeTrayIcon,
       ),
     ),
@@ -76,7 +75,6 @@ TrayState trayState(Ref ref) {
     groups: groups,
     selectedMap: selectedMap,
     showTrayTitle: appSetting.showTrayTitle,
-    menuBarMode: appSetting.menuBarMode,
     monochromeTrayIcon: appSetting.monochromeTrayIcon,
     safeMode: safeMode,
     hotKeys: hotKeys,
@@ -157,24 +155,6 @@ HotKeyAction getHotKeyAction(Ref ref, HotAction hotAction) {
 }
 
 @riverpod
-bool shouldPatchSystemDns(Ref ref) {
-  final autoSetSystemDns = ref.watch(
-    networkSettingProvider.select((state) => state.autoSetSystemDns),
-  );
-  if (!autoSetSystemDns || ref.watch(safeModeProvider)) {
-    return false;
-  }
-  final isStart = ref.watch(runTimeProvider.select((state) => state != null));
-  final tunEnable = ref.watch(
-    patchClashConfigProvider.select((state) => state.tun.enable),
-  );
-  final authorizationState = ref.watch(authorizedTunEnableProvider);
-  return isStart &&
-      tunEnable &&
-      authorizationState == TunAuthorizationState.authorized;
-}
-
-@riverpod
 SharedState sharedState(Ref ref) {
   ref.watch(loadedLocaleProvider);
   final currentProfile = ref.watch(
@@ -249,7 +229,6 @@ Future<VpnOptions> vpnOptions(Ref ref) async {
   );
   final vpnSetting = ref.watch(vpnSettingProvider);
   final safeMode = ref.watch(safeModeProvider);
-  final androidSecure = ref.watch(androidSecureProvider);
   final routeAddress = await ref.watch(vpnRouteAddressProvider.future);
   final tun = clashConfig.tun;
   return VpnOptions(
@@ -261,7 +240,6 @@ Future<VpnOptions> vpnOptions(Ref ref) async {
         vpnSetting.systemProxy &&
         !networkSetting.authenticated &&
         !safeMode &&
-        !androidSecure &&
         ref.watch(systemProxyAllowedProvider),
     port: clashConfig.mixedPort,
     ipv6: vpnSetting.ipv6,

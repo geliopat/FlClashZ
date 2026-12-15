@@ -503,10 +503,9 @@ class GeneralView extends ConsumerWidget {
   List<Widget> _inboundItems({
     required bool authentication,
     required bool externalController,
-    required bool androidSecure,
   }) {
     return [
-      if (!androidSecure) const PortItem(),
+      const PortItem(),
       _clashToggle(
         leading: const GlyphIcon(AppGlyphs.wifi),
         title: (l) => l.allowLan,
@@ -688,7 +687,6 @@ class GeneralView extends ConsumerWidget {
       patchClashConfigProvider.select((state) => state.externalController),
     );
     final externalController = controllerAddress.isNotEmpty;
-    final androidSecure = ref.watch(androidSecureProvider);
     final simple = ref.watch(simpleModeProvider);
     return BaseScaffold(
       title: appLocalizations.general,
@@ -719,7 +717,6 @@ class GeneralView extends ConsumerWidget {
               items: _inboundItems(
                 authentication: authentication,
                 externalController: externalController,
-                androidSecure: androidSecure,
               ),
               footer: [
                 appLocalizations.externalControllerDesc(

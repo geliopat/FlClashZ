@@ -417,7 +417,6 @@ void main() {
       expect(props.systemProxy, false);
       expect(props.bypassDomain, defaultBypassDomain);
       expect(props.bypassPrivateRoute, true);
-      expect(props.autoSetSystemDns, true);
       expect(props.appendSystemDns, false);
     });
 

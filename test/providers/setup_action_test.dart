@@ -1361,37 +1361,6 @@ void main() {
       expect(params.secret, 'abc');
     });
 
-    test('androidsecure takes every local port away', () async {
-      final core = _MockCoreHandlerInterface();
-      when(() => core.updateConfig(any())).thenAnswer((_) async => '');
-      final scopedAction = TestSetupAction();
-      final scoped = ProviderContainer(
-        overrides: [
-          trafficHistoryProvider.overrideWith((ref) => TrafficHistory(persist: false)),
-          zapretControllerProvider.overrideWith(_IdleZapret.new),
-          profilesProvider.overrideWith(TestProfiles.new),
-          setupActionProvider.overrideWith(() => scopedAction),
-          coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
-          patchClashConfigProvider.overrideWithBuild((_, _) => _tunOff),
-          androidSecureProvider.overrideWithValue(true),
-        ],
-      );
-      addTearDown(scoped.dispose);
-      scoped.read(setupActionProvider.notifier);
-      scoped.read(patchClashConfigProvider.notifier).value = _tunOff.copyWith(
-        mixedPort: 7890,
-        socksPort: 7891,
-      );
-
-      await scopedAction.updateConfig();
-
-      final params =
-          verify(() => core.updateConfig(captureAny())).captured.single
-              as UpdateParams;
-      expect(params.mixedPort, 0);
-      expect(scoped.read(patchClashConfigProvider).mixedPort, 7890);
-    });
-
     test('opens the controller without a secret when none is set', () async {
       final params = await updateWith(
         const PatchClashConfig(externalController: '127.0.0.1:9091'),

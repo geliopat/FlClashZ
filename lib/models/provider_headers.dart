@@ -99,8 +99,6 @@ class ProviderHeaders {
     };
   }
 
-  bool get androidSecure => specials?.contains('androidsecure') ?? false;
-
   bool get widgetEditingDenied => specials?.contains('denywidgets') ?? false;
 
   /// `flclashz-special: noglobal` takes the Global outbound mode away.
