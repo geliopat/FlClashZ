@@ -927,9 +927,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkAccentBlendNote": MessageLookupByLibrary.simpleMessage(
       "Controla con qué intensidad se mezcla el color de acento del tema en el color de la superficie.",
     ),
-    "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage(
-      "Intensidad del color de acento",
-    ),
     "forkActiveStrategy": MessageLookupByLibrary.simpleMessage(
       "Estrategia activa",
     ),
@@ -1408,10 +1405,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkManagement": MessageLookupByLibrary.simpleMessage("Gestión"),
     "forkManualHosts": MessageLookupByLibrary.simpleMessage("Hosts manuales"),
-    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage("Vista previa del aspecto"),
-    "forkMaterialPreviewNote": MessageLookupByLibrary.simpleMessage(
-      "Las vistas previas son ilustrativas; las superficies reales se pintan con los mismos colores.",
-    ),
     "forkMihomoAddParameter": MessageLookupByLibrary.simpleMessage(
       "Añadir parámetro",
     ),
@@ -1469,7 +1462,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkOnlyConflicts": MessageLookupByLibrary.simpleMessage(
       "Solo conflictos",
     ),
-    "forkOpacity": MessageLookupByLibrary.simpleMessage("Opacidad"),
     "forkOrder": MessageLookupByLibrary.simpleMessage("Orden"),
     "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage(
       "Archivos de geodatos originales",
@@ -1477,20 +1469,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkOtherPingInterval": MessageLookupByLibrary.simpleMessage(
       "Intervalo de comprobación de otros servidores",
     ),
+    "forkPaneEffectLevel": MessageLookupByLibrary.simpleMessage("Nivel de efecto"),
+    "forkPaneLighten": MessageLookupByLibrary.simpleMessage("Aclarar / Oscurecer"),
     "forkPartialSuccess": MessageLookupByLibrary.simpleMessage(
       "Parcialmente correcto",
     ),
     "forkPassed": MessageLookupByLibrary.simpleMessage("Verificado"),
     "forkPreparing": MessageLookupByLibrary.simpleMessage("Preparando"),
-    "forkPreviewButton": MessageLookupByLibrary.simpleMessage("Botón"),
-    "forkPreviewCard": MessageLookupByLibrary.simpleMessage("Tarjeta"),
-    "forkPreviewRestartCore": MessageLookupByLibrary.simpleMessage(
-      "Reiniciar el núcleo",
-    ),
-    "forkPreviewTrafficSample": MessageLookupByLibrary.simpleMessage(
-      "15 grupos · 7 proxies",
-    ),
-    "forkPreviewWindow": MessageLookupByLibrary.simpleMessage("Ventana"),
     "forkPreviousRun": MessageLookupByLibrary.simpleMessage(
       "Prueba guardada anterior",
     ),
@@ -1846,6 +1831,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "Filtros WinDivert",
     ),
+    "forkWindowColor": MessageLookupByLibrary.simpleMessage("Color de la ventana"),
+    "forkWindowColorIntensity": MessageLookupByLibrary.simpleMessage("Intensidad del color de la ventana"),
     "forkWindowParameters": MessageLookupByLibrary.simpleMessage(
       "Parámetros de la ventana",
     ),

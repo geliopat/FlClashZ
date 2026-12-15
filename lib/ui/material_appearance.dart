@@ -1,81 +1,86 @@
+import 'package:fl_clash/ui/color.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Surfaces the appearance settings govern. The menu surface keeps its plain
 /// theme colour: its material setting retired with the rest.
 enum AppearanceSurface { window, card, button, menu }
 
-/// How a surface paints now that no native material is emulated: the owner
-/// mixes the accent into the surface colour and, for cards and buttons, thins
-/// the surface with transparency.
-typedef PaneAppearance = ({double opacity, double tint});
+/// How a governed surface paints: the owner walks its tone toward light or
+/// dark, then leans it toward the accent by the effect level. No transparency
+/// survives the retirement of the materials.
+typedef PaneAppearance = ({double lighten, double effect});
 
+/// The window carries its own colour beside these panes, in the theme
+/// settings, so it is not a pane here.
 typedef MaterialAppearance = ({
-  double windowTint,
   PaneAppearance? card,
   PaneAppearance? button,
 });
 
-const MaterialAppearance defaultMaterialAppearance = (
-  windowTint: 0.0,
-  card: null,
-  button: null,
-);
+const MaterialAppearance defaultMaterialAppearance = (card: null, button: null);
 
-const PaneAppearance defaultPaneAppearance = (opacity: 1.0, tint: 0.0);
+const PaneAppearance defaultPaneAppearance = (lighten: 0.0, effect: 0.0);
 
 /// The accent a governed surface leans toward when no theme provides one:
 /// the app's default primary colour, so a stray pane paints a sensible blue
 /// rather than an arbitrary hue.
 const Color defaultPaneAccent = Color(0xFF03A9F4);
 
+/// The tone distance a full lighten or darken walks a surface. The surface
+/// family's own steps stay within twice this, so the levels keep their order
+/// at every setting.
+const double paneToneShift = 14;
+
 /// A pane paints its surface differently from the plain colour only when a
-/// slider moved; with both at rest the surface keeps its layer colour.
-bool paneGoverns(PaneAppearance pane) => pane.tint > 0 || pane.opacity < 1;
+/// control moved; with both at rest the surface keeps its layer colour.
+bool paneGoverns(PaneAppearance pane) => pane.lighten != 0 || pane.effect > 0;
 
-double appearanceNumber(Object? raw, double fallback, double max) =>
-    raw is num && raw.isFinite ? raw.toDouble().clamp(0.0, max).toDouble() : fallback;
+double appearanceNumber(Object? raw, double fallback, double min, double max) =>
+    raw is num && raw.isFinite ? raw.toDouble().clamp(min, max).toDouble() : fallback;
 
-/// The stored shape of the retired material model is read leniently: a pane
-/// the old model kept opaque stays opaque here, because its tint and opacity
-/// only meant something beside a material; a pane that carried one keeps the
-/// opacity and tint it was stored with.
+/// The stored shape is read leniently. A pane of the retired material model
+/// carries its opacity and tint: the tint now drives the effect level and the
+/// opacity is ignored, because the materials are gone. A pane marked `none`
+/// stays plain, and the retired window tint simply drops away.
 PaneAppearance? decodePane(Object? raw) {
   if (raw is! Map) return null;
   if (raw['effect'] == 'none') return defaultPaneAppearance;
+  final legacy = raw.containsKey('opacity') || raw.containsKey('tint');
   return (
-    opacity: appearanceNumber(raw['opacity'], 1, 1),
-    tint: appearanceNumber(raw['tint'], 0, 1),
+    lighten: legacy ? 0.0 : appearanceNumber(raw['lighten'], 0, -1, 1),
+    effect: appearanceNumber(raw[legacy ? 'tint' : 'effect'], 0, 0, 1),
   );
 }
 
 MaterialAppearance decodeMaterialAppearance(Map<String, Object?> raw) => (
-  windowTint: appearanceNumber(raw['windowTint'], 0, 1),
   card: decodePane(raw['card']),
   button: decodePane(raw['button']),
 );
 
 Map<String, Object?> encodeMaterialAppearance(MaterialAppearance value) {
-  Object? pane(PaneAppearance? p) => p == null
-      ? null
-      : {'opacity': p.opacity, 'tint': p.tint};
-  return {
-    'windowTint': value.windowTint,
-    'card': pane(value.card), 'button': pane(value.button),
-  };
+  Object? pane(PaneAppearance? p) =>
+      p == null ? null : {'lighten': p.lighten, 'effect': p.effect};
+  return {'card': pane(value.card), 'button': pane(value.button)};
 }
 
-/// The colour a governed surface takes: the surface thinned by the opacity
-/// and leaned toward the chosen accent by the tint across its full range, so
-/// a tint of one paints exactly the accent the owner picked.
-Color paneColor(Color base, Color accent, PaneAppearance appearance) =>
-    Color.lerp(base, accent, appearance.tint)!
-        .withValues(alpha: appearance.opacity);
+/// The colour a governed surface takes: its tone walks toward light or dark
+/// by the lighten control, then the accent leans in by the effect level
+/// across its full range, so an effect of one paints exactly the accent the
+/// owner picked. The result stays opaque.
+Color paneColor(Color base, Color accent, PaneAppearance appearance) {
+  final shifted = appearance.lighten == 0
+      ? base
+      : base.shiftTone(appearance.lighten * paneToneShift);
+  return appearance.effect > 0
+      ? Color.lerp(shifted, accent, appearance.effect)!
+      : shifted;
+}
 
 class MaterialAppearanceTheme extends ThemeExtension<MaterialAppearanceTheme> {
   /// [accent] is the colour the owner picked in the theme settings: the
-  /// panes lean toward it across the tint's full range. It defaults to the
-  /// app's primary colour so a theme built without one still paints a
-  /// sensible surface.
+  /// panes lean toward it by their effect level. It defaults to the app's
+  /// primary colour so a theme built without one still paints a sensible
+  /// surface.
   const MaterialAppearanceTheme(this.settings, [this.accent = defaultPaneAccent]);
   final MaterialAppearance settings;
   final Color accent;

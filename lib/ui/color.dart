@@ -354,16 +354,25 @@ extension ColorSchemeExtension on ColorScheme {
   }
 }
 
-/// The window, the cards and the buttons are built from one neutral base per
-/// mode: white in the light theme, a near-black in the dark one, true black
-/// on the pure black preset. The tonal steps keep the surface levels apart
-/// the way the seeded scheme spaces them, so a card still stands off the
-/// window it sits on and the deeper levels stay readable.
+/// The window, the cards and the buttons are built from one base per mode:
+/// white in the light theme, a near-black in the dark one, true black on the
+/// pure black preset, optionally mixed toward the owner's window colour. The
+/// family keeps the base's own hue and chroma, so a coloured window stays
+/// coloured at every level while a neutral base stays neutral, and the tonal
+/// steps keep the surface levels apart the way the seeded scheme spaces them,
+/// so a card still stands off the window it sits on and the deeper levels
+/// stay readable.
 ColorScheme neutralSurfaceFamily(ColorScheme scheme, Color base) {
   final dark = scheme.brightness == Brightness.dark;
-  final tone = Hct.fromInt(base.toARGB32()).tone;
-  Color at(double target) =>
-      Color(Hct.from(0, 0, clampDouble(target, 0, 100)).toInt());
+  final baseTone = Hct.fromInt(base.toARGB32());
+  final tone = baseTone.tone;
+  Color at(double target) => Color(
+    Hct.from(
+      baseTone.hue,
+      baseTone.chroma,
+      clampDouble(target, 0, 100),
+    ).toInt(),
+  );
   return scheme.copyWith(
     // The window's own level carries the base colour in both modes.
     surface: at(tone),

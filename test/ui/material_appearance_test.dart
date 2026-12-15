@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:fl_clash/ui/button.dart';
+import 'package:fl_clash/ui/color.dart';
 import 'package:fl_clash/ui/dialog.dart';
 import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/card.dart';
@@ -88,33 +89,41 @@ void main() {
   });
 
   test('defaults keep every surface plain', () {
-    expect(defaultMaterialAppearance.windowTint, 0);
     expect(defaultMaterialAppearance.card, isNull);
     expect(defaultMaterialAppearance.button, isNull);
-    expect(defaultPaneAppearance.opacity, 1);
-    expect(defaultPaneAppearance.tint, 0);
+    expect(defaultPaneAppearance.lighten, 0);
+    expect(defaultPaneAppearance.effect, 0);
     expect(paneGoverns(defaultPaneAppearance), isFalse);
   });
   test('separate panes persist independently and invalid input is bounded', () {
     final value = decodeMaterialAppearance({
+      // The retired window tint is ignored: the window carries its own
+      // colour in the theme settings now.
       'windowTint': 2,
-      'card': {'opacity': .4},
-      'button': {'opacity': -2, 'tint': 5},
+      'card': {'lighten': 2, 'effect': -.5},
+      'button': {'lighten': -2, 'effect': 5},
       // A retired menu pane and the retired window opacity are ignored.
       'menu': {'effect': 'mica', 'opacity': .3},
       'windowOpacity': 0,
     });
-    expect(value.windowTint, 1);
-    expect(value.card!.opacity, .4);
-    expect(value.card!.tint, 0);
-    expect(value.button!.opacity, 0);
-    expect(value.button!.tint, 1);
+    expect(value.card!.lighten, 1);
+    expect(value.card!.effect, 0);
+    expect(value.button!.lighten, -1);
+    expect(value.button!.effect, 1);
     final theme = MaterialAppearanceTheme(value);
     expect(theme.pane(AppearanceSurface.menu), isNull);
     expect(theme.pane(AppearanceSurface.window), isNull);
     expect(theme.pane(AppearanceSurface.card), value.card);
     expect(decodeMaterialAppearance(encodeMaterialAppearance(value)), value);
-    // A pane stored as opaque under the retired material model stays plain.
+    // A pane stored under the retired material model keeps its tint as the
+    // effect level and drops the opacity with it.
+    expect(
+      decodeMaterialAppearance({
+        'card': {'opacity': .5, 'tint': .3},
+      }).card,
+      (lighten: 0.0, effect: .3),
+    );
+    // A pane marked plain under the retired model stays plain.
     expect(
       decodeMaterialAppearance({
         'card': {'effect': 'none', 'opacity': .5},
@@ -226,7 +235,7 @@ void main() {
   testWidgets('button material applies to a group and a labelled action',
       (tester) async {
     final appearance = decodeMaterialAppearance({
-      'button': {'effect': 'mica', 'opacity': .45},
+      'button': {'effect': .45},
     });
     var taps = 0;
     Widget build(MaterialAppearance settings) => MaterialApp(
@@ -261,9 +270,9 @@ void main() {
     expect(find.byType(LocalMaterialPane), findsNothing);
   });
 
-  testWidgets('transparent tonal buttons resolve foreground against their pane', (tester) async {
+  testWidgets('governed tonal buttons resolve foreground against their pane', (tester) async {
     final appearance = decodeMaterialAppearance({
-      'button': {'effect': 'mica', 'opacity': 0},
+      'button': {'effect': .45},
     });
     final scheme = const ColorScheme.light();
     var taps = 0;
@@ -303,26 +312,44 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
+      // The pane paints its own opaque fill around the button's content, so
+      // the foreground resolves against it whatever lies behind. The estimate
+      // is read at the content, under the pane the button paints.
+      // The standalone selected icon paints its tinted pane, so its
+      // selected foreground answers for that pane; the plain foreground
+      // answers for the level the button would rest on.
+      final baseFill = paneColor(
+        SurfaceLevel.card.colorOf(scheme),
+        defaultPaneAccent,
+        appearance.button!,
+      );
       for (final icon in [Icons.add, Icons.check]) {
-        final finder = find.ancestor(
-          of: find.byIcon(icon),
-          matching: find.byType(IconButton),
-        ).first;
-        final style = IconButtonTheme.of(tester.element(finder)).style!;
-        for (final states in <Set<WidgetState>>[{}, {WidgetState.selected}]) {
-          final foreground = style.foregroundColor!.resolve(states)!;
-          expect(foregroundContrast(foreground, backdrop), greaterThanOrEqualTo(4.5));
-        }
+        final context = tester.element(find.byIcon(icon));
+        final pane = PaneBackdropEstimate.maybeOf(context)!;
+        expect(pane.a, 1);
+        final style = IconButtonTheme.of(context).style!;
+        final plain = style.foregroundColor!.resolve({})!;
+        final selected = style.foregroundColor!.resolve({
+          WidgetState.selected,
+        })!;
         expect(style.foregroundColor!.resolve({WidgetState.disabled})!.a,
             closeTo(.38, .01));
+        if (icon == Icons.check) {
+          expect(foregroundContrast(selected, pane), greaterThanOrEqualTo(4.5));
+          expect(foregroundContrast(plain, baseFill), greaterThanOrEqualTo(4.5));
+        } else {
+          // The grouped icon rests plain on the group's fill; its selected
+          // state keeps that fill, as the group paints one card.
+          expect(foregroundContrast(plain, pane), greaterThanOrEqualTo(4.5));
+          expect(foregroundContrast(selected, pane), greaterThanOrEqualTo(4.5));
+        }
       }
       for (final label in ['Grouped action', 'Standalone action']) {
-        final finder = find.ancestor(
-          of: find.text(label),
-          matching: find.byType(FilledButton),
-        ).first;
-        final style = FilledButtonTheme.of(tester.element(finder)).style!;
-        expect(foregroundContrast(style.foregroundColor!.resolve({})!, backdrop),
+        final context = tester.element(find.text(label));
+        final pane = PaneBackdropEstimate.maybeOf(context)!;
+        expect(pane.a, 1);
+        final style = FilledButtonTheme.of(context).style!;
+        expect(foregroundContrast(style.foregroundColor!.resolve({})!, pane),
             greaterThanOrEqualTo(4.5));
         await tester.tap(find.text(label));
       }
@@ -578,7 +605,7 @@ void main() {
     );
 
     final appearance = decodeMaterialAppearance({
-      'button': {'effect': 'mica', 'opacity': .45},
+      'button': {'effect': .45},
     });
     await tester.pumpWidget(app(appearance));
     await tester.pumpAndSettle();
@@ -755,14 +782,14 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('enabled text meets estimated AA on tinted local surfaces', () {
+  test('enabled text meets estimated AA on governed local surfaces', () {
     for (final brightness in Brightness.values) {
       for (final seed in [Colors.blue, Colors.red, Colors.green]) {
         final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: brightness);
-        for (final opacity in [0.0, .25, .5, 1.0]) {
-          for (final tint in [0.0, .5, 1.0]) {
+        for (final lighten in [-1.0, -0.5, 0.0, 0.5, 1.0]) {
+          for (final effect in [0.0, .5, 1.0]) {
             final fill = paneColor(scheme.surface, seed,
-                (opacity: opacity, tint: tint));
+                (lighten: lighten, effect: effect));
             final background = estimatedBackdrop(scheme, fill);
             for (final preferred in [scheme.onSurface, scheme.onSurfaceVariant, scheme.primary]) {
               final foreground = readableForeground(preferred, background);
@@ -774,12 +801,26 @@ void main() {
     }
   });
 
-  test('opaque stays opaque and acrylic respects local opacity', () {
+  test('panes stay opaque and a full effect paints the accent', () {
     final scheme = ColorScheme.fromSeed(seedColor: Colors.blue);
     final opaque = paneColor(scheme.surface, scheme.primary, defaultPaneAppearance);
     expect(opaque.a, 1);
-    final pane = decodePane({'effect': 'acrylic', 'opacity': .4})!;
-    expect(paneColor(scheme.surface, scheme.primary, pane).a, closeTo(.4, .0001));
+    // A pane stored under the retired material model with no tint keeps the
+    // plain surface, with no opacity left behind.
+    final plain = decodePane({'effect': 'acrylic', 'opacity': .4})!;
+    expect(plain, defaultPaneAppearance);
+    expect(paneColor(scheme.surface, scheme.primary, plain), scheme.surface);
+    // A full effect paints exactly the accent the owner picked.
+    expect(
+      paneColor(scheme.surface, scheme.primary, (lighten: 0.0, effect: 1.0)),
+      scheme.primary,
+    );
+    // A full lighten walks the tone away from the base and stays opaque.
+    final lighter = paneColor(
+      scheme.surface, scheme.primary, (lighten: 1.0, effect: 0.0),
+    );
+    expect(lighter.a, 1);
+    expect(lighter.tone, greaterThan(scheme.surface.tone));
   });
 
   // The row and field controls the settings menus carry are one surface class,

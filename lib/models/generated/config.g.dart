@@ -381,6 +381,9 @@ _ThemeProps _$ThemePropsFromJson(Map<String, dynamic> json) => _ThemeProps(
       ) ??
       ColorStyle.vivid,
   pureBlack: json['pureBlack'] as bool? ?? false,
+  windowColor: (json['windowColor'] as num?)?.toInt(),
+  windowColorIntensity:
+      (json['windowColorIntensity'] as num?)?.toDouble() ?? 1.0,
   textScale: json['textScale'] == null
       ? const TextScale()
       : TextScale.fromJson(json['textScale'] as Map<String, dynamic>),
@@ -394,6 +397,8 @@ Map<String, dynamic> _$ThemePropsToJson(_ThemeProps instance) =>
       'themeMode': _$ThemeModeEnumMap[instance.themeMode]!,
       'colorStyle': _$ColorStyleEnumMap[instance.colorStyle]!,
       'pureBlack': instance.pureBlack,
+      'windowColor': instance.windowColor,
+      'windowColorIntensity': instance.windowColorIntensity,
       'textScale': instance.textScale,
       'systemFontFamily': instance.fontFamily,
     };

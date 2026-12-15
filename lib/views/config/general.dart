@@ -578,6 +578,13 @@ class GeneralView extends ConsumerWidget {
         select: (state) => state.onlyStatisticsProxy,
         update: (state, value) => state.copyWith(onlyStatisticsProxy: value),
       ),
+      _appSettingToggle(
+        leading: const GlyphIcon(AppGlyphs.eyeOff),
+        title: (l) => l.hideIp,
+        managedKey: hideIpSetting,
+        select: (state) => state.hideIp,
+        update: (state, value) => state.copyWith(hideIp: value),
+      ),
     ];
   }
 
@@ -730,7 +737,10 @@ class GeneralView extends ConsumerWidget {
             generateSection(
               title: appLocalizations.connection,
               items: _connectionItems(),
-              footer: appLocalizations.autoCloseConnectionsDesc,
+              footer: [
+                appLocalizations.autoCloseConnectionsDesc,
+                appLocalizations.hideIpDesc,
+              ].join('\n'),
             ),
             generateSection(
               title: appLocalizations.core,

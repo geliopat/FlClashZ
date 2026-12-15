@@ -55,46 +55,43 @@ ThemeData watchAppTheme(WidgetRef ref, Brightness brightness) {
   final primaryColor = ref.watch(
     themeSettingProvider.select((state) => state.primaryColor),
   );
+  final windowColor = ref.watch(
+    themeSettingProvider.select((state) => state.windowColor),
+  );
+  final windowColorIntensity = ref.watch(
+    themeSettingProvider.select((state) => state.windowColorIntensity),
+  );
   final dynamicColor = ref.watch(dynamicColorProvider);
   final windows = system.isWindows && !safeModeBuild;
   final appearance = windows
       ? ref.watch(materialAppearanceProvider)
       : defaultMaterialAppearance;
-  // The accent the owner picked drives every tint: the window's own colour
-  // and the card and button panes lean toward it across the tint's full
-  // range, so a tint of one paints exactly the picked colour.
+  // The accent the owner picked drives the card and button panes: their
+  // effect level leans them toward it across its full range, so an effect of
+  // one paints exactly the picked colour.
   final accent = primaryColor != null
       ? Color(primaryColor)
       : dynamicColor.seedOf(brightness);
   ColorScheme colorScheme = baseScheme;
   if (windows) {
-    // The window, the cards and the buttons are built from one neutral base
-    // per mode: white by day, a near-black by night, true black on the pure
-    // black preset.
+    // The window, the cards and the buttons are built from one base per
+    // mode: white by day, a near-black by night, true black on the pure
+    // black preset. The owner's window colour mixes over that base across
+    // its full intensity range, and the whole surface family keeps the
+    // mixed colour's hue and chroma.
     final base = switch ((brightness, pureBlack)) {
       (Brightness.light, _) => const Color(0xFFFFFFFF),
       (Brightness.dark, true) => const Color(0xFF000000),
-      (Brightness.dark, false) => const Color(0xFF161616),
+      (Brightness.dark, false) => const Color(0xFF0E0B0D),
     };
-    colorScheme = neutralSurfaceFamily(baseScheme, base);
-    if (appearance.windowTint > 0) {
-      // The window leans toward the accent by its tint alone; the cards and
-      // the buttons carry their own panes on top of their levels.
-      Color windowFill(Color level) => paneColor(
-        level,
-        accent,
-        (opacity: 1.0, tint: appearance.windowTint),
-      );
-      colorScheme = brightness == Brightness.dark
-          ? colorScheme.copyWith(surface: windowFill(colorScheme.surface))
-          : colorScheme.copyWith(
-              surfaceContainer: windowFill(colorScheme.surfaceContainer),
-            );
-    }
-    // A tint strong enough to flip the window's light keeps the text
-    // readable: readableForeground leaves an ink alone while it still
-    // passes the contrast over the level it paints on, and walks it toward
-    // the readable end when the tint turns the window dark (or light).
+    final window = windowColor == null || windowColorIntensity <= 0
+        ? base
+        : Color.lerp(base, Color(windowColor), windowColorIntensity)!;
+    colorScheme = neutralSurfaceFamily(baseScheme, window);
+    // A window colour dark enough to flip the window's light keeps the text
+    // readable: readableForeground leaves an ink alone while it still passes
+    // the contrast over the level it paints on, and walks it toward the
+    // readable end when the window turns dark (or light).
     final page = brightness == Brightness.dark
         ? colorScheme.surface
         : colorScheme.surfaceContainer;

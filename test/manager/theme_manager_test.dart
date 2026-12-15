@@ -37,6 +37,43 @@ void main() {
     expect(scaled, closeTo(13, 1e-9));
   });
 
+  testWidgets('the window color mixes over the mode base', (tester) async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final schemes = <ColorScheme>[];
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: Consumer(
+          builder: (_, ref, _) {
+            schemes.add(watchAppTheme(ref, Brightness.dark).colorScheme);
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    bool near(Color a, Color b) =>
+        (a.r - b.r).abs() < 0.02 &&
+        (a.g - b.g).abs() < 0.02 &&
+        (a.b - b.b).abs() < 0.02;
+
+    // Without a window color the dark base keeps its near-black.
+    expect(near(schemes.last.surface, const Color(0xFF0E0B0D)), isTrue);
+
+    // A picked color at full intensity paints the window exactly that
+    // color; zero intensity walks back to the mode base.
+    final notifier = container.read(themeSettingProvider.notifier);
+    notifier.value = notifier.value.copyWith(windowColor: 0xFFFF0000);
+    await tester.pump();
+    expect(near(schemes.last.surface, const Color(0xFFFF0000)), isTrue);
+
+    notifier.value = notifier.value.copyWith(windowColorIntensity: 0.0);
+    await tester.pump();
+    expect(near(schemes.last.surface, const Color(0xFF0E0B0D)), isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a theme setting the theme does not read keeps the same theme', (
     tester,
   ) async {

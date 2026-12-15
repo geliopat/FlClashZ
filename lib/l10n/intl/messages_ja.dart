@@ -728,9 +728,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "コアを強制再起動してもよろしいですか？",
     ),
     "forkAccentBlendNote": MessageLookupByLibrary.simpleMessage("テーマのアクセント色がサーフェス色にどれだけ混ざるかを制御します。"),
-    "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage(
-      "アクセント色の強度",
-    ),
     "forkActiveStrategy": MessageLookupByLibrary.simpleMessage("実行中のストラテジー"),
     "forkAdBlock": MessageLookupByLibrary.simpleMessage("広告ブロック"),
     "forkAdaptiveBalanceNote": MessageLookupByLibrary.simpleMessage("最近の遅延、ジッター、失敗をもとに、スコアの近いノード間で分散します。"),
@@ -1103,8 +1100,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkManagement": MessageLookupByLibrary.simpleMessage("管理"),
     "forkManualHosts": MessageLookupByLibrary.simpleMessage("手動 Hosts"),
-    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage("外観プレビュー"),
-    "forkMaterialPreviewNote": MessageLookupByLibrary.simpleMessage("プレビューは参考用です。実際のサーフェスも同じ色で描画されます。"),
     "forkMihomoAddParameter": MessageLookupByLibrary.simpleMessage("パラメータを追加"),
     "forkMihomoInvalidNote": MessageLookupByLibrary.simpleMessage(
       "保存された上書きを読み取れませんでした。データは保持されています。",
@@ -1148,7 +1143,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkNotMeasuredYet": MessageLookupByLibrary.simpleMessage("まだ計測されていません"),
     "forkNotSelected": MessageLookupByLibrary.simpleMessage("未選択"),
     "forkOnlyConflicts": MessageLookupByLibrary.simpleMessage("競合のみ"),
-    "forkOpacity": MessageLookupByLibrary.simpleMessage("不透明度"),
     "forkOrder": MessageLookupByLibrary.simpleMessage("並び順"),
     "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage(
       "オリジナルのジオデータファイル",
@@ -1156,16 +1150,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkOtherPingInterval": MessageLookupByLibrary.simpleMessage(
       "その他のサーバーの確認間隔",
     ),
+    "forkPaneEffectLevel": MessageLookupByLibrary.simpleMessage("エフェクトレベル"),
+    "forkPaneLighten": MessageLookupByLibrary.simpleMessage("明くする / 暗くする"),
     "forkPartialSuccess": MessageLookupByLibrary.simpleMessage("部分的に成功"),
     "forkPassed": MessageLookupByLibrary.simpleMessage("確認済み"),
     "forkPreparing": MessageLookupByLibrary.simpleMessage("準備中"),
-    "forkPreviewButton": MessageLookupByLibrary.simpleMessage("ボタン"),
-    "forkPreviewCard": MessageLookupByLibrary.simpleMessage("カード"),
-    "forkPreviewRestartCore": MessageLookupByLibrary.simpleMessage("コアを再起動"),
-    "forkPreviewTrafficSample": MessageLookupByLibrary.simpleMessage(
-      "15 グループ ・ 7 プロキシ",
-    ),
-    "forkPreviewWindow": MessageLookupByLibrary.simpleMessage("ウィンドウ"),
     "forkPreviousRun": MessageLookupByLibrary.simpleMessage("以前の保存済みテスト"),
     "forkPrimarySource": MessageLookupByLibrary.simpleMessage("メイン"),
     "forkProcessingMode": MessageLookupByLibrary.simpleMessage("処理モード"),
@@ -1425,6 +1414,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "WinDivert フィルター",
     ),
+    "forkWindowColor": MessageLookupByLibrary.simpleMessage("ウィンドウの色"),
+    "forkWindowColorIntensity": MessageLookupByLibrary.simpleMessage("ウィンドウ色の強度"),
     "forkWindowParameters": MessageLookupByLibrary.simpleMessage("ウィンドウのパラメータ"),
     "forkWriteVerificationFailed": MessageLookupByLibrary.simpleMessage(
       "書き込み結果を確認できませんでした",

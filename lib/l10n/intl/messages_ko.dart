@@ -719,7 +719,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "코어를 강제로 다시 시작하시겠습니까?",
     ),
     "forkAccentBlendNote": MessageLookupByLibrary.simpleMessage("테마 강조 색상이 표면 색에 얼마나 강하게 섞이는지 조절합니다."),
-    "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage("강조 색 강도"),
     "forkActiveStrategy": MessageLookupByLibrary.simpleMessage("활성 전략"),
     "forkAdBlock": MessageLookupByLibrary.simpleMessage("광고 차단"),
     "forkAdaptiveBalanceNote": MessageLookupByLibrary.simpleMessage("최근 지연, 지터, 실패를 고려해 점수가 비슷한 노드 사이에 분배합니다."),
@@ -1086,8 +1085,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkManagement": MessageLookupByLibrary.simpleMessage("관리"),
     "forkManualHosts": MessageLookupByLibrary.simpleMessage("수동 Hosts"),
-    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage("외관 미리보기"),
-    "forkMaterialPreviewNote": MessageLookupByLibrary.simpleMessage("미리보기는 예시이며 실제 표면도 같은 색상으로 그려집니다."),
     "forkMihomoAddParameter": MessageLookupByLibrary.simpleMessage("매개변수 추가"),
     "forkMihomoInvalidNote": MessageLookupByLibrary.simpleMessage(
       "저장된 재정의를 읽을 수 없습니다. 데이터는 보존되었습니다.",
@@ -1129,7 +1126,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkNotMeasuredYet": MessageLookupByLibrary.simpleMessage("아직 측정되지 않음"),
     "forkNotSelected": MessageLookupByLibrary.simpleMessage("선택 안 됨"),
     "forkOnlyConflicts": MessageLookupByLibrary.simpleMessage("충돌만"),
-    "forkOpacity": MessageLookupByLibrary.simpleMessage("불투명도"),
     "forkOrder": MessageLookupByLibrary.simpleMessage("순서"),
     "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage(
       "원본 지리 데이터 파일",
@@ -1137,16 +1133,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkOtherPingInterval": MessageLookupByLibrary.simpleMessage(
       "기타 서버 검사 간격",
     ),
+    "forkPaneEffectLevel": MessageLookupByLibrary.simpleMessage("효과 수준"),
+    "forkPaneLighten": MessageLookupByLibrary.simpleMessage("밝게 / 어둡게"),
     "forkPartialSuccess": MessageLookupByLibrary.simpleMessage("부분 성공"),
     "forkPassed": MessageLookupByLibrary.simpleMessage("확인됨"),
     "forkPreparing": MessageLookupByLibrary.simpleMessage("준비 중"),
-    "forkPreviewButton": MessageLookupByLibrary.simpleMessage("버튼"),
-    "forkPreviewCard": MessageLookupByLibrary.simpleMessage("카드"),
-    "forkPreviewRestartCore": MessageLookupByLibrary.simpleMessage("코어 재시작"),
-    "forkPreviewTrafficSample": MessageLookupByLibrary.simpleMessage(
-      "그룹 15개 · 프록시 7개",
-    ),
-    "forkPreviewWindow": MessageLookupByLibrary.simpleMessage("창"),
     "forkPreviousRun": MessageLookupByLibrary.simpleMessage("이전에 저장한 테스트"),
     "forkPrimarySource": MessageLookupByLibrary.simpleMessage("기본"),
     "forkProcessingMode": MessageLookupByLibrary.simpleMessage("처리 모드"),
@@ -1406,6 +1397,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "WinDivert 필터",
     ),
+    "forkWindowColor": MessageLookupByLibrary.simpleMessage("창 색"),
+    "forkWindowColorIntensity": MessageLookupByLibrary.simpleMessage("창 색 강도"),
     "forkWindowParameters": MessageLookupByLibrary.simpleMessage("창 매개변수"),
     "forkWriteVerificationFailed": MessageLookupByLibrary.simpleMessage(
       "쓰기 결과를 확인할 수 없습니다",

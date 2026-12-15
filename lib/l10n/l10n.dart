@@ -11163,16 +11163,6 @@ class AppLocalizations {
       args: [],
     );
   }
-
-  /// `Accent color intensity`
-  String get forkAccentColorIntensity {
-    return Intl.message(
-      'Accent color intensity',
-      name: 'forkAccentColorIntensity',
-      desc: '',
-      args: [],
-    );
-  }
   /// `Cards`
   String get forkCards {
     return Intl.message(
@@ -11424,26 +11414,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Appearance preview`
-  String get forkMaterialPreview {
-    return Intl.message(
-      'Appearance preview',
-      name: 'forkMaterialPreview',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Previews are illustrative; the real surfaces paint with the same colors.`
-  String get forkMaterialPreviewNote {
-    return Intl.message(
-      'Previews are illustrative; the real surfaces paint with the same colors.',
-      name: 'forkMaterialPreviewNote',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Network tests`
   String get forkNetworkTests {
     return Intl.message(
@@ -11469,56 +11439,6 @@ class AppLocalizations {
     return Intl.message(
       'Not measured yet',
       name: 'forkNotMeasuredYet',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Opacity`
-  String get forkOpacity {
-    return Intl.message('Opacity', name: 'forkOpacity', desc: '', args: []);
-  }
-
-  /// `Button`
-  String get forkPreviewButton {
-    return Intl.message(
-      'Button',
-      name: 'forkPreviewButton',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Card`
-  String get forkPreviewCard {
-    return Intl.message('Card', name: 'forkPreviewCard', desc: '', args: []);
-  }
-
-  /// `Restart core`
-  String get forkPreviewRestartCore {
-    return Intl.message(
-      'Restart core',
-      name: 'forkPreviewRestartCore',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `15 groups · 7 proxies`
-  String get forkPreviewTrafficSample {
-    return Intl.message(
-      '15 groups · 7 proxies',
-      name: 'forkPreviewTrafficSample',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Window`
-  String get forkPreviewWindow {
-    return Intl.message(
-      'Window',
-      name: 'forkPreviewWindow',
       desc: '',
       args: [],
     );
@@ -11648,6 +11568,46 @@ class AppLocalizations {
       args: [],
     );
   }
+  /// `Window color`
+  String get forkWindowColor {
+    return Intl.message(
+      'Window color',
+      name: 'forkWindowColor',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Window color intensity`
+  String get forkWindowColorIntensity {
+    return Intl.message(
+      'Window color intensity',
+      name: 'forkWindowColorIntensity',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Lighten / darken`
+  String get forkPaneLighten {
+    return Intl.message(
+      'Lighten / darken',
+      name: 'forkPaneLighten',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Effect level`
+  String get forkPaneEffectLevel {
+    return Intl.message(
+      'Effect level',
+      name: 'forkPaneEffectLevel',
+      desc: '',
+      args: [],
+    );
+  }
+
 
   /// `Active drivers: {count} · FlClashZ ownership unconfirmed`
   String forkDriverOwnership(Object count) {

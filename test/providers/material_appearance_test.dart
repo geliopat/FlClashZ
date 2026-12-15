@@ -13,8 +13,12 @@ void main() {
     addTearDown(container.dispose);
     final controller = container.read(materialAppearanceProvider.notifier);
     final value = decodeMaterialAppearance({
+      // The retired window tint is ignored on read: the window carries its
+      // own colour in the theme settings now.
       'windowTint': .5,
-      'card': {'opacity': .65},
+      'card': {'lighten': .3, 'effect': .65},
+      // A pane stored under the retired material model keeps its tint as
+      // the effect level and drops the opacity with it.
       'button': {'opacity': .4, 'tint': .2},
       // Keys the retired material model stored are ignored on read.
       'windowOpacity': 0,

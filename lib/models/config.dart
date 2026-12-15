@@ -603,6 +603,11 @@ abstract class ThemeProps with _$ThemeProps {
     @JsonKey(readValue: _readColorStyle)
     ColorStyle colorStyle,
     @Default(false) bool pureBlack,
+    // The window's own colour, separate from the accent: null keeps the
+    // mode's base colour, and the intensity mixes it in across its full
+    // range.
+    int? windowColor,
+    @Default(1.0) double windowColorIntensity,
     @Default(TextScale()) TextScale textScale,
     // `fontFamily` held the names of a removed enum, which old configs may
     // still carry.

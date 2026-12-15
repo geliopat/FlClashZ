@@ -14,7 +14,6 @@ import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/hover_glow.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
-import 'package:fl_clash/ui/network_palette.dart';
 import 'package:fl_clash/views/font_family.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,23 +38,19 @@ class ThemeView extends StatelessWidget {
           if (system.isWindows && !safeModeBuild) ...const [
             _AppearanceSettingsCard(
               key: ValueKey('theme-window-appearance-card'),
-              child: _SurfaceAppearanceItem(AppearanceSurface.window),
+              child: _WindowAppearanceItem(),
             ),
             _AppearanceSettingsCard(
               key: ValueKey('theme-card-appearance-card'),
-              child: _SurfaceAppearanceItem(AppearanceSurface.card),
+              child: _PaneAppearanceItem(AppearanceSurface.card),
             ),
             _AppearanceSettingsCard(
               key: ValueKey('theme-button-appearance-card'),
-              child: _SurfaceAppearanceItem(AppearanceSurface.button),
+              child: _PaneAppearanceItem(AppearanceSurface.button),
             ),
             _AppearanceSettingsCard(
               key: ValueKey('theme-glow-card'),
               child: _GlowIntensityItem(),
-            ),
-            _AppearanceSettingsCard(
-              key: ValueKey('theme-appearance-preview'),
-              child: _MaterialAppearancePreview(),
             ),
             SizedBox(height: 10),
           ],
@@ -78,8 +73,6 @@ class ThemeView extends StatelessWidget {
             settingKey: 'view.app.tabs',
             child: _TabAnimationItem(),
           ),
-          const SizedBox(height: 16),
-          const ManagedSetting(settingKey: hideIpSetting, child: _HideIpItem()),
           const SizedBox(height: 16),
           const _FontFamilyItem(key: ValueKey('theme-font-family')),
           const SizedBox(height: 16),
@@ -120,52 +113,197 @@ class _AppearanceSettingsCard extends StatelessWidget {
   }
 }
 
-class _SurfaceAppearanceItem extends ConsumerWidget {
-  const _SurfaceAppearanceItem(this.surface);
+/// The window's own card: the owner picks the window's colour apart from
+/// the accent and sets how strongly the colour mixes over the mode's base.
+class _WindowAppearanceItem extends ConsumerStatefulWidget {
+  const _WindowAppearanceItem();
+
+  @override
+  ConsumerState<_WindowAppearanceItem> createState() =>
+      _WindowAppearanceItemState();
+}
+
+class _WindowAppearanceItemState extends ConsumerState<_WindowAppearanceItem> {
+  double? _intensityDraft;
+
+  void _update(ThemeProps Function(ThemeProps state) update) {
+    setState(() => _intensityDraft = null);
+    ref
+        .read(themeSettingProvider.notifier)
+        .update(update);
+  }
+
+  void _pickColor(Color initial) {
+    showSheet<void>(
+      context: context,
+      props: const SheetProps(detents: [0.9]),
+      builder: (_) => _CustomColorSheet(
+        initialColor: initial,
+        onConfirmed: (color) {
+          if (context.mounted) {
+            _update((state) => state.copyWith(windowColor: color));
+          }
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.appLocalizations;
+    final props = ref.watch(themeSettingProvider);
+    final color = props.windowColor;
+    // The swatch shows the colour the window paints now: the mode base
+    // while no colour is picked, otherwise the mix the intensity writes.
+    final effective = SurfaceLevel.page.colorOf(context.colorScheme);
+    final intensity = _intensityDraft ?? props.windowColorIntensity;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(child: Text(l.forkWindowParameters)),
+          _ResetButton(
+            onPressed: () => _update(
+              (state) => state.copyWith(windowColor: null, windowColorIntensity: 1.0),
+            ),
+          ),
+        ]),
+        _WindowColorField(
+          color: effective,
+          hex: color != null ? Color(color).hex : null,
+          onPressed: () => _pickColor(
+            color != null ? Color(color) : effective,
+          ),
+        ),
+        Text('${l.forkWindowColorIntensity}: ${(intensity * 100).round()}%'),
+        SliderTheme(
+          data: SliderDefaultsM3(context),
+          child: Slider(
+            value: intensity,
+            max: 1,
+            divisions: 20,
+            // The intensity only paints while a colour is picked; without
+            // one the window keeps the mode base and the slider rests.
+            onChanged: color == null
+                ? null
+                : (value) => setState(() => _intensityDraft = value),
+            onChangeEnd: color == null
+                ? null
+                : (value) => _update(
+                    (state) => state.copyWith(windowColorIntensity: value),
+                  ),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// The row that picks the window's colour: a swatch of the colour the
+/// window paints now, the setting's name, the picked hex, and the
+/// eyedropper the sheet opens with.
+class _WindowColorField extends StatelessWidget {
+  const _WindowColorField({
+    required this.color,
+    required this.hex,
+    required this.onPressed,
+  });
+
+  final Color color;
+  final String? hex;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.appLocalizations;
+    return Semantics(
+      button: true,
+      label: l.forkWindowColor,
+      child: Tooltip(
+        message: l.forkWindowColor,
+        child: InkWell(
+          mouseCursor: clickableCursor,
+          customBorder: AppShape.sm,
+          onTap: onPressed,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(spacing: 12, children: [
+              Container(
+                width: 28,
+                height: 28,
+                decoration: ShapeDecoration(color: color, shape: AppShape.xs),
+              ),
+              Expanded(child: Text(l.forkWindowColor)),
+              if (hex != null)
+                Text(
+                  hex!,
+                  style: AppTextStyle.caption1.of(context).copyWith(
+                    color: context.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              GlyphIcon(
+                AppGlyphs.eyedropper,
+                size: 18,
+                color: context.colorScheme.onSurfaceVariant,
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A card's or a button's card: the owner walks the surface toward light or
+/// dark and sets how strongly the accent leans into it.
+class _PaneAppearanceItem extends ConsumerWidget {
+  const _PaneAppearanceItem(this.surface);
   final AppearanceSurface surface;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(materialAppearanceProvider);
     final controller = ref.read(materialAppearanceProvider.notifier);
-    final window = surface == AppearanceSurface.window;
     final l = context.appLocalizations;
-    final pane = switch (surface) {
-      AppearanceSurface.card => settings.card ?? defaultPaneAppearance,
-      AppearanceSurface.button => settings.button ?? defaultPaneAppearance,
-      _ => defaultPaneAppearance,
-    };
+    final pane = surface == AppearanceSurface.card
+        ? settings.card ?? defaultPaneAppearance
+        : settings.button ?? defaultPaneAppearance;
     MaterialAppearance updatePane(PaneAppearance? value) => (
-      windowTint: settings.windowTint,
       card: surface == AppearanceSurface.card ? value : settings.card,
       button: surface == AppearanceSurface.button ? value : settings.button,
-    );
-    MaterialAppearance updateWindow(double? tint) => (
-      windowTint: tint ?? settings.windowTint,
-      card: settings.card,
-      button: settings.button,
     );
     Future<void> save(MaterialAppearance value) async {
       try {
         await controller.save(value);
       } catch (error) {
-        if (context.mounted) dialogs.showNotifier(error.toString(), level: MessageLevel.error);
+        if (context.mounted) {
+          dialogs.showNotifier(error.toString(), level: MessageLevel.error);
+        }
       }
     }
-    Widget slider(String name, double value, MaterialAppearance Function(double) change) =>
-      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('$name: ${(value * 100).round()}%'),
-        SliderTheme(
-          data: SliderDefaultsM3(context),
-          child: Slider(
-            value: value, max: 1, divisions: 20,
-            onChanged: (value) => controller.preview(change(value)),
-            onChangeEnd: (value) => unawaited(save(change(value))),
-          ),
+    Widget slider({
+      required String name,
+      required double value,
+      required double min,
+      required double max,
+      required String Function(double) label,
+      required MaterialAppearance Function(double) change,
+    }) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text('$name: ${label(value)}'),
+      SliderTheme(
+        data: SliderDefaultsM3(context),
+        child: Slider(
+          value: value,
+          min: min,
+          max: max,
+          divisions: 20,
+          onChanged: (value) => controller.preview(change(value)),
+          onChangeEnd: (value) => unawaited(save(change(value))),
         ),
-      ]);
+      ),
+    ]);
+    String percent(double value) => '${(value.abs() * 100).round()}%';
     final heading = switch (surface) {
-      AppearanceSurface.window => l.forkWindowParameters,
       AppearanceSurface.card => l.forkCards,
       AppearanceSurface.button => l.forkButtons,
       _ => '',
@@ -175,271 +313,27 @@ class _SurfaceAppearanceItem extends ConsumerWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Expanded(child: Text(heading)),
-          _ResetButton(onPressed: () => unawaited(save(
-            window ? updateWindow(null) : updatePane(null),
-          ))),
+          _ResetButton(onPressed: () => unawaited(save(updatePane(null)))),
         ]),
-        if (window)
-          // The window keeps its own background: only the accent intensity
-          // leans it toward the theme color, it carries no transparency.
-          slider(l.forkAccentColorIntensity, settings.windowTint, updateWindow)
-        else ...[
-          slider(l.forkAccentColorIntensity, pane.tint,
-            (v) => updatePane((opacity: pane.opacity, tint: v))),
-          slider(l.forkOpacity, pane.opacity,
-            (v) => updatePane((opacity: v, tint: pane.tint))),
-          Text(l.forkAccentBlendNote, style: context.listCaptionStyle),
-        ],
+        slider(
+          name: l.forkPaneLighten,
+          value: pane.lighten,
+          min: -1,
+          max: 1,
+          label: (value) =>
+              value == 0 ? '0%' : '${value > 0 ? '+' : '-'}${percent(value)}',
+          change: (value) => updatePane((lighten: value, effect: pane.effect)),
+        ),
+        slider(
+          name: l.forkPaneEffectLevel,
+          value: pane.effect,
+          min: 0,
+          max: 1,
+          label: percent,
+          change: (value) => updatePane((lighten: pane.lighten, effect: value)),
+        ),
+        Text(l.forkAccentBlendNote, style: context.listCaptionStyle),
       ]),
-    );
-  }
-}
-
-class _MaterialAppearancePreview extends ConsumerWidget {
-  const _MaterialAppearancePreview();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(materialAppearanceProvider);
-    final glow = ref.watch(glowIntensityProvider);
-    final scheme = context.colorScheme;
-    final l = context.appLocalizations;
-    // The preview leans on the same accent the app paints with: the colour
-    // the owner picked, or the system accent while it follows the system.
-    final primaryColor = ref.watch(
-      themeSettingProvider.select((state) => state.primaryColor),
-    );
-    final accent = primaryColor != null
-        ? Color(primaryColor)
-        : ref.watch(dynamicColorProvider).seedOf(scheme.brightness);
-    // The window leans toward the accent through its tint alone; the cards
-    // and the buttons carry the pane settings the sliders above write.
-    final windowPane = (opacity: 1.0, tint: settings.windowTint);
-    final cardPane = settings.card ?? defaultPaneAppearance;
-    final buttonPane = settings.button ?? defaultPaneAppearance;
-    final buttonFill = paneColor(scheme.primary, accent, buttonPane);
-    final buttonForeground = readableForeground(
-      scheme.onPrimary,
-      estimatedBackdrop(scheme, buttonFill),
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(l.forkMaterialPreview),
-          const SizedBox(height: 8),
-          Text(
-            l.forkMaterialPreviewNote,
-            style: context.listCaptionStyle,
-          ),
-          const SizedBox(height: 12),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final width = constraints.maxWidth >= 760
-                  ? (constraints.maxWidth - 16) / 3
-                  : constraints.maxWidth >= 440
-                      ? (constraints.maxWidth - 8) / 2
-                      : constraints.maxWidth;
-              return Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  SizedBox(
-                    width: width,
-                    child: _MaterialPreviewTile(
-                      key: const ValueKey('theme-preview-window'),
-                      title: l.forkPreviewWindow,
-                      appearance: windowPane,
-                      color: SurfaceLevel.page.colorOf(scheme),
-                      shape: AppShape.lg,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'FlClashZ',
-                            style: AppTextStyle.subheadline.of(
-                              context,
-                              emphasized: true,
-                            ),
-                          ),
-                          Text(
-                            l.connected,
-                            style: AppTextStyle.caption1.of(context).copyWith(
-                              color: scheme.success,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          _MaterialPreviewTraffic(glow: glow),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: width,
-                    child: _MaterialPreviewTile(
-                      key: const ValueKey('theme-preview-card'),
-                      title: l.forkPreviewCard,
-                      appearance: cardPane,
-                      color: SurfaceLevel.card.colorOf(scheme),
-                      shape: AppShape.lg,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l.profile,
-                            style: AppTextStyle.subheadline.of(
-                              context,
-                              emphasized: true,
-                            ),
-                          ),
-                          Text(
-                            l.forkPreviewTrafficSample,
-                            style: AppTextStyle.caption1.of(context),
-                          ),
-                          const SizedBox(height: 8),
-                          _MaterialPreviewTraffic(glow: glow),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: width,
-                    child: _MaterialPreviewTile(
-                      key: const ValueKey('theme-preview-button'),
-                      title: l.forkPreviewButton,
-                      appearance: buttonPane,
-                      color: scheme.primary,
-                      shape: AppShape.full,
-                      foreground: buttonForeground,
-                      child: Center(
-                        child: _MaterialPreviewHoverLabel(
-                          label: l.forkPreviewRestartCore,
-                          color: buttonForeground,
-                          glow: glow,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MaterialPreviewTile extends StatelessWidget {
-  const _MaterialPreviewTile({
-    super.key,
-    required this.title,
-    required this.appearance,
-    required this.color,
-    required this.shape,
-    required this.child,
-    this.foreground,
-  });
-
-  final String title;
-  final PaneAppearance appearance;
-  final Color color;
-  final OutlinedBorder shape;
-  final Widget child;
-  final Color? foreground;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          title,
-          style: AppTextStyle.footnote.of(context, emphasized: true),
-        ),
-        const SizedBox(height: 6),
-        LocalMaterialPane(
-          appearance: appearance,
-          color: color,
-          shape: shape,
-          child: DefaultTextStyle.merge(
-            style: TextStyle(color: foreground),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: child,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _MaterialPreviewTraffic extends StatelessWidget {
-  const _MaterialPreviewTraffic({required this.glow});
-
-  final double glow;
-
-  @override
-  Widget build(BuildContext context) {
-    final appLocalizations = context.appLocalizations;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _MaterialPreviewHoverLabel(
-          label: '↓ ${appLocalizations.download} 12.4 MB/s',
-          color: NetworkTone.download.of(context),
-          glow: glow,
-        ),
-        const SizedBox(height: 4),
-        _MaterialPreviewHoverLabel(
-          label: '↑ ${appLocalizations.upload} 1.8 MB/s',
-          color: NetworkTone.upload.of(context),
-          glow: glow,
-        ),
-      ],
-    );
-  }
-}
-
-class _MaterialPreviewHoverLabel extends StatefulWidget {
-  const _MaterialPreviewHoverLabel({
-    required this.label,
-    required this.color,
-    required this.glow,
-  });
-
-  final String label;
-  final Color color;
-  final double glow;
-
-  @override
-  State<_MaterialPreviewHoverLabel> createState() =>
-      _MaterialPreviewHoverLabelState();
-}
-
-class _MaterialPreviewHoverLabelState extends State<_MaterialPreviewHoverLabel> {
-  bool _hovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      opaque: false,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: Text(
-        widget.label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: AppTextStyle.caption1.of(context).copyWith(
-          color: widget.color,
-          shadows: HoverGlowTheme(widget.glow).shadows(
-            context.colorScheme.primary,
-            hovered: _hovered,
-          ),
-        ),
-      ),
     );
   }
 }
@@ -1109,35 +1003,6 @@ class _TabAnimationItem extends ConsumerWidget {
         ref
             .read(appSettingProvider.notifier)
             .update((state) => state.copyWith(tabAnimation: value));
-      },
-    );
-  }
-}
-
-class _HideIpItem extends ConsumerWidget {
-  const _HideIpItem();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final appLocalizations = context.appLocalizations;
-    final hideIp = ref.watch(
-      appSettingProvider.select((state) => state.hideIp),
-    );
-    return ListItem.toggle(
-      leading: const GlyphIcon(AppGlyphs.eyeOff),
-      horizontalTitleGap: 12,
-      title: Text(
-        appLocalizations.hideIp,
-        style: AppTextStyle.subheadline
-            .of(context, emphasized: true)
-            .copyWith(color: context.colorScheme.onSurfaceVariant),
-      ),
-      subtitle: Text(appLocalizations.hideIpDesc),
-      value: hideIp,
-      onChanged: (value) {
-        ref
-            .read(appSettingProvider.notifier)
-            .update((state) => state.copyWith(hideIp: value));
       },
     );
   }

@@ -1,5 +1,6 @@
 import 'package:fl_clash/views/dashboard/widgets/engine_controls.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
+import 'package:fl_clash/ui/surface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,17 +26,25 @@ void main() {
       expect((zapret.center.dx - row.left) / row.width, closeTo(zapretControlCenterFraction, .001));
     }
   });
-  testWidgets('transparent engine controls adapt enabled text to their backdrop', (tester) async {
+  testWidgets('engine controls adapt enabled text to their own opaque pane', (tester) async {
     final appearance = decodeMaterialAppearance({
-      'button': {'effect': 'mica', 'opacity': 0.0, 'tint': 0.0},
+      'button': {'effect': .45},
     });
+    final scheme = const ColorScheme.light().copyWith(
+      primary: const Color(0xFF888888),
+      onSurface: const Color(0xFF888888),
+    );
+    // The button pane paints an opaque fill of its own, so the text's
+    // backdrop is that fill whatever lies behind the control.
+    final expectedFill = paneColor(
+      SurfaceLevel.card.colorOf(scheme),
+      defaultPaneAccent,
+      appearance.button!,
+    );
     for (final backdrop in [Colors.black, Colors.white]) {
       await tester.pumpWidget(MaterialApp(
         theme: ThemeData(
-          colorScheme: const ColorScheme.light().copyWith(
-            primary: const Color(0xFF888888),
-            onSurface: const Color(0xFF888888),
-          ),
+          colorScheme: scheme,
           extensions: [MaterialAppearanceTheme(appearance)],
         ),
         home: Scaffold(body: Center(child: PaneBackdropEstimate(
@@ -52,7 +61,8 @@ void main() {
       for (final label in ['VPN', 'Zapret', '00:00:00', '00:01:01']) {
         final finder = find.text(label);
         final actualBackdrop = PaneBackdropEstimate.maybeOf(tester.element(finder))!;
-        expect(actualBackdrop, backdrop);
+        expect(actualBackdrop, expectedFill);
+        expect(actualBackdrop, isNot(backdrop));
         expect(foregroundContrast(tester.widget<Text>(finder).style!.color!, actualBackdrop),
             greaterThanOrEqualTo(4.5));
       }

@@ -184,6 +184,7 @@ const generalPageKeys = {
   'app.autoCheckUpdate',
   'app.openLogs',
   'app.closeConnections',
+  hideIpSetting,
   'clash.allow-lan',
   'clash.authentication',
   'clash.ipv6',
@@ -222,7 +223,6 @@ const themePageKeys = {
   'view.app.color',
   'view.app.black',
   vibrationSetting,
-  hideIpSetting,
 };
 
 const proxiesPageKeys = {

@@ -1438,7 +1438,11 @@ class _FloatingBarItemState extends State<_FloatingBarItem> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    final color = colorScheme.onSurfaceVariant;
+    // The selected destination's icon and label take the accent, the rest
+    // stay neutral; the lens leans toward the accent on its own.
+    final color = widget.selected
+        ? colorScheme.primary
+        : colorScheme.onSurfaceVariant;
     final tint = colorScheme.primary;
     final content = _LensTint(
       lens: widget.lens,

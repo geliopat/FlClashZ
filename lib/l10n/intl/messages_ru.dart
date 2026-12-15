@@ -900,9 +900,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkAccentBlendNote": MessageLookupByLibrary.simpleMessage(
       "Управляет тем, насколько сильно акцентный цвет темы смешивается с цветом поверхности.",
     ),
-    "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage(
-      "Интенсивность акцентного цвета",
-    ),
     "forkActiveStrategy": MessageLookupByLibrary.simpleMessage(
       "Активная стратегия",
     ),
@@ -1379,10 +1376,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkManagement": MessageLookupByLibrary.simpleMessage("Управление"),
     "forkManualHosts": MessageLookupByLibrary.simpleMessage("Ручные Hosts"),
-    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage("Предпросмотр оформления"),
-    "forkMaterialPreviewNote": MessageLookupByLibrary.simpleMessage(
-      "Предпросмотры носят иллюстративный характер; настоящие поверхности окрашиваются теми же цветами.",
-    ),
     "forkMihomoAddParameter": MessageLookupByLibrary.simpleMessage(
       "Добавить параметр",
     ),
@@ -1440,7 +1433,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkOnlyConflicts": MessageLookupByLibrary.simpleMessage(
       "Только конфликты",
     ),
-    "forkOpacity": MessageLookupByLibrary.simpleMessage("Непрозрачность"),
     "forkOrder": MessageLookupByLibrary.simpleMessage("Порядок"),
     "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage(
       "Оригинальные геофайлы",
@@ -1448,20 +1440,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkOtherPingInterval": MessageLookupByLibrary.simpleMessage(
       "Интервал проверки остальных серверов",
     ),
+    "forkPaneEffectLevel": MessageLookupByLibrary.simpleMessage("Уровень эффекта"),
+    "forkPaneLighten": MessageLookupByLibrary.simpleMessage("Осветлить / Затемнить"),
     "forkPartialSuccess": MessageLookupByLibrary.simpleMessage(
       "Частично успешно",
     ),
     "forkPassed": MessageLookupByLibrary.simpleMessage("Проверено"),
     "forkPreparing": MessageLookupByLibrary.simpleMessage("Подготовка"),
-    "forkPreviewButton": MessageLookupByLibrary.simpleMessage("Кнопка"),
-    "forkPreviewCard": MessageLookupByLibrary.simpleMessage("Карточка"),
-    "forkPreviewRestartCore": MessageLookupByLibrary.simpleMessage(
-      "Перезапустить ядро",
-    ),
-    "forkPreviewTrafficSample": MessageLookupByLibrary.simpleMessage(
-      "15 групп · 7 прокси",
-    ),
-    "forkPreviewWindow": MessageLookupByLibrary.simpleMessage("Окно"),
     "forkPreviousRun": MessageLookupByLibrary.simpleMessage(
       "Предыдущий сохранённый тест",
     ),
@@ -1807,6 +1792,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "Фильтры WinDivert",
     ),
+    "forkWindowColor": MessageLookupByLibrary.simpleMessage("Цвет окна"),
+    "forkWindowColorIntensity": MessageLookupByLibrary.simpleMessage("Интенсивность цвета окна"),
     "forkWindowParameters": MessageLookupByLibrary.simpleMessage(
       "Параметры окна",
     ),

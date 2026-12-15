@@ -38,8 +38,8 @@ void main() {
         ],
       );
       final appearance = decodeMaterialAppearance({
-        'card': {'effect': 'acrylic', 'opacity': 0, 'blur': 18},
-        'button': {'effect': 'mica', 'opacity': .7},
+        'card': {'lighten': .4, 'effect': .25},
+        'button': {'lighten': -.6, 'effect': .25},
       });
       final scheme = ThemeData().colorScheme;
 

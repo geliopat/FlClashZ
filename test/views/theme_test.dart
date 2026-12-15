@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:fl_clash/common/constant.dart';
-import 'package:flutter/gestures.dart';
 import 'package:fl_clash/common/system_fonts.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
@@ -83,7 +82,6 @@ void main() {
       'theme-card-appearance-card',
       'theme-button-appearance-card',
       'theme-glow-card',
-      'theme-appearance-preview',
     ];
     if (!Platform.isWindows || safeModeBuild) {
       expect(section(keys.first), findsNothing);
@@ -97,7 +95,9 @@ void main() {
     final window = tester.getRect(section(keys.first));
     expect(window.left, greaterThanOrEqualTo(0));
     expect(window.right, lessThanOrEqualTo(1400));
-    // The window card carries the accent intensity slider only.
+    // The window card carries the color field and the intensity slider only.
+    expect(inSection(keys.first, find.text('Window color')), findsOneWidget);
+    expect(inSection(keys.first, find.text('Window color intensity: 100%')), findsOneWidget);
     expect(inSection(keys.first, find.byType(Slider)), findsOneWidget);
     // The menu setting is retired with the materials.
     expect(
@@ -109,51 +109,65 @@ void main() {
       inSection(keys[1], find.byTooltip('Reset')),
       findsOneWidget,
     );
-    // Cards and buttons carry the intensity and the transparency sliders.
+    // Cards and buttons carry the lighten and the effect sliders.
     expect(inSection(keys[1], find.byType(Slider)), findsNWidgets(2));
+    expect(inSection(keys[1], find.text('Lighten / darken: 0%')), findsOneWidget);
+    expect(inSection(keys[1], find.text('Effect level: 0%')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('appearance preview follows window, card and button settings '
-      'and hover intensity', (tester) async {
+  testWidgets('the window color picker writes the theme setting', (tester) async {
     if (!Platform.isWindows || safeModeBuild) return;
-    SharedPreferences.setMockInitialValues({});
-    final initial = decodeMaterialAppearance({
-      'windowTint': .4,
-      'card': {'opacity': .6, 'tint': .2},
-      'button': {'opacity': .5, 'tint': .3},
-    });
-    container.read(materialAppearanceProvider.notifier).preview(initial);
-    container.read(glowIntensityProvider.notifier).preview(.4);
     await pumpThemeView(tester);
-    await revealSection(tester, 'theme-appearance-preview');
+    await revealSection(tester, 'theme-window-appearance-card');
+    expect(readTheme().windowColor, isNull);
 
-    for (final label in ['Window', 'Card', 'Button']) {
-      expect(inSection('theme-appearance-preview', find.text(label)), findsOneWidget);
-    }
-    PaneAppearance previewAppearance(String key) => tester
-        .widget<LocalMaterialPane>(
-          find.descendant(
-            of: find.byKey(ValueKey(key)),
-            matching: find.byType(LocalMaterialPane),
-          ),
-        )
-        .appearance;
-    expect(previewAppearance('theme-preview-window').tint, .4);
-    expect(previewAppearance('theme-preview-window').opacity, 1);
-    expect(previewAppearance('theme-preview-card'), initial.card);
-    expect(previewAppearance('theme-preview-button'), initial.button);
+    await tester.tap(
+      inSection('theme-window-appearance-card', find.text('Window color')),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(HexColorField),
+        matching: find.byType(TextField),
+      ),
+      '2E86DE',
+    );
+    await tester.pump();
+    await tester.tap(find.byTooltip('Confirm'));
+    await tester.pumpAndSettle();
 
-    final restart = find.text('Restart core');
-    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-    await mouse.addPointer(location: tester.getCenter(restart));
-    await mouse.moveTo(tester.getCenter(restart));
+    expect(readTheme().windowColor, 0xFF2E86DE);
+    expect(readTheme().windowColorIntensity, 1.0);
+    // The picked hex shows beside the color field.
+    expect(inSection('theme-window-appearance-card', find.text('#2E86DE')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the window intensity slider writes only when the drag ends', (
+    tester,
+  ) async {
+    if (!Platform.isWindows || safeModeBuild) return;
+    container.read(themeSettingProvider.notifier).update(
+      (state) => state.copyWith(windowColor: 0xFF2E86DE),
+    );
+    await pumpThemeView(tester);
+    await revealSection(tester, 'theme-window-appearance-card');
+
+    final slider = inSection(
+      'theme-window-appearance-card',
+      find.byType(Slider),
+    );
+    await tester.ensureVisible(slider);
+    await tester.pumpAndSettle();
+    final gesture = await tester.startGesture(tester.getCenter(slider));
+    await gesture.moveBy(const Offset(-120, 0));
     await tester.pump();
-    expect(tester.widget<Text>(restart).style?.shadows, isNotEmpty);
-    await mouse.moveTo(tester.getCenter(find.text('Appearance preview')));
-    await tester.pump();
-    expect(tester.widget<Text>(restart).style?.shadows, isEmpty);
-    await mouse.removePointer();
+    expect(readTheme().windowColorIntensity, 1.0);
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(readTheme().windowColorIntensity, lessThan(1.0));
     expect(tester.takeException(), isNull);
   });
 
@@ -164,9 +178,8 @@ void main() {
       glowIntensityPreferenceKey: 0.0,
     });
     final initial = decodeMaterialAppearance({
-      'windowTint': .5,
-      'card': {'opacity': .6, 'tint': .3},
-      'button': {'opacity': .4, 'tint': .2},
+      'card': {'lighten': .2, 'effect': .6},
+      'button': {'lighten': -.1, 'effect': .3},
     });
     container.read(materialAppearanceProvider.notifier).preview(initial);
     container.read(glowIntensityProvider.notifier).preview(0);
@@ -191,9 +204,8 @@ void main() {
     if (!Platform.isWindows || safeModeBuild) return;
     SharedPreferences.setMockInitialValues({});
     final initial = decodeMaterialAppearance({
-      'windowTint': .5,
-      'card': {'opacity': .6, 'tint': .3},
-      'button': {'opacity': .4, 'tint': .2},
+      'card': {'lighten': .2, 'effect': .6},
+      'button': {'lighten': -.1, 'effect': .3},
     });
     container.read(materialAppearanceProvider.notifier).preview(initial);
     await pumpThemeView(tester);
@@ -206,7 +218,6 @@ void main() {
     final updated = container.read(materialAppearanceProvider);
     expect(updated.card, isNull);
     expect(updated.button, initial.button);
-    expect(updated.windowTint, initial.windowTint);
     expect(tester.takeException(), isNull);
   });
 
@@ -215,8 +226,8 @@ void main() {
   ) async {
     if (!Platform.isWindows || safeModeBuild) return;
     final initial = decodeMaterialAppearance({
-      'card': {'opacity': 0, 'tint': .6},
-      'button': {'opacity': .55, 'tint': .7},
+      'card': {'effect': .6},
+      'button': {'effect': .7},
     });
     container.read(materialAppearanceProvider.notifier).preview(initial);
     await pumpThemeView(
@@ -544,6 +555,7 @@ void main() {
       expect(find.byType(MiniScreen), findsNothing);
       expect(find.byType(MiniScreenThumb), findsNothing);
       expect(find.byKey(const ValueKey('theme-material-preview-card')), findsNothing);
+      expect(find.byKey(const ValueKey('theme-appearance-preview')), findsNothing);
     });
   });
 
