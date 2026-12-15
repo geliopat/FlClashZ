@@ -70,12 +70,11 @@ void main() {
     _theme(Brightness.dark).colorScheme,
   );
 
-  testWidgets('a side menu sheet uses its independent material setting', (
-    tester,
-  ) async {
+  testWidgets('a side sheet keeps its plain surface now that the menu pane '
+      'is retired', (tester) async {
     final appearance = decodeMaterialAppearance({
-      'card': {'effect': 'mica', 'opacity': .7},
-      'menu': {'effect': 'acrylic', 'opacity': .35, 'blur': 16, 'tint': .6},
+      'card': {'opacity': .7, 'tint': .4},
+      'button': {'opacity': .5, 'tint': .2},
     });
     await _openFromPage(
       tester,
@@ -83,23 +82,20 @@ void main() {
       appearance: appearance,
       open: (context) => showSheet<void>(
         context: context,
-        // The default desktop side-sheet material is the independent menu setting.
+        // The default desktop side-sheet surface used to follow the retired
+        // menu pane; it now stays on the plain theme colour.
         builder: (_) => const Text('menu content'),
       ),
     );
 
-    final pane = tester.widget<LocalMaterialPane>(
-      find.byType(LocalMaterialPane),
-    );
-    expect(pane.appearance, appearance.menu);
-    expect(pane.appearance, isNot(appearance.card));
+    expect(find.byType(LocalMaterialPane), findsNothing);
   });
 
-  testWidgets('extend side sheets use menu material by default', (
+  testWidgets('extend side sheets keep their plain surface', (
     tester,
   ) async {
     final appearance = decodeMaterialAppearance({
-      'menu': {'effect': 'micaAlt', 'opacity': .4, 'tint': .6},
+      'card': {'opacity': .4, 'tint': .6},
     });
     await _openFromPage(
       tester,
@@ -110,17 +106,14 @@ void main() {
         builder: (_) => const Text('sheet'),
       ),
     );
-    final pane = tester.widget<LocalMaterialPane>(
-      find.byType(LocalMaterialPane),
-    );
-    expect(pane.appearance, appearance.menu);
+    expect(find.byType(LocalMaterialPane), findsNothing);
   });
 
-  testWidgets('desktop snap sheets use menu material by default', (
+  testWidgets('desktop snap sheets keep their plain surface', (
     tester,
   ) async {
     final appearance = decodeMaterialAppearance({
-      'menu': {'effect': 'acrylic', 'opacity': .3, 'blur': 18, 'tint': .7},
+      'button': {'opacity': .3, 'tint': .7},
     });
     await _openFromPage(
       tester,
@@ -131,10 +124,7 @@ void main() {
         builder: (_, _) => const Text('sheet'),
       ),
     );
-    final pane = tester.widget<LocalMaterialPane>(
-      find.byType(LocalMaterialPane),
-    );
-    expect(pane.appearance, appearance.menu);
+    expect(find.byType(LocalMaterialPane), findsNothing);
   });
 
   testWidgets('a side sheet can explicitly keep its opaque surface', (

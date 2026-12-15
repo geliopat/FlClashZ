@@ -727,9 +727,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forceRestartCoreTip": MessageLookupByLibrary.simpleMessage(
       "コアを強制再起動してもよろしいですか？",
     ),
-    "forkAccentBlendNote": MessageLookupByLibrary.simpleMessage(
-      "テーマのアクセント色がマテリアルの背景にどれだけ混ざるかを制御します。",
-    ),
+    "forkAccentBlendNote": MessageLookupByLibrary.simpleMessage("テーマのアクセント色がサーフェス色にどれだけ混ざるかを制御します。"),
     "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage(
       "アクセント色の強度",
     ),
@@ -774,11 +772,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkBindAddressDesc": MessageLookupByLibrary.simpleMessage(
       "ローカルリッスンがバインドするアドレス",
     ),
-    "forkBlur": MessageLookupByLibrary.simpleMessage("ぼかし"),
-    "forkButtonMaterial": MessageLookupByLibrary.simpleMessage("ボタンのマテリアル"),
+    "forkButtons": MessageLookupByLibrary.simpleMessage("ボタン"),
     "forkCancelTest": MessageLookupByLibrary.simpleMessage("テストを中止"),
     "forkCardColumns": MessageLookupByLibrary.simpleMessage("グループ内の列数"),
-    "forkCardMaterial": MessageLookupByLibrary.simpleMessage("カードのマテリアル"),
+    "forkCards": MessageLookupByLibrary.simpleMessage("カード"),
     "forkCatalogUnavailable": MessageLookupByLibrary.simpleMessage(
       "ストラテジーカタログを利用できません",
     ),
@@ -955,10 +952,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkDriverOwnership": m30,
     "forkEditCustomProfile": MessageLookupByLibrary.simpleMessage("プロファイルを編集"),
     "forkEditList": MessageLookupByLibrary.simpleMessage("リストを編集"),
-    "forkEffectOpaque": MessageLookupByLibrary.simpleMessage("不透明"),
-    "forkEffectUnavailableOpaque": MessageLookupByLibrary.simpleMessage(
-      "効果は利用できません：不透明なフォールバック",
-    ),
     "forkEmptyHistory": MessageLookupByLibrary.simpleMessage("履歴はありません"),
     "forkEmptyResponse": MessageLookupByLibrary.simpleMessage("空の応答"),
     "forkEmptySourceFile": MessageLookupByLibrary.simpleMessage(
@@ -1110,13 +1103,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkManagement": MessageLookupByLibrary.simpleMessage("管理"),
     "forkManualHosts": MessageLookupByLibrary.simpleMessage("手動 Hosts"),
-    "forkMaterial": MessageLookupByLibrary.simpleMessage("マテリアル"),
-    "forkMaterialOpaque": MessageLookupByLibrary.simpleMessage("不透明"),
-    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage("マテリアルのプレビュー"),
-    "forkMaterialPreviewNote": MessageLookupByLibrary.simpleMessage(
-      "ローカルレイヤーのプレビューはおおよそです。実際のウィンドウのマテリアルは Windows が合成します。",
-    ),
-    "forkMenuMaterial": MessageLookupByLibrary.simpleMessage("メニューのマテリアル"),
+    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage("外観プレビュー"),
+    "forkMaterialPreviewNote": MessageLookupByLibrary.simpleMessage("プレビューは参考用です。実際のサーフェスも同じ色で描画されます。"),
     "forkMihomoAddParameter": MessageLookupByLibrary.simpleMessage("パラメータを追加"),
     "forkMihomoInvalidNote": MessageLookupByLibrary.simpleMessage(
       "保存された上書きを読み取れませんでした。データは保持されています。",
@@ -1162,7 +1150,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkOnlyConflicts": MessageLookupByLibrary.simpleMessage("競合のみ"),
     "forkOpacity": MessageLookupByLibrary.simpleMessage("不透明度"),
     "forkOrder": MessageLookupByLibrary.simpleMessage("並び順"),
-    "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage("元の外観"),
     "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage(
       "オリジナルのジオデータファイル",
     ),
@@ -1174,7 +1161,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkPreparing": MessageLookupByLibrary.simpleMessage("準備中"),
     "forkPreviewButton": MessageLookupByLibrary.simpleMessage("ボタン"),
     "forkPreviewCard": MessageLookupByLibrary.simpleMessage("カード"),
-    "forkPreviewMenu": MessageLookupByLibrary.simpleMessage("メニュー"),
     "forkPreviewRestartCore": MessageLookupByLibrary.simpleMessage("コアを再起動"),
     "forkPreviewTrafficSample": MessageLookupByLibrary.simpleMessage(
       "15 グループ ・ 7 プロキシ",
@@ -1438,13 +1424,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkWarnings": MessageLookupByLibrary.simpleMessage("警告"),
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "WinDivert フィルター",
-    ),
-    "forkWindowMaterial": MessageLookupByLibrary.simpleMessage("ウィンドウのマテリアル"),
-    "forkWindowNativeMaterialNote": MessageLookupByLibrary.simpleMessage(
-      "0% ではネイティブのマテリアルのみ表示されます。色やぼかし、フォールバックの背景は Windows が制御します。",
-    ),
-    "forkWindowOverlayOpacity": MessageLookupByLibrary.simpleMessage(
-      "ウィンドウレイヤーの不透明度",
     ),
     "forkWindowParameters": MessageLookupByLibrary.simpleMessage("ウィンドウのパラメータ"),
     "forkWriteVerificationFailed": MessageLookupByLibrary.simpleMessage(

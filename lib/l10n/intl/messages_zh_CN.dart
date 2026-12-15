@@ -672,9 +672,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "强制嗅探域名中的域名同样会被嗅探，其余已有域名的连接不嗅探。",
     ),
     "forceRestartCoreTip": MessageLookupByLibrary.simpleMessage("您确定要强制重启核心吗？"),
-    "forkAccentBlendNote": MessageLookupByLibrary.simpleMessage(
-      "控制主题强调色混入材质背景的强度。",
-    ),
+    "forkAccentBlendNote": MessageLookupByLibrary.simpleMessage("控制主题强调色融入表面颜色的强度。"),
     "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage("强调色强度"),
     "forkActiveStrategy": MessageLookupByLibrary.simpleMessage("当前策略"),
     "forkAdBlock": MessageLookupByLibrary.simpleMessage("广告拦截"),
@@ -711,11 +709,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkBackupSource": MessageLookupByLibrary.simpleMessage("备用"),
     "forkBindAddress": MessageLookupByLibrary.simpleMessage("监听地址"),
     "forkBindAddressDesc": MessageLookupByLibrary.simpleMessage("本地监听程序绑定的地址"),
-    "forkBlur": MessageLookupByLibrary.simpleMessage("模糊"),
-    "forkButtonMaterial": MessageLookupByLibrary.simpleMessage("按钮材质"),
+    "forkButtons": MessageLookupByLibrary.simpleMessage("按钮"),
     "forkCancelTest": MessageLookupByLibrary.simpleMessage("取消测试"),
     "forkCardColumns": MessageLookupByLibrary.simpleMessage("分组内列数"),
-    "forkCardMaterial": MessageLookupByLibrary.simpleMessage("卡片材质"),
+    "forkCards": MessageLookupByLibrary.simpleMessage("卡片"),
     "forkCatalogUnavailable": MessageLookupByLibrary.simpleMessage("策略目录不可用"),
     "forkCdnBudgetExhausted": MessageLookupByLibrary.simpleMessage("总体检查时间已用尽"),
     "forkCdnCheckBusy": MessageLookupByLibrary.simpleMessage("检查已在运行"),
@@ -858,10 +855,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkDriverOwnership": m30,
     "forkEditCustomProfile": MessageLookupByLibrary.simpleMessage("编辑配置"),
     "forkEditList": MessageLookupByLibrary.simpleMessage("编辑列表"),
-    "forkEffectOpaque": MessageLookupByLibrary.simpleMessage("不透明"),
-    "forkEffectUnavailableOpaque": MessageLookupByLibrary.simpleMessage(
-      "效果不可用：回退为不透明",
-    ),
     "forkEmptyHistory": MessageLookupByLibrary.simpleMessage("历史为空"),
     "forkEmptyResponse": MessageLookupByLibrary.simpleMessage("空响应"),
     "forkEmptySourceFile": MessageLookupByLibrary.simpleMessage(
@@ -993,13 +986,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkManagement": MessageLookupByLibrary.simpleMessage("管理"),
     "forkManualHosts": MessageLookupByLibrary.simpleMessage("手动 Hosts"),
-    "forkMaterial": MessageLookupByLibrary.simpleMessage("材质"),
-    "forkMaterialOpaque": MessageLookupByLibrary.simpleMessage("不透明"),
-    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage("材质预览"),
-    "forkMaterialPreviewNote": MessageLookupByLibrary.simpleMessage(
-      "本地图层预览为近似效果。真实窗口材质由 Windows 合成。",
-    ),
-    "forkMenuMaterial": MessageLookupByLibrary.simpleMessage("菜单材质"),
+    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage("外观预览"),
+    "forkMaterialPreviewNote": MessageLookupByLibrary.simpleMessage("预览仅供参考；实际表面使用相同的颜色绘制。"),
     "forkMihomoAddParameter": MessageLookupByLibrary.simpleMessage("添加参数"),
     "forkMihomoInvalidNote": MessageLookupByLibrary.simpleMessage(
       "无法读取已保存的覆盖项。数据已保留。",
@@ -1039,7 +1027,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkOnlyConflicts": MessageLookupByLibrary.simpleMessage("仅显示冲突"),
     "forkOpacity": MessageLookupByLibrary.simpleMessage("不透明度"),
     "forkOrder": MessageLookupByLibrary.simpleMessage("顺序"),
-    "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage("原始外观"),
     "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage(
       "原始地理数据文件",
     ),
@@ -1049,7 +1036,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkPreparing": MessageLookupByLibrary.simpleMessage("准备中"),
     "forkPreviewButton": MessageLookupByLibrary.simpleMessage("按钮"),
     "forkPreviewCard": MessageLookupByLibrary.simpleMessage("卡片"),
-    "forkPreviewMenu": MessageLookupByLibrary.simpleMessage("菜单"),
     "forkPreviewRestartCore": MessageLookupByLibrary.simpleMessage("重启核心"),
     "forkPreviewTrafficSample": MessageLookupByLibrary.simpleMessage(
       "15 个组 · 7 个代理",
@@ -1281,13 +1267,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkWarnings": MessageLookupByLibrary.simpleMessage("警告"),
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "WinDivert 过滤器",
-    ),
-    "forkWindowMaterial": MessageLookupByLibrary.simpleMessage("窗口材质"),
-    "forkWindowNativeMaterialNote": MessageLookupByLibrary.simpleMessage(
-      "在 0% 时仅显示系统原生材质。其颜色、模糊和回退背景由 Windows 控制。",
-    ),
-    "forkWindowOverlayOpacity": MessageLookupByLibrary.simpleMessage(
-      "窗口覆盖层不透明度",
     ),
     "forkWindowParameters": MessageLookupByLibrary.simpleMessage("窗口参数"),
     "forkWriteVerificationFailed": MessageLookupByLibrary.simpleMessage(

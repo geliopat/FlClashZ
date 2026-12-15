@@ -128,17 +128,11 @@ void main() {
     expect(fillOf(tester), _floatingFill(dark.colorScheme));
   });
 
-  testWidgets('popup menus use the independent menu material settings', (
-    tester,
-  ) async {
+  testWidgets('popup menus keep their plain surface now that the menu pane '
+      'is retired', (tester) async {
     final appearance = decodeMaterialAppearance({
-      'card': {'effect': 'mica', 'opacity': .65},
-      'menu': {
-        'effect': 'acrylic',
-        'opacity': 0,
-        'blur': 18,
-        'tint': .7,
-      },
+      'card': {'opacity': .65, 'tint': .5},
+      'button': {'opacity': 0, 'tint': .3},
     });
     await _pumpPage(
       tester,
@@ -152,77 +146,9 @@ void main() {
     final card = tester.widget<PopupMenuCard>(
       find.byType(PopupMenuCard).first,
     );
-    expect(card.fill, Colors.transparent);
-    final pane = tester.widget<LocalMaterialPane>(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is LocalMaterialPane &&
-            widget.appearance == appearance.menu,
-      ),
-    );
-    expect(pane.appearance, isNot(appearance.card));
-    expect(pane.appearance.opacity, 0);
-    expect(pane.appearance.blur, 18);
-    expect(pane.color, panelSurfaceOf(_theme(Brightness.light).colorScheme));
-    expect(find.byType(BackdropFilter), findsOneWidget);
-  });
-
-  testWidgets('transparent popup labels use the painted menu backdrop', (
-    tester,
-  ) async {
-    final appearance = decodeMaterialAppearance({
-      'menu': {'effect': 'mica', 'opacity': 0},
-    });
-    late PopupOpen openMenu;
-    final mode = await _pumpPage(
-      tester,
-      materialAppearance: appearance,
-      platform: TargetPlatform.windows,
-      customMenuForeground: const Color(0xFF888888),
-      body: (_) => Center(
-        child: CommonPopupBox(
-          targetBuilder: (value) {
-            openMenu = value;
-            return const SizedBox(width: 40, height: 40);
-          },
-          popupBuilder: (_) => CommonPopupMenu(items: [
-            CommonPopupMenuItem(
-              label: 'Danger',
-              subtitle: 'Details',
-              danger: true,
-              onPressed: () {},
-            ),
-            const CommonPopupMenuItem(label: 'Disabled', subtitle: 'Inactive'),
-          ]),
-        ),
-      ),
-    );
-    openMenu();
-    await tester.pumpAndSettle();
-    void verify() {
-      for (final label in ['Danger', 'Details']) {
-        final finder = find.byWidgetPredicate(
-          (widget) => widget is EmojiText && widget.text == label,
-        );
-        final text = tester.widget<EmojiText>(finder);
-        final backdrop = PaneBackdropEstimate.maybeOf(tester.element(finder));
-        expect(backdrop, isNotNull);
-        expect(
-          foregroundContrast(text.style!.color!, backdrop!),
-          greaterThanOrEqualTo(4.5),
-        );
-      }
-      final disabled = tester.widget<EmojiText>(find.byWidgetPredicate(
-        (widget) => widget is EmojiText && widget.text == 'Inactive',
-      ));
-      expect(disabled.style!.color!.a, closeTo(.3, .01));
-    }
-
-    verify();
-    mode.value = ThemeMode.dark;
-    await tester.pumpAndSettle();
-    verify();
-    expect(tester.takeException(), isNull);
+    expect(card.fill, isNot(Colors.transparent));
+    expect(find.byType(LocalMaterialPane), findsNothing);
+    expect(find.byType(BackdropFilter), findsNothing);
   });
 
   testWidgets('a popup opened in a sheet keeps its lift in a new app theme', (

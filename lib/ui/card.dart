@@ -215,7 +215,7 @@ class CommonCard extends StatelessWidget {
     OutlinedBorder shape,
   ) {
     final appearance = MaterialAppearanceTheme.of(context)?.pane(AppearanceSurface.card);
-    if (appearance != null && !isError && !_filled) {
+    if (appearance != null && paneGoverns(appearance) && !isError && !_filled) {
       if (frosts) {
         return (
           fill: Colors.transparent,

@@ -351,8 +351,7 @@ class _Pill extends StatelessWidget {
     }
     final appearance = MaterialAppearanceTheme.of(context)
         ?.pane(AppearanceSurface.button);
-    final usesMaterial = appearance != null &&
-        appearance.effect != MaterialEffect.none;
+    final usesMaterial = appearance != null && paneGoverns(appearance);
     return Tooltip(
       message: link,
       child: FocusRing(

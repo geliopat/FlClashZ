@@ -572,8 +572,7 @@ class _AlertAction extends StatelessWidget {
     );
     final material = MaterialAppearanceTheme.of(context)
         ?.pane(AppearanceSurface.button);
-    final usesMaterial = material != null &&
-        material.effect != MaterialEffect.none;
+    final usesMaterial = material != null && paneGoverns(material);
     final materialStyle = buttonMaterialStyleOf(
       context,
       style,

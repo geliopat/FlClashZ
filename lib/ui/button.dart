@@ -99,7 +99,7 @@ Widget buttonMaterialBackgroundOf(
   }
   final appearance = MaterialAppearanceTheme.of(context)
       ?.pane(AppearanceSurface.button);
-  if (appearance == null || appearance.effect == MaterialEffect.none) {
+  if (appearance == null || !paneGoverns(appearance)) {
     return child ?? const SizedBox.shrink();
   }
   return LocalMaterialPane(
@@ -118,7 +118,7 @@ ButtonStyle buttonMaterialStyleOf(
   if (!ModalButtonMaterialScope.isEnabledOf(context)) return style;
   final appearance = MaterialAppearanceTheme.of(context)
       ?.pane(AppearanceSurface.button);
-  if (appearance == null || appearance.effect == MaterialEffect.none) {
+  if (appearance == null || !paneGoverns(appearance)) {
     return style;
   }
   final scheme = Theme.of(context).colorScheme;
@@ -207,7 +207,7 @@ class _TonalButtonGroupState extends State<TonalButtonGroup>
     );
     final appearance = MaterialAppearanceTheme.of(context)
         ?.pane(AppearanceSurface.button);
-    if (appearance != null) {
+    if (appearance != null && paneGoverns(appearance)) {
       return ElasticPress(
         child: LocalMaterialPane(
           appearance: appearance,
@@ -467,7 +467,7 @@ class TonalButton extends StatelessWidget {
     );
     return ElasticPress(
       enabled: onPressed != null,
-      child: appearance == null
+      child: appearance == null || !paneGoverns(appearance)
           ? DecoratedBox(
               decoration: ShapeDecoration(color: color, shape: AppShape.full),
               child: content,
@@ -502,7 +502,13 @@ class TonalButtonTheme extends StatelessWidget {
     final colorScheme = context.colorScheme;
     final configuredAppearance =
         MaterialAppearanceTheme.of(context)?.pane(AppearanceSurface.button);
-    final appearance = grouped ? null : configuredAppearance;
+    // A pane only paints when the settings govern it: a tint above rest or a
+    // transparency below solid. At rest the button keeps its plain fill.
+    final governed = configuredAppearance != null &&
+            paneGoverns(configuredAppearance)
+        ? configuredAppearance
+        : null;
+    final appearance = grouped ? null : governed;
     final goo = appearance == null && !grouped && GooSurface.of(context);
     final fill = grouped || goo || appearance != null
         ? Colors.transparent
@@ -510,12 +516,10 @@ class TonalButtonTheme extends StatelessWidget {
     final foreground = colorScheme.onSurface;
     final disabledForeground = foreground.withValues(alpha: 0.38);
     final baseSurface = context.raisedSurfaceLevel.colorOf(colorScheme);
-    final groupBackdrop = grouped && configuredAppearance != null &&
-            configuredAppearance.effect != MaterialEffect.none
+    final groupBackdrop = grouped && governed != null
         ? PaneBackdropEstimate.maybeOf(context)
         : null;
-    final activeMaterial = appearance != null &&
-        appearance.effect != MaterialEffect.none;
+    final activeMaterial = appearance != null;
     WidgetStateProperty<Color?>? materialForeground({
       required Color preferred,
       required bool Function(Set<WidgetState>) tinted,

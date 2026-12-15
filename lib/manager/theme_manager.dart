@@ -5,12 +5,10 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
-import 'package:fl_clash/providers/window_material.dart';
 import 'package:fl_clash/providers/appearance.dart';
 import 'package:fl_clash/providers/material_appearance.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/hover_glow.dart';
-import 'package:window/window.dart' show WindowEffect;
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
@@ -51,23 +49,23 @@ ThemeData watchAppTheme(WidgetRef ref, Brightness brightness) {
   );
   final baseScheme = ref.watch(genColorSchemeProvider(brightness));
   final glowIntensity = ref.watch(glowIntensityProvider);
-  final material = system.isWindows && !safeModeBuild
-      ? ref.watch(windowMaterialProvider).value ?? WindowEffect.none
-      : WindowEffect.none;
   final appearance = system.isWindows && !safeModeBuild
       ? ref.watch(materialAppearanceProvider) : defaultMaterialAppearance;
-  final alpha = windowOverlayOpacity(paneEffect(material.name), appearance);
-  // Native material and the theme define the window; the accent is only
-  // applied to local cards/buttons. Keep the legacy preference readable.
-  Color overlay(Color base) => base.withValues(alpha: alpha);
-  final colorScheme = material == WindowEffect.none
-      ? baseScheme
-      : baseScheme.copyWith(
-          surface: overlay(baseScheme.surface),
+  // The window paints its own background: the tint mixes the accent into the
+  // surface colours, independent of the card and button panes.
+  Color windowFill(Color base) => paneColor(
+        base,
+        baseScheme,
+        (opacity: 1.0, tint: appearance.windowTint),
+      );
+  final colorScheme = appearance.windowTint > 0
+      ? baseScheme.copyWith(
+          surface: windowFill(baseScheme.surface),
           surfaceContainer: brightness == Brightness.light
-              ? overlay(baseScheme.surfaceContainer)
+              ? windowFill(baseScheme.surfaceContainer)
               : baseScheme.surfaceContainer,
-        );
+        )
+      : baseScheme;
   final locales = [
     ?getLocaleForString(locale),
     ...WidgetsBinding.instance.platformDispatcher.locales,

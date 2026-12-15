@@ -11183,37 +11183,32 @@ class AppLocalizations {
       args: [],
     );
   }
+  /// `Cards`
+  String get forkCards {
+    return Intl.message(
+      'Cards',
+      name: 'forkCards',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Buttons`
+  String get forkButtons {
+    return Intl.message(
+      'Buttons',
+      name: 'forkButtons',
+      desc: '',
+      args: [],
+    );
+  }
+
 
   /// `Applied configuration`
   String get forkAppliedConfiguration {
     return Intl.message(
       'Applied configuration',
       name: 'forkAppliedConfiguration',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Blur`
-  String get forkBlur {
-    return Intl.message('Blur', name: 'forkBlur', desc: '', args: []);
-  }
-
-  /// `Button material`
-  String get forkButtonMaterial {
-    return Intl.message(
-      'Button material',
-      name: 'forkButtonMaterial',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Card material`
-  String get forkCardMaterial {
-    return Intl.message(
-      'Card material',
-      name: 'forkCardMaterial',
       desc: '',
       args: [],
     );
@@ -11364,21 +11359,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Opaque`
-  String get forkEffectOpaque {
-    return Intl.message('Opaque', name: 'forkEffectOpaque', desc: '', args: []);
-  }
-
-  /// `Effect unavailable: opaque fallback`
-  String get forkEffectUnavailableOpaque {
-    return Intl.message(
-      'Effect unavailable: opaque fallback',
-      name: 'forkEffectUnavailableOpaque',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Export CSV`
   String get forkExportCsv {
     return Intl.message(
@@ -11454,46 +11434,21 @@ class AppLocalizations {
     );
   }
 
-  /// `Material`
-  String get forkMaterial {
-    return Intl.message('Material', name: 'forkMaterial', desc: '', args: []);
-  }
-
-  /// `Opaque`
-  String get forkMaterialOpaque {
-    return Intl.message(
-      'Opaque',
-      name: 'forkMaterialOpaque',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Material preview`
+  /// `Appearance preview`
   String get forkMaterialPreview {
     return Intl.message(
-      'Material preview',
+      'Appearance preview',
       name: 'forkMaterialPreview',
       desc: '',
       args: [],
     );
   }
 
-  /// `Local pane previews are illustrative. Windows renders the actual native window material.`
+  /// `Previews are illustrative; the real surfaces paint with the same colors.`
   String get forkMaterialPreviewNote {
     return Intl.message(
-      'Local pane previews are illustrative. Windows renders the actual native window material.',
+      'Previews are illustrative; the real surfaces paint with the same colors.',
       name: 'forkMaterialPreviewNote',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Menu material`
-  String get forkMenuMaterial {
-    return Intl.message(
-      'Menu material',
-      name: 'forkMenuMaterial',
       desc: '',
       args: [],
     );
@@ -11534,16 +11489,6 @@ class AppLocalizations {
     return Intl.message('Opacity', name: 'forkOpacity', desc: '', args: []);
   }
 
-  /// `Original appearance`
-  String get forkOriginalAppearance {
-    return Intl.message(
-      'Original appearance',
-      name: 'forkOriginalAppearance',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Button`
   String get forkPreviewButton {
     return Intl.message(
@@ -11557,11 +11502,6 @@ class AppLocalizations {
   /// `Card`
   String get forkPreviewCard {
     return Intl.message('Card', name: 'forkPreviewCard', desc: '', args: []);
-  }
-
-  /// `Menu`
-  String get forkPreviewMenu {
-    return Intl.message('Menu', name: 'forkPreviewMenu', desc: '', args: []);
   }
 
   /// `Restart core`
@@ -11709,36 +11649,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Window material`
-  String get forkWindowMaterial {
-    return Intl.message(
-      'Window material',
-      name: 'forkWindowMaterial',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `At 0%, only the native material is visible. Windows controls its color, blur and fallback background.`
-  String get forkWindowNativeMaterialNote {
-    return Intl.message(
-      'At 0%, only the native material is visible. Windows controls its color, blur and fallback background.',
-      name: 'forkWindowNativeMaterialNote',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Window overlay opacity`
-  String get forkWindowOverlayOpacity {
-    return Intl.message(
-      'Window overlay opacity',
-      name: 'forkWindowOverlayOpacity',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Window parameters`
   String get forkWindowParameters {
     return Intl.message(
@@ -11779,10 +11689,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Controls how strongly the theme accent color is blended into the material background.`
+  /// `Controls how strongly the theme accent color is blended into the surface color.`
   String get forkAccentBlendNote {
     return Intl.message(
-      'Controls how strongly the theme accent color is blended into the material background.',
+      'Controls how strongly the theme accent color is blended into the surface color.',
       name: 'forkAccentBlendNote',
       desc: '',
       args: [],

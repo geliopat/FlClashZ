@@ -74,17 +74,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('Windows appearance settings have separate material cards', (
+  testWidgets('Windows appearance settings have separate cards per surface', (
     tester,
   ) async {
     await pumpThemeView(tester);
     const keys = [
-      'theme-window-material-card',
-      'theme-card-material-card',
-      'theme-button-material-card',
-      'theme-menu-material-card',
+      'theme-window-appearance-card',
+      'theme-card-appearance-card',
+      'theme-button-appearance-card',
       'theme-glow-card',
-      'theme-material-preview',
+      'theme-appearance-preview',
     ];
     if (!Platform.isWindows || safeModeBuild) {
       expect(section(keys.first), findsNothing);
@@ -98,39 +97,39 @@ void main() {
     final window = tester.getRect(section(keys.first));
     expect(window.left, greaterThanOrEqualTo(0));
     expect(window.right, lessThanOrEqualTo(1400));
+    // The window card carries the accent intensity slider only.
+    expect(inSection(keys.first, find.byType(Slider)), findsOneWidget);
+    // The menu setting is retired with the materials.
+    expect(
+      find.byKey(const ValueKey('theme-menu-material-card')),
+      findsNothing,
+    );
     await revealSection(tester, keys[1]);
     expect(
       inSection(keys[1], find.byTooltip('Reset')),
       findsOneWidget,
     );
-    await revealSection(tester, keys[3]);
-    expect(inSection(keys[3], find.text('Menu material')), findsOneWidget);
-    expect(
-      inSection(keys[3], find.byTooltip('Reset')),
-      findsOneWidget,
-    );
+    // Cards and buttons carry the intensity and the transparency sliders.
+    expect(inSection(keys[1], find.byType(Slider)), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('material preview follows all four surfaces and hover intensity', (
-    tester,
-  ) async {
+  testWidgets('appearance preview follows window, card and button settings '
+      'and hover intensity', (tester) async {
     if (!Platform.isWindows || safeModeBuild) return;
-    SharedPreferences.setMockInitialValues({
-      'theme.windowMaterial': 'acrylic',
-    });
+    SharedPreferences.setMockInitialValues({});
     final initial = decodeMaterialAppearance({
-      'card': {'effect': 'mica', 'opacity': .6, 'tint': .2},
-      'button': {'effect': 'micaAlt', 'opacity': .5, 'tint': .3},
-      'menu': {'effect': 'acrylic', 'opacity': .35, 'blur': 14, 'tint': .7},
+      'windowTint': .4,
+      'card': {'opacity': .6, 'tint': .2},
+      'button': {'opacity': .5, 'tint': .3},
     });
     container.read(materialAppearanceProvider.notifier).preview(initial);
     container.read(glowIntensityProvider.notifier).preview(.4);
     await pumpThemeView(tester);
-    await revealSection(tester, 'theme-material-preview');
+    await revealSection(tester, 'theme-appearance-preview');
 
-    for (final label in ['Window', 'Card', 'Button', 'Menu']) {
-      expect(inSection('theme-material-preview', find.text(label)), findsOneWidget);
+    for (final label in ['Window', 'Card', 'Button']) {
+      expect(inSection('theme-appearance-preview', find.text(label)), findsOneWidget);
     }
     PaneAppearance previewAppearance(String key) => tester
         .widget<LocalMaterialPane>(
@@ -140,10 +139,10 @@ void main() {
           ),
         )
         .appearance;
-    expect(previewAppearance('theme-preview-window').effect, MaterialEffect.acrylic);
+    expect(previewAppearance('theme-preview-window').tint, .4);
+    expect(previewAppearance('theme-preview-window').opacity, 1);
     expect(previewAppearance('theme-preview-card'), initial.card);
     expect(previewAppearance('theme-preview-button'), initial.button);
-    expect(previewAppearance('theme-preview-menu'), initial.menu);
 
     final restart = find.text('Restart core');
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
@@ -151,24 +150,23 @@ void main() {
     await mouse.moveTo(tester.getCenter(restart));
     await tester.pump();
     expect(tester.widget<Text>(restart).style?.shadows, isNotEmpty);
-    await mouse.moveTo(tester.getCenter(find.text('Material preview')));
+    await mouse.moveTo(tester.getCenter(find.text('Appearance preview')));
     await tester.pump();
     expect(tester.widget<Text>(restart).style?.shadows, isEmpty);
     await mouse.removePointer();
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('resetting glow restores the saved default without changing materials', (
-    tester,
-  ) async {
+  testWidgets('resetting glow restores the saved default without changing '
+      'appearance settings', (tester) async {
     if (!Platform.isWindows || safeModeBuild) return;
     SharedPreferences.setMockInitialValues({
       glowIntensityPreferenceKey: 0.0,
     });
     final initial = decodeMaterialAppearance({
-      'card': {'effect': 'mica', 'opacity': .6},
-      'button': {'effect': 'acrylic', 'opacity': .4, 'blur': 10},
-      'menu': {'effect': 'micaAlt', 'opacity': .3},
+      'windowTint': .5,
+      'card': {'opacity': .6, 'tint': .3},
+      'button': {'opacity': .4, 'tint': .2},
     });
     container.read(materialAppearanceProvider.notifier).preview(initial);
     container.read(glowIntensityProvider.notifier).preview(0);
@@ -187,28 +185,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('resetting menu material leaves card and button settings intact', (
+  testWidgets('resetting one pane leaves the other settings intact', (
     tester,
   ) async {
     if (!Platform.isWindows || safeModeBuild) return;
     SharedPreferences.setMockInitialValues({});
     final initial = decodeMaterialAppearance({
-      'card': {'effect': 'mica', 'opacity': .6},
-      'button': {'effect': 'acrylic', 'opacity': .4, 'blur': 10},
-      'menu': {'effect': 'micaAlt', 'opacity': .3, 'tint': .7},
+      'windowTint': .5,
+      'card': {'opacity': .6, 'tint': .3},
+      'button': {'opacity': .4, 'tint': .2},
     });
     container.read(materialAppearanceProvider.notifier).preview(initial);
     await pumpThemeView(tester);
-    await revealSection(tester, 'theme-menu-material-card');
+    await revealSection(tester, 'theme-card-appearance-card');
     await tester.tap(
-      inSection('theme-menu-material-card', find.byTooltip('Reset')),
+      inSection('theme-card-appearance-card', find.byTooltip('Reset')),
     );
     await tester.pumpAndSettle();
 
     final updated = container.read(materialAppearanceProvider);
-    expect(updated.menu, isNull);
-    expect(updated.card, initial.card);
+    expect(updated.card, isNull);
     expect(updated.button, initial.button);
+    expect(updated.windowTint, initial.windowTint);
     expect(tester.takeException(), isNull);
   });
 
@@ -217,8 +215,8 @@ void main() {
   ) async {
     if (!Platform.isWindows || safeModeBuild) return;
     final initial = decodeMaterialAppearance({
-      'card': {'effect': 'acrylic', 'opacity': 0, 'blur': 18, 'tint': .6},
-      'button': {'effect': 'mica', 'opacity': .55, 'tint': .7},
+      'card': {'opacity': 0, 'tint': .6},
+      'button': {'opacity': .55, 'tint': .7},
     });
     container.read(materialAppearanceProvider.notifier).preview(initial);
     await pumpThemeView(

@@ -36,7 +36,7 @@ enum PopupPlacement { overAnchorEnd, overAnchorStart, belowPoint }
 bool _menuAppearanceIsActive(BuildContext context) {
   final appearance = MaterialAppearanceTheme.of(context)
       ?.pane(AppearanceSurface.menu);
-  return appearance != null && appearance.effect != MaterialEffect.none;
+  return appearance != null && paneGoverns(appearance);
 }
 
 const _screenMargin = 16.0;
@@ -2371,11 +2371,10 @@ class _CommonPopupMenuState extends State<CommonPopupMenu>
     final windows = Theme.of(context).platform == TargetPlatform.windows;
     final menuAppearance = MaterialAppearanceTheme.of(context)
         ?.pane(AppearanceSurface.menu);
-    // The pane is used only when the theme names a real effect for it. The
-    // local keeps the null check and the use in one place, so the pane below
-    // needs no assertion about a value the check already proved.
-    final menuMaterial = menuAppearance != null &&
-        menuAppearance.effect != MaterialEffect.none
+    // The pane is used only when the settings govern it. The local keeps the
+    // check and the use in one place, so the pane below needs no assertion
+    // about a value the check already proved.
+    final menuMaterial = menuAppearance != null && paneGoverns(menuAppearance)
         ? menuAppearance
         : null;
     final fill = menuMaterial != null

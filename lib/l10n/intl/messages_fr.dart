@@ -929,7 +929,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Voulez-vous vraiment forcer le redémarrage du cœur ?",
     ),
     "forkAccentBlendNote": MessageLookupByLibrary.simpleMessage(
-      "Contrôle la force avec laquelle la couleur d\'accent du thème se mélange au fond du matériau.",
+      "Contrôle l'intensité avec laquelle la couleur d'accent du thème se mélange à la couleur de la surface.",
     ),
     "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage(
       "Intensité de la couleur d\'accent",
@@ -1001,15 +1001,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkBindAddressDesc": MessageLookupByLibrary.simpleMessage(
       "Adresse à laquelle les écoutes locales se lient",
     ),
-    "forkBlur": MessageLookupByLibrary.simpleMessage("Flou"),
-    "forkButtonMaterial": MessageLookupByLibrary.simpleMessage(
-      "Matériau des boutons",
-    ),
+    "forkButtons": MessageLookupByLibrary.simpleMessage("Boutons"),
     "forkCancelTest": MessageLookupByLibrary.simpleMessage("Annuler le test"),
     "forkCardColumns": MessageLookupByLibrary.simpleMessage("Colonnes dans le groupe"),
-    "forkCardMaterial": MessageLookupByLibrary.simpleMessage(
-      "Matériau des cartes",
-    ),
+    "forkCards": MessageLookupByLibrary.simpleMessage("Cartes"),
     "forkCatalogUnavailable": MessageLookupByLibrary.simpleMessage(
       "Catalogue de stratégies indisponible",
     ),
@@ -1230,10 +1225,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Modifier le profil",
     ),
     "forkEditList": MessageLookupByLibrary.simpleMessage("Modifier la liste"),
-    "forkEffectOpaque": MessageLookupByLibrary.simpleMessage("Opaque"),
-    "forkEffectUnavailableOpaque": MessageLookupByLibrary.simpleMessage(
-      "Effet indisponible : repli opaque",
-    ),
     "forkEmptyHistory": MessageLookupByLibrary.simpleMessage(
       "L’historique est vide",
     ),
@@ -1421,16 +1412,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkManagement": MessageLookupByLibrary.simpleMessage("Gestion"),
     "forkManualHosts": MessageLookupByLibrary.simpleMessage("Hosts manuels"),
-    "forkMaterial": MessageLookupByLibrary.simpleMessage("Matériau"),
-    "forkMaterialOpaque": MessageLookupByLibrary.simpleMessage("Opaque"),
-    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage(
-      "Aperçu des matériaux",
-    ),
+    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage("Aperçu de l'apparence"),
     "forkMaterialPreviewNote": MessageLookupByLibrary.simpleMessage(
-      "L\'aperçu local des couches est approximatif. C\'est Windows qui compose le matériau réel de la fenêtre.",
-    ),
-    "forkMenuMaterial": MessageLookupByLibrary.simpleMessage(
-      "Matériau des menus",
+      "Les aperçus sont illustratifs ; les vraies surfaces utilisent les mêmes couleurs.",
     ),
     "forkMihomoAddParameter": MessageLookupByLibrary.simpleMessage(
       "Ajouter un paramètre",
@@ -1497,9 +1481,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkOpacity": MessageLookupByLibrary.simpleMessage("Opacité"),
     "forkOrder": MessageLookupByLibrary.simpleMessage("Ordre"),
-    "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage(
-      "Apparence d\'origine",
-    ),
     "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage(
       "Fichiers de géodonnées d’origine",
     ),
@@ -1513,7 +1494,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkPreparing": MessageLookupByLibrary.simpleMessage("Préparation"),
     "forkPreviewButton": MessageLookupByLibrary.simpleMessage("Bouton"),
     "forkPreviewCard": MessageLookupByLibrary.simpleMessage("Carte"),
-    "forkPreviewMenu": MessageLookupByLibrary.simpleMessage("Menu"),
     "forkPreviewRestartCore": MessageLookupByLibrary.simpleMessage(
       "Redémarrer le cœur",
     ),
@@ -1873,15 +1853,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkWarnings": MessageLookupByLibrary.simpleMessage("Avertissements"),
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "Filtres WinDivert",
-    ),
-    "forkWindowMaterial": MessageLookupByLibrary.simpleMessage(
-      "Matériau de la fenêtre",
-    ),
-    "forkWindowNativeMaterialNote": MessageLookupByLibrary.simpleMessage(
-      "À 0 %, seul le matériau natif est visible. Windows en contrôle la couleur, le flou et le fond de repli.",
-    ),
-    "forkWindowOverlayOpacity": MessageLookupByLibrary.simpleMessage(
-      "Opacité de la couche de fenêtre",
     ),
     "forkWindowParameters": MessageLookupByLibrary.simpleMessage(
       "Paramètres de la fenêtre",

@@ -87,34 +87,40 @@ void main() {
     }
   });
 
-  test('legacy defaults preserve the original window overlay', () {
-    expect(windowOverlayOpacity(MaterialEffect.mica, defaultMaterialAppearance), .2);
-    expect(windowOverlayOpacity(MaterialEffect.acrylic, defaultMaterialAppearance), .32);
-    expect(windowOverlayOpacity(MaterialEffect.none, defaultMaterialAppearance), 1);
+  test('defaults keep every surface plain', () {
+    expect(defaultMaterialAppearance.windowTint, 0);
     expect(defaultMaterialAppearance.card, isNull);
-    expect(defaultMaterialAppearance.menu, isNull);
+    expect(defaultMaterialAppearance.button, isNull);
+    expect(defaultPaneAppearance.opacity, 1);
+    expect(defaultPaneAppearance.tint, 0);
+    expect(paneGoverns(defaultPaneAppearance), isFalse);
   });
   test('separate panes persist independently and invalid input is bounded', () {
     final value = decodeMaterialAppearance({
-      'windowOpacity': 0, 'windowTint': 2,
-      'card': {'effect': 'micaAlt', 'opacity': .4},
-      'button': {'effect': 'acrylic', 'blur': 99, 'tint': -2},
-      'menu': {'effect': 'mica', 'opacity': .3, 'blur': 18, 'tint': .7},
+      'windowTint': 2,
+      'card': {'opacity': .4},
+      'button': {'opacity': -2, 'tint': 5},
+      // A retired menu pane and the retired window opacity are ignored.
+      'menu': {'effect': 'mica', 'opacity': .3},
+      'windowOpacity': 0,
     });
-    expect(value.windowOpacity, 0);
     expect(value.windowTint, 1);
-    expect(value.card!.effect, MaterialEffect.micaAlt);
-    expect(value.button!.effect, MaterialEffect.acrylic);
-    expect(value.button!.blur, 24);
-    expect(value.button!.tint, 0);
-    expect(value.menu!.effect, MaterialEffect.mica);
-    expect(value.menu!.opacity, .3);
-    expect(value.menu!.blur, 18);
-    expect(value.menu!.tint, .7);
+    expect(value.card!.opacity, .4);
+    expect(value.card!.tint, 0);
+    expect(value.button!.opacity, 0);
+    expect(value.button!.tint, 1);
     final theme = MaterialAppearanceTheme(value);
-    expect(theme.pane(AppearanceSurface.menu), value.menu);
+    expect(theme.pane(AppearanceSurface.menu), isNull);
+    expect(theme.pane(AppearanceSurface.window), isNull);
     expect(theme.pane(AppearanceSurface.card), value.card);
     expect(decodeMaterialAppearance(encodeMaterialAppearance(value)), value);
+    // A pane stored as opaque under the retired material model stays plain.
+    expect(
+      decodeMaterialAppearance({
+        'card': {'effect': 'none', 'opacity': .5},
+      }).card,
+      defaultPaneAppearance,
+    );
   });
   testWidgets('local pane supplies a composited estimate to labels', (tester) async {
     Color? estimate;
@@ -132,10 +138,10 @@ void main() {
     expect(estimate, isNotNull);
     expect(estimate!.a, 1);
   });
-  testWidgets('menu sheets use their independent material settings', (tester) async {
+  testWidgets('menu surfaces keep their plain theme colour', (tester) async {
     final appearance = decodeMaterialAppearance({
-      'card': {'effect': 'mica', 'opacity': .65},
-      'menu': {'effect': 'acrylic', 'opacity': .35, 'blur': 14, 'tint': .7},
+      'card': {'opacity': .65, 'tint': .5},
+      'button': {'opacity': .35, 'tint': .7},
     });
     await tester.pumpWidget(MaterialApp(
       theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
@@ -146,12 +152,13 @@ void main() {
       ),
     ));
 
-    final pane = tester.widget<LocalMaterialPane>(
-      find.byType(LocalMaterialPane),
+    expect(find.byType(LocalMaterialPane), findsNothing);
+    expect(
+      tester.widget<Material>(
+        find.ancestor(of: find.text('Menu sheet'), matching: find.byType(Material)).first,
+      ).color,
+      Colors.black,
     );
-    expect(pane.appearance, appearance.menu);
-    expect(pane.appearance, isNot(appearance.card));
-    expect(pane.color, Colors.black);
   });
 
   testWidgets('ordinary card sheets remain opaque by default', (tester) async {
@@ -214,35 +221,6 @@ void main() {
       expect(foregroundContrast(foreground, buttonScheme.primary), greaterThanOrEqualTo(4.5));
       expect(tester.takeException(), isNull);
     }
-  });
-
-  testWidgets('acrylic blur at zero opacity stays clipped to its pane', (tester) async {
-    Widget app(double opacity) => MaterialApp(
-      home: Scaffold(
-        body: LocalMaterialPane(
-          appearance: (
-            effect: MaterialEffect.acrylic,
-            opacity: opacity,
-            blur: 8,
-            tint: .2,
-          ),
-          color: Colors.white,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(12)),
-          ),
-          child: const SizedBox(width: 120, height: 56),
-        ),
-      ),
-    );
-
-    await tester.pumpWidget(app(0));
-    expect(find.byType(BackdropFilter), findsOneWidget);
-    expect(find.byType(ClipPath), findsOneWidget);
-
-    await tester.pumpWidget(app(1));
-    expect(find.byType(BackdropFilter), findsNothing);
-    expect(find.byType(ClipPath), findsNothing);
-    expect(tester.takeException(), isNull);
   });
 
   testWidgets('button material applies to a group and a labelled action',
@@ -781,10 +759,10 @@ void main() {
     for (final brightness in Brightness.values) {
       for (final seed in [Colors.blue, Colors.red, Colors.green]) {
         final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: brightness);
-        for (final effect in MaterialEffect.values) {
-          for (final opacity in [0.0, .25, .5, 1.0]) {
+        for (final opacity in [0.0, .25, .5, 1.0]) {
+          for (final tint in [0.0, .5, 1.0]) {
             final fill = paneColor(scheme.surface, scheme,
-                (effect: effect, opacity: opacity, blur: 12.0, tint: 1.0));
+                (opacity: opacity, tint: tint));
             final background = estimatedBackdrop(scheme, fill);
             for (final preferred in [scheme.onSurface, scheme.onSurfaceVariant, scheme.primary]) {
               final foreground = readableForeground(preferred, background);

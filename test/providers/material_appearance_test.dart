@@ -7,15 +7,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('separate material preferences survive queued writes and reload', () async {
+  test('separate appearance preferences survive queued writes and reload', () async {
     SharedPreferences.setMockInitialValues({});
     final container = ProviderContainer();
     addTearDown(container.dispose);
     final controller = container.read(materialAppearanceProvider.notifier);
     final value = decodeMaterialAppearance({
+      'windowTint': .5,
+      'card': {'opacity': .65},
+      'button': {'opacity': .4, 'tint': .2},
+      // Keys the retired material model stored are ignored on read.
       'windowOpacity': 0,
-      'card': {'effect': 'micaAlt', 'opacity': .65},
-      'button': {'effect': 'acrylic', 'blur': 16},
       'menu': {'effect': 'mica', 'opacity': .35, 'tint': .6},
     });
     controller.preview(value);

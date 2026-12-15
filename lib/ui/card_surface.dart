@@ -99,8 +99,7 @@ class CardSheet extends StatelessWidget {
       data: Theme.of(context).copyWith(scaffoldBackgroundColor: Colors.transparent),
       child: child,
     );
-    final materialActive = appearance != null &&
-        appearance.effect != MaterialEffect.none;
+    final materialActive = appearance != null && paneGoverns(appearance);
     return Material(
       color: materialActive ? Colors.transparent : color.withValues(alpha: 1),
       shape: shape,

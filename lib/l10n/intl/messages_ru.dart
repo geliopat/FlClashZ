@@ -898,7 +898,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Принудительно перезапустить ядро?",
     ),
     "forkAccentBlendNote": MessageLookupByLibrary.simpleMessage(
-      "Сила подмешивания акцентного цвета темы к фону материала.",
+      "Управляет тем, насколько сильно акцентный цвет темы смешивается с цветом поверхности.",
     ),
     "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage(
       "Интенсивность акцентного цвета",
@@ -968,17 +968,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkBindAddressDesc": MessageLookupByLibrary.simpleMessage(
       "Адрес прослушивания локальных портов",
     ),
-    "forkBlur": MessageLookupByLibrary.simpleMessage("Размытие"),
-    "forkButtonMaterial": MessageLookupByLibrary.simpleMessage(
-      "Материал кнопок",
-    ),
+    "forkButtons": MessageLookupByLibrary.simpleMessage("Кнопки"),
     "forkCancelTest": MessageLookupByLibrary.simpleMessage(
       "Отменить тестирование",
     ),
     "forkCardColumns": MessageLookupByLibrary.simpleMessage("Столбцы в группе"),
-    "forkCardMaterial": MessageLookupByLibrary.simpleMessage(
-      "Материал карточек",
-    ),
+    "forkCards": MessageLookupByLibrary.simpleMessage("Карточки"),
     "forkCatalogUnavailable": MessageLookupByLibrary.simpleMessage(
       "Каталог стратегий недоступен",
     ),
@@ -1195,10 +1190,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkEditList": MessageLookupByLibrary.simpleMessage(
       "Редактировать список",
     ),
-    "forkEffectOpaque": MessageLookupByLibrary.simpleMessage("Непрозрачный"),
-    "forkEffectUnavailableOpaque": MessageLookupByLibrary.simpleMessage(
-      "Эффект недоступен: непрозрачный фон",
-    ),
     "forkEmptyHistory": MessageLookupByLibrary.simpleMessage(
       "История пока пуста",
     ),
@@ -1388,17 +1379,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkManagement": MessageLookupByLibrary.simpleMessage("Управление"),
     "forkManualHosts": MessageLookupByLibrary.simpleMessage("Ручные Hosts"),
-    "forkMaterial": MessageLookupByLibrary.simpleMessage("Материал"),
-    "forkMaterialOpaque": MessageLookupByLibrary.simpleMessage(
-      "Без прозрачности",
-    ),
-    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage(
-      "Предпросмотр материалов",
-    ),
+    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage("Предпросмотр оформления"),
     "forkMaterialPreviewNote": MessageLookupByLibrary.simpleMessage(
-      "Предпросмотр локальных слоёв приблизительный. Реальный материал окна формирует Windows.",
+      "Предпросмотры носят иллюстративный характер; настоящие поверхности окрашиваются теми же цветами.",
     ),
-    "forkMenuMaterial": MessageLookupByLibrary.simpleMessage("Материал меню"),
     "forkMihomoAddParameter": MessageLookupByLibrary.simpleMessage(
       "Добавить параметр",
     ),
@@ -1458,9 +1442,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkOpacity": MessageLookupByLibrary.simpleMessage("Непрозрачность"),
     "forkOrder": MessageLookupByLibrary.simpleMessage("Порядок"),
-    "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage(
-      "Исходное оформление",
-    ),
     "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage(
       "Оригинальные геофайлы",
     ),
@@ -1474,7 +1455,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkPreparing": MessageLookupByLibrary.simpleMessage("Подготовка"),
     "forkPreviewButton": MessageLookupByLibrary.simpleMessage("Кнопка"),
     "forkPreviewCard": MessageLookupByLibrary.simpleMessage("Карточка"),
-    "forkPreviewMenu": MessageLookupByLibrary.simpleMessage("Меню"),
     "forkPreviewRestartCore": MessageLookupByLibrary.simpleMessage(
       "Перезапустить ядро",
     ),
@@ -1826,13 +1806,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkWarnings": MessageLookupByLibrary.simpleMessage("Предупреждения"),
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "Фильтры WinDivert",
-    ),
-    "forkWindowMaterial": MessageLookupByLibrary.simpleMessage("Материал окна"),
-    "forkWindowNativeMaterialNote": MessageLookupByLibrary.simpleMessage(
-      "При 0% виден только системный материал. Его цвет, размытие и резервный фон задаёт Windows.",
-    ),
-    "forkWindowOverlayOpacity": MessageLookupByLibrary.simpleMessage(
-      "Непрозрачность слоя окна",
     ),
     "forkWindowParameters": MessageLookupByLibrary.simpleMessage(
       "Параметры окна",

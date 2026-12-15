@@ -718,9 +718,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forceRestartCoreTip": MessageLookupByLibrary.simpleMessage(
       "코어를 강제로 다시 시작하시겠습니까?",
     ),
-    "forkAccentBlendNote": MessageLookupByLibrary.simpleMessage(
-      "테마 강조 색이 재료 배경에 얼마나 강하게 섞이는지 제어합니다.",
-    ),
+    "forkAccentBlendNote": MessageLookupByLibrary.simpleMessage("테마 강조 색상이 표면 색에 얼마나 강하게 섞이는지 조절합니다."),
     "forkAccentColorIntensity": MessageLookupByLibrary.simpleMessage("강조 색 강도"),
     "forkActiveStrategy": MessageLookupByLibrary.simpleMessage("활성 전략"),
     "forkAdBlock": MessageLookupByLibrary.simpleMessage("광고 차단"),
@@ -759,11 +757,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkBindAddressDesc": MessageLookupByLibrary.simpleMessage(
       "로컬 수신자가 바인딩할 주소",
     ),
-    "forkBlur": MessageLookupByLibrary.simpleMessage("흐림"),
-    "forkButtonMaterial": MessageLookupByLibrary.simpleMessage("버튼 재료"),
+    "forkButtons": MessageLookupByLibrary.simpleMessage("버튼"),
     "forkCancelTest": MessageLookupByLibrary.simpleMessage("테스트 취소"),
     "forkCardColumns": MessageLookupByLibrary.simpleMessage("그룹 내 열 수"),
-    "forkCardMaterial": MessageLookupByLibrary.simpleMessage("카드 재료"),
+    "forkCards": MessageLookupByLibrary.simpleMessage("카드"),
     "forkCatalogUnavailable": MessageLookupByLibrary.simpleMessage(
       "전략 카탈로그를 사용할 수 없습니다",
     ),
@@ -936,10 +933,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkDriverOwnership": m30,
     "forkEditCustomProfile": MessageLookupByLibrary.simpleMessage("프로필 편집"),
     "forkEditList": MessageLookupByLibrary.simpleMessage("목록 편집"),
-    "forkEffectOpaque": MessageLookupByLibrary.simpleMessage("불투명"),
-    "forkEffectUnavailableOpaque": MessageLookupByLibrary.simpleMessage(
-      "효과를 사용할 수 없음: 불투명 대체",
-    ),
     "forkEmptyHistory": MessageLookupByLibrary.simpleMessage("기록 없음"),
     "forkEmptyResponse": MessageLookupByLibrary.simpleMessage("빈 응답"),
     "forkEmptySourceFile": MessageLookupByLibrary.simpleMessage(
@@ -1093,13 +1086,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkManagement": MessageLookupByLibrary.simpleMessage("관리"),
     "forkManualHosts": MessageLookupByLibrary.simpleMessage("수동 Hosts"),
-    "forkMaterial": MessageLookupByLibrary.simpleMessage("재료"),
-    "forkMaterialOpaque": MessageLookupByLibrary.simpleMessage("불투명"),
-    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage("재료 미리보기"),
-    "forkMaterialPreviewNote": MessageLookupByLibrary.simpleMessage(
-      "로컬 레이어 미리보기는 대략적입니다. 실제 창 재료는 Windows가 합성합니다.",
-    ),
-    "forkMenuMaterial": MessageLookupByLibrary.simpleMessage("메뉴 재료"),
+    "forkMaterialPreview": MessageLookupByLibrary.simpleMessage("외관 미리보기"),
+    "forkMaterialPreviewNote": MessageLookupByLibrary.simpleMessage("미리보기는 예시이며 실제 표면도 같은 색상으로 그려집니다."),
     "forkMihomoAddParameter": MessageLookupByLibrary.simpleMessage("매개변수 추가"),
     "forkMihomoInvalidNote": MessageLookupByLibrary.simpleMessage(
       "저장된 재정의를 읽을 수 없습니다. 데이터는 보존되었습니다.",
@@ -1143,7 +1131,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkOnlyConflicts": MessageLookupByLibrary.simpleMessage("충돌만"),
     "forkOpacity": MessageLookupByLibrary.simpleMessage("불투명도"),
     "forkOrder": MessageLookupByLibrary.simpleMessage("순서"),
-    "forkOriginalAppearance": MessageLookupByLibrary.simpleMessage("원래 모양"),
     "forkOriginalGeoResources": MessageLookupByLibrary.simpleMessage(
       "원본 지리 데이터 파일",
     ),
@@ -1155,7 +1142,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkPreparing": MessageLookupByLibrary.simpleMessage("준비 중"),
     "forkPreviewButton": MessageLookupByLibrary.simpleMessage("버튼"),
     "forkPreviewCard": MessageLookupByLibrary.simpleMessage("카드"),
-    "forkPreviewMenu": MessageLookupByLibrary.simpleMessage("메뉴"),
     "forkPreviewRestartCore": MessageLookupByLibrary.simpleMessage("코어 재시작"),
     "forkPreviewTrafficSample": MessageLookupByLibrary.simpleMessage(
       "그룹 15개 · 프록시 7개",
@@ -1419,13 +1405,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkWarnings": MessageLookupByLibrary.simpleMessage("경고"),
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "WinDivert 필터",
-    ),
-    "forkWindowMaterial": MessageLookupByLibrary.simpleMessage("창 재료"),
-    "forkWindowNativeMaterialNote": MessageLookupByLibrary.simpleMessage(
-      "0%에서는 기본 재료만 표시됩니다. 색과 흐림, 대체 배경은 Windows가 제어합니다.",
-    ),
-    "forkWindowOverlayOpacity": MessageLookupByLibrary.simpleMessage(
-      "창 레이어 불투명도",
     ),
     "forkWindowParameters": MessageLookupByLibrary.simpleMessage("창 매개변수"),
     "forkWriteVerificationFailed": MessageLookupByLibrary.simpleMessage(
