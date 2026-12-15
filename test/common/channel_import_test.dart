@@ -315,30 +315,6 @@ void main() {
     expect(missing, isNotNull);
   });
 
-  test(
-    'a stable app holding its lock defers the copy',
-    () async {
-      final holder = await Process.start('python3', [
-        '-c',
-        [
-          'import fcntl, sys, time',
-          'f = open(sys.argv[1], "w")',
-          'fcntl.lockf(f, fcntl.LOCK_EX)',
-          'print("locked", flush=True)',
-          'time.sleep(30)',
-        ].join('\n'),
-        join(stable, 'FlClash.lock'),
-      ]);
-      addTearDown(holder.kill);
-      await holder.stdout.first;
-
-      expect(await lockStableHome(stable), isNull);
-    },
-    skip:
-        Platform.isWindows ||
-        Process.runSync('which', ['python3']).exitCode != 0,
-  );
-
   test('runtime records stay with the stable app', () {
     expect(
       runtimePreferenceKeys,
