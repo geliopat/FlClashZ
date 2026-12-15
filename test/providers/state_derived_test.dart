@@ -38,6 +38,26 @@ void main() {
     container.dispose();
   });
 
+  test('the exit address hides with the setting or the simple client', () {
+    final scoped = ProviderContainer(
+      overrides: [profilesProvider.overrideWith(TestProfiles.new)],
+    );
+    addTearDown(scoped.dispose);
+
+    // The simple client hides the address even while the setting is off.
+    expect(scoped.read(exitIpHiddenProvider), isTrue);
+
+    // Provider mode: the setting alone decides.
+    scoped
+        .read(appSettingProvider.notifier)
+        .update((state) => state.copyWith(localProviderMode: true));
+    expect(scoped.read(exitIpHiddenProvider), isFalse);
+    scoped
+        .read(appSettingProvider.notifier)
+        .update((state) => state.copyWith(hideIp: true));
+    expect(scoped.read(exitIpHiddenProvider), isTrue);
+  });
+
   test('group flags walk groups, not memberships, and are kept while the '
       'groups stay', () {
     const flags = ['🇳🇱', '🇩🇪', '🇫🇷', '🇬🇧', '🇺🇸'];

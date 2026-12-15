@@ -211,7 +211,7 @@ void main() {
     container.listen(runTimeProvider, (_, _) {});
     container.read(runTimeProvider.notifier).value = 1;
     container.read(appSettingProvider.notifier).update(
-      (state) => state.copyWith(hideIp: false),
+      (state) => state.copyWith(hideIp: false, localProviderMode: true),
     );
     container.read(groupsProvider.notifier).value = [
       // _CompactIps answers 'Node' with GB, so the country must come from the
@@ -328,7 +328,10 @@ void main() {
       _group(longLabel, ['Node'], now: 'Node'),
     ];
     void hide(bool value) => container.read(appSettingProvider.notifier)
-      .update((state) => state.copyWith(hideIp: value));
+      .update((state) => state.copyWith(
+        hideIp: value,
+        localProviderMode: true,
+      ));
     hide(true);
     await pumpCard(tester, density: DashboardDensity.mobile, width: 360,
       textScale: 1.5, card: const CompactServerGroupsCard());
@@ -353,7 +356,7 @@ void main() {
     container.listen(runTimeProvider, (_, _) {});
     container.read(runTimeProvider.notifier).value = 1;
     container.read(appSettingProvider.notifier).update(
-      (state) => state.copyWith(hideIp: false),
+      (state) => state.copyWith(hideIp: false, localProviderMode: true),
     );
     container.read(groupsProvider.notifier).value = [
       _group('Root', ['Node'], now: 'Node'),

@@ -469,7 +469,12 @@ void main() {
   ) async {
     setUp_(
       profiles: [
-        _profile(headers: const {'flclashx-serverinfo': 'Auto'}),
+        _profile(
+          headers: const {
+            'flclashx-serverinfo': 'Auto',
+            'flclashz-clientmode': 'full',
+          },
+        ),
       ],
       groups: [
         _group('Auto', ['🇳🇱 Amsterdam'], now: '🇳🇱 Amsterdam'),
@@ -489,7 +494,12 @@ void main() {
   testDashboardWidgets('the flag is the exit country while running', (tester) async {
     setUp_(
       profiles: [
-        _profile(headers: const {'flclashx-serverinfo': 'Auto'}),
+        _profile(
+          headers: const {
+            'flclashx-serverinfo': 'Auto',
+            'flclashz-clientmode': 'full',
+          },
+        ),
       ],
       groups: [
         _group('Auto', ['🇳🇱 Amsterdam'], now: '🇳🇱 Amsterdam'),
@@ -507,7 +517,12 @@ void main() {
   ) async {
     setUp_(
       profiles: [
-        _profile(headers: const {'flclashx-serverinfo': 'Auto'}),
+        _profile(
+          headers: const {
+            'flclashx-serverinfo': 'Auto',
+            'flclashz-clientmode': 'full',
+          },
+        ),
       ],
       groups: [
         _group('Auto', ['🇳🇱 Amsterdam'], now: '🇳🇱 Amsterdam'),
@@ -526,7 +541,12 @@ void main() {
   ) async {
     setUp_(
       profiles: [
-        _profile(headers: const {'flclashx-serverinfo': 'Auto'}),
+        _profile(
+          headers: const {
+            'flclashx-serverinfo': 'Auto',
+            'flclashz-clientmode': 'full',
+          },
+        ),
       ],
       groups: [
         _group('Auto', ['🇳🇱 Amsterdam'], now: '🇳🇱 Amsterdam'),
@@ -566,7 +586,12 @@ void main() {
   ) async {
     setUp_(
       profiles: [
-        _profile(headers: const {'flclashx-serverinfo': 'Auto'}),
+        _profile(
+          headers: const {
+            'flclashx-serverinfo': 'Auto',
+            'flclashz-clientmode': 'full',
+          },
+        ),
       ],
       groups: [
         _group('Auto', ['🇳🇱 Amsterdam'], now: '🇳🇱 Amsterdam'),
@@ -589,7 +614,12 @@ void main() {
   ) async {
     setUp_(
       profiles: [
-        _profile(headers: const {'flclashx-serverinfo': 'Auto'}),
+        _profile(
+          headers: const {
+            'flclashx-serverinfo': 'Auto',
+            'flclashz-clientmode': 'full',
+          },
+        ),
       ],
       groups: [
         _group('Auto', ['🇳🇱 Amsterdam'], now: '🇳🇱 Amsterdam'),
@@ -610,7 +640,12 @@ void main() {
   ) async {
     setUp_(
       profiles: [
-        _profile(headers: const {'flclashx-serverinfo': 'Auto'}),
+        _profile(
+          headers: const {
+            'flclashx-serverinfo': 'Auto',
+            'flclashz-clientmode': 'full',
+          },
+        ),
       ],
       groups: [
         _group('Auto', ['🇳🇱 Amsterdam'], now: '🇳🇱 Amsterdam'),
@@ -632,6 +667,29 @@ void main() {
     expect(find.byType(ProxiesView), findsOneWidget);
   });
 
+  testDashboardWidgets('the simple client hides the exit address and keeps the flag', (
+    tester,
+  ) async {
+    setUp_(
+      profiles: [
+        _profile(headers: const {'flclashx-serverinfo': 'Auto'}),
+      ],
+      groups: [
+        _group('Auto', ['🇳🇱 Amsterdam'], now: '🇳🇱 Amsterdam'),
+      ],
+      running: true,
+    );
+    await pump(tester);
+
+    expect(container.read(exitIpHiddenProvider), isTrue);
+    expect(find.text(_ip), findsNothing);
+    expect(find.byTooltip('Retry'), findsNothing);
+    final ips = container.read(outboundIpProbeProvider.notifier) as _Ips;
+    expect(ips.watched, isEmpty);
+    expect(ips.refreshed, isEmpty);
+    expect(flagOf(tester), 'NL');
+  });
+
   testDashboardWidgets('the hideip special hides the IP and locks its switch', (
     tester,
   ) async {
@@ -641,6 +699,7 @@ void main() {
           headers: const {
             'flclashx-serverinfo': 'Auto',
             'flclashx-special': 'hideip',
+            'flclashz-clientmode': 'full',
           },
         ),
       ],

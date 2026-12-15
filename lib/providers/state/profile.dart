@@ -134,6 +134,15 @@ bool simpleMode(Ref ref) {
   return !ref.watch(providerModeProvider);
 }
 
+/// The exit address stays off the screen whenever the setting hides it —
+/// which the panel's hideip special can lock on — or while the simple
+/// client runs. The flag beside it never hides with it.
+@riverpod
+bool exitIpHidden(Ref ref) {
+  return ref.watch(appSettingProvider.select((state) => state.hideIp)) ||
+      ref.watch(simpleModeProvider);
+}
+
 @riverpod
 bool widgetEditingDenied(Ref ref) {
   return ref.watch(

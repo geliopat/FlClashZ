@@ -92,10 +92,8 @@ class _ServerLocationCardState extends ConsumerState<ServerLocationCard>
     final entry = ref.watch(
       outboundIpProbeProvider.select((state) => state.entryOf(routedOutbound)),
     );
-    final hideIp = ref.watch(
-      appSettingProvider.select((state) => state.hideIp),
-    );
-    final shown = isStart && serverName.isNotEmpty && !hideIp;
+    final hidden = ref.watch(exitIpHiddenProvider);
+    final shown = isStart && serverName.isNotEmpty && !hidden;
     final ipInfo = shown ? entry.value : null;
     final checking = shown && entry.isLoading;
     final nameCode = picked == null || serverName.isEmpty
@@ -159,7 +157,7 @@ class _ServerLocationCardState extends ConsumerState<ServerLocationCard>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style:
-                            (hideIp
+                            (hidden
                                     ? AppTextStyle.title3
                                     : AppTextStyle.headline)
                                 .of(context, emphasized: true),
@@ -355,7 +353,7 @@ class CompactServerGroupsCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final groups = ref.watch(currentGroupsStateProvider).value;
-    final hideIp = ref.watch(appSettingProvider.select((s) => s.hideIp));
+    final hidden = ref.watch(exitIpHiddenProvider);
     final connected = ref.watch(coreStatusProvider) == CoreStatus.connected;
     final running = ref.watch(isStartProvider);
     final active = PageActivityScope.isActiveOf(context) &&
@@ -374,7 +372,7 @@ class CompactServerGroupsCard extends ConsumerWidget {
             child: Text(context.appLocalizations.proxyGroupsAfterStart)),
           for (final group in groups)
             _CompactGroupRow(key: ValueKey(group.name), group: group,
-              showIp: active && !hideIp && running && connected),
+              showIp: active && !hidden && running && connected),
         ],
       ),
     );
@@ -483,7 +481,7 @@ class _CompactGroupIpState extends ConsumerState<_CompactGroupIp> {
 
   void _sync() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || ref.read(appSettingProvider).hideIp) return;
+      if (!mounted || ref.read(exitIpHiddenProvider)) return;
       final target = widget.target;
       if (_watched == target) return;
       if (_watched case final previous?) _probe.unwatch(previous);
@@ -540,8 +538,8 @@ mixin ExitIpLookup<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     super.initState();
     _exitProbe = ref.read(outboundIpProbeProvider.notifier);
     ref.listenManual(
-      appSettingProvider.select((state) => state.hideIp),
-      (_, hideIp) => _follow(_pageActive && !hideIp),
+      exitIpHiddenProvider,
+      (_, hidden) => _follow(_pageActive && !hidden),
     );
   }
 
@@ -550,7 +548,7 @@ mixin ExitIpLookup<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     super.didChangeDependencies();
     _pageActive = PageActivityScope.isActiveOf(context) &&
         TickerMode.valuesOf(context).enabled;
-    _follow(_pageActive && !ref.read(appSettingProvider).hideIp);
+    _follow(_pageActive && !ref.read(exitIpHiddenProvider));
   }
 
   @override

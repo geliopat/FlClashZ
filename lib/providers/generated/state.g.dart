@@ -3901,6 +3901,57 @@ final class SimpleModeProvider extends $FunctionalProvider<bool, bool, bool>
 
 String _$simpleModeHash() => r'dd0e20c2c5cad41341ad7375e4b7b35d67fd7223';
 
+/// The exit address stays off the screen whenever the setting hides it —
+/// which the panel's hideip special can lock on — or while the simple
+/// client runs. The flag beside it never hides with it.
+
+@ProviderFor(exitIpHidden)
+final exitIpHiddenProvider = ExitIpHiddenProvider._();
+
+/// The exit address stays off the screen whenever the setting hides it —
+/// which the panel's hideip special can lock on — or while the simple
+/// client runs. The flag beside it never hides with it.
+
+final class ExitIpHiddenProvider extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// The exit address stays off the screen whenever the setting hides it —
+  /// which the panel's hideip special can lock on — or while the simple
+  /// client runs. The flag beside it never hides with it.
+  ExitIpHiddenProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'exitIpHiddenProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$exitIpHiddenHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return exitIpHidden(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$exitIpHiddenHash() => r'bafaad4bd7a5c3e96a0eeee307977f9b9a72d244';
+
 @ProviderFor(widgetEditingDenied)
 final widgetEditingDeniedProvider = WidgetEditingDeniedProvider._();
 
