@@ -40,7 +40,7 @@ typedef StableSource = ({
 Future<StableImport> importStableDataForPre() async {
   StableSource? source;
   try {
-    source = await _macosSource() ?? await _desktopSource();
+    source = await _desktopSource();
     if (source == null) {
       return StableImport.skipped;
     }
@@ -55,7 +55,7 @@ Future<StableImport> importStableDataForPre() async {
 }
 
 Future<void> abandonStableImport() async {
-  final source = await _macosSource() ?? await _desktopSource();
+  final source = await _desktopSource();
   if (source != null) {
     await abandonImport(source);
   }
@@ -113,27 +113,6 @@ Future<void> settleStableImport({
       commonPrint.log('stable import not rolled back: $error');
     }
   }
-}
-
-Future<StableSource?> _macosSource() async {
-  if (!Platform.isMacOS) {
-    return null;
-  }
-  final home = await appPath.homeDirPath;
-  final domain = basename(home);
-  if (domain != 'com.follow.clashx.pre') {
-    return null;
-  }
-  final stableHome = join(dirname(home), 'com.follow.clashx');
-  return (
-    stableHome: stableHome,
-    home: home,
-    hasOwnPreferences: () async =>
-        await _defaults(['read', domain, 'flutter.$configKey']) == 0,
-    copyPreferences: () => _copyDefaults(from: packageName, to: domain),
-    dropPreferences: () => _dropDefaults(domain),
-    lock: () => lockStableHome(stableHome),
-  );
 }
 
 Future<StableSource?> _desktopSource() async {
@@ -317,43 +296,5 @@ Future<void> _copy(FileSystemEntity entity, String target) async {
     await for (final child in entity.list(followLinks: false)) {
       await _copy(child, join(target, basename(child.path)));
     }
-  }
-}
-
-Future<void> _copyDefaults({required String from, required String to}) async {
-  final temp = await Directory.systemTemp.createTemp('flclashx_defaults');
-  try {
-    final plist = join(temp.path, 'defaults.plist');
-    await _mustDefaults(['export', from, plist]);
-    for (final key in runtimePreferenceKeys) {
-      await _run('/usr/bin/plutil', ['-remove', 'flutter.$key', plist]);
-    }
-    await _mustDefaults(['import', to, plist]);
-  } finally {
-    await temp.delete(recursive: true);
-  }
-}
-
-Future<void> _dropDefaults(String domain) async {
-  if (await _defaults(['read', domain]) == 0) {
-    await _mustDefaults(['delete', domain]);
-  }
-}
-
-Future<void> _mustDefaults(List<String> arguments) async {
-  final code = await _defaults(arguments);
-  if (code != 0) {
-    throw ProcessException('defaults', arguments, 'exit code $code', code);
-  }
-}
-
-Future<int> _defaults(List<String> arguments) =>
-    _run('/usr/bin/defaults', arguments);
-
-Future<int> _run(String executable, List<String> arguments) async {
-  try {
-    return (await Process.run(executable, arguments)).exitCode;
-  } catch (_) {
-    return -1;
   }
 }

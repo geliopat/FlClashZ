@@ -24,7 +24,6 @@ class HomePage extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     return HomeBackScopeContainer(
-      isTV: system.isTV,
       child: AppSidebarContainer(
         child: _HomeShell(
           child: Consumer(
@@ -740,12 +739,10 @@ class _FadeTabPage extends StatelessWidget {
 
 class HomeBackScopeContainer extends ConsumerWidget {
   final Widget child;
-  final bool isTV;
 
   const HomeBackScopeContainer({
     super.key,
     required this.child,
-    required this.isTV,
   });
 
   @override
@@ -759,13 +756,8 @@ class HomeBackScopeContainer extends ConsumerWidget {
         if (canPop) {
           // The route's own pop scope may hold an unsaved edit.
           await Navigator.of(realContext).maybePop();
-        } else if (isTV && pageLabel != PageLabel.dashboard) {
-          ref
-              .read(currentPageLabelProvider.notifier)
-              .toPage(PageLabel.dashboard);
         } else {
-          // Back on a TV leaves the VPN running; explicit Exit still shuts it down.
-          await ref.read(systemActionProvider.notifier).handleClose(!isTV);
+          await ref.read(systemActionProvider.notifier).handleClose();
         }
         return false;
       },

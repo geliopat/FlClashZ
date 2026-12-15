@@ -14,10 +14,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:wifi_ssid/wifi_ssid.dart';
 
 class OnDemandView extends ConsumerStatefulWidget {
-  const OnDemandView({super.key, this.isMacOS, this.isWindows});
-
-  final bool? isMacOS;
-  final bool? isWindows;
+  const OnDemandView({super.key});
 
   @override
   ConsumerState createState() => _OnDemandViewState();
@@ -28,25 +25,8 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
   static const _authorizeButtonPadding = 12.0;
   static const _minAuthorizeButtonWidth = 80.0;
 
-  bool get _isMacOS => widget.isMacOS ?? system.isMacOS;
-
-  bool get _isWindows => widget.isWindows ?? system.isWindows;
-
-  bool get _needsLocationPermission => _isMacOS || _isWindows;
-
   void _handlePermanentlyDeniedLocationPermission() {
-    if (_isMacOS) {
-      final appLocalizations = context.appLocalizations;
-      dialogs.showAlert(
-        title: appLocalizations.locationPermissionRequired,
-        message: TextSpan(
-          style: AppTextStyle.subheadline.of(context),
-          text: appLocalizations.locationPermissionGuide(appName),
-        ),
-      );
-    } else if (_isWindows) {
-      unawaited(_promptLocationSettings());
-    }
+    unawaited(_promptLocationSettings());
   }
 
   Future<void> _promptLocationSettings() async {
@@ -59,9 +39,7 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
     if (needGo != true) {
       return;
     }
-    if (_isWindows) {
-      unawaited(launchUrl(Uri.parse('ms-settings:privacy-location')));
-    }
+    unawaited(launchUrl(Uri.parse('ms-settings:privacy-location')));
   }
 
   Future<void> _handleRequestLocationPermission() async {
@@ -274,10 +252,10 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
     return generateSection(
       title: appLocalizations.prerequisites,
       items: [
-        if (_needsLocationPermission) _buildLocationPermissionItem(),
+        _buildLocationPermissionItem(),
       ],
       footer: [
-        if (_needsLocationPermission) appLocalizations.locationPermissionDesc,
+        appLocalizations.locationPermissionDesc,
       ].join('\n'),
     );
   }

@@ -9,12 +9,11 @@ extension PackageInfoExtension on PackageInfo {
       appVersionDefine.isNotEmpty ? appVersionDefine : version;
 
   /// `FlClashZ/v<app> core/v<mihomo> Platform/<os>`; the core token is left
-  /// out until a version is known. A TV says `androidtv`, which still
-  /// contains `android` for panel rules matching a substring.
-  String uaWith(String coreVersion, {bool tv = false}) => [
+  /// out until a version is known.
+  String uaWith(String coreVersion) => [
     '$userAgentAppName/v$displayVersion',
     if (coreVersion.isNotEmpty) 'core/${coreVersion.startsWith('v') ? coreVersion : 'v$coreVersion'}',
-    'Platform/${tv ? 'androidtv' : Platform.operatingSystem}',
+    'Platform/${Platform.operatingSystem}',
   ].join(' ');
 }
 

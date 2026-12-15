@@ -542,14 +542,15 @@ void main() {
       setVisible(false);
       await setup.setRunning(true);
       await tester.pump(const Duration(seconds: 2));
-      expect(trafficUpdates(), system.isWindows ? 3 : 0);
+      // The Windows app shows tray traffic; no other platform draws it.
+      expect(trafficUpdates(), 3);
 
       scoped
           .read(appSettingProvider.notifier)
           .update((state) => state.copyWith(showTrayTitle: true));
       await tester.pump(const Duration(seconds: 2));
 
-      expect(trafficUpdates(), system.isWindows ? 5 : (system.isMacOS ? 3 : 0));
+      expect(trafficUpdates(), 5);
 
       await setup.setRunning(false);
     });

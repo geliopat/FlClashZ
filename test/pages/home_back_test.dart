@@ -27,9 +27,7 @@ class _BackSystemAction extends SystemAction {
 void main() {
   Future<ProviderContainer> pumpHomeBack(
     WidgetTester tester, {
-    required bool isTV,
     required List<bool> closeRequests,
-    PageLabel page = PageLabel.dashboard,
   }) async {
     final container = ProviderContainer(
       overrides: [
@@ -56,14 +54,12 @@ void main() {
     );
     addTearDown(container.dispose);
     globalState.container = container;
-    container.read(currentPageLabelProvider.notifier).toPage(page);
 
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
         child: TestApp(
           child: HomeBackScopeContainer(
-            isTV: isTV,
             child: const Scaffold(body: Text('Home')),
           ),
         ),
@@ -73,51 +69,9 @@ void main() {
     return container;
   }
 
-  testWidgets('TV Back at the dashboard minimizes without requesting exit', (
-    tester,
-  ) async {
+  testWidgets('Back keeps the configured close behavior', (tester) async {
     final closeRequests = <bool>[];
-    final container = await pumpHomeBack(
-      tester,
-      isTV: true,
-      closeRequests: closeRequests,
-    );
-    expect(container.read(appSettingProvider).minimizeOnExit, isFalse);
-
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-
-    expect(closeRequests, [false]);
-  });
-
-  testWidgets('TV Back from another page returns to the dashboard first', (
-    tester,
-  ) async {
-    final closeRequests = <bool>[];
-    final container = await pumpHomeBack(
-      tester,
-      isTV: true,
-      closeRequests: closeRequests,
-      page: PageLabel.tools,
-    );
-
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-
-    expect(container.read(currentPageLabelProvider), PageLabel.dashboard);
-    expect(closeRequests, isEmpty);
-
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-
-    expect(closeRequests, [false]);
-  });
-
-  testWidgets('Back on other devices keeps the configured close behavior', (
-    tester,
-  ) async {
-    final closeRequests = <bool>[];
-    await pumpHomeBack(tester, isTV: false, closeRequests: closeRequests);
+    await pumpHomeBack(tester, closeRequests: closeRequests);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -125,11 +79,9 @@ void main() {
     expect(closeRequests, [true]);
   });
 
-  testWidgets('TV Back dismisses an open route before minimizing', (
-    tester,
-  ) async {
+  testWidgets('Back dismisses an open route before closing', (tester) async {
     final closeRequests = <bool>[];
-    await pumpHomeBack(tester, isTV: true, closeRequests: closeRequests);
+    await pumpHomeBack(tester, closeRequests: closeRequests);
     final context = tester.element(find.text('Home'));
     Navigator.of(context).push<void>(
       MaterialPageRoute(builder: (_) => const Scaffold(body: Text('Details'))),

@@ -278,23 +278,6 @@ class MessageLookup extends MessageLookupByLibrary {
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "about": MessageLookupByLibrary.simpleMessage("About"),
     "aboutCoreSha256": MessageLookupByLibrary.simpleMessage("Core sha256"),
-    "accessControl": MessageLookupByLibrary.simpleMessage("Access control"),
-    "accessControlAllowDesc": MessageLookupByLibrary.simpleMessage(
-      "Only selected apps go through the VPN",
-    ),
-    "accessControlDesc": MessageLookupByLibrary.simpleMessage(
-      "Access control picks which apps use the proxy.",
-    ),
-    "accessControlDisabledDesc": MessageLookupByLibrary.simpleMessage(
-      "App access control is disabled",
-    ),
-    "accessControlNotAllowDesc": MessageLookupByLibrary.simpleMessage(
-      "Selected apps are excluded from the VPN",
-    ),
-    "accessControlSelectedCount": m0,
-    "accessControlSettings": MessageLookupByLibrary.simpleMessage(
-      "Access control settings",
-    ),
     "account": MessageLookupByLibrary.simpleMessage("Account"),
     "action": MessageLookupByLibrary.simpleMessage("Action"),
     "actionDelayTest": MessageLookupByLibrary.simpleMessage("Test all delays"),
@@ -357,18 +340,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "allReferencedProxyProviders": MessageLookupByLibrary.simpleMessage(
       "All referenced proxy providers",
     ),
-    "allowBypass": MessageLookupByLibrary.simpleMessage(
-      "Allow apps to bypass VPN",
-    ),
     "allowLan": MessageLookupByLibrary.simpleMessage("Allow LAN"),
     "allowedIps": MessageLookupByLibrary.simpleMessage("Allowed IPs"),
     "alreadyInLocalProxies": m2,
     "announcement": MessageLookupByLibrary.simpleMessage("Announcement"),
     "answers": MessageLookupByLibrary.simpleMessage("Answers"),
     "app": MessageLookupByLibrary.simpleMessage("App"),
-    "appAccessControl": MessageLookupByLibrary.simpleMessage(
-      "App access control",
-    ),
     "appProxiesEmpty": MessageLookupByLibrary.simpleMessage("No local proxies"),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage(
       "Append system DNS",
@@ -379,10 +356,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "authenticationDesc": MessageLookupByLibrary.simpleMessage(
       "Authentication asks for a username and password on the local proxy port.",
     ),
-    "authenticationSystemProxyDesc": MessageLookupByLibrary.simpleMessage(
-      "The system proxy is not applied while authentication is on.",
-    ),
-    "authorize": MessageLookupByLibrary.simpleMessage("Authorize"),
     "authorized": MessageLookupByLibrary.simpleMessage("Authorized"),
     "auto": MessageLookupByLibrary.simpleMessage("Auto"),
     "autoCheckUpdate": MessageLookupByLibrary.simpleMessage(
@@ -406,9 +379,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "autoRunDesc": MessageLookupByLibrary.simpleMessage(
       "Auto run starts the proxy when the app opens.",
     ),
-    "autoSetSystemDns": MessageLookupByLibrary.simpleMessage(
-      "Auto-set system DNS",
-    ),
     "autoUpdate": MessageLookupByLibrary.simpleMessage("Auto update"),
     "autoUpdateInterval": MessageLookupByLibrary.simpleMessage(
       "Auto-update interval",
@@ -428,12 +398,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "batchUrlInputTip": MessageLookupByLibrary.simpleMessage(
       "One URL per line",
     ),
-    "batteryOptimizationDesc": MessageLookupByLibrary.simpleMessage(
-      "Ignore battery optimization keeps the app running in the background.",
-    ),
     "beta": MessageLookupByLibrary.simpleMessage("Beta"),
-    "bind": MessageLookupByLibrary.simpleMessage("Bind"),
-    "blacklistMode": MessageLookupByLibrary.simpleMessage("Blacklist mode"),
     "blockConnection": MessageLookupByLibrary.simpleMessage("Block connection"),
     "brightness": MessageLookupByLibrary.simpleMessage("Brightness"),
     "buyPlan": MessageLookupByLibrary.simpleMessage("Renew subscription"),
@@ -454,17 +419,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "The cache is corrupted. Clear it?",
     ),
     "cacheMaxSize": MessageLookupByLibrary.simpleMessage("Cache size"),
-    "cameraPermissionDesc": MessageLookupByLibrary.simpleMessage(
-      "Allow camera access in system settings to scan QR codes, or choose a QR code image from the album.",
-    ),
-    "cameraPermissionRequired": MessageLookupByLibrary.simpleMessage(
-      "Camera permission required",
-    ),
-    "cameraUnavailable": MessageLookupByLibrary.simpleMessage(
-      "Camera unavailable",
-    ),
     "cancel": MessageLookupByLibrary.simpleMessage("Cancel"),
-    "cancelSelectAll": MessageLookupByLibrary.simpleMessage("Deselect all"),
     "cannotSave": MessageLookupByLibrary.simpleMessage("Can\'t save"),
     "cardNormal": MessageLookupByLibrary.simpleMessage("Normal"),
     "cardRow": MessageLookupByLibrary.simpleMessage("Row"),
@@ -496,12 +451,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "clearSearch": MessageLookupByLibrary.simpleMessage("Clear search"),
     "clientFingerprint": MessageLookupByLibrary.simpleMessage(
       "Client fingerprint",
-    ),
-    "clipboardExport": MessageLookupByLibrary.simpleMessage(
-      "Export to clipboard",
-    ),
-    "clipboardImport": MessageLookupByLibrary.simpleMessage(
-      "Import from clipboard",
     ),
     "clipboardWriteFailed": MessageLookupByLibrary.simpleMessage(
       "Couldn\'t copy to the clipboard. The selection may be too large",
@@ -543,7 +492,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Live connections, recent requests and DNS queries",
     ),
     "connections": MessageLookupByLibrary.simpleMessage("Connections"),
-    "connectivity": MessageLookupByLibrary.simpleMessage("Connectivity: "),
     "content": MessageLookupByLibrary.simpleMessage("Content"),
     "contentNotEmpty": MessageLookupByLibrary.simpleMessage(
       "Content cannot be empty",
@@ -569,10 +517,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Core restarted by a command",
     ),
     "coreStatus": MessageLookupByLibrary.simpleMessage("Core status"),
-    "crashDetected": MessageLookupByLibrary.simpleMessage("Crash detected"),
-    "crashDetectedTip": m6,
     "crashTest": MessageLookupByLibrary.simpleMessage("Crash test"),
-    "create": MessageLookupByLibrary.simpleMessage("Create"),
     "creationTime": MessageLookupByLibrary.simpleMessage("Creation time"),
     "currentOutboundDesc": MessageLookupByLibrary.simpleMessage(
       "Holds the start button and can\'t be removed",
@@ -818,7 +763,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "error": MessageLookupByLibrary.simpleMessage("Error"),
     "errorDetails": MessageLookupByLibrary.simpleMessage("Error details"),
     "es": MessageLookupByLibrary.simpleMessage("Spanish"),
-    "exclude": MessageLookupByLibrary.simpleMessage("Hide from recent tasks"),
     "excludeDstPort": MessageLookupByLibrary.simpleMessage(
       "Excluded destination ports",
     ),
@@ -946,7 +890,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkApplyStrategy": MessageLookupByLibrary.simpleMessage(
       "Apply strategy?",
     ),
-    "forkArchiveSaved": MessageLookupByLibrary.simpleMessage("Archive saved"),
     "forkAuthor": MessageLookupByLibrary.simpleMessage("Fork author"),
     "forkAutoCdn": MessageLookupByLibrary.simpleMessage(
       "Automatic CDN speed check",
@@ -1172,9 +1115,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkDirectUnconfirmed": MessageLookupByLibrary.simpleMessage(
       "DIRECT route not confirmed",
     ),
-    "forkDirectYandex": MessageLookupByLibrary.simpleMessage(
-      "DIRECT always uses Yandex Internetometer",
-    ),
     "forkDisabled": MessageLookupByLibrary.simpleMessage("Disabled"),
     "forkDoctor": MessageLookupByLibrary.simpleMessage("Network doctor"),
     "forkDoctorArpPurge": MessageLookupByLibrary.simpleMessage("ARP cache"),
@@ -1236,7 +1176,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkEtagSupportDesc": MessageLookupByLibrary.simpleMessage(
       "Check whether remote resources changed",
     ),
-    "forkEvents": MessageLookupByLibrary.simpleMessage("Events"),
     "forkExcludeAuto": MessageLookupByLibrary.simpleMessage(
       "Do not add automatically",
     ),
@@ -1248,15 +1187,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkExclusions": MessageLookupByLibrary.simpleMessage("Exclusions"),
     "forkExportCsv": MessageLookupByLibrary.simpleMessage("Export CSV"),
-    "forkExportLogsFailed": MessageLookupByLibrary.simpleMessage(
-      "Failed to export logs",
-    ),
-    "forkExportServiceJournal": MessageLookupByLibrary.simpleMessage(
-      "Export service journal",
-    ),
-    "forkExportTodayLogs": MessageLookupByLibrary.simpleMessage(
-      "Export today\'s logs (ZIP)",
-    ),
     "forkFallbackDownloaded": MessageLookupByLibrary.simpleMessage(
       "Downloaded from fallback source",
     ),
@@ -1268,7 +1198,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "YouTube screening, up to 5 finalists, two verification runs",
     ),
     "forkFilesUpdated": MessageLookupByLibrary.simpleMessage("Files updated"),
-    "forkFilter": MessageLookupByLibrary.simpleMessage("Filter"),
     "forkFull": MessageLookupByLibrary.simpleMessage("Full"),
     "forkFullDesc": MessageLookupByLibrary.simpleMessage(
       "All strategies, two full runs each",
@@ -1300,14 +1229,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Helper checked, but Zapret did not start",
     ),
     "forkHelperError": MessageLookupByLibrary.simpleMessage("Helper error"),
-    "forkHelperJournal": MessageLookupByLibrary.simpleMessage("Helper journal"),
     "forkHelperRecoveries": MessageLookupByLibrary.simpleMessage(
       "Helper / Zapret recoveries",
     ),
     "forkHelperReinstalled": MessageLookupByLibrary.simpleMessage(
       "Helper service reinstalled. Zapret2 catalog loaded.",
     ),
-    "forkHelperService": MessageLookupByLibrary.simpleMessage("Helper service"),
     "forkHelperUnavailableReinstall": MessageLookupByLibrary.simpleMessage(
       "Helper unavailable. Restart the client and check service installation.",
     ),
@@ -1389,7 +1316,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkLiveTopFive": MessageLookupByLibrary.simpleMessage(
       "The top five are highlighted and ranked. Confirmed strategies can be applied.",
     ),
-    "forkLocalLogs": MessageLookupByLibrary.simpleMessage("Local logs"),
     "forkLogFooter": MessageLookupByLibrary.simpleMessage(
       "Last 500 events. Local archive is collected while the app runs.",
     ),
@@ -1454,9 +1380,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkNoReply": MessageLookupByLibrary.simpleMessage("No response"),
     "forkNoResponse": MessageLookupByLibrary.simpleMessage(
       "Server did not respond",
-    ),
-    "forkNoTodayLogs": MessageLookupByLibrary.simpleMessage(
-      "No saved logs for today",
     ),
     "forkNoUpdate": MessageLookupByLibrary.simpleMessage("Not updated yet"),
     "forkNoVerifiedResult": MessageLookupByLibrary.simpleMessage(
@@ -1543,9 +1466,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkRefreshStatus": MessageLookupByLibrary.simpleMessage("Refresh status"),
     "forkReinstallHelper": MessageLookupByLibrary.simpleMessage(
       "Reinstall Helper",
-    ),
-    "forkReinstallHelperDesc": MessageLookupByLibrary.simpleMessage(
-      "Update the shared Mihomo and Zapret service from the current FlClashZ folder",
     ),
     "forkReinstallHelperHint": MessageLookupByLibrary.simpleMessage(
       "The service will be replaced with the version in the current FlClashZ folder. Helper will stop Mihomo Core and Zapret during reinstallation; VPN and bypass will be temporarily interrupted. Start them again after the update. Do not move or delete the FlClashZ folder after reinstalling the service.",
@@ -1645,7 +1565,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkSlowCdn": MessageLookupByLibrary.simpleMessage(
       "Block measured slow CDNs",
     ),
-    "forkSmartHosts": MessageLookupByLibrary.simpleMessage("Smart Hosts"),
     "forkSmartHostsHint": MessageLookupByLibrary.simpleMessage(
       "Uses Mihomo Hosts. Windows hosts and DNS settings are unchanged. Profile and manual entries take priority.",
     ),
@@ -1660,9 +1579,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Source exceeds 10 MiB",
     ),
     "forkSources": MessageLookupByLibrary.simpleMessage("Sources"),
-    "forkSpeedDownloadUrl": MessageLookupByLibrary.simpleMessage(
-      "Download test URL (GET)",
-    ),
     "forkSpeedFailed": MessageLookupByLibrary.simpleMessage("Test failed"),
     "forkSpeedGbps": MessageLookupByLibrary.simpleMessage("GB/s"),
     "forkSpeedKbps": MessageLookupByLibrary.simpleMessage("KB/s"),
@@ -1671,14 +1587,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkSpeedTestAll": MessageLookupByLibrary.simpleMessage(
       "Test speed of all nodes",
     ),
-    "forkSpeedTestUrl": MessageLookupByLibrary.simpleMessage(
-      "Speed test service",
-    ),
     "forkSpeedThreshold": MessageLookupByLibrary.simpleMessage(
       "Speed threshold",
-    ),
-    "forkSpeedUploadUrl": MessageLookupByLibrary.simpleMessage(
-      "Upload test URL (POST)",
     ),
     "forkStartAutoTune": MessageLookupByLibrary.simpleMessage(
       "Start auto-tuning",
@@ -1825,9 +1735,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage(
       "View automatic entries",
     ),
-    "forkWatchdogHint": MessageLookupByLibrary.simpleMessage(
-      "Helper restores the process, up to three attempts",
-    ),
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "WinDivert filters",
     ),
@@ -1934,9 +1841,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "iconStyleHidden": MessageLookupByLibrary.simpleMessage("Hidden"),
     "iconStylePlain": MessageLookupByLibrary.simpleMessage("Plain"),
     "iconUrl": MessageLookupByLibrary.simpleMessage("Icon URL"),
-    "ignoreBatteryOptimization": MessageLookupByLibrary.simpleMessage(
-      "Ignore battery optimization",
-    ),
     "import": MessageLookupByLibrary.simpleMessage("Import"),
     "importConfigInvalid": MessageLookupByLibrary.simpleMessage(
       "This file is not a config that can be imported",
@@ -1958,33 +1862,18 @@ class MessageLookup extends MessageLookupByLibrary {
       "Only traffic from processes of included user IDs goes through TUN.",
     ),
     "infiniteTime": MessageLookupByLibrary.simpleMessage("Never expires"),
-    "init": MessageLookupByLibrary.simpleMessage("Init"),
     "initFailed": MessageLookupByLibrary.simpleMessage("Startup failed"),
     "initFailedTip": MessageLookupByLibrary.simpleMessage(
       "FlClashX ran into an error while starting and can\'t continue. Copy the details to report the problem. If it keeps happening, clearing the data usually lets the app start again.",
     ),
     "initiator": MessageLookupByLibrary.simpleMessage("Initiator"),
-    "initiatorShort": MessageLookupByLibrary.simpleMessage("From"),
     "inputProxyGroupName": MessageLookupByLibrary.simpleMessage(
       "Enter the proxy group name",
     ),
     "inputRuleContent": MessageLookupByLibrary.simpleMessage(
       "Enter the rule content",
     ),
-    "installedAppsPermissionDeniedMessage":
-        MessageLookupByLibrary.simpleMessage(
-          "The app list permission was denied, so installed apps cannot be listed. Please grant it manually in system settings.",
-        ),
-    "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
-      "This system hides the installed app list until the permission is granted. Authorize it to configure the per-app proxy.",
-    ),
-    "installedAppsPermissionRequired": MessageLookupByLibrary.simpleMessage(
-      "App list permission required",
-    ),
     "installedFonts": MessageLookupByLibrary.simpleMessage("Installed fonts"),
-    "intelligentSelected": MessageLookupByLibrary.simpleMessage(
-      "Smart selection",
-    ),
     "interfaceName": MessageLookupByLibrary.simpleMessage("Interface name"),
     "interfaceNameDesc": MessageLookupByLibrary.simpleMessage(
       "Interface name is the network interface outbound connections use.",
@@ -2022,9 +1911,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidPolicy": m41,
     "invalidPortRangeContent": MessageLookupByLibrary.simpleMessage(
       "Enter a port or a range such as 443 or 8000-9000",
-    ),
-    "invalidProfileQrcode": MessageLookupByLibrary.simpleMessage(
-      "This QR code doesn\'t contain a profile link",
     ),
     "invalidProxy": m42,
     "invalidProxyProvider": m43,
@@ -2064,9 +1950,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipv6Desc": MessageLookupByLibrary.simpleMessage(
       "IPv6 traffic is received only while IPv6 is on.",
     ),
-    "ipv6InboundDesc": MessageLookupByLibrary.simpleMessage(
-      "With IPv6 on, the VPN allows IPv6 inbound.",
-    ),
     "ipv6Timeout": MessageLookupByLibrary.simpleMessage("IPv6 timeout (ms)"),
     "itemsCount": m46,
     "ja": MessageLookupByLibrary.simpleMessage("Japanese"),
@@ -2083,12 +1966,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "language": MessageLookupByLibrary.simpleMessage("Language"),
     "large": MessageLookupByLibrary.simpleMessage("Large"),
     "lastUpdated": MessageLookupByLibrary.simpleMessage("Last updated"),
-    "launchInterrupted": MessageLookupByLibrary.simpleMessage(
-      "Launch did not finish",
-    ),
-    "launchInterruptedTip": MessageLookupByLibrary.simpleMessage(
-      "The app exited unexpectedly while it was starting up last time. Automatic setup was skipped for this launch; you can start it manually to retry.",
-    ),
     "light": MessageLookupByLibrary.simpleMessage("Light"),
     "lineIssueTip": m47,
     "lineWrap": MessageLookupByLibrary.simpleMessage("Word wrap"),
@@ -2118,16 +1995,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "The system requires location permission to read the Wi-Fi name. On Android choose \"Allow all the time\", otherwise the Wi-Fi name cannot be read while the app is in the background.",
     ),
-    "locationPermissionGuide": m48,
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "Location permission required",
     ),
     "logLevel": MessageLookupByLibrary.simpleMessage("Core journal level"),
     "logcatDesc": MessageLookupByLibrary.simpleMessage("Turning off the core journal hides the journal entry."),
     "logs": MessageLookupByLibrary.simpleMessage("Logs"),
-    "logsAndDiagnostics": MessageLookupByLibrary.simpleMessage(
-      "Logs and diagnostics",
-    ),
     "logsTest": MessageLookupByLibrary.simpleMessage("Logs test"),
     "loopback": MessageLookupByLibrary.simpleMessage("UWP loopback exemption"),
     "managedByProvider": MessageLookupByLibrary.simpleMessage(
@@ -2174,10 +2047,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "memoryReleased": MessageLookupByLibrary.simpleMessage("Memory released"),
     "memoryReleasedSize": m50,
-    "menuBarMode": MessageLookupByLibrary.simpleMessage("Pin to menu bar"),
-    "menuBarModeDesc": MessageLookupByLibrary.simpleMessage(
-      "The app lives in the menu bar: the window opens as a popover from its icon and there is no Dock icon. The zoom button pins it too.",
-    ),
     "messageTest": MessageLookupByLibrary.simpleMessage("Message test"),
     "messageTestTip": MessageLookupByLibrary.simpleMessage(
       "This is a message.",
@@ -2189,7 +2058,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "minutesAgoShort": m52,
     "minutesShort": MessageLookupByLibrary.simpleMessage("m"),
     "mixedPort": MessageLookupByLibrary.simpleMessage("Mixed port"),
-    "mode": MessageLookupByLibrary.simpleMessage("Mode"),
     "monochromeIcon": MessageLookupByLibrary.simpleMessage("Monochrome icon"),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("Monochrome"),
     "monthsAgo": m53,
@@ -2230,12 +2098,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "nextMatch": MessageLookupByLibrary.simpleMessage("Next match"),
     "no": MessageLookupByLibrary.simpleMessage("No"),
     "noData": MessageLookupByLibrary.simpleMessage("No data"),
-    "noInfo": MessageLookupByLibrary.simpleMessage("No info"),
-    "noLogsToday": MessageLookupByLibrary.simpleMessage(
-      "There are no logs for today",
-    ),
     "noNetwork": MessageLookupByLibrary.simpleMessage("No network"),
-    "noNetworkApp": MessageLookupByLibrary.simpleMessage("No-network apps"),
     "noResolveHostname": MessageLookupByLibrary.simpleMessage(
       "Don\'t resolve hostname",
     ),
@@ -2273,14 +2136,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "onDemandDesc": MessageLookupByLibrary.simpleMessage(
       "On demand pauses the proxy on excluded Wi-Fi.",
     ),
-    "oneline": MessageLookupByLibrary.simpleMessage("Single line"),
     "onlyStatisticsProxy": MessageLookupByLibrary.simpleMessage(
       "Only count proxy traffic",
     ),
     "openLogsFolder": MessageLookupByLibrary.simpleMessage("Open logs folder"),
-    "openVpnSettings": MessageLookupByLibrary.simpleMessage(
-      "Open VPN settings",
-    ),
     "optional": MessageLookupByLibrary.simpleMessage("Optional"),
     "options": MessageLookupByLibrary.simpleMessage("Options"),
     "originalRepository": MessageLookupByLibrary.simpleMessage(
@@ -2308,7 +2167,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "password": MessageLookupByLibrary.simpleMessage("Password"),
     "paste": MessageLookupByLibrary.simpleMessage("Paste"),
     "peers": MessageLookupByLibrary.simpleMessage("Peers"),
-    "pickFromAlbum": MessageLookupByLibrary.simpleMessage("Choose from album"),
     "pinWindow": MessageLookupByLibrary.simpleMessage("Pin window"),
     "pleaseEnterScriptName": MessageLookupByLibrary.simpleMessage(
       "Please enter a script name",
@@ -2331,10 +2189,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "portTip": m63,
     "portValue": m64,
     "ports": MessageLookupByLibrary.simpleMessage("Ports"),
-    "preChannelTip": MessageLookupByLibrary.simpleMessage(
-      "This pre-release is a separate app. Add your subscriptions again by link or import individual profile files.",
-    ),
-    "preChannelTipTitle": MessageLookupByLibrary.simpleMessage("FlClashX Pre"),
     "preSharedKey": MessageLookupByLibrary.simpleMessage("Pre-shared key"),
     "preferred": MessageLookupByLibrary.simpleMessage("Preferred"),
     "prerequisites": MessageLookupByLibrary.simpleMessage("Prerequisites"),
@@ -2449,18 +2303,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyType": MessageLookupByLibrary.simpleMessage("Proxy type"),
     "pruneCache": MessageLookupByLibrary.simpleMessage("Prune cache"),
     "publicKey": MessageLookupByLibrary.simpleMessage("Public key"),
-    "pullToTestDelay": MessageLookupByLibrary.simpleMessage(
-      "Pull down to test the delay",
-    ),
-    "pullToUpdateSubscription": MessageLookupByLibrary.simpleMessage(
-      "Pull down to update the subscription",
-    ),
     "pureBlack": MessageLookupByLibrary.simpleMessage("Pure black"),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("Pure black mode"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QR code"),
-    "qrcodeDesc": MessageLookupByLibrary.simpleMessage(
-      "Scan a QR code to obtain a profile",
-    ),
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "This link is too long for a QR code. Use Copy link instead.",
     ),
@@ -2475,12 +2320,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "releaseMemory": MessageLookupByLibrary.simpleMessage("Release memory"),
     "releaseMemoryFailed": MessageLookupByLibrary.simpleMessage(
       "Failed to release memory",
-    ),
-    "releaseToTestDelay": MessageLookupByLibrary.simpleMessage(
-      "Release to test the delay",
-    ),
-    "releaseToUpdateSubscription": MessageLookupByLibrary.simpleMessage(
-      "Release to update the subscription",
     ),
     "remote": MessageLookupByLibrary.simpleMessage("Remote"),
     "remoteDestination": MessageLookupByLibrary.simpleMessage(
@@ -2716,30 +2555,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "selectSplitStrategy": MessageLookupByLibrary.simpleMessage(
       "Please select a split strategy",
     ),
-    "send": MessageLookupByLibrary.simpleMessage("Send"),
     "sendDeviceHeaders": MessageLookupByLibrary.simpleMessage("Send HWID"),
-    "sendFromPhone": MessageLookupByLibrary.simpleMessage("Send from phone"),
-    "sendFromPhoneConfirmTitle": MessageLookupByLibrary.simpleMessage(
-      "Import the link from your phone?",
-    ),
-    "sendFromPhoneNoNetwork": MessageLookupByLibrary.simpleMessage(
-      "This device is not connected to a local network",
-    ),
-    "sendFromPhonePageHint": MessageLookupByLibrary.simpleMessage(
-      "Subscription link or proxy share link",
-    ),
-    "sendFromPhonePageSent": MessageLookupByLibrary.simpleMessage(
-      "Sent. Confirm the import on the other device.",
-    ),
-    "sendFromPhonePageTitle": MessageLookupByLibrary.simpleMessage(
-      "Send a link to FlClashX",
-    ),
-    "sendFromPhonePermissionDenied": MessageLookupByLibrary.simpleMessage(
-      "Receiving a link from your phone needs the Nearby devices permission, which lets FlClashX reach the local network. Turn it on in the app\'s settings.",
-    ),
-    "sendFromPhoneTip": MessageLookupByLibrary.simpleMessage(
-      "Scan the code with your phone\'s camera and paste the link on the page that opens. Both devices need to be on the same network. If the page does not open on Android 17 or later, give the phone\'s browser the Nearby devices permission.",
-    ),
     "server": MessageLookupByLibrary.simpleMessage("Server"),
     "serviceAbnormalCount": m89,
     "serviceAllAvailable": MessageLookupByLibrary.simpleMessage(
@@ -2776,16 +2592,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "shareLinksInvalid": MessageLookupByLibrary.simpleMessage(
       "No proxy could be read from the links",
     ),
-    "shareLogs": MessageLookupByLibrary.simpleMessage("Share journals"),
     "shareQrcodeTip": MessageLookupByLibrary.simpleMessage(
       "Scan with FlClashX on another device to import this profile.",
     ),
     "show": MessageLookupByLibrary.simpleMessage("Show"),
     "showLess": MessageLookupByLibrary.simpleMessage("Collapse"),
     "showMore": MessageLookupByLibrary.simpleMessage("Expand"),
-    "showNotificationStopAction": MessageLookupByLibrary.simpleMessage(
-      "Stop button in notification",
-    ),
     "showPassword": MessageLookupByLibrary.simpleMessage("Show password"),
     "silentLaunch": MessageLookupByLibrary.simpleMessage("Silent launch"),
     "silentLaunchDesc": MessageLookupByLibrary.simpleMessage(
@@ -2881,25 +2693,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage(
       "Subscription info",
     ),
-    "subscriptionUpdated": MessageLookupByLibrary.simpleMessage(
-      "Subscription updated",
-    ),
-    "sudoPasswordTitle": MessageLookupByLibrary.simpleMessage(
-      "Enter your password for sudo",
-    ),
     "support": MessageLookupByLibrary.simpleMessage("Support"),
     "suspended": MessageLookupByLibrary.simpleMessage("Suspended…"),
     "switchProfile": MessageLookupByLibrary.simpleMessage("Switch profile"),
     "sync": MessageLookupByLibrary.simpleMessage("Sync"),
     "system": MessageLookupByLibrary.simpleMessage("System"),
-    "systemApp": MessageLookupByLibrary.simpleMessage("System apps"),
     "systemProxy": MessageLookupByLibrary.simpleMessage("System proxy"),
     "tab": MessageLookupByLibrary.simpleMessage("Tab"),
     "tabAnimation": MessageLookupByLibrary.simpleMessage("Tab animation"),
     "takeOver": MessageLookupByLibrary.simpleMessage("Change"),
-    "tapIconToRetry": MessageLookupByLibrary.simpleMessage(
-      "Tap the icon to retry",
-    ),
     "tapToAuthorize": MessageLookupByLibrary.simpleMessage("Tap to authorize"),
     "target": MessageLookupByLibrary.simpleMessage("Target"),
     "tcpConcurrent": MessageLookupByLibrary.simpleMessage("TCP concurrent"),
@@ -2908,9 +2710,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "testUrl": MessageLookupByLibrary.simpleMessage("Test URL"),
     "testWhenUsed": MessageLookupByLibrary.simpleMessage("Test when used"),
     "textScale": MessageLookupByLibrary.simpleMessage("Text scaling"),
-    "textScalePreview": MessageLookupByLibrary.simpleMessage(
-      "Text in the app will look like this",
-    ),
     "theme": MessageLookupByLibrary.simpleMessage("Theme"),
     "themeColor": MessageLookupByLibrary.simpleMessage("Theme color"),
     "themeMode": MessageLookupByLibrary.simpleMessage("Appearance"),
@@ -2918,17 +2717,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "timeout": MessageLookupByLibrary.simpleMessage("Timeout"),
     "tintedStyle": MessageLookupByLibrary.simpleMessage("Tinted"),
     "tip": MessageLookupByLibrary.simpleMessage("Tip"),
-    "toggle": MessageLookupByLibrary.simpleMessage("Toggle"),
     "tolerance": MessageLookupByLibrary.simpleMessage("Tolerance"),
     "tools": MessageLookupByLibrary.simpleMessage("Settings"),
-    "torch": MessageLookupByLibrary.simpleMessage("Flashlight"),
     "total": MessageLookupByLibrary.simpleMessage("Total"),
     "totalDownload": MessageLookupByLibrary.simpleMessage("Downloaded"),
     "totalTraffic": MessageLookupByLibrary.simpleMessage("Total traffic"),
     "totalUpload": MessageLookupByLibrary.simpleMessage("Uploaded"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("TProxy port"),
     "traffic": MessageLookupByLibrary.simpleMessage("Traffic"),
-    "trafficPeak": m94,
     "trafficTotal": m95,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("Traffic usage"),
     "transport": MessageLookupByLibrary.simpleMessage("Transport"),
@@ -2947,17 +2743,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "TUN could not start, so it was turned off.",
     ),
     "tunnelRtt": MessageLookupByLibrary.simpleMessage("Tunnel RTT"),
-    "tunnelRttDesc": MessageLookupByLibrary.simpleMessage(
-      "Measure the delay to the speedtest server through the tunnel instead of the per-node delay test.",
-    ),
-    "turnOff": MessageLookupByLibrary.simpleMessage("Turn off"),
-    "turnOn": MessageLookupByLibrary.simpleMessage("Turn on"),
     "udpRelayMode": MessageLookupByLibrary.simpleMessage("UDP relay mode"),
     "udpTimeout": MessageLookupByLibrary.simpleMessage("UDP timeout"),
     "udpTimeoutDesc": MessageLookupByLibrary.simpleMessage(
       "The UDP timeout is in seconds and works only with the gvisor, system and mixed stacks.",
     ),
-    "ultra": MessageLookupByLibrary.simpleMessage("Ultra"),
     "undo": MessageLookupByLibrary.simpleMessage("Undo"),
     "unfoldAllGroups": MessageLookupByLibrary.simpleMessage(
       "Expand all groups",
@@ -3039,9 +2829,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateViewOnGitHub": MessageLookupByLibrary.simpleMessage(
       "View on GitHub",
     ),
-    "updatingSubscription": MessageLookupByLibrary.simpleMessage(
-      "Updating the subscription…",
-    ),
     "upload": MessageLookupByLibrary.simpleMessage("Upload"),
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("Upload bandwidth"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
@@ -3051,31 +2838,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "usedTraffic": MessageLookupByLibrary.simpleMessage("Used traffic"),
     "username": MessageLookupByLibrary.simpleMessage("Username"),
     "value": MessageLookupByLibrary.simpleMessage("Value"),
-    "vibration": MessageLookupByLibrary.simpleMessage("Vibration"),
-    "vibrationDesc": MessageLookupByLibrary.simpleMessage(
-      "Touch feedback, the hold-to-toggle buzz and the pulse at launch.",
-    ),
     "view": MessageLookupByLibrary.simpleMessage("View"),
     "virtualIpv4": MessageLookupByLibrary.simpleMessage("Virtual IPv4"),
     "vividStyle": MessageLookupByLibrary.simpleMessage("Vivid"),
-    "vpnBlockedByAnotherApp": MessageLookupByLibrary.simpleMessage(
-      "VPN blocked by another app",
-    ),
-    "vpnBlockedByAnotherAppTip": MessageLookupByLibrary.simpleMessage(
-      "Another VPN app has Always-on VPN turned on. Turn it off for that app in the VPN settings, then start again.",
-    ),
-    "vpnConfigChangeDetected": MessageLookupByLibrary.simpleMessage(
-      "VPN-related configuration change detected",
-    ),
-    "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
-      "VPN routes all system traffic through VpnService automatically.",
-    ),
-    "vpnPermissionNotGranted": m98,
-    "vpnRestrictedByAdministrator": MessageLookupByLibrary.simpleMessage(
-      "VPN is restricted on this device by its administrator",
-    ),
     "website": MessageLookupByLibrary.simpleMessage("Website"),
-    "whitelistMode": MessageLookupByLibrary.simpleMessage("Whitelist mode"),
     "writeToSystem": MessageLookupByLibrary.simpleMessage("Write to system"),
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "Write to system also sets the system clock; Android ignores it.",

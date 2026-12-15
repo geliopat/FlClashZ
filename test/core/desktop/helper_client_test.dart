@@ -367,31 +367,21 @@ void main() {
     );
   });
 
-  test('a pre-release Helper keeps names of its own', () {
+  test('a pre-release shares the one Windows Helper service', () {
     final identity = File(
       'services/helper/src/service/identity.rs',
     ).readAsStringSync();
 
-    for (final pre in [false, true]) {
-      expect(identity, contains('"${helperServiceFor(pre: pre)}"'));
-    }
-    expect(helperSocketPathFor(pre: false), '/run/flclashx/helper.sock');
-    expect(helperSocketPathFor(pre: true), '/run/flclashx-pre/helper.sock');
-    expect(identity, contains('"flclashx-pre"'));
-    for (final pre in [false, true]) {
-      final unit = helperUnitPathFor(pre: pre);
-      expect(unit, startsWith('/etc/systemd/system/'));
-      expect(
-        identity,
-        contains('"${unit.split('/').last.replaceAll('.service', '')}"'),
-      );
-    }
     expect(
-      isPreExecutable(r'C:\Program Files\FlClashX Pre\FlClashXPre.exe'),
+      identity,
+      contains('const WINDOWS_HELPER: &str = "FlClashZHelperService";'),
+    );
+    expect(appHelperServiceName, 'FlClashZHelperService');
+    expect(
+      isPreExecutable(r'C:\Program Files\FlClashZ Pre\FlClashZPre.exe'),
       isTrue,
     );
-    expect(isPreExecutable('/opt/FlClashXPre/FlClashXPre'), isTrue);
-    expect(isPreExecutable('/opt/FlClashX/FlClashX'), isFalse);
+    expect(isPreExecutable(r'C:\Program Files\FlClashZ\FlClashZ.exe'), isFalse);
   });
 
   test(

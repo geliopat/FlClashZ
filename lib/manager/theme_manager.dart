@@ -182,16 +182,7 @@ class AppViewScope extends ConsumerWidget {
     // Only the full desktop window paints title tabs as a strip; the laptop
     // range and the compact window collapse them into their menu button.
     final fullWindow = ref.watch(viewModeProvider) == ViewMode.desktop;
-    return ViewScope(
-      isMobile: isMobile,
-      fullWindow: fullWindow,
-      windowControls: windowControlsOverPage(
-        isMacOS: system.isMacOS,
-        version: ref.watch(versionProvider),
-        isMobileView: isMobile,
-      ),
-      child: child,
-    );
+    return ViewScope(isMobile: isMobile, fullWindow: fullWindow, child: child);
   }
 }
 

@@ -17,7 +17,7 @@ class CoreController {
   late CoreHandlerInterface _interface;
 
   CoreController._internal() : _snapshotMaxAge = const Duration(milliseconds: 900) {
-    _interface = coreService!;
+    _interface = coreService;
   }
 
   @visibleForTesting

@@ -71,13 +71,6 @@ void main() {
         _packageInfo.uaWith('1.19.34'),
       );
     });
-
-    test('an Android TV names itself androidtv', () {
-      expect(
-        _packageInfo.uaWith('v1.19.32', tv: true),
-        'FlClashZ/v1.2.3 core/v1.19.32 Platform/androidtv',
-      );
-    });
   });
 
   group('attach', () {

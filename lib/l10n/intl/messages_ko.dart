@@ -244,21 +244,6 @@ class MessageLookup extends MessageLookupByLibrary {
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "about": MessageLookupByLibrary.simpleMessage("정보"),
     "aboutCoreSha256": MessageLookupByLibrary.simpleMessage("코어 SHA256"),
-    "accessControl": MessageLookupByLibrary.simpleMessage("접근 제어"),
-    "accessControlAllowDesc": MessageLookupByLibrary.simpleMessage(
-      "선택한 앱만 VPN을 거칩니다",
-    ),
-    "accessControlDesc": MessageLookupByLibrary.simpleMessage(
-      "접근 제어는 프록시를 사용할 앱을 선택합니다.",
-    ),
-    "accessControlDisabledDesc": MessageLookupByLibrary.simpleMessage(
-      "앱 접근 제어가 꺼져 있습니다",
-    ),
-    "accessControlNotAllowDesc": MessageLookupByLibrary.simpleMessage(
-      "선택한 앱은 VPN에서 제외됩니다",
-    ),
-    "accessControlSelectedCount": m0,
-    "accessControlSettings": MessageLookupByLibrary.simpleMessage("접근 제어 설정"),
     "account": MessageLookupByLibrary.simpleMessage("계정"),
     "action": MessageLookupByLibrary.simpleMessage("동작"),
     "actionDelayTest": MessageLookupByLibrary.simpleMessage("모든 지연 테스트"),
@@ -305,14 +290,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "allReferencedProxyProviders": MessageLookupByLibrary.simpleMessage(
       "참조된 모든 프록시 공급자",
     ),
-    "allowBypass": MessageLookupByLibrary.simpleMessage("앱의 VPN 우회 허용"),
     "allowLan": MessageLookupByLibrary.simpleMessage("LAN 허용"),
     "allowedIps": MessageLookupByLibrary.simpleMessage("허용 IP"),
     "alreadyInLocalProxies": m2,
     "announcement": MessageLookupByLibrary.simpleMessage("공지"),
     "answers": MessageLookupByLibrary.simpleMessage("응답"),
     "app": MessageLookupByLibrary.simpleMessage("앱"),
-    "appAccessControl": MessageLookupByLibrary.simpleMessage("앱 접근 제어"),
     "appProxiesEmpty": MessageLookupByLibrary.simpleMessage("로컬 프록시 없음"),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage("시스템 DNS 추가"),
     "applied": MessageLookupByLibrary.simpleMessage("적용했습니다"),
@@ -321,10 +304,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "authenticationDesc": MessageLookupByLibrary.simpleMessage(
       "인증을 켜면 로컬 프록시 포트에서 사용자 이름과 비밀번호를 요구합니다.",
     ),
-    "authenticationSystemProxyDesc": MessageLookupByLibrary.simpleMessage(
-      "인증이 켜져 있는 동안에는 시스템 프록시가 적용되지 않습니다.",
-    ),
-    "authorize": MessageLookupByLibrary.simpleMessage("허용"),
     "authorized": MessageLookupByLibrary.simpleMessage("허용됨"),
     "auto": MessageLookupByLibrary.simpleMessage("자동"),
     "autoCheckUpdate": MessageLookupByLibrary.simpleMessage("업데이트 자동 확인"),
@@ -340,7 +319,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "autoRunDesc": MessageLookupByLibrary.simpleMessage(
       "자동 시작은 앱을 열 때 프록시를 시작합니다.",
     ),
-    "autoSetSystemDns": MessageLookupByLibrary.simpleMessage("시스템 DNS 자동 설정"),
     "autoUpdate": MessageLookupByLibrary.simpleMessage("자동 업데이트"),
     "autoUpdateInterval": MessageLookupByLibrary.simpleMessage("자동 업데이트 간격"),
     "back": MessageLookupByLibrary.simpleMessage("뒤로"),
@@ -356,12 +334,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "batchPreviewTip": m3,
     "batchUrlInputTip": MessageLookupByLibrary.simpleMessage("한 줄에 URL 하나씩"),
-    "batteryOptimizationDesc": MessageLookupByLibrary.simpleMessage(
-      "배터리 최적화를 무시하면 앱이 백그라운드에서 계속 실행됩니다.",
-    ),
     "beta": MessageLookupByLibrary.simpleMessage("베타"),
-    "bind": MessageLookupByLibrary.simpleMessage("연결"),
-    "blacklistMode": MessageLookupByLibrary.simpleMessage("블랙리스트 모드"),
     "blockConnection": MessageLookupByLibrary.simpleMessage("연결 차단"),
     "brightness": MessageLookupByLibrary.simpleMessage("밝기"),
     "buyPlan": MessageLookupByLibrary.simpleMessage("구독 갱신"),
@@ -380,15 +353,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "캐시가 손상되었습니다. 지우시겠습니까?",
     ),
     "cacheMaxSize": MessageLookupByLibrary.simpleMessage("캐시 크기"),
-    "cameraPermissionDesc": MessageLookupByLibrary.simpleMessage(
-      "QR 코드를 스캔하려면 시스템 설정에서 카메라 접근을 허용하거나, 앨범에서 QR 코드 이미지를 선택하세요.",
-    ),
-    "cameraPermissionRequired": MessageLookupByLibrary.simpleMessage(
-      "카메라 권한 필요",
-    ),
-    "cameraUnavailable": MessageLookupByLibrary.simpleMessage("카메라를 사용할 수 없음"),
     "cancel": MessageLookupByLibrary.simpleMessage("취소"),
-    "cancelSelectAll": MessageLookupByLibrary.simpleMessage("모두 선택 해제"),
     "cannotSave": MessageLookupByLibrary.simpleMessage("저장할 수 없음"),
     "cardNormal": MessageLookupByLibrary.simpleMessage("일반"),
     "cardRow": MessageLookupByLibrary.simpleMessage("한 줄"),
@@ -415,8 +380,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "clearSearch": MessageLookupByLibrary.simpleMessage("검색 지우기"),
     "clientFingerprint": MessageLookupByLibrary.simpleMessage("클라이언트 핑거프린트"),
-    "clipboardExport": MessageLookupByLibrary.simpleMessage("클립보드로 내보내기"),
-    "clipboardImport": MessageLookupByLibrary.simpleMessage("클립보드에서 가져오기"),
     "clipboardWriteFailed": MessageLookupByLibrary.simpleMessage(
       "클립보드에 복사하지 못했습니다. 선택 영역이 너무 클 수 있습니다",
     ),
@@ -449,7 +412,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "실시간 연결, 최근 요청, DNS 쿼리",
     ),
     "connections": MessageLookupByLibrary.simpleMessage("연결"),
-    "connectivity": MessageLookupByLibrary.simpleMessage("연결 상태: "),
     "content": MessageLookupByLibrary.simpleMessage("내용"),
     "contentNotEmpty": MessageLookupByLibrary.simpleMessage("내용을 입력하세요"),
     "controlGlobalAddedRules": MessageLookupByLibrary.simpleMessage(
@@ -471,10 +433,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "명령으로 코어를 다시 시작했습니다",
     ),
     "coreStatus": MessageLookupByLibrary.simpleMessage("코어 상태"),
-    "crashDetected": MessageLookupByLibrary.simpleMessage("비정상 종료 감지됨"),
-    "crashDetectedTip": m6,
     "crashTest": MessageLookupByLibrary.simpleMessage("비정상 종료 테스트"),
-    "create": MessageLookupByLibrary.simpleMessage("만들기"),
     "creationTime": MessageLookupByLibrary.simpleMessage("생성 시간"),
     "currentOutboundDesc": MessageLookupByLibrary.simpleMessage(
       "시작 버튼이 있어 제거할 수 없습니다",
@@ -676,7 +635,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "error": MessageLookupByLibrary.simpleMessage("오류"),
     "errorDetails": MessageLookupByLibrary.simpleMessage("오류 세부 정보"),
     "es": MessageLookupByLibrary.simpleMessage("스페인어"),
-    "exclude": MessageLookupByLibrary.simpleMessage("최근 작업에서 숨기기"),
     "excludeDstPort": MessageLookupByLibrary.simpleMessage("제외할 대상 포트"),
     "excludeDstPortDesc": MessageLookupByLibrary.simpleMessage(
       "제외할 대상 포트로 가는 트래픽은 TUN을 거치지 않습니다.",
@@ -776,7 +734,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkAppliedConfiguration": MessageLookupByLibrary.simpleMessage("적용된 구성"),
     "forkAppliedHosts": MessageLookupByLibrary.simpleMessage("적용된 Hosts"),
     "forkApplyStrategy": MessageLookupByLibrary.simpleMessage("전략을 적용할까요?"),
-    "forkArchiveSaved": MessageLookupByLibrary.simpleMessage("보관 파일 저장됨"),
     "forkAuthor": MessageLookupByLibrary.simpleMessage("포크 작성자"),
     "forkAutoCdn": MessageLookupByLibrary.simpleMessage("CDN 속도 자동 검사"),
     "forkAutoFallback": MessageLookupByLibrary.simpleMessage("예비 전략 자동 전환"),
@@ -952,9 +909,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkDirectUnconfirmed": MessageLookupByLibrary.simpleMessage(
       "DIRECT 경로가 확인되지 않았습니다",
     ),
-    "forkDirectYandex": MessageLookupByLibrary.simpleMessage(
-      "DIRECT는 항상 Yandex Internetometer 사용",
-    ),
     "forkDisabled": MessageLookupByLibrary.simpleMessage("비활성화"),
     "forkDoctor": MessageLookupByLibrary.simpleMessage("네트워크 닥터"),
     "forkDoctorArpPurge": MessageLookupByLibrary.simpleMessage("ARP 캐시"),
@@ -1004,19 +958,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkEtagSupportDesc": MessageLookupByLibrary.simpleMessage(
       "원격 리소스의 변경 여부 확인",
     ),
-    "forkEvents": MessageLookupByLibrary.simpleMessage("이벤트"),
     "forkExcludeAuto": MessageLookupByLibrary.simpleMessage("자동으로 추가하지 않음"),
     "forkExcludedDomains": MessageLookupByLibrary.simpleMessage("제외된 도메인"),
     "forkExcludedIps": MessageLookupByLibrary.simpleMessage("제외된 IP 및 서브넷"),
     "forkExclusions": MessageLookupByLibrary.simpleMessage("제외"),
     "forkExportCsv": MessageLookupByLibrary.simpleMessage("CSV 내보내기"),
-    "forkExportLogsFailed": MessageLookupByLibrary.simpleMessage("로그 내보내기 실패"),
-    "forkExportServiceJournal": MessageLookupByLibrary.simpleMessage(
-      "서비스 로그 내보내기",
-    ),
-    "forkExportTodayLogs": MessageLookupByLibrary.simpleMessage(
-      "오늘 로그 내보내기 (ZIP)",
-    ),
     "forkFallbackDownloaded": MessageLookupByLibrary.simpleMessage(
       "예비 소스에서 다운로드됨",
     ),
@@ -1028,7 +974,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "YouTube 선별, 최대 5개 후보, 검증 2회",
     ),
     "forkFilesUpdated": MessageLookupByLibrary.simpleMessage("업데이트된 파일 수"),
-    "forkFilter": MessageLookupByLibrary.simpleMessage("필터"),
     "forkFull": MessageLookupByLibrary.simpleMessage("전체"),
     "forkFullDesc": MessageLookupByLibrary.simpleMessage("모든 전략, 각각 전체 검사 2회"),
     "forkGeoHideHint": MessageLookupByLibrary.simpleMessage(
@@ -1056,14 +1001,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Helper를 확인했지만 Zapret이 시작되지 않았습니다",
     ),
     "forkHelperError": MessageLookupByLibrary.simpleMessage("Helper 오류"),
-    "forkHelperJournal": MessageLookupByLibrary.simpleMessage("Helper 로그"),
     "forkHelperRecoveries": MessageLookupByLibrary.simpleMessage(
       "Helper / Zapret 복구",
     ),
     "forkHelperReinstalled": MessageLookupByLibrary.simpleMessage(
       "Helper 서비스를 재설치했습니다. Zapret2 카탈로그를 불러왔습니다.",
     ),
-    "forkHelperService": MessageLookupByLibrary.simpleMessage("Helper 서비스"),
     "forkHelperUnavailableReinstall": MessageLookupByLibrary.simpleMessage(
       "Helper를 사용할 수 없습니다. 클라이언트를 다시 시작하고 서비스 설치를 확인하세요.",
     ),
@@ -1135,7 +1078,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkLiveTopFive": MessageLookupByLibrary.simpleMessage(
       "상위 5개 전략이 강조 표시되고 순위가 매겨집니다. 확인된 전략을 적용할 수 있습니다.",
     ),
-    "forkLocalLogs": MessageLookupByLibrary.simpleMessage("로컬 로그"),
     "forkLogFooter": MessageLookupByLibrary.simpleMessage(
       "최근 500개 이벤트. 앱 실행 중 로컬 기록을 수집합니다.",
     ),
@@ -1187,7 +1129,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkNoRecordedData": MessageLookupByLibrary.simpleMessage("저장된 데이터 없음"),
     "forkNoReply": MessageLookupByLibrary.simpleMessage("응답 없음"),
     "forkNoResponse": MessageLookupByLibrary.simpleMessage("서버 응답 없음"),
-    "forkNoTodayLogs": MessageLookupByLibrary.simpleMessage("오늘 저장된 로그 없음"),
     "forkNoUpdate": MessageLookupByLibrary.simpleMessage("아직 업데이트되지 않음"),
     "forkNoVerifiedResult": MessageLookupByLibrary.simpleMessage("검증된 결과 없음"),
     "forkNotMeasuredYet": MessageLookupByLibrary.simpleMessage("아직 측정되지 않음"),
@@ -1246,9 +1187,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkRefreshExclusions": MessageLookupByLibrary.simpleMessage("제외 새로 고침"),
     "forkRefreshStatus": MessageLookupByLibrary.simpleMessage("상태 새로 고침"),
     "forkReinstallHelper": MessageLookupByLibrary.simpleMessage("Helper 다시 설치"),
-    "forkReinstallHelperDesc": MessageLookupByLibrary.simpleMessage(
-      "현재 FlClashZ 폴더에서 Mihomo 및 Zapret 공유 서비스 업데이트",
-    ),
     "forkReinstallHelperHint": MessageLookupByLibrary.simpleMessage(
       "현재 FlClashZ 폴더의 버전으로 서비스를 교체합니다. 재설치 중 Helper가 Mihomo Core와 Zapret을 중지하므로 VPN과 우회가 일시 중단됩니다. 업데이트 후 다시 시작하세요. 서비스 재설치 후 FlClashZ 폴더를 이동하거나 삭제하지 마세요.",
     ),
@@ -1329,7 +1267,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkSidebarSpeed": MessageLookupByLibrary.simpleMessage("속도"),
     "forkSlow": MessageLookupByLibrary.simpleMessage("느림"),
     "forkSlowCdn": MessageLookupByLibrary.simpleMessage("측정된 느린 CDN 차단"),
-    "forkSmartHosts": MessageLookupByLibrary.simpleMessage("스마트 Hosts"),
     "forkSmartHostsHint": MessageLookupByLibrary.simpleMessage(
       "Mihomo Hosts를 사용합니다. Windows hosts와 DNS 설정은 변경되지 않습니다. 프로필 및 수동 항목이 우선합니다.",
     ),
@@ -1342,20 +1279,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "소스가 10 MiB를 초과합니다",
     ),
     "forkSources": MessageLookupByLibrary.simpleMessage("소스"),
-    "forkSpeedDownloadUrl": MessageLookupByLibrary.simpleMessage(
-      "다운로드 URL (GET)",
-    ),
     "forkSpeedFailed": MessageLookupByLibrary.simpleMessage("테스트 실패"),
     "forkSpeedGbps": MessageLookupByLibrary.simpleMessage("GB/s"),
     "forkSpeedKbps": MessageLookupByLibrary.simpleMessage("KB/s"),
     "forkSpeedMbps": MessageLookupByLibrary.simpleMessage("MB/s"),
     "forkSpeedTest": MessageLookupByLibrary.simpleMessage("속도 테스트"),
     "forkSpeedTestAll": MessageLookupByLibrary.simpleMessage("모든 노드 속도 테스트"),
-    "forkSpeedTestUrl": MessageLookupByLibrary.simpleMessage("속도 테스트 서비스"),
     "forkSpeedThreshold": MessageLookupByLibrary.simpleMessage("속도 임계값"),
-    "forkSpeedUploadUrl": MessageLookupByLibrary.simpleMessage(
-      "업로드 URL (POST)",
-    ),
     "forkStartAutoTune": MessageLookupByLibrary.simpleMessage("자동 조정 시작"),
     "forkStartWithMihomo": MessageLookupByLibrary.simpleMessage(
       "Mihomo와 함께 Zapret 시작",
@@ -1475,9 +1405,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "적용된 Hosts 보기",
     ),
     "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage("자동 항목 보기"),
-    "forkWatchdogHint": MessageLookupByLibrary.simpleMessage(
-      "Helper가 프로세스를 복구합니다 (최대 3회)",
-    ),
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "WinDivert 필터",
     ),
@@ -1568,9 +1495,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "iconStyleHidden": MessageLookupByLibrary.simpleMessage("숨김"),
     "iconStylePlain": MessageLookupByLibrary.simpleMessage("기본"),
     "iconUrl": MessageLookupByLibrary.simpleMessage("아이콘 URL"),
-    "ignoreBatteryOptimization": MessageLookupByLibrary.simpleMessage(
-      "배터리 최적화 무시",
-    ),
     "import": MessageLookupByLibrary.simpleMessage("가져오기"),
     "importConfigInvalid": MessageLookupByLibrary.simpleMessage(
       "가져올 수 있는 구성 파일이 아닙니다",
@@ -1590,29 +1514,16 @@ class MessageLookup extends MessageLookupByLibrary {
       "포함할 사용자 ID의 프로세스 트래픽만 TUN을 거칩니다.",
     ),
     "infiniteTime": MessageLookupByLibrary.simpleMessage("만료되지 않음"),
-    "init": MessageLookupByLibrary.simpleMessage("초기화"),
     "initFailed": MessageLookupByLibrary.simpleMessage("시작 실패"),
     "initFailedTip": MessageLookupByLibrary.simpleMessage(
       "FlClashX를 시작하는 중 오류가 발생하여 계속할 수 없습니다. 세부 정보를 복사하여 문제를 보고하세요. 문제가 계속되면 데이터를 지우면 대개 앱이 다시 시작됩니다.",
     ),
     "initiator": MessageLookupByLibrary.simpleMessage("요청자"),
-    "initiatorShort": MessageLookupByLibrary.simpleMessage("출처"),
     "inputProxyGroupName": MessageLookupByLibrary.simpleMessage(
       "프록시 그룹 이름을 입력하세요",
     ),
     "inputRuleContent": MessageLookupByLibrary.simpleMessage("규칙 내용을 입력하세요"),
-    "installedAppsPermissionDeniedMessage":
-        MessageLookupByLibrary.simpleMessage(
-          "앱 목록 권한이 거부되어 설치된 앱을 표시할 수 없습니다. 시스템 설정에서 직접 허용해 주세요.",
-        ),
-    "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
-      "이 시스템은 권한을 허용하기 전까지 설치된 앱 목록을 숨깁니다. 앱별 프록시를 구성하려면 권한을 허용하세요.",
-    ),
-    "installedAppsPermissionRequired": MessageLookupByLibrary.simpleMessage(
-      "앱 목록 권한 필요",
-    ),
     "installedFonts": MessageLookupByLibrary.simpleMessage("설치된 글꼴"),
-    "intelligentSelected": MessageLookupByLibrary.simpleMessage("스마트 선택"),
     "interfaceName": MessageLookupByLibrary.simpleMessage("인터페이스 이름"),
     "interfaceNameDesc": MessageLookupByLibrary.simpleMessage(
       "인터페이스 이름은 아웃바운드 연결이 사용하는 네트워크 인터페이스입니다.",
@@ -1644,9 +1555,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidPolicy": m41,
     "invalidPortRangeContent": MessageLookupByLibrary.simpleMessage(
       "443 또는 8000-9000과 같은 포트나 범위를 입력하세요",
-    ),
-    "invalidProfileQrcode": MessageLookupByLibrary.simpleMessage(
-      "이 QR 코드에는 프로필 링크가 없습니다",
     ),
     "invalidProxy": m42,
     "invalidProxyProvider": m43,
@@ -1684,9 +1592,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipv6Desc": MessageLookupByLibrary.simpleMessage(
       "IPv6 트래픽은 IPv6가 켜져 있을 때만 수신됩니다.",
     ),
-    "ipv6InboundDesc": MessageLookupByLibrary.simpleMessage(
-      "IPv6를 켜면 VPN이 IPv6 인바운드를 허용합니다.",
-    ),
     "ipv6Timeout": MessageLookupByLibrary.simpleMessage("IPv6 타임아웃(ms)"),
     "itemsCount": m46,
     "ja": MessageLookupByLibrary.simpleMessage("일본어"),
@@ -1701,10 +1606,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "language": MessageLookupByLibrary.simpleMessage("언어"),
     "large": MessageLookupByLibrary.simpleMessage("크게"),
     "lastUpdated": MessageLookupByLibrary.simpleMessage("마지막 업데이트"),
-    "launchInterrupted": MessageLookupByLibrary.simpleMessage("시작이 완료되지 않음"),
-    "launchInterruptedTip": MessageLookupByLibrary.simpleMessage(
-      "지난번 시작하는 중에 앱이 예기치 않게 종료되었습니다. 이번 실행에서는 자동 설정을 건너뛰었으니 직접 시작하여 다시 시도하세요.",
-    ),
     "light": MessageLookupByLibrary.simpleMessage("라이트"),
     "lineIssueTip": m47,
     "lineWrap": MessageLookupByLibrary.simpleMessage("자동 줄 바꿈"),
@@ -1730,14 +1631,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "시스템에서 Wi-Fi 이름을 읽으려면 위치 권한이 필요합니다. Android에서는 “항상 허용”을 선택해야 하며, 그렇지 않으면 앱이 백그라운드에 있을 때 Wi-Fi 이름을 읽을 수 없습니다.",
     ),
-    "locationPermissionGuide": m48,
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "위치 권한 필요",
     ),
     "logLevel": MessageLookupByLibrary.simpleMessage("코어 저널 수준"),
     "logcatDesc": MessageLookupByLibrary.simpleMessage("코어 저널을 끄면 저널 항목이 숨겨집니다."),
     "logs": MessageLookupByLibrary.simpleMessage("로그"),
-    "logsAndDiagnostics": MessageLookupByLibrary.simpleMessage("로그 및 진단"),
     "logsTest": MessageLookupByLibrary.simpleMessage("로그 테스트"),
     "loopback": MessageLookupByLibrary.simpleMessage("UWP 루프백 예외"),
     "managedByProvider": MessageLookupByLibrary.simpleMessage("제공자가 관리"),
@@ -1776,10 +1675,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "memoryInfoDesc": MessageLookupByLibrary.simpleMessage("앱과 코어가 사용하는 메모리"),
     "memoryReleased": MessageLookupByLibrary.simpleMessage("메모리를 해제했습니다"),
     "memoryReleasedSize": m50,
-    "menuBarMode": MessageLookupByLibrary.simpleMessage("메뉴 막대에 고정"),
-    "menuBarModeDesc": MessageLookupByLibrary.simpleMessage(
-      "앱이 메뉴 막대에 상주하며 아이콘에서 팝오버로 열립니다. Dock 아이콘은 없습니다. 확대 버튼으로도 고정됩니다.",
-    ),
     "messageTest": MessageLookupByLibrary.simpleMessage("메시지 테스트"),
     "messageTestTip": MessageLookupByLibrary.simpleMessage("이것은 메시지입니다."),
     "minimize": MessageLookupByLibrary.simpleMessage("최소화"),
@@ -1789,7 +1684,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "minutesAgoShort": m52,
     "minutesShort": MessageLookupByLibrary.simpleMessage("분"),
     "mixedPort": MessageLookupByLibrary.simpleMessage("혼합 포트"),
-    "mode": MessageLookupByLibrary.simpleMessage("모드"),
     "monochromeIcon": MessageLookupByLibrary.simpleMessage("모노크롬 아이콘"),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("모노크롬"),
     "monthsAgo": m53,
@@ -1830,10 +1724,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "nextMatch": MessageLookupByLibrary.simpleMessage("다음 결과"),
     "no": MessageLookupByLibrary.simpleMessage("아니요"),
     "noData": MessageLookupByLibrary.simpleMessage("데이터 없음"),
-    "noInfo": MessageLookupByLibrary.simpleMessage("정보 없음"),
-    "noLogsToday": MessageLookupByLibrary.simpleMessage("오늘 로그가 없습니다"),
     "noNetwork": MessageLookupByLibrary.simpleMessage("네트워크 없음"),
-    "noNetworkApp": MessageLookupByLibrary.simpleMessage("네트워크 미사용 앱"),
     "noResolveHostname": MessageLookupByLibrary.simpleMessage("호스트 이름 확인 안 함"),
     "noSearchResults": MessageLookupByLibrary.simpleMessage("일치하는 결과 없음"),
     "nodes": MessageLookupByLibrary.simpleMessage("노드"),
@@ -1861,10 +1752,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "onDemandDesc": MessageLookupByLibrary.simpleMessage(
       "필요 시 실행은 제외된 Wi-Fi에서 프록시를 일시 중지합니다.",
     ),
-    "oneline": MessageLookupByLibrary.simpleMessage("한 줄"),
     "onlyStatisticsProxy": MessageLookupByLibrary.simpleMessage("프록시 트래픽만 집계"),
     "openLogsFolder": MessageLookupByLibrary.simpleMessage("로그 폴더 열기"),
-    "openVpnSettings": MessageLookupByLibrary.simpleMessage("VPN 설정 열기"),
     "optional": MessageLookupByLibrary.simpleMessage("선택 사항"),
     "options": MessageLookupByLibrary.simpleMessage("옵션"),
     "originalRepository": MessageLookupByLibrary.simpleMessage("원본 저장소"),
@@ -1886,7 +1775,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "password": MessageLookupByLibrary.simpleMessage("비밀번호"),
     "paste": MessageLookupByLibrary.simpleMessage("붙여넣기"),
     "peers": MessageLookupByLibrary.simpleMessage("피어"),
-    "pickFromAlbum": MessageLookupByLibrary.simpleMessage("앨범에서 선택"),
     "pinWindow": MessageLookupByLibrary.simpleMessage("창 고정"),
     "pleaseEnterScriptName": MessageLookupByLibrary.simpleMessage(
       "스크립트 이름을 입력하세요",
@@ -1907,10 +1795,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "portTip": m63,
     "portValue": m64,
     "ports": MessageLookupByLibrary.simpleMessage("포트"),
-    "preChannelTip": MessageLookupByLibrary.simpleMessage(
-      "이 사전 출시 버전은 별도의 앱입니다. 링크로 구독을 다시 추가하거나 개별 프로필 파일을 가져오세요.",
-    ),
-    "preChannelTipTitle": MessageLookupByLibrary.simpleMessage("FlClashX Pre"),
     "preSharedKey": MessageLookupByLibrary.simpleMessage("사전 공유 키"),
     "preferred": MessageLookupByLibrary.simpleMessage("우선"),
     "prerequisites": MessageLookupByLibrary.simpleMessage("사전 요건"),
@@ -2011,14 +1895,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyType": MessageLookupByLibrary.simpleMessage("프록시 유형"),
     "pruneCache": MessageLookupByLibrary.simpleMessage("캐시 정리"),
     "publicKey": MessageLookupByLibrary.simpleMessage("공개 키"),
-    "pullToTestDelay": MessageLookupByLibrary.simpleMessage("아래로 당겨 지연 테스트"),
-    "pullToUpdateSubscription": MessageLookupByLibrary.simpleMessage(
-      "아래로 당겨 구독 업데이트",
-    ),
     "pureBlack": MessageLookupByLibrary.simpleMessage("퓨어 블랙"),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("퓨어 블랙 모드"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QR 코드"),
-    "qrcodeDesc": MessageLookupByLibrary.simpleMessage("QR 코드를 스캔하여 프로필 가져오기"),
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "이 링크는 너무 길어 QR 코드로 만들 수 없습니다. 링크 복사를 사용하세요.",
     ),
@@ -2033,12 +1912,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "releaseMemory": MessageLookupByLibrary.simpleMessage("메모리 해제"),
     "releaseMemoryFailed": MessageLookupByLibrary.simpleMessage(
       "메모리를 해제하지 못했습니다",
-    ),
-    "releaseToTestDelay": MessageLookupByLibrary.simpleMessage(
-      "놓으면 지연을 테스트합니다",
-    ),
-    "releaseToUpdateSubscription": MessageLookupByLibrary.simpleMessage(
-      "놓으면 구독을 업데이트합니다",
     ),
     "remote": MessageLookupByLibrary.simpleMessage("원격"),
     "remoteDestination": MessageLookupByLibrary.simpleMessage("원격 목적지"),
@@ -2236,30 +2109,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "selectAll": MessageLookupByLibrary.simpleMessage("모두 선택"),
     "selectRuleSet": MessageLookupByLibrary.simpleMessage("규칙 세트를 선택하세요"),
     "selectSplitStrategy": MessageLookupByLibrary.simpleMessage("분할 전략을 선택하세요"),
-    "send": MessageLookupByLibrary.simpleMessage("보내기"),
     "sendDeviceHeaders": MessageLookupByLibrary.simpleMessage("HWID 보내기"),
-    "sendFromPhone": MessageLookupByLibrary.simpleMessage("휴대폰에서 보내기"),
-    "sendFromPhoneConfirmTitle": MessageLookupByLibrary.simpleMessage(
-      "휴대폰에서 받은 링크를 가져올까요?",
-    ),
-    "sendFromPhoneNoNetwork": MessageLookupByLibrary.simpleMessage(
-      "이 기기는 로컬 네트워크에 연결되어 있지 않습니다",
-    ),
-    "sendFromPhonePageHint": MessageLookupByLibrary.simpleMessage(
-      "구독 링크 또는 프록시 공유 링크",
-    ),
-    "sendFromPhonePageSent": MessageLookupByLibrary.simpleMessage(
-      "보냈습니다. 다른 기기에서 가져오기를 확인하세요.",
-    ),
-    "sendFromPhonePageTitle": MessageLookupByLibrary.simpleMessage(
-      "FlClashX로 링크 보내기",
-    ),
-    "sendFromPhonePermissionDenied": MessageLookupByLibrary.simpleMessage(
-      "휴대폰에서 링크를 받으려면 FlClashX가 로컬 네트워크에 접근할 수 있도록 \'근처 기기\' 권한이 필요합니다. 앱 설정에서 켜 주세요.",
-    ),
-    "sendFromPhoneTip": MessageLookupByLibrary.simpleMessage(
-      "휴대폰 카메라로 코드를 스캔한 뒤 열린 페이지에 링크를 붙여 넣으세요. 두 기기가 같은 네트워크에 연결되어 있어야 합니다. Android 17 이상에서 페이지가 열리지 않으면 휴대폰 브라우저에 \'근처 기기\' 권한을 허용하세요.",
-    ),
     "server": MessageLookupByLibrary.simpleMessage("서버"),
     "serviceAbnormalCount": m89,
     "serviceAllAvailable": MessageLookupByLibrary.simpleMessage("모두 사용 가능"),
@@ -2288,16 +2138,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "shareLinksInvalid": MessageLookupByLibrary.simpleMessage(
       "링크에서 읽을 수 있는 프록시가 없습니다",
     ),
-    "shareLogs": MessageLookupByLibrary.simpleMessage("저널 공유"),
     "shareQrcodeTip": MessageLookupByLibrary.simpleMessage(
       "다른 기기의 FlClashX로 스캔하면 이 프로필을 가져올 수 있습니다.",
     ),
     "show": MessageLookupByLibrary.simpleMessage("표시"),
     "showLess": MessageLookupByLibrary.simpleMessage("접기"),
     "showMore": MessageLookupByLibrary.simpleMessage("펼치기"),
-    "showNotificationStopAction": MessageLookupByLibrary.simpleMessage(
-      "알림에 중지 버튼 표시",
-    ),
     "showPassword": MessageLookupByLibrary.simpleMessage("비밀번호 표시"),
     "silentLaunch": MessageLookupByLibrary.simpleMessage("백그라운드 실행"),
     "silentLaunchDesc": MessageLookupByLibrary.simpleMessage(
@@ -2377,21 +2223,15 @@ class MessageLookup extends MessageLookupByLibrary {
       "구독이 오늘 만료됩니다",
     ),
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage("구독 정보"),
-    "subscriptionUpdated": MessageLookupByLibrary.simpleMessage("구독을 업데이트했습니다"),
-    "sudoPasswordTitle": MessageLookupByLibrary.simpleMessage(
-      "sudo 비밀번호를 입력하세요",
-    ),
     "support": MessageLookupByLibrary.simpleMessage("지원"),
     "suspended": MessageLookupByLibrary.simpleMessage("일시 중지됨…"),
     "switchProfile": MessageLookupByLibrary.simpleMessage("프로필 전환"),
     "sync": MessageLookupByLibrary.simpleMessage("동기화"),
     "system": MessageLookupByLibrary.simpleMessage("시스템"),
-    "systemApp": MessageLookupByLibrary.simpleMessage("시스템 앱"),
     "systemProxy": MessageLookupByLibrary.simpleMessage("시스템 프록시"),
     "tab": MessageLookupByLibrary.simpleMessage("탭"),
     "tabAnimation": MessageLookupByLibrary.simpleMessage("탭 애니메이션"),
     "takeOver": MessageLookupByLibrary.simpleMessage("변경"),
-    "tapIconToRetry": MessageLookupByLibrary.simpleMessage("아이콘을 눌러 다시 시도"),
     "tapToAuthorize": MessageLookupByLibrary.simpleMessage("눌러서 허용"),
     "target": MessageLookupByLibrary.simpleMessage("대상"),
     "tcpConcurrent": MessageLookupByLibrary.simpleMessage("TCP 동시 연결"),
@@ -2400,9 +2240,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "testUrl": MessageLookupByLibrary.simpleMessage("테스트 URL"),
     "testWhenUsed": MessageLookupByLibrary.simpleMessage("사용할 때 테스트"),
     "textScale": MessageLookupByLibrary.simpleMessage("글자 크기 조절"),
-    "textScalePreview": MessageLookupByLibrary.simpleMessage(
-      "앱의 글자가 이렇게 표시됩니다",
-    ),
     "theme": MessageLookupByLibrary.simpleMessage("테마"),
     "themeColor": MessageLookupByLibrary.simpleMessage("테마 색상"),
     "themeMode": MessageLookupByLibrary.simpleMessage("외관"),
@@ -2410,17 +2247,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "timeout": MessageLookupByLibrary.simpleMessage("시간 초과"),
     "tintedStyle": MessageLookupByLibrary.simpleMessage("틴트"),
     "tip": MessageLookupByLibrary.simpleMessage("안내"),
-    "toggle": MessageLookupByLibrary.simpleMessage("전환"),
     "tolerance": MessageLookupByLibrary.simpleMessage("허용 오차"),
     "tools": MessageLookupByLibrary.simpleMessage("설정"),
-    "torch": MessageLookupByLibrary.simpleMessage("손전등"),
     "total": MessageLookupByLibrary.simpleMessage("합계"),
     "totalDownload": MessageLookupByLibrary.simpleMessage("다운로드량"),
     "totalTraffic": MessageLookupByLibrary.simpleMessage("전체 트래픽"),
     "totalUpload": MessageLookupByLibrary.simpleMessage("업로드량"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("TProxy 포트"),
     "traffic": MessageLookupByLibrary.simpleMessage("트래픽"),
-    "trafficPeak": m94,
     "trafficTotal": m95,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("트래픽 사용량"),
     "transport": MessageLookupByLibrary.simpleMessage("전송"),
@@ -2437,15 +2271,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "TUN을 시작하지 못해 끄기로 되돌렸습니다.",
     ),
     "tunnelRtt": MessageLookupByLibrary.simpleMessage("터널 RTT"),
-    "tunnelRttDesc": MessageLookupByLibrary.simpleMessage("노드별 지연 테스트 대신 터널을 통해 속도 테스트 서버까지의 지연을 측정합니다."),
-    "turnOff": MessageLookupByLibrary.simpleMessage("끄기"),
-    "turnOn": MessageLookupByLibrary.simpleMessage("켜기"),
     "udpRelayMode": MessageLookupByLibrary.simpleMessage("UDP 릴레이 모드"),
     "udpTimeout": MessageLookupByLibrary.simpleMessage("UDP 시간 제한"),
     "udpTimeoutDesc": MessageLookupByLibrary.simpleMessage(
       "UDP 시간 제한은 초 단위이며 gvisor, system, mixed 스택에서만 작동합니다.",
     ),
-    "ultra": MessageLookupByLibrary.simpleMessage("최고"),
     "undo": MessageLookupByLibrary.simpleMessage("실행 취소"),
     "unfoldAllGroups": MessageLookupByLibrary.simpleMessage("모든 그룹 펼치기"),
     "unifiedDelay": MessageLookupByLibrary.simpleMessage("통합 지연"),
@@ -2519,7 +2349,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "updateVerifying": MessageLookupByLibrary.simpleMessage("다운로드를 확인하는 중…"),
     "updateViewOnGitHub": MessageLookupByLibrary.simpleMessage("GitHub에서 보기"),
-    "updatingSubscription": MessageLookupByLibrary.simpleMessage("구독 업데이트 중…"),
     "upload": MessageLookupByLibrary.simpleMessage("업로드"),
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("업로드 대역폭"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
@@ -2529,31 +2358,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "usedTraffic": MessageLookupByLibrary.simpleMessage("사용한 트래픽"),
     "username": MessageLookupByLibrary.simpleMessage("사용자 이름"),
     "value": MessageLookupByLibrary.simpleMessage("값"),
-    "vibration": MessageLookupByLibrary.simpleMessage("진동"),
-    "vibrationDesc": MessageLookupByLibrary.simpleMessage(
-      "터치 피드백, 길게 눌러 전환할 때와 실행할 때의 진동.",
-    ),
     "view": MessageLookupByLibrary.simpleMessage("보기"),
     "virtualIpv4": MessageLookupByLibrary.simpleMessage("가상 IPv4"),
     "vividStyle": MessageLookupByLibrary.simpleMessage("선명"),
-    "vpnBlockedByAnotherApp": MessageLookupByLibrary.simpleMessage(
-      "다른 앱이 VPN을 차단하고 있습니다",
-    ),
-    "vpnBlockedByAnotherAppTip": MessageLookupByLibrary.simpleMessage(
-      "다른 VPN 앱에 \'상시 VPN\'이 켜져 있습니다. VPN 설정에서 해당 앱의 상시 VPN을 끈 다음 다시 시작하세요.",
-    ),
-    "vpnConfigChangeDetected": MessageLookupByLibrary.simpleMessage(
-      "VPN 관련 구성 변경이 감지되었습니다",
-    ),
-    "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
-      "VPN은 VpnService를 통해 모든 시스템 트래픽을 자동으로 라우팅합니다.",
-    ),
-    "vpnPermissionNotGranted": m98,
-    "vpnRestrictedByAdministrator": MessageLookupByLibrary.simpleMessage(
-      "이 기기에서는 관리자가 VPN을 제한했습니다",
-    ),
     "website": MessageLookupByLibrary.simpleMessage("웹사이트"),
-    "whitelistMode": MessageLookupByLibrary.simpleMessage("화이트리스트 모드"),
     "writeToSystem": MessageLookupByLibrary.simpleMessage("시스템에 기록"),
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "시스템에 기록하면 시스템 시계도 설정합니다. Android에서는 무시됩니다.",

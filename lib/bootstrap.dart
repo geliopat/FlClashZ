@@ -75,7 +75,7 @@ class Bootstrap {
   /// Runs before migration and the database: a copy started from another
   /// install path gets past the platform's single-instance hand-off.
   Future<void> _claimDataDirectory() async {
-    if (!system.isDesktop || await singleInstanceLock.acquire()) {
+    if (await singleInstanceLock.acquire()) {
       return;
     }
     commonPrint.log('another instance owns the data directory, exiting');
@@ -161,11 +161,7 @@ class Bootstrap {
       getLocaleForString(config.appSettingProps.locale) ??
           WidgetsBinding.instance.platformDispatcher.locale,
     );
-    await window?.init(
-      version,
-      config.windowProps,
-      menuBarMode: system.isMacOS && config.appSettingProps.menuBarMode,
-    );
+    await window.init(config.windowProps);
     return container;
   }
 
@@ -207,12 +203,10 @@ class Bootstrap {
 
   Future<void> _initApp() async {
     unawaited(_container.read(systemActionProvider.notifier).updateTray());
-    // A menu bar app waits in the status item for a click.
-    if (!_container.read(appSettingProvider).silentLaunch &&
-        !(window?.isMenuBarMode ?? false)) {
-      unawaited(window?.show());
+    if (!_container.read(appSettingProvider).silentLaunch) {
+      unawaited(window.show());
     } else {
-      unawaited(window?.hide());
+      unawaited(window.hide());
     }
     if (!await _handleFailedPreference()) return;
     if (!await _handlerDisclaimer()) {
@@ -291,16 +285,10 @@ class Bootstrap {
     if (res == true) {
       try {
         final file = File(await appPath.sharedPreferencesPath);
-        if (system.isWindows || system.isLinux) {
-          await clearUnreadableFilePreferences(
-            file,
-            independentBackup: system.isWindows
-                ? File('${await appPath.homeDirPath}${Platform.pathSeparator}$independentSettingsBackupName')
-                : null,
-          );
-        } else {
-          await file.safeDelete();
-        }
+        await clearUnreadableFilePreferences(
+          file,
+          independentBackup: File('${await appPath.homeDirPath}${Platform.pathSeparator}$independentSettingsBackupName'),
+        );
       } catch (error) {
         await dialogs.showAlert(
           title: currentAppLocalizations.tip,
@@ -316,27 +304,21 @@ class Bootstrap {
   /// Unattended desktop installs, such as a container nobody watches, accept
   /// up front: the core only starts after the disclaimer is accepted.
   bool get _isDisclaimerAcceptedByEnvironment =>
-      system.isDesktop &&
       Platform.environment['FLCLASH_ACCEPT_DISCLAIMER'] == '1';
 
-  /// Android's exit only finishes the activity, so Dart keeps running after
-  /// [SystemAction.handleExit] returns and must not go on to start the app.
   Future<bool> _handlerDisclaimer() async {
     final acceptedVersion = _container.read(
       appSettingProvider.select((state) => state.acceptedDisclaimerVersion),
     );
     final legacyAccepted = acceptedVersion >= disclaimerVersion;
-    if (!system.isWindows && legacyAccepted) return true;
-    final isDisclaimerAccepted = system.isWindows
-        ? await windowsDisclaimerConsent.ensure(
-            legacyAccepted: legacyAccepted,
-            environmentAccepted: _isDisclaimerAcceptedByEnvironment,
-            request: () async {
-              await window?.show();
-              return requestDisclaimerConsent();
-            },
-          )
-        : _isDisclaimerAcceptedByEnvironment || await requestDisclaimerConsent();
+    final isDisclaimerAccepted = await windowsDisclaimerConsent.ensure(
+      legacyAccepted: legacyAccepted,
+      environmentAccepted: _isDisclaimerAcceptedByEnvironment,
+      request: () async {
+        await window.show();
+        return requestDisclaimerConsent();
+      },
+    );
     if (!isDisclaimerAccepted) {
       await _container.read(systemActionProvider.notifier).handleExit();
       return false;

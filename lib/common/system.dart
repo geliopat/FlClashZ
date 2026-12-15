@@ -17,10 +17,6 @@ typedef ProcessRunner =
 class System {
   static System? _instance;
 
-  // The Android TV detection is gone with the platform's other callers; the
-  // getter stays until they leave, and now always answers false.
-  final bool _isTV = false;
-
   @visibleForTesting
   ProcessRunner runProcess = Process.run;
 
@@ -31,17 +27,9 @@ class System {
     return _instance!;
   }
 
-  bool get isDesktop => isWindows || isMacOS || isLinux;
-
   bool get isWindows => Platform.isWindows;
 
-  bool get isMacOS => Platform.isMacOS;
-
   bool get isAndroid => Platform.isAndroid;
-
-  bool get isLinux => Platform.isLinux;
-
-  bool get isTV => _isTV;
 
   Future<int> init() async {
     final BaseDeviceInfo deviceInfo;

@@ -241,21 +241,6 @@ class MessageLookup extends MessageLookupByLibrary {
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "about": MessageLookupByLibrary.simpleMessage("アプリについて"),
     "aboutCoreSha256": MessageLookupByLibrary.simpleMessage("コアの SHA256"),
-    "accessControl": MessageLookupByLibrary.simpleMessage("アクセス制御"),
-    "accessControlAllowDesc": MessageLookupByLibrary.simpleMessage(
-      "選択したアプリのみVPNを経由します",
-    ),
-    "accessControlDesc": MessageLookupByLibrary.simpleMessage(
-      "アクセス制御では、プロキシを利用するアプリを選びます。",
-    ),
-    "accessControlDisabledDesc": MessageLookupByLibrary.simpleMessage(
-      "アプリアクセス制御は無効です",
-    ),
-    "accessControlNotAllowDesc": MessageLookupByLibrary.simpleMessage(
-      "選択したアプリはVPNから除外されます",
-    ),
-    "accessControlSelectedCount": m0,
-    "accessControlSettings": MessageLookupByLibrary.simpleMessage("アクセス制御の設定"),
     "account": MessageLookupByLibrary.simpleMessage("アカウント"),
     "action": MessageLookupByLibrary.simpleMessage("アクション"),
     "actionDelayTest": MessageLookupByLibrary.simpleMessage("すべての遅延をテスト"),
@@ -304,14 +289,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "allReferencedProxyProviders": MessageLookupByLibrary.simpleMessage(
       "参照されているすべてのプロキシプロバイダー",
     ),
-    "allowBypass": MessageLookupByLibrary.simpleMessage("アプリによるVPNバイパスを許可"),
     "allowLan": MessageLookupByLibrary.simpleMessage("LANプロキシ"),
     "allowedIps": MessageLookupByLibrary.simpleMessage("許可する IP"),
     "alreadyInLocalProxies": m2,
     "announcement": MessageLookupByLibrary.simpleMessage("お知らせ"),
     "answers": MessageLookupByLibrary.simpleMessage("応答"),
     "app": MessageLookupByLibrary.simpleMessage("アプリ"),
-    "appAccessControl": MessageLookupByLibrary.simpleMessage("アプリアクセス制御"),
     "appProxiesEmpty": MessageLookupByLibrary.simpleMessage("ローカルプロキシがありません"),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage("システムDNSを追加"),
     "applied": MessageLookupByLibrary.simpleMessage("適用しました"),
@@ -320,10 +303,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "authenticationDesc": MessageLookupByLibrary.simpleMessage(
       "認証を有効にすると、ローカルプロキシポートの利用にユーザー名とパスワードが必要になります。",
     ),
-    "authenticationSystemProxyDesc": MessageLookupByLibrary.simpleMessage(
-      "認証が有効な間、システムプロキシは適用されません。",
-    ),
-    "authorize": MessageLookupByLibrary.simpleMessage("許可"),
     "authorized": MessageLookupByLibrary.simpleMessage("許可済み"),
     "auto": MessageLookupByLibrary.simpleMessage("自動"),
     "autoCheckUpdate": MessageLookupByLibrary.simpleMessage("更新の自動チェック"),
@@ -339,7 +318,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "autoRunDesc": MessageLookupByLibrary.simpleMessage(
       "自動実行はアプリを開いたときにプロキシを開始します。",
     ),
-    "autoSetSystemDns": MessageLookupByLibrary.simpleMessage("システムDNSを自動設定"),
     "autoUpdate": MessageLookupByLibrary.simpleMessage("自動更新"),
     "autoUpdateInterval": MessageLookupByLibrary.simpleMessage("自動更新間隔"),
     "back": MessageLookupByLibrary.simpleMessage("戻る"),
@@ -357,12 +335,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "batchUrlInputTip": MessageLookupByLibrary.simpleMessage(
       "1行に1つのURLを入力してください",
     ),
-    "batteryOptimizationDesc": MessageLookupByLibrary.simpleMessage(
-      "電池の最適化を無視すると、アプリがバックグラウンドで動作し続けます。",
-    ),
     "beta": MessageLookupByLibrary.simpleMessage("ベータ"),
-    "bind": MessageLookupByLibrary.simpleMessage("連携"),
-    "blacklistMode": MessageLookupByLibrary.simpleMessage("ブラックリストモード"),
     "blockConnection": MessageLookupByLibrary.simpleMessage("接続をブロック"),
     "brightness": MessageLookupByLibrary.simpleMessage("明度"),
     "buyPlan": MessageLookupByLibrary.simpleMessage("サブスクリプションを更新"),
@@ -383,15 +356,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "キャッシュが破損しています。クリアしますか？",
     ),
     "cacheMaxSize": MessageLookupByLibrary.simpleMessage("キャッシュサイズ"),
-    "cameraPermissionDesc": MessageLookupByLibrary.simpleMessage(
-      "QRコードをスキャンするには、システム設定でカメラへのアクセスを許可するか、アルバムからQRコード画像を選択してください。",
-    ),
-    "cameraPermissionRequired": MessageLookupByLibrary.simpleMessage(
-      "カメラの権限が必要です",
-    ),
-    "cameraUnavailable": MessageLookupByLibrary.simpleMessage("カメラを使用できません"),
     "cancel": MessageLookupByLibrary.simpleMessage("キャンセル"),
-    "cancelSelectAll": MessageLookupByLibrary.simpleMessage("すべて選択解除"),
     "cannotSave": MessageLookupByLibrary.simpleMessage("保存できません"),
     "cardNormal": MessageLookupByLibrary.simpleMessage("標準"),
     "cardRow": MessageLookupByLibrary.simpleMessage("1行"),
@@ -420,8 +385,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "clientFingerprint": MessageLookupByLibrary.simpleMessage(
       "クライアントフィンガープリント",
     ),
-    "clipboardExport": MessageLookupByLibrary.simpleMessage("クリップボードへエクスポート"),
-    "clipboardImport": MessageLookupByLibrary.simpleMessage("クリップボードからインポート"),
     "clipboardWriteFailed": MessageLookupByLibrary.simpleMessage(
       "クリップボードにコピーできませんでした。選択範囲が大きすぎる可能性があります",
     ),
@@ -456,7 +419,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "ライブ接続、最近のリクエスト、DNS クエリ",
     ),
     "connections": MessageLookupByLibrary.simpleMessage("接続"),
-    "connectivity": MessageLookupByLibrary.simpleMessage("接続状態："),
     "content": MessageLookupByLibrary.simpleMessage("内容"),
     "contentNotEmpty": MessageLookupByLibrary.simpleMessage("内容は空にできません"),
     "controlGlobalAddedRules": MessageLookupByLibrary.simpleMessage(
@@ -478,10 +440,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "コマンドでコアを再起動しました",
     ),
     "coreStatus": MessageLookupByLibrary.simpleMessage("コアの状態"),
-    "crashDetected": MessageLookupByLibrary.simpleMessage("クラッシュを検出しました"),
-    "crashDetectedTip": m6,
     "crashTest": MessageLookupByLibrary.simpleMessage("クラッシュテスト"),
-    "create": MessageLookupByLibrary.simpleMessage("作成"),
     "creationTime": MessageLookupByLibrary.simpleMessage("作成日時"),
     "currentOutboundDesc": MessageLookupByLibrary.simpleMessage(
       "起動ボタンがあるため削除できません",
@@ -685,7 +644,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "error": MessageLookupByLibrary.simpleMessage("エラー"),
     "errorDetails": MessageLookupByLibrary.simpleMessage("エラーの詳細"),
     "es": MessageLookupByLibrary.simpleMessage("スペイン語"),
-    "exclude": MessageLookupByLibrary.simpleMessage("最近のタスクから隠す"),
     "excludeDstPort": MessageLookupByLibrary.simpleMessage("除外宛先ポート"),
     "excludeDstPortDesc": MessageLookupByLibrary.simpleMessage(
       "除外宛先ポートへの通信は TUN を通りません。",
@@ -789,7 +747,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkAppliedConfiguration": MessageLookupByLibrary.simpleMessage("適用済みの設定"),
     "forkAppliedHosts": MessageLookupByLibrary.simpleMessage("適用済み Hosts"),
     "forkApplyStrategy": MessageLookupByLibrary.simpleMessage("ストラテジーを適用しますか？"),
-    "forkArchiveSaved": MessageLookupByLibrary.simpleMessage("アーカイブを保存しました"),
     "forkAuthor": MessageLookupByLibrary.simpleMessage("フォーク作者"),
     "forkAutoCdn": MessageLookupByLibrary.simpleMessage("CDN 速度の自動確認"),
     "forkAutoFallback": MessageLookupByLibrary.simpleMessage(
@@ -971,9 +928,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkDirectUnconfirmed": MessageLookupByLibrary.simpleMessage(
       "DIRECT 経路を確認できませんでした",
     ),
-    "forkDirectYandex": MessageLookupByLibrary.simpleMessage(
-      "DIRECT は常に Yandex Internetometer を使用",
-    ),
     "forkDisabled": MessageLookupByLibrary.simpleMessage("無効"),
     "forkDoctor": MessageLookupByLibrary.simpleMessage("ネットワークドクター"),
     "forkDoctorArpPurge": MessageLookupByLibrary.simpleMessage("ARP キャッシュ"),
@@ -1021,21 +975,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkEtagSupportDesc": MessageLookupByLibrary.simpleMessage(
       "リモートリソースの変化を確認する",
     ),
-    "forkEvents": MessageLookupByLibrary.simpleMessage("イベント"),
     "forkExcludeAuto": MessageLookupByLibrary.simpleMessage("自動追加しない"),
     "forkExcludedDomains": MessageLookupByLibrary.simpleMessage("除外ドメイン"),
     "forkExcludedIps": MessageLookupByLibrary.simpleMessage("除外 IP とサブネット"),
     "forkExclusions": MessageLookupByLibrary.simpleMessage("除外"),
     "forkExportCsv": MessageLookupByLibrary.simpleMessage("CSV 書き出し"),
-    "forkExportLogsFailed": MessageLookupByLibrary.simpleMessage(
-      "ログをエクスポートできませんでした",
-    ),
-    "forkExportServiceJournal": MessageLookupByLibrary.simpleMessage(
-      "サービスログをエクスポート",
-    ),
-    "forkExportTodayLogs": MessageLookupByLibrary.simpleMessage(
-      "本日のログをエクスポート (ZIP)",
-    ),
     "forkFallbackDownloaded": MessageLookupByLibrary.simpleMessage(
       "予備ソースから取得済み",
     ),
@@ -1047,7 +991,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "YouTube 予備選考、最大5候補、2回の確認",
     ),
     "forkFilesUpdated": MessageLookupByLibrary.simpleMessage("更新したファイル数"),
-    "forkFilter": MessageLookupByLibrary.simpleMessage("フィルター"),
     "forkFull": MessageLookupByLibrary.simpleMessage("完全"),
     "forkFullDesc": MessageLookupByLibrary.simpleMessage("全ストラテジーを各2回完全テスト"),
     "forkGeoHideHint": MessageLookupByLibrary.simpleMessage(
@@ -1073,14 +1016,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Helper を確認しましたが Zapret は起動しませんでした",
     ),
     "forkHelperError": MessageLookupByLibrary.simpleMessage("Helper エラー"),
-    "forkHelperJournal": MessageLookupByLibrary.simpleMessage("Helper ログ"),
     "forkHelperRecoveries": MessageLookupByLibrary.simpleMessage(
       "Helper / Zapret の復旧",
     ),
     "forkHelperReinstalled": MessageLookupByLibrary.simpleMessage(
       "Helper サービスを再インストールしました。Zapret2 カタログを読み込みました。",
     ),
-    "forkHelperService": MessageLookupByLibrary.simpleMessage("Helper サービス"),
     "forkHelperUnavailableReinstall": MessageLookupByLibrary.simpleMessage(
       "Helper を利用できません。クライアントを再起動しサービスのインストールを確認してください。",
     ),
@@ -1154,7 +1095,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkLiveTopFive": MessageLookupByLibrary.simpleMessage(
       "上位 5 件が強調表示され、順位が付けられます。確認済みの戦略を適用できます。",
     ),
-    "forkLocalLogs": MessageLookupByLibrary.simpleMessage("ローカルログ"),
     "forkLogFooter": MessageLookupByLibrary.simpleMessage(
       "直近500件。アプリ実行中にローカルアーカイブを収集します。",
     ),
@@ -1208,7 +1148,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkNoReply": MessageLookupByLibrary.simpleMessage("応答なし"),
     "forkNoResponse": MessageLookupByLibrary.simpleMessage("サーバーからの応答なし"),
-    "forkNoTodayLogs": MessageLookupByLibrary.simpleMessage("本日の保存済みログなし"),
     "forkNoUpdate": MessageLookupByLibrary.simpleMessage("未更新"),
     "forkNoVerifiedResult": MessageLookupByLibrary.simpleMessage("確認済み結果なし"),
     "forkNotMeasuredYet": MessageLookupByLibrary.simpleMessage("まだ計測されていません"),
@@ -1268,9 +1207,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkRefreshStatus": MessageLookupByLibrary.simpleMessage("状態を更新"),
     "forkReinstallHelper": MessageLookupByLibrary.simpleMessage(
       "Helper を再インストール",
-    ),
-    "forkReinstallHelperDesc": MessageLookupByLibrary.simpleMessage(
-      "現在の FlClashZ フォルダーから Mihomo と Zapret の共通サービスを更新",
     ),
     "forkReinstallHelperHint": MessageLookupByLibrary.simpleMessage(
       "現在の FlClashZ フォルダーの版でサービスを置き換えます。再インストール中は Helper が Mihomo Core と Zapret を停止するため、VPN とバイパスが一時中断されます。更新後に再起動してください。再インストール後に FlClashZ フォルダーを移動または削除しないでください。",
@@ -1350,7 +1286,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkSidebarSpeed": MessageLookupByLibrary.simpleMessage("速度"),
     "forkSlow": MessageLookupByLibrary.simpleMessage("低速"),
     "forkSlowCdn": MessageLookupByLibrary.simpleMessage("測定済みの低速 CDN をブロック"),
-    "forkSmartHosts": MessageLookupByLibrary.simpleMessage("スマート Hosts"),
     "forkSmartHostsHint": MessageLookupByLibrary.simpleMessage(
       "Mihomo Hosts を使用します。Windows の hosts と DNS 設定は変更されません。プロファイルと手動項目が優先されます。",
     ),
@@ -1365,20 +1300,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "取得元が 10 MiB を超えています",
     ),
     "forkSources": MessageLookupByLibrary.simpleMessage("ソース"),
-    "forkSpeedDownloadUrl": MessageLookupByLibrary.simpleMessage(
-      "ダウンロード URL (GET)",
-    ),
     "forkSpeedFailed": MessageLookupByLibrary.simpleMessage("測定失敗"),
     "forkSpeedGbps": MessageLookupByLibrary.simpleMessage("GB/s"),
     "forkSpeedKbps": MessageLookupByLibrary.simpleMessage("KB/s"),
     "forkSpeedMbps": MessageLookupByLibrary.simpleMessage("MB/s"),
     "forkSpeedTest": MessageLookupByLibrary.simpleMessage("速度を測定"),
     "forkSpeedTestAll": MessageLookupByLibrary.simpleMessage("全ノードの速度を測定"),
-    "forkSpeedTestUrl": MessageLookupByLibrary.simpleMessage("速度測定サービス"),
     "forkSpeedThreshold": MessageLookupByLibrary.simpleMessage("速度のしきい値"),
-    "forkSpeedUploadUrl": MessageLookupByLibrary.simpleMessage(
-      "アップロード URL (POST)",
-    ),
     "forkStartAutoTune": MessageLookupByLibrary.simpleMessage("自動調整を開始"),
     "forkStartWithMihomo": MessageLookupByLibrary.simpleMessage(
       "Mihomo と同時に Zapret を起動",
@@ -1496,9 +1424,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "適用済み Hosts を表示",
     ),
     "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage("自動エントリを表示"),
-    "forkWatchdogHint": MessageLookupByLibrary.simpleMessage(
-      "Helper がプロセスを復旧します（最大 3 回）",
-    ),
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "WinDivert フィルター",
     ),
@@ -1591,9 +1516,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "iconStyleHidden": MessageLookupByLibrary.simpleMessage("非表示"),
     "iconStylePlain": MessageLookupByLibrary.simpleMessage("背景なし"),
     "iconUrl": MessageLookupByLibrary.simpleMessage("アイコンURL"),
-    "ignoreBatteryOptimization": MessageLookupByLibrary.simpleMessage(
-      "電池の最適化を無視",
-    ),
     "import": MessageLookupByLibrary.simpleMessage("インポート"),
     "importConfigInvalid": MessageLookupByLibrary.simpleMessage(
       "このファイルはインポートできる設定ではありません",
@@ -1613,29 +1535,16 @@ class MessageLookup extends MessageLookupByLibrary {
       "対象ユーザー ID のプロセスの通信だけが TUN を通ります。",
     ),
     "infiniteTime": MessageLookupByLibrary.simpleMessage("無期限"),
-    "init": MessageLookupByLibrary.simpleMessage("初期化"),
     "initFailed": MessageLookupByLibrary.simpleMessage("起動に失敗しました"),
     "initFailedTip": MessageLookupByLibrary.simpleMessage(
       "FlClashX の起動中にエラーが発生したため、続行できません。詳細をコピーして問題を報告できます。繰り返し発生する場合は、データを消去すると起動できるようになることがあります。",
     ),
     "initiator": MessageLookupByLibrary.simpleMessage("発信元"),
-    "initiatorShort": MessageLookupByLibrary.simpleMessage("発信元"),
     "inputProxyGroupName": MessageLookupByLibrary.simpleMessage(
       "プロキシグループ名を入力してください",
     ),
     "inputRuleContent": MessageLookupByLibrary.simpleMessage("ルールの内容を入力してください"),
-    "installedAppsPermissionDeniedMessage":
-        MessageLookupByLibrary.simpleMessage(
-          "アプリ一覧の権限が拒否されたため、インストール済みアプリを取得できません。システム設定から手動で許可してください。",
-        ),
-    "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
-      "このシステムでは、許可するまでインストール済みアプリの一覧が提供されません。許可すると、アプリごとのプロキシを設定できます。",
-    ),
-    "installedAppsPermissionRequired": MessageLookupByLibrary.simpleMessage(
-      "アプリ一覧の権限が必要です",
-    ),
     "installedFonts": MessageLookupByLibrary.simpleMessage("インストール済みのフォント"),
-    "intelligentSelected": MessageLookupByLibrary.simpleMessage("スマート選択"),
     "interfaceName": MessageLookupByLibrary.simpleMessage("インターフェース名"),
     "interfaceNameDesc": MessageLookupByLibrary.simpleMessage(
       "インターフェース名は、アウトバウンド接続に使用するネットワークインターフェースです。",
@@ -1669,9 +1578,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidPolicy": m41,
     "invalidPortRangeContent": MessageLookupByLibrary.simpleMessage(
       "443 や 8000-9000 のようなポートまたは範囲を入力してください",
-    ),
-    "invalidProfileQrcode": MessageLookupByLibrary.simpleMessage(
-      "このQRコードにはプロファイルのリンクが含まれていません",
     ),
     "invalidProxy": m42,
     "invalidProxyProvider": m43,
@@ -1711,9 +1617,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipv6Desc": MessageLookupByLibrary.simpleMessage(
       "IPv6 トラフィックは IPv6 が有効なときだけ受信します。",
     ),
-    "ipv6InboundDesc": MessageLookupByLibrary.simpleMessage(
-      "IPv6 を有効にすると、VPN で IPv6 インバウンドを許可します。",
-    ),
     "ipv6Timeout": MessageLookupByLibrary.simpleMessage("IPv6タイムアウト（ms）"),
     "itemsCount": m46,
     "ja": MessageLookupByLibrary.simpleMessage("日本語"),
@@ -1728,10 +1631,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "language": MessageLookupByLibrary.simpleMessage("言語"),
     "large": MessageLookupByLibrary.simpleMessage("大"),
     "lastUpdated": MessageLookupByLibrary.simpleMessage("最終更新"),
-    "launchInterrupted": MessageLookupByLibrary.simpleMessage("起動が完了しませんでした"),
-    "launchInterruptedTip": MessageLookupByLibrary.simpleMessage(
-      "前回、アプリは起動中に予期せず終了しました。今回の自動セットアップはスキップしました。手動で起動して再試行できます。",
-    ),
     "light": MessageLookupByLibrary.simpleMessage("ライト"),
     "lineIssueTip": m47,
     "lineWrap": MessageLookupByLibrary.simpleMessage("折り返し"),
@@ -1757,14 +1656,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "システムの要件により、Wi-Fi 名の取得には位置情報の権限が必要です。Android では「常に許可」を選択してください。そうしないと、アプリがバックグラウンドにあるときに Wi-Fi 名を取得できません。",
     ),
-    "locationPermissionGuide": m48,
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "位置情報の権限が必要です",
     ),
     "logLevel": MessageLookupByLibrary.simpleMessage("コアジャーナルのレベル"),
     "logcatDesc": MessageLookupByLibrary.simpleMessage("コアジャーナルを無効にすると、ジャーナルの項目が非表示になります。"),
     "logs": MessageLookupByLibrary.simpleMessage("ログ"),
-    "logsAndDiagnostics": MessageLookupByLibrary.simpleMessage("ログと診断"),
     "logsTest": MessageLookupByLibrary.simpleMessage("ログテスト"),
     "loopback": MessageLookupByLibrary.simpleMessage("UWP ループバック解除"),
     "managedByProvider": MessageLookupByLibrary.simpleMessage("プロバイダーが管理"),
@@ -1803,10 +1700,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "memoryInfoDesc": MessageLookupByLibrary.simpleMessage("アプリとコアが使用するメモリ"),
     "memoryReleased": MessageLookupByLibrary.simpleMessage("メモリを解放しました"),
     "memoryReleasedSize": m50,
-    "menuBarMode": MessageLookupByLibrary.simpleMessage("メニューバーに固定"),
-    "menuBarModeDesc": MessageLookupByLibrary.simpleMessage(
-      "アプリはメニューバーに常駐し、アイコンからポップオーバーとして開きます。Dock アイコンはありません。ズームボタンでも固定できます。",
-    ),
     "messageTest": MessageLookupByLibrary.simpleMessage("メッセージテスト"),
     "messageTestTip": MessageLookupByLibrary.simpleMessage("これはメッセージです。"),
     "minimize": MessageLookupByLibrary.simpleMessage("最小化"),
@@ -1816,7 +1709,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "minutesAgoShort": m52,
     "minutesShort": MessageLookupByLibrary.simpleMessage("分"),
     "mixedPort": MessageLookupByLibrary.simpleMessage("Mixedポート"),
-    "mode": MessageLookupByLibrary.simpleMessage("モード"),
     "monochromeIcon": MessageLookupByLibrary.simpleMessage("モノクロームアイコン"),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("モノクローム"),
     "monthsAgo": m53,
@@ -1857,10 +1749,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "nextMatch": MessageLookupByLibrary.simpleMessage("次の一致"),
     "no": MessageLookupByLibrary.simpleMessage("いいえ"),
     "noData": MessageLookupByLibrary.simpleMessage("データがありません"),
-    "noInfo": MessageLookupByLibrary.simpleMessage("情報がありません"),
-    "noLogsToday": MessageLookupByLibrary.simpleMessage("今日のログはありません"),
     "noNetwork": MessageLookupByLibrary.simpleMessage("ネットワークがありません"),
-    "noNetworkApp": MessageLookupByLibrary.simpleMessage("ネットワーク不使用アプリ"),
     "noResolveHostname": MessageLookupByLibrary.simpleMessage("ホスト名を解決しない"),
     "noSearchResults": MessageLookupByLibrary.simpleMessage("一致する結果はありません"),
     "nodes": MessageLookupByLibrary.simpleMessage("ノード"),
@@ -1890,12 +1779,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "onDemandDesc": MessageLookupByLibrary.simpleMessage(
       "オンデマンドは、除外した Wi-Fi に接続している間プロキシを一時停止します。",
     ),
-    "oneline": MessageLookupByLibrary.simpleMessage("1行"),
     "onlyStatisticsProxy": MessageLookupByLibrary.simpleMessage(
       "プロキシトラフィックのみ集計",
     ),
     "openLogsFolder": MessageLookupByLibrary.simpleMessage("ログフォルダーを開く"),
-    "openVpnSettings": MessageLookupByLibrary.simpleMessage("VPN 設定を開く"),
     "optional": MessageLookupByLibrary.simpleMessage("任意"),
     "options": MessageLookupByLibrary.simpleMessage("オプション"),
     "originalRepository": MessageLookupByLibrary.simpleMessage("オリジナルリポジトリ"),
@@ -1917,7 +1804,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "password": MessageLookupByLibrary.simpleMessage("パスワード"),
     "paste": MessageLookupByLibrary.simpleMessage("貼り付け"),
     "peers": MessageLookupByLibrary.simpleMessage("ピア"),
-    "pickFromAlbum": MessageLookupByLibrary.simpleMessage("アルバムから選択"),
     "pinWindow": MessageLookupByLibrary.simpleMessage("最前面に固定"),
     "pleaseEnterScriptName": MessageLookupByLibrary.simpleMessage(
       "スクリプト名を入力してください",
@@ -1938,10 +1824,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "portTip": m63,
     "portValue": m64,
     "ports": MessageLookupByLibrary.simpleMessage("ポート"),
-    "preChannelTip": MessageLookupByLibrary.simpleMessage(
-      "このプレリリース版は別アプリです。リンクからサブスクリプションを追加し直すか、個別のプロファイルファイルをインポートしてください。",
-    ),
-    "preChannelTipTitle": MessageLookupByLibrary.simpleMessage("FlClashX Pre"),
     "preSharedKey": MessageLookupByLibrary.simpleMessage("事前共有鍵"),
     "preferred": MessageLookupByLibrary.simpleMessage("優先"),
     "prerequisites": MessageLookupByLibrary.simpleMessage("前提条件"),
@@ -2044,16 +1926,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyType": MessageLookupByLibrary.simpleMessage("プロキシタイプ"),
     "pruneCache": MessageLookupByLibrary.simpleMessage("キャッシュを整理"),
     "publicKey": MessageLookupByLibrary.simpleMessage("公開鍵"),
-    "pullToTestDelay": MessageLookupByLibrary.simpleMessage("下に引いて遅延をテスト"),
-    "pullToUpdateSubscription": MessageLookupByLibrary.simpleMessage(
-      "下に引いてサブスクリプションを更新",
-    ),
     "pureBlack": MessageLookupByLibrary.simpleMessage("ピュアブラック"),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("ピュアブラックモード"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QRコード"),
-    "qrcodeDesc": MessageLookupByLibrary.simpleMessage(
-      "QRコードをスキャンしてプロファイルを取得します",
-    ),
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "このリンクは長すぎて QR コードにできません。「リンクをコピー」を使ってください。",
     ),
@@ -2068,10 +1943,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "releaseMemory": MessageLookupByLibrary.simpleMessage("メモリを解放"),
     "releaseMemoryFailed": MessageLookupByLibrary.simpleMessage(
       "メモリの解放に失敗しました",
-    ),
-    "releaseToTestDelay": MessageLookupByLibrary.simpleMessage("指を離すと遅延をテスト"),
-    "releaseToUpdateSubscription": MessageLookupByLibrary.simpleMessage(
-      "指を離すとサブスクリプションを更新",
     ),
     "remote": MessageLookupByLibrary.simpleMessage("リモート"),
     "remoteDestination": MessageLookupByLibrary.simpleMessage("リモート宛先"),
@@ -2275,30 +2146,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "selectSplitStrategy": MessageLookupByLibrary.simpleMessage(
       "振り分け戦略を選択してください",
     ),
-    "send": MessageLookupByLibrary.simpleMessage("送信"),
     "sendDeviceHeaders": MessageLookupByLibrary.simpleMessage("HWID を送信"),
-    "sendFromPhone": MessageLookupByLibrary.simpleMessage("スマートフォンから送信"),
-    "sendFromPhoneConfirmTitle": MessageLookupByLibrary.simpleMessage(
-      "スマートフォンから届いたリンクをインポートしますか？",
-    ),
-    "sendFromPhoneNoNetwork": MessageLookupByLibrary.simpleMessage(
-      "このデバイスはローカルネットワークに接続されていません",
-    ),
-    "sendFromPhonePageHint": MessageLookupByLibrary.simpleMessage(
-      "サブスクリプションリンクまたはプロキシ共有リンク",
-    ),
-    "sendFromPhonePageSent": MessageLookupByLibrary.simpleMessage(
-      "送信しました。もう一方のデバイスでインポートを確認してください。",
-    ),
-    "sendFromPhonePageTitle": MessageLookupByLibrary.simpleMessage(
-      "FlClashX にリンクを送信",
-    ),
-    "sendFromPhonePermissionDenied": MessageLookupByLibrary.simpleMessage(
-      "スマートフォンからリンクを受け取るには、FlClashX がローカルネットワークにアクセスするための「付近のデバイス」権限が必要です。アプリの設定でオンにしてください。",
-    ),
-    "sendFromPhoneTip": MessageLookupByLibrary.simpleMessage(
-      "スマートフォンのカメラでコードをスキャンし、開いたページにリンクを貼り付けてください。両方のデバイスを同じネットワークに接続する必要があります。Android 17 以降でページが開かない場合は、スマートフォンのブラウザに「付近のデバイス」権限を許可してください。",
-    ),
     "server": MessageLookupByLibrary.simpleMessage("サーバー"),
     "serviceAbnormalCount": m89,
     "serviceAllAvailable": MessageLookupByLibrary.simpleMessage("すべて利用可能"),
@@ -2327,16 +2175,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "shareLinksInvalid": MessageLookupByLibrary.simpleMessage(
       "リンクからプロキシを読み取れませんでした",
     ),
-    "shareLogs": MessageLookupByLibrary.simpleMessage("ジャーナルを共有"),
     "shareQrcodeTip": MessageLookupByLibrary.simpleMessage(
       "別のデバイスの FlClashX でスキャンすると、このプロファイルをインポートできます。",
     ),
     "show": MessageLookupByLibrary.simpleMessage("表示"),
     "showLess": MessageLookupByLibrary.simpleMessage("折りたたむ"),
     "showMore": MessageLookupByLibrary.simpleMessage("展開"),
-    "showNotificationStopAction": MessageLookupByLibrary.simpleMessage(
-      "通知に停止ボタンを表示",
-    ),
     "showPassword": MessageLookupByLibrary.simpleMessage("パスワードを表示"),
     "silentLaunch": MessageLookupByLibrary.simpleMessage("サイレント起動"),
     "silentLaunchDesc": MessageLookupByLibrary.simpleMessage(
@@ -2418,21 +2262,15 @@ class MessageLookup extends MessageLookupByLibrary {
       "サブスクリプションは今日で終了します",
     ),
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage("サブスクリプション情報"),
-    "subscriptionUpdated": MessageLookupByLibrary.simpleMessage(
-      "サブスクリプションを更新しました",
-    ),
-    "sudoPasswordTitle": MessageLookupByLibrary.simpleMessage("sudo のパスワードを入力"),
     "support": MessageLookupByLibrary.simpleMessage("サポート"),
     "suspended": MessageLookupByLibrary.simpleMessage("一時停止中…"),
     "switchProfile": MessageLookupByLibrary.simpleMessage("プロファイルを切り替え"),
     "sync": MessageLookupByLibrary.simpleMessage("同期"),
     "system": MessageLookupByLibrary.simpleMessage("システム"),
-    "systemApp": MessageLookupByLibrary.simpleMessage("システムアプリ"),
     "systemProxy": MessageLookupByLibrary.simpleMessage("システムプロキシ"),
     "tab": MessageLookupByLibrary.simpleMessage("タブ"),
     "tabAnimation": MessageLookupByLibrary.simpleMessage("タブアニメーション"),
     "takeOver": MessageLookupByLibrary.simpleMessage("変更する"),
-    "tapIconToRetry": MessageLookupByLibrary.simpleMessage("アイコンをタップして再試行"),
     "tapToAuthorize": MessageLookupByLibrary.simpleMessage("タップして許可"),
     "target": MessageLookupByLibrary.simpleMessage("宛先"),
     "tcpConcurrent": MessageLookupByLibrary.simpleMessage("TCP同時接続"),
@@ -2441,9 +2279,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "testUrl": MessageLookupByLibrary.simpleMessage("テストURL"),
     "testWhenUsed": MessageLookupByLibrary.simpleMessage("使用時にテスト"),
     "textScale": MessageLookupByLibrary.simpleMessage("テキストの拡大縮小"),
-    "textScalePreview": MessageLookupByLibrary.simpleMessage(
-      "アプリ内の文字はこの大きさで表示されます",
-    ),
     "theme": MessageLookupByLibrary.simpleMessage("テーマ"),
     "themeColor": MessageLookupByLibrary.simpleMessage("テーマカラー"),
     "themeMode": MessageLookupByLibrary.simpleMessage("外観"),
@@ -2451,17 +2286,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "timeout": MessageLookupByLibrary.simpleMessage("タイムアウト"),
     "tintedStyle": MessageLookupByLibrary.simpleMessage("ティント"),
     "tip": MessageLookupByLibrary.simpleMessage("ヒント"),
-    "toggle": MessageLookupByLibrary.simpleMessage("切り替え"),
     "tolerance": MessageLookupByLibrary.simpleMessage("許容値"),
     "tools": MessageLookupByLibrary.simpleMessage("設定"),
-    "torch": MessageLookupByLibrary.simpleMessage("ライト"),
     "total": MessageLookupByLibrary.simpleMessage("合計"),
     "totalDownload": MessageLookupByLibrary.simpleMessage("ダウンロード量"),
     "totalTraffic": MessageLookupByLibrary.simpleMessage("合計トラフィック"),
     "totalUpload": MessageLookupByLibrary.simpleMessage("アップロード量"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("TProxyポート"),
     "traffic": MessageLookupByLibrary.simpleMessage("通信量"),
-    "trafficPeak": m94,
     "trafficTotal": m95,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("トラフィック統計"),
     "transport": MessageLookupByLibrary.simpleMessage("トランスポート"),
@@ -2478,15 +2310,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "TUN を起動できなかったため、オフにしました。",
     ),
     "tunnelRtt": MessageLookupByLibrary.simpleMessage("トンネル RTT"),
-    "tunnelRttDesc": MessageLookupByLibrary.simpleMessage("ノードごとの遅延テストの代わりに、トンネル経由で速度テストサーバーまでの遅延を計測します。"),
-    "turnOff": MessageLookupByLibrary.simpleMessage("オフにする"),
-    "turnOn": MessageLookupByLibrary.simpleMessage("オンにする"),
     "udpRelayMode": MessageLookupByLibrary.simpleMessage("UDP リレーモード"),
     "udpTimeout": MessageLookupByLibrary.simpleMessage("UDP タイムアウト"),
     "udpTimeoutDesc": MessageLookupByLibrary.simpleMessage(
       "UDP タイムアウトは秒単位で、gvisor・system・mixed スタックでのみ有効です。",
     ),
-    "ultra": MessageLookupByLibrary.simpleMessage("最高"),
     "undo": MessageLookupByLibrary.simpleMessage("元に戻す"),
     "unfoldAllGroups": MessageLookupByLibrary.simpleMessage("すべてのグループを展開"),
     "unifiedDelay": MessageLookupByLibrary.simpleMessage("統一遅延"),
@@ -2556,9 +2384,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "updateVerifying": MessageLookupByLibrary.simpleMessage("ダウンロードを確認しています…"),
     "updateViewOnGitHub": MessageLookupByLibrary.simpleMessage("GitHub で表示"),
-    "updatingSubscription": MessageLookupByLibrary.simpleMessage(
-      "サブスクリプションを更新中…",
-    ),
     "upload": MessageLookupByLibrary.simpleMessage("アップロード"),
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("アップロード帯域幅"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
@@ -2568,31 +2393,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "usedTraffic": MessageLookupByLibrary.simpleMessage("使用済みトラフィック"),
     "username": MessageLookupByLibrary.simpleMessage("ユーザー名"),
     "value": MessageLookupByLibrary.simpleMessage("値"),
-    "vibration": MessageLookupByLibrary.simpleMessage("バイブレーション"),
-    "vibrationDesc": MessageLookupByLibrary.simpleMessage(
-      "タップの触覚フィードバック、長押し切り替えと起動時の振動。",
-    ),
     "view": MessageLookupByLibrary.simpleMessage("表示"),
     "virtualIpv4": MessageLookupByLibrary.simpleMessage("仮想 IPv4"),
     "vividStyle": MessageLookupByLibrary.simpleMessage("ビビッド"),
-    "vpnBlockedByAnotherApp": MessageLookupByLibrary.simpleMessage(
-      "別のアプリが VPN をブロックしています",
-    ),
-    "vpnBlockedByAnotherAppTip": MessageLookupByLibrary.simpleMessage(
-      "別の VPN アプリで「常時接続 VPN」がオンになっています。VPN 設定でそのアプリの設定をオフにしてから、もう一度開始してください。",
-    ),
-    "vpnConfigChangeDetected": MessageLookupByLibrary.simpleMessage(
-      "VPN関連の設定変更を検出しました",
-    ),
-    "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
-      "VPN は VpnService でシステムの全トラフィックを自動的にルーティングします。",
-    ),
-    "vpnPermissionNotGranted": m98,
-    "vpnRestrictedByAdministrator": MessageLookupByLibrary.simpleMessage(
-      "このデバイスでは管理者によって VPN が制限されています",
-    ),
     "website": MessageLookupByLibrary.simpleMessage("ウェブサイト"),
-    "whitelistMode": MessageLookupByLibrary.simpleMessage("ホワイトリストモード"),
     "writeToSystem": MessageLookupByLibrary.simpleMessage("システムに書き込む"),
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "システムに書き込むを有効にするとシステムクロックも設定します。Android では無視されます。",

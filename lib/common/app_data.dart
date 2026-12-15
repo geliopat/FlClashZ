@@ -7,15 +7,15 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:path/path.dart';
 
 Future<void> clearAppData() async {
-  if (await preferences.isInit || !(system.isWindows || system.isLinux)) {
+  if (await preferences.isInit) {
     await preferences.clearPreferences();
   } else {
     // Explicitly confirmed full reset from the startup-error UI.
     await clearUnreadableFilePreferences(
       File(await appPath.sharedPreferencesPath),
-      independentBackup: system.isWindows
-          ? File(join(await appPath.homeDirPath, independentSettingsBackupName))
-          : null,
+      independentBackup: File(
+        join(await appPath.homeDirPath, independentSettingsBackupName),
+      ),
     );
   }
   try {
@@ -44,7 +44,7 @@ Future<void> resetAppData() async {
   await crashFileLogger.dispose();
   final home = Directory(await appPath.homeDirPath);
   final lockPath = await appPath.lockFilePath;
-  final consentPath = system.isWindows ? await appPath.disclaimerConsentPath : null;
+  final consentPath = await appPath.disclaimerConsentPath;
   if (!await home.exists()) {
     return;
   }

@@ -14,7 +14,7 @@ Future<bool> askStableImportRetry() => holdUntilChosen(
   show: (onChoice) =>
       runApp(StableImportApp(key: ValueKey(_attempt++), onChoice: onChoice)),
   hold: () async =>
-      await window?.holdBeforeInit(onExit: () async => window?.forceExit()),
+      await window.holdBeforeInit(onExit: () async => window.forceExit()),
 );
 
 /// Closing the prompt quits without a choice, leaving the import pending.

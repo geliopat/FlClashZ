@@ -3,9 +3,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _mac = ShortcutLabels(isMacOS: true, isWindows: false);
-const _windows = ShortcutLabels(isMacOS: false, isWindows: true);
-const _linux = ShortcutLabels(isMacOS: false, isWindows: false);
+const _labels = ShortcutLabels();
 
 const _everyModifier = {
   KeyboardModifier.meta,
@@ -18,14 +16,15 @@ void main() {
   group('ShortcutLabels', () {
     final keyS = PhysicalKeyboardKey.keyS.usbHidUsage;
 
-    test('macOS writes symbols in menu order without separators', () {
-      expect(_mac.text(_everyModifier, keyS), '⌃⌥⇧⌘S');
-      expect(_mac.parts(_everyModifier, keyS), ['⌃', '⌥', '⇧', '⌘', 'S']);
-    });
-
-    test('Windows and Linux spell modifiers out and join them with +', () {
-      expect(_windows.text(_everyModifier, keyS), 'Ctrl+Alt+Shift+Win+S');
-      expect(_linux.text(_everyModifier, keyS), 'Ctrl+Alt+Shift+Super+S');
+    test('modifiers are spelled out and joined with +', () {
+      expect(_labels.text(_everyModifier, keyS), 'Ctrl+Alt+Shift+Win+S');
+      expect(_labels.parts(_everyModifier, keyS), [
+        'Ctrl',
+        'Alt',
+        'Shift',
+        'Win',
+        'S',
+      ]);
     });
 
     test('names keys by their position rather than their debug name', () {
@@ -46,16 +45,13 @@ void main() {
         PhysicalKeyboardKey.space: 'Space',
       };
       for (final MapEntry(:key, :value) in cases.entries) {
-        expect(_windows.key(key.usbHidUsage), value, reason: key.debugName);
+        expect(_labels.key(key.usbHidUsage), value, reason: key.debugName);
       }
     });
 
-    test('macOS uses the menu glyphs for editing keys', () {
-      expect(_mac.key(PhysicalKeyboardKey.enter.usbHidUsage), '↩');
-      expect(_mac.key(PhysicalKeyboardKey.escape.usbHidUsage), '⎋');
-      expect(_mac.key(PhysicalKeyboardKey.backspace.usbHidUsage), '⌫');
-      expect(_windows.key(PhysicalKeyboardKey.enter.usbHidUsage), 'Enter');
-      expect(_windows.key(PhysicalKeyboardKey.escape.usbHidUsage), 'Esc');
+    test('editing keys use their Windows names', () {
+      expect(_labels.key(PhysicalKeyboardKey.enter.usbHidUsage), 'Enter');
+      expect(_labels.key(PhysicalKeyboardKey.escape.usbHidUsage), 'Esc');
     });
   });
 

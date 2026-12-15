@@ -97,20 +97,6 @@ class _LockedSystemProxyItem extends StatelessWidget {
   }
 }
 
-class AutoSetSystemDnsItem extends ConsumerWidget {
-  const AutoSetSystemDnsItem({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    return _networkToggle(
-      leading: const GlyphIcon(AppGlyphs.dns),
-      title: (l) => l.autoSetSystemDns,
-      select: (state) => state.autoSetSystemDns,
-      update: (state, value) => state.copyWith(autoSetSystemDns: value),
-    );
-  }
-}
-
 class TunStackItem extends ConsumerWidget {
   const TunStackItem({super.key});
 
@@ -251,8 +237,6 @@ class _NumberItem extends ConsumerWidget {
     required this.select,
     required this.update,
     this.isSeconds = false,
-    this.min = 0,
-    this.max = _maxUint32,
     this.managedKey,
   });
 
@@ -262,8 +246,6 @@ class _NumberItem extends ConsumerWidget {
   final int Function(PatchClashConfig state) select;
   final _TunUpdate<int> update;
   final bool isSeconds;
-  final int min;
-  final int max;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -288,8 +270,8 @@ class _NumberItem extends ConsumerWidget {
         if (number == null) {
           return appLocalizations.numberTip(label);
         }
-        return number < min || number > max
-            ? appLocalizations.numberRangeTip(label, '$min', '$max')
+        return number < 0 || number > _maxUint32
+            ? appLocalizations.numberRangeTip(label, '0', '$_maxUint32')
             : null;
       },
       onChanged: (value) {
@@ -310,83 +292,17 @@ class _NumberItem extends ConsumerWidget {
   }
 }
 
-// Android's VPN service starts from these rows; the desktop TUN takes the
-// same keys as overrides, so a profile's own values apply unless picked.
-List<Widget> tunItems({required bool isMipsStack}) {
-  return [
-    _NumberItem(
-      leading: const GlyphIcon(AppGlyphs.network),
-      managedKey: 'clash.tun.mtu',
-      title: (l) => 'MTU',
-      min: minTunMtu,
-      max: maxTunMtu,
-      select: (state) => state.tun.mtu,
-      update: (state, value) => state.copyWith.tun(mtu: value),
-    ),
-    if (isMipsStack)
-      ConfigOptionsItem<String>(
-        leading: const GlyphIcon(AppGlyphs.sliders),
-        managedKey: 'clash.tun.congestion-controller',
-        title: (l) => l.congestionController,
-        options: congestionControllers,
-        textBuilder: (value) => value,
-        selector: patchClashConfigProvider.select(
-          (state) => state.tun.congestionController,
-        ),
-        onChanged: _tunWriter(
-          (state, value) => state.copyWith.tun(congestionController: value),
-        ),
-      ),
-    const BypassPrivateRouteItem(),
-    const RouteAddressItem(),
-    ConfigListEditItem(
-        leading: const GlyphIcon(AppGlyphs.network),
-        managedKey: 'clash.tun.route-exclude-address',
-        title: (l) => l.routeExcludeAddress,
-        itemMaxLength: TextInputLimits.cidr,
-        itemValidator: validateCidr,
-        selector: patchClashConfigProvider.select(
-          (state) => state.tun.routeExcludeAddress,
-        ),
-        onChanged: _tunWriter(
-          (state, value) => state.copyWith.tun(routeExcludeAddress: value),
-        ),
-    ),
-  ];
-}
-
 class TunSection extends ConsumerWidget {
-  const TunSection({
-    super.key,
-    required this.isDesktop,
-    required this.isLinux,
-    required this.isWindows,
-  });
-
-  final bool isDesktop;
-  final bool isLinux;
-  final bool isWindows;
+  const TunSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
-    if (!isDesktop) {
-      final isMipsStack = ref.watch(
-        patchClashConfigProvider.select(
-          (state) => state.tun.stack == TunStack.mips,
-        ),
-      );
-      return generateSection(
-        title: appLocalizations.tun,
-        items: tunItems(isMipsStack: isMipsStack),
-        footer: appLocalizations.bypassPrivateRouteDesc,
-      );
-    }
-    final spec = appTunOverrideSpec(isLinux: isLinux, isWindows: isWindows);
+    final spec = appTunOverrideSpec();
     final picked = spec.listedKeys(ref, watch: true);
     final sourcePending = spec.sourcePending(ref, watch: true);
-    final sources = isWindows ? ref.watch(yamlSectionSourcesProvider) : null;
-    final activeId = isWindows ? ref.watch(currentProfileIdProvider) : null;
+    final sources = ref.watch(yamlSectionSourcesProvider);
+    final activeId = ref.watch(currentProfileIdProvider);
     final rawTun = sources?.profileId == activeId ? sources?.explicit['tun'] : null;
     final additional = activeId == null ? null : AdditionalMihomoEditor(
       profileId: activeId, destination: AdditionalMihomoDestination.tun);
@@ -423,7 +339,7 @@ class TunSection extends ConsumerWidget {
       for (final key in spec.values)
         if (picked.contains(key)) key,
     ];
-    final defaultHijackVisible = isWindows && !picked.contains(TunOverrideKey.dnsHijack);
+    final defaultHijackVisible = !picked.contains(TunOverrideKey.dnsHijack);
     // The Network page owns tun.dns-mode as a first-class row rather than a
     // protected default plus an additional-parameter duplicate: it shows the
     // value the subscription pinned, the value the profile owns, or the
@@ -455,54 +371,52 @@ class TunSection extends ConsumerWidget {
       title: appLocalizations.tun,
       items: [
         const BypassPrivateRouteItem(key: ValueKey(#bypassPrivateRoute)),
-        if (isWindows) ...[
-          protectedRow(
-            'auto-route',
-            true,
-            title: ru ? 'Автомаршрутизация' : 'Automatic routing',
+        protectedRow(
+          'auto-route',
+          true,
+          title: ru ? 'Автомаршрутизация' : 'Automatic routing',
+        ),
+        protectedRow(
+          'auto-detect-interface',
+          true,
+          title: ru
+              ? 'Автоопределение выходного интерфейса'
+              : 'Outbound interface auto-detection',
+        ),
+        if (additional != null && additionalState != null)
+          additional.dnsModeRow(
+            context,
+            ref,
+            additionalState,
+            subscriptionStated: dnsModeSubscriptionStated,
+            subscriptionValue: dnsModeSubscriptionValue,
           ),
-          protectedRow(
-            'auto-detect-interface',
-            true,
-            title: ru
-                ? 'Автоопределение выходного интерфейса'
-                : 'Outbound interface auto-detection',
+        if (defaultHijackVisible)
+          TitleBadge(
+            key: const ValueKey('default-dns-hijack'),
+            badge: const SettingLock(locked: true),
+            child: ConfigListEditItem(
+              leading: const GlyphIcon(AppGlyphs.swap),
+              title: (l) => l.dnsHijacking,
+              subtitle: (l) {
+                final effective = defaultDnsHijack.join(', ');
+                final raw = rawTun is Map ? rawTun['dns-hijack'] : null;
+                return raw == null
+                    ? effective
+                    : '$effective · ${ru ? 'Из подписки' : 'From subscription'}: ${inheritedOverrideValueLabel(raw, russian: ru)}';
+              },
+              selector: patchClashConfigProvider.select((state) => defaultDnsHijack),
+              itemMaxLength: TextInputLimits.dnsListen,
+              onChanged: (ref, value) {
+                if (value.isEmpty) return;
+                ref.read(patchClashConfigProvider.notifier).update((state) =>
+                  state.copyWith(
+                    tunOverride: state.tunOverride.copyWith(dnsHijack: value),
+                    tunOverrideKeys: {...state.tunOverrideKeys, TunOverrideKey.dnsHijack},
+                  ));
+              },
+            ),
           ),
-          if (additional != null && additionalState != null)
-            additional.dnsModeRow(
-              context,
-              ref,
-              additionalState,
-              subscriptionStated: dnsModeSubscriptionStated,
-              subscriptionValue: dnsModeSubscriptionValue,
-            ),
-          if (defaultHijackVisible)
-            TitleBadge(
-              key: const ValueKey('default-dns-hijack'),
-              badge: const SettingLock(locked: true),
-              child: ConfigListEditItem(
-                leading: const GlyphIcon(AppGlyphs.swap),
-                title: (l) => l.dnsHijacking,
-                subtitle: (l) {
-                  final effective = defaultDnsHijack.join(', ');
-                  final raw = rawTun is Map ? rawTun['dns-hijack'] : null;
-                  return raw == null
-                      ? effective
-                      : '$effective · ${ru ? 'Из подписки' : 'From subscription'}: ${inheritedOverrideValueLabel(raw, russian: ru)}';
-                },
-                selector: patchClashConfigProvider.select((state) => defaultDnsHijack),
-                itemMaxLength: TextInputLimits.dnsListen,
-                onChanged: (ref, value) {
-                  if (value.isEmpty) return;
-                  ref.read(patchClashConfigProvider.notifier).update((state) =>
-                    state.copyWith(
-                      tunOverride: state.tunOverride.copyWith(dnsHijack: value),
-                      tunOverrideKeys: {...state.tunOverrideKeys, TunOverrideKey.dnsHijack},
-                    ));
-                },
-              ),
-            ),
-        ],
         for (final key in listed)
           OverrideEntry(key: ValueKey(key), spec: spec, overrideKey: key),
         if (additional != null && additionalState != null)
@@ -528,15 +442,13 @@ class TunSection extends ConsumerWidget {
       footer: [
         appLocalizations.bypassPrivateRouteDesc,
         // The protected keys' descriptions, beside the rows that are always
-        // present on Windows.
-        if (isWindows) ...[
-          ru
-              ? 'Автомаршрутизация: ядро само направляет весь трафик через TUN-интерфейс.'
-              : 'Automatic routing: the core routes all traffic through the TUN interface by itself.',
-          ru
-              ? 'Автоопределение выходного интерфейса: ядро само выбирает выходной сетевой интерфейс; при нескольких выходах его лучше задать вручную.'
-              : 'Outbound interface auto-detection: the core picks the outbound network interface by itself; with several exits it is best set by hand.',
-        ],
+        // present.
+        ru
+            ? 'Автомаршрутизация: ядро само направляет весь трафик через TUN-интерфейс.'
+            : 'Automatic routing: the core routes all traffic through the TUN interface by itself.',
+        ru
+            ? 'Автоопределение выходного интерфейса: ядро само выбирает выходной сетевой интерфейс; при нескольких выходах его лучше задать вручную.'
+            : 'Outbound interface auto-detection: the core picks the outbound network interface by itself; with several exits it is best set by hand.',
         appLocalizations.tunOverrideDesc,
         if (sourcePending) Localizations.localeOf(context).languageCode == 'ru'
             ? 'Параметры подписки пока недоступны.' : 'Subscription settings are not available yet.',
@@ -549,66 +461,45 @@ class TunSection extends ConsumerWidget {
   }
 }
 
-// mihomo keeps TCP keep-alive off on Android whatever the config says
-// (component/keepalive), and only Linux honours a routing mark.
-List<Widget> outboundItems({required bool isDesktop, required bool isLinux}) {
+// mihomo keeps TCP keep-alive configurable on every platform here.
+List<Widget> outboundItems() {
   return [
-    if (isDesktop) ...[
-      ConfigToggleItem(
-        leading: const GlyphIcon(AppGlyphs.connections),
-        title: (l) => l.disableKeepAlive,
-        managedKey: 'clash.disable-keep-alive',
-        selector: patchClashConfigProvider.select(
-          (state) => state.disableKeepAlive,
-        ),
-        onChanged: _tunWriter(
-          (state, value) => state.copyWith(disableKeepAlive: value),
-        ),
+    ConfigToggleItem(
+      leading: const GlyphIcon(AppGlyphs.connections),
+      title: (l) => l.disableKeepAlive,
+      managedKey: 'clash.disable-keep-alive',
+      selector: patchClashConfigProvider.select(
+        (state) => state.disableKeepAlive,
       ),
-      _NumberItem(
-        leading: const GlyphIcon(AppGlyphs.heartPulse),
-        title: (l) => l.keepAliveIdle,
-        managedKey: 'clash.keep-alive-idle',
-        isSeconds: true,
-        select: (state) => state.keepAliveIdle,
-        update: (state, value) => state.copyWith(keepAliveIdle: value),
+      onChanged: _tunWriter(
+        (state, value) => state.copyWith(disableKeepAlive: value),
       ),
-      _NumberItem(
-        leading: const GlyphIcon(AppGlyphs.heartPulse),
-        title: (l) => l.keepAliveIntervalDesc,
-        managedKey: 'clash.keep-alive-interval',
-        isSeconds: true,
-        select: (state) => state.keepAliveInterval,
-        update: (state, value) => state.copyWith(keepAliveInterval: value),
-      ),
-    ],
-    if (isLinux)
-      _NumberItem(
-        leading: const GlyphIcon(AppGlyphs.network),
-        title: (l) => l.routingMark,
-        managedKey: 'clash.routing-mark',
-        select: (state) => state.routingMark,
-        update: (state, value) => state.copyWith(routingMark: value),
-      ),
+    ),
+    _NumberItem(
+      leading: const GlyphIcon(AppGlyphs.heartPulse),
+      title: (l) => l.keepAliveIdle,
+      managedKey: 'clash.keep-alive-idle',
+      isSeconds: true,
+      select: (state) => state.keepAliveIdle,
+      update: (state, value) => state.copyWith(keepAliveIdle: value),
+    ),
+    _NumberItem(
+      leading: const GlyphIcon(AppGlyphs.heartPulse),
+      title: (l) => l.keepAliveIntervalDesc,
+      managedKey: 'clash.keep-alive-interval',
+      isSeconds: true,
+      select: (state) => state.keepAliveInterval,
+      update: (state, value) => state.copyWith(keepAliveInterval: value),
+    ),
   ];
 }
 
-List<Widget> networkOptionsItems({
-  required bool isDesktop,
-  required bool isMacOS,
-  required bool isCustomInterfaceName,
-}) {
+List<Widget> networkOptionsItems({required bool isCustomInterfaceName}) {
   return [
-    if (isDesktop) const TUNItem(),
-    if (isMacOS) const AutoSetSystemDnsItem(),
+    const TUNItem(),
     const TunStackItem(),
-    // mihomo's DefaultSocketHook ignores interface-name on Android
-    // (core/lib.go installHooks, vendored dialer.go), so these rows only
-    // apply on desktop.
-    if (isDesktop) ...[
-      const InterfaceNameModeItem(),
-      if (isCustomInterfaceName) const InterfaceNameItem(),
-    ],
+    const InterfaceNameModeItem(),
+    if (isCustomInterfaceName) const InterfaceNameItem(),
   ];
 }
 
@@ -623,7 +514,7 @@ class SystemProxySection extends StatelessWidget {
       items: [
         const SystemProxyItem(),
         const BypassDomainItem(),
-        if (system.isWindows) const LoopbackItem(),
+        const LoopbackItem(),
       ],
       footer: appLocalizations.bypassDomainDesc,
     );
@@ -642,16 +533,12 @@ class NetworkOptionsSection extends ConsumerWidget {
     );
     final appLocalizations = context.appLocalizations;
     final footer = [
-      if (system.isDesktop) ...[
-        appLocalizations.tunDesc,
-        if (isCustomInterfaceName) appLocalizations.interfaceNameDesc,
-      ],
+      appLocalizations.tunDesc,
+      if (isCustomInterfaceName) appLocalizations.interfaceNameDesc,
     ];
     return generateSection(
       title: appLocalizations.options,
       items: networkOptionsItems(
-        isDesktop: system.isDesktop,
-        isMacOS: system.isMacOS,
         isCustomInterfaceName: isCustomInterfaceName,
       ),
       footer: footer.isEmpty ? null : footer.join('\n'),
@@ -671,23 +558,16 @@ class NetworkListView extends StatelessWidget {
       ),
       children: [
         const ManagedSettingsHint(keys: networkPageKeys),
-        if (system.isDesktop) const SystemProxySection(),
+        const SystemProxySection(),
         const NetworkOptionsSection(),
         // The core's transport and LAN-ACL fields belong to the network page.
         const AdditionalMihomoSection(
           destination: AdditionalMihomoDestination.network,
         ),
-        TunSection(
-          isDesktop: system.isDesktop,
-          isLinux: system.isLinux,
-          isWindows: system.isWindows,
-        ),
+        const TunSection(),
         generateSection(
           title: context.appLocalizations.outbound,
-          items: outboundItems(
-            isDesktop: system.isDesktop,
-            isLinux: system.isLinux,
-          ),
+          items: outboundItems(),
         ),
       ],
     );

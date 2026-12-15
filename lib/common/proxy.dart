@@ -1,12 +1,11 @@
 import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/common/preferences.dart';
 import 'package:fl_clash/common/print.dart';
-import 'package:fl_clash/common/system.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart' show ProxyState;
 import 'package:proxy/proxy.dart';
 
-final proxy = system.isDesktop && !safeModeBuild ? Proxy() : null;
+final proxy = !safeModeBuild ? Proxy() : null;
 
 final systemProxyQueue = proxy == null
     ? null
@@ -115,7 +114,7 @@ class SystemProxyQueue {
   }
 }
 
-String proxyEnvCommand(int port, {required bool isWindows}) {
+String proxyEnvCommand(int port) {
   final url = 'http://127.0.0.1:$port';
-  return isWindows ? "\$env:all_proxy='$url'" : 'export all_proxy=$url';
+  return "\$env:all_proxy='$url'";
 }

@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:launch_at_startup/launch_at_startup.dart';
 
 import 'constant.dart';
-import 'system.dart';
 import 'print.dart';
 import 'windows_startup.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -67,4 +66,4 @@ class AutoLaunch {
   }
 }
 
-final autoLaunch = system.isDesktop && !safeModeBuild ? AutoLaunch() : null;
+final autoLaunch = !safeModeBuild ? AutoLaunch() : null;

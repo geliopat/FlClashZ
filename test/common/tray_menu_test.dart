@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:fl_clash/common/app_localizations.dart';
@@ -10,7 +9,6 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/action.dart';
-import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/providers/zapret.dart';
 import 'package:fl_clash/state.dart';
 import 'package:flutter/foundation.dart';
@@ -33,16 +31,6 @@ class _TrayZapret extends ZapretController {
 }
 
 const _channel = MethodChannel('tray');
-
-const _proxyGroup = Group(
-  name: 'Proxy',
-  type: GroupType.Selector,
-  all: [
-    Proxy(name: 'A', type: 'Direct'),
-    Proxy(name: 'B', type: 'Direct'),
-    Proxy(name: 'C', type: 'Direct'),
-  ],
-);
 
 HotKeyAction _bind(HotAction action, PhysicalKeyboardKey key) {
   return HotKeyAction(
@@ -126,10 +114,11 @@ void main() {
   });
 
   setUp(() async {
+    // The tray plugin gates its platform calls on the target platform.
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     await mockPreferences();
-    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     calls = [];
-    tray = AppTray.forPlatform(isMacOS: true, isWindows: false);
+    tray = AppTray();
     container = ProviderContainer(overrides: [
       zapretControllerProvider.overrideWith(_TrayZapret.new),
     ]);
@@ -142,10 +131,10 @@ void main() {
   });
 
   tearDown(() {
+    debugDefaultTargetPlatformOverride = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_channel, null);
     container.dispose();
-    debugDefaultTargetPlatformOverride = null;
   });
 
   MethodCall? showCall() {
@@ -231,14 +220,8 @@ void main() {
       final arguments = showCall()!.arguments as Map;
       final l10n = currentAppLocalizations;
       expect(arguments['toolTip'], l10n.safeModeAppTitle(appName));
-      final reps = ((arguments['icon'] as Map)['reps'] as List).cast<Map>();
-      final base = reps.firstWhere((rep) => rep['scale'] == 1.0);
-      expect(
-        base['bytes'],
-        base64Encode(
-          File('assets/images/tray/macos/status_4.png').readAsBytesSync(),
-        ),
-      );
+      final icon = arguments['icon'] as Map;
+      expect(icon['path'], endsWith('assets/images/tray/windows/status_4.ico'));
     });
   });
 
@@ -270,31 +253,10 @@ void main() {
     final arguments = showCalls.single.arguments as Map;
     expect(arguments['toolTip'], appName);
     expect(arguments['menu'], isNotEmpty);
-    final reps = ((arguments['icon'] as Map)['reps'] as List).cast<Map>();
-    expect(reps.map((rep) => rep['scale']), containsAll([1.0, 2.0, 3.0, 4.0]));
-    expect(reps.map((rep) => rep['bytes']), everyElement(isNotEmpty));
-    expect((arguments['icon'] as Map)['isTemplate'], isTrue);
-  });
-
-  test('ships the color status icon once monochrome is off', () async {
-    await update(
-      _trayState(isStart: true, tunEnable: true, monochromeTrayIcon: false),
-    );
-
-    final arguments = showCall()!.arguments as Map;
-    expect((arguments['icon'] as Map)['isTemplate'], isFalse);
-    final reps = ((arguments['icon'] as Map)['reps'] as List).cast<Map>();
-    final base = reps.firstWhere((rep) => rep['scale'] == 1.0);
-    expect(
-      base['bytes'],
-      base64Encode(
-        File('assets/images/tray/unix/status_3.png').readAsBytesSync(),
-      ),
-    );
-    expect(
-      _item(showCall(), currentAppLocalizations.monochromeIcon)['checked'],
-      isFalse,
-    );
+    final icon = arguments['icon'] as Map;
+    expect(icon['isTemplate'], isFalse);
+    expect(icon['size'], 16);
+    expect(icon['path'], endsWith('assets/images/tray/windows/status_3.ico'));
   });
 
   test('skips the platform call when the tray state is unchanged', () async {
@@ -316,52 +278,6 @@ void main() {
 
     expect(second, first);
     expect(first.first, 1024);
-  });
-
-  test('group submenus carry their proxies as nested items', () async {
-    await update(
-      _trayState(
-        groups: [
-          const Group(
-            name: 'Proxy',
-            type: GroupType.Selector,
-            all: [Proxy(name: 'A', type: 'Direct')],
-          ),
-        ],
-      ),
-    );
-
-    final submenu = _items(
-      showCall(),
-    ).firstWhere((item) => item['type'] == 'submenu');
-    expect(submenu['label'], 'Proxy');
-    final children = (submenu['items'] as List).cast<Map<Object?, Object?>>();
-    expect(children.map((item) => item['label']), contains('A'));
-  });
-
-  test('a group of thousands lists the first hundred and offers the rest '
-      'in the app', () async {
-    await update(
-      _trayState(
-        groups: [
-          Group(
-            name: 'Big',
-            type: GroupType.Selector,
-            all: [
-              for (var i = 0; i < 2000; i++) Proxy(name: 'P$i', type: 'Direct'),
-            ],
-          ),
-        ],
-      ),
-    );
-
-    final submenu = _items(
-      showCall(),
-    ).firstWhere((item) => item['type'] == 'submenu');
-    final children = (submenu['items'] as List).cast<Map<Object?, Object?>>();
-    final proxies = children.where((item) => item['type'] == 'checkbox');
-    expect(proxies, hasLength(trayProxyLimit));
-    expect(children.last['label'], 'More (1900)…');
   });
 
   test('a pick beyond the hundred takes the last place', () {
@@ -396,144 +312,73 @@ void main() {
 
     final l10n = currentAppLocalizations;
     final call = showCall();
-    expect(_item(call, l10n.show)['detail'], '⌃⇧V');
-    expect(_item(call, Mode.global.label)['detail'], '⌃⇧G');
-    expect(_item(call, l10n.tun)['detail'], '⌃⇧T');
+    expect(_item(call, l10n.show)['detail'], 'Ctrl+Shift+V');
+    expect(_item(call, Mode.global.label)['detail'], 'Ctrl+Shift+G');
+    expect(_item(call, l10n.tun)['detail'], 'Ctrl+Shift+T');
     expect(_item(call, l10n.exit), isNot(contains('detail')));
     expect(_item(call, Mode.rule.label), isNot(contains('detail')));
   });
 
-  test(
-    'group submenus show the delay of the selection and of each proxy',
-    () async {
-      container.dispose();
-      container = ProviderContainer(
-        overrides: [
-          selectedProxyNameProvider('Proxy').overrideWithValue('A'),
-          trayDelaysProvider.overrideWithValue({
-            'Proxy': {'A': 120, 'B': -1, 'C': -2},
-          }),
-        ],
-      );
-      const group = Group(
-        name: 'Proxy',
-        type: GroupType.Selector,
-        all: [
-          Proxy(name: 'A', type: 'Direct'),
-          Proxy(name: 'B', type: 'Direct'),
-          Proxy(name: 'C', type: 'Direct'),
-          Proxy(name: 'D', type: 'Direct'),
-        ],
-      );
-      await update(_trayState(groups: [group]));
-
-      final submenu = _item(showCall(), 'Proxy');
-      expect(submenu['detail'], '120');
-      final children = (submenu['items'] as List).cast<Map<Object?, Object?>>();
-      expect(children.map((item) => item['detail']), [
-        '120',
-        currentAppLocalizations.timeout,
-        currentAppLocalizations.delayFailed,
-        null,
-      ]);
-    },
-  );
-
-  test('a delay test entry follows the groups', () async {
+  test('gets a plain icon, no group submenus and no speed toggle', () async {
     await update(
       _trayState(
-        groups: [_proxyGroup],
-        hotKeys: {
-          HotAction.delayTest: _bind(
-            HotAction.delayTest,
-            PhysicalKeyboardKey.keyD,
+        isStart: true,
+        groups: [
+          const Group(
+            name: 'Proxy',
+            type: GroupType.Selector,
+            all: [Proxy(name: 'A', type: 'Direct')],
           ),
+        ],
+      ),
+    );
+
+    final arguments = showCall()!.arguments as Map;
+    expect((arguments['icon'] as Map)['isTemplate'], isFalse);
+    expect(
+      _items(showCall()).where((item) => item['type'] == 'submenu'),
+      isEmpty,
+    );
+    expect(
+      _labels(showCall()),
+      isNot(contains(currentAppLocalizations.speedStatistics)),
+    );
+    expect(
+      _labels(showCall()),
+      isNot(contains(currentAppLocalizations.monochromeIcon)),
+    );
+    expect(_labels(showCall()), isNot(contains(HotAction.delayTest.label)));
+  });
+
+  test('has one combined start/stop entry, even for Zapret alone', () async {
+    await update(_trayState());
+    final l10n = currentAppLocalizations;
+    expect(_labels(showCall()), contains(l10n.start));
+    expect(_labels(showCall()), isNot(contains('Zapret')));
+    expect(_item(showCall(), l10n.start)['type'], 'action');
+
+    container.dispose();
+    container = ProviderContainer(overrides: [
+      zapretControllerProvider.overrideWith(() => _TrayZapret(running: true)),
+    ]);
+    await update(_trayState());
+    expect(_labels(showCall()), contains(l10n.stop));
+    expect(_labels(showCall()), isNot(contains(l10n.start)));
+    expect(_labels(showCall()), isNot(contains('Zapret')));
+  });
+
+  test('joins modifiers with + in the hotkey hints', () async {
+    await update(
+      _trayState(
+        hotKeys: {
+          HotAction.view: _bind(HotAction.view, PhysicalKeyboardKey.keyV),
         },
       ),
     );
 
-    final items = _items(showCall());
-    final index = items.indexWhere((item) => item['type'] == 'submenu');
-    expect(items[index + 1]['label'], HotAction.delayTest.label);
-    expect(items[index + 1]['detail'], '⌃⇧D');
-  });
-
-  group('a platform that is not macOS', () {
-    late AppTray windows;
-
-    setUp(() {
-      windows = AppTray.forPlatform(isMacOS: false, isWindows: true);
-    });
-
-    test('gets a plain icon, no group submenus and no speed toggle', () async {
-      await update(
-        _trayState(
-          isStart: true,
-          groups: [
-            const Group(
-              name: 'Proxy',
-              type: GroupType.Selector,
-              all: [Proxy(name: 'A', type: 'Direct')],
-            ),
-          ],
-        ),
-        on: windows,
-      );
-
-      final arguments = showCall()!.arguments as Map;
-      expect((arguments['icon'] as Map)['isTemplate'], isFalse);
-      expect(
-        _items(showCall()).where((item) => item['type'] == 'submenu'),
-        isEmpty,
-      );
-      expect(
-        _labels(showCall()),
-        isNot(contains(currentAppLocalizations.speedStatistics)),
-      );
-      expect(
-        _labels(showCall()),
-        isNot(contains(currentAppLocalizations.monochromeIcon)),
-      );
-      expect(_labels(showCall()), isNot(contains(HotAction.delayTest.label)));
-    });
-
-    test('Windows has one combined start/stop entry, even for Zapret alone', () async {
-      await update(_trayState(), on: windows);
-      final l10n = currentAppLocalizations;
-      expect(_labels(showCall()), contains(l10n.start));
-      expect(_labels(showCall()), isNot(contains('Zapret')));
-      expect(_item(showCall(), l10n.start)['type'], 'action');
-
-      container.dispose();
-      container = ProviderContainer(overrides: [
-        zapretControllerProvider.overrideWith(() => _TrayZapret(running: true)),
-      ]);
-      await update(_trayState(), on: windows);
-      expect(_labels(showCall()), contains(l10n.stop));
-      expect(_labels(showCall()), isNot(contains(l10n.start)));
-      expect(_labels(showCall()), isNot(contains('Zapret')));
-    });
-
-    test('joins modifiers with + in the hotkey hints', () async {
-      await update(
-        _trayState(
-          hotKeys: {
-            HotAction.view: _bind(HotAction.view, PhysicalKeyboardKey.keyV),
-          },
-        ),
-        on: windows,
-      );
-
-      expect(
-        _item(showCall(), currentAppLocalizations.show)['detail'],
-        'Ctrl+Shift+V',
-      );
-    });
-
-    test('never pushes a tray title', () async {
-      await windows.updateTitle(showTrayTitle: true, traffic: const Traffic());
-
-      expect(calls.where((call) => call.method == 'setTitle'), isEmpty);
-    });
+    expect(
+      _item(showCall(), currentAppLocalizations.show)['detail'],
+      'Ctrl+Shift+V',
+    );
   });
 }

@@ -78,11 +78,7 @@ Future<MemorySnapshot> _readSnapshot(WidgetRef ref) async {
   final core = coreConnected
       ? await ref.read(coreHandlerProvider).getMemoryStats()
       : null;
-  return MemorySnapshot.resolve(
-    rss: rss,
-    core: core,
-    coreInProcess: system.isAndroid,
-  );
+  return MemorySnapshot.resolve(rss: rss, core: core, coreInProcess: false);
 }
 
 class MemoryInfo extends ConsumerStatefulWidget {

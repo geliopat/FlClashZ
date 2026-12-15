@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 const appName = 'FlClashZ';
 const userAgentAppName = 'FlClashZ';
-final appHelperService = helperServiceFor(pre: isPreDesktopApp);
+const appHelperService = appHelperServiceName;
 final appSystemName = isPreDesktopApp ? '$appName Pre' : appName;
 const coreManifestName = 'manifest.json';
 const browserUa =
@@ -20,8 +20,6 @@ final windowsPipeName = '\\\\.\\pipe\\FlClashCore_${_randomPipeId()}';
 const helperPort = 47891;
 final helperPortKey = helperPortKeyFor(appHelperService);
 const helperPortValue = 'Port';
-final helperSocketPath = helperSocketPathFor(pre: isPreDesktopApp);
-final helperUnitPath = helperUnitPathFor(pre: isPreDesktopApp);
 const helperProtocolVersionHeader = 'x-flclashz-helper-protocol';
 const helperProtocolVersion = '11';
 const maxTextScale = 1.4;
@@ -112,10 +110,9 @@ const ASN = 'ASN.mmdb';
 const GEOIP = 'GEOIP.dat';
 const GEOSITE = 'GEOSITE.dat';
 
-final double kHeaderHeight = getWindowHeaderHeight(
-  isDesktop: system.isDesktop,
-  isMacOS: system.isMacOS,
-);
+/// Windows 11 draws its caption buttons over a 32 tall title bar, and the
+/// app paints its own integrated header at that height.
+const double kHeaderHeight = 32;
 const profilesDirectoryName = 'profiles';
 const providersDirectoryName = 'providers';
 const proxiesProviderDirectoryName = 'proxies';

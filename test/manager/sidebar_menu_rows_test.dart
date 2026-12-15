@@ -24,11 +24,11 @@ void main() {
       _item(PageLabel.tools),
     ];
 
-    // Windows: the two the statistics footer carries are not repeated as menu
-    // rows, and every other page keeps its row in its original order.
-    final windows = sidebarMenuRows(items, windows: true);
+    // The two the statistics footer carries are not repeated as menu rows,
+    // and every other page keeps its row in its original order.
+    final menu = sidebarMenuRows(items);
     expect(
-      windows.map((index) => items[index].label),
+      menu.map((index) => items[index].label),
       [
         PageLabel.dashboard,
         PageLabel.proxies,
@@ -36,12 +36,6 @@ void main() {
         PageLabel.dns,
         PageLabel.tools,
       ],
-    );
-
-    // Elsewhere there is no footer, so the rows stay and remain the way in.
-    expect(
-      sidebarMenuRows(items, windows: false).map((index) => items[index].label),
-      items.map((item) => item.label),
     );
   });
 
@@ -59,7 +53,7 @@ void main() {
     }
 
     // And the menu still reaches every page the footer does not carry.
-    final menu = sidebarMenuRows(items, windows: true);
+    final menu = sidebarMenuRows(items);
     final reachable = {
       ...menu.map((index) => items[index].label),
       PageLabel.connections,

@@ -164,9 +164,7 @@ class SystemAction extends _$SystemAction {
 
   Future<void> handleClose([bool exit = true]) async {
     if (ref.read(appSettingProvider).minimizeOnExit || !exit) {
-      if (system.isDesktop) {
-        await _savePreferencesSafely();
-      }
+      await _savePreferencesSafely();
       await windowPort?.hide();
     } else {
       await handleExit();
@@ -202,7 +200,7 @@ class SystemAction extends _$SystemAction {
       patchClashConfigProvider.select((state) => state.mixedPort),
     );
     await Clipboard.setData(
-      ClipboardData(text: proxyEnvCommand(port, isWindows: system.isWindows)),
+      ClipboardData(text: proxyEnvCommand(port)),
     );
   }
 

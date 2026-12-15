@@ -157,10 +157,10 @@ const _footerOwnedPages = {PageLabel.connections, PageLabel.resources};
 /// The indices into [items] the left menu lists, in menu order. A destination
 /// the footer already carries is left out; every other page keeps its row.
 @visibleForTesting
-List<int> sidebarMenuRows(List<NavigationItem> items, {required bool windows}) {
+List<int> sidebarMenuRows(List<NavigationItem> items) {
   return [
     for (final (index, item) in items.indexed)
-      if (!windows || !_footerOwnedPages.contains(item.label)) index,
+      if (!_footerOwnedPages.contains(item.label)) index,
   ];
 }
 
@@ -187,10 +187,9 @@ class _Sidebar extends ConsumerWidget {
     final sidebarExpanded = ref.watch(
       appSettingProvider.select((state) => state.sidebarExpanded),
     );
-    final version = ref.watch(versionProvider);
     final connectionsIndex = items.indexWhere((item) => item.label == PageLabel.connections);
     final resourcesIndex = items.indexWhere((item) => item.label == PageLabel.resources);
-    final rows = sidebarMenuRows(items, windows: system.isWindows);
+    final rows = sidebarMenuRows(items);
     return NavigationSidebar(
       destinations: [
         for (final index in rows)
@@ -199,15 +198,15 @@ class _Sidebar extends ConsumerWidget {
             label: items[index].label.label,
           ),
       ],
-      footer: system.isWindows ? SidebarStatistics(
+      footer: SidebarStatistics(
         onTraffic: onTraffic,
         trafficSelected: trafficSelected,
         onConnections: connectionsIndex < 0 ? null : () => onSelected(connectionsIndex),
         onResources: resourcesIndex < 0 ? null : () => onSelected(resourcesIndex),
         connectionsSelected: connectionsIndex >= 0 && currentIndex == connectionsIndex,
         resourcesSelected: resourcesIndex >= 0 && currentIndex == resourcesIndex,
-      ) : null,
-      pinLastDestination: system.isWindows && items.isNotEmpty &&
+      ),
+      pinLastDestination: items.isNotEmpty &&
           items.last.label == PageLabel.tools,
       selectedIndex: rows.indexOf(currentIndex),
       expanded: canExpand && sidebarExpanded,
@@ -222,10 +221,6 @@ class _Sidebar extends ConsumerWidget {
                   );
             }
           : null,
-      windowControls: windowControlsOverSidebar(
-        isMacOS: system.isMacOS,
-        version: version,
-      ),
     );
   }
 }

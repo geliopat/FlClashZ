@@ -1,8 +1,6 @@
 import 'dart:async';
 
-import 'package:collection/collection.dart';
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/common/tray.dart';
 import 'package:fl_clash/common/window.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/action.dart';
@@ -63,23 +61,6 @@ class _TrayManagerState extends ConsumerState<TrayManager> {
         }
       });
     }
-    if (system.isMacOS) {
-      ref.listenManual(trayDelaysProvider, (prev, next) {
-        if (!const DeepCollectionEquality().equals(prev, next)) {
-          _requestUpdate();
-        }
-      });
-      ref.listenManual(trayTitleStateProvider, (prev, next) {
-        if (prev != next) {
-          _reportFailure(
-            appTray?.updateTitle(
-              showTrayTitle: next.showTrayTitle,
-              traffic: next.traffic,
-            ),
-          );
-        }
-      });
-    }
   }
 
   /// A delay test changes the menu per proxy, so updates in flight coalesce.
@@ -123,7 +104,7 @@ class _TrayManagerState extends ConsumerState<TrayManager> {
   void _handleTrayEvent(TrayEvent event) {
     switch (event) {
       case TrayIconActivated():
-        _reportFailure(window?.show());
+        _reportFailure(window.show());
       case TrayMenuRequested():
         _reportFailure(Tray.instance.openMenu());
       case TrayMenuItemSelected():

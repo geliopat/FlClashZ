@@ -116,17 +116,7 @@ MoreToolsSelectorState moreToolsSelectorState(Ref ref) {
 
 @riverpod
 double overlayTopOffset(Ref ref) {
-  final isMobileView = ref.watch(isMobileViewProvider);
-  final version = ref.watch(versionProvider);
-  final showsHeader = showsWindowHeader(
-    isDesktop: system.isDesktop,
-    isMacOS: system.isMacOS,
-    version: version,
-    isMobileView: isMobileView,
-  );
   // The integrated caption reserves nothing above the page at any width, so
-  // the offset no longer depends on the window size; isMobileViewProvider
-  // already rebuilds this provider when the view mode changes.
-  final integrated = useIntegratedWindowHeader(isWindows: system.isWindows);
-  return pageToolbarHeight + (showsHeader && !integrated ? kHeaderHeight : 0);
+  // the offset is the toolbar's own height everywhere.
+  return pageToolbarHeight;
 }

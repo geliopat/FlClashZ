@@ -825,18 +825,12 @@ class _CodeEditorState extends ConsumerState<_CodeEditor> {
       return;
     }
     final point = navigatorBox.globalToLocal(request.globalPosition);
-    final selectionRect = request.selectionRect;
     final route = CommonPopupRoute<void>(
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       placement: PopupPlacement.belowPoint,
       modal: false,
       anchorOf: () => point & Size.zero,
-      avoid: system.isDesktop || selectionRect == null
-          ? null
-          : Rect.fromPoints(
-              navigatorBox.globalToLocal(selectionRect.topLeft),
-              navigatorBox.globalToLocal(selectionRect.bottomRight),
-            ),
+      avoid: null,
       builder: (_) => CommonPopupMenu(items: items),
     );
     final controller = widget.controller;

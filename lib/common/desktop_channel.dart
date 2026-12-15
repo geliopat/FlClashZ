@@ -11,22 +11,11 @@ bool isPreExecutable(String executable) {
   return name == preExecutableName || name == 'FlClashZPre';
 }
 
-final bool isPreDesktopApp =
-    (Platform.isWindows || Platform.isLinux) &&
-    isPreExecutable(Platform.resolvedExecutable);
+final bool isPreDesktopApp = isPreExecutable(Platform.resolvedExecutable);
 
-String helperServiceFor({required bool pre, bool? isWindows}) {
-  // Windows has one machine-wide Helper. A pre-release replaces the stable
-  // service instead of registering a second listener on another port.
-  if (isWindows ?? Platform.isWindows) return 'FlClashZHelperService';
-  return pre ? 'FlClashXPreHelperService' : 'FlClashXHelperService';
-}
+/// Windows has one machine-wide Helper; a pre-release replaces the stable
+/// service instead of registering a second listener on another port.
+const appHelperServiceName = 'FlClashZHelperService';
 
 String helperPortKeyFor(String service) =>
     'SYSTEM\\CurrentControlSet\\Services\\$service\\Runtime';
-
-String helperSocketPathFor({required bool pre}) =>
-    '/run/${pre ? 'flclashx-pre' : 'flclashx'}/helper.sock';
-
-String helperUnitPathFor({required bool pre}) =>
-    '/etc/systemd/system/${pre ? 'flclashx-pre-helper' : 'flclashx-helper'}.service';

@@ -37,7 +37,8 @@ void main() {
   });
 
   setUp(() {
-    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    // The tray plugin gates its platform calls on the target platform.
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     calls = [];
     container = ProviderContainer();
     Tray.instance.resetForTesting();
@@ -49,14 +50,14 @@ void main() {
   });
 
   tearDown(() {
+    debugDefaultTargetPlatformOverride = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_channel, null);
     container.dispose();
-    debugDefaultTargetPlatformOverride = null;
   });
 
   test('shutdown stops any later update from resurrecting the tray', () async {
-    final tray = AppTray.forPlatform(isMacOS: false, isWindows: false);
+    final tray = AppTray();
     await tray.update(
       trayState: _trayState(),
       traffic: const Traffic(),
@@ -66,28 +67,6 @@ void main() {
 
     await tray.shutdown();
     expect(calls.where((call) => call.method == 'hide'), hasLength(1));
-
-    calls.clear();
-    await tray.update(
-      trayState: _trayState(isStart: true),
-      traffic: const Traffic(),
-      read: container.read,
-    );
-    await tray.updateTitle(showTrayTitle: true, traffic: const Traffic());
-
-    expect(calls, isEmpty);
-  });
-
-  test('macOS shutdown leaves the status item to the process', () async {
-    final tray = AppTray.forPlatform(isMacOS: true, isWindows: false);
-    await tray.update(
-      trayState: _trayState(),
-      traffic: const Traffic(),
-      read: container.read,
-    );
-
-    await tray.shutdown();
-    expect(calls.where((call) => call.method == 'hide'), isEmpty);
 
     calls.clear();
     await tray.update(

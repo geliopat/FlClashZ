@@ -131,11 +131,7 @@ class SetupAction extends _$SetupAction {
   }
 
   bool get _isTrafficShown =>
-      ref.read(appVisibleProvider) ||
-      (system.isWindows && !ref.read(safeModeProvider)) ||
-      (system.isMacOS &&
-          !ref.read(safeModeProvider) &&
-          ref.read(appSettingProvider).showTrayTitle);
+      ref.read(appVisibleProvider) || !ref.read(safeModeProvider);
 
   SetupParams get _setupParams {
     final selectedMap = ref.read(selectedMapProvider);
@@ -1125,10 +1121,9 @@ class SetupAction extends _$SetupAction {
     return system.authorizeCore();
   }
 
-  /// Android drives its TUN through the VPN service; the core is never
-  /// elevated there, so nothing is asked and the core's own tun stays off.
+  /// The core is always elevated here, so TUN asks for admin rights.
   @protected
-  bool get coreNeedsAuthorization => !system.isAndroid;
+  bool get coreNeedsAuthorization => true;
 
   @visibleForTesting
   Future<bool> requestAdmin(bool enableTun) async {
@@ -1308,16 +1303,9 @@ class SetupAction extends _$SetupAction {
     _appliedHostCandidates = const {};
     final pushRevision = ++_pushes;
     try {
-      if (system.isWindows) {
-        ref.read(proxiesActionProvider.notifier).cancelDelayTests();
-      }
+      ref.read(proxiesActionProvider.notifier).cancelDelayTests();
       globalState.lastConfigMd5 = null;
       globalState.lastConfigCounts = null;
-      if (system.isAndroid) {
-        await ref.read(vpnOptionsProvider.future);
-        await preferences.saveShareState(ref.read(sharedStateProvider));
-        await preferences.saveAppliedConfigMd5(null);
-      }
       // Recaptured so _start's catch can roll back after safeRun swallows it.
       (Object, StackTrace)? handoffFailure;
       var setupFailed = false;
@@ -1451,9 +1439,6 @@ class SetupAction extends _$SetupAction {
           globalState.lastConfigCounts =
               realProfile?.counts ?? configCountsOf(const {});
           _appliedInputs = inputs;
-          if (system.isAndroid) {
-            await preferences.saveAppliedConfigMd5(yamlMd5);
-          }
           if (profile?.id == ref.read(currentProfileIdProvider)) {
             await ref
                 .read(proxiesActionProvider.notifier)

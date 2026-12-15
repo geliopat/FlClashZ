@@ -288,23 +288,6 @@ class MessageLookup extends MessageLookupByLibrary {
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "about": MessageLookupByLibrary.simpleMessage("À propos"),
     "aboutCoreSha256": MessageLookupByLibrary.simpleMessage("SHA256 du noyau"),
-    "accessControl": MessageLookupByLibrary.simpleMessage("Contrôle d’accès"),
-    "accessControlAllowDesc": MessageLookupByLibrary.simpleMessage(
-      "Seules les apps sélectionnées passent par le VPN",
-    ),
-    "accessControlDesc": MessageLookupByLibrary.simpleMessage(
-      "Le contrôle d’accès choisit les apps qui utilisent le proxy.",
-    ),
-    "accessControlDisabledDesc": MessageLookupByLibrary.simpleMessage(
-      "Le contrôle d’accès des apps est désactivé",
-    ),
-    "accessControlNotAllowDesc": MessageLookupByLibrary.simpleMessage(
-      "Les apps sélectionnées sont exclues du VPN",
-    ),
-    "accessControlSelectedCount": m0,
-    "accessControlSettings": MessageLookupByLibrary.simpleMessage(
-      "Réglages du contrôle d’accès",
-    ),
     "account": MessageLookupByLibrary.simpleMessage("Compte"),
     "action": MessageLookupByLibrary.simpleMessage("Action"),
     "actionDelayTest": MessageLookupByLibrary.simpleMessage(
@@ -375,18 +358,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "allReferencedProxyProviders": MessageLookupByLibrary.simpleMessage(
       "Tous les fournisseurs de proxys référencés",
     ),
-    "allowBypass": MessageLookupByLibrary.simpleMessage(
-      "Autoriser les apps à contourner le VPN",
-    ),
     "allowLan": MessageLookupByLibrary.simpleMessage("Autoriser le LAN"),
     "allowedIps": MessageLookupByLibrary.simpleMessage("IP autorisées"),
     "alreadyInLocalProxies": m2,
     "announcement": MessageLookupByLibrary.simpleMessage("Annonce"),
     "answers": MessageLookupByLibrary.simpleMessage("Réponses"),
     "app": MessageLookupByLibrary.simpleMessage("App"),
-    "appAccessControl": MessageLookupByLibrary.simpleMessage(
-      "Contrôle d’accès des apps",
-    ),
     "appProxiesEmpty": MessageLookupByLibrary.simpleMessage(
       "Aucun proxy local",
     ),
@@ -399,10 +376,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "authenticationDesc": MessageLookupByLibrary.simpleMessage(
       "L’authentification demande un nom d’utilisateur et un mot de passe sur le port du proxy local.",
     ),
-    "authenticationSystemProxyDesc": MessageLookupByLibrary.simpleMessage(
-      "Le proxy système n’est pas appliqué tant que l’authentification est activée.",
-    ),
-    "authorize": MessageLookupByLibrary.simpleMessage("Autoriser"),
     "authorized": MessageLookupByLibrary.simpleMessage("Autorisé"),
     "auto": MessageLookupByLibrary.simpleMessage("Auto"),
     "autoCheckUpdate": MessageLookupByLibrary.simpleMessage(
@@ -428,9 +401,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "autoRunDesc": MessageLookupByLibrary.simpleMessage(
       "Le démarrage automatique active le proxy à l’ouverture de l’app.",
     ),
-    "autoSetSystemDns": MessageLookupByLibrary.simpleMessage(
-      "Définir automatiquement le DNS du système",
-    ),
     "autoUpdate": MessageLookupByLibrary.simpleMessage(
       "Mise à jour automatique",
     ),
@@ -452,12 +422,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "batchUrlInputTip": MessageLookupByLibrary.simpleMessage(
       "Une URL par ligne",
     ),
-    "batteryOptimizationDesc": MessageLookupByLibrary.simpleMessage(
-      "Ignorer l’optimisation de la batterie maintient l’app active en arrière-plan.",
-    ),
     "beta": MessageLookupByLibrary.simpleMessage("Bêta"),
-    "bind": MessageLookupByLibrary.simpleMessage("Lier"),
-    "blacklistMode": MessageLookupByLibrary.simpleMessage("Mode liste noire"),
     "blockConnection": MessageLookupByLibrary.simpleMessage(
       "Bloquer la connexion",
     ),
@@ -482,19 +447,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Le cache est corrompu. Le vider ?",
     ),
     "cacheMaxSize": MessageLookupByLibrary.simpleMessage("Taille du cache"),
-    "cameraPermissionDesc": MessageLookupByLibrary.simpleMessage(
-      "Autorisez l’accès à l’appareil photo dans les réglages du système pour scanner des codes QR, ou choisissez une image de code QR dans l’album.",
-    ),
-    "cameraPermissionRequired": MessageLookupByLibrary.simpleMessage(
-      "Autorisation de l’appareil photo requise",
-    ),
-    "cameraUnavailable": MessageLookupByLibrary.simpleMessage(
-      "Appareil photo indisponible",
-    ),
     "cancel": MessageLookupByLibrary.simpleMessage("Annuler"),
-    "cancelSelectAll": MessageLookupByLibrary.simpleMessage(
-      "Tout désélectionner",
-    ),
     "cannotSave": MessageLookupByLibrary.simpleMessage(
       "Enregistrement impossible",
     ),
@@ -534,12 +487,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "clearSearch": MessageLookupByLibrary.simpleMessage("Effacer la recherche"),
     "clientFingerprint": MessageLookupByLibrary.simpleMessage(
       "Empreinte client",
-    ),
-    "clipboardExport": MessageLookupByLibrary.simpleMessage(
-      "Exporter vers le presse-papiers",
-    ),
-    "clipboardImport": MessageLookupByLibrary.simpleMessage(
-      "Importer depuis le presse-papiers",
     ),
     "clipboardWriteFailed": MessageLookupByLibrary.simpleMessage(
       "Impossible de copier dans le presse-papiers. La sélection est peut-être trop volumineuse",
@@ -583,7 +530,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Connexions en direct, requêtes récentes et requêtes DNS",
     ),
     "connections": MessageLookupByLibrary.simpleMessage("Connexions"),
-    "connectivity": MessageLookupByLibrary.simpleMessage("Connectivité : "),
     "content": MessageLookupByLibrary.simpleMessage("Contenu"),
     "contentNotEmpty": MessageLookupByLibrary.simpleMessage(
       "Le contenu ne peut pas être vide",
@@ -609,10 +555,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Cœur redémarré par une commande",
     ),
     "coreStatus": MessageLookupByLibrary.simpleMessage("État du cœur"),
-    "crashDetected": MessageLookupByLibrary.simpleMessage("Plantage détecté"),
-    "crashDetectedTip": m6,
     "crashTest": MessageLookupByLibrary.simpleMessage("Test de plantage"),
-    "create": MessageLookupByLibrary.simpleMessage("Créer"),
     "creationTime": MessageLookupByLibrary.simpleMessage("Date de création"),
     "currentOutboundDesc": MessageLookupByLibrary.simpleMessage(
       "Contient le bouton de démarrage et ne peut pas être retiré",
@@ -878,9 +821,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "error": MessageLookupByLibrary.simpleMessage("Erreur"),
     "errorDetails": MessageLookupByLibrary.simpleMessage("Détails de l’erreur"),
     "es": MessageLookupByLibrary.simpleMessage("Espagnol"),
-    "exclude": MessageLookupByLibrary.simpleMessage(
-      "Masquer des tâches récentes",
-    ),
     "excludeDstPort": MessageLookupByLibrary.simpleMessage(
       "Ports de destination exclus",
     ),
@@ -1019,9 +959,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkAppliedHosts": MessageLookupByLibrary.simpleMessage("Hosts appliqués"),
     "forkApplyStrategy": MessageLookupByLibrary.simpleMessage(
       "Appliquer la stratégie ?",
-    ),
-    "forkArchiveSaved": MessageLookupByLibrary.simpleMessage(
-      "Archive enregistrée",
     ),
     "forkAuthor": MessageLookupByLibrary.simpleMessage("Auteur du fork"),
     "forkAutoCdn": MessageLookupByLibrary.simpleMessage(
@@ -1258,9 +1195,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkDirectUnconfirmed": MessageLookupByLibrary.simpleMessage(
       "Route DIRECT non confirmée",
     ),
-    "forkDirectYandex": MessageLookupByLibrary.simpleMessage(
-      "DIRECT utilise toujours Yandex Internetometer",
-    ),
     "forkDisabled": MessageLookupByLibrary.simpleMessage("Désactivé"),
     "forkDoctor": MessageLookupByLibrary.simpleMessage("Docteur réseau"),
     "forkDoctorArpPurge": MessageLookupByLibrary.simpleMessage("Cache ARP"),
@@ -1322,7 +1256,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkEtagSupportDesc": MessageLookupByLibrary.simpleMessage(
       "Vérifier si les ressources distantes ont changé",
     ),
-    "forkEvents": MessageLookupByLibrary.simpleMessage("Événements"),
     "forkExcludeAuto": MessageLookupByLibrary.simpleMessage(
       "Ne pas ajouter automatiquement",
     ),
@@ -1334,15 +1267,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkExclusions": MessageLookupByLibrary.simpleMessage("Exclusions"),
     "forkExportCsv": MessageLookupByLibrary.simpleMessage("Exporter CSV"),
-    "forkExportLogsFailed": MessageLookupByLibrary.simpleMessage(
-      "Impossible d’exporter les journaux",
-    ),
-    "forkExportServiceJournal": MessageLookupByLibrary.simpleMessage(
-      "Exporter le journal du service",
-    ),
-    "forkExportTodayLogs": MessageLookupByLibrary.simpleMessage(
-      "Exporter les journaux du jour (ZIP)",
-    ),
     "forkFallbackDownloaded": MessageLookupByLibrary.simpleMessage(
       "Téléchargé depuis la source de secours",
     ),
@@ -1356,7 +1280,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkFilesUpdated": MessageLookupByLibrary.simpleMessage(
       "Fichiers mis à jour",
     ),
-    "forkFilter": MessageLookupByLibrary.simpleMessage("Filtre"),
     "forkFull": MessageLookupByLibrary.simpleMessage("Complet"),
     "forkFullDesc": MessageLookupByLibrary.simpleMessage(
       "Toutes les stratégies, deux tests complets chacune",
@@ -1390,16 +1313,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Helper vérifié, mais Zapret n’a pas démarré",
     ),
     "forkHelperError": MessageLookupByLibrary.simpleMessage("Erreur de Helper"),
-    "forkHelperJournal": MessageLookupByLibrary.simpleMessage(
-      "Journal de Helper",
-    ),
     "forkHelperRecoveries": MessageLookupByLibrary.simpleMessage(
       "Recupérations Helper / Zapret",
     ),
     "forkHelperReinstalled": MessageLookupByLibrary.simpleMessage(
       "Service Helper réinstallé. Catalogue Zapret2 chargé.",
     ),
-    "forkHelperService": MessageLookupByLibrary.simpleMessage("Service Helper"),
     "forkHelperUnavailableReinstall": MessageLookupByLibrary.simpleMessage(
       "Helper indisponible. Redémarrez le client et vérifiez l’installation du service.",
     ),
@@ -1483,7 +1402,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkLiveTopFive": MessageLookupByLibrary.simpleMessage(
       "Les cinq meilleures stratégies sont mises en évidence et classées. Les stratégies confirmées peuvent être appliquées.",
     ),
-    "forkLocalLogs": MessageLookupByLibrary.simpleMessage("Journaux locaux"),
     "forkLogFooter": MessageLookupByLibrary.simpleMessage(
       "500 derniers événements. L’archive locale est collectée pendant le fonctionnement de l’application.",
     ),
@@ -1554,9 +1472,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkNoReply": MessageLookupByLibrary.simpleMessage("Aucune réponse"),
     "forkNoResponse": MessageLookupByLibrary.simpleMessage(
       "Le serveur n’a pas répondu",
-    ),
-    "forkNoTodayLogs": MessageLookupByLibrary.simpleMessage(
-      "Aucun journal enregistré aujourd’hui",
     ),
     "forkNoUpdate": MessageLookupByLibrary.simpleMessage(
       "Pas encore mis à jour",
@@ -1649,9 +1564,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkReinstallHelper": MessageLookupByLibrary.simpleMessage(
       "Réinstaller Helper",
-    ),
-    "forkReinstallHelperDesc": MessageLookupByLibrary.simpleMessage(
-      "Mettre à jour le service commun de Mihomo et Zapret depuis le dossier FlClashZ actuel",
     ),
     "forkReinstallHelperHint": MessageLookupByLibrary.simpleMessage(
       "Le service sera remplacé par la version du dossier FlClashZ actuel. Helper arrêtera Mihomo Core et Zapret pendant la réinstallation ; le VPN et le contournement seront temporairement interrompus. Relancez-les après la mise à jour. Ne déplacez ni ne supprimez le dossier FlClashZ après la réinstallation du service.",
@@ -1767,7 +1679,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkSlowCdn": MessageLookupByLibrary.simpleMessage(
       "Bloquer les CDN lents mesurés",
     ),
-    "forkSmartHosts": MessageLookupByLibrary.simpleMessage("Hosts intelligent"),
     "forkSmartHostsHint": MessageLookupByLibrary.simpleMessage(
       "Utilise les Hosts de Mihomo. Le fichier hosts Windows et les paramètres DNS restent inchangés. Les entrées du profil et manuelles sont prioritaires.",
     ),
@@ -1782,9 +1693,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "La source dépasse 10 Mio",
     ),
     "forkSources": MessageLookupByLibrary.simpleMessage("Sources"),
-    "forkSpeedDownloadUrl": MessageLookupByLibrary.simpleMessage(
-      "URL de téléchargement (GET)",
-    ),
     "forkSpeedFailed": MessageLookupByLibrary.simpleMessage("Échec du test"),
     "forkSpeedGbps": MessageLookupByLibrary.simpleMessage("Go/s"),
     "forkSpeedKbps": MessageLookupByLibrary.simpleMessage("Ko/s"),
@@ -1793,14 +1701,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkSpeedTestAll": MessageLookupByLibrary.simpleMessage(
       "Tester la vitesse de tous les nœuds",
     ),
-    "forkSpeedTestUrl": MessageLookupByLibrary.simpleMessage(
-      "Service de test de débit",
-    ),
     "forkSpeedThreshold": MessageLookupByLibrary.simpleMessage(
       "Seuil de débit",
-    ),
-    "forkSpeedUploadUrl": MessageLookupByLibrary.simpleMessage(
-      "URL d’envoi (POST)",
     ),
     "forkStartAutoTune": MessageLookupByLibrary.simpleMessage(
       "Lancer le réglage automatique",
@@ -1955,9 +1857,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage(
       "Voir les entrées automatiques",
     ),
-    "forkWatchdogHint": MessageLookupByLibrary.simpleMessage(
-      "Helper rétablit le processus, jusqu’à trois tentatives",
-    ),
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "Filtres WinDivert",
     ),
@@ -2066,9 +1965,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "iconStyleHidden": MessageLookupByLibrary.simpleMessage("Masquées"),
     "iconStylePlain": MessageLookupByLibrary.simpleMessage("Simples"),
     "iconUrl": MessageLookupByLibrary.simpleMessage("URL de l’icône"),
-    "ignoreBatteryOptimization": MessageLookupByLibrary.simpleMessage(
-      "Ignorer l’optimisation de la batterie",
-    ),
     "import": MessageLookupByLibrary.simpleMessage("Importer"),
     "importConfigInvalid": MessageLookupByLibrary.simpleMessage(
       "Ce fichier n’est pas une configuration importable",
@@ -2094,34 +1990,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "Seul le trafic des processus des ID utilisateur inclus passe par TUN.",
     ),
     "infiniteTime": MessageLookupByLibrary.simpleMessage("N’expire jamais"),
-    "init": MessageLookupByLibrary.simpleMessage("Initialisation"),
     "initFailed": MessageLookupByLibrary.simpleMessage("Échec du démarrage"),
     "initFailedTip": MessageLookupByLibrary.simpleMessage(
       "FlClashX a rencontré une erreur au démarrage et ne peut pas continuer. Copiez les détails pour signaler le problème. Si cela se reproduit, effacer les données permet généralement de relancer l’app.",
     ),
     "initiator": MessageLookupByLibrary.simpleMessage("Initiateur"),
-    "initiatorShort": MessageLookupByLibrary.simpleMessage("De"),
     "inputProxyGroupName": MessageLookupByLibrary.simpleMessage(
       "Saisissez le nom du groupe de proxys",
     ),
     "inputRuleContent": MessageLookupByLibrary.simpleMessage(
       "Saisissez le contenu de la règle",
     ),
-    "installedAppsPermissionDeniedMessage":
-        MessageLookupByLibrary.simpleMessage(
-          "L’autorisation de la liste des apps a été refusée ; les apps installées ne peuvent donc pas être listées. Veuillez l’accorder manuellement dans les réglages du système.",
-        ),
-    "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
-      "Ce système masque la liste des apps installées tant que l’autorisation n’est pas accordée. Accordez-la pour configurer le proxy par app.",
-    ),
-    "installedAppsPermissionRequired": MessageLookupByLibrary.simpleMessage(
-      "Autorisation de la liste des apps requise",
-    ),
     "installedFonts": MessageLookupByLibrary.simpleMessage(
       "Polices installées",
-    ),
-    "intelligentSelected": MessageLookupByLibrary.simpleMessage(
-      "Sélection intelligente",
     ),
     "interfaceName": MessageLookupByLibrary.simpleMessage("Nom de l’interface"),
     "interfaceNameDesc": MessageLookupByLibrary.simpleMessage(
@@ -2162,9 +2043,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidPolicy": m41,
     "invalidPortRangeContent": MessageLookupByLibrary.simpleMessage(
       "Saisissez un port ou une plage, par exemple 443 ou 8000-9000",
-    ),
-    "invalidProfileQrcode": MessageLookupByLibrary.simpleMessage(
-      "Ce code QR ne contient pas de lien de profil",
     ),
     "invalidProxy": m42,
     "invalidProxyProvider": m43,
@@ -2208,9 +2086,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipv6Desc": MessageLookupByLibrary.simpleMessage(
       "Le trafic IPv6 n’est reçu que si IPv6 est activé.",
     ),
-    "ipv6InboundDesc": MessageLookupByLibrary.simpleMessage(
-      "Avec IPv6 activé, le VPN autorise le trafic IPv6 entrant.",
-    ),
     "ipv6Timeout": MessageLookupByLibrary.simpleMessage(
       "Délai d’expiration IPv6 (ms)",
     ),
@@ -2229,12 +2104,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "language": MessageLookupByLibrary.simpleMessage("Langue"),
     "large": MessageLookupByLibrary.simpleMessage("Grande"),
     "lastUpdated": MessageLookupByLibrary.simpleMessage("Dernière mise à jour"),
-    "launchInterrupted": MessageLookupByLibrary.simpleMessage(
-      "Démarrage inachevé",
-    ),
-    "launchInterruptedTip": MessageLookupByLibrary.simpleMessage(
-      "L’app s’est arrêtée de façon inattendue lors de son dernier démarrage. La configuration automatique a été ignorée pour ce lancement ; vous pouvez la démarrer manuellement pour réessayer.",
-    ),
     "light": MessageLookupByLibrary.simpleMessage("Clair"),
     "lineIssueTip": m47,
     "lineWrap": MessageLookupByLibrary.simpleMessage("Retour à la ligne"),
@@ -2266,16 +2135,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "Le système exige l’autorisation de localisation pour lire le nom du Wi-Fi. Sur Android, choisissez « Toujours autoriser », sinon le nom du Wi-Fi ne peut pas être lu lorsque l’app est en arrière-plan.",
     ),
-    "locationPermissionGuide": m48,
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "Autorisation de localisation requise",
     ),
     "logLevel": MessageLookupByLibrary.simpleMessage("Niveau du journal du noyau"),
     "logcatDesc": MessageLookupByLibrary.simpleMessage("Si vous désactivez le journal du noyau, l’entrée du journal est masquée."),
     "logs": MessageLookupByLibrary.simpleMessage("Journaux"),
-    "logsAndDiagnostics": MessageLookupByLibrary.simpleMessage(
-      "Journaux et diagnostic",
-    ),
     "logsTest": MessageLookupByLibrary.simpleMessage("Test des journaux"),
     "loopback": MessageLookupByLibrary.simpleMessage(
       "Exemption de bouclage UWP",
@@ -2328,12 +2193,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "memoryReleased": MessageLookupByLibrary.simpleMessage("Mémoire libérée"),
     "memoryReleasedSize": m50,
-    "menuBarMode": MessageLookupByLibrary.simpleMessage(
-      "Épingler à la barre de menus",
-    ),
-    "menuBarModeDesc": MessageLookupByLibrary.simpleMessage(
-      "L\'app vit dans la barre de menus : la fenêtre s\'ouvre en popover depuis son icône, sans icône dans le Dock. Le bouton zoom l\'épingle aussi.",
-    ),
     "messageTest": MessageLookupByLibrary.simpleMessage("Test de message"),
     "messageTestTip": MessageLookupByLibrary.simpleMessage(
       "Ceci est un message.",
@@ -2347,7 +2206,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "minutesAgoShort": m52,
     "minutesShort": MessageLookupByLibrary.simpleMessage("min"),
     "mixedPort": MessageLookupByLibrary.simpleMessage("Port mixte"),
-    "mode": MessageLookupByLibrary.simpleMessage("Mode"),
     "monochromeIcon": MessageLookupByLibrary.simpleMessage("Icône monochrome"),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("Monochrome"),
     "monthsAgo": m53,
@@ -2392,12 +2250,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "nextMatch": MessageLookupByLibrary.simpleMessage("Résultat suivant"),
     "no": MessageLookupByLibrary.simpleMessage("Non"),
     "noData": MessageLookupByLibrary.simpleMessage("Aucune donnée"),
-    "noInfo": MessageLookupByLibrary.simpleMessage("Aucune information"),
-    "noLogsToday": MessageLookupByLibrary.simpleMessage(
-      "Aucun journal pour aujourd\'hui",
-    ),
     "noNetwork": MessageLookupByLibrary.simpleMessage("Aucun réseau"),
-    "noNetworkApp": MessageLookupByLibrary.simpleMessage("Apps sans réseau"),
     "noResolveHostname": MessageLookupByLibrary.simpleMessage(
       "Ne pas résoudre le nom d’hôte",
     ),
@@ -2435,15 +2288,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "onDemandDesc": MessageLookupByLibrary.simpleMessage(
       "À la demande met le proxy en pause sur les Wi-Fi exclus.",
     ),
-    "oneline": MessageLookupByLibrary.simpleMessage("Une ligne"),
     "onlyStatisticsProxy": MessageLookupByLibrary.simpleMessage(
       "Ne compter que le trafic proxy",
     ),
     "openLogsFolder": MessageLookupByLibrary.simpleMessage(
       "Ouvrir le dossier des journaux",
-    ),
-    "openVpnSettings": MessageLookupByLibrary.simpleMessage(
-      "Ouvrir les paramètres VPN",
     ),
     "optional": MessageLookupByLibrary.simpleMessage("Facultatif"),
     "options": MessageLookupByLibrary.simpleMessage("Options"),
@@ -2476,9 +2325,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "password": MessageLookupByLibrary.simpleMessage("Mot de passe"),
     "paste": MessageLookupByLibrary.simpleMessage("Coller"),
     "peers": MessageLookupByLibrary.simpleMessage("Pairs"),
-    "pickFromAlbum": MessageLookupByLibrary.simpleMessage(
-      "Choisir dans l’album",
-    ),
     "pinWindow": MessageLookupByLibrary.simpleMessage("Épingler la fenêtre"),
     "pleaseEnterScriptName": MessageLookupByLibrary.simpleMessage(
       "Veuillez saisir un nom de script",
@@ -2507,10 +2353,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "portTip": m63,
     "portValue": m64,
     "ports": MessageLookupByLibrary.simpleMessage("Ports"),
-    "preChannelTip": MessageLookupByLibrary.simpleMessage(
-      "Cette préversion est une application à part. Ajoutez de nouveau vos abonnements par lien ou importez des fichiers de profil individuels.",
-    ),
-    "preChannelTipTitle": MessageLookupByLibrary.simpleMessage("FlClashX Pre"),
     "preSharedKey": MessageLookupByLibrary.simpleMessage("Clé prépartagée"),
     "preferred": MessageLookupByLibrary.simpleMessage("Préféré"),
     "prerequisites": MessageLookupByLibrary.simpleMessage("Prérequis"),
@@ -2633,18 +2475,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyType": MessageLookupByLibrary.simpleMessage("Type de proxy"),
     "pruneCache": MessageLookupByLibrary.simpleMessage("Nettoyer le cache"),
     "publicKey": MessageLookupByLibrary.simpleMessage("Clé publique"),
-    "pullToTestDelay": MessageLookupByLibrary.simpleMessage(
-      "Tirez pour tester la latence",
-    ),
-    "pullToUpdateSubscription": MessageLookupByLibrary.simpleMessage(
-      "Tirez pour mettre à jour l’abonnement",
-    ),
     "pureBlack": MessageLookupByLibrary.simpleMessage("Noir pur"),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("Mode noir pur"),
     "qrcode": MessageLookupByLibrary.simpleMessage("Code QR"),
-    "qrcodeDesc": MessageLookupByLibrary.simpleMessage(
-      "Scannez un code QR pour obtenir un profil",
-    ),
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "Ce lien est trop long pour un code QR. Utilisez Copier le lien.",
     ),
@@ -2659,12 +2492,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "releaseMemory": MessageLookupByLibrary.simpleMessage("Libérer la mémoire"),
     "releaseMemoryFailed": MessageLookupByLibrary.simpleMessage(
       "Échec de la libération de la mémoire",
-    ),
-    "releaseToTestDelay": MessageLookupByLibrary.simpleMessage(
-      "Relâchez pour tester la latence",
-    ),
-    "releaseToUpdateSubscription": MessageLookupByLibrary.simpleMessage(
-      "Relâchez pour mettre à jour l’abonnement",
     ),
     "remote": MessageLookupByLibrary.simpleMessage("Distant"),
     "remoteDestination": MessageLookupByLibrary.simpleMessage(
@@ -2916,33 +2743,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "selectSplitStrategy": MessageLookupByLibrary.simpleMessage(
       "Veuillez sélectionner une stratégie de répartition",
     ),
-    "send": MessageLookupByLibrary.simpleMessage("Envoyer"),
     "sendDeviceHeaders": MessageLookupByLibrary.simpleMessage(
       "Envoyer le HWID",
-    ),
-    "sendFromPhone": MessageLookupByLibrary.simpleMessage(
-      "Envoyer depuis le téléphone",
-    ),
-    "sendFromPhoneConfirmTitle": MessageLookupByLibrary.simpleMessage(
-      "Importer le lien envoyé depuis le téléphone ?",
-    ),
-    "sendFromPhoneNoNetwork": MessageLookupByLibrary.simpleMessage(
-      "Cet appareil n\'est connecté à aucun réseau local",
-    ),
-    "sendFromPhonePageHint": MessageLookupByLibrary.simpleMessage(
-      "Lien d\'abonnement ou lien de partage de proxy",
-    ),
-    "sendFromPhonePageSent": MessageLookupByLibrary.simpleMessage(
-      "Envoyé. Confirmez l\'importation sur l\'autre appareil.",
-    ),
-    "sendFromPhonePageTitle": MessageLookupByLibrary.simpleMessage(
-      "Envoyer un lien à FlClashX",
-    ),
-    "sendFromPhonePermissionDenied": MessageLookupByLibrary.simpleMessage(
-      "Pour recevoir un lien depuis le téléphone, FlClashX a besoin de l\'autorisation Appareils à proximité, qui lui donne accès au réseau local. Activez-la dans les paramètres de l\'application.",
-    ),
-    "sendFromPhoneTip": MessageLookupByLibrary.simpleMessage(
-      "Scannez le code avec l\'appareil photo du téléphone, puis collez le lien dans la page qui s\'ouvre. Les deux appareils doivent être sur le même réseau. Si la page ne s\'ouvre pas sous Android 17 ou plus récent, accordez au navigateur du téléphone l\'autorisation Appareils à proximité.",
     ),
     "server": MessageLookupByLibrary.simpleMessage("Serveur"),
     "serviceAbnormalCount": m89,
@@ -2984,16 +2786,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "shareLinksInvalid": MessageLookupByLibrary.simpleMessage(
       "Aucun proxy n’a pu être lu dans les liens",
     ),
-    "shareLogs": MessageLookupByLibrary.simpleMessage("Partager les journaux"),
     "shareQrcodeTip": MessageLookupByLibrary.simpleMessage(
       "Scannez avec FlClashX sur un autre appareil pour importer ce profil.",
     ),
     "show": MessageLookupByLibrary.simpleMessage("Afficher"),
     "showLess": MessageLookupByLibrary.simpleMessage("Réduire"),
     "showMore": MessageLookupByLibrary.simpleMessage("Développer"),
-    "showNotificationStopAction": MessageLookupByLibrary.simpleMessage(
-      "Bouton Arrêter dans la notification",
-    ),
     "showPassword": MessageLookupByLibrary.simpleMessage(
       "Afficher le mot de passe",
     ),
@@ -3095,27 +2893,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage(
       "Infos d’abonnement",
     ),
-    "subscriptionUpdated": MessageLookupByLibrary.simpleMessage(
-      "Abonnement mis à jour",
-    ),
-    "sudoPasswordTitle": MessageLookupByLibrary.simpleMessage(
-      "Saisissez votre mot de passe pour sudo",
-    ),
     "support": MessageLookupByLibrary.simpleMessage("Assistance"),
     "suspended": MessageLookupByLibrary.simpleMessage("Suspendu…"),
     "switchProfile": MessageLookupByLibrary.simpleMessage("Changer de profil"),
     "sync": MessageLookupByLibrary.simpleMessage("Synchroniser"),
     "system": MessageLookupByLibrary.simpleMessage("Système"),
-    "systemApp": MessageLookupByLibrary.simpleMessage("Apps système"),
     "systemProxy": MessageLookupByLibrary.simpleMessage("Proxy système"),
     "tab": MessageLookupByLibrary.simpleMessage("Onglet"),
     "tabAnimation": MessageLookupByLibrary.simpleMessage(
       "Animation des onglets",
     ),
     "takeOver": MessageLookupByLibrary.simpleMessage("Modifier"),
-    "tapIconToRetry": MessageLookupByLibrary.simpleMessage(
-      "Appuyez sur l’icône pour réessayer",
-    ),
     "tapToAuthorize": MessageLookupByLibrary.simpleMessage(
       "Appuyez pour autoriser",
     ),
@@ -3128,9 +2916,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Tester à l’utilisation",
     ),
     "textScale": MessageLookupByLibrary.simpleMessage("Taille du texte"),
-    "textScalePreview": MessageLookupByLibrary.simpleMessage(
-      "Le texte de l’app ressemblera à ceci",
-    ),
     "theme": MessageLookupByLibrary.simpleMessage("Thème"),
     "themeColor": MessageLookupByLibrary.simpleMessage("Couleur du thème"),
     "themeMode": MessageLookupByLibrary.simpleMessage("Apparence"),
@@ -3138,17 +2923,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "timeout": MessageLookupByLibrary.simpleMessage("Expiré"),
     "tintedStyle": MessageLookupByLibrary.simpleMessage("Teinté"),
     "tip": MessageLookupByLibrary.simpleMessage("Astuce"),
-    "toggle": MessageLookupByLibrary.simpleMessage("Basculer"),
     "tolerance": MessageLookupByLibrary.simpleMessage("Tolérance"),
     "tools": MessageLookupByLibrary.simpleMessage("Paramètres"),
-    "torch": MessageLookupByLibrary.simpleMessage("Lampe torche"),
     "total": MessageLookupByLibrary.simpleMessage("Total"),
     "totalDownload": MessageLookupByLibrary.simpleMessage("Reçu"),
     "totalTraffic": MessageLookupByLibrary.simpleMessage("Trafic total"),
     "totalUpload": MessageLookupByLibrary.simpleMessage("Envoyé"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("Port TProxy"),
     "traffic": MessageLookupByLibrary.simpleMessage("Trafic"),
-    "trafficPeak": m94,
     "trafficTotal": m95,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("Trafic utilisé"),
     "transport": MessageLookupByLibrary.simpleMessage("Transport"),
@@ -3167,17 +2949,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "TUN n’a pas pu démarrer et a donc été désactivé.",
     ),
     "tunnelRtt": MessageLookupByLibrary.simpleMessage("RTT du tunnel"),
-    "tunnelRttDesc": MessageLookupByLibrary.simpleMessage(
-      "Mesure la latence jusqu'au serveur de débit via le tunnel au lieu du test par nœud.",
-    ),
-    "turnOff": MessageLookupByLibrary.simpleMessage("Désactiver"),
-    "turnOn": MessageLookupByLibrary.simpleMessage("Activer"),
     "udpRelayMode": MessageLookupByLibrary.simpleMessage("Mode de relais UDP"),
     "udpTimeout": MessageLookupByLibrary.simpleMessage("Délai UDP"),
     "udpTimeoutDesc": MessageLookupByLibrary.simpleMessage(
       "Le délai UDP est en secondes et ne fonctionne qu’avec les piles gvisor, system et mixed.",
     ),
-    "ultra": MessageLookupByLibrary.simpleMessage("Ultra"),
     "undo": MessageLookupByLibrary.simpleMessage("Annuler"),
     "unfoldAllGroups": MessageLookupByLibrary.simpleMessage(
       "Déplier tous les groupes",
@@ -3261,9 +3037,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateViewOnGitHub": MessageLookupByLibrary.simpleMessage(
       "Voir sur GitHub",
     ),
-    "updatingSubscription": MessageLookupByLibrary.simpleMessage(
-      "Mise à jour de l’abonnement…",
-    ),
     "upload": MessageLookupByLibrary.simpleMessage("Envoi"),
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage(
       "Bande passante d’envoi",
@@ -3277,31 +3050,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "usedTraffic": MessageLookupByLibrary.simpleMessage("Trafic utilisé"),
     "username": MessageLookupByLibrary.simpleMessage("Nom d’utilisateur"),
     "value": MessageLookupByLibrary.simpleMessage("Valeur"),
-    "vibration": MessageLookupByLibrary.simpleMessage("Vibrations"),
-    "vibrationDesc": MessageLookupByLibrary.simpleMessage(
-      "Retour tactile, vibration de l\'appui long et au lancement.",
-    ),
     "view": MessageLookupByLibrary.simpleMessage("Afficher"),
     "virtualIpv4": MessageLookupByLibrary.simpleMessage("IPv4 virtuelle"),
     "vividStyle": MessageLookupByLibrary.simpleMessage("Vif"),
-    "vpnBlockedByAnotherApp": MessageLookupByLibrary.simpleMessage(
-      "VPN bloqué par une autre app",
-    ),
-    "vpnBlockedByAnotherAppTip": MessageLookupByLibrary.simpleMessage(
-      "Une autre app VPN a le « VPN permanent » activé. Désactivez-le pour cette app dans les paramètres VPN, puis relancez.",
-    ),
-    "vpnConfigChangeDetected": MessageLookupByLibrary.simpleMessage(
-      "Modification de la configuration liée au VPN détectée",
-    ),
-    "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
-      "Le VPN fait passer automatiquement tout le trafic du système par VpnService.",
-    ),
-    "vpnPermissionNotGranted": m98,
-    "vpnRestrictedByAdministrator": MessageLookupByLibrary.simpleMessage(
-      "L\'administrateur de cet appareil restreint le VPN",
-    ),
     "website": MessageLookupByLibrary.simpleMessage("Site web"),
-    "whitelistMode": MessageLookupByLibrary.simpleMessage("Mode liste blanche"),
     "writeToSystem": MessageLookupByLibrary.simpleMessage(
       "Écrire dans le système",
     ),

@@ -3,7 +3,6 @@ import 'package:fl_clash/common/app_ports.dart';
 import 'package:fl_clash/common/cidr.dart';
 import 'package:fl_clash/common/compute.dart';
 import 'package:fl_clash/common/constant.dart';
-import 'package:fl_clash/common/system.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
@@ -1176,7 +1175,7 @@ void main() {
         );
     expect(
       container.read(setupPatchProvider),
-      system.isDesktop ? isNot(withSystemDns) : withSystemDns,
+      isNot(withSystemDns),
     );
   });
 

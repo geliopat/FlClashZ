@@ -1,8 +1,6 @@
 import 'package:fl_clash/enum/enum.dart';
 import 'package:flutter/services.dart';
 
-import 'system.dart';
-
 /// Mirrors `PRIMARY_MODIFIERS` in `plugins/rust_api/rust/src/hotkey/keys.rs`:
 /// a global hotkey carrying none of these is refused by the OS layer.
 const primaryHotKeyModifiers = {
@@ -23,13 +21,7 @@ bool isModifierKey(PhysicalKeyboardKey key) {
 }
 
 final class ShortcutLabels {
-  const ShortcutLabels({required this.isMacOS, required this.isWindows});
-
-  ShortcutLabels.host()
-    : this(isMacOS: system.isMacOS, isWindows: system.isWindows);
-
-  final bool isMacOS;
-  final bool isWindows;
+  const ShortcutLabels();
 
   static const _modifierOrder = [
     KeyboardModifier.fn,
@@ -39,20 +31,6 @@ final class ShortcutLabels {
     KeyboardModifier.shift,
     KeyboardModifier.meta,
   ];
-
-  static final _macKeyLabels = {
-    PhysicalKeyboardKey.enter: '↩',
-    PhysicalKeyboardKey.numpadEnter: '⌤',
-    PhysicalKeyboardKey.escape: '⎋',
-    PhysicalKeyboardKey.backspace: '⌫',
-    PhysicalKeyboardKey.delete: '⌦',
-    PhysicalKeyboardKey.tab: '⇥',
-    PhysicalKeyboardKey.capsLock: '⇪',
-    PhysicalKeyboardKey.home: '↖',
-    PhysicalKeyboardKey.end: '↘',
-    PhysicalKeyboardKey.pageUp: '⇞',
-    PhysicalKeyboardKey.pageDown: '⇟',
-  };
 
   static final _keyLabels = {
     PhysicalKeyboardKey.enter: 'Enter',
@@ -104,21 +82,11 @@ final class ShortcutLabels {
   };
 
   String modifier(KeyboardModifier modifier) {
-    if (isMacOS) {
-      return switch (modifier) {
-        KeyboardModifier.control => '⌃',
-        KeyboardModifier.alt => '⌥',
-        KeyboardModifier.shift => '⇧',
-        KeyboardModifier.meta => '⌘',
-        KeyboardModifier.capsLock => '⇪',
-        KeyboardModifier.fn => 'fn',
-      };
-    }
     return switch (modifier) {
       KeyboardModifier.control => 'Ctrl',
       KeyboardModifier.alt => 'Alt',
       KeyboardModifier.shift => 'Shift',
-      KeyboardModifier.meta => isWindows ? 'Win' : 'Super',
+      KeyboardModifier.meta => 'Win',
       KeyboardModifier.capsLock => 'Caps Lock',
       KeyboardModifier.fn => 'Fn',
     };
@@ -126,9 +94,7 @@ final class ShortcutLabels {
 
   String key(int usbHidUsage) {
     final physicalKey = PhysicalKeyboardKey(usbHidUsage);
-    final named =
-        (isMacOS ? _macKeyLabels[physicalKey] : null) ??
-        _keyLabels[physicalKey];
+    final named = _keyLabels[physicalKey];
     if (named != null) {
       return named;
     }
@@ -158,6 +124,6 @@ final class ShortcutLabels {
   }
 
   String text(Set<KeyboardModifier> modifiers, int key) {
-    return parts(modifiers, key).join(isMacOS ? '' : '+');
+    return parts(modifiers, key).join('+');
   }
 }

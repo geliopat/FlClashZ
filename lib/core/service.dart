@@ -110,4 +110,4 @@ class CoreService extends CoreHandlerInterface {
   }
 }
 
-final coreService = system.isDesktop ? CoreService() : null;
+final coreService = CoreService();

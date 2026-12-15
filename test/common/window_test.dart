@@ -115,16 +115,20 @@ void main() {
   });
 
   test(
-    'normal geometry captures size without compositor-owned position',
+    'normal geometry captures size and position from the platform',
     () async {
       const current = WindowProps(width: 800, height: 600, left: 90, top: 70);
 
       final geometry = await Window().captureNormalGeometry(current);
 
-      expect(
-        geometry,
-        const WindowProps(width: 1000, height: 800, left: 90, top: 70),
-      );
+      // The Windows window always owns its position, so every probed value
+      // replaces the saved one, scale included.
+      expect(geometry, isNotNull);
+      expect(geometry!.width, 1000);
+      expect(geometry.height, 800);
+      expect(geometry.left, 20);
+      expect(geometry.top, 30);
+      expect(geometry.scale, isNotNull);
     },
   );
 

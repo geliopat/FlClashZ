@@ -21,19 +21,8 @@ void main() {
       expect(rust, contains('const WINDOWS_HELPER: &str = "$name";'));
     });
 
-    test('Windows stable and pre apps resolve to the same Helper service', () {
-      expect(
-        helperServiceFor(pre: false, isWindows: true),
-        'FlClashZHelperService',
-      );
-      expect(
-        helperServiceFor(pre: true, isWindows: true),
-        'FlClashZHelperService',
-      );
-      expect(
-        helperServiceFor(pre: true, isWindows: false),
-        'FlClashXPreHelperService',
-      );
+    test('the Windows app always names the one Helper service', () {
+      expect(appHelperServiceName, 'FlClashZHelperService');
     });
     test('a pre build of macOS takes its own bundle id and name', () {
       final config = setup.macosChannelConfig('pre')!;

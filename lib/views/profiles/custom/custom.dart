@@ -95,7 +95,7 @@ class _CustomProfileViewState extends ConsumerState<CustomProfileView> {
   late SetupAction _setupAction;
   late ProfilesAction _profilesAction;
   late final Profile? _initialProfile;
-  late final _overview = _Overview(showsTun: system.isDesktop);
+  late final _overview = _Overview(showsTun: true);
   late final _groups = CustomProxyGroupsSection(widget.profileId);
   var _discarded = false;
   var _discardOnDispose = false;

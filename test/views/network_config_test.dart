@@ -41,12 +41,6 @@ final _toggleCases = <_ToggleCase>[
     (c) => c.read(networkSettingProvider).systemProxy,
   ),
   _ToggleCase(
-    'auto set system dns',
-    const AutoSetSystemDnsItem(),
-    (c) => c.read(networkSettingProvider).autoSetSystemDns,
-    initial: true,
-  ),
-  _ToggleCase(
     'bypass private route',
     const BypassPrivateRouteItem(),
     (c) => c.read(networkSettingProvider).bypassPrivateRoute,
@@ -142,49 +136,28 @@ void main() {
   });
 
   group('network options items', () {
-    List<Type> types({
-      required bool isDesktop,
-      bool isCustomInterfaceName = true,
-    }) {
+    List<Type> types({bool isCustomInterfaceName = true}) {
       return networkOptionsItems(
-        isDesktop: isDesktop,
-        isMacOS: false,
         isCustomInterfaceName: isCustomInterfaceName,
       ).map((item) => item.runtimeType).toList();
     }
 
-    test('interface name rows appear only on desktop', () {
-      final desktopTypes = types(isDesktop: true);
-      expect(desktopTypes, contains(InterfaceNameModeItem));
-      expect(desktopTypes, contains(InterfaceNameItem));
-
-      final androidTypes = types(isDesktop: false);
-      expect(androidTypes, isNot(contains(InterfaceNameModeItem)));
-      expect(androidTypes, isNot(contains(InterfaceNameItem)));
+    test('the interface rows are always listed', () {
+      final listed = types();
+      expect(listed, contains(InterfaceNameModeItem));
+      expect(listed, contains(InterfaceNameItem));
     });
 
     test('the interface name row is listed only for the custom mode', () {
       expect(
-        types(isDesktop: true, isCustomInterfaceName: false),
+        types(isCustomInterfaceName: false),
         isNot(contains(InterfaceNameItem)),
       );
     });
   });
 
   group('tun settings', () {
-    List<Widget> items({bool isMipsStack = true}) =>
-        tunItems(isMipsStack: isMipsStack);
-
-    test('Android sets the routes its VPN service starts with', () {
-      final types = items().map((item) => item.runtimeType);
-      expect(types, contains(BypassPrivateRouteItem));
-      expect(types, contains(RouteAddressItem));
-      expect(items(), hasLength(5));
-      expect(items(isMipsStack: false), hasLength(4));
-    });
-
-    Widget desktopSection({bool isWindows = false}) =>
-        TunSection(isDesktop: true, isLinux: false, isWindows: isWindows);
+    Widget desktopSection() => const TunSection();
 
     void setOverrideKeys(Set<TunOverrideKey> keys) {
       container
@@ -203,7 +176,6 @@ void main() {
 
       await tester.tap(find.text(l.addOverrideEntry));
       await tester.pumpAndSettle();
-      expect(find.text(l.strictRoute), findsNothing);
       await tester.tap(find.text('MTU'));
       await tester.pumpAndSettle();
       await tester.tapAt(Offset.zero);
@@ -222,7 +194,7 @@ void main() {
       final active = container.listen(currentProfileIdProvider, (_, _) {});
       addTearDown(active.close);
       container.read(currentProfileIdProvider.notifier).value = 1;
-      await pumpItem(tester, desktopSection(isWindows: true));
+      await pumpItem(tester, desktopSection());
       // The DNS mode row is a first-class setting: it carries the plain-language
       // name and the application default while no subscription names the key,
       // and it is no longer a locked "managed by the application" stub.
@@ -307,7 +279,7 @@ void main() {
                   activeRef = ref;
                   return Scaffold(
                     body: ListView(
-                      children: [desktopSection(isWindows: true)],
+                      children: [desktopSection()],
                     ),
                   );
                 },
@@ -352,7 +324,7 @@ void main() {
       final active = container.listen(currentProfileIdProvider, (_, _) {});
       addTearDown(active.close);
       container.read(currentProfileIdProvider.notifier).value = 1;
-      await pumpItem(tester, desktopSection(isWindows: true));
+      await pumpItem(tester, desktopSection());
       expect(find.byKey(const ValueKey('additional-tun-settings')), findsNothing);
       await tester.tap(find.text(currentAppLocalizations.addOverrideEntry));
       await tester.pumpAndSettle();
@@ -380,7 +352,7 @@ void main() {
           'tun': {'dns-mode': 'native', 'dns-hijack': ['192.0.2.1:53'], 'auto-route': true},
         }),
       );
-      await pumpItem(tester, desktopSection(isWindows: true));
+      await pumpItem(tester, desktopSection());
 
       // The application only speaks for an unstated key, so its protected row
       // must be gone while the subscription value is displayed instead.
@@ -438,7 +410,7 @@ void main() {
       tester,
     ) async {
       setOverrideKeys({TunOverrideKey.strictRoute});
-      await pumpItem(tester, desktopSection(isWindows: true));
+      await pumpItem(tester, desktopSection());
       final l = currentAppLocalizations;
       expect(find.text(l.strictRoute), findsOneWidget);
       expect(find.textContaining('\n${l.strictRouteDesc}'), findsOneWidget);
@@ -453,39 +425,14 @@ void main() {
     testWidgets('the add row leaves once every offered key is listed', (
       tester,
     ) async {
-      setOverrideKeys(
-        appTunOverrideSpec(isLinux: false, isWindows: false).values.toSet(),
-      );
+      setOverrideKeys(appTunOverrideSpec().values.toSet());
       await pumpItem(tester, desktopSection());
 
       expect(find.text(currentAppLocalizations.addOverrideEntry), findsNothing);
     });
 
-    testWidgets('a number shows the core default and resets to it', (
-      tester,
-    ) async {
-      await pumpItem(tester, items().first);
-      final l = currentAppLocalizations;
-      expect(find.text('9000'), findsOneWidget);
-
-      await tester.tap(find.text('MTU'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), '1400');
-      await tester.tap(find.text(l.submit));
-      await tester.pumpAndSettle();
-      expect(container.read(patchClashConfigProvider).tun.mtu, 1400);
-
-      await tester.tap(find.text('MTU'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(l.reset));
-      await tester.pumpAndSettle();
-      expect(container.read(patchClashConfigProvider).tun.mtu, 9000);
-    });
-
-    test('keep-alive rows stay off Android and the mark is Linux only', () {
-      expect(outboundItems(isDesktop: false, isLinux: false), isEmpty);
-      expect(outboundItems(isDesktop: true, isLinux: false), hasLength(3));
-      expect(outboundItems(isDesktop: true, isLinux: true), hasLength(4));
+    test('the outbound rows are the keep-alive trio', () {
+      expect(outboundItems(), hasLength(3));
     });
   });
 }

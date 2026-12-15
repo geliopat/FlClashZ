@@ -96,13 +96,6 @@ class ThemeView extends StatelessWidget {
             child: _TabAnimationItem(),
           ),
           const SizedBox(height: 16),
-          if (system.isAndroid) ...const [
-            ManagedSetting(
-              settingKey: vibrationSetting,
-              child: _VibrationItem(),
-            ),
-            SizedBox(height: 16),
-          ],
           const ManagedSetting(settingKey: hideIpSetting, child: _HideIpItem()),
           const SizedBox(height: 16),
           const _FontFamilyItem(key: ValueKey('theme-font-family')),
@@ -1264,35 +1257,6 @@ class _TabAnimationItem extends ConsumerWidget {
         ref
             .read(appSettingProvider.notifier)
             .update((state) => state.copyWith(tabAnimation: value));
-      },
-    );
-  }
-}
-
-class _VibrationItem extends ConsumerWidget {
-  const _VibrationItem();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final appLocalizations = context.appLocalizations;
-    final vibration = ref.watch(
-      appSettingProvider.select((state) => state.vibration),
-    );
-    return ListItem.toggle(
-      leading: const GlyphIcon(AppGlyphs.vibration),
-      horizontalTitleGap: 12,
-      title: Text(
-        appLocalizations.vibration,
-        style: AppTextStyle.subheadline
-            .of(context, emphasized: true)
-            .copyWith(color: context.colorScheme.onSurfaceVariant),
-      ),
-      subtitle: Text(appLocalizations.vibrationDesc),
-      value: vibration,
-      onChanged: (value) {
-        ref
-            .read(appSettingProvider.notifier)
-            .update((state) => state.copyWith(vibration: value));
       },
     );
   }

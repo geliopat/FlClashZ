@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:flutter/foundation.dart' show VoidCallback, visibleForTesting;
 import 'package:tray/tray.dart';
 
 import 'app_localizations.dart';
@@ -12,77 +11,36 @@ import 'app_ports.dart';
 import 'constant.dart';
 import 'keyboard.dart';
 import 'provider_reader.dart';
-import 'system.dart';
 import 'window.dart';
 
 class AppTray implements TrayPort {
   static AppTray? _instance;
 
-  final bool isMacOS;
-  final bool isWindows;
-
   bool _isShutDown = false;
 
-  AppTray._internal({required this.isMacOS, required this.isWindows});
+  AppTray._internal();
 
   factory AppTray() {
-    _instance ??= AppTray._internal(
-      isMacOS: system.isMacOS,
-      isWindows: system.isWindows,
-    );
-    return _instance!;
-  }
-
-  @visibleForTesting
-  factory AppTray.forPlatform({
-    required bool isMacOS,
-    required bool isWindows,
-  }) {
-    return AppTray._internal(isMacOS: isMacOS, isWindows: isWindows);
-  }
-
-  String get _trayIconSuffix {
-    return isWindows ? 'ico' : 'png';
-  }
-
-  bool _isTemplate(bool monochrome) => isMacOS && monochrome;
-
-  String _trayIconDir(bool monochrome) {
-    if (isWindows) {
-      return 'assets/images/tray/windows';
-    }
-    return _isTemplate(monochrome)
-        ? 'assets/images/tray/macos'
-        : 'assets/images/tray/unix';
+    return _instance ??= AppTray._internal();
   }
 
   String getTrayIcon({
     required bool isStart,
     required bool tunEnable,
     required bool safeMode,
-    bool monochrome = true,
   }) {
-    final status = switch ((
-      safeMode,
-      _isTemplate(monochrome) || !isStart,
-      tunEnable,
-    )) {
+    final status = switch ((safeMode, !isStart, tunEnable)) {
       (true, _, _) => 4,
       (false, true, _) => 1,
       (false, false, false) => 2,
       (false, false, true) => 3,
     };
-    return '${_trayIconDir(monochrome)}/status_$status.$_trayIconSuffix';
+    return 'assets/images/tray/windows/status_$status.ico';
   }
 
   @override
   Future<void> shutdown() async {
     _isShutDown = true;
-    // Removing a status item makes macOS forget where the user dragged it in
-    // the menu bar; one that goes away with the process keeps its place.
-    if (isMacOS) {
-      return;
-    }
     await Tray.instance.hide();
   }
 
@@ -102,10 +60,9 @@ class AppTray implements TrayPort {
             isStart: trayState.isStart && !trayState.suspended,
             tunEnable: trayState.tunEnable,
             safeMode: trayState.safeMode,
-            monochrome: trayState.monochromeTrayIcon,
           ),
-          isTemplate: _isTemplate(trayState.monochromeTrayIcon),
-          size: isMacOS ? 18 : 16,
+          isTemplate: false,
+          size: 16,
         ),
         toolTip: trayState.safeMode
             ? currentAppLocalizations.safeModeAppTitle(appName)
@@ -113,17 +70,6 @@ class AppTray implements TrayPort {
         menu: _buildMenu(trayState: trayState, read: read),
       ),
     );
-    await updateTitle(showTrayTitle: trayState.showTrayTitle, traffic: traffic);
-  }
-
-  Future<void> updateTitle({
-    required bool showTrayTitle,
-    required Traffic traffic,
-  }) async {
-    if (_isShutDown || !isMacOS) {
-      return;
-    }
-    await Tray.instance.setTitle(showTrayTitle ? traffic.trayTitle : '');
   }
 
   List<TrayMenuItem> _buildMenu({
@@ -135,29 +81,26 @@ class AppTray implements TrayPort {
     final setupAction = read(setupActionProvider.notifier);
     final appLocalizations = currentAppLocalizations;
     String? shortcut(HotAction action) => _shortcut(trayState, action);
-    final zapret = isWindows ? read(zapretControllerProvider) : null;
-    final running = trayState.isStart || (zapret?.running ?? false) ||
-        (zapret?.busy ?? false);
+    final zapret = read(zapretControllerProvider);
+    final running =
+        trayState.isStart || zapret.running || zapret.busy;
     final showItem = TrayMenuAction(
       label: appLocalizations.show,
       icon: 'show',
       detail: shortcut(HotAction.view),
       onSelected: () {
-        window?.show();
+        window.show();
       },
     );
     final restartItem = TrayMenuAction(
       label: appLocalizations.restart,
       icon: 'restart',
-      enabled: !isWindows ||
-          (read(initProvider) && read(coreStatusProvider) != CoreStatus.connecting &&
-              !(zapret?.busy ?? false) && !(zapret?.dashboardRestarting ?? false)),
+      enabled: read(initProvider) &&
+          read(coreStatusProvider) != CoreStatus.connecting &&
+          !zapret.busy &&
+          !zapret.dashboardRestarting,
       onSelected: () {
-        if (isWindows) {
-          unawaited(commonAction.restartFromTray());
-        } else {
-          systemAction.handleRestart();
-        }
+        unawaited(commonAction.restartFromTray());
       },
     );
     final exitItem = TrayMenuAction(
@@ -171,43 +114,13 @@ class AppTray implements TrayPort {
 
     return [
       showItem,
-      if (isWindows)
-        TrayMenuAction(
-          label: running ? appLocalizations.stop : appLocalizations.start,
-          icon: running ? 'stop' : 'start',
-          enabled: read(initProvider) && !(zapret?.dashboardRestarting ?? false),
-          detail: shortcut(HotAction.start),
-          onSelected: () => unawaited(commonAction.toggleTrayRunning()),
-        )
-      else
-        TrayMenuCheckbox(
-          label: trayState.isStart
-              ? appLocalizations.stop
-              : appLocalizations.start,
-          checked: false,
-          detail: shortcut(HotAction.start),
-          onSelected: commonAction.toggleRunning,
-        ),
-      if (isMacOS)
-        TrayMenuCheckbox(
-          label: appLocalizations.menuBarMode,
-          checked: trayState.menuBarMode,
-          onSelected: () => read(appSettingProvider.notifier).update(
-            (state) => state.copyWith(menuBarMode: !trayState.menuBarMode),
-          ),
-        ),
-      if (isMacOS)
-        TrayMenuCheckbox(
-          label: appLocalizations.speedStatistics,
-          checked: trayState.showTrayTitle,
-          onSelected: commonAction.updateSpeedStatistics,
-        ),
-      if (isMacOS)
-        TrayMenuCheckbox(
-          label: appLocalizations.monochromeIcon,
-          checked: trayState.monochromeTrayIcon,
-          onSelected: commonAction.updateMonochromeTrayIcon,
-        ),
+      TrayMenuAction(
+        label: running ? appLocalizations.stop : appLocalizations.start,
+        icon: running ? 'stop' : 'start',
+        enabled: read(initProvider) && !zapret.dashboardRestarting,
+        detail: shortcut(HotAction.start),
+        onSelected: () => unawaited(commonAction.toggleTrayRunning()),
+      ),
       if (trayState.globalModeAllowed) ...[
         const TrayMenuSeparator(),
         for (final mode in Mode.values)
@@ -225,7 +138,6 @@ class AppTray implements TrayPort {
           ),
       ],
       const TrayMenuSeparator(),
-      if (isMacOS) ..._buildGroupMenu(trayState: trayState, read: read),
       if (trayState.isStart && !trayState.onlyTun) ...[
         TrayMenuCheckbox(
           label: appLocalizations.tun,
@@ -252,91 +164,8 @@ class AppTray implements TrayPort {
     if (hotKey == null || key == null) {
       return null;
     }
-    return ShortcutLabels(
-      isMacOS: isMacOS,
-      isWindows: isWindows,
-    ).text(hotKey.modifiers, key);
-  }
-
-  String? _delayText(int? delay) {
-    if (delay == null) {
-      return null;
-    }
-    return delay > 0
-        ? '$delay'
-        : delayFailureText(delay, currentAppLocalizations);
-  }
-
-  List<TrayMenuItem> _buildGroupMenu({
-    required TrayState trayState,
-    required ProviderReader read,
-  }) {
-    if (trayState.groups.isEmpty) {
-      return const [];
-    }
-    final delays = read(trayDelaysProvider);
-    final proxiesAction = read(proxiesActionProvider.notifier);
-    return [
-      for (final group in trayState.groups)
-        _buildGroupSubmenu(
-          group,
-          selectedName: read(selectedProxyNameProvider(group.name)),
-          delays: delays[group.name] ?? const {},
-          onSelected: (proxyName) {
-            proxiesAction.changeProxy(
-              groupName: group.name,
-              proxyName: proxyName,
-            );
-          },
-          onMore: () {
-            proxiesAction.updateCurrentGroupName(group.name);
-            read(currentPageLabelProvider.notifier).toPage(PageLabel.proxies);
-            window?.show();
-          },
-        ),
-      TrayMenuAction(
-        label: HotAction.delayTest.label,
-        detail: _shortcut(trayState, HotAction.delayTest),
-        onSelected: () {
-          proxiesAction.delayTestGroups(trayState.groups);
-        },
-      ),
-      const TrayMenuSeparator(),
-    ];
-  }
-
-  TrayMenuSubmenu _buildGroupSubmenu(
-    Group group, {
-    required String? selectedName,
-    required Map<String, int> delays,
-    required void Function(String proxyName) onSelected,
-    required VoidCallback onMore,
-  }) {
-    final shown = group.trayProxies(selectedName);
-    final hidden = group.all.length - shown.length;
-    return TrayMenuSubmenu(
-      label: group.name,
-      detail: _delayText(delays[selectedName]),
-      items: [
-        for (final proxy in shown)
-          TrayMenuCheckbox(
-            label: proxy.name,
-            checked: selectedName == proxy.name,
-            detail: _delayText(delays[proxy.name]),
-            onSelected: () {
-              onSelected(proxy.name);
-            },
-          ),
-        if (hidden > 0) ...[
-          const TrayMenuSeparator(),
-          TrayMenuAction(
-            label: '${currentAppLocalizations.more} ($hidden)…',
-            onSelected: onMore,
-          ),
-        ],
-      ],
-    );
+    return const ShortcutLabels().text(hotKey.modifiers, key);
   }
 }
 
-final appTray = system.isDesktop ? AppTray() : null;
+final appTray = AppTray();

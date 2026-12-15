@@ -52,21 +52,17 @@ extension on TunOverrideKey {
   };
 }
 
-// Where sing-tun reads each key: strict-route in its Linux and Windows
-// routing, the Linux-only ones in its Linux device setup and routing rules.
-bool _isRead(
-  TunOverrideKey key, {
-  required bool isLinux,
-  required bool isWindows,
-}) => switch (key) {
-  TunOverrideKey.strictRoute => isLinux || isWindows,
+// Where sing-tun reads each key on Windows: the strict-route toggle belongs
+// to its Windows routing; the Linux-only ones stay hidden behind its device
+// setup and routing rules.
+bool _isRead(TunOverrideKey key) => switch (key) {
   TunOverrideKey.gso ||
   TunOverrideKey.includeInterface ||
   TunOverrideKey.excludeInterface ||
   TunOverrideKey.includeUid ||
   TunOverrideKey.excludeUid ||
   TunOverrideKey.excludeSrcPort ||
-  TunOverrideKey.excludeDstPort => isLinux,
+  TunOverrideKey.excludeDstPort => false,
   _ => true,
 };
 
@@ -74,12 +70,9 @@ const _maxUid = 0xFFFFFFFF;
 
 const _maxPort = 65535;
 
-List<TunOverrideKey> _tunOverrideKeys({
-  required bool isLinux,
-  required bool isWindows,
-}) => [
+List<TunOverrideKey> _tunOverrideKeys() => [
   for (final key in TunOverrideKey.values)
-    if (_isRead(key, isLinux: isLinux, isWindows: isWindows)) key,
+    if (_isRead(key)) key,
 ];
 
 typedef _TunState = OverrideState<TunOverrideKey, ProfileTun>;
@@ -100,21 +93,17 @@ String _patchTunDescription(AppLocalizations l) => l.tunOverrideDesc;
 
 String _profileTunDescription(AppLocalizations l) => l.profileTunSettingsDesc;
 
-OverrideSpec<TunOverrideKey, ProfileTun> appTunOverrideSpec({
-  required bool isLinux,
-  required bool isWindows,
-}) => _TunOverrideSpec(
-  const PatchOverrideTarget(
-    get: _patchTun,
-    set: _setPatchTun,
-    description: _patchTunDescription,
-  ),
-  isLinux: isLinux,
-  isWindows: isWindows,
-);
+OverrideSpec<TunOverrideKey, ProfileTun> appTunOverrideSpec() =>
+    const _TunOverrideSpec(
+      PatchOverrideTarget(
+        get: _patchTun,
+        set: _setPatchTun,
+        description: _patchTunDescription,
+      ),
+    );
 
 class TunView extends OverrideView<TunOverrideKey, ProfileTun> {
-  TunView(int profileId, {super.key, bool? isLinux, bool? isWindows})
+  TunView(int profileId, {super.key})
     : super(
         spec: _TunOverrideSpec(
           ProfileOverrideTarget(
@@ -123,8 +112,6 @@ class TunView extends OverrideView<TunOverrideKey, ProfileTun> {
             set: _setProfileTun,
             description: _profileTunDescription,
           ),
-          isLinux: isLinux ?? system.isLinux,
-          isWindows: isWindows ?? system.isWindows,
         ),
       );
 }
@@ -154,17 +141,10 @@ ListOverrideField<ProfileTun> _numbersField(
 }
 
 class _TunOverrideSpec extends OverrideSpec<TunOverrideKey, ProfileTun> {
-  const _TunOverrideSpec(
-    this.target, {
-    required this.isLinux,
-    required this.isWindows,
-  });
+  const _TunOverrideSpec(this.target);
 
   @override
   final OverrideTarget<TunOverrideKey, ProfileTun> target;
-
-  final bool isLinux;
-  final bool isWindows;
 
   @override
   String title(AppLocalizations l) => l.tun;
@@ -173,8 +153,7 @@ class _TunOverrideSpec extends OverrideSpec<TunOverrideKey, ProfileTun> {
   String get yamlSection => 'tun';
 
   @override
-  List<TunOverrideKey> get values =>
-      _tunOverrideKeys(isLinux: isLinux, isWindows: isWindows);
+  List<TunOverrideKey> get values => _tunOverrideKeys();
 
   @override
   NullStatusIllustration get illustration => NullStatusIllustration.tun;

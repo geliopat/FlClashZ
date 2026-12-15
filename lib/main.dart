@@ -25,20 +25,15 @@ void main(List<String> args) {
         exit((await runRestartCoreCli()).code);
       }
       // CI-only startup acknowledgement. Normal launches never write it.
-      final smokeMarker = Platform.isWindows && args.contains('--ci-smoke-test')
+      final smokeMarker = args.contains('--ci-smoke-test')
           ? Platform.environment['FLCLASHZ_SMOKE_MARKER']
           : null;
       var startupFailed = false;
       fileLogger.enable();
-      if (Platform.isWindows || Platform.isLinux) {
-        SharedPreferencesStorePlatform.instance = AtomicFilePreferencesStore(
-          appPath.sharedPreferencesPath,
-          enableRecovery: Platform.isWindows,
-        );
-      }
-      if (Platform.isLinux) {
-        linkManager.seedInitialLink(args);
-      }
+      SharedPreferencesStorePlatform.instance = AtomicFilePreferencesStore(
+        appPath.sharedPreferencesPath,
+        enableRecovery: true,
+      );
       FlutterError.onError = (details) {
         startupFailed = true;
         Future.microtask(() {
@@ -86,16 +81,13 @@ void main(List<String> args) {
             WidgetsBinding.instance.ensureVisualUpdate();
           }
         }
-        if (system.isDesktop) {
-          unawaited(
-            coreCliServer.start(
-              restartCore: () => _restartCoreByCommand(container),
-              shutdownForUpdate: Platform.isWindows
-                  ? () => container.read(systemActionProvider.notifier).handleExit()
-                  : null,
-            ),
-          );
-        }
+        unawaited(
+          coreCliServer.start(
+            restartCore: () => _restartCoreByCommand(container),
+            shutdownForUpdate: () =>
+                container.read(systemActionProvider.notifier).handleExit(),
+          ),
+        );
       } catch (e, s) {
         runApp(
           InitErrorApp(
@@ -105,7 +97,7 @@ void main(List<String> args) {
             onExit: _exitAfterInitFailure,
           ),
         );
-        unawaited(window?.showInitFailure(onExit: _exitAfterInitFailure));
+        unawaited(window.showInitFailure(onExit: _exitAfterInitFailure));
       }
     },
     (error, stack) {
@@ -140,5 +132,5 @@ Future<bool> _restartCoreByCommand(ProviderContainer container) async {
 }
 
 Future<void> _exitAfterInitFailure() async {
-  window?.forceExit();
+  window.forceExit();
 }

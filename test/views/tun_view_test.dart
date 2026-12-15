@@ -54,14 +54,8 @@ void main() {
     await tester.pump();
   }
 
-  Future<void> pumpView(
-    WidgetTester tester, {
-    bool isLinux = true,
-    bool isWindows = false,
-  }) => pumpWidget(
-    tester,
-    TunView(_profileId, isLinux: isLinux, isWindows: isWindows),
-  );
+  Future<void> pumpView(WidgetTester tester) =>
+      pumpWidget(tester, TunView(_profileId));
 
   ProfileOverrides overrides() =>
       container.read(profilesProvider).getProfile(_profileId)!.overrides;
@@ -84,7 +78,7 @@ void main() {
 
     await tester.tap(find.text(l.addSettingEntry));
     await tester.pumpAndSettle();
-    expect(find.text(l.excludeInterface), findsOneWidget);
+    expect(find.text(l.routeAddress), findsOneWidget);
     await tester.tap(find.text(l.disableIcmpForwarding));
     await tester.pumpAndSettle();
     await tester.tapAt(Offset.zero);
@@ -107,10 +101,8 @@ void main() {
     expect(find.byTooltip(currentAppLocalizations.quickEdit), findsNothing);
   });
 
-  testWidgets('offers the keys only Linux routing reads on Linux alone', (
-    tester,
-  ) async {
-    await pumpView(tester, isLinux: false);
+  testWidgets('offers the keys sing-tun reads on Windows', (tester) async {
+    await pumpView(tester);
     final l = currentAppLocalizations;
 
     await tester.tap(find.text(l.addSettingEntry));
@@ -119,22 +111,11 @@ void main() {
     expect(find.text('MTU'), findsOneWidget);
     expect(find.text(l.dnsHijacking), findsOneWidget);
     expect(find.text(l.udpTimeout), findsOneWidget);
-    expect(find.text(l.strictRoute), findsNothing);
+    expect(find.text(l.strictRoute), findsOneWidget);
     expect(find.text('GSO'), findsNothing);
     expect(find.text(l.excludeInterface), findsNothing);
     expect(find.text(l.includeUid), findsNothing);
     expect(find.text(l.excludeDstPort), findsNothing);
-  });
-
-  testWidgets('offers strict route where sing-tun enforces it', (tester) async {
-    await pumpView(tester, isLinux: false, isWindows: true);
-    final l = currentAppLocalizations;
-
-    await tester.tap(find.text(l.addSettingEntry));
-    await tester.pumpAndSettle();
-
-    expect(find.text(l.strictRoute), findsOneWidget);
-    expect(find.text(l.excludeInterface), findsNothing);
   });
 
   testWidgets('a custom profile says its keys win over the app-wide ones', (
@@ -148,28 +129,31 @@ void main() {
     );
   });
 
-  testWidgets('a port list takes whole ports and writes them as numbers', (
+  testWidgets('a route list validates each entry and writes them as given', (
     tester,
   ) async {
     await pumpView(tester);
-    setKeys({TunOverrideKey.excludeDstPort});
+    setKeys({TunOverrideKey.routeAddress});
     await tester.pump();
     final l = currentAppLocalizations;
     final ports = find.ancestor(
-      of: find.text(l.excludeDstPort),
+      of: find.text(l.routeAddress),
       matching: find.byType(ConfigListEditItem),
     );
     final item = tester.widget<ConfigListEditItem>(ports);
 
-    expect(item.itemValidator!('443', l), isNull);
-    expect(item.itemValidator!('70000', l), isNotNull);
+    expect(item.itemValidator!('10.0.0.0/8', l), isNull);
+    expect(item.itemValidator!('10.0.0.256/8', l), isNotNull);
     expect(item.itemValidator!('https', l), isNotNull);
 
-    item.onChanged(tester.element(ports) as WidgetRef, const ['443', ' 8443']);
+    item.onChanged(tester.element(ports) as WidgetRef, const [
+      '10.0.0.0/8',
+      '192.168.0.0/16',
+    ]);
     await tester.pump();
-    expect(overrides().tun.excludeDstPort, [443, 8443]);
+    expect(overrides().tun.routeAddress, ['10.0.0.0/8', '192.168.0.0/16']);
     expect(overrides().tun.overrideJson(overrides().tunOverrideKeys), {
-      'exclude-dst-port': [443, 8443],
+      'route-address': ['10.0.0.0/8', '192.168.0.0/16'],
     });
   });
 }

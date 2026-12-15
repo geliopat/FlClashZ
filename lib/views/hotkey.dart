@@ -104,7 +104,7 @@ class HotKeyView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
-    final labels = ShortcutLabels.host();
+    final labels = const ShortcutLabels();
     return BaseScaffold(
       title: appLocalizations.hotkeyManagement,
       body: ListView(
@@ -437,9 +437,7 @@ class _HotKeyRecorderState extends ConsumerState<HotKeyRecorder> {
     final (text, color) = switch ((isInvalid, conflict)) {
       (true, _) => (
         appLocalizations.hotkeyNeedsModifier(
-          widget.labels
-              .modifierParts(primaryHotKeyModifiers)
-              .join(widget.labels.isMacOS ? ' ' : ', '),
+          widget.labels.modifierParts(primaryHotKeyModifiers).join(', '),
         ),
         colorScheme.error,
       ),

@@ -333,5 +333,4 @@ bool _hasRetiredSettings(Map<String, Object?>? map) {
 
 final migration = Migration(
   store: const _AppMigrationStore(),
-  importLegacy: importMacosLegacyConfig,
 );

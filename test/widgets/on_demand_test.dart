@@ -43,8 +43,6 @@ void main() {
     WidgetTester tester, {
     List<String> ssids = const [],
     WifiSsidPermission permission = WifiSsidPermission.denied,
-    bool isMacOS = false,
-    bool isWindows = false,
     bool isStart = false,
     Locale? locale,
     Size size = const Size(1400, 1000),
@@ -69,10 +67,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: TestApp(
-          locale: locale,
-          child: OnDemandView(isMacOS: isMacOS, isWindows: isWindows),
-        ),
+        child: TestApp(locale: locale, child: OnDemandView()),
       ),
     );
     await tester.pumpAndSettle();
@@ -153,11 +148,7 @@ void main() {
   testWidgets('the location prerequisite reflects a denied permission', (
     tester,
   ) async {
-    await pumpView(
-      tester,
-      permission: WifiSsidPermission.denied,
-      isMacOS: true,
-    );
+    await pumpView(tester, permission: WifiSsidPermission.denied);
 
     expect(find.bySemanticsLabel('Tap to authorize'), findsOneWidget);
     expect(find.bySemanticsLabel('Authorized'), findsNothing);
@@ -166,11 +157,7 @@ void main() {
   testWidgets('the location prerequisite reflects a granted permission', (
     tester,
   ) async {
-    await pumpView(
-      tester,
-      permission: WifiSsidPermission.granted,
-      isMacOS: true,
-    );
+    await pumpView(tester, permission: WifiSsidPermission.granted);
 
     expect(find.bySemanticsLabel('Authorized'), findsOneWidget);
     expect(find.bySemanticsLabel('Tap to authorize'), findsNothing);
@@ -186,7 +173,7 @@ void main() {
       (_) async => throw PlatformException(code: 'IN_PROGRESS'),
     );
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-    await pumpView(tester, isMacOS: true);
+    await pumpView(tester);
 
     await tester.tap(find.text('Tap to authorize'));
     await tester.pumpAndSettle();
@@ -210,7 +197,7 @@ void main() {
       return answer.future;
     });
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-    await pumpView(tester, isMacOS: true);
+    await pumpView(tester);
     container.read(viewSizeProvider.notifier).value = const Size(1400, 1000);
 
     await tester.tap(find.text('Tap to authorize'));
@@ -234,7 +221,7 @@ void main() {
       (_) async => WifiSsidPermission.permanentlyDenied.index,
     );
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-    await pumpView(tester, isWindows: true);
+    await pumpView(tester);
 
     await tester.tap(find.text('Tap to authorize'));
     await tester.pumpAndSettle();
@@ -246,7 +233,7 @@ void main() {
   testWidgets('the authorize action trails its row, the reason the group', (
     tester,
   ) async {
-    await pumpView(tester, isMacOS: true, locale: const Locale('ru'));
+    await pumpView(tester, locale: const Locale('ru'));
 
     final appLocalizations = AppLocalizations.of(
       tester.element(find.byType(OnDemandView)),
@@ -265,15 +252,6 @@ void main() {
     expect(button.center.dy, closeTo(row.center.dy, 1));
     expect(button.right, closeTo(row.right - 16, 1));
     expect(tester.getTopLeft(desc).dy, greaterThanOrEqualTo(row.bottom));
-  });
-
-  testWidgets('a desktop that is not macOS asks for no prerequisite', (
-    tester,
-  ) async {
-    await pumpView(tester);
-
-    expect(find.text('Location permission'), findsNothing);
-    expect(find.bySemanticsLabel('Tap to authorize'), findsNothing);
   });
 }
 

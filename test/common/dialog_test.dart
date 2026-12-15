@@ -334,7 +334,7 @@ void main() {
   });
 
   testWidgets(
-    'disclaimer consent on desktop keeps the title clear of the window corner',
+    'disclaimer consent keeps the title clear of an app bar corner',
     (tester) async {
       await _pumpHost(tester);
 
@@ -346,16 +346,8 @@ void main() {
         find.descendant(of: view, matching: find.byType(AppBar)),
         findsNothing,
         reason:
-            'the macOS traffic lights sit over the top-left corner, where an '
-            'app bar puts its back button, and backing out declines anyway',
-      );
-      expect(
-        tester
-            .getTopLeft(
-              find.descendant(of: view, matching: find.text('Disclaimer')),
-            )
-            .dy,
-        greaterThanOrEqualTo(macOSTrafficLightsArea.height),
+            'an app bar puts its back button over the top-left corner, and '
+            'backing out declines anyway',
       );
       expect(
         find.descendant(

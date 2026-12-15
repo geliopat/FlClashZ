@@ -279,23 +279,6 @@ class MessageLookup extends MessageLookupByLibrary {
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "about": MessageLookupByLibrary.simpleMessage("О программе"),
     "aboutCoreSha256": MessageLookupByLibrary.simpleMessage("SHA256 ядра"),
-    "accessControl": MessageLookupByLibrary.simpleMessage("Контроль доступа"),
-    "accessControlAllowDesc": MessageLookupByLibrary.simpleMessage(
-      "Через VPN проходят только выбранные приложения",
-    ),
-    "accessControlDesc": MessageLookupByLibrary.simpleMessage(
-      "Контроль доступа определяет, какие приложения идут через прокси.",
-    ),
-    "accessControlDisabledDesc": MessageLookupByLibrary.simpleMessage(
-      "Контроль доступа приложений отключён",
-    ),
-    "accessControlNotAllowDesc": MessageLookupByLibrary.simpleMessage(
-      "Выбранные приложения исключаются из VPN",
-    ),
-    "accessControlSelectedCount": m0,
-    "accessControlSettings": MessageLookupByLibrary.simpleMessage(
-      "Настройки контроля доступа",
-    ),
     "account": MessageLookupByLibrary.simpleMessage("Аккаунт"),
     "action": MessageLookupByLibrary.simpleMessage("Действие"),
     "actionDelayTest": MessageLookupByLibrary.simpleMessage(
@@ -366,18 +349,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "allReferencedProxyProviders": MessageLookupByLibrary.simpleMessage(
       "Все используемые провайдеры прокси",
     ),
-    "allowBypass": MessageLookupByLibrary.simpleMessage(
-      "Разрешить приложениям обходить VPN",
-    ),
     "allowLan": MessageLookupByLibrary.simpleMessage("Разрешить LAN"),
     "allowedIps": MessageLookupByLibrary.simpleMessage("Разрешённые IP"),
     "alreadyInLocalProxies": m2,
     "announcement": MessageLookupByLibrary.simpleMessage("Объявление"),
     "answers": MessageLookupByLibrary.simpleMessage("Ответы"),
     "app": MessageLookupByLibrary.simpleMessage("Приложение"),
-    "appAccessControl": MessageLookupByLibrary.simpleMessage(
-      "Контроль доступа приложений",
-    ),
     "appProxiesEmpty": MessageLookupByLibrary.simpleMessage(
       "Нет локальных прокси",
     ),
@@ -390,10 +367,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "authenticationDesc": MessageLookupByLibrary.simpleMessage(
       "Аутентификация требует логин и пароль для локального порта прокси.",
     ),
-    "authenticationSystemProxyDesc": MessageLookupByLibrary.simpleMessage(
-      "Пока включена аутентификация, системный прокси не применяется.",
-    ),
-    "authorize": MessageLookupByLibrary.simpleMessage("Разрешить"),
     "authorized": MessageLookupByLibrary.simpleMessage("Разрешено"),
     "auto": MessageLookupByLibrary.simpleMessage("Авто"),
     "autoCheckUpdate": MessageLookupByLibrary.simpleMessage(
@@ -419,9 +392,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "autoRunDesc": MessageLookupByLibrary.simpleMessage(
       "Автовключение запускает прокси при открытии приложения.",
     ),
-    "autoSetSystemDns": MessageLookupByLibrary.simpleMessage(
-      "Автонастройка системного DNS",
-    ),
     "autoUpdate": MessageLookupByLibrary.simpleMessage("Автообновление"),
     "autoUpdateInterval": MessageLookupByLibrary.simpleMessage(
       "Интервал автообновления",
@@ -441,14 +411,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "batchUrlInputTip": MessageLookupByLibrary.simpleMessage(
       "По одному URL на строку",
     ),
-    "batteryOptimizationDesc": MessageLookupByLibrary.simpleMessage(
-      "Игнорирование оптимизации батареи позволяет приложению работать в фоне.",
-    ),
     "beta": MessageLookupByLibrary.simpleMessage("Beta"),
-    "bind": MessageLookupByLibrary.simpleMessage("Привязать"),
-    "blacklistMode": MessageLookupByLibrary.simpleMessage(
-      "Режим чёрного списка",
-    ),
     "blockConnection": MessageLookupByLibrary.simpleMessage(
       "Заблокировать соединение",
     ),
@@ -471,17 +434,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Кэш повреждён. Очистить его?",
     ),
     "cacheMaxSize": MessageLookupByLibrary.simpleMessage("Размер кэша"),
-    "cameraPermissionDesc": MessageLookupByLibrary.simpleMessage(
-      "Разрешите доступ к камере в системных настройках, чтобы сканировать QR-коды, или выберите изображение QR-кода из галереи.",
-    ),
-    "cameraPermissionRequired": MessageLookupByLibrary.simpleMessage(
-      "Требуется доступ к камере",
-    ),
-    "cameraUnavailable": MessageLookupByLibrary.simpleMessage(
-      "Камера недоступна",
-    ),
     "cancel": MessageLookupByLibrary.simpleMessage("Отмена"),
-    "cancelSelectAll": MessageLookupByLibrary.simpleMessage("Снять выделение"),
     "cannotSave": MessageLookupByLibrary.simpleMessage("Не удалось сохранить"),
     "cardNormal": MessageLookupByLibrary.simpleMessage("Обычный"),
     "cardRow": MessageLookupByLibrary.simpleMessage("Строка"),
@@ -515,12 +468,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "clearSearch": MessageLookupByLibrary.simpleMessage("Очистить поиск"),
     "clientFingerprint": MessageLookupByLibrary.simpleMessage(
       "Отпечаток клиента",
-    ),
-    "clipboardExport": MessageLookupByLibrary.simpleMessage(
-      "Экспорт в буфер обмена",
-    ),
-    "clipboardImport": MessageLookupByLibrary.simpleMessage(
-      "Импорт из буфера обмена",
     ),
     "clipboardWriteFailed": MessageLookupByLibrary.simpleMessage(
       "Не удалось скопировать в буфер обмена. Возможно, выделение слишком велико",
@@ -564,7 +511,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Подключения, запросы и DNS-запросы",
     ),
     "connections": MessageLookupByLibrary.simpleMessage("Соединения"),
-    "connectivity": MessageLookupByLibrary.simpleMessage("Подключение: "),
     "content": MessageLookupByLibrary.simpleMessage("Содержимое"),
     "contentNotEmpty": MessageLookupByLibrary.simpleMessage(
       "Содержимое не может быть пустым",
@@ -590,10 +536,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Ядро перезапущено командой",
     ),
     "coreStatus": MessageLookupByLibrary.simpleMessage("Статус ядра"),
-    "crashDetected": MessageLookupByLibrary.simpleMessage("Обнаружен сбой"),
-    "crashDetectedTip": m6,
     "crashTest": MessageLookupByLibrary.simpleMessage("Тест сбоя"),
-    "create": MessageLookupByLibrary.simpleMessage("Создать"),
     "creationTime": MessageLookupByLibrary.simpleMessage("Время создания"),
     "currentOutboundDesc": MessageLookupByLibrary.simpleMessage(
       "Здесь кнопка запуска, эту карточку нельзя убрать",
@@ -847,7 +790,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "error": MessageLookupByLibrary.simpleMessage("Ошибка"),
     "errorDetails": MessageLookupByLibrary.simpleMessage("Подробности ошибки"),
     "es": MessageLookupByLibrary.simpleMessage("Испанский"),
-    "exclude": MessageLookupByLibrary.simpleMessage("Скрыть из недавних задач"),
     "excludeDstPort": MessageLookupByLibrary.simpleMessage(
       "Исключённые порты назначения",
     ),
@@ -983,7 +925,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkApplyStrategy": MessageLookupByLibrary.simpleMessage(
       "Применить стратегию?",
     ),
-    "forkArchiveSaved": MessageLookupByLibrary.simpleMessage("Архив сохранён"),
     "forkAuthor": MessageLookupByLibrary.simpleMessage("Автор форка"),
     "forkAutoCdn": MessageLookupByLibrary.simpleMessage(
       "Автоматическая проверка скорости CDN",
@@ -1217,9 +1158,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkDirectUnconfirmed": MessageLookupByLibrary.simpleMessage(
       "Маршрут DIRECT не подтверждён",
     ),
-    "forkDirectYandex": MessageLookupByLibrary.simpleMessage(
-      "DIRECT всегда использует Яндекс Интернетометр",
-    ),
     "forkDisabled": MessageLookupByLibrary.simpleMessage("Отключено"),
     "forkDoctor": MessageLookupByLibrary.simpleMessage("Сетевой доктор"),
     "forkDoctorArpPurge": MessageLookupByLibrary.simpleMessage("Кэш ARP"),
@@ -1283,7 +1221,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkEtagSupportDesc": MessageLookupByLibrary.simpleMessage(
       "Проверять, изменились ли удалённые ресурсы",
     ),
-    "forkEvents": MessageLookupByLibrary.simpleMessage("События"),
     "forkExcludeAuto": MessageLookupByLibrary.simpleMessage(
       "Не добавлять автоматически",
     ),
@@ -1295,15 +1232,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkExclusions": MessageLookupByLibrary.simpleMessage("Исключения"),
     "forkExportCsv": MessageLookupByLibrary.simpleMessage("Экспорт CSV"),
-    "forkExportLogsFailed": MessageLookupByLibrary.simpleMessage(
-      "Не удалось экспортировать логи",
-    ),
-    "forkExportServiceJournal": MessageLookupByLibrary.simpleMessage(
-      "Экспорт журнала службы",
-    ),
-    "forkExportTodayLogs": MessageLookupByLibrary.simpleMessage(
-      "Экспорт сегодняшних логов (ZIP)",
-    ),
     "forkFallbackDownloaded": MessageLookupByLibrary.simpleMessage(
       "Загружено с резервного источника",
     ),
@@ -1317,7 +1245,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkFilesUpdated": MessageLookupByLibrary.simpleMessage(
       "Обновлено файлов",
     ),
-    "forkFilter": MessageLookupByLibrary.simpleMessage("Фильтр"),
     "forkFull": MessageLookupByLibrary.simpleMessage("Полный"),
     "forkFullDesc": MessageLookupByLibrary.simpleMessage(
       "Все стратегии, два полных прогона каждой",
@@ -1351,14 +1278,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Helper проверен, но Zapret не запущен",
     ),
     "forkHelperError": MessageLookupByLibrary.simpleMessage("Ошибка Helper"),
-    "forkHelperJournal": MessageLookupByLibrary.simpleMessage("Журнал Helper"),
     "forkHelperRecoveries": MessageLookupByLibrary.simpleMessage(
       "Восстановления Helper / Zapret",
     ),
     "forkHelperReinstalled": MessageLookupByLibrary.simpleMessage(
       "Служба Helper переустановлена. Каталог Zapret2 загружен.",
     ),
-    "forkHelperService": MessageLookupByLibrary.simpleMessage("Служба Helper"),
     "forkHelperUnavailableReinstall": MessageLookupByLibrary.simpleMessage(
       "Служба Helper недоступна. Перезапусти клиент и проверь установку службы.",
     ),
@@ -1444,7 +1369,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkLiveTopFive": MessageLookupByLibrary.simpleMessage(
       "Топ-5 выделены цветом и номером. Подтверждённые можно применить.",
     ),
-    "forkLocalLogs": MessageLookupByLibrary.simpleMessage("Локальные журналы"),
     "forkLogFooter": MessageLookupByLibrary.simpleMessage(
       "Последние 500 событий. Локальный архив собирается в фоне во время работы приложения.",
     ),
@@ -1512,9 +1436,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkNoReply": MessageLookupByLibrary.simpleMessage("Нет ответа"),
     "forkNoResponse": MessageLookupByLibrary.simpleMessage("Сервер не ответил"),
-    "forkNoTodayLogs": MessageLookupByLibrary.simpleMessage(
-      "Нет сохранённых логов за сегодня",
-    ),
     "forkNoUpdate": MessageLookupByLibrary.simpleMessage("Ещё не обновлялись"),
     "forkNoVerifiedResult": MessageLookupByLibrary.simpleMessage(
       "Нет подтверждённого результата",
@@ -1606,9 +1527,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkReinstallHelper": MessageLookupByLibrary.simpleMessage(
       "Переустановить Helper",
-    ),
-    "forkReinstallHelperDesc": MessageLookupByLibrary.simpleMessage(
-      "Обновить единую службу Mihomo и Zapret из текущей папки FlClashZ",
     ),
     "forkReinstallHelperHint": MessageLookupByLibrary.simpleMessage(
       "Служба будет заменена версией из текущей папки FlClashZ. Во время переустановки Helper остановит Mihomo Core и Zapret, поэтому VPN и обход временно прервутся. После обновления запусти их снова. Не перемещай и не удаляй папку FlClashZ после переустановки службы.",
@@ -1714,7 +1632,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkSlowCdn": MessageLookupByLibrary.simpleMessage(
       "Блокировать измеренные медленные CDN",
     ),
-    "forkSmartHosts": MessageLookupByLibrary.simpleMessage("Умный Hosts"),
     "forkSmartHostsHint": MessageLookupByLibrary.simpleMessage(
       "Работает через Hosts Mihomo. Системный hosts Windows и настройки DNS не изменяются. Записи профиля и ручные записи имеют приоритет.",
     ),
@@ -1729,9 +1646,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Источник превышает 10 МиБ",
     ),
     "forkSources": MessageLookupByLibrary.simpleMessage("Источники"),
-    "forkSpeedDownloadUrl": MessageLookupByLibrary.simpleMessage(
-      "URL теста скачивания (GET)",
-    ),
     "forkSpeedFailed": MessageLookupByLibrary.simpleMessage("Ошибка теста"),
     "forkSpeedGbps": MessageLookupByLibrary.simpleMessage("ГБ/с"),
     "forkSpeedKbps": MessageLookupByLibrary.simpleMessage("КБ/с"),
@@ -1740,14 +1654,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkSpeedTestAll": MessageLookupByLibrary.simpleMessage(
       "Проверить скорость всех узлов",
     ),
-    "forkSpeedTestUrl": MessageLookupByLibrary.simpleMessage(
-      "Сервис проверки скорости",
-    ),
     "forkSpeedThreshold": MessageLookupByLibrary.simpleMessage(
       "Порог скорости",
-    ),
-    "forkSpeedUploadUrl": MessageLookupByLibrary.simpleMessage(
-      "URL теста отправки (POST)",
     ),
     "forkStartAutoTune": MessageLookupByLibrary.simpleMessage(
       "Запустить автоподбор",
@@ -1902,9 +1810,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage(
       "Просмотр автоматических записей",
     ),
-    "forkWatchdogHint": MessageLookupByLibrary.simpleMessage(
-      "Восстановление процесса службой Helper, до трёх попыток",
-    ),
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "Фильтры WinDivert",
     ),
@@ -2007,9 +1912,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "iconStyleHidden": MessageLookupByLibrary.simpleMessage("Скрыто"),
     "iconStylePlain": MessageLookupByLibrary.simpleMessage("Без подложки"),
     "iconUrl": MessageLookupByLibrary.simpleMessage("URL значка"),
-    "ignoreBatteryOptimization": MessageLookupByLibrary.simpleMessage(
-      "Игнорировать оптимизацию батареи",
-    ),
     "import": MessageLookupByLibrary.simpleMessage("Импорт"),
     "importConfigInvalid": MessageLookupByLibrary.simpleMessage(
       "Этот файл не является конфигурацией, которую можно импортировать",
@@ -2033,33 +1935,20 @@ class MessageLookup extends MessageLookupByLibrary {
       "Через TUN идёт только трафик процессов включённых ID пользователей.",
     ),
     "infiniteTime": MessageLookupByLibrary.simpleMessage("Бессрочно"),
-    "init": MessageLookupByLibrary.simpleMessage("Инициализация"),
     "initFailed": MessageLookupByLibrary.simpleMessage("Не удалось запустить"),
     "initFailedTip": MessageLookupByLibrary.simpleMessage(
       "При запуске FlClashX произошла ошибка, и работа не может быть продолжена. Скопируйте подробности, чтобы сообщить о проблеме. Если ошибка повторяется, очистка данных обычно позволяет снова запустить приложение.",
     ),
     "initiator": MessageLookupByLibrary.simpleMessage("Инициатор"),
-    "initiatorShort": MessageLookupByLibrary.simpleMessage("Откуда"),
     "inputProxyGroupName": MessageLookupByLibrary.simpleMessage(
       "Введите название группы прокси",
     ),
     "inputRuleContent": MessageLookupByLibrary.simpleMessage(
       "Введите содержимое правила",
     ),
-    "installedAppsPermissionDeniedMessage":
-        MessageLookupByLibrary.simpleMessage(
-          "Разрешение на список приложений отклонено, поэтому установленные приложения недоступны. Предоставьте его вручную в системных настройках.",
-        ),
-    "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
-      "Эта система не выдаёт список установленных приложений без разрешения. Предоставьте его, чтобы настроить прокси для отдельных приложений.",
-    ),
-    "installedAppsPermissionRequired": MessageLookupByLibrary.simpleMessage(
-      "Требуется разрешение на список приложений",
-    ),
     "installedFonts": MessageLookupByLibrary.simpleMessage(
       "Установленные шрифты",
     ),
-    "intelligentSelected": MessageLookupByLibrary.simpleMessage("Умный выбор"),
     "interfaceName": MessageLookupByLibrary.simpleMessage("Имя интерфейса"),
     "interfaceNameDesc": MessageLookupByLibrary.simpleMessage(
       "Имя интерфейса задаёт сетевой интерфейс для исходящих соединений.",
@@ -2099,9 +1988,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidPolicy": m41,
     "invalidPortRangeContent": MessageLookupByLibrary.simpleMessage(
       "Введите порт или диапазон, например 443 или 8000-9000",
-    ),
-    "invalidProfileQrcode": MessageLookupByLibrary.simpleMessage(
-      "Этот QR-код не содержит ссылку на профиль",
     ),
     "invalidProxy": m42,
     "invalidProxyProvider": m43,
@@ -2143,9 +2029,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipv6Desc": MessageLookupByLibrary.simpleMessage(
       "IPv6-трафик идёт через прокси, только когда IPv6 включён.",
     ),
-    "ipv6InboundDesc": MessageLookupByLibrary.simpleMessage(
-      "При включённом IPv6 VPN принимает входящий IPv6.",
-    ),
     "ipv6Timeout": MessageLookupByLibrary.simpleMessage("Тайм-аут IPv6 (мс)"),
     "itemsCount": m46,
     "ja": MessageLookupByLibrary.simpleMessage("Японский"),
@@ -2162,12 +2045,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "language": MessageLookupByLibrary.simpleMessage("Язык"),
     "large": MessageLookupByLibrary.simpleMessage("Крупный"),
     "lastUpdated": MessageLookupByLibrary.simpleMessage("Последнее обновление"),
-    "launchInterrupted": MessageLookupByLibrary.simpleMessage(
-      "Запуск не завершён",
-    ),
-    "launchInterruptedTip": MessageLookupByLibrary.simpleMessage(
-      "В прошлый раз приложение неожиданно завершилось во время запуска. Автоматическая настройка для этого запуска пропущена; вы можете запустить её вручную.",
-    ),
     "light": MessageLookupByLibrary.simpleMessage("Светлая"),
     "lineIssueTip": m47,
     "lineWrap": MessageLookupByLibrary.simpleMessage("Перенос строк"),
@@ -2199,16 +2076,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "По требованию системы для получения имени сети Wi-Fi необходимо разрешение на геолокацию. На Android выберите «Разрешить всегда», иначе имя сети Wi-Fi нельзя получить, пока приложение в фоне.",
     ),
-    "locationPermissionGuide": m48,
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "Требуется разрешение на геолокацию",
     ),
     "logLevel": MessageLookupByLibrary.simpleMessage("Уровень журнала ядра"),
     "logcatDesc": MessageLookupByLibrary.simpleMessage("Если журнал ядра выключен, раздел журнала скрыт."),
     "logs": MessageLookupByLibrary.simpleMessage("Логи"),
-    "logsAndDiagnostics": MessageLookupByLibrary.simpleMessage(
-      "Логи и диагностика",
-    ),
     "logsTest": MessageLookupByLibrary.simpleMessage("Тест логов"),
     "loopback": MessageLookupByLibrary.simpleMessage(
       "Снятие ограничения loopback для UWP",
@@ -2269,12 +2142,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Память освобождена",
     ),
     "memoryReleasedSize": m50,
-    "menuBarMode": MessageLookupByLibrary.simpleMessage(
-      "Прикрепить к строке меню",
-    ),
-    "menuBarModeDesc": MessageLookupByLibrary.simpleMessage(
-      "Приложение живёт в строке меню: окно открывается по клику на иконку, значка в Dock нет. Зелёная кнопка окна тоже прикрепляет.",
-    ),
     "messageTest": MessageLookupByLibrary.simpleMessage("Тест сообщения"),
     "messageTestTip": MessageLookupByLibrary.simpleMessage("Это сообщение."),
     "minimize": MessageLookupByLibrary.simpleMessage("Свернуть"),
@@ -2286,7 +2153,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "minutesAgoShort": m52,
     "minutesShort": MessageLookupByLibrary.simpleMessage("мин"),
     "mixedPort": MessageLookupByLibrary.simpleMessage("Смешанный порт"),
-    "mode": MessageLookupByLibrary.simpleMessage("Режим"),
     "monochromeIcon": MessageLookupByLibrary.simpleMessage(
       "Монохромный значок",
     ),
@@ -2329,10 +2195,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "nextMatch": MessageLookupByLibrary.simpleMessage("Следующее совпадение"),
     "no": MessageLookupByLibrary.simpleMessage("Нет"),
     "noData": MessageLookupByLibrary.simpleMessage("Нет данных"),
-    "noInfo": MessageLookupByLibrary.simpleMessage("Нет информации"),
-    "noLogsToday": MessageLookupByLibrary.simpleMessage("За сегодня логов нет"),
     "noNetwork": MessageLookupByLibrary.simpleMessage("Нет сети"),
-    "noNetworkApp": MessageLookupByLibrary.simpleMessage("Приложения без сети"),
     "noResolveHostname": MessageLookupByLibrary.simpleMessage(
       "Не резолвить имя хоста",
     ),
@@ -2368,15 +2231,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "onDemandDesc": MessageLookupByLibrary.simpleMessage(
       "«По условию» приостанавливает прокси в исключённых сетях Wi-Fi.",
     ),
-    "oneline": MessageLookupByLibrary.simpleMessage("Однострочный"),
     "onlyStatisticsProxy": MessageLookupByLibrary.simpleMessage(
       "Учитывать только трафик прокси",
     ),
     "openLogsFolder": MessageLookupByLibrary.simpleMessage(
       "Открыть папку с логами",
-    ),
-    "openVpnSettings": MessageLookupByLibrary.simpleMessage(
-      "Открыть настройки VPN",
     ),
     "optional": MessageLookupByLibrary.simpleMessage("Необязательно"),
     "options": MessageLookupByLibrary.simpleMessage("Опции"),
@@ -2411,7 +2270,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "password": MessageLookupByLibrary.simpleMessage("Пароль"),
     "paste": MessageLookupByLibrary.simpleMessage("Вставить"),
     "peers": MessageLookupByLibrary.simpleMessage("Пиры"),
-    "pickFromAlbum": MessageLookupByLibrary.simpleMessage("Выбрать из галереи"),
     "pinWindow": MessageLookupByLibrary.simpleMessage(
       "Закрепить поверх всех окон",
     ),
@@ -2438,10 +2296,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "portTip": m63,
     "portValue": m64,
     "ports": MessageLookupByLibrary.simpleMessage("Порты"),
-    "preChannelTip": MessageLookupByLibrary.simpleMessage(
-      "Это предварительная версия, установленная как отдельное приложение. Добавьте подписки заново по ссылке или импортируйте отдельные файлы профилей.",
-    ),
-    "preChannelTipTitle": MessageLookupByLibrary.simpleMessage("FlClashX Pre"),
     "preSharedKey": MessageLookupByLibrary.simpleMessage("Общий ключ"),
     "preferred": MessageLookupByLibrary.simpleMessage("Предпочтительный"),
     "prerequisites": MessageLookupByLibrary.simpleMessage(
@@ -2554,18 +2408,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyType": MessageLookupByLibrary.simpleMessage("Тип прокси"),
     "pruneCache": MessageLookupByLibrary.simpleMessage("Очистить кэш"),
     "publicKey": MessageLookupByLibrary.simpleMessage("Открытый ключ"),
-    "pullToTestDelay": MessageLookupByLibrary.simpleMessage(
-      "Потяните, чтобы проверить задержку",
-    ),
-    "pullToUpdateSubscription": MessageLookupByLibrary.simpleMessage(
-      "Потяните, чтобы обновить подписку",
-    ),
     "pureBlack": MessageLookupByLibrary.simpleMessage("Чисто чёрный"),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("Чисто чёрный режим"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QR-код"),
-    "qrcodeDesc": MessageLookupByLibrary.simpleMessage(
-      "Сканируйте QR-код, чтобы получить профиль",
-    ),
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "Ссылка слишком длинная для QR-кода. Используйте «Копировать ссылку».",
     ),
@@ -2580,12 +2425,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "releaseMemory": MessageLookupByLibrary.simpleMessage("Освободить память"),
     "releaseMemoryFailed": MessageLookupByLibrary.simpleMessage(
       "Не удалось освободить память",
-    ),
-    "releaseToTestDelay": MessageLookupByLibrary.simpleMessage(
-      "Отпустите, чтобы проверить задержку",
-    ),
-    "releaseToUpdateSubscription": MessageLookupByLibrary.simpleMessage(
-      "Отпустите, чтобы обновить подписку",
     ),
     "remote": MessageLookupByLibrary.simpleMessage("Удалённо"),
     "remoteDestination": MessageLookupByLibrary.simpleMessage(
@@ -2829,33 +2668,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "selectSplitStrategy": MessageLookupByLibrary.simpleMessage(
       "Выберите стратегию распределения",
     ),
-    "send": MessageLookupByLibrary.simpleMessage("Отправить"),
     "sendDeviceHeaders": MessageLookupByLibrary.simpleMessage(
       "Отправлять HWID",
-    ),
-    "sendFromPhone": MessageLookupByLibrary.simpleMessage(
-      "Отправить с телефона",
-    ),
-    "sendFromPhoneConfirmTitle": MessageLookupByLibrary.simpleMessage(
-      "Импортировать ссылку с телефона?",
-    ),
-    "sendFromPhoneNoNetwork": MessageLookupByLibrary.simpleMessage(
-      "Это устройство не подключено к локальной сети",
-    ),
-    "sendFromPhonePageHint": MessageLookupByLibrary.simpleMessage(
-      "Ссылка на подписку или ссылка на прокси",
-    ),
-    "sendFromPhonePageSent": MessageLookupByLibrary.simpleMessage(
-      "Отправлено. Подтвердите импорт на другом устройстве.",
-    ),
-    "sendFromPhonePageTitle": MessageLookupByLibrary.simpleMessage(
-      "Отправить ссылку в FlClashX",
-    ),
-    "sendFromPhonePermissionDenied": MessageLookupByLibrary.simpleMessage(
-      "Чтобы получить ссылку с телефона, FlClashX нужно разрешение «Устройства поблизости» для доступа к локальной сети. Включите его в настройках приложения.",
-    ),
-    "sendFromPhoneTip": MessageLookupByLibrary.simpleMessage(
-      "Отсканируйте код камерой телефона и вставьте ссылку на открывшейся странице. Оба устройства должны быть в одной сети. Если страница не открывается на Android 17 и новее, дайте браузеру на телефоне разрешение «Устройства поблизости».",
     ),
     "server": MessageLookupByLibrary.simpleMessage("Сервер"),
     "serviceAbnormalCount": m89,
@@ -2893,16 +2707,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "shareLinksInvalid": MessageLookupByLibrary.simpleMessage(
       "Не удалось прочитать прокси из ссылок",
     ),
-    "shareLogs": MessageLookupByLibrary.simpleMessage("Поделиться журналами"),
     "shareQrcodeTip": MessageLookupByLibrary.simpleMessage(
       "Отсканируйте в FlClashX на другом устройстве, чтобы импортировать этот профиль.",
     ),
     "show": MessageLookupByLibrary.simpleMessage("Показать"),
     "showLess": MessageLookupByLibrary.simpleMessage("Свернуть"),
     "showMore": MessageLookupByLibrary.simpleMessage("Развернуть"),
-    "showNotificationStopAction": MessageLookupByLibrary.simpleMessage(
-      "Кнопка остановки в уведомлении",
-    ),
     "showPassword": MessageLookupByLibrary.simpleMessage("Показать пароль"),
     "silentLaunch": MessageLookupByLibrary.simpleMessage("Тихий запуск"),
     "silentLaunchDesc": MessageLookupByLibrary.simpleMessage(
@@ -3002,25 +2812,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage(
       "Информация о подписке",
     ),
-    "subscriptionUpdated": MessageLookupByLibrary.simpleMessage(
-      "Подписка обновлена",
-    ),
-    "sudoPasswordTitle": MessageLookupByLibrary.simpleMessage(
-      "Введите пароль для sudo",
-    ),
     "support": MessageLookupByLibrary.simpleMessage("Поддержка"),
     "suspended": MessageLookupByLibrary.simpleMessage("Приостановлено…"),
     "switchProfile": MessageLookupByLibrary.simpleMessage("Сменить профиль"),
     "sync": MessageLookupByLibrary.simpleMessage("Обновить"),
     "system": MessageLookupByLibrary.simpleMessage("Система"),
-    "systemApp": MessageLookupByLibrary.simpleMessage("Системные приложения"),
     "systemProxy": MessageLookupByLibrary.simpleMessage("Системный прокси"),
     "tab": MessageLookupByLibrary.simpleMessage("Вкладки"),
     "tabAnimation": MessageLookupByLibrary.simpleMessage("Анимация вкладок"),
     "takeOver": MessageLookupByLibrary.simpleMessage("Изменить"),
-    "tapIconToRetry": MessageLookupByLibrary.simpleMessage(
-      "Нажмите на значок, чтобы повторить",
-    ),
     "tapToAuthorize": MessageLookupByLibrary.simpleMessage(
       "Нажмите, чтобы разрешить",
     ),
@@ -3037,9 +2837,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Тестировать при использовании",
     ),
     "textScale": MessageLookupByLibrary.simpleMessage("Масштаб текста"),
-    "textScalePreview": MessageLookupByLibrary.simpleMessage(
-      "Так будет выглядеть текст в приложении",
-    ),
     "theme": MessageLookupByLibrary.simpleMessage("Тема"),
     "themeColor": MessageLookupByLibrary.simpleMessage("Цвет темы"),
     "themeMode": MessageLookupByLibrary.simpleMessage("Оформление"),
@@ -3047,17 +2844,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "timeout": MessageLookupByLibrary.simpleMessage("Тайм-аут"),
     "tintedStyle": MessageLookupByLibrary.simpleMessage("Тонированный"),
     "tip": MessageLookupByLibrary.simpleMessage("Подсказка"),
-    "toggle": MessageLookupByLibrary.simpleMessage("Переключить"),
     "tolerance": MessageLookupByLibrary.simpleMessage("Допуск"),
     "tools": MessageLookupByLibrary.simpleMessage("Настройки"),
-    "torch": MessageLookupByLibrary.simpleMessage("Фонарик"),
     "total": MessageLookupByLibrary.simpleMessage("Всего"),
     "totalDownload": MessageLookupByLibrary.simpleMessage("Загружено"),
     "totalTraffic": MessageLookupByLibrary.simpleMessage("Общий трафик"),
     "totalUpload": MessageLookupByLibrary.simpleMessage("Отдано"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("Порт TProxy"),
     "traffic": MessageLookupByLibrary.simpleMessage("Трафик"),
-    "trafficPeak": m94,
     "trafficTotal": m95,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("Статистика трафика"),
     "transport": MessageLookupByLibrary.simpleMessage("Транспорт"),
@@ -3076,11 +2870,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Не удалось запустить TUN, поэтому он выключен.",
     ),
     "tunnelRtt": MessageLookupByLibrary.simpleMessage("RTT туннеля"),
-    "tunnelRttDesc": MessageLookupByLibrary.simpleMessage(
-      "Замер задержки до speedtest-сервера через туннель вместо по-узлового замера.",
-    ),
-    "turnOff": MessageLookupByLibrary.simpleMessage("Выключить"),
-    "turnOn": MessageLookupByLibrary.simpleMessage("Включить"),
     "udpRelayMode": MessageLookupByLibrary.simpleMessage(
       "Режим ретрансляции UDP",
     ),
@@ -3088,7 +2877,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "udpTimeoutDesc": MessageLookupByLibrary.simpleMessage(
       "Тайм-аут UDP задаётся в секундах и действует только со стеками gvisor, system и mixed.",
     ),
-    "ultra": MessageLookupByLibrary.simpleMessage("Максимум"),
     "undo": MessageLookupByLibrary.simpleMessage("Отменить"),
     "unfoldAllGroups": MessageLookupByLibrary.simpleMessage(
       "Развернуть все группы",
@@ -3170,9 +2958,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateViewOnGitHub": MessageLookupByLibrary.simpleMessage(
       "Открыть на GitHub",
     ),
-    "updatingSubscription": MessageLookupByLibrary.simpleMessage(
-      "Обновляю подписку…",
-    ),
     "upload": MessageLookupByLibrary.simpleMessage("Отдача"),
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("Скорость отдачи"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
@@ -3186,33 +2971,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "username": MessageLookupByLibrary.simpleMessage("Имя пользователя"),
     "value": MessageLookupByLibrary.simpleMessage("Значение"),
-    "vibration": MessageLookupByLibrary.simpleMessage("Вибрация"),
-    "vibrationDesc": MessageLookupByLibrary.simpleMessage(
-      "Отклик на касания, вибрация при удержании кнопки и при запуске.",
-    ),
     "view": MessageLookupByLibrary.simpleMessage("Просмотр"),
     "virtualIpv4": MessageLookupByLibrary.simpleMessage("Виртуальный IPv4"),
     "vividStyle": MessageLookupByLibrary.simpleMessage("Яркий"),
-    "vpnBlockedByAnotherApp": MessageLookupByLibrary.simpleMessage(
-      "VPN блокирует другое приложение",
-    ),
-    "vpnBlockedByAnotherAppTip": MessageLookupByLibrary.simpleMessage(
-      "У другого VPN-приложения включена «Постоянная VPN». Отключите её для этого приложения в настройках VPN и запустите снова.",
-    ),
-    "vpnConfigChangeDetected": MessageLookupByLibrary.simpleMessage(
-      "Обнаружено изменение настроек VPN",
-    ),
-    "vpnEnableDesc": MessageLookupByLibrary.simpleMessage(
-      "VPN автоматически направляет весь системный трафик через VpnService.",
-    ),
-    "vpnPermissionNotGranted": m98,
-    "vpnRestrictedByAdministrator": MessageLookupByLibrary.simpleMessage(
-      "VPN на этом устройстве ограничен администратором",
-    ),
     "website": MessageLookupByLibrary.simpleMessage("Сайт"),
-    "whitelistMode": MessageLookupByLibrary.simpleMessage(
-      "Режим белого списка",
-    ),
     "writeToSystem": MessageLookupByLibrary.simpleMessage(
       "Записывать в систему",
     ),

@@ -12,20 +12,13 @@ import 'package:window/window.dart';
 
 class Window implements WindowPort {
   static Window? _instance;
-  bool _supportsPosition = false;
-  bool _canPosition = false;
-  bool _menuBarMode = false;
   late final WindowVisibilityController _visibility =
       WindowVisibilityController(
         showWindow: _showWindow,
         hideWindow: _hideWindow,
         isWindowVisible: _isWindowVisible,
-        // The menu bar app stays out of the Dock whatever its popover does.
-        setSkipTaskbar: (skip) =>
-            desktopWindow.setSkipTaskbar(skip || _menuBarMode),
-        dockSettleDuration: system.isMacOS
-            ? const Duration(seconds: 1)
-            : Duration.zero,
+        setSkipTaskbar: (skip) => desktopWindow.setSkipTaskbar(skip),
+        dockSettleDuration: Duration.zero,
       );
 
   Window._internal();
@@ -35,42 +28,16 @@ class Window implements WindowPort {
     return _instance!;
   }
 
-  Future<void> init(
-    int version,
-    WindowProps props, {
-    bool menuBarMode = false,
-  }) async {
+  Future<void> init(WindowProps props) async {
     if (!safeModeBuild) {
-      if (system.isWindows) {
-        for (final scheme in windowsProtocolSchemes) {
-          protocol.register(scheme);
-        }
-      }
-      if (system.isLinux) {
-        unawaited(protocol.registerLinux(protocolSchemes));
+      for (final scheme in windowsProtocolSchemes) {
+        protocol.register(scheme);
       }
     }
     await desktopWindow.ensureInitialized();
-    if (!system.isMacOS || version > 10) {
-      await desktopWindow.setTitleBarStyle(TitleBarStyle.hidden);
-    }
+    await desktopWindow.setTitleBarStyle(TitleBarStyle.hidden);
     await placeWindow(props);
     await desktopWindow.setPreventClose(true);
-    if (menuBarMode) {
-      await setMenuBarMode(true);
-    }
-  }
-
-  bool get isMenuBarMode => _menuBarMode;
-
-  /// macOS only: the window becomes a popover under the status item.
-  Future<void> setMenuBarMode(bool enabled) async {
-    if (!system.isMacOS || enabled == _menuBarMode) {
-      return;
-    }
-    _menuBarMode = enabled;
-    await desktopWindow.setMenuBarMode(enabled);
-    await desktopWindow.setSkipTaskbar(enabled);
   }
 
   /// A window goes back where it was left while its title bar is on a screen.
@@ -79,8 +46,6 @@ class Window implements WindowPort {
   /// by above the screen, out of reach.
   @visibleForTesting
   Future<void> placeWindow(WindowProps props) async {
-    _canPosition = !system.isLinux || await desktopWindow.isPositionSupported();
-    _supportsPosition = _canPosition && !system.isMacOS;
     final Rect workArea;
     final List<Display> displays;
     try {
@@ -90,12 +55,11 @@ class Window implements WindowPort {
       await _resize(props.savedSize ?? defaultWindowSize);
       return;
     }
-    final restored =
-        _supportsPosition && props.left != null && props.top != null
+    final restored = props.left != null && props.top != null
         ? restoredWindowPosition(
             props,
             displays: displays,
-            currentScale: system.isWindows ? _windowScale : null,
+            currentScale: _windowScale,
           )
         : null;
     if (restored != null) {
@@ -121,9 +85,7 @@ class Window implements WindowPort {
       null => fittedWindowSize(workArea.size),
     };
     await _resize(size);
-    if (_canPosition) {
-      await desktopWindow.setPosition(topOfWorkArea(size, workArea));
-    }
+    await desktopWindow.setPosition(topOfWorkArea(size, workArea));
   }
 
   /// Windows holds a resize to the minimum size, so on a work area smaller
@@ -159,16 +121,13 @@ class Window implements WindowPort {
         bounds.height <= 0) {
       return null;
     }
-    final hasValidPosition =
-        bounds.left.isFinite && bounds.top.isFinite && _supportsPosition;
+    final hasValidPosition = bounds.left.isFinite && bounds.top.isFinite;
     return current.copyWith(
       width: bounds.width,
       height: bounds.height,
       left: hasValidPosition ? bounds.left : current.left,
       top: hasValidPosition ? bounds.top : current.top,
-      scale: hasValidPosition && system.isWindows
-          ? _windowScale
-          : current.scale,
+      scale: hasValidPosition ? _windowScale : current.scale,
     );
   }
 
@@ -395,4 +354,4 @@ class WindowVisibilityController {
   }
 }
 
-final window = system.isDesktop ? Window() : null;
+final window = Window();

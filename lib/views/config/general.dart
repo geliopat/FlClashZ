@@ -463,29 +463,20 @@ class GeneralView extends ConsumerWidget {
     required bool simple,
   }) {
     return [
-      if (system.isDesktop) ...[
-        _appSettingToggle(
-          leading: const GlyphIcon(AppGlyphs.playCircle),
-          title: (l) => l.autoLaunch,
-          managedKey: 'app.autoLaunch',
-          select: (state) => state.autoLaunch,
-          update: (state, value) => state.copyWith(autoLaunch: value),
-        ),
-        _appSettingToggle(
-          leading: const GlyphIcon(AppGlyphs.eyeOff),
-          title: (l) => l.silentLaunch,
-          managedKey: 'app.silentLaunch',
-          select: (state) => state.silentLaunch,
-          update: (state, value) => state.copyWith(silentLaunch: value),
-        ),
-      ],
-      if (system.isMacOS)
-        _appSettingToggle(
-          leading: const GlyphIcon(AppGlyphs.iconTile),
-          title: (l) => l.menuBarMode,
-          select: (state) => state.menuBarMode,
-          update: (state, value) => state.copyWith(menuBarMode: value),
-        ),
+      _appSettingToggle(
+        leading: const GlyphIcon(AppGlyphs.playCircle),
+        title: (l) => l.autoLaunch,
+        managedKey: 'app.autoLaunch',
+        select: (state) => state.autoLaunch,
+        update: (state, value) => state.copyWith(autoLaunch: value),
+      ),
+      _appSettingToggle(
+        leading: const GlyphIcon(AppGlyphs.eyeOff),
+        title: (l) => l.silentLaunch,
+        managedKey: 'app.silentLaunch',
+        select: (state) => state.silentLaunch,
+        update: (state, value) => state.copyWith(silentLaunch: value),
+      ),
       _appSettingToggle(
         leading: const GlyphIcon(AppGlyphs.vpn),
         title: (l) => l.autoRun,
@@ -713,8 +704,7 @@ class GeneralView extends ConsumerWidget {
             title: appLocalizations.startupAndBackground,
             items: _startupItems(appLocalizations, simple: simple),
             footer: [
-              if (system.isDesktop) appLocalizations.silentLaunchDesc,
-              if (system.isMacOS) appLocalizations.menuBarModeDesc,
+              appLocalizations.silentLaunchDesc,
               appLocalizations.autoRunDesc,
               if (!simple) appLocalizations.onDemandDesc,
             ].join('\n'),

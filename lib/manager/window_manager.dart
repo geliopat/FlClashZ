@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/launch.dart';
-import 'package:fl_clash/common/window.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/config.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -14,7 +13,6 @@ import 'package:fl_clash/ui/hover_glow.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tray/tray.dart';
 import 'package:window/window.dart';
 
 const _windowGeometryDelay = Duration(milliseconds: 120);
@@ -42,7 +40,6 @@ class _WindowContainerState extends ConsumerState<WindowManager>
 
   @override
   Widget build(BuildContext context) {
-    if (!system.isWindows) return widget.child;
     final visible = ref.watch(appVisibleProvider);
     return TickerMode(enabled: visible && !_minimized && !_hidden, child: widget.child);
   }
@@ -54,54 +51,22 @@ class _WindowContainerState extends ConsumerState<WindowManager>
       prev,
       next,
     ) {
-      if (prev != next && (!system.isWindows || ref.read(initProvider))) {
+      if (prev != next && ref.read(initProvider)) {
         debouncer.call(FunctionTag.autoLaunch, () {
           autoLaunch?.updateStatus(next);
         });
       }
     });
-    if (system.isMacOS) {
-      ref.listenManual(
-        appSettingProvider.select((state) => state.menuBarMode),
-        (prev, next) {
-          if (prev != next) {
-            unawaited(_applyMenuBarMode(next));
-          }
-        },
-        fireImmediately: true,
-      );
-    }
     desktopWindow.addListener(this);
     _terminateSubscription = widget.terminateSignals?.listen(
       (_) => unawaited(onWindowShouldTerminate()),
     );
   }
 
-  Future<void> _applyMenuBarMode(bool enabled) async {
-    try {
-      await window?.setMenuBarMode(enabled);
-      await Tray.instance.setClickActivates(enabled);
-    } catch (error) {
-      commonPrint.log(
-        'Menu bar mode failed: ${compactError(error)}',
-        logLevel: LogLevel.warning,
-      );
-    }
-  }
-
   @override
   void onWindowClose() async {
     await ref.read(systemActionProvider.notifier).handleClose();
     super.onWindowClose();
-  }
-
-  /// The zoom button pins the app to the menu bar instead of zooming.
-  @override
-  void onWindowZoom() {
-    super.onWindowZoom();
-    ref
-        .read(appSettingProvider.notifier)
-        .update((state) => state.copyWith(menuBarMode: true));
   }
 
   /// Another launch, or a Dock reopen, asked for the window.
@@ -238,27 +203,13 @@ class WindowHeaderContainer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer(
       builder: (_, ref, child) {
-        final isMobileView = ref.watch(isMobileViewProvider);
-        final version = ref.watch(versionProvider);
-        final showsHeader = showsWindowHeader(
-          isDesktop: system.isDesktop,
-          isMacOS: system.isMacOS,
-          version: version,
-          isMobileView: isMobileView,
-        );
-        if (!showsHeader) {
-          return child!;
-        }
-        final integrated = useIntegratedWindowHeader(
-          isWindows: system.isWindows,
-        );
         return WindowHeaderLayout(
           height: kHeaderHeight,
-          integrated: integrated,
+          integrated: true,
           onDragStart: desktopWindow.startDragging,
           onDoubleTap: _toggleWindowMaximized,
-          header: WindowHeader(integrated: integrated),
-          statusActions: system.isWindows ? const WindowEngineActions() : null,
+          header: WindowHeader(integrated: true),
+          statusActions: const WindowEngineActions(),
           child: child!,
         );
       },
@@ -504,18 +455,15 @@ class _WindowHeaderState extends ConsumerState<WindowHeader> {
       integrated: widget.integrated,
       onDragStart: desktopWindow.startDragging,
       onDoubleTap: caption.toggleMaximized,
-      title: system.isMacOS ? const Text(appName) : null,
-      actions: system.isMacOS
-          ? null
-          : WindowHeaderActions(
-              state: caption,
-              onPin: caption.togglePin,
-              onMinimize: desktopWindow.minimize,
-              onMaximize: caption.toggleMaximized,
-              onClose: () {
-                ref.read(systemActionProvider.notifier).handleClose();
-              },
-            ),
+      actions: WindowHeaderActions(
+        state: caption,
+        onPin: caption.togglePin,
+        onMinimize: desktopWindow.minimize,
+        onMaximize: caption.toggleMaximized,
+        onClose: () {
+          ref.read(systemActionProvider.notifier).handleClose();
+        },
+      ),
     );
   }
 }
@@ -540,10 +488,8 @@ class WindowHeaderBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
     return Material(
-      type: integrated || system.isWindows ? MaterialType.transparency : MaterialType.canvas,
-      shape: integrated || system.isWindows ? null : Border(bottom: Divider.createBorderSide(context)),
+      type: MaterialType.transparency,
       child: SizedBox(
         height: height,
         child: Stack(
@@ -556,7 +502,7 @@ class WindowHeaderBar extends StatelessWidget {
                   onDragStart();
                 },
                 onDoubleTap: onDoubleTap,
-                child: ColoredBox(color: system.isWindows ? Colors.transparent : colorScheme.chromeSurface),
+                child: ColoredBox(color: Colors.transparent),
               ),
             ),
             if (title != null)
@@ -583,16 +529,16 @@ class WindowHeaderBar extends StatelessWidget {
                       foregroundColor: WidgetStatePropertyAll(
                         context.colorScheme.onSurface,
                       ),
-                      overlayColor: system.isWindows ? const WidgetStatePropertyAll(Colors.transparent) : null,
-                      splashFactory: system.isWindows ? NoSplash.splashFactory : null,
-                      foregroundBuilder: system.isWindows ? (context, states, child) {
+                      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+                      splashFactory: NoSplash.splashFactory,
+                      foregroundBuilder: (context, states, child) {
                         final shadows = HoverGlowTheme.of(context).shadows(
                           context.colorScheme.primary,
                           hovered: states.contains(WidgetState.hovered),
                         );
                         return IconTheme.merge(data: IconThemeData(shadows: shadows),
                           child: child ?? const SizedBox.shrink());
-                      } : null,
+                      },
                     ),
                   ),
                   child: actions!,
@@ -673,22 +619,11 @@ class WindowHeaderActions extends StatelessWidget {
             IconButton(
               tooltip: appLocalizations.close,
               style: ButtonStyle(
-                backgroundColor: WidgetStateProperty.resolveWith((states) {
-                  final active =
-                      states.contains(WidgetState.hovered) ||
-                      states.contains(WidgetState.pressed);
-                  return active && !system.isWindows ? context.colorScheme.error : null;
-                }),
                 foregroundColor: WidgetStateProperty.resolveWith((states) {
                   final active =
                       states.contains(WidgetState.hovered) ||
                       states.contains(WidgetState.pressed);
-                  return active ? (system.isWindows ? context.colorScheme.error : context.colorScheme.onError) : null;
-                }),
-                overlayColor: WidgetStateProperty.resolveWith((states) {
-                  return !system.isWindows && states.contains(WidgetState.pressed)
-                      ? context.colorScheme.onError.opacity12
-                      : Colors.transparent;
+                  return active ? context.colorScheme.error : null;
                 }),
               ),
               onPressed: onClose,

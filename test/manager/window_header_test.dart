@@ -18,16 +18,6 @@ const _windowChannel = MethodChannel('window');
 
 const _contentKey = Key('window-header-test-content');
 
-final double _windowsHeaderHeight = getWindowHeaderHeight(
-  isDesktop: true,
-  isMacOS: false,
-);
-
-final double _macOSHeaderHeight = getWindowHeaderHeight(
-  isDesktop: true,
-  isMacOS: true,
-);
-
 Finder _glyph(CaptionGlyph glyph) => find.byWidgetPredicate(
   (widget) => widget is CaptionIcon && widget.glyph == glyph,
 );
@@ -43,99 +33,11 @@ List<Finder> get _captionIcons => [
   _glyph(CaptionGlyph.close),
 ];
 
-bool _hostShowsHeader({required int version, required bool isMobileView}) {
-  return showsWindowHeader(
-    isDesktop: system.isDesktop,
-    isMacOS: system.isMacOS,
-    version: version,
-    isMobileView: isMobileView,
-  );
-}
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
     await AppLocalizations.load(const Locale('en'));
-  });
-
-  group('showsWindowHeader', () {
-    test('Windows always draws its own header, at every width and build', () {
-      for (final version in [10, 11]) {
-        for (final isMobileView in [true, false]) {
-          expect(
-            showsWindowHeader(
-              isDesktop: true,
-              isMacOS: false,
-              version: version,
-              isMobileView: isMobileView,
-            ),
-            isTrue,
-            reason: 'windows $version mobileView=$isMobileView',
-          );
-        }
-      }
-    });
-
-    test('macOS keeps its native title bar unless the view is narrow', () {
-      expect(
-        showsWindowHeader(
-          isDesktop: true,
-          isMacOS: true,
-          version: 15,
-          isMobileView: false,
-        ),
-        isFalse,
-      );
-      expect(
-        showsWindowHeader(
-          isDesktop: true,
-          isMacOS: true,
-          version: 15,
-          isMobileView: true,
-        ),
-        isTrue,
-      );
-      expect(
-        showsWindowHeader(
-          isDesktop: true,
-          isMacOS: true,
-          version: 10,
-          isMobileView: true,
-        ),
-        isFalse,
-      );
-    });
-
-    test('a phone never draws a window header', () {
-      expect(
-        showsWindowHeader(
-          isDesktop: false,
-          isMacOS: false,
-          version: 34,
-          isMobileView: true,
-        ),
-        isFalse,
-      );
-    });
-  });
-
-  group('getWindowHeaderHeight', () {
-    test('Windows reserves more than macOS, mobile reserves nothing', () {
-      expect(_windowsHeaderHeight, 32);
-      expect(_macOSHeaderHeight, 28);
-      expect(getWindowHeaderHeight(isDesktop: false, isMacOS: false), 0);
-    });
-
-    test('the host constant is the height its own platform asks for', () {
-      expect(
-        kHeaderHeight,
-        getWindowHeaderHeight(
-          isDesktop: system.isDesktop,
-          isMacOS: system.isMacOS,
-        ),
-      );
-    });
   });
 
   group('WindowHeaderBar on Windows', () {
@@ -164,7 +66,7 @@ void main() {
             children: [
               Column(
                 children: [
-                  SizedBox(height: _windowsHeaderHeight),
+                  SizedBox(height: kHeaderHeight),
                   const Expanded(
                     flex: 1,
                     child: ColoredBox(
@@ -175,7 +77,7 @@ void main() {
                 ],
               ),
               WindowHeaderBar(
-                height: _windowsHeaderHeight,
+                height: kHeaderHeight,
                 onDragStart: () => events.add('drag'),
                 onDoubleTap: () => events.add('maximize'),
                 actions: WindowHeaderActions(
@@ -204,7 +106,7 @@ void main() {
       final rect = barRect(tester);
       expect(rect.topLeft, Offset.zero);
       expect(rect.width, 900);
-      expect(rect.height, _windowsHeaderHeight);
+      expect(rect.height, kHeaderHeight);
     });
 
     testWidgets('the drag surface covers the whole bar', (tester) async {
@@ -257,7 +159,7 @@ void main() {
     ) async {
       await pumpBar(tester, width: 900);
 
-      final slot = getCaptionButtonSize(_windowsHeaderHeight);
+      final slot = getCaptionButtonSize(kHeaderHeight);
       expect(slot, const Size(46, 32));
       for (final icon in _captionIcons) {
         expect(
@@ -267,7 +169,7 @@ void main() {
         );
         expect(
           tester.getSize(icon).longestSide,
-          lessThanOrEqualTo(_windowsHeaderHeight / 2),
+          lessThanOrEqualTo(kHeaderHeight / 2),
           reason: '$icon is drawn too large for a title bar glyph',
         );
       }
@@ -285,7 +187,7 @@ void main() {
       final pin = _captionButton(_pinIcon);
       expect(
         tester.getSize(pin),
-        Size.square(_windowsHeaderHeight),
+        Size.square(kHeaderHeight),
         reason: 'the pin must not stretch into a Windows caption slot',
       );
       expect(tester.getSize(_pinIcon), const Size.square(pinIconSize));
@@ -337,7 +239,7 @@ void main() {
     ) async {
       await pumpBar(tester, width: 900);
 
-      final size = getCaptionButtonSize(_windowsHeaderHeight);
+      final size = getCaptionButtonSize(kHeaderHeight);
       expect(size.width, greaterThan(size.height));
 
       final context = tester.element(_glyph(CaptionGlyph.close));
@@ -345,9 +247,12 @@ void main() {
       final onSurface = Theme.of(context).colorScheme.onSurface;
       expect(themeStyle.shape?.resolve({}), AppShape.none);
       expect(themeStyle.minimumSize?.resolve({}), size);
-      expect(themeStyle.splashFactory, system.isWindows ? NoSplash.splashFactory : null);
+      expect(themeStyle.splashFactory, NoSplash.splashFactory);
       expect(themeStyle.animationDuration, isNull);
-      expect(themeStyle.overlayColor?.resolve({WidgetState.hovered}), system.isWindows ? Colors.transparent : null);
+      expect(
+        themeStyle.overlayColor?.resolve({WidgetState.hovered}),
+        Colors.transparent,
+      );
       expect(themeStyle.foregroundColor?.resolve({}), onSurface);
       expect(
         themeStyle.foregroundColor?.resolve({WidgetState.pressed}),
@@ -363,30 +268,20 @@ void main() {
       final colorScheme = Theme.of(tester.element(closeIcon)).colorScheme;
       final style = close.style!;
 
-      expect(
-        style.backgroundColor?.resolve({WidgetState.hovered}),
-        system.isWindows ? null : colorScheme.error,
-      );
+      expect(style.backgroundColor?.resolve({WidgetState.hovered}), isNull);
       expect(
         style.foregroundColor?.resolve({WidgetState.hovered}),
-        system.isWindows ? colorScheme.error : colorScheme.onError,
+        colorScheme.error,
       );
       expect(
         style.backgroundColor?.resolve({WidgetState.pressed}),
-        system.isWindows ? null : colorScheme.error,
+        isNull,
       );
       expect(style.backgroundColor?.resolve({}), isNull);
       expect(style.foregroundColor?.resolve({}), isNull);
-      expect(
-        style.overlayColor?.resolve({WidgetState.hovered}),
-        Colors.transparent,
-      );
-      expect(
-        style.overlayColor?.resolve({WidgetState.pressed}),
-        system.isWindows ? Colors.transparent : colorScheme.onError.opacity12,
-        reason:
-            'the ripple on the error colored close button must stay visible',
-      );
+      // The ripple stays the theme's flat-transparent caption overlay; the
+      // close button itself no longer overrides it.
+      expect(style.overlayColor, isNull);
 
       for (final icon in [
         _pinIcon,
@@ -415,7 +310,7 @@ void main() {
 
       final context = tester.element(_glyph(CaptionGlyph.close));
       final colorScheme = Theme.of(context).colorScheme;
-      expect(IconTheme.of(context).color, system.isWindows ? colorScheme.error : colorScheme.onError);
+      expect(IconTheme.of(context).color, colorScheme.error);
       final material = tester.widget<Material>(
         find
             .descendant(
@@ -424,18 +319,14 @@ void main() {
             )
             .first,
       );
-      if (system.isWindows) {
-        expect(material.color, isNot(colorScheme.error));
-      } else {
-        expect(material.color, colorScheme.error);
-      }
+      expect(material.color, isNot(colorScheme.error));
     });
 
     testWidgets('the bar keeps its height in a narrow window', (tester) async {
       await pumpBar(tester, width: 380);
 
       final rect = barRect(tester);
-      expect(rect.height, _windowsHeaderHeight);
+      expect(rect.height, kHeaderHeight);
       expect(rect.width, 380);
       expect(tester.takeException(), isNull);
       expect(
@@ -449,7 +340,7 @@ void main() {
 
       expect(
         tester.getTopLeft(find.byKey(_contentKey)).dy,
-        _windowsHeaderHeight,
+        kHeaderHeight,
       );
     });
 
@@ -521,9 +412,9 @@ void main() {
           ],
           supportedLocales: AppLocalizations.delegate.supportedLocales,
           builder: (_, child) => WindowHeaderLayout(
-            height: _windowsHeaderHeight,
+            height: kHeaderHeight,
             header: WindowHeaderBar(
-              height: _windowsHeaderHeight,
+              height: kHeaderHeight,
               onDragStart: () {},
               onDoubleTap: () {},
               actions: WindowHeaderActions(
@@ -574,125 +465,9 @@ void main() {
       await pumpLayout(tester);
 
       final content = tester.getRect(find.byKey(_contentKey));
-      expect(content.top, _windowsHeaderHeight);
+      expect(content.top, kHeaderHeight);
       expect(content.width, 900);
       expect(content.bottom, 600);
-    });
-  });
-
-  group('WindowHeaderBar on macOS', () {
-    // The system draws the traffic lights over the top-left of the window, so
-    // whatever the header paints there is unreachable.
-    const trafficLightsWidth = 80.0;
-
-    late List<String> events;
-
-    setUp(() {
-      events = [];
-    });
-
-    Future<void> pumpBar(WidgetTester tester, {required double width}) async {
-      tester.view.physicalSize = Size(width, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(
-        TestApp(
-          child: Stack(
-            children: [
-              Column(
-                children: [
-                  SizedBox(height: _macOSHeaderHeight),
-                  const Expanded(
-                    flex: 1,
-                    child: ColoredBox(
-                      key: _contentKey,
-                      color: Color(0xFF00FF00),
-                    ),
-                  ),
-                ],
-              ),
-              WindowHeaderBar(
-                height: _macOSHeaderHeight,
-                onDragStart: () => events.add('drag'),
-                onDoubleTap: () => events.add('maximize'),
-                title: const Text(appName),
-              ),
-            ],
-          ),
-        ),
-      );
-      await tester.pump();
-    }
-
-    Rect barRect(WidgetTester tester) =>
-        tester.getRect(find.byType(WindowHeaderBar));
-
-    testWidgets('shows the app name and no caption buttons', (tester) async {
-      await pumpBar(tester, width: 900);
-
-      expect(find.text(appName), findsOneWidget);
-      expect(find.byType(WindowHeaderActions), findsNothing);
-      expect(barRect(tester).height, _macOSHeaderHeight);
-      expect(
-        tester.getRect(find.text(appName)).center.dy,
-        barRect(tester).center.dy,
-      );
-    });
-
-    testWidgets('the bar spans the top of the window in a mobile view', (
-      tester,
-    ) async {
-      await pumpBar(tester, width: 420);
-
-      final rect = barRect(tester);
-      expect(rect.topLeft, Offset.zero);
-      expect(
-        rect.width,
-        420,
-        reason: 'the window shows through beside the app name',
-      );
-      expect(rect.height, _macOSHeaderHeight);
-    });
-
-    testWidgets('the drag surface covers the whole bar', (tester) async {
-      await pumpBar(tester, width: 420);
-
-      expect(
-        tester.getRect(find.byType(GestureDetector).first),
-        barRect(tester),
-      );
-    });
-
-    testWidgets('the app name clears the traffic lights in a mobile view', (
-      tester,
-    ) async {
-      await pumpBar(tester, width: 420);
-
-      expect(
-        tester.getRect(find.text(appName)).left,
-        greaterThan(trafficLightsWidth),
-        reason: 'the app name is drawn under the macOS window buttons',
-      );
-    });
-
-    testWidgets('dragging the app name moves the window', (tester) async {
-      await pumpBar(tester, width: 420);
-
-      await tester.timedDragFrom(
-        tester.getCenter(find.text(appName)),
-        const Offset(0, 40),
-        const Duration(milliseconds: 100),
-      );
-      await tester.pump();
-
-      expect(events, contains('drag'));
-    });
-
-    testWidgets('the content starts below the bar', (tester) async {
-      await pumpBar(tester, width: 420);
-
-      expect(tester.getTopLeft(find.byKey(_contentKey)).dy, _macOSHeaderHeight);
     });
   });
 
@@ -789,12 +564,10 @@ void main() {
 
     Future<void> pumpContainer(
       WidgetTester tester, {
-      required int version,
       required Size viewSize,
     }) async {
       container = ProviderContainer(
         overrides: [
-          versionProvider.overrideWithBuild((_, _) => version),
           viewSizeProvider.overrideWithBuild((_, _) => viewSize),
         ],
       );
@@ -838,56 +611,41 @@ void main() {
     testWidgets('a narrow desktop window carries its caption over the page', (
       tester,
     ) async {
-      await pumpContainer(tester, version: 15, viewSize: const Size(420, 800));
+      await pumpContainer(tester, viewSize: const Size(420, 800));
 
-      final shows = _hostShowsHeader(version: 15, isMobileView: true);
-      expect(find.byType(WindowHeader), shows ? findsOneWidget : findsNothing);
+      expect(find.byType(WindowHeader), findsOneWidget);
       // The integrated caption reserves no strip above the page at any width,
       // so the content starts at the very top and the buttons overlay it.
+      expect(tester.getTopLeft(find.byKey(_contentKey)).dy, 0);
       expect(
-        tester.getTopLeft(find.byKey(_contentKey)).dy,
-        shows && !system.isWindows ? kHeaderHeight : 0,
+        tester.getRect(find.byType(WindowHeader)).width,
+        integratedCaptionWidth(kHeaderHeight),
       );
-      if (system.isWindows && shows) {
-        expect(
-          tester.getRect(find.byType(WindowHeader)).width,
-          integratedCaptionWidth(kHeaderHeight),
-        );
-      }
     });
 
     testWidgets('a wide window follows the same rule as the offset', (
       tester,
     ) async {
-      await pumpContainer(tester, version: 15, viewSize: const Size(1200, 800));
+      await pumpContainer(tester, viewSize: const Size(1200, 800));
 
-      final shows = _hostShowsHeader(version: 15, isMobileView: false);
-      expect(find.byType(WindowHeader), shows ? findsOneWidget : findsNothing);
+      expect(find.byType(WindowHeader), findsOneWidget);
+      expect(tester.getTopLeft(find.byKey(_contentKey)).dy, 0);
       expect(
-        tester.getTopLeft(find.byKey(_contentKey)).dy,
-        shows && !system.isWindows ? kHeaderHeight : 0,
+        tester.getRect(find.byType(WindowHeader)).width,
+        integratedCaptionWidth(kHeaderHeight),
       );
-      if (system.isWindows) {
-        expect(tester.getRect(find.byType(WindowHeader)).width,
-            integratedCaptionWidth(kHeaderHeight));
-      }
     });
 
     testWidgets('the overlay offset reserves exactly what the header takes', (
       tester,
     ) async {
       for (final viewSize in [const Size(420, 800), const Size(1200, 800)]) {
-        await pumpContainer(tester, version: 15, viewSize: viewSize);
+        await pumpContainer(tester, viewSize: viewSize);
 
-        final shows = _hostShowsHeader(
-          version: 15,
-          isMobileView: viewSize.width <= maxMobileWidth,
-        );
+        // The integrated caption overlays the page, so nothing is reserved.
         expect(
           container.read(overlayTopOffsetProvider),
-          pageToolbarHeight + (shows && !useIntegratedWindowHeader(
-            isWindows: system.isWindows,
-          ) ? kHeaderHeight : 0),
+          pageToolbarHeight,
           reason: 'view size $viewSize',
         );
       }

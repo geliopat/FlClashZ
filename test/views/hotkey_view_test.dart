@@ -14,7 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/test_app.dart';
 
-const _labels = ShortcutLabels(isMacOS: false, isWindows: true);
+const _labels = ShortcutLabels();
 
 final _keyA = PhysicalKeyboardKey.keyA.usbHidUsage;
 final _keyB = PhysicalKeyboardKey.keyB.usbHidUsage;
@@ -191,7 +191,7 @@ void main() {
       );
       await _pumpView(tester, container);
 
-      final labels = ShortcutLabels.host();
+      final labels = const ShortcutLabels();
       expect(find.text(labels.modifier(KeyboardModifier.shift)), findsOne);
       expect(find.text(labels.key(_keyA)), findsOne);
 

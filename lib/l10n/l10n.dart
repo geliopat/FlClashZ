@@ -505,25 +505,7 @@ class AppLocalizations {
     );
   }
 
-  /// `Pin to menu bar`
-  String get menuBarMode {
-    return Intl.message(
-      'Pin to menu bar',
-      name: 'menuBarMode',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `The app lives in the menu bar: the window opens as a popover from its icon and there is no Dock icon. The zoom button pins it too.`
-  String get menuBarModeDesc {
-    return Intl.message(
-      'The app lives in the menu bar: the window opens as a popover from its icon and there is no Dock icon. The zoom button pins it too.',
-      name: 'menuBarModeDesc',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Auto run`
   String get autoRun {
@@ -670,25 +652,7 @@ class AppLocalizations {
     );
   }
 
-  /// `Access control`
-  String get accessControl {
-    return Intl.message(
-      'Access control',
-      name: 'accessControl',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Access control picks which apps use the proxy.`
-  String get accessControlDesc {
-    return Intl.message(
-      'Access control picks which apps use the proxy.',
-      name: 'accessControlDesc',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Edit`
   String get edit {
@@ -730,15 +694,6 @@ class AppLocalizations {
     return Intl.message('QR code', name: 'qrcode', desc: '', args: []);
   }
 
-  /// `Scan a QR code to obtain a profile`
-  String get qrcodeDesc {
-    return Intl.message(
-      'Scan a QR code to obtain a profile',
-      name: 'qrcodeDesc',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `URL`
   String get url {
@@ -870,90 +825,14 @@ class AppLocalizations {
     return Intl.message('Dark', name: 'dark', desc: '', args: []);
   }
 
-  /// `Send from phone`
-  String get sendFromPhone {
-    return Intl.message(
-      'Send from phone',
-      name: 'sendFromPhone',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Scan the code with your phone's camera and paste the link on the page that opens. Both devices need to be on the same network. If the page does not open on Android 17 or later, give the phone's browser the Nearby devices permission.`
-  String get sendFromPhoneTip {
-    return Intl.message(
-      'Scan the code with your phone\'s camera and paste the link on the page that opens. Both devices need to be on the same network. If the page does not open on Android 17 or later, give the phone\'s browser the Nearby devices permission.',
-      name: 'sendFromPhoneTip',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `This device is not connected to a local network`
-  String get sendFromPhoneNoNetwork {
-    return Intl.message(
-      'This device is not connected to a local network',
-      name: 'sendFromPhoneNoNetwork',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Receiving a link from your phone needs the Nearby devices permission, which lets FlClashX reach the local network. Turn it on in the app's settings.`
-  String get sendFromPhonePermissionDenied {
-    return Intl.message(
-      'Receiving a link from your phone needs the Nearby devices permission, which lets FlClashX reach the local network. Turn it on in the app\'s settings.',
-      name: 'sendFromPhonePermissionDenied',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Send a link to FlClashX`
-  String get sendFromPhonePageTitle {
-    return Intl.message(
-      'Send a link to FlClashX',
-      name: 'sendFromPhonePageTitle',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Subscription link or proxy share link`
-  String get sendFromPhonePageHint {
-    return Intl.message(
-      'Subscription link or proxy share link',
-      name: 'sendFromPhonePageHint',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Send`
-  String get send {
-    return Intl.message('Send', name: 'send', desc: '', args: []);
-  }
 
-  /// `Sent. Confirm the import on the other device.`
-  String get sendFromPhonePageSent {
-    return Intl.message(
-      'Sent. Confirm the import on the other device.',
-      name: 'sendFromPhonePageSent',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Import the link from your phone?`
-  String get sendFromPhoneConfirmTitle {
-    return Intl.message(
-      'Import the link from your phone?',
-      name: 'sendFromPhoneConfirmTitle',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Scan with FlClashX on another device to import this profile.`
   String get shareQrcodeTip {
@@ -990,10 +869,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Create`
-  String get create {
-    return Intl.message('Create', name: 'create', desc: '', args: []);
-  }
 
   /// `Please upload a valid QR code`
   String get pleaseUploadValidQrcode {
@@ -1005,91 +880,18 @@ class AppLocalizations {
     );
   }
 
-  /// `Blacklist mode`
-  String get blacklistMode {
-    return Intl.message(
-      'Blacklist mode',
-      name: 'blacklistMode',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Whitelist mode`
-  String get whitelistMode {
-    return Intl.message(
-      'Whitelist mode',
-      name: 'whitelistMode',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Select all`
   String get selectAll {
     return Intl.message('Select all', name: 'selectAll', desc: '', args: []);
   }
 
-  /// `Deselect all`
-  String get cancelSelectAll {
-    return Intl.message(
-      'Deselect all',
-      name: 'cancelSelectAll',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `App access control`
-  String get appAccessControl {
-    return Intl.message(
-      'App access control',
-      name: 'appAccessControl',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Only selected apps go through the VPN`
-  String get accessControlAllowDesc {
-    return Intl.message(
-      'Only selected apps go through the VPN',
-      name: 'accessControlAllowDesc',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Selected apps are excluded from the VPN`
-  String get accessControlNotAllowDesc {
-    return Intl.message(
-      'Selected apps are excluded from the VPN',
-      name: 'accessControlNotAllowDesc',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `App access control is disabled`
-  String get accessControlDisabledDesc {
-    return Intl.message(
-      'App access control is disabled',
-      name: 'accessControlDisabledDesc',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `{count, plural, other{{count} selected}}`
-  String accessControlSelectedCount(num count) {
-    return Intl.plural(
-      count,
-      other: '$count selected',
-      name: 'accessControlSelectedCount',
-      desc: '',
-      args: [count],
-    );
-  }
 
   /// `Port`
   String get port {
@@ -1221,25 +1023,8 @@ class AppLocalizations {
     return Intl.message('Account', name: 'account', desc: '', args: []);
   }
 
-  /// `No info`
-  String get noInfo {
-    return Intl.message('No info', name: 'noInfo', desc: '', args: []);
-  }
 
-  /// `Bind`
-  String get bind {
-    return Intl.message('Bind', name: 'bind', desc: '', args: []);
-  }
 
-  /// `Connectivity: `
-  String get connectivity {
-    return Intl.message(
-      'Connectivity: ',
-      name: 'connectivity',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Address`
   String get address {
@@ -1271,15 +1056,6 @@ class AppLocalizations {
     );
   }
 
-  /// `The system proxy is not applied while authentication is on.`
-  String get authenticationSystemProxyDesc {
-    return Intl.message(
-      'The system proxy is not applied while authentication is on.',
-      name: 'authenticationSystemProxyDesc',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Check for updates`
   String get checkUpdate {
@@ -1326,15 +1102,6 @@ class AppLocalizations {
     return Intl.message('Search', name: 'search', desc: '', args: []);
   }
 
-  /// `Allow apps to bypass VPN`
-  String get allowBypass {
-    return Intl.message(
-      'Allow apps to bypass VPN',
-      name: 'allowBypass',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `External controller`
   String get externalController {
@@ -1406,15 +1173,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Logs and diagnostics`
-  String get logsAndDiagnostics {
-    return Intl.message(
-      'Logs and diagnostics',
-      name: 'logsAndDiagnostics',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Unified delay`
   String get unifiedDelay {
@@ -1491,10 +1249,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Init`
-  String get init {
-    return Intl.message('Init', name: 'init', desc: '', args: []);
-  }
 
   /// `Never expires`
   String get infiniteTime {
@@ -1586,15 +1340,6 @@ class AppLocalizations {
     return Intl.message('Details', name: 'profileDetails', desc: '', args: []);
   }
 
-  /// `Hide from recent tasks`
-  String get exclude {
-    return Intl.message(
-      'Hide from recent tasks',
-      name: 'exclude',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Compact`
   String get compact {
@@ -1611,10 +1356,6 @@ class AppLocalizations {
     return Intl.message('Row', name: 'cardRow', desc: '', args: []);
   }
 
-  /// `Single line`
-  String get oneline {
-    return Intl.message('Single line', name: 'oneline', desc: '', args: []);
-  }
 
   /// `Tab`
   String get tab {
@@ -1711,15 +1452,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Stop button in notification`
-  String get showNotificationStopAction {
-    return Intl.message(
-      'Stop button in notification',
-      name: 'showNotificationStopAction',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Pure black mode`
   String get pureBlackMode {
@@ -1731,20 +1463,7 @@ class AppLocalizations {
     );
   }
 
-  /// `Vibration`
-  String get vibration {
-    return Intl.message('Vibration', name: 'vibration', desc: '', args: []);
-  }
 
-  /// `Touch feedback, the hold-to-toggle buzz and the pulse at launch.`
-  String get vibrationDesc {
-    return Intl.message(
-      'Touch feedback, the hold-to-toggle buzz and the pulse at launch.',
-      name: 'vibrationDesc',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `TCP keep-alive interval`
   String get keepAliveIntervalDesc {
@@ -1766,10 +1485,6 @@ class AppLocalizations {
     return Intl.message('Remote', name: 'remote', desc: '', args: []);
   }
 
-  /// `Mode`
-  String get mode {
-    return Intl.message('Mode', name: 'mode', desc: '', args: []);
-  }
 
   /// `Time`
   String get time {
@@ -1786,25 +1501,7 @@ class AppLocalizations {
     return Intl.message('Action', name: 'action', desc: '', args: []);
   }
 
-  /// `Import from clipboard`
-  String get clipboardImport {
-    return Intl.message(
-      'Import from clipboard',
-      name: 'clipboardImport',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Smart selection`
-  String get intelligentSelected {
-    return Intl.message(
-      'Smart selection',
-      name: 'intelligentSelected',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Add from clipboard`
   String get addFromClipboard {
@@ -1816,25 +1513,12 @@ class AppLocalizations {
     );
   }
 
-  /// `Export to clipboard`
-  String get clipboardExport {
-    return Intl.message(
-      'Export to clipboard',
-      name: 'clipboardExport',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Standard`
   String get standard {
     return Intl.message('Standard', name: 'standard', desc: '', args: []);
   }
 
-  /// `Ultra`
-  String get ultra {
-    return Intl.message('Ultra', name: 'ultra', desc: '', args: []);
-  }
 
   /// `Group columns`
   String get forkGroupColumns {
@@ -1886,15 +1570,6 @@ class AppLocalizations {
     return Intl.message('Value', name: 'value', desc: '', args: []);
   }
 
-  /// `VPN routes all system traffic through VpnService automatically.`
-  String get vpnEnableDesc {
-    return Intl.message(
-      'VPN routes all system traffic through VpnService automatically.',
-      name: 'vpnEnableDesc',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Options`
   String get options {
@@ -2741,15 +2416,6 @@ class AppLocalizations {
     return Intl.message('No network', name: 'noNetwork', desc: '', args: []);
   }
 
-  /// `With IPv6 on, the VPN allows IPv6 inbound.`
-  String get ipv6InboundDesc {
-    return Intl.message(
-      'With IPv6 on, the VPN allows IPv6 inbound.',
-      name: 'ipv6InboundDesc',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Export logs`
   String get exportLogs {
@@ -2876,10 +2542,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Toggle`
-  String get toggle {
-    return Intl.message('Toggle', name: 'toggle', desc: '', args: []);
-  }
 
   /// `System`
   String get system {
@@ -3441,45 +3103,9 @@ class AppLocalizations {
     return Intl.message('Crash test', name: 'crashTest', desc: '', args: []);
   }
 
-  /// `Crash detected`
-  String get crashDetected {
-    return Intl.message(
-      'Crash detected',
-      name: 'crashDetected',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `The app failed to finish launching twice in a row. To break the loop, the profile {name} has been deselected and automatic setup was skipped. You can select it again at any time.`
-  String crashDetectedTip(Object name) {
-    return Intl.message(
-      'The app failed to finish launching twice in a row. To break the loop, the profile $name has been deselected and automatic setup was skipped. You can select it again at any time.',
-      name: 'crashDetectedTip',
-      desc: '',
-      args: [name],
-    );
-  }
 
-  /// `Launch did not finish`
-  String get launchInterrupted {
-    return Intl.message(
-      'Launch did not finish',
-      name: 'launchInterrupted',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `The app exited unexpectedly while it was starting up last time. Automatic setup was skipped for this launch; you can start it manually to retry.`
-  String get launchInterruptedTip {
-    return Intl.message(
-      'The app exited unexpectedly while it was starting up last time. Automatic setup was skipped for this launch; you can start it manually to retry.',
-      name: 'launchInterruptedTip',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Clear data`
   String get clearData {
@@ -3491,15 +3117,6 @@ class AppLocalizations {
     return Intl.message('Text scaling', name: 'textScale', desc: '', args: []);
   }
 
-  /// `Text in the app will look like this`
-  String get textScalePreview {
-    return Intl.message(
-      'Text in the app will look like this',
-      name: 'textScalePreview',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Follow system`
   String get followSystem {
@@ -3511,20 +3128,7 @@ class AppLocalizations {
     );
   }
 
-  /// `System apps`
-  String get systemApp {
-    return Intl.message('System apps', name: 'systemApp', desc: '', args: []);
-  }
 
-  /// `No-network apps`
-  String get noNetworkApp {
-    return Intl.message(
-      'No-network apps',
-      name: 'noNetworkApp',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Logs test`
   String get logsTest {
@@ -3821,15 +3425,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Auto-set system DNS`
-  String get autoSetSystemDns {
-    return Intl.message(
-      'Auto-set system DNS',
-      name: 'autoSetSystemDns',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `{label} details`
   String details(Object label) {
@@ -4316,35 +3911,9 @@ class AppLocalizations {
     );
   }
 
-  /// `Access control settings`
-  String get accessControlSettings {
-    return Intl.message(
-      'Access control settings',
-      name: 'accessControlSettings',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Turn on`
-  String get turnOn {
-    return Intl.message('Turn on', name: 'turnOn', desc: '', args: []);
-  }
 
-  /// `Turn off`
-  String get turnOff {
-    return Intl.message('Turn off', name: 'turnOff', desc: '', args: []);
-  }
 
-  /// `VPN-related configuration change detected`
-  String get vpnConfigChangeDetected {
-    return Intl.message(
-      'VPN-related configuration change detected',
-      name: 'vpnConfigChangeDetected',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Restart`
   String get restart {
@@ -4691,15 +4260,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Enter your password for sudo`
-  String get sudoPasswordTitle {
-    return Intl.message(
-      'Enter your password for sudo',
-      name: 'sudoPasswordTitle',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Windows refused to run FlClashCore.exe (error {code}). An app control policy such as Smart App Control or AppLocker blocks unsigned programs; allow FlClashX in that policy or turn it off, then try again.`
   String coreBlockedByPolicyTip(Object code) {
@@ -5426,15 +4986,6 @@ class AppLocalizations {
     );
   }
 
-  /// `1. Open System Settings > Privacy & Security\n2. Choose Location Services\n3. Find and check {appName} in the list\n\nWhen you are done, return to the app to continue. Thank you for your cooperation.`
-  String locationPermissionGuide(Object appName) {
-    return Intl.message(
-      '1. Open System Settings > Privacy & Security\n2. Choose Location Services\n3. Find and check $appName in the list\n\nWhen you are done, return to the app to continue. Thank you for your cooperation.',
-      name: 'locationPermissionGuide',
-      desc: '',
-      args: [appName],
-    );
-  }
 
   /// `Prerequisites`
   String get prerequisites {
@@ -5446,25 +4997,7 @@ class AppLocalizations {
     );
   }
 
-  /// `Ignore battery optimization`
-  String get ignoreBatteryOptimization {
-    return Intl.message(
-      'Ignore battery optimization',
-      name: 'ignoreBatteryOptimization',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Ignore battery optimization keeps the app running in the background.`
-  String get batteryOptimizationDesc {
-    return Intl.message(
-      'Ignore battery optimization keeps the app running in the background.',
-      name: 'batteryOptimizationDesc',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Location permission`
   String get locationPermission {
@@ -5774,20 +5307,7 @@ class AppLocalizations {
     );
   }
 
-  /// `Flashlight`
-  String get torch {
-    return Intl.message('Flashlight', name: 'torch', desc: '', args: []);
-  }
 
-  /// `Choose from album`
-  String get pickFromAlbum {
-    return Intl.message(
-      'Choose from album',
-      name: 'pickFromAlbum',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Block connection`
   String get blockConnection {
@@ -5904,40 +5424,9 @@ class AppLocalizations {
     );
   }
 
-  /// `Authorize`
-  String get authorize {
-    return Intl.message('Authorize', name: 'authorize', desc: '', args: []);
-  }
 
-  /// `App list permission required`
-  String get installedAppsPermissionRequired {
-    return Intl.message(
-      'App list permission required',
-      name: 'installedAppsPermissionRequired',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `This system hides the installed app list until the permission is granted. Authorize it to configure the per-app proxy.`
-  String get installedAppsPermissionDesc {
-    return Intl.message(
-      'This system hides the installed app list until the permission is granted. Authorize it to configure the per-app proxy.',
-      name: 'installedAppsPermissionDesc',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `The app list permission was denied, so installed apps cannot be listed. Please grant it manually in system settings.`
-  String get installedAppsPermissionDeniedMessage {
-    return Intl.message(
-      'The app list permission was denied, so installed apps cannot be listed. Please grant it manually in system settings.',
-      name: 'installedAppsPermissionDeniedMessage',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Outbound IP`
   String get outboundIp {
@@ -6144,50 +5633,14 @@ class AppLocalizations {
     return Intl.message('Replace all', name: 'replaceAll', desc: '', args: []);
   }
 
-  /// `Camera permission required`
-  String get cameraPermissionRequired {
-    return Intl.message(
-      'Camera permission required',
-      name: 'cameraPermissionRequired',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Allow camera access in system settings to scan QR codes, or choose a QR code image from the album.`
-  String get cameraPermissionDesc {
-    return Intl.message(
-      'Allow camera access in system settings to scan QR codes, or choose a QR code image from the album.',
-      name: 'cameraPermissionDesc',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Camera unavailable`
-  String get cameraUnavailable {
-    return Intl.message(
-      'Camera unavailable',
-      name: 'cameraUnavailable',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Retry`
   String get retry {
     return Intl.message('Retry', name: 'retry', desc: '', args: []);
   }
 
-  /// `This QR code doesn't contain a profile link`
-  String get invalidProfileQrcode {
-    return Intl.message(
-      'This QR code doesn\'t contain a profile link',
-      name: 'invalidProfileQrcode',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `DNS queries`
   String get dnsQueries {
@@ -7543,15 +6996,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Peak {value}`
-  String trafficPeak(Object value) {
-    return Intl.message(
-      'Peak $value',
-      name: 'trafficPeak',
-      desc: '',
-      args: [value],
-    );
-  }
 
   /// `Total {value}`
   String trafficTotal(Object value) {
@@ -7563,15 +7007,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Tap the icon to retry`
-  String get tapIconToRetry {
-    return Intl.message(
-      'Tap the icon to retry',
-      name: 'tapIconToRetry',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Traffic takeover`
   String get networkTakeover {
@@ -7888,10 +7323,6 @@ class AppLocalizations {
     return Intl.message('Uploaded', name: 'totalUpload', desc: '', args: []);
   }
 
-  /// `From`
-  String get initiatorShort {
-    return Intl.message('From', name: 'initiatorShort', desc: '', args: []);
-  }
 
   /// `Result`
   String get result {
@@ -8071,70 +7502,12 @@ class AppLocalizations {
     );
   }
 
-  /// `You did not allow {appName} to connect as a VPN`
-  String vpnPermissionNotGranted(Object appName) {
-    return Intl.message(
-      'You did not allow $appName to connect as a VPN',
-      name: 'vpnPermissionNotGranted',
-      desc: '',
-      args: [appName],
-    );
-  }
 
-  /// `VPN blocked by another app`
-  String get vpnBlockedByAnotherApp {
-    return Intl.message(
-      'VPN blocked by another app',
-      name: 'vpnBlockedByAnotherApp',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Another VPN app has Always-on VPN turned on. Turn it off for that app in the VPN settings, then start again.`
-  String get vpnBlockedByAnotherAppTip {
-    return Intl.message(
-      'Another VPN app has Always-on VPN turned on. Turn it off for that app in the VPN settings, then start again.',
-      name: 'vpnBlockedByAnotherAppTip',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Open VPN settings`
-  String get openVpnSettings {
-    return Intl.message(
-      'Open VPN settings',
-      name: 'openVpnSettings',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `VPN is restricted on this device by its administrator`
-  String get vpnRestrictedByAdministrator {
-    return Intl.message(
-      'VPN is restricted on this device by its administrator',
-      name: 'vpnRestrictedByAdministrator',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Share journals`
-  String get shareLogs {
-    return Intl.message('Share journals', name: 'shareLogs', desc: '', args: []);
-  }
 
-  /// `There are no logs for today`
-  String get noLogsToday {
-    return Intl.message(
-      'There are no logs for today',
-      name: 'noLogsToday',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `The file is too large to download`
   String get downloadTooLarge {
@@ -8146,25 +7519,7 @@ class AppLocalizations {
     );
   }
 
-  /// `FlClashX Pre`
-  String get preChannelTipTitle {
-    return Intl.message(
-      'FlClashX Pre',
-      name: 'preChannelTipTitle',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `This pre-release is a separate app. Add your subscriptions again by link or import individual profile files.`
-  String get preChannelTip {
-    return Intl.message(
-      'This pre-release is a separate app. Add your subscriptions again by link or import individual profile files.',
-      name: 'preChannelTip',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Proxy chains`
   String get proxyChainsTitle {
@@ -8646,65 +8001,11 @@ class AppLocalizations {
     );
   }
 
-  /// `Pull down to update the subscription`
-  String get pullToUpdateSubscription {
-    return Intl.message(
-      'Pull down to update the subscription',
-      name: 'pullToUpdateSubscription',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Release to update the subscription`
-  String get releaseToUpdateSubscription {
-    return Intl.message(
-      'Release to update the subscription',
-      name: 'releaseToUpdateSubscription',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Updating the subscription…`
-  String get updatingSubscription {
-    return Intl.message(
-      'Updating the subscription…',
-      name: 'updatingSubscription',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Subscription updated`
-  String get subscriptionUpdated {
-    return Intl.message(
-      'Subscription updated',
-      name: 'subscriptionUpdated',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Pull down to test the delay`
-  String get pullToTestDelay {
-    return Intl.message(
-      'Pull down to test the delay',
-      name: 'pullToTestDelay',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Release to test the delay`
-  String get releaseToTestDelay {
-    return Intl.message(
-      'Release to test the delay',
-      name: 'releaseToTestDelay',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Full settings are open until the app restarts`
   String get fullSettingsUnlocked {
@@ -8716,15 +8017,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Export service journal`
-  String get forkExportServiceJournal {
-    return Intl.message(
-      'Export service journal',
-      name: 'forkExportServiceJournal',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Service journal unavailable`
   String get forkJournalUnavailable {
@@ -9296,20 +8588,7 @@ class AppLocalizations {
     );
   }
 
-  /// `Helper journal`
-  String get forkHelperJournal {
-    return Intl.message(
-      'Helper journal',
-      name: 'forkHelperJournal',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Filter`
-  String get forkFilter {
-    return Intl.message('Filter', name: 'forkFilter', desc: '', args: []);
-  }
 
   /// `All events`
   String get forkAllEvents {
@@ -9356,25 +8635,7 @@ class AppLocalizations {
     );
   }
 
-  /// `Local logs`
-  String get forkLocalLogs {
-    return Intl.message(
-      'Local logs',
-      name: 'forkLocalLogs',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Export today's logs (ZIP)`
-  String get forkExportTodayLogs {
-    return Intl.message(
-      'Export today\'s logs (ZIP)',
-      name: 'forkExportTodayLogs',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Speed`
   String get forkSidebarSpeed {
@@ -9411,10 +8672,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Events`
-  String get forkEvents {
-    return Intl.message('Events', name: 'forkEvents', desc: '', args: []);
-  }
 
   /// `No events`
   String get forkNoEvents {
@@ -9666,15 +8923,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Smart Hosts`
-  String get forkSmartHosts {
-    return Intl.message(
-      'Smart Hosts',
-      name: 'forkSmartHosts',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Management`
   String get forkManagement {
@@ -9916,15 +9164,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Helper service`
-  String get forkHelperService {
-    return Intl.message(
-      'Helper service',
-      name: 'forkHelperService',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Reinstall Helper`
   String get forkReinstallHelper {
@@ -10516,25 +9755,7 @@ class AppLocalizations {
     );
   }
 
-  /// `No saved logs for today`
-  String get forkNoTodayLogs {
-    return Intl.message(
-      'No saved logs for today',
-      name: 'forkNoTodayLogs',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Failed to export logs`
-  String get forkExportLogsFailed {
-    return Intl.message(
-      'Failed to export logs',
-      name: 'forkExportLogsFailed',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Not requested / VPN off`
   String get forkTunNotRequested {
@@ -10586,15 +9807,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Archive saved`
-  String get forkArchiveSaved {
-    return Intl.message(
-      'Archive saved',
-      name: 'forkArchiveSaved',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `WinDivert filters`
   String get forkWinDivertFilters {
@@ -10841,15 +10053,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Helper restores the process, up to three attempts`
-  String get forkWatchdogHint {
-    return Intl.message(
-      'Helper restores the process, up to three attempts',
-      name: 'forkWatchdogHint',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Auto-restart Mihomo`
   String get autoRestartMihomo {
@@ -10891,15 +10094,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Update the shared Mihomo and Zapret service from the current FlClashZ folder`
-  String get forkReinstallHelperDesc {
-    return Intl.message(
-      'Update the shared Mihomo and Zapret service from the current FlClashZ folder',
-      name: 'forkReinstallHelperDesc',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `Automatically from the profile`
   String get forkAutomaticFromProfile {
@@ -11571,45 +10765,9 @@ class AppLocalizations {
     );
   }
 
-  /// `Speed test service`
-  String get forkSpeedTestUrl {
-    return Intl.message(
-      'Speed test service',
-      name: 'forkSpeedTestUrl',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `DIRECT always uses Yandex Internetometer`
-  String get forkDirectYandex {
-    return Intl.message(
-      'DIRECT always uses Yandex Internetometer',
-      name: 'forkDirectYandex',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Download test URL (GET)`
-  String get forkSpeedDownloadUrl {
-    return Intl.message(
-      'Download test URL (GET)',
-      name: 'forkSpeedDownloadUrl',
-      desc: '',
-      args: [],
-    );
-  }
 
-  /// `Upload test URL (POST)`
-  String get forkSpeedUploadUrl {
-    return Intl.message(
-      'Upload test URL (POST)',
-      name: 'forkSpeedUploadUrl',
-      desc: '',
-      args: [],
-    );
-  }
 
   /// `MB/s`
   String get forkSpeedMbps {
@@ -12820,15 +11978,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Measure the delay to the speedtest server through the tunnel instead of the per-node delay test.`
-  String get tunnelRttDesc {
-    return Intl.message(
-      'Measure the delay to the speedtest server through the tunnel instead of the per-node delay test.',
-      name: 'tunnelRttDesc',
-      desc: '',
-      args: [],
-    );
-  }
 
 }
 

@@ -72,7 +72,7 @@ class ApplicationState extends ConsumerState<Application> {
 
   void _initLink() {
     linkManager.initAppLinksListen((url) async {
-      unawaited(window?.show());
+      unawaited(window.show());
       final profile = await ref
           .read(profilesActionProvider.notifier)
           .addProfileFromLink(url);
@@ -110,14 +110,11 @@ class ApplicationState extends ConsumerState<Application> {
     final hasVpn = results.contains(ConnectivityResult.vpn);
     if (_preHasVpn == hasVpn) {
       ref.read(routeTrackerProvider.notifier).bumpHostEpoch();
-      // Android's NetworkObserver tells the Core about a new network itself.
-      if (system.isDesktop) {
-        debouncer.call(
-          FunctionTag.clearDnsCache,
-          ref.read(coreActionProvider.notifier).clearDnsCacheOnNetworkChange,
-          duration: const Duration(milliseconds: 200),
-        );
-      }
+      debouncer.call(
+        FunctionTag.clearDnsCache,
+        ref.read(coreActionProvider.notifier).clearDnsCacheOnNetworkChange,
+        duration: const Duration(milliseconds: 200),
+      );
     }
     _preHasVpn = hasVpn;
   }
@@ -143,7 +140,7 @@ class ApplicationState extends ConsumerState<Application> {
             return ThemeCrossFade(
               child: buildManagerStack(
                 onConnectivityChanged: _handleConnectivityChanged,
-                child: RemoteFocusAdapter(enabled: system.isTV, child: child!),
+                child: child!,
               ),
             );
           },
