@@ -1292,7 +1292,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Algorithme utilisé pour les règles de domaines",
     ),
     "forkGlowIntensity": MessageLookupByLibrary.simpleMessage(
-      "Intensité de la lueur",
+      "Lueur",
     ),
     "forkGlowNote": MessageLookupByLibrary.simpleMessage(
       "0 % désactive la lueur. Le focus clavier reste visible.",
@@ -1617,6 +1617,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkScreeningHint": MessageLookupByLibrary.simpleMessage(
       "Discord et GoogleVideo n’ont pas été testés.",
     ),
+    "forkSectionAppearance": MessageLookupByLibrary.simpleMessage("Apparence"),
+    "forkSectionInterface": MessageLookupByLibrary.simpleMessage("Interface"),
+    "forkSectionText": MessageLookupByLibrary.simpleMessage("Texte"),
     "forkSelectedMode": MessageLookupByLibrary.simpleMessage(
       "Mode sélectionné",
     ),
@@ -1842,7 +1845,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkWindowColor": MessageLookupByLibrary.simpleMessage("Couleur de la fenêtre"),
     "forkWindowColorIntensity": MessageLookupByLibrary.simpleMessage("Intensité de la couleur de la fenêtre"),
     "forkWindowParameters": MessageLookupByLibrary.simpleMessage(
-      "Paramètres de la fenêtre",
+      "Fenêtre",
     ),
     "forkWriteVerificationFailed": MessageLookupByLibrary.simpleMessage(
       "Impossible de vérifier le résultat de l’écriture",

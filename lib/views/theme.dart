@@ -35,25 +35,10 @@ class ThemeView extends StatelessWidget {
         children: [
           const SizedBox(height: 16),
           const ManagedSettingsHint(keys: themePageKeys),
-          if (system.isWindows && !safeModeBuild) ...const [
-            _AppearanceSettingsCard(
-              key: ValueKey('theme-window-appearance-card'),
-              child: _WindowAppearanceItem(),
-            ),
-            _AppearanceSettingsCard(
-              key: ValueKey('theme-card-appearance-card'),
-              child: _PaneAppearanceItem(AppearanceSurface.card),
-            ),
-            _AppearanceSettingsCard(
-              key: ValueKey('theme-button-appearance-card'),
-              child: _PaneAppearanceItem(AppearanceSurface.button),
-            ),
-            _AppearanceSettingsCard(
-              key: ValueKey('theme-glow-card'),
-              child: _GlowIntensityItem(),
-            ),
-            SizedBox(height: 10),
-          ],
+          // The sections run from the general to the specific: the mode and
+          // the accent first, the surfaces they colour next, then the type
+          // and the interface behaviour.
+          ListHeader(title: appLocalizations.forkSectionAppearance),
           const ManagedSetting(
             settingKey: 'view.app.theme',
             child: _ThemeModeItem(),
@@ -63,7 +48,33 @@ class ThemeView extends StatelessWidget {
             settingKey: 'view.app.color',
             child: _PrimaryColorItem(key: ValueKey('theme-primary-color')),
           ),
+          if (system.isWindows && !safeModeBuild) ...const [
+            SizedBox(height: 16),
+            _AppearanceSettingsCard(
+              key: ValueKey('theme-window-appearance-card'),
+              child: _WindowAppearanceItem(),
+            ),
+            SizedBox(height: 16),
+            _AppearanceSettingsCard(
+              key: ValueKey('theme-card-appearance-card'),
+              child: _PaneAppearanceItem(AppearanceSurface.card),
+            ),
+            SizedBox(height: 16),
+            _AppearanceSettingsCard(
+              key: ValueKey('theme-button-appearance-card'),
+              child: _PaneAppearanceItem(AppearanceSurface.button),
+            ),
+            SizedBox(height: 16),
+            _AppearanceSettingsCard(
+              key: ValueKey('theme-glow-card'),
+              child: _GlowIntensityItem(),
+            ),
+          ],
+          ListHeader(title: appLocalizations.forkSectionText),
+          const _FontFamilyItem(key: ValueKey('theme-font-family')),
           const SizedBox(height: 16),
+          const _TextScaleFactorItem(key: ValueKey('theme-text-scale')),
+          ListHeader(title: appLocalizations.forkSectionInterface),
           const ManagedSetting(
             settingKey: 'view.app.navbar',
             child: _NavigationBarItem(),
@@ -73,10 +84,6 @@ class ThemeView extends StatelessWidget {
             settingKey: 'view.app.tabs',
             child: _TabAnimationItem(),
           ),
-          const SizedBox(height: 16),
-          const _FontFamilyItem(key: ValueKey('theme-font-family')),
-          const SizedBox(height: 16),
-          const _TextScaleFactorItem(key: ValueKey('theme-text-scale')),
         ],
       ),
     );
@@ -157,47 +164,61 @@ class _WindowAppearanceItemState extends ConsumerState<_WindowAppearanceItem> {
     // while no colour is picked, otherwise the mix the intensity writes.
     final effective = SurfaceLevel.page.colorOf(context.colorScheme);
     final intensity = _intensityDraft ?? props.windowColorIntensity;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          Expanded(child: Text(l.forkWindowParameters)),
-          _ResetButton(
-            onPressed: () => _update(
-              (state) => state.copyWith(windowColor: null, windowColorIntensity: 1.0),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        InfoHeader(
+          info: Info(
+            label: l.forkWindowParameters,
+            glyph: AppGlyphs.pureBlack,
+          ),
+          actions: [
+            _ResetButton(
+              onPressed: () => _update(
+                (state) => state.copyWith(windowColor: null, windowColorIntensity: 1.0),
+              ),
             ),
-          ),
-        ]),
-        _WindowColorRow(
-          selected: color,
-          baseColor: effective,
-          onSelect: (value) => _update(
-            (state) => state.copyWith(windowColor: value),
-          ),
-          onAdd: () => _pickColor(
-            color != null ? Color(color) : effective,
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _WindowColorRow(
+                selected: color,
+                baseColor: effective,
+                onSelect: (value) => _update(
+                  (state) => state.copyWith(windowColor: value),
+                ),
+                onAdd: () => _pickColor(
+                  color != null ? Color(color) : effective,
+                ),
+              ),
+              Text('${l.forkWindowColorIntensity}: ${(intensity * 100).round()}%'),
+              SliderTheme(
+                data: SliderDefaultsM3(context),
+                child: Slider(
+                  value: intensity,
+                  max: 1,
+                  divisions: 20,
+                  // The intensity only paints while a colour is picked;
+                  // without one the window keeps the mode base and the
+                  // slider rests.
+                  onChanged: color == null
+                      ? null
+                      : (value) => setState(() => _intensityDraft = value),
+                  onChangeEnd: color == null
+                      ? null
+                      : (value) => _update(
+                          (state) => state.copyWith(windowColorIntensity: value),
+                        ),
+                ),
+              ),
+            ],
           ),
         ),
-        Text('${l.forkWindowColorIntensity}: ${(intensity * 100).round()}%'),
-        SliderTheme(
-          data: SliderDefaultsM3(context),
-          child: Slider(
-            value: intensity,
-            max: 1,
-            divisions: 20,
-            // The intensity only paints while a colour is picked; without
-            // one the window keeps the mode base and the slider rests.
-            onChanged: color == null
-                ? null
-                : (value) => setState(() => _intensityDraft = value),
-            onChangeEnd: color == null
-                ? null
-                : (value) => _update(
-                    (state) => state.copyWith(windowColorIntensity: value),
-                  ),
-          ),
-        ),
-      ]),
+      ],
     );
   }
 }
@@ -330,32 +351,47 @@ class _PaneAppearanceItem extends ConsumerWidget {
       AppearanceSurface.button => l.forkButtons,
       _ => '',
     };
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          Expanded(child: Text(heading)),
-          _ResetButton(onPressed: () => unawaited(save(updatePane(null)))),
-        ]),
-        slider(
-          name: l.forkPaneLighten,
-          value: pane.lighten,
-          min: -1,
-          max: 1,
-          label: (value) =>
-              value == 0 ? '0%' : '${value > 0 ? '+' : '-'}${percent(value)}',
-          change: (value) => updatePane((lighten: value, effect: pane.effect)),
+    final glyph = switch (surface) {
+      AppearanceSurface.card => AppGlyphs.zashboard,
+      AppearanceSurface.button => AppGlyphs.toggle,
+      _ => null,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        InfoHeader(
+          info: Info(label: heading, glyph: glyph),
+          actions: [
+            _ResetButton(onPressed: () => unawaited(save(updatePane(null)))),
+          ],
         ),
-        slider(
-          name: l.forkPaneEffectLevel,
-          value: pane.effect,
-          min: 0,
-          max: 1,
-          label: percent,
-          change: (value) => updatePane((lighten: pane.lighten, effect: value)),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              slider(
+                name: l.forkPaneLighten,
+                value: pane.lighten,
+                min: -1,
+                max: 1,
+                label: (value) =>
+                    value == 0 ? '0%' : '${value > 0 ? '+' : '-'}${percent(value)}',
+                change: (value) => updatePane((lighten: value, effect: pane.effect)),
+              ),
+              slider(
+                name: l.forkPaneEffectLevel,
+                value: pane.effect,
+                min: 0,
+                max: 1,
+                label: percent,
+                change: (value) => updatePane((lighten: pane.lighten, effect: value)),
+              ),
+              Text(l.forkAccentBlendNote, style: context.listCaptionStyle),
+            ],
+          ),
         ),
-        Text(l.forkAccentBlendNote, style: context.listCaptionStyle),
-      ]),
+      ],
     );
   }
 }
@@ -376,29 +412,36 @@ class _GlowIntensityItem extends ConsumerWidget {
         }
       }
     }
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(children: [
-            Expanded(child: Text(l.forkGlowIntensity)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        InfoHeader(
+          info: Info(label: l.forkGlowIntensity, glyph: AppGlyphs.sparkle),
+          actions: [
             Text('${(value * 100).round()}%'),
             _ResetButton(onPressed: () => unawaited(save(defaultGlowIntensity))),
-          ]),
-          SliderTheme(
-            data: SliderDefaultsM3(context),
-            child: Slider(
-              value: value,
-              divisions: 20,
-              label: '${(value * 100).round()}%',
-              onChanged: ref.read(glowIntensityProvider.notifier).preview,
-              onChangeEnd: (value) => unawaited(save(value)),
-            ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SliderTheme(
+                data: SliderDefaultsM3(context),
+                child: Slider(
+                  value: value,
+                  divisions: 20,
+                  label: '${(value * 100).round()}%',
+                  onChanged: ref.read(glowIntensityProvider.notifier).preview,
+                  onChangeEnd: (value) => unawaited(save(value)),
+                ),
+              ),
+              Text(l.forkGlowNote, style: context.listCaptionStyle),
+            ],
           ),
-          Text(l.forkGlowNote, style: context.listCaptionStyle),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

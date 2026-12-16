@@ -895,7 +895,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkGeositeMatcherDesc": MessageLookupByLibrary.simpleMessage(
       "用于匹配域名规则的算法",
     ),
-    "forkGlowIntensity": MessageLookupByLibrary.simpleMessage("辉光强度"),
+    "forkGlowIntensity": MessageLookupByLibrary.simpleMessage("辉光"),
     "forkGlowNote": MessageLookupByLibrary.simpleMessage("0% 时关闭辉光。键盘焦点仍然可见。"),
     "forkGroupColumns": MessageLookupByLibrary.simpleMessage("分组列数"),
     "forkHelperBusy": MessageLookupByLibrary.simpleMessage(
@@ -1109,6 +1109,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkScreeningHint": MessageLookupByLibrary.simpleMessage(
       "未测试 Discord 和 GoogleVideo。",
     ),
+    "forkSectionAppearance": MessageLookupByLibrary.simpleMessage("外观"),
+    "forkSectionInterface": MessageLookupByLibrary.simpleMessage("界面"),
+    "forkSectionText": MessageLookupByLibrary.simpleMessage("文本"),
     "forkSelectedMode": MessageLookupByLibrary.simpleMessage("所选模式"),
     "forkSelectedPingInterval": MessageLookupByLibrary.simpleMessage(
       "所选服务器检查间隔",
@@ -1261,7 +1264,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkWindowColor": MessageLookupByLibrary.simpleMessage("窗口颜色"),
     "forkWindowColorIntensity": MessageLookupByLibrary.simpleMessage("窗口颜色强度"),
-    "forkWindowParameters": MessageLookupByLibrary.simpleMessage("窗口参数"),
+    "forkWindowParameters": MessageLookupByLibrary.simpleMessage("窗口"),
     "forkWriteVerificationFailed": MessageLookupByLibrary.simpleMessage(
       "无法验证写入结果",
     ),

@@ -1290,7 +1290,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Algoritmo usado para coincidencia de reglas de dominios",
     ),
     "forkGlowIntensity": MessageLookupByLibrary.simpleMessage(
-      "Intensidad del brillo",
+      "Brillo",
     ),
     "forkGlowNote": MessageLookupByLibrary.simpleMessage(
       "El 0% desactiva el brillo. El foco del teclado sigue visible.",
@@ -1605,6 +1605,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkScreeningHint": MessageLookupByLibrary.simpleMessage(
       "Discord y GoogleVideo no se comprobaron.",
     ),
+    "forkSectionAppearance": MessageLookupByLibrary.simpleMessage("Apariencia"),
+    "forkSectionInterface": MessageLookupByLibrary.simpleMessage("Interfaz"),
+    "forkSectionText": MessageLookupByLibrary.simpleMessage("Texto"),
     "forkSelectedMode": MessageLookupByLibrary.simpleMessage(
       "Modo seleccionado",
     ),
@@ -1834,7 +1837,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkWindowColor": MessageLookupByLibrary.simpleMessage("Color de la ventana"),
     "forkWindowColorIntensity": MessageLookupByLibrary.simpleMessage("Intensidad del color de la ventana"),
     "forkWindowParameters": MessageLookupByLibrary.simpleMessage(
-      "Parámetros de la ventana",
+      "Ventana",
     ),
     "forkWriteVerificationFailed": MessageLookupByLibrary.simpleMessage(
       "No se pudo verificar la escritura",

@@ -1211,7 +1211,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkGeositeMatcherDesc": MessageLookupByLibrary.simpleMessage(
       "Algorithm used to match domain rules",
     ),
-    "forkGlowIntensity": MessageLookupByLibrary.simpleMessage("Glow intensity"),
+    "forkGlowIntensity": MessageLookupByLibrary.simpleMessage("Glow"),
     "forkGlowNote": MessageLookupByLibrary.simpleMessage(
       "0% disables glow. Keyboard focus remains visible.",
     ),
@@ -1515,6 +1515,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkScreeningHint": MessageLookupByLibrary.simpleMessage(
       "Discord and GoogleVideo were not tested.",
     ),
+    "forkSectionAppearance": MessageLookupByLibrary.simpleMessage("Appearance"),
+    "forkSectionInterface": MessageLookupByLibrary.simpleMessage("Interface"),
+    "forkSectionText": MessageLookupByLibrary.simpleMessage("Text"),
     "forkSelectedMode": MessageLookupByLibrary.simpleMessage("Selected mode"),
     "forkSelectedPingInterval": MessageLookupByLibrary.simpleMessage(
       "Selected server check interval",
@@ -1724,7 +1727,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkWindowColor": MessageLookupByLibrary.simpleMessage("Window color"),
     "forkWindowColorIntensity": MessageLookupByLibrary.simpleMessage("Window color intensity"),
     "forkWindowParameters": MessageLookupByLibrary.simpleMessage(
-      "Window parameters",
+      "Window",
     ),
     "forkWriteVerificationFailed": MessageLookupByLibrary.simpleMessage(
       "Could not verify the write result",

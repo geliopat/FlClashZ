@@ -1257,7 +1257,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Алгоритм, которым сопоставляются правила доменов",
     ),
     "forkGlowIntensity": MessageLookupByLibrary.simpleMessage(
-      "Интенсивность свечения",
+      "Свечение",
     ),
     "forkGlowNote": MessageLookupByLibrary.simpleMessage(
       "0% — без свечения. Клавиатурный фокус сохраняется.",
@@ -1578,6 +1578,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkScreeningHint": MessageLookupByLibrary.simpleMessage(
       "Discord и GoogleVideo не проверялись.",
     ),
+    "forkSectionAppearance": MessageLookupByLibrary.simpleMessage("Оформление"),
+    "forkSectionInterface": MessageLookupByLibrary.simpleMessage("Интерфейс"),
+    "forkSectionText": MessageLookupByLibrary.simpleMessage("Текст"),
     "forkSelectedMode": MessageLookupByLibrary.simpleMessage("Выбранный режим"),
     "forkSelectedPingInterval": MessageLookupByLibrary.simpleMessage(
       "Интервал проверки выбранных серверов",
@@ -1795,7 +1798,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkWindowColor": MessageLookupByLibrary.simpleMessage("Цвет окна"),
     "forkWindowColorIntensity": MessageLookupByLibrary.simpleMessage("Интенсивность цвета окна"),
     "forkWindowParameters": MessageLookupByLibrary.simpleMessage(
-      "Параметры окна",
+      "Окно",
     ),
     "forkWriteVerificationFailed": MessageLookupByLibrary.simpleMessage(
       "Не удалось проверить результат записи",

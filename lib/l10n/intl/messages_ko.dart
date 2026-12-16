@@ -983,7 +983,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkGeositeMatcherDesc": MessageLookupByLibrary.simpleMessage(
       "도메인 규칙 일치는 데 쓰는 알고리즘",
     ),
-    "forkGlowIntensity": MessageLookupByLibrary.simpleMessage("발광 강도"),
+    "forkGlowIntensity": MessageLookupByLibrary.simpleMessage("글로우"),
     "forkGlowNote": MessageLookupByLibrary.simpleMessage(
       "0%이면 발광이 꺼집니다. 키보드 포커스는 계속 표시됩니다.",
     ),
@@ -1229,6 +1229,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkScreeningHint": MessageLookupByLibrary.simpleMessage(
       "Discord와 GoogleVideo는 테스트하지 않았습니다.",
     ),
+    "forkSectionAppearance": MessageLookupByLibrary.simpleMessage("외관"),
+    "forkSectionInterface": MessageLookupByLibrary.simpleMessage("인터페이스"),
+    "forkSectionText": MessageLookupByLibrary.simpleMessage("텍스트"),
     "forkSelectedMode": MessageLookupByLibrary.simpleMessage("선택된 모드"),
     "forkSelectedPingInterval": MessageLookupByLibrary.simpleMessage(
       "선택된 서버 검사 간격",
@@ -1399,7 +1402,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkWindowColor": MessageLookupByLibrary.simpleMessage("창 색"),
     "forkWindowColorIntensity": MessageLookupByLibrary.simpleMessage("창 색 강도"),
-    "forkWindowParameters": MessageLookupByLibrary.simpleMessage("창 매개변수"),
+    "forkWindowParameters": MessageLookupByLibrary.simpleMessage("창"),
     "forkWriteVerificationFailed": MessageLookupByLibrary.simpleMessage(
       "쓰기 결과를 확인할 수 없습니다",
     ),

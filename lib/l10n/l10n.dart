@@ -11349,10 +11349,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Glow intensity`
+  /// `Glow`
   String get forkGlowIntensity {
     return Intl.message(
-      'Glow intensity',
+      'Glow',
       name: 'forkGlowIntensity',
       desc: '',
       args: [],
@@ -11559,15 +11559,45 @@ class AppLocalizations {
     );
   }
 
-  /// `Window parameters`
+  /// `Window`
   String get forkWindowParameters {
     return Intl.message(
-      'Window parameters',
+      'Window',
       name: 'forkWindowParameters',
       desc: '',
       args: [],
     );
   }
+  /// `Appearance`
+  String get forkSectionAppearance {
+    return Intl.message(
+      'Appearance',
+      name: 'forkSectionAppearance',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Text`
+  String get forkSectionText {
+    return Intl.message(
+      'Text',
+      name: 'forkSectionText',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Interface`
+  String get forkSectionInterface {
+    return Intl.message(
+      'Interface',
+      name: 'forkSectionInterface',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Window color`
   String get forkWindowColor {
     return Intl.message(

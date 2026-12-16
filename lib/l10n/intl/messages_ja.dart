@@ -996,7 +996,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkGeositeMatcherDesc": MessageLookupByLibrary.simpleMessage(
       "ドメインルール照合に使うアルゴリズム",
     ),
-    "forkGlowIntensity": MessageLookupByLibrary.simpleMessage("グローの強度"),
+    "forkGlowIntensity": MessageLookupByLibrary.simpleMessage("グロー"),
     "forkGlowNote": MessageLookupByLibrary.simpleMessage(
       "0% ではグローは無効になります。キーボードのフォーカスは表示されます。",
     ),
@@ -1246,6 +1246,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkScreeningHint": MessageLookupByLibrary.simpleMessage(
       "Discord と GoogleVideo はテストされていません。",
     ),
+    "forkSectionAppearance": MessageLookupByLibrary.simpleMessage("外観"),
+    "forkSectionInterface": MessageLookupByLibrary.simpleMessage("インターフェース"),
+    "forkSectionText": MessageLookupByLibrary.simpleMessage("テキスト"),
     "forkSelectedMode": MessageLookupByLibrary.simpleMessage("選択中のモード"),
     "forkSelectedPingInterval": MessageLookupByLibrary.simpleMessage(
       "選択済みサーバーの確認間隔",
@@ -1416,7 +1419,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkWindowColor": MessageLookupByLibrary.simpleMessage("ウィンドウの色"),
     "forkWindowColorIntensity": MessageLookupByLibrary.simpleMessage("ウィンドウ色の強度"),
-    "forkWindowParameters": MessageLookupByLibrary.simpleMessage("ウィンドウのパラメータ"),
+    "forkWindowParameters": MessageLookupByLibrary.simpleMessage("ウィンドウ"),
     "forkWriteVerificationFailed": MessageLookupByLibrary.simpleMessage(
       "書き込み結果を確認できませんでした",
     ),
