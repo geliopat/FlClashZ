@@ -436,10 +436,20 @@ class _CompactGroupRow extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min, children: [
                       EmojiText(group.name, maxLines: 2, overflow: TextOverflow.ellipsis,
                         style: AppTextStyle.subheadline.of(context, emphasized: true)),
-                      EmojiText(!resolved ? '—' : balancer ? name : name.withoutLeadingFlag,
-                        maxLines: 2, overflow: TextOverflow.ellipsis,
-                        style: DashboardText.label(context)),
-                      if (showIp && resolved) _CompactGroupIp(target: name),
+                      // The exit IP joined the node row: the name reads up to
+                      // the full width it still gets, and the IP rides at the
+                      // right of the same line, capped so a long answer can
+                      // never crowd the name off the card.
+                      Row(spacing: 8, children: [
+                        Expanded(child: EmojiText(!resolved ? '—' : balancer ? name : name.withoutLeadingFlag,
+                          maxLines: 2, overflow: TextOverflow.ellipsis,
+                          style: DashboardText.label(context))),
+                        if (showIp && resolved)
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 180),
+                            child: _CompactGroupIp(target: name),
+                          ),
+                      ]),
                     ])),
                 ]),
               ),

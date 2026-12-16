@@ -352,6 +352,31 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the compact group IP rides the node row, right of the name', (tester) async {
+    container.listen(runTimeProvider, (_, _) {});
+    container.read(runTimeProvider.notifier).value = 1;
+    container.read(appSettingProvider.notifier).update(
+      (state) => state.copyWith(hideIp: false, localProviderMode: true),
+    );
+    container.read(groupsProvider.notifier).value = [
+      _group('Media', ['Node'], now: 'Node'),
+    ];
+    await pumpCard(tester, density: DashboardDensity.mobile, width: 360,
+      card: const CompactServerGroupsCard());
+
+    final ip = find.text('203.0.113.9');
+    expect(ip, findsOneWidget);
+    final ipRect = tester.getRect(ip);
+    final nodeRect = tester.getRect(name('Node'));
+    final groupRect = tester.getRect(name('Media'));
+    // The IP sits on the node's own line, to its right, under the group
+    // name — no third line carries it below.
+    expect(ipRect.top, closeTo(nodeRect.top, 4));
+    expect(ipRect.left, greaterThan(nodeRect.left));
+    expect(ipRect.top, greaterThan(groupRect.top));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('compact group IP subscriptions stop on a hidden page and resume on return', (tester) async {
     container.listen(runTimeProvider, (_, _) {});
     container.read(runTimeProvider.notifier).value = 1;
