@@ -373,6 +373,13 @@ ColorScheme neutralSurfaceFamily(ColorScheme scheme, Color base) {
       clampDouble(target, 0, 100),
     ).toInt(),
   );
+  // The seeded scheme tints the ink toward the accent's own hue, so the
+  // body text followed the accent around the palette. The ink keeps the
+  // lightness the scheme designed for it and drops the tint entirely: a
+  // plain neutral grey in both modes, whatever the accent is.
+  Color ink(Color color) => Color(
+    Hct.from(0, 0, Hct.fromInt(color.toARGB32()).tone).toInt(),
+  );
   return scheme.copyWith(
     // The window's own level carries the base colour in both modes.
     surface: at(tone),
@@ -384,5 +391,9 @@ ColorScheme neutralSurfaceFamily(ColorScheme scheme, Color base) {
     surfaceBright: at(dark ? tone + 8 : tone - 5),
     surfaceContainerHigh: at(tone + (dark ? 10 : -4)),
     surfaceContainerHighest: at(tone + (dark ? 14 : -8)),
+    // The text inks are neutral, never an echo of the accent.
+    onSurface: ink(scheme.onSurface),
+    onSurfaceVariant: ink(scheme.onSurfaceVariant),
+    onBackground: ink(scheme.onBackground),
   );
 }

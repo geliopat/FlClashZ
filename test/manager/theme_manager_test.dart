@@ -4,6 +4,8 @@ import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_color_utilities/material_color_utilities.dart'
+    show Hct;
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/test_profiles.dart';
@@ -71,6 +73,51 @@ void main() {
     notifier.value = notifier.value.copyWith(windowColorIntensity: 0.0);
     await tester.pump();
     expect(near(schemes.last.surface, const Color(0xFF0E0B0D)), isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the text ink stays neutral across accent changes', (
+    tester,
+  ) async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final schemes = <ColorScheme>[];
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: Consumer(
+          builder: (_, ref, _) {
+            schemes.add(watchAppTheme(ref, Brightness.dark).colorScheme);
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    // The seeded scheme tints the ink toward the accent's hue; the neutral
+    // surface family must strip that tint so the text never follows the
+    // accent around the palette.
+    final notifier = container.read(themeSettingProvider.notifier);
+    for (final accent in [0xFFE53935, 0xFF43A047, 0xFF1E88E5]) {
+      notifier.value = notifier.value.copyWith(primaryColor: accent);
+      await tester.pump();
+    }
+
+    List<int> inkOf(ColorScheme scheme) => [
+      scheme.onSurface.toARGB32(),
+      scheme.onSurfaceVariant.toARGB32(),
+      scheme.onBackground.toARGB32(),
+    ];
+    expect(
+      schemes.map((scheme) => inkOf(scheme).join(',')).toSet(),
+      hasLength(1),
+    );
+    for (final value in inkOf(schemes.first)) {
+      // A neutral ink: rounding an HCT grey to sRGB leaves a hair of
+      // chroma, but far below any accent's own.
+      final hct = Hct.fromInt(value);
+      expect(hct.chroma, lessThan(5));
+    }
     expect(tester.takeException(), isNull);
   });
 
