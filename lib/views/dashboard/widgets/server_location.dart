@@ -368,6 +368,9 @@ class CompactServerGroupsCard extends ConsumerWidget {
             trailing: [DashboardIconButton(glyph: AppGlyphs.listChecks,
               tooltip: context.appLocalizations.changeServer,
               onPressed: groups.isEmpty ? null : () => showProxiesSheet(context))]),
+          // The other cards keep twelve between the header and the content;
+          // the first panel carries three of them as its own margin.
+          if (groups.isNotEmpty) const SizedBox(height: 9),
           if (groups.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 10),
             child: Text(context.appLocalizations.proxyGroupsAfterStart)),
           for (final group in groups)
@@ -415,9 +418,12 @@ class _CompactGroupRow extends ConsumerWidget {
     final delay = !resolved ? null : ref.watch(delayProvider(proxyName: group.name, testUrl: group.testUrl));
     final phase = !resolved ? null : ref.watch(delayTestPhaseProvider(proxyName: group.name, testUrl: group.testUrl));
     final canTest = resolved && phase == null;
-    return Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Row(
+    // The delay and the address ride in the very rows of the heading and
+    // the node name, so both read-outs stay level with their text in both
+    // directions and a row never grows when the IP appears: the row heights
+    // come from the left text alone.
+    final row = Row(
       spacing: 8,
-      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
           child: FocusRing(
@@ -430,52 +436,75 @@ class _CompactGroupRow extends ConsumerWidget {
                 mouseCursor: clickableCursor,
                 customBorder: AppShape.xs,
                 onTap: () => showProxiesSheet(context, groupName: group.name),
-                child: Row(spacing: 8, children: [
+                child: Row(spacing: 8, crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
                   CountryBadge(countryCode: flag, size: 24, active: true,
                     checking: false, onRefresh: null),
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                  Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min, children: [
-                      EmojiText(group.name, maxLines: 2, overflow: TextOverflow.ellipsis,
-                        style: AppTextStyle.subheadline.of(context, emphasized: true)),
-                      EmojiText(!resolved ? '—' : balancer ? name : name.withoutLeadingFlag,
-                        maxLines: 2, overflow: TextOverflow.ellipsis,
-                        style: DashboardText.label(context)),
+                      Row(spacing: 8, children: [
+                        Expanded(child: EmojiText(group.name, maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyle.subheadline.of(context, emphasized: true))),
+                        // No placeholder read-out: while the delay is
+                        // unknown or being measured nothing stands there,
+                        // except the spinner during the measurement.
+                        if (phase != null || (delay != null && delay != 0))
+                          Tooltip(message: context.appLocalizations.delayTest,
+                            child: InkWell(
+                              key: ValueKey('compact-group-delay-${group.name}'),
+                              customBorder: AppShape.xs,
+                              mouseCursor: canTest ? clickableCursor : null,
+                              onTap: canTest ? () => ref.read(proxiesActionProvider.notifier)
+                                .proxyDelayTest(Proxy(name: group.name, type: group.type.value), group.testUrl) : null,
+                              child: Padding(
+                                // No trailing inset: the delay's right edge
+                                // lines up with the address under it, and no
+                                // vertical inset: the text lines alone set the
+                                // tile height, the way it always was.
+                                padding: const EdgeInsetsDirectional.only(start: 4),
+                                child: phase != null ? const CommonCircleLoading(size: 14)
+                                  : Text(delay != null && delay < 0 ? '×' : '$delay ms',
+                                      style: DashboardText.figure(context, AppTextStyle.caption1,
+                                        color: context.colorScheme.delayColor(delay) ?? context.colorScheme.onSurfaceVariant)),
+                              ),
+                            )),
+                      ]),
+                      Row(spacing: 8, children: [
+                        // No dash while the group has no resolved node yet:
+                        // the line simply stays empty.
+                        Expanded(child: EmojiText(resolved ? (balancer ? name : name.withoutLeadingFlag) : '',
+                          maxLines: 2, overflow: TextOverflow.ellipsis,
+                          style: DashboardText.label(context))),
+                        if (showIp && resolved)
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 120),
+                            child: _CompactGroupIp(target: name),
+                          ),
+                      ]),
                     ])),
-                ]),
+                  ]),
               ),
             ),
           ),
         ),
-        // The right column stacks the delay read-out over the exit address,
-        // so the IP sits directly under the value the delay button shows
-        // instead of spending a third row of the group's own text.
-        Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end,
-          spacing: 2, children: [
-          Tooltip(message: context.appLocalizations.delayTest,
-            child: ButtonMaterialSurface(
-              color: DashboardColors.of(context).tone,
-              shape: AppShape.xs,
-              child: InkWell(
-                key: ValueKey('compact-group-delay-${group.name}'),
-                customBorder: AppShape.xs,
-                mouseCursor: canTest ? clickableCursor : null,
-                onTap: canTest ? () => ref.read(proxiesActionProvider.notifier)
-                  .proxyDelayTest(Proxy(name: group.name, type: group.type.value), group.testUrl) : null,
-                child: ConstrainedBox(constraints: const BoxConstraints(minWidth: 52, minHeight: 32),
-                  child: Center(child: phase != null ? const CommonCircleLoading(size: 14)
-                    : Text(delay == null || delay == 0 ? '—' : delay < 0 ? '×' : '$delay ms',
-                        style: DashboardText.figure(context, AppTextStyle.caption1,
-                          color: context.colorScheme.delayColor(delay) ?? context.colorScheme.onSurfaceVariant)))),
-              ),
-            )),
-          if (showIp && resolved)
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 120),
-              child: _CompactGroupIp(target: name),
-            ),
-        ]),
       ],
-    ));
+    );
+    // The pane keeps the tile snug around the two text lines; the outer
+    // padding is the gap between two panels, so the rows never touch.
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      // The font's own ascent/descent sits the glyphs a touch low, so the
+      // pane shifts a pixel of its air from the top to the bottom to keep
+      // the visible gap even above and below the two text lines.
+      child: DashboardItemPane(
+        padding: const EdgeInsetsDirectional.only(
+          start: 8, end: 8, top: 1, bottom: 3,
+        ),
+        child: row,
+      ),
+    );
   }
 }
 

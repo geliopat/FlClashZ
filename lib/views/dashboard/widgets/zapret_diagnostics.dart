@@ -47,11 +47,13 @@ class ZapretDiagnosticsCard extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          // Flat row: the card is the only filled surface, so the strategy
-          // reads beside the header instead of inside a nested panel.
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
+          // Twelve between the header and the first panel, the way every
+          // other card keeps between its header and its content.
+          const SizedBox(height: 12),
+          // The strategy reads in its own item pane, the way every other
+          // dashboard item sits on a control surface.
+          DashboardItemPane(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             child: Row(
               children: [
                 Expanded(
@@ -129,10 +131,11 @@ class _ProbeGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Flat group: no panel fill of its own, the card behind it is the only
-    // surface; the title and the two probe lines carry the grouping.
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+    // The 1.2.1 grouping: the whole group sits in one filled panel, the
+    // title and its probe lines read inside it, the card stays the outer
+    // surface.
+    return DashboardItemPane(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

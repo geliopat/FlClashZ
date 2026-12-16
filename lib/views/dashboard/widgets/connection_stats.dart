@@ -1,7 +1,6 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/connection_statistics.dart';
-import 'package:fl_clash/ui/button.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
@@ -34,30 +33,35 @@ class ConnectionStatsCard extends ConsumerWidget {
     return DashboardCard(
       semanticLabel: context.appLocalizations.connectionStats,
       padding: const EdgeInsets.all(_inset),
-      child: Row(
-        children: [
-          _Stat(
-            feed: DashboardFeed.connections,
-            shape: shape,
-            count: _Count(count),
-          ),
-          _Stat(
-            feed: DashboardFeed.requests,
-            shape: shape,
-            count: ThrottledCount(
-              provider: requestCountProvider,
-              builder: (_, count) => _Count(count),
+      child: Padding(
+        // The tiles keep clear of the card's own edge instead of touching it.
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Row(
+          spacing: 8,
+          children: [
+            _Stat(
+              feed: DashboardFeed.connections,
+              shape: shape,
+              count: _Count(count),
             ),
-          ),
-          _Stat(
-            feed: DashboardFeed.dns,
-            shape: shape,
-            count: ThrottledCount(
-              provider: dnsQueryCountProvider,
-              builder: (_, count) => _Count(count),
+            _Stat(
+              feed: DashboardFeed.requests,
+              shape: shape,
+              count: ThrottledCount(
+                provider: requestCountProvider,
+                builder: (_, count) => _Count(count),
+              ),
             ),
-          ),
-        ],
+            _Stat(
+              feed: DashboardFeed.dns,
+              shape: shape,
+              count: ThrottledCount(
+                provider: dnsQueryCountProvider,
+                builder: (_, count) => _Count(count),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -91,9 +95,8 @@ class _Stat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: ButtonMaterialSurface(
-        color: DashboardColors.of(context).tone,
-        shape: shape,
+      child: DashboardItemPane(
+        padding: EdgeInsets.zero,
         child: Semantics(
           button: true,
           label: feed.label,
@@ -105,17 +108,25 @@ class _Stat extends StatelessWidget {
               hoverColor: DashboardColors.of(context).tone,
               onTap: () => openDashboardFeed(context, feed),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 6,
+                  vertical: 10,
+                ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   spacing: 2,
                   children: [
                     count,
-                    Text(
-                      feed.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: DashboardText.label(context),
+                    // A label too long for its third of a narrow card shrinks
+                    // to fit instead of vanishing behind an ellipsis.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        feed.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DashboardText.label(context),
+                      ),
                     ),
                   ],
                 ),

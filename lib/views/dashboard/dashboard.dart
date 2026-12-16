@@ -18,6 +18,12 @@ import 'widgets/core_status_button.dart';
 import 'widgets/engine_controls.dart';
 import 'widgets/zapret_status_button.dart';
 
+/// A local visual-check build: `--dart-define=forceAllDashboardWidgets`
+/// renders every card the registry knows instead of the saved list.
+const _forceAllDashboardWidgets = bool.fromEnvironment(
+  'forceAllDashboardWidgets',
+);
+
 class DashboardView extends ConsumerStatefulWidget {
   const DashboardView({super.key});
 
@@ -148,6 +154,11 @@ class _MobileDashboard extends ConsumerWidget {
     final List<DashboardWidget> saved = ref.watch(
       dashboardStateProvider.select((state) => state.dashboardWidgets),
     );
+    // A visual-check build shows every card the registry knows, regardless
+    // of the saved list or the profile's widget flags.
+    final listed = _forceAllDashboardWidgets
+        ? DashboardWidget.values
+        : saved;
     final announcement = ref.watch(announcementProvider) != null;
     final top = MediaQuery.paddingOf(context).top + 4;
     // The start button takes the bottom inset when it holds the foot.
@@ -161,7 +172,7 @@ class _MobileDashboard extends ConsumerWidget {
         SliverLayoutBuilder(
           builder: (context, constraints) {
             final fixed = withFixedCards(
-              saved,
+              listed,
               announcement: announcement,
             );
             final widgets = windowsDashboardCards(fixed);

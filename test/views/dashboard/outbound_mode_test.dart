@@ -109,7 +109,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('tapping a mode selects it and turns it into the pill', (
+  testWidgets('tapping a mode selects it while every button keeps one shape', (
     tester,
   ) async {
     await pump(tester, const OutboundModeCard());
@@ -117,7 +117,9 @@ void main() {
       tester.element(find.byType(OutboundModeCard)),
     ).colorScheme;
     expect(decorationOf(tester, Mode.rule).color, colorScheme.primary);
-    final innerRadius = startRadiusOf(tester, Mode.direct);
+    // One identical pill for the whole group, before and after the pick.
+    final radius = startRadiusOf(tester, Mode.rule);
+    expect(startRadiusOf(tester, Mode.direct), radius);
 
     await tester.tap(buttonOf(Mode.direct));
     await tester.pumpAndSettle();
@@ -125,7 +127,8 @@ void main() {
     expect(container.read(patchClashConfigProvider).mode, Mode.direct);
     expect(decorationOf(tester, Mode.direct).color, colorScheme.primary);
     expect(decorationOf(tester, Mode.rule).color, isNot(colorScheme.primary));
-    expect(startRadiusOf(tester, Mode.direct), greaterThan(innerRadius));
+    expect(startRadiusOf(tester, Mode.rule), radius);
+    expect(startRadiusOf(tester, Mode.direct), radius);
   });
 
   testWidgets('connected dashboard buttons retain Stable 1.2.1 solid fill', (

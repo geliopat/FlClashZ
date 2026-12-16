@@ -2,7 +2,7 @@ import 'package:fl_clash/ui/button.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/ui/hover_glow.dart';
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter, lerpDouble;
+import 'dart:ui' show ImageFilter;
 
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
@@ -368,17 +368,14 @@ class _RenderRaisedRow extends RenderFlex {
   }
 }
 
-/// M3 Expressive connected buttons: the ends round off the group, the inner
-/// corners stay tight, and the selected one turns into a full pill. Each one
-/// swells under a press.
+/// M3 Expressive connected buttons: every button keeps one identical pill
+/// shape and the selection only changes the fill. Each one swells under a
+/// press.
 class DashboardConnectedButton extends StatelessWidget {
   const DashboardConnectedButton({
     super.key,
     required this.selected,
-    required this.first,
-    required this.last,
     required this.outer,
-    required this.inner,
     required this.background,
     required this.onTap,
     required this.semanticLabel,
@@ -386,10 +383,7 @@ class DashboardConnectedButton extends StatelessWidget {
   });
 
   final bool selected;
-  final bool first;
-  final bool last;
   final double outer;
-  final double inner;
   final Color background;
   final VoidCallback onTap;
   final String semanticLabel;
@@ -397,9 +391,6 @@ class DashboardConnectedButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final startRest = first ? outer : inner;
-    final endRest = last ? outer : inner;
     final colorScheme = context.colorScheme;
     return Semantics(
       button: true,
@@ -413,14 +404,9 @@ class DashboardConnectedButton extends StatelessWidget {
           duration: context.motionDuration(_connectedSelectDuration),
           curve: Curves.easeOutCubic,
           builder: (context, amount, child) {
-            final start = lerpDouble(startRest, outer, amount)!;
-            final end = lerpDouble(endRest, outer, amount)!;
-            final shape = AppShape.of(
-              BorderRadius.horizontal(
-                left: Radius.circular(rtl ? end : start),
-                right: Radius.circular(rtl ? start : end),
-              ),
-            );
+            // One shape for every button, selected or not: the group reads
+            // as identical pills and the pick only changes the fill.
+            final shape = AppShape.all(outer);
             final fill = Color.lerp(background, colorScheme.primary, amount)!;
             final preferred = selected
                 ? colorScheme.onPrimary
@@ -569,6 +555,37 @@ class DashboardBlock extends StatelessWidget {
       return surface;
     }
     return surface;
+  }
+}
+
+/// The panel an item sits in, the way the 1.2.1 dashboards painted them: a
+/// filled rounded rectangle clearly lighter than the card it rides on, so
+/// the item reads as its own control. The inset level is the deepest surface
+/// the scheme offers, which keeps the panel apart from the card even when
+/// the buttons appearance setting walks it darker; the setting still shapes
+/// the fill on top, lighten and accent effect included.
+class DashboardItemPane extends StatelessWidget {
+  const DashboardItemPane({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = SurfaceLevel.inset.colorOf(Theme.of(context).colorScheme);
+    final appearance = MaterialAppearanceTheme.of(context)
+            ?.pane(AppearanceSurface.button) ??
+        defaultPaneAppearance;
+    return LocalMaterialPane(
+      appearance: appearance,
+      color: base,
+      shape: AppShape.all(12),
+      child: Padding(padding: padding, child: child),
+    );
   }
 }
 

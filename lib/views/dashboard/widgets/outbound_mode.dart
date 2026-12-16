@@ -51,14 +51,11 @@ class OutboundModeCard extends ConsumerWidget {
             const SizedBox(height: 12),
             DashboardConnectedGroup(
               children: [
-                for (final (index, item) in modes.indexed)
+                for (final item in modes)
                   Expanded(
                     child: DashboardConnectedButton(
                       selected: item == mode,
-                      first: index == 0,
-                      last: index == modes.length - 1,
                       outer: _outer,
-                      inner: 12,
                       background: tone,
                       semanticLabel: item.label,
                       onTap: () => _changeMode(ref, item),

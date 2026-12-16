@@ -176,7 +176,9 @@ void main() {
     expect(find.text('12 ms'), findsOneWidget);
     expect(find.text('87 ms'), findsOneWidget);
     expect(find.text('1 ms'), findsNothing);
-    expect(find.text('—'), findsWidgets);
+    // No placeholder dashes anywhere: groups without a delay and rows
+    // without a resolved node simply leave their spot empty.
+    expect(find.text('—'), findsNothing);
     expect(tester.takeException(), isNull);
     container.read(coreStatusProvider.notifier).value = CoreStatus.disconnected;
     await tester.pump();
@@ -261,6 +263,11 @@ void main() {
     container.read(groupsProvider.notifier).value = [
       _group('Auto', ['HK-01'], now: 'HK-01'),
     ];
+    // The delay read-out only exists once a delay is known, so the fixture
+    // supplies one for the appearance check.
+    container.read(delayDataSourceProvider.notifier).value = {
+      _testUrl: {'HK-01': 48},
+    };
     final appearance = decodeMaterialAppearance({
       'button': {'effect': 'micaAlt', 'opacity': .35},
     });
@@ -739,6 +746,10 @@ void main() {
       for (var inner = 0; inner < 6; inner++)
         _group('G$inner', ['N$inner'], now: 'N$inner'),
     ];
+    // Every row needs a known delay for its read-out chip to exist at all.
+    container.read(delayDataSourceProvider.notifier).value = {
+      _testUrl: {for (var inner = 0; inner < 6; inner++) 'N$inner': 40 + inner},
+    };
     await pumpCard(
       tester,
       density: DashboardDensity.mobile,

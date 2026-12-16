@@ -849,7 +849,9 @@ void main() {
     // A wide window keeps the card in a column of the adaptive dashboard,
     // no wider than half of it, instead of stretching it across the screen.
     expect(card.width, lessThanOrEqualTo(700));
-    expect(card.height, lessThan(120));
+    // The owner's panel spacing (twelve below the header, gaps between the
+    // panels) makes the card a few pixels taller than the old flat list.
+    expect(card.height, lessThan(130));
     expect(tester.takeException(), isNull);
   });
 

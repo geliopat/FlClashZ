@@ -8,6 +8,7 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/views/connection/connections.dart';
 import 'package:fl_clash/views/connection/requests.dart';
+import 'package:fl_clash/views/dashboard/widgets/card.dart';
 import 'package:fl_clash/views/dashboard/widgets/connection_stats.dart';
 import 'package:fl_clash/views/dns_queries.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -140,7 +141,7 @@ void main() {
     await teardownCard(tester);
   });
 
-  testWidgets('stats actions keep Stable 1.2.1 button appearance', (tester) async {
+  testWidgets('stats actions sit in the 1.2.1-style item panels', (tester) async {
     final appearance = decodeMaterialAppearance({
       'button': {'effect': 'micaAlt', 'opacity': .35},
     });
@@ -149,15 +150,17 @@ void main() {
       theme: ThemeData(extensions: [MaterialAppearanceTheme(appearance)]),
     );
 
-    final actionSurfaces = find.descendant(
+    // The owner's 1.2.1 look: every tile reads as its own filled panel on
+    // the card, the old inert ButtonMaterialSurface wrapper is gone.
+    final panels = find.descendant(
       of: find.byType(ConnectionStatsCard),
-      matching: find.byType(ButtonMaterialSurface),
+      matching: find.byType(DashboardItemPane),
     );
-    expect(actionSurfaces, findsWidgets);
+    expect(panels, findsNWidgets(3));
     expect(
       find.descendant(
-        of: actionSurfaces,
-        matching: find.byType(LocalMaterialPane),
+        of: panels,
+        matching: find.byType(ButtonMaterialSurface),
       ),
       findsNothing,
     );
