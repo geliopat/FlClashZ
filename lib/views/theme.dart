@@ -168,10 +168,13 @@ class _WindowAppearanceItemState extends ConsumerState<_WindowAppearanceItem> {
             ),
           ),
         ]),
-        _WindowColorField(
-          color: effective,
-          hex: color != null ? Color(color).hex : null,
-          onPressed: () => _pickColor(
+        _WindowColorRow(
+          selected: color,
+          baseColor: effective,
+          onSelect: (value) => _update(
+            (state) => state.copyWith(windowColor: value),
+          ),
+          onAdd: () => _pickColor(
             color != null ? Color(color) : effective,
           ),
         ),
@@ -199,56 +202,75 @@ class _WindowAppearanceItemState extends ConsumerState<_WindowAppearanceItem> {
   }
 }
 
-/// The row that picks the window's colour: a swatch of the colour the
-/// window paints now, the setting's name, the picked hex, and the
-/// eyedropper the sheet opens with.
-class _WindowColorField extends StatelessWidget {
-  const _WindowColorField({
-    required this.color,
-    required this.hex,
-    required this.onPressed,
+/// The row that picks the window's colour: the mode base first, then the
+/// preset accents and any exact colour the owner picked, and the button
+/// that opens the sheet for a colour of their own.
+class _WindowColorRow extends StatelessWidget {
+  const _WindowColorRow({
+    required this.selected,
+    required this.baseColor,
+    required this.onSelect,
+    required this.onAdd,
   });
 
-  final Color color;
-  final String? hex;
-  final VoidCallback onPressed;
+  final int? selected;
+  final Color baseColor;
+  final ValueChanged<int?> onSelect;
+  final VoidCallback onAdd;
+
+  static const double _minGap = 6;
 
   @override
   Widget build(BuildContext context) {
     final l = context.appLocalizations;
-    return Semantics(
-      button: true,
-      label: l.forkWindowColor,
-      child: Tooltip(
-        message: l.forkWindowColor,
-        child: InkWell(
-          mouseCursor: clickableCursor,
-          customBorder: AppShape.sm,
-          onTap: onPressed,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Row(spacing: 12, children: [
-              Container(
-                width: 28,
-                height: 28,
-                decoration: ShapeDecoration(color: color, shape: AppShape.xs),
+    // A picked colour outside the presets earns its own swatch beside
+    // them, so the check always lands on the colour the window paints.
+    final colors = [
+      ...defaultPrimaryColors,
+      if (selected != null && !defaultPrimaryColors.contains(selected))
+        selected!,
+    ];
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: LayoutBuilder(
+        builder: (_, constraints) {
+          const cell = _ColorSwatch.size;
+          final width = constraints.maxWidth;
+          final columns = max(
+            1,
+            ((width + _minGap) / (cell + _minGap)).floor(),
+          );
+          final gap = columns > 1
+              ? ((width - columns * cell) / (columns - 1)).floorToDouble()
+              : 0.0;
+          return Wrap(
+            spacing: gap,
+            runSpacing: gap,
+            children: [
+              _ColorSwatch(
+                key: const ValueKey('window-color-base'),
+                color: null,
+                systemColor: baseColor,
+                isSelected: selected == null,
+                label: l.forkWindowColor,
+                onPressed: () => onSelect(null),
               ),
-              Expanded(child: Text(l.forkWindowColor)),
-              if (hex != null)
-                Text(
-                  hex!,
-                  style: AppTextStyle.caption1.of(context).copyWith(
-                    color: context.colorScheme.onSurfaceVariant,
-                  ),
+              for (final color in colors)
+                _ColorSwatch(
+                  key: ValueKey('window-color-$color'),
+                  color: Color(color),
+                  systemColor: baseColor,
+                  isSelected: selected == color,
+                  label: '${l.forkWindowColor} ${Color(color).hex}',
+                  onPressed: () => onSelect(color),
                 ),
-              GlyphIcon(
-                AppGlyphs.eyedropper,
-                size: 18,
-                color: context.colorScheme.onSurfaceVariant,
+              _AddColorButton(
+                key: const ValueKey('window-color-add'),
+                onPressed: onAdd,
               ),
-            ]),
-          ),
-        ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -764,6 +786,7 @@ class _ColorSwatches extends ConsumerWidget {
 
 class _ColorSwatch extends StatefulWidget {
   const _ColorSwatch({
+    super.key,
     required this.color,
     required this.systemColor,
     required this.isSelected,
@@ -911,7 +934,7 @@ class _EyedropperBadge extends StatelessWidget {
 }
 
 class _AddColorButton extends StatelessWidget {
-  const _AddColorButton({required this.onPressed});
+  const _AddColorButton({super.key, required this.onPressed});
 
   final VoidCallback onPressed;
 

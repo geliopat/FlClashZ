@@ -95,8 +95,12 @@ void main() {
     final window = tester.getRect(section(keys.first));
     expect(window.left, greaterThanOrEqualTo(0));
     expect(window.right, lessThanOrEqualTo(1400));
-    // The window card carries the color field and the intensity slider only.
-    expect(inSection(keys.first, find.text('Window color')), findsOneWidget);
+    // The window card carries the color swatch row and the intensity slider
+    // only.
+    expect(
+      inSection(keys.first, find.byKey(const ValueKey('window-color-base'))),
+      findsOneWidget,
+    );
     expect(inSection(keys.first, find.text('Window color intensity: 100%')), findsOneWidget);
     expect(inSection(keys.first, find.byType(Slider)), findsOneWidget);
     // The menu setting is retired with the materials.
@@ -123,7 +127,10 @@ void main() {
     expect(readTheme().windowColor, isNull);
 
     await tester.tap(
-      inSection('theme-window-appearance-card', find.text('Window color')),
+      inSection(
+        'theme-window-appearance-card',
+        find.byKey(const ValueKey('window-color-add')),
+      ),
     );
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -139,8 +146,44 @@ void main() {
 
     expect(readTheme().windowColor, 0xFF2E86DE);
     expect(readTheme().windowColorIntensity, 1.0);
-    // The picked hex shows beside the color field.
-    expect(inSection('theme-window-appearance-card', find.text('#2E86DE')), findsOneWidget);
+    // The picked colour outside the presets earns its own swatch.
+    expect(
+      inSection(
+        'theme-window-appearance-card',
+        find.byKey(ValueKey('window-color-${0xFF2E86DE}')),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('window color swatches pick presets and the mode base', (
+    tester,
+  ) async {
+    if (!Platform.isWindows || safeModeBuild) return;
+    await pumpThemeView(tester);
+    await revealSection(tester, 'theme-window-appearance-card');
+    expect(readTheme().windowColor, isNull);
+
+    // A preset paints the window the preset colour.
+    await tester.tap(
+      inSection(
+        'theme-window-appearance-card',
+        find.byKey(ValueKey('window-color-${0xFF007AFF}')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(readTheme().windowColor, 0xFF007AFF);
+
+    // The first swatch returns the window to the mode base.
+    await tester.tap(
+      inSection(
+        'theme-window-appearance-card',
+        find.byKey(const ValueKey('window-color-base')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(readTheme().windowColor, isNull);
     expect(tester.takeException(), isNull);
   });
 
@@ -415,7 +458,9 @@ void main() {
       final count = readTheme().primaryColors.length;
 
       for (var i = 0; i < 2; i++) {
-        await tester.tap(find.byTooltip('Add'));
+        await tester.tap(
+          inSection('theme-primary-color', find.byTooltip('Add')),
+        );
         await tester.pumpAndSettle();
         await tester.enterText(
           find.descendant(
@@ -454,14 +499,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      final add = inSection('theme-primary-color', find.byTooltip('Add'));
       await tester.scrollUntilVisible(
-        find.byTooltip('Add'),
+        add,
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.ensureVisible(find.byTooltip('Add'));
+      await tester.ensureVisible(add);
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Add'));
+      await tester.tap(add);
       await tester.pumpAndSettle();
 
       final pad = tester.getRect(
