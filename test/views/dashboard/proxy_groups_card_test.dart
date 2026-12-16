@@ -352,7 +352,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the compact group IP rides the node row, right of the name', (tester) async {
+  testWidgets('the compact group IP sits directly under the delay read-out', (tester) async {
     container.listen(runTimeProvider, (_, _) {});
     container.read(runTimeProvider.notifier).value = 1;
     container.read(appSettingProvider.notifier).update(
@@ -361,18 +361,21 @@ void main() {
     container.read(groupsProvider.notifier).value = [
       _group('Media', ['Node'], now: 'Node'),
     ];
+    container.read(delayDataSourceProvider.notifier).value = {
+      _testUrl: {'Node': 58},
+    };
     await pumpCard(tester, density: DashboardDensity.mobile, width: 360,
       card: const CompactServerGroupsCard());
 
     final ip = find.text('203.0.113.9');
     expect(ip, findsOneWidget);
     final ipRect = tester.getRect(ip);
-    final nodeRect = tester.getRect(name('Node'));
+    final pingRect = tester.getRect(find.text('58 ms'));
     final groupRect = tester.getRect(name('Media'));
-    // The IP sits on the node's own line, to its right, under the group
-    // name — no third line carries it below.
-    expect(ipRect.top, closeTo(nodeRect.top, 4));
-    expect(ipRect.left, greaterThan(nodeRect.left));
+    // The IP rides the right column directly under the delay value, its
+    // right edge aligned with it - no third text row of the group.
+    expect(ipRect.top, greaterThanOrEqualTo(pingRect.bottom));
+    expect(ipRect.right, closeTo(pingRect.right, 2));
     expect(ipRect.top, greaterThan(groupRect.top));
     expect(tester.takeException(), isNull);
   });

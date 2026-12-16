@@ -417,6 +417,7 @@ class _CompactGroupRow extends ConsumerWidget {
     final canTest = resolved && phase == null;
     return Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Row(
       spacing: 8,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
           child: FocusRing(
@@ -436,43 +437,43 @@ class _CompactGroupRow extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min, children: [
                       EmojiText(group.name, maxLines: 2, overflow: TextOverflow.ellipsis,
                         style: AppTextStyle.subheadline.of(context, emphasized: true)),
-                      // The exit IP joined the node row: the name reads up to
-                      // the full width it still gets, and the IP rides at the
-                      // right of the same line, capped so a long answer can
-                      // never crowd the name off the card.
-                      Row(spacing: 8, children: [
-                        Expanded(child: EmojiText(!resolved ? '—' : balancer ? name : name.withoutLeadingFlag,
-                          maxLines: 2, overflow: TextOverflow.ellipsis,
-                          style: DashboardText.label(context))),
-                        if (showIp && resolved)
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 180),
-                            child: _CompactGroupIp(target: name),
-                          ),
-                      ]),
+                      EmojiText(!resolved ? '—' : balancer ? name : name.withoutLeadingFlag,
+                        maxLines: 2, overflow: TextOverflow.ellipsis,
+                        style: DashboardText.label(context)),
                     ])),
                 ]),
               ),
             ),
           ),
         ),
-        Tooltip(message: context.appLocalizations.delayTest,
-          child: ButtonMaterialSurface(
-            color: DashboardColors.of(context).tone,
-            shape: AppShape.xs,
-            child: InkWell(
-              key: ValueKey('compact-group-delay-${group.name}'),
-              customBorder: AppShape.xs,
-              mouseCursor: canTest ? clickableCursor : null,
-              onTap: canTest ? () => ref.read(proxiesActionProvider.notifier)
-                .proxyDelayTest(Proxy(name: group.name, type: group.type.value), group.testUrl) : null,
-              child: ConstrainedBox(constraints: const BoxConstraints(minWidth: 52, minHeight: 32),
-                child: Center(child: phase != null ? const CommonCircleLoading(size: 14)
-                  : Text(delay == null || delay == 0 ? '—' : delay < 0 ? '×' : '$delay ms',
-                      style: DashboardText.figure(context, AppTextStyle.caption1,
-                        color: context.colorScheme.delayColor(delay) ?? context.colorScheme.onSurfaceVariant)))),
+        // The right column stacks the delay read-out over the exit address,
+        // so the IP sits directly under the value the delay button shows
+        // instead of spending a third row of the group's own text.
+        Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end,
+          spacing: 2, children: [
+          Tooltip(message: context.appLocalizations.delayTest,
+            child: ButtonMaterialSurface(
+              color: DashboardColors.of(context).tone,
+              shape: AppShape.xs,
+              child: InkWell(
+                key: ValueKey('compact-group-delay-${group.name}'),
+                customBorder: AppShape.xs,
+                mouseCursor: canTest ? clickableCursor : null,
+                onTap: canTest ? () => ref.read(proxiesActionProvider.notifier)
+                  .proxyDelayTest(Proxy(name: group.name, type: group.type.value), group.testUrl) : null,
+                child: ConstrainedBox(constraints: const BoxConstraints(minWidth: 52, minHeight: 32),
+                  child: Center(child: phase != null ? const CommonCircleLoading(size: 14)
+                    : Text(delay == null || delay == 0 ? '—' : delay < 0 ? '×' : '$delay ms',
+                        style: DashboardText.figure(context, AppTextStyle.caption1,
+                          color: context.colorScheme.delayColor(delay) ?? context.colorScheme.onSurfaceVariant)))),
+              ),
+            )),
+          if (showIp && resolved)
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 120),
+              child: _CompactGroupIp(target: name),
             ),
-          )),
+        ]),
       ],
     ));
   }
@@ -516,7 +517,8 @@ class _CompactGroupIpState extends ConsumerState<_CompactGroupIp> {
   Widget build(BuildContext context) {
     final value = ref.watch(outboundIpProbeProvider.select((s) => s.entryOf(widget.target).value));
     return value == null ? const SizedBox.shrink() : Text(value.ip,
-      maxLines: 1, overflow: TextOverflow.ellipsis, style: DashboardText.label(context));
+      maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end,
+      style: DashboardText.label(context));
   }
 }
 
