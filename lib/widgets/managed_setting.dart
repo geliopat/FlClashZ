@@ -21,9 +21,6 @@ class ManagedSettingsHint extends ConsumerWidget {
     if (managed.isEmpty) {
       return const SizedBox.shrink();
     }
-    final owned = ref.watch(
-      appSettingProvider.select((state) => state.ownedSettings),
-    );
     final appLocalizations = context.appLocalizations;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -38,10 +35,7 @@ class ManagedSettingsHint extends ConsumerWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              managed.any(owned.contains)
-                  ? '${appLocalizations.managedSettingsHint} '
-                        '${appLocalizations.managedSettingsOwnedHint}'
-                  : appLocalizations.managedSettingsHint,
+              appLocalizations.managedSettingsHint,
               style: context.listCaptionStyle,
             ),
           ),
@@ -129,9 +123,16 @@ class ManagedSettingRegion extends StatelessWidget {
   final bool dimsWhenLocked;
   final bool showsLock;
 
+  // Only a provider-managed row wears a lock. A row the user took over stays
+  // plain — handing it back lives in the row's context menu, not in a badge
+  // the owner did not ask for.
   Widget _withLock(BuildContext context, {required bool locked}) => showsLock
-      ? TitleBadge(badge: SettingLock(locked: locked), caption: caption,
-          titleColor: locked ? null : context.colorScheme.primary, child: child)
+      ? TitleBadge(
+          badge: locked ? const SettingLock(locked: true) : null,
+          caption: caption,
+          titleColor: locked ? null : context.colorScheme.primary,
+          child: child,
+        )
       : child;
 
   Widget _withoutLock() => caption == null ? child

@@ -69,11 +69,12 @@ void main() {
         'proxies',
         'mode',
       ]),
+      // The DNS section carries no key of its own: the page is not locked as
+      // a whole, the locks live on the individual override rows.
       {
         'clash.mixed-port',
         'clash.tun.stack',
         'clash.tun.enable',
-        'clash.dns',
         'clash.mode',
       },
     );
@@ -100,7 +101,7 @@ void main() {
     expect(keepOwnedSettings(mine, theirs, {}).dns.enable, isTrue);
   });
 
-  test('the dns reference states a key count, never a resolver URL', () {
+  test('the dns section carries no reference, so no resolver URL leaks', () {
     const inherited = PatchClashConfig(
       dns: Dns(nameserver: ['https://user:s3cret@dns.example/dns-query']),
       dnsOverrideKeys: {DnsOverrideKey.nameserver, DnsOverrideKey.enable},
@@ -108,8 +109,9 @@ void main() {
     final refs = yamlSettingReferences(inherited, const AuthenticationProps(), {
       'dns',
     });
-    expect(refs, {'clash.dns': '2 keys'});
-    expect(refs.values.single.toString().contains('s3cret'), isFalse);
+    // With no section key the DNS page is not managed at all, and the
+    // reference map stays empty: a resolver URL can never appear there.
+    expect(refs, isEmpty);
   });
 
   test('an owned mode and tun switch keep what the user chose', () {

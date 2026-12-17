@@ -106,9 +106,9 @@ const managedClashKeys = {
   'tun.stack',
   'tun.route-address',
   'tun.route-exclude-address',
-  // The whole DNS section travels under one key: a subscription that names
-  // `dns` speaks for every DNS override the app can hold.
-  'dns',
+  // The DNS section deliberately has no key of its own here: a page-level
+  // lock is not wanted, the locks live on the individual override rows of
+  // the DNS page, each naming its own key.
 };
 
 String clashSettingKey(String yamlKey) => 'clash.$yamlKey';
@@ -167,9 +167,6 @@ Map<String, Object> yamlSettingReferences(
         'authentication' => authentication.enable,
         'secret' => inherited.secret.isEmpty ? '' : '••••',
         'geox-url' => '${inherited.geoXUrl.length} URL',
-        // Resolver URLs may carry credentials; the reference states only how
-        // many DNS keys the subscription names.
-        'dns' => '${inherited.dnsOverrideKeys.length} keys',
         _ => (key.startsWith('tun.') ? tun[key.substring(4)] : json[key]) ?? '',
       },
   };

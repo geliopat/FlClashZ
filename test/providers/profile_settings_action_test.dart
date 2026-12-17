@@ -120,9 +120,11 @@ void main() {
 
       expect(settings().dns.enable, isTrue);
       expect(settings().dns.enhancedMode, DnsMode.fakeIp);
+      // The DNS section is not a page-level managed key: the locks live on
+      // the individual override rows of the DNS page, not on the page.
       expect(
         container.read(managedClashKeysProvider),
-        contains('clash.dns'),
+        isNot(contains('clash.dns')),
       );
 
       // The user takes the section over and edits it; the next update of the

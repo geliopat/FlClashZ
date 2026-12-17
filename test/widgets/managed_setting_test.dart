@@ -587,7 +587,7 @@ void main() {
   );
 
   testManagedWidgets(
-    'a provider row shows a closed lock, a taken-over one an open lock',
+    'a provider row shows a closed lock, a taken-over one shows none',
     (tester) async {
       await pumpGeneral(tester);
       expect(
@@ -610,12 +610,10 @@ void main() {
         find.descendant(of: row(), matching: lock(locked: true)),
         findsNothing,
       );
-      expect(
-        find.descendant(of: row(), matching: lock(locked: false)),
-        findsOneWidget,
-      );
-      expect(lock(locked: false), findsNWidgets(2));
-      expect(find.textContaining('An open lock marks'), findsOneWidget);
+      // A taken-over row wears no lock at all; the hand-back stays in the
+      // context menu, so no open-lock badge and no hint explains it.
+      expect(lock(locked: false), findsNothing);
+      expect(find.textContaining('An open lock marks'), findsNothing);
     },
   );
 
