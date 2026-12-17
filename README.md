@@ -6,7 +6,6 @@
 
 **Mihomo + Zapret для Windows**
 
-[![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4?style=flat-square&logo=windows)](https://github.com/geliopat/FlClashZ/releases/latest)
 [![Release](https://img.shields.io/github/v/release/geliopat/FlClashZ?style=flat-square)](https://github.com/geliopat/FlClashZ/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/geliopat/FlClashZ/total?style=flat-square)](https://github.com/geliopat/FlClashZ/releases)
 [![License](https://img.shields.io/github/license/geliopat/FlClashZ?style=flat-square)](LICENSE)
