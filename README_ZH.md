@@ -23,7 +23,7 @@ FlClashZ 是 [FlClashX](https://github.com/pluralplay/FlClashX) 的独立分支�
 
 ## 下载
 
-稳定版 [1.4.2](https://github.com/geliopat/FlClashZ/releases/tag/v1.4.2) 已发布。安装版和便携版均已通过构建、启动、安装、运行中升级及与 FlClashX 隔离检查。
+稳定版 [1.4.3](https://github.com/geliopat/FlClashZ/releases/tag/v1.4.3) 已发布。安装版和便携版均已通过构建、启动、安装、运行中升级及与 FlClashX 隔离检查。
 
 | 版本 | 格式 | 下载 |
 | --- | --- | --- |
@@ -34,17 +34,31 @@ FlClashZ 是 [FlClashX](https://github.com/pluralplay/FlClashX) 的独立分支�
 
 ## 功能
 
-| Mihomo | Zapret |
-| --- | --- |
-| 订阅、本地配置及 YAML 编辑 | 集成 Zapret2 和 Flowseal |
-| TUN、系统代理及路由规则 | 启动、停止和重启 |
-| 代理组、DNS、连接及日志 | 内置 Lua/BAT 策略及导入 |
-| 节点和代理组自动延迟测试 | 自动策略选择、历史及故障转移 |
-| 配置覆盖和脚本 | 可用性诊断和列表更新 |
+FlClashZ 在当前版本的 Mihomo 和 FlClashX 之上增加了它们没有的能力。
 
-Mihomo 管理代理路由与 DNS，Zapret 按所选模式及策略能力工作。支持 STRICT SPLIT、FULL BYPASS、联动启动和自动恢复设置。
+### Zapret2 和 Flowseal
 
-Windows 界面包含可自定义仪表盘、主题、玻璃卡片及亚克力托盘菜单。应用数据、Helper 服务和导入协议与 FlClashX 独立；免责声明确认保存在设置目录。
+- 在应用内管理 Zapret2 服务：启动、停止和重启，以及仪表盘上的「Zapret 状态」卡片。
+- 内置 Lua/BAT 策略并支持导入；三种模式的自动选择、检查历史，以及连续检查失败后的备用策略。
+- STRICT SPLIT、FULL BYPASS 和 GAMING 模式，与 Mihomo 联动启动；可用性诊断和列表更新。
+- 面板通过 `flclashz-zapret` 标题管理 Zapret：自动启动、模式、自动选择和恢复。FlClashX 没有这个标题。
+
+### 面板和订阅
+
+- `flclashz-*` 标题：代理页面外观和标签、仪表盘卡片、背景、应用开关、服务名称和标志、续费与流量购买，以及备用地址。
+- FlClashX 没有的新增项：`flclashz-testurl`（面板的延迟测试 URL）、`clientmode:full|simple`（客户端形态）、`bootvpn:off|logon|boot`（通过 Helper 服务自动启动 VPN）、`flclashz-update-core`（核心清单的来源）。
+- Remnawave：标准订阅标题、HWID 和服务器描述。
+
+### 托管设置
+
+- 行上的锁显示它的来源：关闭表示由订阅管理，打开表示用户已覆盖该值。
+- 接管的设置可以从行的上下文菜单还给提供商。
+
+### Windows x64
+
+- 唯一的发布目标是 Windows 10/11 x64。
+- Helper 服务：在登录前或登录后自动启动 VPN，以及带兼容性检查的独立签名核心更新。
+- 独立的数据目录和导入协议：FlClashZ 和 FlClashX 可以并存安装，互不冲突。
 
 ## 服务商集成
 
@@ -67,7 +81,7 @@ flclashz://install-config?url=<URL 编码后的订阅地址>
 
 ## 更新
 
-稳定版标签形如 `v1.4.2`。默认通过 [Latest 签名清单](https://github.com/geliopat/FlClashZ/releases/latest/download/manifest.json) 检查稳定版更新，其中包含版本、文件 URL、SHA-256 及 Ed25519 签名。指定版本的清单位于 `releases/download/v<版本>/manifest.json`。
+稳定版标签形如 `v1.4.3`。默认通过 [Latest 签名清单](https://github.com/geliopat/FlClashZ/releases/latest/download/manifest.json) 检查稳定版更新，其中包含版本、文件 URL、SHA-256 及 Ed25519 签名。指定版本的清单位于 `releases/download/v<版本>/manifest.json`。
 
 安装程序在替换文件前结束正在运行的 FlClashZ，并保留设置。Windows CI 在发布前检查便携版启动、安装、运行中升级以及与 FlClashX 的隔离。
 
@@ -76,7 +90,7 @@ flclashz://install-config?url=<URL 编码后的订阅地址>
 
 ## 组件
 
-| 组件 | 1.4.2 中的版本 | 来源 |
+| 组件 | 1.4.3 中的版本 | 来源 |
 | --- | --- | --- |
 | FlClashX（基础） | `0.5.12` | [pluralplay/FlClashX](https://github.com/pluralplay/FlClashX) |
 | Mihomo（随 FlClashX 集成） | `v1.19.35-z.1` | [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) |

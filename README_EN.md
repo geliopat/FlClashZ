@@ -25,7 +25,7 @@ FlClashZ is an independent fork of [FlClashX](https://github.com/pluralplay/FlCl
 
 ## Download
 
-Stable release [1.4.2](https://github.com/geliopat/FlClashZ/releases/tag/v1.4.2) is published. Both packages passed build, startup, installation, running-app upgrade and FlClashX isolation checks.
+Stable release [1.4.3](https://github.com/geliopat/FlClashZ/releases/tag/v1.4.3) is published. Both packages passed build, startup, installation, running-app upgrade and FlClashX isolation checks.
 
 | Edition | Format | Download |
 | --- | --- | --- |
@@ -36,17 +36,31 @@ Use the installer for normal use and built-in update installation. For portable 
 
 ## Features
 
-| Mihomo | Zapret |
-| --- | --- |
-| Subscription and local profiles; YAML editor | Integrated Zapret2 and Flowseal management |
-| TUN, system proxy and routing rules | Start, stop and restart controls |
-| Proxy groups, DNS, connections and logs | Bundled Lua/BAT strategies and import |
-| Automatic latency checks for nodes and groups | Automatic strategy selection, history and fallback |
-| Overrides and scripts | Availability diagnostics and list updates |
+FlClashZ adds what the current Mihomo and FlClashX releases do not have.
 
-Mihomo handles proxy routing and DNS. Zapret follows the selected mode and the strategy's capabilities. STRICT SPLIT, FULL BYPASS, linked startup, automatic selection and recovery are configurable.
+### Zapret2 and Flowseal
 
-Windows interface: customizable dashboard, themes, glass cards and acrylic tray menu; separate Mihomo and Zapret controls, dedicated application data, Helper service and import protocols. The disclaimer acceptance is stored with application settings.
+- Zapret2 service management from the app: start, stop and restart, plus the "Zapret status" card on the dashboard.
+- Bundled Lua/BAT strategies and import of your own; automatic selection in three modes, check history and a fallback strategy after a series of failed checks.
+- STRICT SPLIT, FULL BYPASS and GAMING modes, linked startup with Mihomo; availability diagnostics and list updates.
+- The panel drives Zapret through the `flclashz-zapret` header: autostart, mode, automatic selection and recovery. FlClashX has no such header.
+
+### Panel and subscription
+
+- `flclashz-*` headers: the proxies page look and tabs, dashboard cards, background, app switches, the service name and logo, plan renewal and traffic top-up, fallback addresses.
+- Missing from FlClashX: `flclashz-testurl` (the panel's latency test URL), `clientmode:full|simple` (the client shape), `bootvpn:off|logon|boot` (VPN autostart through the Helper service) and `flclashz-update-core` (the core manifest source).
+- Remnawave: standard subscription headers, HWID and server descriptions.
+
+### Managed settings
+
+- The lock on a row shows its origin: closed while the subscription controls the row, open once the user overrides the value.
+- A taken-over setting goes back to the provider from the row's context menu.
+
+### Windows x64
+
+- The only release target is Windows 10/11 x64.
+- The Helper service: VPN autostart before or after sign-in, independent signed core updates with compatibility checks.
+- Dedicated data directories and import protocols: FlClashZ and FlClashX install side by side without conflicts.
 
 ## Provider integration
 
@@ -69,7 +83,7 @@ flclashz://install-config?url=<URL-encoded subscription URL>
 
 ## Updates
 
-Stable releases use tags such as `v1.4.2`. The default stable update source is the signed [latest manifest](https://github.com/geliopat/FlClashZ/releases/latest/download/manifest.json). It includes the version, asset URLs, SHA-256 hashes and an Ed25519 signature. Version-specific manifests are available under `releases/download/v<version>/manifest.json`.
+Stable releases use tags such as `v1.4.3`. The default stable update source is the signed [latest manifest](https://github.com/geliopat/FlClashZ/releases/latest/download/manifest.json). It includes the version, asset URLs, SHA-256 hashes and an Ed25519 signature. Version-specific manifests are available under `releases/download/v<version>/manifest.json`.
 
 The installer is designed to stop the running application before replacing files and preserve settings. Windows CI checks portable startup, installation, upgrade while running and FlClashX isolation before release publication.
 
@@ -78,7 +92,7 @@ The installer is designed to stop the running application before replacing files
 
 ## Components
 
-| Component | Version in 1.4.2 | Source |
+| Component | Version in 1.4.3 | Source |
 | --- | --- | --- |
 | FlClashX (base) | `0.5.12` | [pluralplay/FlClashX](https://github.com/pluralplay/FlClashX) |
 | Mihomo (via FlClashX) | `v1.19.35-z.1` | [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) |
