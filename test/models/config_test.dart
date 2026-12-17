@@ -127,6 +127,7 @@ void main() {
       expect(restored.autoLaunch, false);
       expect(restored.silentLaunch, false);
       expect(restored.autoRun, false);
+      expect(restored.bootVpnMode, BootVpnMode.off);
       expect(restored.openLogs, false);
       expect(restored.closeConnections, true);
       expect(restored.tabAnimation, TabAnimation.fade);
@@ -135,6 +136,30 @@ void main() {
       expect(restored.minimizeOnExit, false);
       expect(restored.filters, defaultFilters);
       expect(restored.testUrl, defaultTestUrl);
+    });
+
+    test('bootVpnMode round-trips and drives effectiveAutoRun', () {
+      final restored = roundTrip(
+        () => const AppSettingProps(bootVpnMode: BootVpnMode.boot).toJson(),
+        AppSettingProps.fromJson,
+      );
+      expect(restored.bootVpnMode, BootVpnMode.boot);
+      // Boot keeps the VPN up after the GUI takes the boot core over, even
+      // when the stored autoRun toggle is off.
+      expect(restored.effectiveAutoRun, isTrue);
+
+      expect(const AppSettingProps().effectiveAutoRun, isFalse);
+      expect(
+        const AppSettingProps(bootVpnMode: BootVpnMode.logon).effectiveAutoRun,
+        isFalse,
+        reason: 'logon starts the VPN through the stored autoRun toggle',
+      );
+      expect(const AppSettingProps(autoRun: true).effectiveAutoRun, isTrue);
+      // A stored settings blob without the key stays on the off default.
+      expect(
+        AppSettingProps.fromJson({'autoRun': false}).bootVpnMode,
+        BootVpnMode.off,
+      );
     });
 
     test('a saved list other than the default counts as picked', () {

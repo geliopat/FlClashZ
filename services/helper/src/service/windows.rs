@@ -37,6 +37,11 @@ const ERROR_SERVICE_MARKED_FOR_DELETE: i32 = 1072;
 
 static OWNER_SID: OnceCell<String> = OnceCell::new();
 
+/// The owner SID the service was started for, once the service is running.
+pub(super) fn owner_sid() -> Option<&'static str> {
+    OWNER_SID.get().map(String::as_str)
+}
+
 pub fn main() -> Result<()> {
     let args: Vec<OsString> = std::env::args_os().skip(1).collect();
     if args
@@ -85,6 +90,9 @@ fn run_windows_service() -> Result<()> {
     } else {
         super::hub::record_service_event("info", "Helper service started");
     }
+    // The boot Core may need minutes to come up; the service reports Running
+    // either way and the boot thread logs every outcome.
+    super::boot::maybe_start_on_boot();
     let (shutdown_tx, mut shutdown_rx) = watch::channel(false);
     let status_handle = service_control_handler::register(
         super::identity::helper_name(),

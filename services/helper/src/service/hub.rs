@@ -59,7 +59,7 @@ const PROTOCOL_VERSION_HEADER: &str = "x-flclashz-helper-protocol";
 #[cfg(not(windows))]
 const PROTOCOL_VERSION_HEADER: &str = "x-flclashx-helper-protocol";
 #[cfg(windows)]
-const PROTOCOL_VERSION: &str = "11";
+const PROTOCOL_VERSION: &str = "12";
 #[cfg(windows)]
 const HELPER_SHA256_HEADER: &str = "x-flclashz-helper-sha256";
 #[cfg(windows)]
@@ -1873,6 +1873,42 @@ fn json_response<T: Serialize>(value: &T, status: StatusCode) -> warp::reply::Re
     warp::reply::with_status(warp::reply::json(value), status).into_response()
 }
 
+/// A Core launched by the boot path: the verified binary inside a kill-on-close
+/// job, held here outside MANAGED_CORE so the GUI flow never confuses it with
+/// an app-managed Core. Dropping it closes the job handle, which kills the
+/// Core and its TUN device.
+#[cfg(windows)]
+pub(super) struct BootCore {
+    job: CoreJob,
+    child: Child,
+}
+
+#[cfg(windows)]
+impl BootCore {
+    pub(super) fn pid(&self) -> u32 {
+        self.child.id()
+    }
+
+    pub(super) fn terminate(mut self) {
+        drop(self.job);
+        let _ = self.child.wait();
+    }
+}
+
+/// Spawns the verified Core for the boot path and confines it in a job. The
+/// existing ManagedCore must not be running: the boot Core is a separate child
+/// and two Cores at once would fight over the same resources.
+#[cfg(windows)]
+pub(super) fn launch_boot_core(address: &str) -> Result<BootCore, Error> {
+    if lock_surviving_poison(&MANAGED_CORE).is_some() {
+        return Err(Error::other("a managed Core is already running"));
+    }
+    let verified = VerifiedCore::open()?;
+    let child = verified.spawn(address)?;
+    let job = CoreJob::bind(&child)?;
+    Ok(BootCore { job, child })
+}
+
 fn error_response(
     code: &'static str,
     message: impl Into<String>,
@@ -1951,6 +1987,50 @@ fn start_selected(start_params: StartParams, release: Option<String>) -> warp::r
 /// point must already be accepted: a rejected one has to leave it running.
 fn launch(start_params: StartParams) -> warp::reply::Response {
     launch_selected(start_params, None)
+}
+
+#[cfg(all(feature = "windows-service", target_os = "windows"))]
+fn boot_state_response() -> warp::reply::Response {
+    json_response(
+        &super::boot::state_response(&super::boot::load()),
+        StatusCode::OK,
+    )
+}
+
+#[cfg(all(feature = "windows-service", target_os = "windows"))]
+fn boot_mode_request(params: super::boot::ModeParams) -> warp::reply::Response {
+    match super::boot::set_mode(params.mode) {
+        Ok(state) => json_response(&state, StatusCode::OK),
+        Err(error) => error_response(
+            "bootStateFailed",
+            error.to_string(),
+            StatusCode::BAD_REQUEST,
+        ),
+    }
+}
+
+#[cfg(all(feature = "windows-service", target_os = "windows"))]
+fn boot_export_request(export: super::boot::BootExport) -> warp::reply::Response {
+    match super::boot::set_export(&export) {
+        Ok(state) => json_response(&state, StatusCode::OK),
+        Err(error) => error_response(
+            "bootExportRejected",
+            error.to_string(),
+            StatusCode::BAD_REQUEST,
+        ),
+    }
+}
+
+#[cfg(all(feature = "windows-service", target_os = "windows"))]
+fn boot_release_request() -> warp::reply::Response {
+    match super::boot::release() {
+        Ok(result) => json_response(&result, StatusCode::OK),
+        Err(error) => error_response(
+            "bootReleaseFailed",
+            error.to_string(),
+            StatusCode::INTERNAL_SERVER_ERROR,
+        ),
+    }
 }
 
 fn launch_selected(start_params: StartParams, release: Option<String>) -> warp::reply::Response {
@@ -2888,31 +2968,41 @@ pub(super) fn routes() -> impl Filter<Extract = (impl Reply,), Error = Infallibl
         .and(warp::header::<u64>("x-zapret-command"))
         .and_then(stop_zapret_request);
 
-    let api = api_ping
+    // warp nests every `.or()` to the left, so one flat chain of 30+ route
+    // leaves overflows rustc's trait-evaluation budget once the release
+    // build monomorphizes it (the test profile still fits). The leaves are
+    // mutually exclusive by path, so merging families first and groups
+    // pairwise afterwards keeps every nest shallow without changing which
+    // leaf answers a request.
+    let basic_api = api_ping
         .or(api_start)
         .or(api_stop)
         .or(api_logs)
-        .or(api_process_stats)
-        .or(api_zapret_logs)
+        .or(api_process_stats);
+    let zapret_logs_api = api_zapret_logs
         .or(api_zapret_logs_clear)
         .or(api_zapret_archive)
-        .or(api_zapret_archive_clear)
-        .or(api_zapret_strategies)
-        .or(api_zapret_status)
-        .or(api_zapret_lists)
+        .or(api_zapret_archive_clear);
+    let zapret_lists_api = api_zapret_lists
         .or(api_zapret_list_get)
         .or(api_zapret_list_put)
-        .or(api_zapret_list_restore)
-        .or(api_zapret_custom)
+        .or(api_zapret_list_restore);
+    let zapret_custom_api = api_zapret_custom
         .or(api_zapret_custom_save)
         .or(api_zapret_custom_get)
-        .or(api_zapret_custom_delete)
+        .or(api_zapret_custom_delete);
+    let zapret_ops_api = api_zapret_strategies
+        .or(api_zapret_status)
         .or(api_zapret_conflicts)
         .or(api_zapret_doctor)
-        .or(api_zapret_watchdog)
-        .or(api_zapret_start)
-        .or(api_zapret_restart)
-        .or(api_zapret_stop);
+        .or(api_zapret_watchdog);
+    let zapret_launch_api = api_zapret_start.or(api_zapret_restart).or(api_zapret_stop);
+    let zapret_api = zapret_logs_api
+        .or(zapret_lists_api)
+        .or(zapret_custom_api)
+        .or(zapret_ops_api)
+        .or(zapret_launch_api);
+    let api = basic_api.or(zapret_api);
     #[cfg(windows)]
     let api = api
         .or(warp::path("core")
@@ -2932,6 +3022,39 @@ pub(super) fn routes() -> impl Filter<Extract = (impl Reply,), Error = Infallibl
             .and(warp::body::content_length_limit(MAX_REQUEST_BODY_BYTES))
             .and(warp::body::json())
             .and_then(start_release_request));
+    #[cfg(all(feature = "windows-service", target_os = "windows"))]
+    let api = api
+        .or(warp::path("boot")
+            .and(warp::path("state"))
+            .and(warp::path::end())
+            .and(warp::get())
+            .map(boot_state_response))
+        .or(warp::path("boot")
+            .and(warp::path("mode"))
+            .and(warp::path::end())
+            .and(warp::put())
+            .and(warp::body::content_length_limit(MAX_REQUEST_BODY_BYTES))
+            .and(warp::body::json())
+            .and_then(|params: super::boot::ModeParams| async move {
+                Ok::<_, Infallible>(boot_mode_request(params))
+            }))
+        .or(warp::path("boot")
+            .and(warp::path("export"))
+            .and(warp::path::end())
+            .and(warp::put())
+            .and(warp::body::content_length_limit(
+                super::boot::MAX_EXPORT_BYTES as u64,
+            ))
+            .and(warp::body::json())
+            .and_then(|export: super::boot::BootExport| async move {
+                Ok::<_, Infallible>(boot_export_request(export))
+            }))
+        .or(warp::path("boot")
+            .and(warp::path("release"))
+            .and(warp::path("core"))
+            .and(warp::path::end())
+            .and(warp::post())
+            .map(boot_release_request));
     native_client.and(api).recover(handle_rejection)
 }
 
@@ -3013,6 +3136,8 @@ pub(super) fn release_managed_core_on_shutdown() {
             ));
         }
     }
+    #[cfg(all(feature = "windows-service", target_os = "windows"))]
+    super::boot::shutdown_boot_core();
     #[cfg(windows)]
     {
         let _operation = lock_surviving_poison(&ZAPRET_OPERATION);
@@ -3376,7 +3501,7 @@ mod tests {
 
     #[test]
     fn protocol_uses_lowercase_session_ownership() {
-        assert_eq!(PROTOCOL_VERSION, if cfg!(windows) { "11" } else { "6" });
+        assert_eq!(PROTOCOL_VERSION, if cfg!(windows) { "12" } else { "6" });
         assert!(is_valid_session_id("0123456789abcdef0123456789abcdef"));
         assert!(!is_valid_session_id("ABCDEF0123456789abcdef0123456789"));
         assert!(!is_valid_session_id("0123456789abcdef"));

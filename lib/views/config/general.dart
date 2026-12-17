@@ -484,6 +484,24 @@ class GeneralView extends ConsumerWidget {
         select: (state) => state.autoRun,
         update: (state, value) => state.copyWith(autoRun: value),
       ),
+      // The boot mode reaches the Helper service, which acts before any
+      // login; the push and the interlock with the launch toggles live in
+      // SetupAction.setBootVpnMode, so the row only picks the value.
+      if (system.isWindows)
+        ConfigOptionsItem<BootVpnMode>(
+          leading: const GlyphIcon(AppGlyphs.restart),
+          title: (l) => l.bootVpnMode,
+          selector: appSettingProvider.select((state) => state.bootVpnMode),
+          options: BootVpnMode.values,
+          textBuilder: (mode) => switch (mode) {
+            BootVpnMode.off => appLocalizations.bootVpnModeOff,
+            BootVpnMode.boot => appLocalizations.bootVpnModeBoot,
+            BootVpnMode.logon => appLocalizations.bootVpnModeLogon,
+          },
+          onChanged: (ref, value) => ref
+              .read(setupActionProvider.notifier)
+              .setBootVpnMode(value),
+        ),
       if (!simple)
         ListItem.open(
           leading: const GlyphIcon(AppGlyphs.bolt),
@@ -711,6 +729,11 @@ class GeneralView extends ConsumerWidget {
             footer: [
               appLocalizations.silentLaunchDesc,
               appLocalizations.autoRunDesc,
+              if (system.isWindows) ...[
+                appLocalizations.bootVpnModeOffDesc,
+                appLocalizations.bootVpnModeBootDesc,
+                appLocalizations.bootVpnModeLogonDesc,
+              ],
               if (!simple) appLocalizations.onDemandDesc,
             ].join('\n'),
           ),

@@ -9,6 +9,7 @@ import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/common/desktop_channel.dart';
 import 'package:fl_clash/core/desktop/helper_client.dart';
 import 'package:fl_clash/core/desktop/model.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
@@ -1366,6 +1367,139 @@ void main() {
         () => HelperZapretDoctorStep.fromJson({'id': 'x', 'status': 'ok'}),
         throwsFormatException,
       );
+    });
+  });
+
+  group('boot autostart', () {
+    test('the state call reads the boot state route', () async {
+      final client = _client(_ResponseAdapter((options) {
+        expect(options.method, 'GET');
+        expect(options.path, endsWith('/boot/state'));
+        return _jsonResponse({
+          'mode': 'boot',
+          'hasExport': true,
+          'bootCoreRunning': false,
+        });
+      }));
+
+      final state = await client.bootState();
+
+      expect(state.mode, BootVpnMode.boot);
+      expect(state.hasExport, isTrue);
+      expect(state.bootCoreRunning, isFalse);
+    });
+
+    test('the mode push sends the wire name and parses the new state', () async {
+      final client = _client(_ResponseAdapter((options) {
+        expect(options.method, 'PUT');
+        expect(options.path, endsWith('/boot/mode'));
+        expect(options.data, {'mode': 'logon'});
+        return _jsonResponse({
+          'mode': 'logon',
+          'hasExport': false,
+          'bootCoreRunning': false,
+        });
+      }));
+
+      final state = await client.setBootMode(BootVpnMode.logon);
+
+      expect(state.mode, BootVpnMode.logon);
+      expect(state.hasExport, isFalse);
+    });
+
+    test('the export carries exactly the five small wire fields', () async {
+      final client = _client(_ResponseAdapter((options) {
+        expect(options.method, 'PUT');
+        expect(options.path, endsWith('/boot/export'));
+        // The Helper parses the export with deny_unknown_fields: every key
+        // must be present, camelCase, and nothing else may ride along.
+        expect(options.data, {
+          'version': 10,
+          'homeDir': r'C:\Users\owner\AppData\Roaming\com.flclash.z',
+          'selectedMap': {'server-a': 'Proxy A'},
+          'testUrl': 'http://www.gstatic.com/generate_204',
+          'skipCertVerify': false,
+        });
+        return _jsonResponse({
+          'mode': 'boot',
+          'hasExport': true,
+          'bootCoreRunning': false,
+        });
+      }));
+
+      final state = await client.exportBootConfig(
+        version: 10,
+        homeDir: r'C:\Users\owner\AppData\Roaming\com.flclash.z',
+        selectedMap: const {'server-a': 'Proxy A'},
+        testUrl: 'http://www.gstatic.com/generate_204',
+        skipCertVerify: false,
+      );
+
+      expect(state.mode, BootVpnMode.boot);
+      expect(state.hasExport, isTrue);
+    });
+
+    test('the release call reports whether a boot core was running', () async {
+      final client = _client(_ResponseAdapter((options) {
+        expect(options.method, 'POST');
+        expect(options.path, endsWith('/boot/release/core'));
+        return _jsonResponse({'released': true});
+      }));
+
+      expect(await client.releaseBootCore(), isTrue);
+    });
+
+    test('a Helper without the boot routes says the service is outdated', () async {
+      final client = _client(_ResponseAdapter(
+        (options) => _jsonResponse({'error': 'not found'}, statusCode: 404),
+      ));
+
+      await expectLater(
+        client.bootState(),
+        throwsA(isA<HelperException>().having(
+          (error) => error.code,
+          'code',
+          'bootUnsupported',
+        )),
+      );
+      await expectLater(
+        client.setBootMode(BootVpnMode.boot),
+        throwsA(isA<HelperException>().having(
+          (error) => error.code,
+          'code',
+          'bootUnsupported',
+        )),
+      );
+      await expectLater(
+        client.releaseBootCore(),
+        throwsA(isA<HelperException>().having(
+          (error) => error.code,
+          'code',
+          'bootUnsupported',
+        )),
+      );
+    });
+
+    test('a malformed state fails fast', () {
+      expect(
+        () => HelperBootState.fromJson({'mode': 'sleep', 'hasExport': true, 'bootCoreRunning': false}),
+        throwsFormatException,
+      );
+      expect(
+        () => HelperBootState.fromJson({'mode': 'off', 'hasExport': 'yes', 'bootCoreRunning': false}),
+        throwsFormatException,
+      );
+      expect(
+        () => HelperBootState.fromJson('off'),
+        throwsFormatException,
+      );
+      final state = HelperBootState.fromJson({
+        'mode': 'off',
+        'hasExport': false,
+        'bootCoreRunning': true,
+      });
+      expect(state.mode, BootVpnMode.off);
+      expect(state.bootCoreRunning, isTrue);
     });
   });
 }

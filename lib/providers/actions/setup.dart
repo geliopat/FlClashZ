@@ -147,6 +147,68 @@ class SetupAction extends _$SetupAction {
   SetupParams get _appliedParams =>
       _setupParams.copyWith(selectedMap: const {});
 
+  /// Chooses when the VPN comes up on its own. The Helper mirrors the mode
+  /// and, in [BootVpnMode.boot], raises the Core before any login; the stored
+  /// interlock keeps the GUI's own startup consistent with the choice: any
+  /// mode starts the app at logon, and logon also starts the VPN with it.
+  /// Boot keeps the VPN up after the takeover through [effectiveAutoRun].
+  Future<void> setBootVpnMode(BootVpnMode mode) async {
+    if (_exiting) return;
+    try {
+      // The service is the one acting on the mode before login, so the push
+      // goes first: a refused mode must not be stored as if it were live.
+      await helperClient.setBootMode(mode);
+    } catch (error) {
+      commonPrint.log(
+        'Boot autostart mode push failed: ${compactError(error)}',
+        logLevel: LogLevel.error,
+      );
+      dialogs.showNotifier(
+        'Не удалось включить автозапуск VPN: служба Helper не ответила. '
+        'Перезапусти или обнови FlClashZ и попробуй снова.',
+        level: MessageLevel.error,
+      );
+      return;
+    }
+    ref.read(appSettingProvider.notifier).update((state) => state.copyWith(
+      bootVpnMode: mode,
+      autoLaunch: mode == BootVpnMode.off ? state.autoLaunch : true,
+      autoRun: mode == BootVpnMode.logon ? true : state.autoRun,
+    ));
+    if (mode == BootVpnMode.boot) {
+      // The next boot must not wait for the next apply to have something to
+      // replay: store the current selection right away.
+      unawaited(refreshBootExport());
+    }
+  }
+
+  /// Stores the small per-session values for the boot Core. The configuration
+  /// itself stays where the app's Core wrote it (`config.yaml`); the service
+  /// reads that file when it raises the boot Core, so the replay always gets
+  /// the exact configuration of the last successful apply.
+  Future<void> refreshBootExport() => _exportBootConfig(_setupParams);
+
+  Future<void> _exportBootConfig(SetupParams params) async {
+    if (!system.isWindows || _exiting) return;
+    if (ref.read(appSettingProvider).bootVpnMode == BootVpnMode.off) return;
+    try {
+      await helperClient.exportBootConfig(
+        version: ref.read(versionProvider),
+        homeDir: await appPath.homeDirPath,
+        selectedMap: params.selectedMap,
+        testUrl: params.testUrl,
+        skipCertVerify: params.skipCertVerify,
+      );
+    } catch (error) {
+      // The export only matters for the next boot; a failed push must not
+      // touch the applied profile. The next apply retries it.
+      commonPrint.log(
+        'Boot config export failed: ${compactError(error)}',
+        logLevel: LogLevel.warning,
+      );
+    }
+  }
+
   Future<bool> fullSetup() async {
     if (_exiting) return false;
     // Startup may already be applying the profile this replaces.
@@ -250,7 +312,7 @@ class SetupAction extends _$SetupAction {
     if (_isRunning) {
       globalState.lastConfigMd5 = appliedMd5;
       await _run(true, initialize: true, resume: true);
-    } else if (ref.read(appSettingProvider).autoRun) {
+    } else if (ref.read(appSettingProvider).effectiveAutoRun) {
       await setRunning(true, initialize: true);
     } else {
       await globalState.safeRun(() => applyProfile(force: true));
@@ -1444,6 +1506,11 @@ class SetupAction extends _$SetupAction {
           if (system.isWindows && accepted) {
             unawaited(ref.read(resourcesActionProvider.notifier).profileApplied(
               profile?.id, subscriptionRevision: subscriptionRevision, configDigest: yamlMd5));
+            // The Core just committed config.yaml; keep the boot replay's
+            // small per-session values in step with the applied profile.
+            if (!ref.read(safeModeProvider)) {
+              unawaited(_exportBootConfig(setupParams));
+            }
           }
         },
         silence: true,

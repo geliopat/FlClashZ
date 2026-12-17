@@ -415,6 +415,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "blockConnection": MessageLookupByLibrary.simpleMessage(
       "Заблокировать соединение",
     ),
+    "bootVpnMode": MessageLookupByLibrary.simpleMessage("Автозапуск VPN"),
+    "bootVpnModeBoot": MessageLookupByLibrary.simpleMessage("При включении ПК"),
+    "bootVpnModeBootDesc": MessageLookupByLibrary.simpleMessage(
+      "При включении ПК: служба Helper поднимает VPN до входа в систему, туннель работает уже с экрана входа. После входа приложение перехватывает VPN себе и продолжает его держать.",
+    ),
+    "bootVpnModeLogon": MessageLookupByLibrary.simpleMessage("После входа"),
+    "bootVpnModeLogonDesc": MessageLookupByLibrary.simpleMessage(
+      "После входа: приложение и VPN запускаются вместе, когда вы вошли в систему.",
+    ),
+    "bootVpnModeOff": MessageLookupByLibrary.simpleMessage("Выключен"),
+    "bootVpnModeOffDesc": MessageLookupByLibrary.simpleMessage("Автозапуск выключен: VPN работает только пока вы включаете его вручную."),
     "brightness": MessageLookupByLibrary.simpleMessage("Яркость"),
     "buyPlan": MessageLookupByLibrary.simpleMessage("Продлить подписку"),
     "buyTraffic": MessageLookupByLibrary.simpleMessage("Докупить трафик"),

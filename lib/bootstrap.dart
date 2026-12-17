@@ -11,6 +11,7 @@ import 'package:fl_clash/common/migration.dart';
 import 'package:fl_clash/common/preferences_store.dart';
 import 'package:fl_clash/common/tray.dart';
 import 'package:fl_clash/common/window.dart';
+import 'package:fl_clash/core/desktop/helper_client.dart';
 import 'package:fl_clash/database/database.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
@@ -242,6 +243,23 @@ class Bootstrap {
         // The dashboard might have queried the previous (or missing) Helper
         // while the window was opening. Reload the catalog from the new one.
         await _container.read(zapretControllerProvider.notifier).loadStrategies();
+        // The stored mode is authoritative: make sure the service knows it even
+        // if its state was lost (a Helper reinstall), then release the boot
+        // Core - it holds the network until its pipe peer goes away, so the
+        // GUI must take it over before its own Core starts. An unreachable or
+        // pre-boot Helper simply has nothing to release.
+        try {
+          await helperClient.setBootMode(
+              _container.read(appSettingProvider).bootVpnMode);
+          final boot = await helperClient.bootState();
+          if (boot.bootCoreRunning) {
+            await helperClient.releaseBootCore();
+            startupStage('boot Core released for the GUI session');
+          }
+        } catch (error) {
+          startupStage('boot autostart sync skipped: $error',
+              level: LogLevel.warning);
+        }
       } catch (error) {
         _container.read(coreStatusProvider.notifier).value = CoreStatus.disconnected;
         final message = 'Не удалось подготовить Helper до запуска Mihomo и Zapret: $error';
@@ -265,7 +283,7 @@ class Bootstrap {
       _startStartupDiagnostics();
       return;
     }
-    startupStage('restoring profile and VPN; autoRun=${_container.read(appSettingProvider).autoRun}');
+    startupStage('restoring profile and VPN; autoRun=${_container.read(appSettingProvider).effectiveAutoRun}');
     await _container.read(setupActionProvider.notifier).initStatus();
     startupStage('VPN restore finished; running=${_container.read(isStartProvider)}, listener acknowledged=${_container.read(runningVpnOptionsProvider) != null}');
     _container.read(initProvider.notifier).value = true;

@@ -32,6 +32,9 @@ _AppSettingProps _$AppSettingPropsFromJson(
   autoLaunch: json['autoLaunch'] as bool? ?? false,
   silentLaunch: json['silentLaunch'] as bool? ?? false,
   autoRun: json['autoRun'] as bool? ?? false,
+  bootVpnMode:
+      $enumDecodeNullable(_$BootVpnModeEnumMap, json['bootVpnMode']) ??
+      BootVpnMode.off,
   openLogs: json['openLogs'] as bool? ?? false,
   closeConnections: json['closeConnections'] as bool? ?? true,
   requestFeed:
@@ -119,6 +122,7 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
       'autoLaunch': instance.autoLaunch,
       'silentLaunch': instance.silentLaunch,
       'autoRun': instance.autoRun,
+      'bootVpnMode': _$BootVpnModeEnumMap[instance.bootVpnMode]!,
       'openLogs': instance.openLogs,
       'closeConnections': instance.closeConnections,
       'requestFeed': _$RequestFeedEnumMap[instance.requestFeed]!,
@@ -150,6 +154,12 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
       'appliedHeadersUpdate': instance.appliedHeadersUpdate,
       'headerBackup': instance.headerBackup,
     };
+
+const _$BootVpnModeEnumMap = {
+  BootVpnMode.off: 'off',
+  BootVpnMode.boot: 'boot',
+  BootVpnMode.logon: 'logon',
+};
 
 const _$RequestFeedEnumMap = {
   RequestFeed.recent: 'recent',

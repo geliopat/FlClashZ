@@ -68,6 +68,15 @@ pub(super) fn append(line: &[u8]) -> io::Result<()> {
     append_at(dir, line, MAX_BYTES)
 }
 
+/// The service's private per-owner data directory, for state files that live
+/// beside the journal.
+pub(super) fn directory() -> io::Result<PathBuf> {
+    DIRECTORY
+        .get()
+        .cloned()
+        .ok_or_else(|| io::Error::other("Journal unavailable"))
+}
+
 /// Drop the retained journal. The directory belongs to the service and its
 /// owner SID, so no path is taken from IPC. The active file is truncated
 /// rather than removed: a concurrent append then writes into a file that

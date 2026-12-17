@@ -819,6 +819,12 @@ enum CoreStatus { connecting, connected, disconnected }
 
 enum RequestFeed { recent, live }
 
+/// When the VPN comes up on its own. [off] keeps every hand off it; [boot]
+/// lets the Helper service raise the Core at system start, before any login,
+/// and the GUI takes it over once the owner signs in; [logon] starts the Core
+/// and the GUI together after login. The names are the Helper's wire values.
+enum BootVpnMode { off, boot, logon }
+
 enum VpnRefusal { cancelled, otherAlwaysOn, restricted }
 
 enum UpdatingScope { core, local }

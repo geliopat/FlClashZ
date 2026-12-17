@@ -38,6 +38,44 @@ final class HelperStopResponse {
   const HelperStopResponse({required this.stopped});
 }
 
+/// The Helper's boot autostart state. [hasExport] says the app stored the
+/// small per-session values the boot Core is replayed with; [bootCoreRunning]
+/// says the service raised the boot Core and is holding its pipe connection.
+final class HelperBootState {
+  final BootVpnMode mode;
+  final bool hasExport;
+  final bool bootCoreRunning;
+
+  const HelperBootState({
+    required this.mode,
+    required this.hasExport,
+    required this.bootCoreRunning,
+  });
+
+  factory HelperBootState.fromJson(Object? value) {
+    if (value is! Map) {
+      throw const FormatException('Boot state must be an object');
+    }
+    final map = Map<String, Object?>.from(value);
+    final mode = switch (map['mode']) {
+      'off' => BootVpnMode.off,
+      'boot' => BootVpnMode.boot,
+      'logon' => BootVpnMode.logon,
+      _ => throw const FormatException('Boot autostart mode is invalid'),
+    };
+    final hasExport = map['hasExport'];
+    final bootCoreRunning = map['bootCoreRunning'];
+    if (hasExport is! bool || bootCoreRunning is! bool) {
+      throw const FormatException('Boot state fields are invalid');
+    }
+    return HelperBootState(
+      mode: mode,
+      hasExport: hasExport,
+      bootCoreRunning: bootCoreRunning,
+    );
+  }
+}
+
 final class HelperZapretStrategy {
   final String id;
   final String name;
@@ -1179,6 +1217,158 @@ final class HelperClient {
       processingLists: lists.cast<String>().toList(growable: false),
       cleanedProcesses: cleaned,
     );
+  }
+
+  /// The Helper's boot autostart state: the stored mode, whether the small
+  /// per-session export is stored, and whether the service holds a boot Core.
+  Future<HelperBootState> bootState() async {
+    try {
+      final response = await _dio.get<Object?>(
+        '$baseUrl/boot/state',
+        options: _options(ResponseType.json, receiveTimeout: const Duration(seconds: 3)),
+      );
+      return _parseBootState(response, operation: 'boot state');
+    } on HelperException {
+      rethrow;
+    } on DioException catch (error) {
+      throw _mapBootDioException(error, operation: 'state');
+    } catch (error) {
+      throw HelperException(
+        code: 'transportError',
+        message: 'Не удалось получить состояние автозапуска VPN через Helper',
+        details: error.toString(),
+      );
+    }
+  }
+
+  /// Stores the boot autostart mode. The service acts on it at its own start:
+  /// only [BootVpnMode.boot] raises a Core before any login.
+  Future<HelperBootState> setBootMode(BootVpnMode mode) async {
+    try {
+      final response = await _dio.put<Object?>(
+        '$baseUrl/boot/mode',
+        data: {'mode': mode.name},
+        options: _options(ResponseType.json, receiveTimeout: const Duration(seconds: 3)),
+      );
+      return _parseBootState(response, operation: 'boot mode');
+    } on HelperException {
+      rethrow;
+    } on DioException catch (error) {
+      throw _mapBootDioException(error, operation: 'mode');
+    } catch (error) {
+      throw HelperException(
+        code: 'transportError',
+        message: 'Не удалось сохранить режим автозапуска VPN через Helper',
+        details: error.toString(),
+      );
+    }
+  }
+
+  /// Stores the small per-session values the boot Core is replayed with. The
+  /// configuration itself is not sent: the service reads the merged
+  /// `config.yaml` the app's Core already wrote, so this stays small and the
+  /// boot Core always gets the exact configuration of the last apply.
+  Future<HelperBootState> exportBootConfig({
+    required int version,
+    required String homeDir,
+    required Map<String, String> selectedMap,
+    required String testUrl,
+    required bool skipCertVerify,
+  }) async {
+    try {
+      final response = await _dio.put<Object?>(
+        '$baseUrl/boot/export',
+        data: {
+          'version': version,
+          'homeDir': homeDir,
+          'selectedMap': selectedMap,
+          'testUrl': testUrl,
+          'skipCertVerify': skipCertVerify,
+        },
+        options: _options(ResponseType.json, receiveTimeout: const Duration(seconds: 8)),
+      );
+      return _parseBootState(response, operation: 'boot export');
+    } on HelperException {
+      rethrow;
+    } on DioException catch (error) {
+      throw _mapBootDioException(error, operation: 'export');
+    } catch (error) {
+      throw HelperException(
+        code: 'transportError',
+        message: 'Не удалось сохранить конфигурацию для автозапуска VPN через Helper',
+        details: error.toString(),
+      );
+    }
+  }
+
+  /// Stops the boot Core so the GUI can start its own. Returns whether one was
+  /// running; releasing nothing is a success, not an error.
+  Future<bool> releaseBootCore() async {
+    try {
+      final response = await _dio.post<Object?>(
+        '$baseUrl/boot/release/core',
+        options: _options(ResponseType.json, receiveTimeout: const Duration(seconds: 12)),
+      );
+      if (response.statusCode != HttpStatus.ok) {
+        throw const HelperException(
+          code: 'invalidResponse',
+          message: 'Helper не подтвердил освобождение boot-ядра',
+        );
+      }
+      final data = _mapFrom(response.data);
+      final released = data?['released'];
+      if (released is! bool) {
+        throw HelperException(
+          code: 'invalidResponse',
+          message: 'Helper вернул некорректный ответ освобождения boot-ядра',
+          details: response.data,
+        );
+      }
+      return released;
+    } on HelperException {
+      rethrow;
+    } on DioException catch (error) {
+      throw _mapBootDioException(error, operation: 'release');
+    } catch (error) {
+      throw HelperException(
+        code: 'transportError',
+        message: 'Не удалось освободить boot-ядро через Helper',
+        details: error.toString(),
+      );
+    }
+  }
+
+  HelperBootState _parseBootState(
+    Response<Object?> response, {
+    required String operation,
+  }) {
+    final data = _responseMap(response, operation: operation);
+    try {
+      return HelperBootState.fromJson(data);
+    } on FormatException catch (error) {
+      throw HelperException(
+        code: 'invalidResponse',
+        message: 'Helper вернул некорректное состояние автозапуска VPN',
+        details: error.message,
+      );
+    }
+  }
+
+  // A Helper older than the boot protocol has no /boot routes at all; the
+  // 404 then means "update the service", not "something is broken".
+  HelperException _mapBootDioException(
+    DioException error, {
+    required String operation,
+  }) {
+    if (error.response?.statusCode == HttpStatus.notFound) {
+      return const HelperException(
+        code: 'bootUnsupported',
+        message:
+            'Служба Helper не поддерживает автозапуск VPN. '
+            'Перезапусти или обнови FlClashZ, чтобы обновить службу.',
+      );
+    }
+    return _mapDioException(error, operation: 'boot $operation');
   }
 
   HelperException _mapZapretDioException(

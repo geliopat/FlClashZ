@@ -521,6 +521,76 @@ class AppLocalizations {
       args: [],
     );
   }
+  /// `VPN autostart`
+  String get bootVpnMode {
+    return Intl.message(
+      'VPN autostart',
+      name: 'bootVpnMode',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Off`
+  String get bootVpnModeOff {
+    return Intl.message(
+      'Off',
+      name: 'bootVpnModeOff',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `At system start`
+  String get bootVpnModeBoot {
+    return Intl.message(
+      'At system start',
+      name: 'bootVpnModeBoot',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `After sign-in`
+  String get bootVpnModeLogon {
+    return Intl.message(
+      'After sign-in',
+      name: 'bootVpnModeLogon',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Autostart is off. The VPN runs only while you turn it on.`
+  String get bootVpnModeOffDesc {
+    return Intl.message(
+      'Autostart is off. The VPN runs only while you turn it on.',
+      name: 'bootVpnModeOffDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `At system start: the Helper service raises the VPN before anyone signs in, so the tunnel is up from the login screen. After you sign in, the app takes the VPN over and keeps it running.`
+  String get bootVpnModeBootDesc {
+    return Intl.message(
+      'At system start: the Helper service raises the VPN before anyone signs in, so the tunnel is up from the login screen. After you sign in, the app takes the VPN over and keeps it running.',
+      name: 'bootVpnModeBootDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `After sign-in: the app and the VPN start together once you are signed in.`
+  String get bootVpnModeLogonDesc {
+    return Intl.message(
+      'After sign-in: the app and the VPN start together once you are signed in.',
+      name: 'bootVpnModeLogonDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
 
   /// `Open logs folder`
   String get openLogsFolder {

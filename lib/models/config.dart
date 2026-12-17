@@ -308,6 +308,10 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(false) bool autoLaunch,
     @Default(false) bool silentLaunch,
     @Default(false) bool autoRun,
+
+    /// When the VPN comes up on its own; the Helper service mirrors this and
+    /// acts on it before any login when it is [BootVpnMode.boot].
+    @Default(BootVpnMode.off) BootVpnMode bootVpnMode,
     @Default(false) bool openLogs,
     @Default(true) bool closeConnections,
     @Default(RequestFeed.live) RequestFeed requestFeed,
@@ -368,6 +372,13 @@ abstract class AppSettingProps with _$AppSettingProps {
     }
     return decodeSalvaging('app settings', json, AppSettingProps.fromJson);
   }
+}
+
+extension AppSettingPropsExt on AppSettingProps {
+  /// Whether the GUI should bring the VPN up on its own after login. In boot
+  /// mode the service already raised the Core before login and the GUI takes
+  /// it over, so the VPN stays up even when the stored autoRun toggle is off.
+  bool get effectiveAutoRun => autoRun || bootVpnMode == BootVpnMode.boot;
 }
 
 @freezed

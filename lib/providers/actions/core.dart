@@ -189,7 +189,7 @@ class CoreAction extends _$CoreAction {
         !ref.read(safeModeProvider) &&
         !ref.read(initProvider) &&
         globalState.needInitStatus &&
-        ref.read(appSettingProvider).autoRun;
+        ref.read(appSettingProvider).effectiveAutoRun;
     crashFileLogger.enable();
     crashFileLogger.write(Log.app('[Mihomo] $reason').copyWith(logLevel: LogLevel.error));
     // The activation transaction owns recovery during a candidate trial.
@@ -275,7 +275,7 @@ class CoreAction extends _$CoreAction {
         final running = ref.read(setupActionProvider.notifier).requestedRunning ??
             (pendingAutoRun &&
                 globalState.needInitStatus &&
-                ref.read(appSettingProvider).autoRun ? true : null);
+                ref.read(appSettingProvider).effectiveAutoRun ? true : null);
         _restartingAfterCrash = true;
         try {
           if (await restartCore(running: running)) {

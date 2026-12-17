@@ -428,6 +428,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "blockConnection": MessageLookupByLibrary.simpleMessage(
       "Bloquear conexión",
     ),
+    "bootVpnMode": MessageLookupByLibrary.simpleMessage("Inicio automático de la VPN"),
+    "bootVpnModeBoot": MessageLookupByLibrary.simpleMessage("Al iniciar el equipo"),
+    "bootVpnModeBootDesc": MessageLookupByLibrary.simpleMessage(
+      "Al iniciar el equipo: el servicio Helper levanta la VPN antes de que alguien inicie sesión, de modo que el túnel está activo desde la pantalla de inicio de sesión. Tras iniciar sesión, la app asume la VPN y la mantiene en marcha.",
+    ),
+    "bootVpnModeLogon": MessageLookupByLibrary.simpleMessage("Tras iniciar sesión"),
+    "bootVpnModeLogonDesc": MessageLookupByLibrary.simpleMessage(
+      "Tras iniciar sesión: la app y la VPN se inician juntas cuando inicias sesión.",
+    ),
+    "bootVpnModeOff": MessageLookupByLibrary.simpleMessage("Desactivado"),
+    "bootVpnModeOffDesc": MessageLookupByLibrary.simpleMessage(
+      "El inicio automático está desactivado: la VPN solo funciona mientras la actives manualmente.",
+    ),
     "brightness": MessageLookupByLibrary.simpleMessage("Brillo"),
     "buyPlan": MessageLookupByLibrary.simpleMessage("Renovar suscripción"),
     "buyTraffic": MessageLookupByLibrary.simpleMessage("Comprar tráfico"),

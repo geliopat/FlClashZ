@@ -426,6 +426,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "blockConnection": MessageLookupByLibrary.simpleMessage(
       "Bloquer la connexion",
     ),
+    "bootVpnMode": MessageLookupByLibrary.simpleMessage("Démarrage auto du VPN"),
+    "bootVpnModeBoot": MessageLookupByLibrary.simpleMessage("Au démarrage du PC"),
+    "bootVpnModeBootDesc": MessageLookupByLibrary.simpleMessage(
+      "Au démarrage du PC : le service Helper lance le VPN avant toute connexion, le tunnel est donc actif dès l'écran de connexion. Après votre connexion, l'app prend le VPN en relais et le maintient actif.",
+    ),
+    "bootVpnModeLogon": MessageLookupByLibrary.simpleMessage("Après connexion"),
+    "bootVpnModeLogonDesc": MessageLookupByLibrary.simpleMessage("Après connexion : l'app et le VPN démarrent ensemble une fois connecté."),
+    "bootVpnModeOff": MessageLookupByLibrary.simpleMessage("Désactivé"),
+    "bootVpnModeOffDesc": MessageLookupByLibrary.simpleMessage(
+      "Le démarrage automatique est désactivé : le VPN ne fonctionne que tant que vous l'activez manuellement.",
+    ),
     "brightness": MessageLookupByLibrary.simpleMessage("Luminosité"),
     "buyPlan": MessageLookupByLibrary.simpleMessage("Renouveler l\'abonnement"),
     "buyTraffic": MessageLookupByLibrary.simpleMessage("Acheter du trafic"),

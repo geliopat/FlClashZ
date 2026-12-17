@@ -21,7 +21,7 @@ const helperPort = 47891;
 final helperPortKey = helperPortKeyFor(appHelperService);
 const helperPortValue = 'Port';
 const helperProtocolVersionHeader = 'x-flclashz-helper-protocol';
-const helperProtocolVersion = '11';
+const helperProtocolVersion = '12';
 const maxTextScale = 1.4;
 const minTextScale = 0.8;
 
