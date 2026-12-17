@@ -108,8 +108,8 @@ class _CoreStatusButtonState extends ConsumerState<CoreStatusButton> {
 
   @override
   Widget build(BuildContext context) {
-    final restartAll = system.isWindows && !ref.watch(safeModeProvider);
-    final initialized = !system.isWindows || ref.watch(initProvider);
+    final restartAll = !ref.watch(safeModeProvider);
+    final initialized = ref.watch(initProvider);
     final zapretBusy = restartAll && initialized && ref.watch(zapretControllerProvider.select((state) => state.busy || state.dashboardRestarting));
     final coreStatus = _holdTimer != null || _requesting ? CoreStatus.connecting : _status;
     final appLocalizations = context.appLocalizations;

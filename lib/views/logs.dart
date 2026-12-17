@@ -1,10 +1,7 @@
-import 'dart:async';
-
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/state.dart';
 import 'package:flutter/services.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/title_tabs.dart';
@@ -119,15 +116,6 @@ class _LogsViewState extends ConsumerState<LogsView>
   }
 
   List<IconButtonData> _buildActions() {
-    if (!system.isWindows) {
-      return [
-        IconButtonData(
-          glyph: AppGlyphs.export,
-          tooltip: context.appLocalizations.exportLogs,
-          onPressed: _handleExport,
-        ),
-      ];
-    }
     final ru = Localizations.localeOf(context).languageCode == 'ru';
     return [
       IconButtonData(glyph: AppGlyphs.refresh, tooltip: context.appLocalizations.update,
@@ -170,20 +158,6 @@ class _LogsViewState extends ConsumerState<LogsView>
     _listController.dispose();
     _scrollController.dispose();
     super.dispose();
-  }
-
-  Future<void> _handleExport() async {
-    final appLocalizations = context.appLocalizations;
-    final res = await globalState.safeRun<bool>(() async {
-      return ref.read(logsProvider.notifier).exportLogs();
-    }, title: appLocalizations.exportLogs);
-    if (res != true) return;
-    unawaited(
-      dialogs.showAlert(
-        title: appLocalizations.tip,
-        message: TextSpan(text: appLocalizations.exportSuccess),
-      ),
-    );
   }
 
   void updateLogsThrottler() {

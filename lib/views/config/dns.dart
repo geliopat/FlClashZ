@@ -180,7 +180,6 @@ class DnsView extends OverrideView<DnsOverrideKey, Dns> {
             set: _setPatchDns,
             description: _patchDnsDescription,
           ),
-          keys: DnsOverrideKey.normalProfileKeys,
         ),
       );
 
@@ -201,20 +200,20 @@ class DnsView extends OverrideView<DnsOverrideKey, Dns> {
 }
 
 class _DnsOverrideSpec extends OverrideSpec<DnsOverrideKey, Dns> {
-  const _DnsOverrideSpec(this.target, {this.keys});
+  const _DnsOverrideSpec(this.target);
 
   @override
   final OverrideTarget<DnsOverrideKey, Dns> target;
 
-  final Set<DnsOverrideKey>? keys;
-
   @override
   String title(AppLocalizations l) => 'DNS';
 
+  // The listen routing mark is not a DNS row of this view; the network page
+  // owns the routing mark.
   @override
   List<DnsOverrideKey> get values => [
-    for (final key in keys == null || system.isWindows ? DnsOverrideKey.values : keys!)
-      if (!system.isWindows || key != DnsOverrideKey.listenRoutingMark) key,
+    for (final key in DnsOverrideKey.values)
+      if (key != DnsOverrideKey.listenRoutingMark) key,
   ];
 
   @override

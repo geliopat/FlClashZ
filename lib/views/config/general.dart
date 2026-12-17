@@ -12,7 +12,6 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/config/additional_mihomo_settings.dart';
-import 'package:fl_clash/views/config/on_demand.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -462,10 +461,7 @@ class ProviderModeItem extends ConsumerWidget {
 class GeneralView extends ConsumerWidget {
   const GeneralView({super.key});
 
-  List<Widget> _startupItems(
-    AppLocalizations appLocalizations, {
-    required bool simple,
-  }) {
+  List<Widget> _startupItems(AppLocalizations appLocalizations) {
     return [
       // The old «Автозапуск» row is gone: the boot mode below drives the
       // launch-at-logon toggle itself (the interlock in setBootVpnMode and
@@ -488,28 +484,21 @@ class GeneralView extends ConsumerWidget {
       // The boot mode reaches the Helper service, which acts before any
       // login; the push and the interlock with the launch toggles live in
       // SetupAction.setBootVpnMode, so the row only picks the value.
-      if (system.isWindows)
-        ConfigOptionsItem<BootVpnMode>(
-          leading: const GlyphIcon(AppGlyphs.restart),
-          title: (l) => l.bootVpnMode,
-          managedKey: bootVpnSetting,
-          selector: appSettingProvider.select((state) => state.bootVpnMode),
-          options: BootVpnMode.values,
-          textBuilder: (mode) => switch (mode) {
-            BootVpnMode.off => appLocalizations.bootVpnModeOff,
-            BootVpnMode.boot => appLocalizations.bootVpnModeBoot,
-            BootVpnMode.logon => appLocalizations.bootVpnModeLogon,
-          },
-          onChanged: (ref, value) => ref
-              .read(setupActionProvider.notifier)
-              .setBootVpnMode(value),
-        ),
-      if (!simple)
-        ListItem.open(
-          leading: const GlyphIcon(AppGlyphs.bolt),
-          title: Text(appLocalizations.onDemand),
-          widget: const OnDemandView(),
-        ),
+      ConfigOptionsItem<BootVpnMode>(
+        leading: const GlyphIcon(AppGlyphs.restart),
+        title: (l) => l.bootVpnMode,
+        managedKey: bootVpnSetting,
+        selector: appSettingProvider.select((state) => state.bootVpnMode),
+        options: BootVpnMode.values,
+        textBuilder: (mode) => switch (mode) {
+          BootVpnMode.off => appLocalizations.bootVpnModeOff,
+          BootVpnMode.boot => appLocalizations.bootVpnModeBoot,
+          BootVpnMode.logon => appLocalizations.bootVpnModeLogon,
+        },
+        onChanged: (ref, value) => ref
+            .read(setupActionProvider.notifier)
+            .setBootVpnMode(value),
+      ),
       _appSettingToggle(
         leading: const GlyphIcon(AppGlyphs.arrowDown),
         title: (l) => l.minimizeOnExit,
@@ -553,18 +542,6 @@ class GeneralView extends ConsumerWidget {
 
   List<Widget> _connectionItems() {
     return [
-      if (!system.isWindows) ...[
-        const TestUrlItem(),
-        const CustomDelayUrlItem(),
-        const DelayTestTimeoutItem(),
-        _clashToggle(
-          leading: const GlyphIcon(AppGlyphs.latency),
-          title: (l) => l.unifiedDelay,
-          managedKey: 'clash.unified-delay',
-          select: (state) => state.unifiedDelay,
-          update: (state, value) => state.copyWith(unifiedDelay: value),
-        ),
-      ],
       _clashToggle(
         leading: const GlyphIcon(AppGlyphs.split),
         title: (l) => l.tcpConcurrent,
@@ -688,18 +665,17 @@ class GeneralView extends ConsumerWidget {
         select: (state) => state.openLogs,
         update: (state, value) => state.copyWith(openLogs: value),
       ),
-      if (system.isWindows)
-        ListItem(
-          leading: const GlyphIcon(AppGlyphs.logs),
-          title: Text(AppLocalizations.of(context).forkVerboseEngine),
-          subtitle: Text(AppLocalizations.of(context).forkNextZapretStart),
-          trailing: Switch(
-            value: ref.watch(
-              zapretControllerProvider.select((state) => state.debugLogs),
-            ),
-            onChanged: ref.read(zapretControllerProvider.notifier).setDebugLogs,
+      ListItem(
+        leading: const GlyphIcon(AppGlyphs.logs),
+        title: Text(AppLocalizations.of(context).forkVerboseEngine),
+        subtitle: Text(AppLocalizations.of(context).forkNextZapretStart),
+        trailing: Switch(
+          value: ref.watch(
+            zapretControllerProvider.select((state) => state.debugLogs),
           ),
+          onChanged: ref.read(zapretControllerProvider.notifier).setDebugLogs,
         ),
+      ),
       const ExportAllLogsItem(),
     ];
   }
@@ -727,16 +703,13 @@ class GeneralView extends ConsumerWidget {
           generateSection(items: const [ProviderModeItem()]),
           generateSection(
             title: appLocalizations.startupAndBackground,
-            items: _startupItems(appLocalizations, simple: simple),
+            items: _startupItems(appLocalizations),
             footer: [
               appLocalizations.silentLaunchDesc,
               appLocalizations.autoRunDesc,
-              if (system.isWindows) ...[
-                appLocalizations.bootVpnModeOffDesc,
-                appLocalizations.bootVpnModeBootDesc,
-                appLocalizations.bootVpnModeLogonDesc,
-              ],
-              if (!simple) appLocalizations.onDemandDesc,
+              appLocalizations.bootVpnModeOffDesc,
+              appLocalizations.bootVpnModeBootDesc,
+              appLocalizations.bootVpnModeLogonDesc,
             ].join('\n'),
           ),
           generateSection(
@@ -778,8 +751,7 @@ class GeneralView extends ConsumerWidget {
             items: _journalItems(context, ref, simple: simple),
             footer: [
               appLocalizations.logcatDesc,
-              if (system.isWindows)
-                AppLocalizations.of(context).forkEngineDebugTip,
+              AppLocalizations.of(context).forkEngineDebugTip,
             ].join('\n'),
           ),
           generateSection(

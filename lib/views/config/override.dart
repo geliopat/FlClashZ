@@ -383,14 +383,14 @@ abstract class OverrideSpec<K extends OverrideKey, M> {
   }
 
   Map<String, Object?> source(WidgetRef ref, {required bool watch}) {
-    if (!system.isWindows || yamlSection == null) return const {};
+    if (yamlSection == null) return const {};
     final sources = watch ? ref.watch(yamlSectionSourcesProvider) : ref.read(yamlSectionSourcesProvider);
     final id = watch ? ref.watch(currentProfileIdProvider) : ref.read(currentProfileIdProvider);
     return _source(sources, id);
   }
 
   bool sourcePending(WidgetRef ref, {required bool watch}) {
-    if (!system.isWindows || yamlSection == null) return false;
+    if (yamlSection == null) return false;
     final profile = watch ? ref.watch(currentProfileProvider) : ref.read(currentProfileProvider);
     if (profile == null || profile.type == ProfileType.custom ||
         profile.extendType == ExtendType.script) {
@@ -742,7 +742,7 @@ class _OverrideList<K extends OverrideKey, M> extends ConsumerWidget {
                 key: ValueKey(title),
                 child: generateAnimatedSection(
                   title: title,
-                  footer: system.isWindows && spec.yamlSection != null ? null : spec.footerOf(keys, appLocalizations),
+                  footer: spec.yamlSection != null ? null : spec.footerOf(keys, appLocalizations),
                   items: [
                     for (final key in keys) ...[
                       OverrideEntry(
@@ -847,7 +847,7 @@ class OverrideEntry<K extends OverrideKey, M> extends ConsumerWidget {
       title: (l) => spec.label(overrideKey, l),
       leading: _RemoveButton(spec: spec, overrideKey: overrideKey),
     );
-    if (spec.yamlSection == null || !system.isWindows || !owned) return child;
+    if (spec.yamlSection == null || !owned) return child;
     return ManagedSettingRegion(
       locked: false, releasable: true,
       onTakeOver: () {}, onRelease: release,

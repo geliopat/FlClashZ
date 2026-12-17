@@ -498,9 +498,6 @@ class AdditionalMihomoSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // The profile-scoped override pipeline is a Windows-only surface; every
-    // page hosts this section, so the guard lives here rather than six times.
-    if (!system.isWindows) return const SizedBox.shrink();
     final profileId = ref.watch(currentProfileIdProvider);
     if (profileId == null) return const SizedBox.shrink();
     final l = context.appLocalizations;

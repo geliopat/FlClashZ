@@ -30,8 +30,6 @@ class _PortFormState extends ConsumerState<_PortForm> {
   late final TextEditingController _mixedPortController;
   late final TextEditingController _portController;
   late final TextEditingController _socksPortController;
-  late final TextEditingController _redirPortController;
-  late final TextEditingController _tProxyPortController;
   late final List<_PortField> _fields;
 
   @override
@@ -43,18 +41,12 @@ class _PortFormState extends ConsumerState<_PortForm> {
           mixed: state.mixedPort,
           http: state.port,
           socks: state.socksPort,
-          redir: state.redirPort,
-          tproxy: state.tproxyPort,
         );
       }),
     );
     _mixedPortController = TextEditingController(text: ports.mixed.toString());
     _portController = TextEditingController(text: ports.http.toString());
     _socksPortController = TextEditingController(text: ports.socks.toString());
-    _redirPortController = TextEditingController(text: ports.redir.toString());
-    _tProxyPortController = TextEditingController(
-      text: ports.tproxy.toString(),
-    );
     _fields = [
       _PortField(
         controller: _mixedPortController,
@@ -74,18 +66,6 @@ class _PortFormState extends ConsumerState<_PortForm> {
         settingKey: 'clash.socks-port',
         select: (config) => config.socksPort,
         label: (appLocalizations) => appLocalizations.socksPort,
-      ),
-      if (!system.isWindows) _PortField(
-        controller: _redirPortController,
-        settingKey: 'clash.redir-port',
-        select: (config) => config.redirPort,
-        label: (appLocalizations) => appLocalizations.redirPort,
-      ),
-      if (!system.isWindows) _PortField(
-        controller: _tProxyPortController,
-        settingKey: 'clash.tproxy-port',
-        select: (config) => config.tproxyPort,
-        label: (appLocalizations) => appLocalizations.tproxyPort,
       ),
     ];
   }
@@ -118,12 +98,6 @@ class _PortFormState extends ConsumerState<_PortForm> {
             socksPort: locked('clash.socks-port')
                 ? state.socksPort
                 : defaults.socksPort,
-            redirPort: system.isWindows || locked('clash.redir-port')
-                ? state.redirPort
-                : defaults.redirPort,
-            tproxyPort: system.isWindows || locked('clash.tproxy-port')
-                ? state.tproxyPort
-                : defaults.tproxyPort,
           ),
         );
     if (mounted) {
@@ -162,8 +136,6 @@ class _PortFormState extends ConsumerState<_PortForm> {
             mixedPort: ports[0],
             port: ports[1],
             socksPort: ports[2],
-            redirPort: system.isWindows ? state.redirPort : ports[3],
-            tproxyPort: system.isWindows ? state.tproxyPort : ports[4],
           ),
         );
     Navigator.of(context).pop();
@@ -205,8 +177,6 @@ class _PortFormState extends ConsumerState<_PortForm> {
     _mixedPortController.dispose();
     _portController.dispose();
     _socksPortController.dispose();
-    _redirPortController.dispose();
-    _tProxyPortController.dispose();
     super.dispose();
   }
 

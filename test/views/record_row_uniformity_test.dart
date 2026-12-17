@@ -139,16 +139,4 @@ void main() {
       }
     }
   });
-
-  test('the journal page keeps its narrower non-Windows row', () {
-    // Recorded rather than hidden: off Windows the page still offers only the
-    // export control, so folder, clear and refresh remain Windows behaviour.
-    final source = File(journal).readAsStringSync();
-    expect(
-      rowGlyphs(
-        between(source, 'if (!system.isWindows)', 'final ru = Localizations', journal),
-      ),
-      equals(['export']),
-    );
-  });
 }

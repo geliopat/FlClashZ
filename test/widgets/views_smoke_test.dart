@@ -18,7 +18,6 @@ import 'package:fl_clash/views/config/sniffer.dart';
 import 'package:fl_clash/views/config/tun.dart';
 import 'package:fl_clash/views/config/general.dart';
 import 'package:fl_clash/views/config/network.dart';
-import 'package:fl_clash/views/config/on_demand.dart';
 import 'package:fl_clash/views/config/filters.dart';
 import 'package:fl_clash/views/config/rules.dart';
 import 'package:fl_clash/views/config/scripts.dart';
@@ -62,7 +61,6 @@ void main() {
     'network config': const Scaffold(body: NetworkListView()),
     'advanced config': const AdvancedConfigView(),
     'custom profile resources': const CustomResourcesView(),
-    'on demand config': const OnDemandView(),
     'theme': const ThemeView(),
     'hotkeys': const HotKeyView(),
     'added rules': const AddedRulesView(),
