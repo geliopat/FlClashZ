@@ -69,7 +69,7 @@ void main() {
   ) async {
     await pumpView(tester);
 
-    expect(find.text('Speedtest over VPN'), findsOne);
+    expect(find.text('VPN speed test'), findsOne);
     expect(find.text('Ready to run'), findsOne);
     expect(find.widgetWithText(FilledButton, 'Start test'), findsOne);
     // The server section's first rows are on screen without scrolling.

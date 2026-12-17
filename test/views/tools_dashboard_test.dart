@@ -154,7 +154,7 @@ void main() {
         'State',
         'Resources',
         'Network tests',
-        'Speedtest over VPN',
+        'VPN speed test',
       ],
     ]) {
       expect(find.text(hidden), findsNothing, reason: hidden);

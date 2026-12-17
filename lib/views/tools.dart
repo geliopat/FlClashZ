@@ -381,7 +381,7 @@ class _SpeedtestItem extends ConsumerWidget {
     final ru = Localizations.localeOf(context).languageCode == 'ru';
     return ListItem.open(
       leading: const GlyphIcon(AppGlyphs.bolt),
-      title: Text(ru ? 'Speedtest через VPN' : 'Speedtest over VPN'),
+      title: Text(ru ? 'Тест скорости ВПН' : 'VPN speed test'),
       widget: const SpeedtestView(),
     );
   }

@@ -12,7 +12,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The built-in "Speedtest over VPN" measurement: a Dart-side client for the
+/// The built-in VPN speed test measurement: a Dart-side client for the
 /// user's own streaming speedtest server (see Speedtest_Server_Ubuntu.txt).
 ///
 /// The server is NOT a VPN server. Every request leaves through the running

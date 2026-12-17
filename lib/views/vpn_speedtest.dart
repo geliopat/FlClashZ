@@ -22,7 +22,7 @@ class SpeedtestView extends ConsumerWidget {
       vpnSpeedtestSettingsProvider.notifier,
     );
     return CommonScaffold(
-      title: ru ? 'Speedtest через VPN' : 'Speedtest over VPN',
+      title: ru ? 'Тест скорости ВПН' : 'VPN speed test',
       body: ListView(
         padding: EdgeInsets.fromLTRB(
           16,
