@@ -246,7 +246,7 @@ class _LockedSettingState extends State<_LockedSetting> {
               ),
             ),
             child: Opacity(
-              opacity: 0.85,
+              opacity: 0.6,
               child: ExcludeFocus(child: IgnorePointer(child: widget.child)),
             ),
           ),
