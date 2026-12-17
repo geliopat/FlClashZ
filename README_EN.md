@@ -13,8 +13,6 @@
 
 [![Download installer](https://img.shields.io/badge/Download_installer-EXE-0078D4?style=for-the-badge)](https://github.com/geliopat/FlClashZ/releases/latest/download/FlClashZ-windows-amd64-setup.exe) [![Download portable](https://img.shields.io/badge/Download_portable-ZIP-475569?style=for-the-badge)](https://github.com/geliopat/FlClashZ/releases/latest/download/FlClashZ-windows-amd64.zip)
 
-[![v1.0.1 validated](https://img.shields.io/badge/v1.0.1-Windows%20validated-brightgreen?style=flat-square)](https://github.com/geliopat/FlClashZ/actions/runs/45790180974)
-
 [Subscription headers](docs/headers.md) · [Zapret configuration](docs/flclashz-zapret-headers.md) · [Synchronization](docs/upstream-sync.md)
 
 [Русский](README.md) · **English** · [中文](README_ZH.md)
@@ -27,7 +25,7 @@ FlClashZ is an independent fork of [FlClashX](https://github.com/pluralplay/FlCl
 
 ## Download
 
-Stable release [1.0.1](https://github.com/geliopat/FlClashZ/releases/tag/v1.0.1) is published. Both packages passed build, startup, installation, running-app upgrade and FlClashX isolation checks.
+Stable release [1.4.2](https://github.com/geliopat/FlClashZ/releases/tag/v1.4.2) is published. Both packages passed build, startup, installation, running-app upgrade and FlClashX isolation checks.
 
 | Edition | Format | Download |
 | --- | --- | --- |
@@ -55,9 +53,9 @@ Windows interface: customizable dashboard, themes, glass cards and acrylic tray 
 Remnawave subscription headers, HWID and YAML fields `serverDescription`, `server-description` and `groupDescription` are supported when provided by the panel. The primary custom header prefix is `flclashz-`; inherited `flclashx-*` headers remain compatible, with the new names taking precedence.
 
 ```http
-flclashz-view: app.theme:dark;app.glass:standard
-flclashz-widgets: profiles,networkSpeed,networkTakeover,zapret
-flclashz-zapret: autostart,mode:fullbypass,autofallback,autotune,tunemode:fast,tuneonfail
+flclashz-view: app.theme:dark;app.dashboard-columns:2
+flclashz-widgets: profiles;networkSpeed;networkTakeover;zapret
+flclashz-zapret: autostart;mode:fullbypass;autofallback;autotune;tunemode:fast;tuneonfail
 ```
 
 - [All subscription headers (Russian)](docs/headers.md)
@@ -71,7 +69,7 @@ flclashz://install-config?url=<URL-encoded subscription URL>
 
 ## Updates
 
-Stable releases use tags such as `v1.0.1`. The default stable update source is the signed [latest manifest](https://github.com/geliopat/FlClashZ/releases/latest/download/manifest.json). It includes the version, asset URLs, SHA-256 hashes and an Ed25519 signature. Version-specific manifests are available under `releases/download/v<version>/manifest.json`.
+Stable releases use tags such as `v1.4.2`. The default stable update source is the signed [latest manifest](https://github.com/geliopat/FlClashZ/releases/latest/download/manifest.json). It includes the version, asset URLs, SHA-256 hashes and an Ed25519 signature. Version-specific manifests are available under `releases/download/v<version>/manifest.json`.
 
 The installer is designed to stop the running application before replacing files and preserve settings. Windows CI checks portable startup, installation, upgrade while running and FlClashX isolation before release publication.
 
@@ -80,12 +78,12 @@ The installer is designed to stop the running application before replacing files
 
 ## Components
 
-| Component | Version in 1.0.1 | Source |
+| Component | Version in 1.4.2 | Source |
 | --- | --- | --- |
-| FlClashX (base) | `0.5.8` | [pluralplay/FlClashX](https://github.com/pluralplay/FlClashX) |
-| Mihomo (via FlClashX) | `v1.19.34` | [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) |
-| Zapret2 | `v1.0.8` | [bol-van/zapret2](https://github.com/bol-van/zapret2) |
-| Flowseal | `1.10.4` | [Flowseal/zapret-discord-youtube](https://github.com/Flowseal/zapret-discord-youtube) |
+| FlClashX (base) | `0.5.12` | [pluralplay/FlClashX](https://github.com/pluralplay/FlClashX) |
+| Mihomo (via FlClashX) | `v1.19.35-z.1` | [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) |
+| Zapret2 (winws2 engine) | in the Flowseal 2.0.0 archive | [bol-van/zapret2](https://github.com/bol-van/zapret2) |
+| Flowseal | `2.0.0` | [Flowseal/zapret-discord-youtube](https://github.com/Flowseal/zapret-discord-youtube) |
 | Lua/BAT strategies | `8dd17fcbcca4` | [geliopat/zapret2-gui](https://github.com/geliopat/zapret2-gui/tree/8dd17fcbcca405a50f497a6e2346ca263901d775) |
 
 ## Development and synchronization

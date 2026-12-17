@@ -13,8 +13,6 @@
 
 [![下载安装版](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%E5%AE%89%E8%A3%85%E7%89%88-EXE-0078D4?style=for-the-badge)](https://github.com/geliopat/FlClashZ/releases/latest/download/FlClashZ-windows-amd64-setup.exe) [![下载便携版](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%E4%BE%BF%E6%90%BA%E7%89%88-ZIP-475569?style=for-the-badge)](https://github.com/geliopat/FlClashZ/releases/latest/download/FlClashZ-windows-amd64.zip)
 
-[![v1.0.1 validated](https://img.shields.io/badge/v1.0.1-Windows%20validated-brightgreen?style=flat-square)](https://github.com/geliopat/FlClashZ/actions/runs/45790180974)
-
 [订阅响应头](docs/headers.md) · [Zapret 设置](docs/flclashz-zapret-headers.md) · [同步](docs/upstream-sync.md)
 
 [Русский](README.md) · [English](README_EN.md) · **中文**
@@ -25,7 +23,7 @@ FlClashZ 是 [FlClashX](https://github.com/pluralplay/FlClashX) 的独立分支�
 
 ## 下载
 
-稳定版 [1.0.1](https://github.com/geliopat/FlClashZ/releases/tag/v1.0.1) 已发布。安装版和便携版均已通过构建、启动、安装、运行中升级及与 FlClashX 隔离检查。
+稳定版 [1.4.2](https://github.com/geliopat/FlClashZ/releases/tag/v1.4.2) 已发布。安装版和便携版均已通过构建、启动、安装、运行中升级及与 FlClashX 隔离检查。
 
 | 版本 | 格式 | 下载 |
 | --- | --- | --- |
@@ -53,9 +51,9 @@ Windows 界面包含可自定义仪表盘、主题、玻璃卡片及亚克力托
 支持 Remnawave 标准订阅响应头、HWID，以及面板提供的 YAML 字段 `serverDescription`、`server-description` 和 `groupDescription`。自定义响应头使用 `flclashz-` 前缀，同时兼容旧的 `flclashx-*`，新名称优先。
 
 ```http
-flclashz-view: app.theme:dark;app.glass:standard
-flclashz-widgets: profiles,networkSpeed,networkTakeover,zapret
-flclashz-zapret: autostart,mode:fullbypass,autofallback,autotune,tunemode:fast,tuneonfail
+flclashz-view: app.theme:dark;app.dashboard-columns:2
+flclashz-widgets: profiles;networkSpeed;networkTakeover;zapret
+flclashz-zapret: autostart;mode:fullbypass;autofallback;autotune;tunemode:fast;tuneonfail
 ```
 
 - [全部订阅响应头（俄语）](docs/headers.md)
@@ -69,7 +67,7 @@ flclashz://install-config?url=<URL 编码后的订阅地址>
 
 ## 更新
 
-稳定版标签形如 `v1.0.1`。默认通过 [Latest 签名清单](https://github.com/geliopat/FlClashZ/releases/latest/download/manifest.json) 检查稳定版更新，其中包含版本、文件 URL、SHA-256 及 Ed25519 签名。指定版本的清单位于 `releases/download/v<版本>/manifest.json`。
+稳定版标签形如 `v1.4.2`。默认通过 [Latest 签名清单](https://github.com/geliopat/FlClashZ/releases/latest/download/manifest.json) 检查稳定版更新，其中包含版本、文件 URL、SHA-256 及 Ed25519 签名。指定版本的清单位于 `releases/download/v<版本>/manifest.json`。
 
 安装程序在替换文件前结束正在运行的 FlClashZ，并保留设置。Windows CI 在发布前检查便携版启动、安装、运行中升级以及与 FlClashX 的隔离。
 
@@ -78,12 +76,12 @@ flclashz://install-config?url=<URL 编码后的订阅地址>
 
 ## 组件
 
-| 组件 | 1.0.1 中的版本 | 来源 |
+| 组件 | 1.4.2 中的版本 | 来源 |
 | --- | --- | --- |
-| FlClashX（基础） | `0.5.8` | [pluralplay/FlClashX](https://github.com/pluralplay/FlClashX) |
-| Mihomo（随 FlClashX 集成） | `v1.19.34` | [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) |
-| Zapret2 | `v1.0.8` | [bol-van/zapret2](https://github.com/bol-van/zapret2) |
-| Flowseal | `1.10.4` | [Flowseal/zapret-discord-youtube](https://github.com/Flowseal/zapret-discord-youtube) |
+| FlClashX（基础） | `0.5.12` | [pluralplay/FlClashX](https://github.com/pluralplay/FlClashX) |
+| Mihomo（随 FlClashX 集成） | `v1.19.35-z.1` | [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) |
+| Zapret2（winws2 引擎） | 包含于 Flowseal 2.0.0 压缩包 | [bol-van/zapret2](https://github.com/bol-van/zapret2) |
+| Flowseal | `2.0.0` | [Flowseal/zapret-discord-youtube](https://github.com/Flowseal/zapret-discord-youtube) |
 | Lua/BAT 策略 | `8dd17fcbcca4` | [geliopat/zapret2-gui](https://github.com/geliopat/zapret2-gui/tree/8dd17fcbcca405a50f497a6e2346ca263901d775) |
 
 ## 开发与同步

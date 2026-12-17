@@ -13,8 +13,6 @@
 
 [![Скачать установщик](https://img.shields.io/badge/%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C_%D1%83%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D1%89%D0%B8%D0%BA-EXE-0078D4?style=for-the-badge)](https://github.com/geliopat/FlClashZ/releases/latest/download/FlClashZ-windows-amd64-setup.exe) [![Скачать portable](https://img.shields.io/badge/%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C_portable-ZIP-475569?style=for-the-badge)](https://github.com/geliopat/FlClashZ/releases/latest/download/FlClashZ-windows-amd64.zip)
 
-[![v1.0.1 validated](https://img.shields.io/badge/v1.0.1-Windows%20validated-brightgreen?style=flat-square)](https://github.com/geliopat/FlClashZ/actions/runs/45790180974)
-
 [Документация заголовков](docs/headers.md) · [Управление Zapret](docs/flclashz-zapret-headers.md) · [Синхронизация](docs/upstream-sync.md)
 
 **Русский** · [English](README_EN.md) · [中文](README_ZH.md)
@@ -27,7 +25,7 @@ FlClashZ — самостоятельный форк [FlClashX](https://github.c
 
 ## Скачать
 
-Стабильная версия [1.0.1](https://github.com/geliopat/FlClashZ/releases/tag/v1.0.1) опубликована: установщик и portable прошли проверку сборки, запуска, установки, обновления при работающем приложении и изоляции от FlClashX.
+Стабильная версия [1.4.2](https://github.com/geliopat/FlClashZ/releases/tag/v1.4.2) опубликована: установщик и portable прошли проверку сборки, запуска, установки, обновления при работающем приложении и изоляции от FlClashX.
 
 | Вариант | Формат | Ссылка |
 | --- | --- | --- |
@@ -68,9 +66,9 @@ Mihomo управляет прокси-маршрутизацией и DNS. Zapr
 Собственные HTTP-заголовки имеют префикс `flclashz-`. Унаследованные `flclashx-*` читаются для совместимости; новые имена имеют приоритет. Пример:
 
 ```http
-flclashz-view: app.theme:dark;app.glass:standard
-flclashz-widgets: profiles,networkSpeed,networkTakeover,zapret
-flclashz-zapret: autostart,mode:fullbypass,autofallback,autotune,tunemode:fast,tuneonfail
+flclashz-view: app.theme:dark;app.dashboard-columns:2
+flclashz-widgets: profiles;networkSpeed;networkTakeover;zapret
+flclashz-zapret: autostart;mode:fullbypass;autofallback;autotune;tunemode:fast;tuneonfail
 ```
 
 | Документация | Содержание |
@@ -86,7 +84,7 @@ flclashz://install-config?url=<URL-кодированная ссылка на п
 
 ## Обновления
 
-Стабильные релизы имеют теги вида `v1.0.1`. Проверка обновлений по умолчанию использует подписанный [manifest.json](https://github.com/geliopat/FlClashZ/releases/latest/download/manifest.json) из Latest. Манифест содержит версию, ссылки на пакеты, SHA-256 и цифровую подпись Ed25519. Для конкретной версии используется путь `releases/download/v<версия>/manifest.json`.
+Стабильные релизы имеют теги вида `v1.4.2`. Проверка обновлений по умолчанию использует подписанный [manifest.json](https://github.com/geliopat/FlClashZ/releases/latest/download/manifest.json) из Latest. Манифест содержит версию, ссылки на пакеты, SHA-256 и цифровую подпись Ed25519. Для конкретной версии используется путь `releases/download/v<версия>/manifest.json`.
 
 Установщик завершает работающий FlClashZ перед заменой файлов, сохраняя настройки. Релизная сборка проверяет запуск portable, установку, обновление при работающем приложении и изоляцию FlClashX. Публикация предусмотрена после прохождения проверок и подписания манифеста.
 
@@ -95,12 +93,12 @@ flclashz://install-config?url=<URL-кодированная ссылка на п
 
 ## Компоненты
 
-| Компонент | Версия в 1.0.1 | Источник |
+| Компонент | Версия в 1.4.2 | Источник |
 | --- | --- | --- |
-| FlClashX (основа) | `0.5.8` | [pluralplay/FlClashX](https://github.com/pluralplay/FlClashX) |
-| Mihomo (в составе FlClashX) | `v1.19.34` | [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) |
-| Zapret2 | `v1.0.8` | [bol-van/zapret2](https://github.com/bol-van/zapret2) |
-| Flowseal | `1.10.4` | [Flowseal/zapret-discord-youtube](https://github.com/Flowseal/zapret-discord-youtube) |
+| FlClashX (основа) | `0.5.12` | [pluralplay/FlClashX](https://github.com/pluralplay/FlClashX) |
+| Mihomo (в составе FlClashX) | `v1.19.35-z.1` | [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) |
+| Zapret2 (движок winws2) | в архиве Flowseal 2.0.0 | [bol-van/zapret2](https://github.com/bol-van/zapret2) |
+| Flowseal | `2.0.0` | [Flowseal/zapret-discord-youtube](https://github.com/Flowseal/zapret-discord-youtube) |
 | Стратегии Lua/BAT | `8dd17fcbcca4` | [geliopat/zapret2-gui](https://github.com/geliopat/zapret2-gui/tree/8dd17fcbcca405a50f497a6e2346ca263901d775) |
 
 ## Разработка и синхронизация
