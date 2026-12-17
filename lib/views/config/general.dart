@@ -65,24 +65,28 @@ class TestUrlItem extends ConsumerWidget {
       speedtestServerDelayTarget => l.tunnelRtt,
       _ => value,
     };
-    return ListItem<String>.options(
-      leading: const GlyphIcon(AppGlyphs.link),
-      title: Text(l.testUrl),
-      subtitle: Text(label(url)),
-      options: choices,
-      value: chosen,
-      textBuilder: label,
-      onChanged: (value) {
-        if (value == speedtestServerDelayTarget) {
-          // Not a custom URL, so it bypasses the custom-URL controller and is
-          // stored as the sentinel; realTestUrl resolves it to the server.
-          ref
-              .read(appSettingProvider.notifier)
-              .update((state) => state.copyWith(testUrl: speedtestServerDelayTarget));
-          return;
-        }
-        ref.read(customDelayUrlProvider.notifier).choose(value);
-      },
+    return ManagedSetting(
+      settingKey: testUrlSetting,
+      child: ListItem<String>.options(
+        leading: const GlyphIcon(AppGlyphs.link),
+        title: Text(l.testUrl),
+        subtitle: Text(label(url)),
+        options: choices,
+        value: chosen,
+        textBuilder: label,
+        onChanged: (value) {
+          if (value == speedtestServerDelayTarget) {
+            // Not a custom URL, so it bypasses the custom-URL controller and
+            // is stored as the sentinel; realTestUrl resolves it to the
+            // server.
+            ref
+                .read(appSettingProvider.notifier)
+                .update((state) => state.copyWith(testUrl: speedtestServerDelayTarget));
+            return;
+          }
+          ref.read(customDelayUrlProvider.notifier).choose(value);
+        },
+      ),
     );
   }
 }

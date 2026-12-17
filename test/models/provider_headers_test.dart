@@ -322,6 +322,24 @@ void main() {
     });
   });
 
+  group('testUrl', () {
+    test('reads a probeable endpoint and nothing else', () {
+      ProviderHeaders of(String value) =>
+          ProviderHeaders({'flclashz-testurl': value});
+      expect(
+        of('https://panel.example/generate_204').testUrl,
+        'https://panel.example/generate_204',
+      );
+      expect(of(' http://a.example/ping ').testUrl, 'http://a.example/ping');
+      expect(of('ftp://a.example').testUrl, isNull);
+      expect(of('https://user:pass@a.example/').testUrl, isNull);
+      expect(of('https://a.example/#frag').testUrl, isNull);
+      expect(of('not-a-url').testUrl, isNull);
+      expect(of('').testUrl, isNull);
+      expect(const ProviderHeaders({}).testUrl, isNull);
+    });
+  });
+
   group('ViewRequest.parse', () {
     test('reads the proxies keys only with their prefix', () {
       expect(

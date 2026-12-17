@@ -135,6 +135,14 @@ const defaultTestUrl = 'https://www.gstatic.com/generate_204';
 /// target instead of leaving a stale URL behind. It deliberately fails
 /// [validTestEndpoint] so it is never mistaken for a custom URL.
 const speedtestServerDelayTarget = 'speedtest-server://ping';
+
+/// Whether [text] is an HTTP(S) endpoint the delay test can probe: a parseable
+/// URL with a host, no embedded credentials and no fragment.
+bool validTestEndpoint(String text) {
+  final uri = Uri.tryParse(text);
+  return uri != null && (uri.scheme == 'http' || uri.scheme == 'https') &&
+      uri.host.isNotEmpty && uri.userInfo.isEmpty && !uri.hasFragment;
+}
 // Outside ui/, which an older MetaCubeXD fills and a profile's own external-ui
 // may have mihomo wipe on its next dashboard update.
 const defaultExternalUi = 'zashboard';

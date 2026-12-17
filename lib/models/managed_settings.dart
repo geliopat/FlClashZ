@@ -16,6 +16,9 @@ const appSwitchSettings = {
 /// The setting the `flclashz-settings: bootvpn:off|logon|boot` pair drives.
 const bootVpnSetting = 'app.bootVpnMode';
 
+/// Driven by `flclashz-testurl: <URL>`.
+const testUrlSetting = 'app.testUrl';
+
 /// Driven by `flclashz-special: hideip`.
 const hideIpSetting = 'app.hideIp';
 
@@ -183,6 +186,7 @@ const generalPageKeys = {
   'app.minimizeOnExit',
   'app.silentLaunch',
   bootVpnSetting,
+  testUrlSetting,
   'app.autoCheckUpdate',
   'app.openLogs',
   'app.closeConnections',

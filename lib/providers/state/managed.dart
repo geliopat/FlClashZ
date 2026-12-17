@@ -57,6 +57,9 @@ Set<String> managedSettings(Ref ref) {
   final bootVpn = ref.watch(
     currentProfileProvider.select((profile) => profile?.headers.bootVpnMode),
   );
+  final testUrl = ref.watch(
+    currentProfileProvider.select((profile) => profile?.headers.testUrl),
+  );
   final widgetsManaged = ref.watch(
     currentProfileProvider.select((profile) =>
         profile?.headers.dashboardWidgets != null &&
@@ -66,6 +69,7 @@ Set<String> managedSettings(Ref ref) {
     if (widgetsManaged) dashboardWidgetsSetting,
     if (switches != null) ...appSwitchSettings.values,
     if (bootVpn != null) bootVpnSetting,
+    if (testUrl != null) testUrlSetting,
     if (hideIp) hideIpSetting,
     if (noVibration) vibrationSetting,
     ...managedViewKeysOf(view),

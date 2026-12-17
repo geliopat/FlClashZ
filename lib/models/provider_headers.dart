@@ -62,6 +62,14 @@ class ProviderHeaders {
         : null;
   }
 
+  /// `flclashz-testurl: <URL>` — the delay test endpoint the panel speaks
+  /// for. Only a probeable HTTP(S) endpoint means anything; anything else is
+  /// ignored like a malformed value everywhere.
+  String? get testUrl {
+    final url = text('flclashz-testurl');
+    return url != null && validTestEndpoint(url) ? url : null;
+  }
+
   static const maxUpdateIntervalHours = 24 * 366;
 
   ViewRequest? get view => ViewRequest.parse(text('flclashz-view'));

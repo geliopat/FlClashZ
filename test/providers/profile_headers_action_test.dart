@@ -17,6 +17,7 @@ Profile _profile(
   String? special,
   String? settings,
   String? clientMode,
+  String? testUrl,
   DateTime? updatedAt,
 }) {
   // The clientmode lives inside the special header now, as a `clientmode:`
@@ -35,6 +36,7 @@ Profile _profile(
       'flclashx-widgets': ?widgets,
       'flclashx-special': ?specialHeader,
       'flclashx-settings': ?settings,
+      'flclashx-testurl': ?testUrl,
     },
   );
 }
@@ -138,6 +140,34 @@ void main() {
     setting = container.read(appSettingProvider);
     expect(setting.bootVpnMode, BootVpnMode.off);
     expect(container.read(managedSettingsProvider), isNot(contains(bootVpnSetting)));
+  });
+
+  test('the testurl header aims the delay test, locks the row and restores', () async {
+    container.read(appSettingProvider.notifier).update(
+      (state) => state.copyWith(testUrl: 'https://own.example/204'),
+    );
+
+    await select(_profile(1, testUrl: 'https://panel.example/generate_204'));
+
+    var setting = container.read(appSettingProvider);
+    expect(setting.testUrl, 'https://panel.example/generate_204');
+    expect(container.read(managedSettingsProvider), contains(testUrlSetting));
+    expect(container.read(settingLockedProvider(testUrlSetting)), isTrue);
+
+    // A profile without the header gives the target back: the user's own
+    // value returns and the lock goes away.
+    await select(_profile(2));
+    setting = container.read(appSettingProvider);
+    expect(setting.testUrl, 'https://own.example/204');
+    expect(container.read(managedSettingsProvider), isNot(contains(testUrlSetting)));
+  });
+
+  test('a testurl the delay test cannot probe is ignored', () async {
+    await select(_profile(1, testUrl: 'ftp://panel.example/x'));
+    expect(
+      container.read(appSettingProvider).testUrl,
+      isNot('ftp://panel.example/x'),
+    );
   });
 
   test('widget ownership is releasable unless editing is forbidden', () async {

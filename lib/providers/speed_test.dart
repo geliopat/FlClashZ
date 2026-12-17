@@ -30,12 +30,6 @@ const delayTestPresets = <String, String>{
   'GitHub': 'https://github.com/',
 };
 
-bool validTestEndpoint(String text) {
-  final uri = Uri.tryParse(text);
-  return uri != null && (uri.scheme == 'http' || uri.scheme == 'https') &&
-      uri.host.isNotEmpty && uri.userInfo.isEmpty && !uri.hasFragment;
-}
-
 class SpeedTestSettings {
   const SpeedTestSettings({
     this.service = SpeedTestService.cloudflare,

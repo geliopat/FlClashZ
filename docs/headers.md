@@ -16,6 +16,7 @@
 | `flclashz-widgets` | Имена карточек через точку с запятой в нужном порядке |
 | `flclashz-background` | URL изображения, опционально `;видимость` (1–100) |
 | `flclashz-settings` | Флаги переключателей через точку с запятой |
+| `flclashz-testurl` | URL для теста задержки |
 | `flclashz-special` | Особые флаги через точку с запятой |
 | `flclashz-update` | HTTPS URL манифеста стабильного обновления приложения |
 | `flclashz-update-pre` | HTTPS URL манифеста предварительного обновления |
@@ -95,6 +96,14 @@ flclashz-widgets: profiles;networkSpeed;networkTakeover;zapret
 
 ```http
 flclashz-settings: minimize;autoupdate;bootvpn:logon
+```
+
+## flclashz-testurl
+
+URL, которым клиент измеряет задержку узлов, пока заголовок присутствует: значение должно быть адресом `http(s)` с хостом, без учётных данных и фрагмента. Неверное значение игнорируется, как и в остальных заголовках. Строка «Общие → URL для теста» блокируется, пока панель задаёт цель; без заголовка возвращается личный выбор пользователя.
+
+```http
+flclashz-testurl: https://panel.example/generate_204
 ```
 
 ## flclashz-special
