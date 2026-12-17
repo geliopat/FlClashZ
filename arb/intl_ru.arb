@@ -1368,8 +1368,8 @@
   "forkStopSpeedTests": "Остановить тесты скорости",
   "forkStopQueuedTests": "Остановить очередь тестов",
   "forkAdaptiveBalanceNote": "Учитывает задержку, нестабильность и ошибки недавних проверок; распределяет между близкими по оценке узлами.",
-  "forkZapretStatus": "Состояние запрет",
-  "forkZapretOff": "Запрет выключен — включите его",
+  "forkZapretStatus": "Состояние Zapret",
+  "forkZapretOff": "Zapret выключен — включите его",
   "forkDashboardColumns": "Колонки дашборда"
 
 

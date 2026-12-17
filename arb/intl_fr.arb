@@ -1368,8 +1368,8 @@
   "forkStopSpeedTests": "Arrêter les tests de débit",
   "forkStopQueuedTests": "Arrêter les tests en file",
   "forkAdaptiveBalanceNote": "Tient compte de la latence, de la gigue et des échecs récents ; répartit entre les nœuds de score proche.",
-  "forkZapretStatus": "État du zapret",
-  "forkZapretOff": "Le zapret est désactivé — activez-le",
+  "forkZapretStatus": "État de Zapret",
+  "forkZapretOff": "Zapret est désactivé — activez-le",
   "forkDashboardColumns": "Colonnes du tableau de bord"
 
 

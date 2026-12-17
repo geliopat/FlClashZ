@@ -1824,9 +1824,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkZapretLists": MessageLookupByLibrary.simpleMessage("Списки Zapret"),
     "forkZapretLogs": MessageLookupByLibrary.simpleMessage("Логи Zapret"),
     "forkZapretOff": MessageLookupByLibrary.simpleMessage(
-      "Запрет выключен — включите его",
+      "Zapret выключен — включите его",
     ),
-    "forkZapretStatus": MessageLookupByLibrary.simpleMessage("Состояние запрет"),
+    "forkZapretStatus": MessageLookupByLibrary.simpleMessage("Состояние Zapret"),
     "forkZapretStrategies": MessageLookupByLibrary.simpleMessage(
       "Стратегии Zapret",
     ),
