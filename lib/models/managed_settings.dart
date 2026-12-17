@@ -106,6 +106,9 @@ const managedClashKeys = {
   'tun.stack',
   'tun.route-address',
   'tun.route-exclude-address',
+  // The whole DNS section travels under one key: a subscription that names
+  // `dns` speaks for every DNS override the app can hold.
+  'dns',
 };
 
 String clashSettingKey(String yamlKey) => 'clash.$yamlKey';
@@ -164,6 +167,9 @@ Map<String, Object> yamlSettingReferences(
         'authentication' => authentication.enable,
         'secret' => inherited.secret.isEmpty ? '' : '••••',
         'geox-url' => '${inherited.geoXUrl.length} URL',
+        // Resolver URLs may carry credentials; the reference states only how
+        // many DNS keys the subscription names.
+        'dns' => '${inherited.dnsOverrideKeys.length} keys',
         _ => (key.startsWith('tun.') ? tun[key.substring(4)] : json[key]) ?? '',
       },
   };
@@ -348,6 +354,10 @@ PatchClashConfig keepOwnedSettings(
         tun: next.tun.copyWith(
           routeExcludeAddress: current.tun.routeExcludeAddress,
         ),
+      ),
+      'clash.dns' => next.copyWith(
+        dns: current.dns,
+        dnsOverrideKeys: current.dnsOverrideKeys,
       ),
       _ => next,
     };

@@ -85,6 +85,9 @@ String yamlSettingDescription(String key, {required bool russian}) {
           ? 'Ускорение TUN универсальной сегментацией пакетов (GSO)'
           : 'Speed up TUN with Generic Segmentation Offload',
     'log-level' => russian ? 'Подробность журнала ядра' : 'Core log verbosity',
+    'dns' => russian
+        ? 'Вся секция DNS: резолверы и режим из подписки'
+        : 'The whole DNS section: resolvers and mode from the subscription',
     _ => path,
   };
 }

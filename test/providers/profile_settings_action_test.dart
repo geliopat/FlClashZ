@@ -106,6 +106,46 @@ void main() {
     expect(container.read(yamlSettingReferencesProvider)?['clash.mixed-port'], 7000);
   });
 
+  test(
+    'a subscription naming dns drives the override layer until taken',
+    () async {
+      container.listen(managedClashKeysProvider, (_, _) {});
+      answer(
+        {
+          'dns': {'enable': true, 'enhanced-mode': 'fake-ip'},
+        },
+        ['dns'],
+      );
+      await select(_profile(1));
+
+      expect(settings().dns.enable, isTrue);
+      expect(settings().dns.enhancedMode, DnsMode.fakeIp);
+      expect(
+        container.read(managedClashKeysProvider),
+        contains('clash.dns'),
+      );
+
+      // The user takes the section over and edits it; the next update of the
+      // same subscription must not pull the layer back.
+      container
+          .read(managedSettingsActionProvider.notifier)
+          .takeOver('clash.dns');
+      container.read(patchClashConfigProvider.notifier).update(
+        (state) => state.copyWith(
+          dns: state.dns.copyWith(enhancedMode: DnsMode.normal),
+          dnsOverrideKeys: {
+            ...state.dnsOverrideKeys,
+            DnsOverrideKey.enhancedMode,
+          },
+        ),
+      );
+      await select(_profile(1, updatedAt: DateTime(2026, 10, 28)));
+
+      expect(settings().dns.enhancedMode, DnsMode.normal);
+      expect(settings().dns.enable, isTrue);
+    },
+  );
+
   test('a key no file names keeps what the user set', () async {
     container
         .read(patchClashConfigProvider.notifier)

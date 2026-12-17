@@ -69,8 +69,47 @@ void main() {
         'proxies',
         'mode',
       ]),
-      {'clash.mixed-port', 'clash.tun.stack', 'clash.tun.enable', 'clash.mode'},
+      {
+        'clash.mixed-port',
+        'clash.tun.stack',
+        'clash.tun.enable',
+        'clash.dns',
+        'clash.mode',
+      },
     );
+  });
+
+  test('the dns key carries the whole override layer through a sync', () {
+    const mine = PatchClashConfig(
+      dns: Dns(enable: false, enhancedMode: DnsMode.normal),
+      dnsOverrideKeys: {DnsOverrideKey.enable, DnsOverrideKey.enhancedMode},
+    );
+    const theirs = PatchClashConfig(
+      dns: Dns(enable: true, enhancedMode: DnsMode.fakeIp),
+      dnsOverrideKeys: {DnsOverrideKey.enable, DnsOverrideKey.nameserver},
+    );
+
+    final kept = keepOwnedSettings(mine, theirs, {'clash.dns'});
+
+    expect(kept.dns.enable, isFalse);
+    expect(kept.dns.enhancedMode, DnsMode.normal);
+    expect(kept.dnsOverrideKeys, {
+      DnsOverrideKey.enable,
+      DnsOverrideKey.enhancedMode,
+    });
+    expect(keepOwnedSettings(mine, theirs, {}).dns.enable, isTrue);
+  });
+
+  test('the dns reference states a key count, never a resolver URL', () {
+    const inherited = PatchClashConfig(
+      dns: Dns(nameserver: ['https://user:s3cret@dns.example/dns-query']),
+      dnsOverrideKeys: {DnsOverrideKey.nameserver, DnsOverrideKey.enable},
+    );
+    final refs = yamlSettingReferences(inherited, const AuthenticationProps(), {
+      'dns',
+    });
+    expect(refs, {'clash.dns': '2 keys'});
+    expect(refs.values.single.toString().contains('s3cret'), isFalse);
   });
 
   test('an owned mode and tun switch keep what the user chose', () {

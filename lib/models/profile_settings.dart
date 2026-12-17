@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:fl_clash/common/cidr.dart';
 import 'package:fl_clash/common/input_limits.dart';
+import 'package:fl_clash/common/yaml.dart';
 import 'package:fl_clash/enum/enum.dart';
 
 import 'additional_mihomo_settings.dart';
@@ -198,6 +199,33 @@ PatchClashConfig syncProfileSettings(
           next.tun.routeExcludeAddress,
     ),
   );
+  if (named.contains('dns')) {
+    final dnsValues = sectionOverrideValues(config, 'dns', DnsOverrideKey.values);
+    if (dnsValues.isNotEmpty) {
+      // The values come as flat key paths; the override decoder reads the
+      // nested document the DNS editor produces.
+      final document = <String, Object?>{};
+      for (final MapEntry(:key, :value) in dnsValues.entries) {
+        final dot = key.indexOf('.');
+        if (dot < 0) {
+          document[key] = value;
+          continue;
+        }
+        final parent = document.putIfAbsent(
+          key.substring(0, dot),
+          () => <String, Object?>{},
+        ) as Map<String, Object?>;
+        parent[key.substring(dot + 1)] = value;
+      }
+      try {
+        final parsed = defaultDns.applyOverrideYaml(yaml.encode(document));
+        next = next.copyWith(dns: parsed.dns, dnsOverrideKeys: parsed.keys);
+      } on FormatException {
+        // A dns section the model cannot hold leaves the subscription's own
+        // dns to the generated config; the override layer stays as it was.
+      }
+    }
+  }
   return next;
 }
 

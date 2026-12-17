@@ -4,6 +4,7 @@ import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/config/dns.dart';
 import 'package:fl_clash/views/config/sniffer.dart';
 import 'package:fl_clash/views/config/ntp.dart';
+import 'package:fl_clash/widgets/managed_setting.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_clash/views/config/network.dart';
@@ -31,7 +32,10 @@ class AdvancedConfigView extends ConsumerWidget {
       ListItem.open(
         title: const Text('DNS'),
         leading: const GlyphIcon(AppGlyphs.dns),
-        widget: const DnsView(),
+        widget: const ManagedSetting(
+          settingKey: 'clash.dns',
+          child: DnsView(),
+        ),
       ),
       if (system.isWindows && activeId != null)
         ListItem.open(

@@ -260,6 +260,57 @@ void main() {
     expect(synced.hosts, {'a.example': '10.0.0.1'});
   });
 
+  test('a file naming dns takes the whole section into the override layer', () {
+    final synced = syncProfileSettings(
+      const PatchClashConfig(),
+      const {
+        'dns': {
+          'enable': true,
+          'enhanced-mode': 'fake-ip',
+          'nameserver': ['https://dns.example/dns-query'],
+          'unknown-key': ['ignored'],
+          'fallback-filter': {'geoip': true, 'geoip-code': 'RU'},
+        },
+      },
+      const ['dns'],
+    );
+
+    expect(synced.dns.enable, isTrue);
+    expect(synced.dns.enhancedMode, DnsMode.fakeIp);
+    expect(synced.dns.nameserver, ['https://dns.example/dns-query']);
+    expect(synced.dnsOverrideKeys, {
+      DnsOverrideKey.enable,
+      DnsOverrideKey.enhancedMode,
+      DnsOverrideKey.nameserver,
+      DnsOverrideKey.fallbackFilterGeoip,
+      DnsOverrideKey.fallbackFilterGeoipCode,
+    });
+
+    // Without the name the layer is the user's and survives untouched.
+    final unnamed = syncProfileSettings(synced, const {}, const []);
+    expect(unnamed.dnsOverrideKeys, synced.dnsOverrideKeys);
+    expect(unnamed.dns.enhancedMode, DnsMode.fakeIp);
+  });
+
+  test('a dns section the model cannot hold leaves the layer alone', () {
+    final tuned = _tuned.copyWith(
+      dns: const Dns(enhancedMode: DnsMode.redirHost),
+      dnsOverrideKeys: {DnsOverrideKey.enhancedMode},
+    );
+
+    // `hosts` is DNS metadata, not an enhanced-mode; the decode refuses it.
+    final synced = syncProfileSettings(
+      tuned,
+      const {
+        'dns': {'enhanced-mode': 'hosts'},
+      },
+      const ['dns'],
+    );
+
+    expect(synced.dns.enhancedMode, DnsMode.redirHost);
+    expect(synced.dnsOverrideKeys, {DnsOverrideKey.enhancedMode});
+  });
+
   test(
     'the tun app lists are taken from the profile and dropped without it',
     () {
