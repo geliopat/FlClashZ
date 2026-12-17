@@ -186,6 +186,7 @@ const _retiredDashboardWidgets = {
   'runTime',
   'overrideDnsButton',
   'overrideNtpButton',
+  'vpnButton',
 };
 
 List<DashboardWidget> dashboardWidgetsNamed(Iterable<String> names) {

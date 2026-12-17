@@ -62,7 +62,6 @@ flclashz-view: proxies.type:tab;proxies.sort:delay;proxies.card-columns:2;app.th
 | announcement | Объявление |
 | networkSpeed | Скорость сети |
 | outboundMode | Режим маршрутизации |
-| vpnButton | Кнопка VPN (Android) |
 | networkTakeover | Перехват сети (десктоп) |
 | serviceStatus | Статус сервиса |
 | profiles | Профили |

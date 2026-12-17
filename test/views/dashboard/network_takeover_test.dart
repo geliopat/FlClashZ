@@ -43,13 +43,6 @@ final _rowCases = <_RowCase>[
     (container) => container.read(patchClashConfigProvider).tun.enable,
     initial: true,
   ),
-  _RowCase(
-    'VPN',
-    const VpnCard(),
-    'VPN',
-    (container) => container.read(vpnSettingProvider).enable,
-    initial: true,
-  ),
 ];
 
 void main() {

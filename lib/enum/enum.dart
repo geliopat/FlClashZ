@@ -432,7 +432,6 @@ enum DashboardWidget {
   announcement,
   networkSpeed,
   outboundMode,
-  vpnButton,
   networkTakeover,
   serviceStatus,
   profiles,

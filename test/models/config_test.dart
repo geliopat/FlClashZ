@@ -280,12 +280,13 @@ void main() {
           'vpnButton',
         ],
       });
+      // The Android-era VPN card is retired on Windows: it leaves the saved
+      // set like the other retired entries instead of coming back.
       expect(restored.dashboardWidgets, [
         DashboardWidget.currentOutbound,
         DashboardWidget.profiles,
         DashboardWidget.connectionStats,
         DashboardWidget.networkTakeover,
-        DashboardWidget.vpnButton,
       ]);
     });
 
