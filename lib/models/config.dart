@@ -304,6 +304,10 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(false)
     @JsonKey(readValue: _readDashboardWidgetsChosen)
     bool dashboardWidgetsChosen,
+
+    /// The dashboard grid's column count: `0` keeps the adaptive choice, a
+    /// number aims for that many columns while the window still caps them.
+    @Default(0) int dashboardColumns,
     @Default(false) bool onlyStatisticsProxy,
     @Default(true) bool showNotificationStopAction,
     @Default(false) bool autoLaunch,

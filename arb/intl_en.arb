@@ -1369,7 +1369,8 @@
   "forkStopQueuedTests": "Stop queued tests",
   "forkAdaptiveBalanceNote": "Uses recent latency, jitter and failures; balances across similarly scored nodes.",
   "forkZapretStatus": "Zapret status",
-  "forkZapretOff": "Zapret is off — turn it on"
+  "forkZapretOff": "Zapret is off — turn it on",
+  "forkDashboardColumns": "Dashboard columns"
 
 
 }

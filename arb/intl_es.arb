@@ -1369,7 +1369,8 @@
   "forkStopQueuedTests": "Detener las pruebas en cola",
   "forkAdaptiveBalanceNote": "Usa la latencia, la variación y los fallos recientes; reparte entre nodos con puntuaciones similares.",
   "forkZapretStatus": "Estado de zapret",
-  "forkZapretOff": "El zapret está desactivado — actívalo"
+  "forkZapretOff": "El zapret está desactivado — actívalo",
+  "forkDashboardColumns": "Columnas del panel"
 
 
 }

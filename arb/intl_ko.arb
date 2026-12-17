@@ -1369,7 +1369,8 @@
   "forkStopQueuedTests": "대기열 테스트 중지",
   "forkAdaptiveBalanceNote": "최근 지연, 지터, 실패를 고려해 점수가 비슷한 노드 사이에 분배합니다.",
   "forkZapretStatus": "Zapret 상태",
-  "forkZapretOff": "Zapret이 꺼져 있습니다 — 켜 주세요"
+  "forkZapretOff": "Zapret이 꺼져 있습니다 — 켜 주세요",
+  "forkDashboardColumns": "대시보드 컬럼"
 
 
 }

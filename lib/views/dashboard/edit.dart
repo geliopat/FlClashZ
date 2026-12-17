@@ -194,6 +194,12 @@ class _DashboardEditorState extends ConsumerState<DashboardEditor>
         padding: widget.padding,
         sliver: SliverMainAxisGroup(
           slivers: [
+            // The one view choice the editor keeps: how many columns the grid
+            // aims for once the editing is done.
+            SliverPadding(
+              padding: EdgeInsets.only(bottom: widget.gap),
+              sliver: const SliverToBoxAdapter(child: _ColumnsPicker()),
+            ),
             SliverReorderableList(
               itemCount: cards.length,
               itemBuilder: (_, index) {
@@ -544,6 +550,109 @@ class _SectionLabel extends StatelessWidget {
         style: AppTextStyle.footnote
             .of(context, emphasized: true)
             .copyWith(color: context.colorScheme.onSurfaceVariant),
+      ),
+    );
+  }
+}
+
+/// The dashboard's column aim: auto leaves the adaptive layout in charge, a
+/// number aims for that many columns while the window still caps them. A
+/// profile header that names the setting locks the picker like every other
+/// managed key, and the user can take it over from the lock itself.
+class _ColumnsPicker extends ConsumerWidget {
+  const _ColumnsPicker();
+
+  static const managedKey = 'view.app.dashboard-columns';
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appLocalizations = context.appLocalizations;
+    final current = ref.watch(
+      appSettingProvider.select((state) => state.dashboardColumns),
+    );
+    return ManagedSetting(
+      settingKey: managedKey,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+        child: Row(
+          spacing: 12,
+          children: [
+            Expanded(
+              child: Text(
+                appLocalizations.forkDashboardColumns,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyle.footnote
+                    .of(context, emphasized: true)
+                    .copyWith(color: context.colorScheme.onSurfaceVariant),
+              ),
+            ),
+            for (final option in [
+              0,
+              for (
+                var count = dashboardColumnCountMin;
+                count <= dashboardColumnCountMax;
+                count++
+              )
+                count,
+            ])
+              _ColumnOption(
+                selected: current == option,
+                label: option == 0 ? appLocalizations.auto : '$option',
+                onPressed: () => ref
+                    .read(appSettingProvider.notifier)
+                    .update(
+                      (state) => state.copyWith(dashboardColumns: option),
+                    ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ColumnOption extends StatelessWidget {
+  const _ColumnOption({
+    required this.selected,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final bool selected;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        onTap: onPressed,
+        child: Container(
+          width: 44,
+          height: 36,
+          decoration: ShapeDecoration(
+            color: selected
+                ? colorScheme.primary
+                : DashboardColors.of(context).card,
+            shape: AppShape.all(DashboardCorner.badge),
+          ),
+          child: Center(
+            child: Text(
+              label,
+              style: AppTextStyle.footnote
+                  .of(context, emphasized: true)
+                  .copyWith(
+                    color: selected
+                        ? colorScheme.onPrimary
+                        : colorScheme.onSurface,
+                  ),
+            ),
+          ),
+        ),
       ),
     );
   }

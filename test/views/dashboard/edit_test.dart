@@ -139,6 +139,31 @@ void main() {
     await teardown(tester);
   });
 
+  testWidgets('the editor carries the dashboard column aim', (tester) async {
+    await pumpEditor(tester);
+
+    final row = find
+        .ancestor(
+          of: find.text('Dashboard columns'),
+          matching: find.byType(Row),
+        )
+        .first;
+    expect(row, findsOneWidget);
+
+    // Tapping an aim saves it at once, the way every editor change does.
+    await tester.tap(find.descendant(of: row, matching: find.text('2')));
+    await settle(tester);
+    expect(container.read(appSettingProvider).dashboardColumns, 2);
+
+    // Auto goes back to letting the window decide.
+    await tester.tap(find.descendant(of: row, matching: find.text('Auto')));
+    await settle(tester);
+    expect(container.read(appSettingProvider).dashboardColumns, 0);
+    expect(tester.takeException(), isNull);
+
+    await teardown(tester);
+  });
+
   testWidgets('dashboard editor add buttons keep Stable 1.2.1 surfaces', (
     tester,
   ) async {

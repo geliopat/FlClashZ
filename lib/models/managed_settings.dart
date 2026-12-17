@@ -247,6 +247,7 @@ Set<String> managedViewKeysOf(ViewRequest? view) {
     if (view.sort != null) 'view.proxies.sort',
     if (view.cardColumns != null) 'view.proxies.card-columns',
     if (view.groupColumns != null) 'view.proxies.group-columns',
+    if (view.dashboardColumns != null) 'view.app.dashboard-columns',
     if (view.icon != null) 'view.proxies.icon',
     if (view.card != null) 'view.proxies.card',
     if (view.hideTimeout != null) 'view.proxies.hidetimeout',

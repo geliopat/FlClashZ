@@ -43,6 +43,11 @@ const proxiesGridSpacing = 12.0;
 const proxiesColumnCountMin = 1;
 const proxiesColumnCountMax = 6;
 
+/// The dashboard grid's own bounds: it never lays cards out in fewer than one
+/// or more than three columns, the ceiling the adaptive layout already caps at.
+const dashboardColumnCountMin = 1;
+const dashboardColumnCountMax = 3;
+
 /// The ceilings the auto choice keeps: what the standard layout capped the
 /// card and group grids at, so auto reproduces the look the app shipped with
 /// before the column settings existed.

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:fl_clash/common/common.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _minDesktopWidth = 640.0;
@@ -63,19 +64,27 @@ class DashboardDensityScope extends InheritedWidget {
 }
 
 
-/// Fill the available content width with up to three evenly sized columns.
+/// Fill the available content width with evenly sized columns.
 /// [preferred] is the minimum useful width for deciding when another column
-/// fits; it is not a maximum width for the cards.
+/// fits; it is not a maximum width for the cards. [aim] is the column count
+/// the user aimed for; null keeps the adaptive choice of up to three. The
+/// window caps either: a column that cannot hold [preferred] never appears,
+/// so a narrow window stays on one.
 ({double width, int columns}) adaptiveDashboardSize({
   required double available,
   required double preferred,
   required double gap,
+  int? aim,
 }) {
   final room = math.max(0.0, available);
-  final columns = math.min(
-    3,
-    math.max(1, ((room + gap) / (preferred + gap)).floor()),
+  final capacity = math.max(
+    1,
+    ((room + gap) / (preferred + gap)).floor(),
   );
+  final target = aim == null
+      ? dashboardColumnCountMax
+      : aim.clamp(dashboardColumnCountMin, dashboardColumnCountMax);
+  final columns = math.min(target, capacity);
   final width = math.max(0.0, (room - gap * (columns - 1)) / columns);
   return (width: width, columns: columns);
 }

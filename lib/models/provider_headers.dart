@@ -372,13 +372,15 @@ String _decodeAnnouncement(String raw) {
 /// true|false. `app.*` keys
 /// shape the app: `navbar` floating|docked, `tabs` slide|fade,
 /// `color` RRGGBB|AARRGGBB, `style`
-/// vivid|tinted|soft|monochrome, `black` true|false, `theme` auto|light|dark.
+/// vivid|tinted|soft|monochrome, `black` true|false, `theme` auto|light|dark,
+/// `dashboard-columns` auto|1-3.
 class ViewRequest {
   const ViewRequest({
     this.type,
     this.sort,
     this.cardColumns,
     this.groupColumns,
+    this.dashboardColumns,
     this.icon,
     this.card,
     this.hideTimeout,
@@ -398,6 +400,9 @@ class ViewRequest {
   /// The group masonry's columns, `0` meaning auto; null when the header is
   /// silent about it.
   final int? groupColumns;
+  /// The dashboard grid's columns, `0` meaning auto; null when the header is
+  /// silent about it.
+  final int? dashboardColumns;
   final ProxiesIconStyle? icon;
   final ProxyCardType? card;
   final bool? hideTimeout;
@@ -433,18 +438,18 @@ class ViewRequest {
     _ => null,
   };
 
-  /// A column count: `auto` or a number within the bounds both column
-  /// settings share; anything else is ignored like an unknown enum name.
-  static int? columnsOf(String value) {
+  /// A column count: `auto` or a number within the [min]–[max] bounds;
+  /// anything else is ignored like an unknown enum name.
+  static int? columnsOf(
+    String value, {
+    int min = proxiesColumnCountMin,
+    int max = proxiesColumnCountMax,
+  }) {
     if (value == 'auto') {
       return 0;
     }
     final count = int.tryParse(value);
-    return count != null &&
-            count >= proxiesColumnCountMin &&
-            count <= proxiesColumnCountMax
-    ? count
-    : null;
+    return count != null && count >= min && count <= max ? count : null;
   }
 
   static ViewRequest? parse(String? raw) {
@@ -455,6 +460,7 @@ class ViewRequest {
     ProxiesSortType? sort;
     int? cardColumns;
     int? groupColumns;
+    int? dashboardColumns;
     ProxiesIconStyle? icon;
     ProxyCardType? card;
     bool? hideTimeout;
@@ -487,6 +493,12 @@ class ViewRequest {
           cardColumns = columnsOf(value) ?? cardColumns;
         case (false, 'group-columns'):
           groupColumns = columnsOf(value) ?? groupColumns;
+        case (true, 'dashboard-columns'):
+          dashboardColumns = columnsOf(
+            value,
+            min: dashboardColumnCountMin,
+            max: dashboardColumnCountMax,
+          ) ?? dashboardColumns;
         case (false, 'icon'):
           icon = named(ProxiesIconStyle.values, value) ?? icon;
         case (false, 'card'):
@@ -516,6 +528,7 @@ class ViewRequest {
       sort: sort,
       cardColumns: cardColumns,
       groupColumns: groupColumns,
+      dashboardColumns: dashboardColumns,
       icon: icon,
       card: card,
       hideTimeout: hideTimeout,
@@ -534,6 +547,7 @@ class ViewRequest {
     sort,
     cardColumns,
     groupColumns,
+    dashboardColumns,
     icon,
     card,
     hideTimeout,

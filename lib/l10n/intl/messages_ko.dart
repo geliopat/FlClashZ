@@ -901,6 +901,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkDailyHistory": MessageLookupByLibrary.simpleMessage("일별 기록"),
     "forkDailyOff": MessageLookupByLibrary.simpleMessage("매일, 기본적으로 비활성화"),
+    "forkDashboardColumns": MessageLookupByLibrary.simpleMessage("대시보드 컬럼"),
     "forkDebug": MessageLookupByLibrary.simpleMessage("디버그"),
     "forkDegraded": MessageLookupByLibrary.simpleMessage("제한됨 / 높은 지연"),
     "forkDeleteCustomProfile": MessageLookupByLibrary.simpleMessage("프로필 삭제"),

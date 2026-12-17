@@ -380,6 +380,35 @@ void main() {
       });
     });
 
+    test('dashboard columns read auto or one to three and nothing else', () {
+      expect(ViewRequest.parse('app.dashboard-columns:2')?.dashboardColumns, 2);
+      expect(
+        ViewRequest.parse('app.dashboard-columns:AUTO')?.dashboardColumns,
+        0,
+      );
+      expect(
+        ViewRequest.parse('app.dashboard-columns:0')?.dashboardColumns,
+        isNull,
+      );
+      expect(
+        ViewRequest.parse('app.dashboard-columns:4')?.dashboardColumns,
+        isNull,
+      );
+      expect(
+        ViewRequest.parse('app.dashboard-columns:many')?.dashboardColumns,
+        isNull,
+      );
+      // The proxies prefix does not speak for the dashboard.
+      expect(
+        ViewRequest.parse('proxies.dashboard-columns:2')?.dashboardColumns,
+        isNull,
+      );
+      expect(
+        managedViewKeysOf(ViewRequest.parse('app.dashboard-columns:auto')),
+        {'view.app.dashboard-columns'},
+      );
+    });
+
     test('hidetimeout hides or shows the proxies that timed out', () {
       expect(
         ViewRequest.parse('proxies.hidetimeout:true')?.hideTimeout,

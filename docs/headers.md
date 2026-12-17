@@ -45,6 +45,7 @@
 | `app.color` | HEX `RRGGBB` или `AARRGGBB`, необязательный # |
 | `app.style` | `vivid`, `tinted`, `soft`, `monochrome` |
 | `app.black` | `true`, `false` |
+| `app.dashboard-columns` | `auto`, 1–3 |
 
 Для логических ключей также принимаются yes/no и 1/0. Неизвестные значения игнорируются. Неуказанные ключи не навязывают настройку.
 

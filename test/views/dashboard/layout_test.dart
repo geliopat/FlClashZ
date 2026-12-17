@@ -34,6 +34,20 @@ void main() {
       (width: 656.0, columns: 3));
   });
 
+  test('an aimed column count caps the choice while the window still caps it', () {
+    // A narrow window keeps a single column no matter the aim.
+    expect(adaptiveDashboardSize(available: 300, preferred: 400, gap: 16, aim: 3),
+      (width: 300.0, columns: 1));
+    // A wide window keeps the aim even though more columns would fit.
+    expect(adaptiveDashboardSize(available: 2000, preferred: 400, gap: 16, aim: 2),
+      (width: 992.0, columns: 2));
+    expect(adaptiveDashboardSize(available: 1232, preferred: 400, gap: 16, aim: 3),
+      (width: 400.0, columns: 3));
+    // A single aim is honored on any width that fits one column.
+    expect(adaptiveDashboardSize(available: 2000, preferred: 400, gap: 16, aim: 1),
+      (width: 2000.0, columns: 1));
+  });
+
   testWidgets('adaptive columns preserve saved order and independent natural heights at one to three columns', (tester) async {
     const heights = [180.0, 40.0, 60.0, 50.0, 70.0, 90.0];
     final keys = List.generate(heights.length, (_) => GlobalKey());

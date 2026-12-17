@@ -12075,6 +12075,16 @@ class AppLocalizations {
       args: [],
     );
   }
+  /// `Dashboard columns`
+  String get forkDashboardColumns {
+    return Intl.message(
+      'Dashboard columns',
+      name: 'forkDashboardColumns',
+      desc: '',
+      args: [],
+    );
+  }
+
 
 
 

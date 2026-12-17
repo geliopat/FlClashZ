@@ -1144,6 +1144,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkDailyOff": MessageLookupByLibrary.simpleMessage(
       "Раз в сутки, по умолчанию выключено",
     ),
+    "forkDashboardColumns": MessageLookupByLibrary.simpleMessage("Колонки дашборда"),
     "forkDebug": MessageLookupByLibrary.simpleMessage("Отладка"),
     "forkDegraded": MessageLookupByLibrary.simpleMessage(
       "С ограничениями / высокой задержкой",

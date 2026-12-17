@@ -829,6 +829,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkDailyHistory": MessageLookupByLibrary.simpleMessage("按日历史"),
     "forkDailyOff": MessageLookupByLibrary.simpleMessage("每日一次，默认关闭"),
+    "forkDashboardColumns": MessageLookupByLibrary.simpleMessage("仪表盘列"),
     "forkDebug": MessageLookupByLibrary.simpleMessage("调试"),
     "forkDegraded": MessageLookupByLibrary.simpleMessage("受限 / 高延迟"),
     "forkDeleteCustomProfile": MessageLookupByLibrary.simpleMessage("删除配置"),

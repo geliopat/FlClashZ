@@ -216,6 +216,37 @@ void main() {
     );
   });
 
+  test('the dashboard column pair aims the grid and locks the picker',
+      () async {
+    await select(_profile(1, view: 'app.dashboard-columns:3'));
+    expect(container.read(appSettingProvider).dashboardColumns, 3);
+    expect(
+      container.read(managedSettingsProvider),
+      contains('view.app.dashboard-columns'),
+    );
+    expect(
+      container.read(settingLockedProvider('view.app.dashboard-columns')),
+      isTrue,
+    );
+
+    // A user takeover keeps their own aim while the panel still speaks.
+    container
+        .read(appSettingProvider.notifier)
+        .update(
+          (state) => state.copyWith(
+            ownedSettings: {'view.app.dashboard-columns'},
+            dashboardColumns: 1,
+          ),
+        );
+    await select(_profile(2, view: 'app.dashboard-columns:3'));
+    expect(container.read(appSettingProvider).dashboardColumns, 1);
+
+    // The taken-over aim is the user's: the takeover drops the backup, so a
+    // profile without the pair leaves the user's own value alone.
+    await select(_profile(3));
+    expect(container.read(appSettingProvider).dashboardColumns, 1);
+  });
+
   test('a view key the user took over is left to the user', () async {
     container
         .read(appSettingProvider.notifier)

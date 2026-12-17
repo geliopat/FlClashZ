@@ -274,8 +274,12 @@ class _AdaptiveCards extends ConsumerWidget {
       painter.dispose();
     }
     return LayoutBuilder(builder: (context, constraints) {
+      final aimed = ref.watch(
+        appSettingProvider.select((state) => state.dashboardColumns),
+      );
       final size = adaptiveDashboardSize(available: constraints.maxWidth,
-        preferred: preferred, gap: gap);
+        preferred: preferred, gap: gap,
+        aim: aimed == 0 ? null : aimed);
       final total = size.width * size.columns + gap * (size.columns - 1);
       return Center(child: SizedBox(width: total, child: Column(
         mainAxisSize: MainAxisSize.min,

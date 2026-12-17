@@ -1181,6 +1181,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkDailyOff": MessageLookupByLibrary.simpleMessage(
       "Quotidien, désactivé par défaut",
     ),
+    "forkDashboardColumns": MessageLookupByLibrary.simpleMessage("Colonnes du tableau de bord"),
     "forkDebug": MessageLookupByLibrary.simpleMessage("Débogage"),
     "forkDegraded": MessageLookupByLibrary.simpleMessage(
       "Restreint / latence élevée",
