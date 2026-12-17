@@ -89,7 +89,7 @@ void main() {
           .read(appSettingProvider.notifier)
           .update((state) => state.copyWith(autoRun: true, openLogs: true));
 
-      await select(_profile(1, settings: 'minimize,autoupdate'));
+      await select(_profile(1, settings: 'minimize;autoupdate'));
 
       final setting = container.read(appSettingProvider);
       expect(setting.minimizeOnExit, isTrue);
@@ -107,7 +107,7 @@ void main() {
   );
 
   test('widget ownership is releasable unless editing is forbidden', () async {
-    await select(_profile(1, widgets: 'currentOutbound,profiles'));
+    await select(_profile(1, widgets: 'currentOutbound;profiles'));
     expect(container.read(settingLockedProvider(dashboardWidgetsSetting)), isTrue);
     container.read(managedSettingsActionProvider.notifier)
         .takeOver(dashboardWidgetsSetting);
@@ -217,7 +217,7 @@ void main() {
           (state) => state.copyWith(ownedSettings: {'app.minimizeOnExit'}),
         );
 
-    await select(_profile(1, settings: 'minimize,autoupdate'));
+    await select(_profile(1, settings: 'minimize;autoupdate'));
 
     final setting = container.read(appSettingProvider);
     expect(setting.minimizeOnExit, isFalse);
@@ -368,7 +368,7 @@ void main() {
   });
 
   test('a panel that drops hideip and novibrate puts both back', () async {
-    await select(_profile(1, special: 'hideip,novibrate'));
+    await select(_profile(1, special: 'hideip;novibrate'));
     expect(container.read(appSettingProvider).hideIp, isTrue);
     expect(container.read(appSettingProvider).vibration, isFalse);
 
@@ -432,7 +432,7 @@ void main() {
   );
 
   test('cards a panel picked before the flag count as picked', () async {
-    final profile = _profile(1, widgets: 'currentOutbound,profiles');
+    final profile = _profile(1, widgets: 'currentOutbound;profiles');
     container
         .read(appSettingProvider.notifier)
         .update(
@@ -499,7 +499,7 @@ void main() {
     final first = DateTime(2026, 10, 19, 10);
     final profile = _profile(
       1,
-      widgets: 'announcement,outboundMode',
+      widgets: 'announcement;outboundMode',
       updatedAt: first,
     );
     await select(profile);
@@ -542,7 +542,7 @@ void main() {
     test('survive the next update without denywidgets', () async {
       final profile = _profile(
         1,
-        widgets: 'announcement,outboundMode',
+        widgets: 'announcement;outboundMode',
         updatedAt: first,
       );
       await select(profile);
@@ -560,7 +560,7 @@ void main() {
     test('give way to the panel under denywidgets', () async {
       final profile = _profile(
         1,
-        widgets: 'announcement,outboundMode',
+        widgets: 'announcement;outboundMode',
         special: 'denywidgets',
         updatedAt: first,
       );
@@ -753,7 +753,7 @@ void main() {
 
   test('the widgets header lays out the standard dashboard', () async {
     final own = container.read(appSettingProvider).dashboardWidgets;
-    await select(_profile(1, widgets: 'memoryInfo,proxyGroups,networkSpeed'));
+    await select(_profile(1, widgets: 'memoryInfo;proxyGroups;networkSpeed'));
 
     expect(container.read(appSettingProvider).dashboardWidgets, [
       DashboardWidget.memoryInfo,
@@ -871,7 +871,7 @@ void main() {
           );
 
       await select(
-        _profile(1, settings: 'minimize', widgets: 'memoryInfo,networkSpeed'),
+        _profile(1, settings: 'minimize', widgets: 'memoryInfo;networkSpeed'),
       );
       var setting = container.read(appSettingProvider);
       expect(setting.openLogs, isFalse);
@@ -894,7 +894,7 @@ void main() {
           .read(appSettingProvider.notifier)
           .update((state) => state.copyWith(hideIp: true, vibration: false));
 
-      await select(_profile(1, special: 'hideip,novibrate'));
+      await select(_profile(1, special: 'hideip;novibrate'));
       expect(container.read(appSettingProvider).hideIp, isTrue);
 
       await select(_profile(2));

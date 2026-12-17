@@ -14,7 +14,7 @@ void main() {
       autoUpdateDuration: Duration.zero,
       label: 'Zapret',
       providerHeaders: {
-        'flclashz-zapret': 'autostart,autofallback,mode:strictsplit',
+        'flclashz-zapret': 'autostart;autofallback;mode:strictsplit',
       },
     );
     final container = ProviderContainer(
@@ -36,7 +36,7 @@ void main() {
     expect(container.read(settingLockedProvider(zapretFallbackSetting)), isTrue);
 
     container.read(profilesProvider.notifier).put(profile.copyWith(
-      providerHeaders: {'flclashz-zapret': 'autostart,tunemode:full'},
+      providerHeaders: {'flclashz-zapret': 'autostart;tunemode:full'},
     ));
     expect(container.read(settingLockedProvider(zapretStartSetting)), isFalse);
     expect(container.read(settingLockedProvider(zapretModeSetting)), isFalse);

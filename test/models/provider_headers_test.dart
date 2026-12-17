@@ -23,17 +23,17 @@ void main() {
     test('new names work for every inherited header', () {
       const headers = ProviderHeaders({
         'flclashz-view': 'app.theme:dark',
-        'flclashz-widgets': 'profiles,zapret',
-        'flclashz-background': 'https://example.com/bg.png,25',
+        'flclashz-widgets': 'profiles;zapret',
+        'flclashz-background': 'https://example.com/bg.png;25',
         'flclashz-settings': 'autostart',
-        'flclashz-special': 'denywidgets,hideip',
+        'flclashz-special': 'denywidgets;hideip',
         'flclashz-update': 'https://example.com/stable.json',
         'flclashz-update-pre': 'https://example.com/pre.json',
         'flclashz-servicename': 'My VPN',
         'flclashz-servicelogo': 'https://example.com/logo.svg',
         'flclashz-serverinfo': 'Auto',
-        'flclashz-buyplan': 'https://example.com/plan,3',
-        'flclashz-buytraffic': 'https://example.com/traffic,10',
+        'flclashz-buyplan': 'https://example.com/plan;3',
+        'flclashz-buytraffic': 'https://example.com/traffic;10',
         'flclashz-newdomain': 'backup.example.com',
       });
       expect(headers.view?.themeMode, ThemeMode.dark);
@@ -74,7 +74,7 @@ void main() {
   });
   group('flclashz-zapret', () {
     test('captures header case-insensitively and parses presence flags', () {
-      final headers = providerHeadersOf({'FlClashZ-Zapret': [' AUTOSTART, mode:StrictSplit, AutoFallback, autotune, tunemode:VeryFast, tuneonfail '], 'other': ['ignored']});
+      final headers = providerHeadersOf({'FlClashZ-Zapret': [' AUTOSTART; mode:StrictSplit; AutoFallback; autotune; tunemode:VeryFast; tuneonfail '], 'other': ['ignored']});
       expect(headers.keys, ['flclashz-zapret']);
       final policy = ProviderHeaders(headers).zapret!;
       expect(policy.autostart, isTrue);
@@ -88,34 +88,36 @@ void main() {
       expect(const ProviderHeaders({}).zapret, isNull);
       final empty = const ProviderHeaders({'flclashz-zapret': ''}).zapret!;
       expect((empty.autostart, empty.autofallback, empty.autotune, empty.tuneonfail), (false, false, false, false));
-      final partial = parseZapretHeader('autostart,mode:fullbypass,tunemode:full')!;
+      final partial = parseZapretHeader('autostart;mode:fullbypass;tunemode:full')!;
       expect(partial.autostart, isTrue);
       expect(partial.autofallback, isFalse);
       expect(partial.mode, 'fullbypass');
       expect(partial.tunemode, 'full');
     });
     test('ignores invalid values and unknown keys, last valid value wins', () {
-      final policy = parseZapretHeader('autostart:false,autotune:true,mode:strictsplit,mode:bad,mode:fullbypass,tunemode:fast,tunemode:bad,unknown')!;
+      final policy = parseZapretHeader('autostart:false;autotune:true;mode:strictsplit;mode:bad;mode:fullbypass;tunemode:fast;tunemode:bad;unknown')!;
       expect(policy.autostart, isFalse);
       expect(policy.autotune, isFalse);
       expect(policy.mode, 'fullbypass');
       expect(policy.tunemode, 'fast');
-      expect(parseZapretHeader('mode:bad,tunemode:bad')!.mode, isNull);
-      expect(parseZapretHeader('mode:bad,tunemode:bad')!.tunemode, isNull);
+      expect(parseZapretHeader('mode:bad;tunemode:bad')!.mode, isNull);
+      expect(parseZapretHeader('mode:bad;tunemode:bad')!.tunemode, isNull);
     });
   });
   group('LinkOffer.parse', () {
-    test('reads the link alone, or with its threshold after a comma', () {
+    test('reads the link alone, or with its threshold after a semicolon', () {
       expect(
         LinkOffer.parse('https://pay.example.com/plan'),
         const LinkOffer(url: 'https://pay.example.com/plan'),
       );
       expect(
-        LinkOffer.parse(' https://pay.example.com/plan , 3 '),
+        LinkOffer.parse(' https://pay.example.com/plan ; 3 '),
         const LinkOffer(url: 'https://pay.example.com/plan', threshold: 3),
       );
+      // A comma inside the link stays part of it: the semicolon is the one
+      // separator, so a query may carry commas without ending the url.
       expect(
-        LinkOffer.parse('https://pay.example.com/q?a=1,b,10'),
+        LinkOffer.parse('https://pay.example.com/q?a=1,b;10'),
         const LinkOffer(url: 'https://pay.example.com/q?a=1,b', threshold: 10),
       );
     });
@@ -125,7 +127,7 @@ void main() {
       expect(LinkOffer.parse('pay now'), isNull);
       for (final threshold in ['soon', 'NaN', 'Infinity', '-Infinity']) {
         expect(
-          LinkOffer.parse('https://pay.example.com,$threshold'),
+          LinkOffer.parse('https://pay.example.com;$threshold'),
           const LinkOffer(url: 'https://pay.example.com'),
           reason: threshold,
         );
@@ -449,7 +451,7 @@ void main() {
       expect(
         const ProviderHeaders({
           'flclashx-widgets':
-              ' networkSpeed, Announcement ,metainfo,outboundModeV2,profiles',
+              ' networkSpeed; Announcement ;metainfo;outboundModeV2;profiles',
         }).dashboardWidgets,
         [
           DashboardWidget.networkSpeed,
@@ -466,7 +468,7 @@ void main() {
       );
       expect(
         const ProviderHeaders({
-          'flclashx-widgets': 'networkSpeed,zapret,profiles',
+          'flclashx-widgets': 'networkSpeed;zapret;profiles',
         }).dashboardWidgets,
         [
           DashboardWidget.networkSpeed,
@@ -479,7 +481,7 @@ void main() {
     test('drops names nothing answers to and repeats', () {
       expect(
         const ProviderHeaders({
-          'flclashx-widgets': 'zashboardButton,memoryInfo,memoryinfo,future',
+          'flclashx-widgets': 'zashboardButton;memoryInfo;memoryinfo;future',
         }).dashboardWidgets,
         [DashboardWidget.memoryInfo],
       );
@@ -502,7 +504,7 @@ void main() {
       );
       expect(
         const ProviderHeaders({
-          'flclashx-special': 'noglobal, DenyWidgets',
+          'flclashx-special': 'noglobal; DenyWidgets',
         }).widgetEditingDenied,
         isTrue,
       );
@@ -516,29 +518,29 @@ void main() {
         const PanelBackground(url: 'https://cdn.example.com/bg.jpg'),
       );
       expect(
-        PanelBackground.parse(' https://cdn.example.com/bg.jpg , 35 '),
+        PanelBackground.parse(' https://cdn.example.com/bg.jpg ; 35 '),
         const PanelBackground(
           url: 'https://cdn.example.com/bg.jpg',
           visibility: 35,
         ),
       );
       expect(
-        PanelBackground.parse('https://cdn.example.com/bg.jpg,250')?.visibility,
+        PanelBackground.parse('https://cdn.example.com/bg.jpg;250')?.visibility,
         100,
       );
       expect(
-        PanelBackground.parse('https://cdn.example.com/bg.jpg,0')?.visibility,
+        PanelBackground.parse('https://cdn.example.com/bg.jpg;0')?.visibility,
         1,
       );
     });
 
     test('is nothing without a url', () {
-      expect(PanelBackground.parse('wallpaper,40'), isNull);
+      expect(PanelBackground.parse('wallpaper;40'), isNull);
       expect(PanelBackground.parse(''), isNull);
       expect(PanelBackground.parse(null), isNull);
       expect(
         PanelBackground.parse(
-          'https://cdn.example.com/bg.jpg,soon',
+          'https://cdn.example.com/bg.jpg;soon',
         )?.visibility,
         isNull,
       );
@@ -556,7 +558,7 @@ void main() {
       );
       expect(
         const ProviderHeaders({
-          'flclashx-special': 'novibrate, NoGlobal',
+          'flclashx-special': 'novibrate; NoGlobal',
         }).globalModeAllowed,
         isFalse,
       );
@@ -571,7 +573,7 @@ void main() {
         isFalse,
       );
       expect(
-        const ProviderHeaders({'flclashx-special': 'noglobal, HideIP'}).hideIp,
+        const ProviderHeaders({'flclashx-special': 'noglobal; HideIP'}).hideIp,
         isTrue,
       );
     });
@@ -586,7 +588,7 @@ void main() {
       );
       expect(
         const ProviderHeaders({
-          'flclashx-special': 'hideip, NoVibrate',
+          'flclashx-special': 'hideip; NoVibrate',
         }).noVibration,
         isTrue,
       );
@@ -600,7 +602,7 @@ void main() {
     }).fallbackUrlsOf(url).map((u) => u.toString()).toList();
 
     test('moves the link onto each host, keeping path, query and login', () {
-      expect(moved('new.example.com, backup.example.net:8443'), [
+      expect(moved('new.example.com; backup.example.net:8443'), [
         'https://u:p@new.example.com/sub/abc?x=1',
         'https://u:p@backup.example.net:8443/sub/abc?x=1',
       ]);
@@ -619,10 +621,10 @@ void main() {
     });
 
     test('leaves out the current host, repeats and what is not a host', () {
-      expect(moved('old.example.com, new.example.com, new.example.com'), [
+      expect(moved('old.example.com; new.example.com; new.example.com'), [
         'https://u:p@new.example.com/sub/abc?x=1',
       ]);
-      expect(moved('not a host, new.example.com/path, ?q, a.example.com'), [
+      expect(moved('not a host; new.example.com/path; ?q; a.example.com'), [
         'https://u:p@a.example.com/sub/abc?x=1',
       ]);
       expect(moved(''), isEmpty);
@@ -630,7 +632,7 @@ void main() {
     });
 
     test('stops at five hosts and yields nothing for a link without one', () {
-      final hosts = List.generate(7, (i) => 'h$i.example.com').join(',');
+      final hosts = List.generate(7, (i) => 'h$i.example.com').join(';');
       expect(moved(hosts), hasLength(5));
       expect(
         ProviderHeaders({'flclashx-newdomain': hosts}).fallbackUrlsOf(Uri()),
@@ -670,7 +672,7 @@ void main() {
 
     test('the renewal waits for the days left to reach its threshold', () {
       Profile ending(int days) => _profile(
-        headers: const {'flclashx-buyplan': 'https://pay.example.com/plan,3'},
+        headers: const {'flclashx-buyplan': 'https://pay.example.com/plan;3'},
         info: SubscriptionInfo(expire: expireIn(days)),
       );
       expect(visibleOffersOf(ending(10), now: now), isEmpty);
@@ -678,7 +680,7 @@ void main() {
       expect(visibleOffersOf(ending(-2), now: now), hasLength(1));
       expect(
         visibleOffersOf(
-          _profile(headers: const {'flclashx-buyplan': 'https://p.example,3'}),
+          _profile(headers: const {'flclashx-buyplan': 'https://p.example;3'}),
           now: now,
         ),
         isEmpty,
@@ -687,7 +689,7 @@ void main() {
 
     test('the renewal names the moment its threshold is crossed', () {
       Profile ending(int days) => _profile(
-        headers: const {'flclashx-buyplan': 'https://pay.example.com/plan,3'},
+        headers: const {'flclashx-buyplan': 'https://pay.example.com/plan;3'},
         info: SubscriptionInfo(expire: expireIn(days)),
       );
       final at = nextOfferChange(ending(10), now)!;
@@ -699,14 +701,14 @@ void main() {
       );
       expect(nextOfferChange(ending(3), now), isNull);
       final farThreshold = _profile(
-        headers: const {'flclashx-buyplan': 'https://p.example,101000000'},
+        headers: const {'flclashx-buyplan': 'https://p.example;101000000'},
         info: SubscriptionInfo(expire: expireIn(10)),
       );
       expect(nextOfferChange(farThreshold, now), isNull);
       expect(visibleOffersOf(farThreshold, now: now), hasLength(1));
       for (final threshold in ['-101000000', '-1e300', '1e300']) {
         final extreme = _profile(
-          headers: {'flclashx-buyplan': 'https://p.example,$threshold'},
+          headers: {'flclashx-buyplan': 'https://p.example;$threshold'},
           info: SubscriptionInfo(expire: expireIn(10)),
         );
         expect(nextOfferChange(extreme, now), isNull);
@@ -724,7 +726,7 @@ void main() {
     test('the top-up waits for the traffic left to reach its percent', () {
       Profile used(int gib) => _profile(
         headers: const {
-          'flclashx-buytraffic': 'https://pay.example.com/traffic,10',
+          'flclashx-buytraffic': 'https://pay.example.com/traffic;10',
         },
         info: SubscriptionInfo(download: gib * _gib, total: 100 * _gib),
       );
@@ -734,7 +736,7 @@ void main() {
       expect(
         visibleOffersOf(
           _profile(
-            headers: const {'flclashx-buytraffic': 'https://p.example,10'},
+            headers: const {'flclashx-buytraffic': 'https://p.example;10'},
           ),
           now: now,
         ),
@@ -747,7 +749,7 @@ void main() {
     test('names the switches the panel turns on, lower case and trimmed', () {
       expect(
         const ProviderHeaders({
-          'flclashx-settings': ' Minimize, autostart ,,OPENLOGS',
+          'flclashx-settings': ' Minimize; autostart ;;OPENLOGS',
         }).appSwitches,
         {'minimize', 'autostart', 'openlogs'},
       );
@@ -764,12 +766,46 @@ void main() {
 
   group('specials', () {
     test('special flags are lowercased and kept as a set', () {
-      const headers = ProviderHeaders({'flclashx-special': 'HideIP, x'});
+      const headers = ProviderHeaders({'flclashx-special': 'HideIP; x'});
       expect(headers.specials, {'hideip', 'x'});
     });
 
     test('without the header nothing special is asked', () {
       expect(const ProviderHeaders({}).specials, isNull);
+    });
+  });
+
+  group('the semicolon is the only separator', () {
+    test('headerItems keeps commas inside items', () {
+      expect(headerItems('a,b;c'), ['a,b', 'c']);
+      expect(headerItems(''), isEmpty);
+      expect(headerItems(';; '), isEmpty);
+    });
+
+    test('a comma-joined value is one item, never several', () {
+      expect(
+        const ProviderHeaders({'flclashx-widgets': 'profiles,zapret'})
+            .dashboardWidgets,
+        isNull,
+      );
+      expect(
+        const ProviderHeaders({'flclashx-settings': 'minimize,autostart'})
+            .appSwitches,
+        {'minimize,autostart'},
+      );
+      expect(
+        const ProviderHeaders({'flclashx-special': 'hideip,x'}).hideIp,
+        isFalse,
+      );
+      expect(parseZapretHeader('autostart,autotune')!.autostart, isFalse);
+      expect(
+        PanelBackground.parse('https://cdn.example.com/bg.jpg,25')?.visibility,
+        isNull,
+      );
+      expect(
+        LinkOffer.parse('https://pay.example.com/plan,3')?.threshold,
+        isNull,
+      );
     });
   });
 

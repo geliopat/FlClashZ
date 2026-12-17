@@ -40,7 +40,7 @@ void main() {
   test('Zapret ownership is independent for each header field', () {
     const personal = (autostart: false, autofallback: false, autotune: false,
       tuneonfail: true, mode: 'fullbypass', tunemode: 'veryfast');
-    final header = parseZapretHeader('autostart,autofallback,autotune,mode:strictsplit,tunemode:full')!;
+    final header = parseZapretHeader('autostart;autofallback;autotune;mode:strictsplit;tunemode:full')!;
     expect(managedZapretKeysOf(header), zapretPageKeys);
     expect(effectiveZapretSettings(header, personal, {}), header);
     expect(effectiveZapretSettings(header, personal, zapretPageKeys), personal);
@@ -50,7 +50,7 @@ void main() {
     expect(mixed.tunemode, 'veryfast');
     expect(mixed.mode, 'strictsplit');
     expect(effectiveZapretSettings(null, personal, {}), personal);
-    final updated = parseZapretHeader('autofallback,mode:fullbypass,tunemode:fast')!;
+    final updated = parseZapretHeader('autofallback;mode:fullbypass;tunemode:fast')!;
     final owned = {zapretStartSetting, zapretTuneModeSetting};
     expect(effectiveZapretSettings(updated, personal, owned).tunemode, 'veryfast');
     expect(effectiveZapretSettings(updated, personal, {}).tunemode, 'fast');

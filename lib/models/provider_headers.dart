@@ -12,6 +12,15 @@ import 'profile.dart';
 
 const maxAnnouncementLength = 200;
 
+/// The one separator every list-shaped header value uses: a semicolon.
+/// Splits into trimmed, non-empty items; a comma is just another character
+/// of an item, never a separator, so one syntax rules all headers.
+List<String> headerItems(String raw) => raw
+    .split(';')
+    .map((item) => item.trim())
+    .where((item) => item.isNotEmpty)
+    .toList();
+
 /// A panel's subscription headers, off [Profile.providerHeaders]; a new
 /// header is a getter here and nothing else.
 class ProviderHeaders {
@@ -57,13 +66,14 @@ class ProviderHeaders {
 
   ViewRequest? get view => ViewRequest.parse(text('flclashz-view'));
 
-  /// The standard dashboard's cards, comma-separated; null when none exists.
+  /// The standard dashboard's cards, semicolon-separated; null when none
+  /// exists.
   List<DashboardWidget>? get dashboardWidgets {
     final raw = text('flclashz-widgets');
     if (raw == null) {
       return null;
     }
-    final widgets = dashboardWidgetsNamed(raw.split(','));
+    final widgets = dashboardWidgetsNamed(headerItems(raw));
     return widgets.isEmpty ? null : widgets;
   }
 
@@ -77,8 +87,7 @@ class ProviderHeaders {
       return null;
     }
     return {
-      for (final item in raw.split(','))
-        if (item.trim().isNotEmpty) item.trim().toLowerCase(),
+      for (final item in headerItems(raw)) item.toLowerCase(),
     };
   }
 
@@ -94,8 +103,7 @@ class ProviderHeaders {
       return null;
     }
     return {
-      for (final item in raw.split(','))
-        if (item.trim().isNotEmpty) item.trim().toLowerCase(),
+      for (final item in headerItems(raw)) item.toLowerCase(),
     };
   }
 
@@ -199,11 +207,8 @@ class ProviderHeaders {
   LinkOffer? get buyTraffic => LinkOffer.parse(text('flclashz-buytraffic'));
 
   /// The panel's other hosts in the order to try them, each a host,
-  /// `host:port` or a full origin.
-  List<String> get fallbackHosts => (text('flclashz-newdomain') ?? '')
-      .split(',')
-      .map((host) => host.trim())
-      .where((host) => host.isNotEmpty)
+  /// `host:port` or a full origin, semicolon-separated.
+  List<String> get fallbackHosts => headerItems(text('flclashz-newdomain') ?? '')
       .take(maxFallbackHosts)
       .toList();
 
@@ -241,8 +246,8 @@ ZapretHeaderSettings? parseZapretHeader(String? raw) {
   final flags = <String>{};
   String? mode;
   String? tunemode;
-  for (final part in raw.split(',')) {
-    final value = part.trim().toLowerCase();
+  for (final part in headerItems(raw)) {
+    final value = part.toLowerCase();
     final colon = value.indexOf(':');
     if (colon < 0) {
       flags.add(value);
@@ -527,7 +532,7 @@ class ViewRequest {
   int get hashCode => Object.hashAll(_fields);
 }
 
-/// `<url>[,<visibility 1-100>]`: a picture behind every page and how much
+/// `<url>[;<visibility 1-100>]`: a picture behind every page and how much
 /// of it to let through.
 class PanelBackground {
   const PanelBackground({required this.url, this.visibility});
@@ -539,11 +544,11 @@ class PanelBackground {
     if (raw == null) {
       return null;
     }
-    final comma = raw.lastIndexOf(',');
-    final url = (comma == -1 ? raw : raw.substring(0, comma)).trim();
-    final visibility = comma == -1
+    final split = raw.lastIndexOf(';');
+    final url = (split == -1 ? raw : raw.substring(0, split)).trim();
+    final visibility = split == -1
         ? null
-        : int.tryParse(raw.substring(comma + 1).trim());
+        : int.tryParse(raw.substring(split + 1).trim());
     if (!url.isUrl) {
       return null;
     }
@@ -560,7 +565,7 @@ class PanelBackground {
   int get hashCode => Object.hash(url, visibility);
 }
 
-/// A link with the number after the comma that says when to show it.
+/// A link with the number after the semicolon that says when to show it.
 class LinkOffer {
   const LinkOffer({required this.url, this.threshold});
 
@@ -571,14 +576,14 @@ class LinkOffer {
     if (raw == null) {
       return null;
     }
-    final comma = raw.lastIndexOf(',');
-    final url = (comma == -1 ? raw : raw.substring(0, comma)).trim();
+    final split = raw.lastIndexOf(';');
+    final url = (split == -1 ? raw : raw.substring(0, split)).trim();
     if (!url.isUrl) {
       return null;
     }
-    final threshold = comma == -1
+    final threshold = split == -1
         ? null
-        : double.tryParse(raw.substring(comma + 1).trim());
+        : double.tryParse(raw.substring(split + 1).trim());
     // NaN and Infinity parse too, and no day count can be compared with them.
     return LinkOffer(
       url: url,

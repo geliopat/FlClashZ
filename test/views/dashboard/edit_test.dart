@@ -116,7 +116,7 @@ void main() {
       autoUpdateDuration: Duration.zero,
       providerHeaders: {
         'flclashx-special': 'denywidgets',
-        'flclashx-widgets': 'memoryInfo,proxyGroups',
+        'flclashx-widgets': 'memoryInfo;proxyGroups',
       },
     );
     container.listen(profileHeadersActionProvider, (_, _) {});
@@ -527,7 +527,7 @@ void main() {
       id: 1,
       autoUpdateDuration: Duration.zero,
       providerHeaders: {
-        'flclashx-widgets': 'proxyGroups,memoryInfo',
+        'flclashx-widgets': 'proxyGroups;memoryInfo',
         'flclashx-special': 'denywidgets',
       },
     );

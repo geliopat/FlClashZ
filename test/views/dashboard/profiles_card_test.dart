@@ -323,7 +323,7 @@ void main() {
       _profile(1).copyWith(
         providerHeaders: const {
           'flclashx-buyplan': 'https://pay.example.com/plan',
-          'flclashx-buytraffic': 'https://pay.example.com/traffic,10',
+          'flclashx-buytraffic': 'https://pay.example.com/traffic;10',
         },
       ),
     ]);

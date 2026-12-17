@@ -5,10 +5,10 @@
 ## Синтаксис
 
 ```http
-flclashz-zapret: autostart,mode:fullbypass,autofallback,autotune,tunemode:fast,tuneonfail
+flclashz-zapret: autostart;mode:fullbypass;autofallback;autotune;tunemode:fast;tuneonfail
 ```
 
-Значения разделяются запятыми. Регистр и пробелы вокруг элементов не важны.
+Значения разделяются точками с запятой — единый разделитель всех заголовков; запятая разделителем не является. Регистр и пробелы вокруг элементов не важны.
 Четыре флага передаются без значения: наличие включает функцию, отсутствие выключает.
 Для двух параметров используется двоеточие. Неизвестные элементы и некорректные значения режимов игнорируются; при повторении режима применяется последнее корректное значение.
 
@@ -32,13 +32,13 @@ flclashz-zapret: autostart,mode:fullbypass,autofallback,autotune,tunemode:fast,t
 Только совместный запуск и FULL BYPASS:
 
 ```http
-flclashz-zapret: autostart,mode:fullbypass
+flclashz-zapret: autostart;mode:fullbypass
 ```
 
 Автоподбор и восстановление:
 
 ```http
-flclashz-zapret: autostart,mode:strictsplit,autofallback,autotune,tunemode:veryfast,tuneonfail
+flclashz-zapret: autostart;mode:strictsplit;autofallback;autotune;tunemode:veryfast;tuneonfail
 ```
 
 Все четыре флага выключены, режим остаётся личным:

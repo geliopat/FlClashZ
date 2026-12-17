@@ -6,25 +6,27 @@
 
 Основной префикс — `flclashz-`. Все 13 унаследованных заголовков принимаются также с `flclashx-`. При наличии обоих имён новый имеет приоритет целиком, включая пустое или ошибочное значение; списки не объединяются. Старые сохранённые профили читаются без миграции. `flclashz-zapret` не имеет старого аналога. Стандартные заголовки, YAML-ключи и протоколы ссылок этим изменением не переименовываются.
 
+Единый разделитель списков и пар «значение;дополнение» во всех заголовках — точка с запятой `;`. Запятая разделителем не является: она остаётся частью значения (например, внутри URL) и никогда не разрывает список. Панелям, раньше отправлявшим списки через запятую, нужно перевести их на `;`.
+
 ## Все заголовки приложения
 
 | Заголовок | Формат |
 |---|---|
 | `flclashz-view` | `ключ:значение;ключ:значение`, см. ниже |
-| `flclashz-widgets` | Имена карточек через запятую в нужном порядке |
-| `flclashz-background` | URL изображения, опционально `,видимость` (1–100) |
-| `flclashz-settings` | Флаги переключателей через запятую |
-| `flclashz-special` | Особые флаги через запятую |
+| `flclashz-widgets` | Имена карточек через точку с запятой в нужном порядке |
+| `flclashz-background` | URL изображения, опционально `;видимость` (1–100) |
+| `flclashz-settings` | Флаги переключателей через точку с запятой |
+| `flclashz-special` | Особые флаги через точку с запятой |
 | `flclashz-update` | HTTPS URL манифеста стабильного обновления приложения |
 | `flclashz-update-pre` | HTTPS URL манифеста предварительного обновления |
 | `flclashz-update-core` | HTTPS URL подписанного манифеста независимого ядра Windows |
 | `flclashz-servicename` | Название сервиса, текст или Base64 |
 | `flclashz-servicelogo` | URL логотипа, текст или Base64 |
 | `flclashz-serverinfo` | Имя серверной группы, текст или Base64 |
-| `flclashz-buyplan` | URL продления, необязательно `,число дней` |
-| `flclashz-buytraffic` | URL покупки трафика, необязательно `,процент остатка` |
-| `flclashz-newdomain` | До 5 резервных хостов через запятую; хост, хост:порт или origin |
-| `flclashz-zapret` | Четыре флага и два параметра через запятую (Windows) |
+| `flclashz-buyplan` | URL продления, необязательно `;число дней` |
+| `flclashz-buytraffic` | URL покупки трафика, необязательно `;процент остатка` |
+| `flclashz-newdomain` | До 5 резервных хостов через точку с запятой; хост, хост:порт или origin |
+| `flclashz-zapret` | Четыре флага и два параметра через точку с запятой (Windows) |
 
 ## flclashz-view
 
@@ -71,7 +73,7 @@ flclashz-view: proxies.type:tab;proxies.sort:delay;proxies.card-columns:2;app.th
 | zapret | Zapret (Windows) |
 
 ```http
-flclashz-widgets: profiles,networkSpeed,networkTakeover,zapret
+flclashz-widgets: profiles;networkSpeed;networkTakeover;zapret
 ```
 
 Флаг `denywidgets` в special закрепляет набор карточек, когда он задан.
@@ -91,7 +93,7 @@ flclashz-widgets: profiles,networkSpeed,networkTakeover,zapret
 | closeconnections | Закрывать соединения при смене прокси |
 
 ```http
-flclashz-settings: minimize,autorun,autostart,autoupdate
+flclashz-settings: minimize;autorun;autostart;autoupdate
 ```
 
 ## flclashz-special
@@ -109,7 +111,7 @@ flclashz-settings: minimize,autorun,autostart,autoupdate
 | noservice | Скрыть строку сервиса в режиме провайдера |
 
 ```http
-flclashz-special: denywidgets,noglobal
+flclashz-special: denywidgets;noglobal
 ```
 
 ## flclashz-clientmode
@@ -128,7 +130,7 @@ flclashz-clientmode: full
 ## flclashz-zapret (Windows)
 
 ```http
-flclashz-zapret: autostart,mode:fullbypass,autofallback,autotune,tunemode:fast,tuneonfail
+flclashz-zapret: autostart;mode:fullbypass;autofallback;autotune;tunemode:fast;tuneonfail
 ```
 
 | Ключ | Значения / действие |
@@ -145,13 +147,13 @@ flclashz-zapret: autostart,mode:fullbypass,autofallback,autotune,tunemode:fast,t
 ## Остальные заголовки: примеры
 
 ```http
-flclashz-background: https://example.com/bg.png,35
+flclashz-background: https://example.com/bg.png;35
 flclashz-servicename: My VPN
 flclashz-servicelogo: https://example.com/logo.svg
 flclashz-serverinfo: Auto
-flclashz-buyplan: https://example.com/renew,3
-flclashz-buytraffic: https://example.com/traffic,10
-flclashz-newdomain: backup.example.com,https://backup2.example.com:8443
+flclashz-buyplan: https://example.com/renew;3
+flclashz-buytraffic: https://example.com/traffic;10
+flclashz-newdomain: backup.example.com;https://backup2.example.com:8443
 flclashz-update: https://example.com/stable.json
 flclashz-update-pre: https://example.com/pre.json
 flclashz-update-core: https://example.com/core-manifest.json
@@ -187,8 +189,8 @@ flclashz-update-core: https://example.com/core-manifest.json
 profile-title: My VPN
 profile-update-interval: 12
 flclashz-view: app.theme:dark
-flclashz-widgets: profiles,networkSpeed,networkTakeover,zapret
-flclashz-settings: minimize,autorun,autostart
+flclashz-widgets: profiles;networkSpeed;networkTakeover;zapret
+flclashz-settings: minimize;autorun;autostart
 flclashz-clientmode: full
-flclashz-zapret: autostart,mode:fullbypass,autofallback,autotune,tunemode:fast,tuneonfail
+flclashz-zapret: autostart;mode:fullbypass;autofallback;autotune;tunemode:fast;tuneonfail
 ```

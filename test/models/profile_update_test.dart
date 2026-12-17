@@ -144,7 +144,7 @@ void main() {
       });
 
       final updated = await profile(
-        hosts: 'dead.example.com, new.example.com',
+        hosts: 'dead.example.com; new.example.com',
       ).update(validate: valid, fetch: fetch.call);
 
       expect(updated.url, _moved);
