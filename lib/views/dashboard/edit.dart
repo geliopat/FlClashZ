@@ -442,7 +442,11 @@ class _EditableCard extends StatelessWidget {
     final content = Stack(
       fit: StackFit.passthrough,
       children: [
-        ReorderableDelayedDragStartListener(index: index, child: card),
+        // Desktop reorders on press-and-move right away: hold the left mouse
+        // button on a card and drag, and it rides with the cursor. The
+        // delayed start would make the same gesture wait for a hold the way
+        // a touch swipe needs before the list may scroll instead.
+        ReorderableDragStartListener(index: index, child: card),
         if (onRemove != null)
           PositionedDirectional(
             top: 0,

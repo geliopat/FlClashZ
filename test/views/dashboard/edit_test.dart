@@ -322,8 +322,10 @@ void main() {
     final rise =
         top(tester, card) - top(tester, find.byType(NetworkSpeedCard)) - 10;
 
+    // The desktop listener starts the drag on press-and-move right away,
+    // so the gesture moves as soon as the first frame lands.
     final gesture = await tester.startGesture(tester.getCenter(card));
-    await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+    await tester.pump();
     for (var step = 0; step < 4; step++) {
       await gesture.moveBy(Offset(0, -rise / 4));
       await tester.pump(const Duration(milliseconds: 100));
