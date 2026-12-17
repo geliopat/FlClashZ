@@ -83,12 +83,17 @@ class ManagedSetting extends ConsumerWidget {
     final caption = isYaml && showsLock ? yamlSettingDescription(
       settingKey, russian: Localizations.localeOf(context).languageCode == 'ru',
     ) : null;
+    // The open lock is an honest claim only while the subscription still
+    // speaks for the key; an owned key it dropped wears the hand-back menu
+    // without a lock.
+    final providerReleasable = ref.watch(settingReleasableProvider(settingKey));
     return ManagedSettingRegion(
       caption: caption,
       locked: ref.watch(settingLockedProvider(settingKey)),
-      releasable: ref.watch(settingReleasableProvider(settingKey)) ||
+      releasable: providerReleasable ||
           (isClashOwnershipKey(settingKey) && ref.watch(appSettingProvider.select(
             (state) => state.ownedSettings.contains(settingKey)))),
+      showsOpenLock: providerReleasable,
       dimsWhenLocked: dimsWhenLocked,
       showsLock: showsLock,
       onTakeOver: () => _takeOver(ref),
@@ -111,6 +116,7 @@ class ManagedSettingRegion extends StatelessWidget {
     required this.child,
     this.dimsWhenLocked = true,
     this.showsLock = true,
+    this.showsOpenLock = true,
     this.caption,
     this.releaseLabel,
     this.releaseGlyph,
@@ -125,18 +131,26 @@ class ManagedSettingRegion extends StatelessWidget {
   final String? caption;
   final bool locked;
   final bool releasable;
+
+  /// The open half of the lock pair: a subscription-derived row wears it once
+  /// the user's value overrides the subscription's. A row the subscription
+  /// never named clears it, so only provider settings ever show one.
+  final bool showsOpenLock;
   final VoidCallback onTakeOver;
   final VoidCallback onRelease;
   final Widget child;
   final bool dimsWhenLocked;
   final bool showsLock;
 
-  // Only a provider-managed row wears a lock. A row the user took over stays
-  // plain — handing it back lives in the row's context menu, not in a badge
-  // the owner did not ask for.
+  // A subscription-derived row wears its lock in both states: closed while
+  // the subscription speaks for it, open once the user's value overrides it.
+  // The accent title color backs both states; a row the subscription never
+  // named wears no badge at all, however it is styled.
   Widget _withLock(BuildContext context, {required bool locked}) => showsLock
       ? TitleBadge(
-          badge: locked ? const SettingLock(locked: true) : null,
+          badge: locked
+              ? const SettingLock(locked: true)
+              : (showsOpenLock ? const SettingLock(locked: false) : null),
           caption: caption,
           titleColor: locked ? null : context.colorScheme.primary,
           child: child,

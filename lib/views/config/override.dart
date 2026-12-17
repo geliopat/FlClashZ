@@ -802,52 +802,58 @@ class OverrideEntry<K extends OverrideKey, M> extends ConsumerWidget {
     void release() => target.update(ref, (state) => spec.withoutKeys(state, {overrideKey}));
     if (inherited && !owned) {
       // Inherited rows are never written into the stored override set by
-      // rendering. Taking ownership seeds the existing typed editor.
-      return TitleBadge(
-        badge: const SettingLock(locked: true),
-        child: ListItem(
+      // rendering. Taking ownership seeds the existing typed editor. The row
+      // stays dimmed behind the closed lock until the takeover is agreed,
+      // like every other provider-managed row in the program.
+      Future<void> takeOver() async {
+        final openedProfile = ref.read(currentProfileIdProvider);
+        final agreed = await dialogs.showMessage(
+          title: context.appLocalizations.managedByProvider,
+          message: TextSpan(text: context.appLocalizations.managedByProviderTip),
+          confirmText: context.appLocalizations.takeOver,
+        );
+        if (agreed != true || !context.mounted ||
+            openedProfile != ref.read(currentProfileIdProvider) ||
+            spec.sourcePending(ref, watch: false)) {
+          return;
+        }
+        final latest = spec.source(ref, watch: false);
+        if (!latest.containsKey(overrideKey.path)) return;
+        try {
+          final model = spec.inheritedModel(overrideKey,
+              protectedHijack ? defaultDnsHijack : latest[overrideKey.path]);
+          target.update(ref, (state) => state.keys.contains(overrideKey) ? state : (
+            model: field.reset(state.model, model),
+            keys: {...state.keys, overrideKey},
+          ));
+        } catch (_) {
+          await dialogs.showMessage(message: TextSpan(text: ru
+              ? 'Значение не поддерживается этим редактором. Исходный YAML сохранён.'
+              : 'This value is not supported by the editor. The source YAML is unchanged.'));
+        }
+      }
+      return ManagedSettingRegion(
+        locked: true,
+        releasable: false,
+        onTakeOver: takeOver,
+        onRelease: () {},
         // A boolean read-out is a switch and takes the control padding,
         // so it stays on the same line as the other switches on the page.
-        padding: effective is bool
-            ? listControlRowPadding
-            : const EdgeInsets.symmetric(horizontal: 16),
-        title: Text(label),
-        subtitle: Text(inheritedText, maxLines: 3, overflow: TextOverflow.ellipsis),
-        trailing: SettingValue(value: effective, label: valueText),
-        onTap: () async {
-          final openedProfile = ref.read(currentProfileIdProvider);
-          final agreed = await dialogs.showMessage(
-            title: context.appLocalizations.managedByProvider,
-            message: TextSpan(text: context.appLocalizations.managedByProviderTip),
-            confirmText: context.appLocalizations.takeOver,
-          );
-          if (agreed != true || !context.mounted ||
-              openedProfile != ref.read(currentProfileIdProvider) ||
-              spec.sourcePending(ref, watch: false)) {
-            return;
-          }
-          final latest = spec.source(ref, watch: false);
-          if (!latest.containsKey(overrideKey.path)) return;
-          try {
-            final model = spec.inheritedModel(overrideKey,
-                protectedHijack ? defaultDnsHijack : latest[overrideKey.path]);
-            target.update(ref, (state) => state.keys.contains(overrideKey) ? state : (
-              model: field.reset(state.model, model),
-              keys: {...state.keys, overrideKey},
-            ));
-          } catch (_) {
-            await dialogs.showMessage(message: TextSpan(text: ru
-                ? 'Значение не поддерживается этим редактором. Исходный YAML сохранён.'
-                : 'This value is not supported by the editor. The source YAML is unchanged.'));
-          }
-        },
+        child: ListItem(
+          padding: effective is bool
+              ? listControlRowPadding
+              : const EdgeInsets.symmetric(horizontal: 16),
+          title: Text(label),
+          subtitle: Text(inheritedText, maxLines: 3, overflow: TextOverflow.ellipsis),
+          trailing: SettingValue(value: effective, label: valueText),
         ),
       );
     }
     // No row wears a leading icon: taking a key off the list lives in the row
-    // context menu. A row the subscription named is handed back to it; a row
-    // the user added on their own is removed — the menu says so honestly, and
-    // the row itself stays plain.
+    // context menu. A row the subscription named wears the open half of the
+    // lock pair and the accent title, because the user's value overrides the
+    // subscription's; a row the user added on their own wears neither, and
+    // the menu says honestly what the action does.
     final handBack = inherited
         ? context.appLocalizations.returnToProvider
         : context.appLocalizations.resetOverride;
@@ -860,15 +866,19 @@ class OverrideEntry<K extends OverrideKey, M> extends ConsumerWidget {
       title: (l) => spec.label(overrideKey, l),
     );
     if (spec.yamlSection == null) {
-      return ContextMenuRegion(
-        menuItems: [
-          CommonPopupMenuItem(
-            glyph: handBackGlyph,
-            label: handBack,
-            onPressed: release,
-          ),
-        ],
-        child: child,
+      return TitleBadge(
+        badge: inherited ? const SettingLock(locked: false) : null,
+        titleColor: inherited ? context.colorScheme.primary : null,
+        child: ContextMenuRegion(
+          menuItems: [
+            CommonPopupMenuItem(
+              glyph: handBackGlyph,
+              label: handBack,
+              onPressed: release,
+            ),
+          ],
+          child: child,
+        ),
       );
     }
     if (!owned) return child;
@@ -876,6 +886,7 @@ class OverrideEntry<K extends OverrideKey, M> extends ConsumerWidget {
       locked: false, releasable: true,
       onTakeOver: () {}, onRelease: release,
       caption: description,
+      showsOpenLock: inherited,
       releaseLabel: handBack,
       releaseGlyph: handBackGlyph,
       child: child,

@@ -286,6 +286,7 @@ class AdditionalMihomoEditor {
           }
           return ManagedSettingRegion(
             locked: false, releasable: owned,
+            showsOpenLock: source.present,
             onTakeOver: () {}, onRelease: () => _save(ref, path, null, remove: true),
             child: row,
           );
@@ -406,6 +407,7 @@ class AdditionalMihomoEditor {
       key: const ValueKey('dns-mode'),
       locked: false,
       releasable: owned,
+      showsOpenLock: subscriptionStated,
       onTakeOver: () {},
       onRelease: () => _save(ref, path, null, remove: true),
       child: row,
@@ -474,6 +476,7 @@ class AdditionalMihomoEditor {
       key: const ValueKey('icmp-timeout'),
       locked: false,
       releasable: owned,
+      showsOpenLock: source.present,
       onTakeOver: () {},
       onRelease: () => _save(ref, path, null, remove: true),
       child: row,

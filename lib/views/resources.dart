@@ -753,6 +753,7 @@ class ProfileGeoModeItem extends ConsumerWidget {
     );
     return ManagedSettingRegion(
       locked: false, releasable: editable && local != null,
+      showsOpenLock: inherited,
       onTakeOver: () {}, onRelease: () => _write(ref, null),
       child: inherited && local == null
         ? TitleBadge(badge: const SettingLock(locked: true), child: row)

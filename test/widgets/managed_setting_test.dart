@@ -587,7 +587,7 @@ void main() {
   );
 
   testManagedWidgets(
-    'a provider row shows a closed lock, a taken-over one shows none',
+    'a provider row shows a closed lock, a taken-over one an open one',
     (tester) async {
       await pumpGeneral(tester);
       expect(
@@ -610,9 +610,13 @@ void main() {
         find.descendant(of: row(), matching: lock(locked: true)),
         findsNothing,
       );
-      // A taken-over row wears no lock at all; the hand-back stays in the
-      // context menu, so no open-lock badge and no hint explains it.
-      expect(lock(locked: false), findsNothing);
+      // The taken-over row of a subscription setting keeps the pair honest:
+      // an open lock and the accent title say the value is the user's now,
+      // and the hand-back stays in the context menu.
+      expect(
+        find.descendant(of: row(), matching: lock(locked: false)),
+        findsOneWidget,
+      );
       expect(find.textContaining('An open lock marks'), findsNothing);
     },
   );
