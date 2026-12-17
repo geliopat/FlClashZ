@@ -1370,7 +1370,18 @@
   "forkAdaptiveBalanceNote": "최근 지연, 지터, 실패를 고려해 점수가 비슷한 노드 사이에 분배합니다.",
   "forkZapretStatus": "Zapret 상태",
   "forkZapretOff": "Zapret이 꺼져 있습니다 — 켜 주세요",
-  "forkDashboardColumns": "대시보드 컬럼"
+  "forkDashboardColumns": "대시보드 컬럼",
+  "minimizeOnExitDesc": "종료 시 앱을 트레이로 최소화하여 프록시가 백그라운드에서 계속 작동하도록 합니다.",
+  "portDesc": "프록시의 기본 포트: 믹스드, HTTP, SOCKS.",
+  "allowLanDesc": "로컬 네트워크에서 프록시로 연결하는 것을 허용합니다.",
+  "tcpConcurrentDesc": "대상 주소에 동시에 연결합니다.",
+  "findProcessModeDesc": "네트워크 연결 뒤의 프로세스를 식별합니다.",
+  "onlyStatisticsProxyDesc": "통계에서 프록시를 경유하는 트래픽만 집계합니다.",
+  "autoCheckUpdateDesc": "앱 시작 시 새 버전이 있는지 확인합니다.",
+  "forkUpdateChannelDesc": "업데이트가 따라갈 릴리스 시리즈: 설치된 버전, 안정 버전, 개발 버전.",
+  "appendSystemDnsDesc": "시스템 DNS 서버를 코어의 이름 서버 목록에 추가합니다.",
+  "geodataLoaderDesc": "지리 데이터베이스를 메모리에 로드하는 방식: 절약형 또는 표준.",
+  "logLevelDesc": "코어 로그의 상세 수준."
 
 
 }

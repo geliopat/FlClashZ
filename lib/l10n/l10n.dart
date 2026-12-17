@@ -12084,6 +12084,116 @@ class AppLocalizations {
       args: [],
     );
   }
+  /// `Minimize the app to the tray on exit so the proxy keeps working in the background.`
+  String get minimizeOnExitDesc {
+    return Intl.message(
+      'Minimize the app to the tray on exit so the proxy keeps working in the background.',
+      name: 'minimizeOnExitDesc',
+      desc: '',
+      args: [],
+    );
+  }
+  /// `The main proxy ports: mixed, HTTP, and SOCKS.`
+  String get portDesc {
+    return Intl.message(
+      'The main proxy ports: mixed, HTTP, and SOCKS.',
+      name: 'portDesc',
+      desc: '',
+      args: [],
+    );
+  }
+  /// `Allow connections to the proxy from the local network.`
+  String get allowLanDesc {
+    return Intl.message(
+      'Allow connections to the proxy from the local network.',
+      name: 'allowLanDesc',
+      desc: '',
+      args: [],
+    );
+  }
+  /// `Connect to destination addresses concurrently.`
+  String get tcpConcurrentDesc {
+    return Intl.message(
+      'Connect to destination addresses concurrently.',
+      name: 'tcpConcurrentDesc',
+      desc: '',
+      args: [],
+    );
+  }
+  /// `Identify the processes behind network connections.`
+  String get findProcessModeDesc {
+    return Intl.message(
+      'Identify the processes behind network connections.',
+      name: 'findProcessModeDesc',
+      desc: '',
+      args: [],
+    );
+  }
+  /// `Count only the proxied traffic in the statistics.`
+  String get onlyStatisticsProxyDesc {
+    return Intl.message(
+      'Count only the proxied traffic in the statistics.',
+      name: 'onlyStatisticsProxyDesc',
+      desc: '',
+      args: [],
+    );
+  }
+  /// `Check for new versions when the app starts.`
+  String get autoCheckUpdateDesc {
+    return Intl.message(
+      'Check for new versions when the app starts.',
+      name: 'autoCheckUpdateDesc',
+      desc: '',
+      args: [],
+    );
+  }
+  /// `Which release series the updates follow: the installed one, stable, or dev.`
+  String get forkUpdateChannelDesc {
+    return Intl.message(
+      'Which release series the updates follow: the installed one, stable, or dev.',
+      name: 'forkUpdateChannelDesc',
+      desc: '',
+      args: [],
+    );
+  }
+  /// `Add the system DNS server to the core name server list.`
+  String get appendSystemDnsDesc {
+    return Intl.message(
+      'Add the system DNS server to the core name server list.',
+      name: 'appendSystemDnsDesc',
+      desc: '',
+      args: [],
+    );
+  }
+  /// `How the geographic databases are loaded into memory: conservative or standard.`
+  String get geodataLoaderDesc {
+    return Intl.message(
+      'How the geographic databases are loaded into memory: conservative or standard.',
+      name: 'geodataLoaderDesc',
+      desc: '',
+      args: [],
+    );
+  }
+  /// `How detailed the core journal is.`
+  String get logLevelDesc {
+    return Intl.message(
+      'How detailed the core journal is.',
+      name: 'logLevelDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+
+
+
+
+
+
+
+
+
+
 
 
 

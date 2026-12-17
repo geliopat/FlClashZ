@@ -27,6 +27,7 @@ class LogLevelItem extends ConsumerWidget {
     return ConfigOptionsItem<LogLevel>(
       leading: const GlyphIcon(AppGlyphs.logs),
       title: (l) => l.logLevel,
+      subtitle: (l) => l.logLevelDesc,
       managedKey: 'clash.log-level',
       options: LogLevel.values,
       textBuilder: (logLevel) => logLevel.name,
@@ -155,7 +156,7 @@ class PortItem extends ConsumerWidget {
     return ListItem(
       leading: const GlyphIcon(AppGlyphs.target),
       title: Text(appLocalizations.port),
-      subtitle: Text('$mixedPort'),
+      subtitle: Text('$mixedPort\n${appLocalizations.portDesc}'),
       onTap: () {
         handleShowPortForm(context);
       },
@@ -551,6 +552,7 @@ class GeneralView extends ConsumerWidget {
       _appSettingToggle(
         leading: const GlyphIcon(AppGlyphs.arrowDown),
         title: (l) => l.minimizeOnExit,
+        subtitle: (l) => l.minimizeOnExitDesc,
         managedKey: 'app.minimizeOnExit',
         select: (state) => state.minimizeOnExit,
         update: (state, value) => state.copyWith(minimizeOnExit: value),
@@ -567,6 +569,7 @@ class GeneralView extends ConsumerWidget {
       _clashToggle(
         leading: const GlyphIcon(AppGlyphs.wifi),
         title: (l) => l.allowLan,
+        subtitle: (l) => l.allowLanDesc,
         managedKey: 'clash.allow-lan',
         select: (state) => state.allowLan,
         update: (state, value) => state.copyWith(allowLan: value),
@@ -586,6 +589,7 @@ class GeneralView extends ConsumerWidget {
       _clashToggle(
         leading: const GlyphIcon(AppGlyphs.split),
         title: (l) => l.tcpConcurrent,
+        subtitle: (l) => l.tcpConcurrentDesc,
         managedKey: 'clash.tcp-concurrent',
         select: (state) => state.tcpConcurrent,
         update: (state, value) => state.copyWith(tcpConcurrent: value),
@@ -593,6 +597,7 @@ class GeneralView extends ConsumerWidget {
       ConfigOptionsItem<FindProcessMode>(
         leading: const GlyphIcon(AppGlyphs.cpu),
         title: (l) => l.findProcessMode,
+        subtitle: (l) => l.findProcessModeDesc,
         managedKey: 'clash.find-process-mode',
         options: FindProcessMode.values,
         textBuilder: (mode) => mode.label,
@@ -614,6 +619,7 @@ class GeneralView extends ConsumerWidget {
       _appSettingToggle(
         leading: const GlyphIcon(AppGlyphs.dataUsage),
         title: (l) => l.onlyStatisticsProxy,
+        subtitle: (l) => l.onlyStatisticsProxyDesc,
         select: (state) => state.onlyStatisticsProxy,
         update: (state, value) => state.copyWith(onlyStatisticsProxy: value),
       ),
@@ -633,6 +639,7 @@ class GeneralView extends ConsumerWidget {
       _appSettingToggle(
         leading: const GlyphIcon(AppGlyphs.cloudSync),
         title: (l) => l.autoCheckUpdate,
+        subtitle: (l) => l.autoCheckUpdateDesc,
         managedKey: 'app.autoCheckUpdate',
         select: (state) => state.autoCheckUpdate,
         update: (state, value) => state.copyWith(autoCheckUpdate: value),
@@ -644,6 +651,7 @@ class GeneralView extends ConsumerWidget {
       ConfigOptionsItem<UpdateChannel>(
         leading: const GlyphIcon(AppGlyphs.swap),
         title: (l) => l.forkUpdateChannel,
+        subtitle: (l) => l.forkUpdateChannelDesc,
         selector: updateChannelProvider,
         options: const [
           UpdateChannel.followBuild,
@@ -674,6 +682,7 @@ class GeneralView extends ConsumerWidget {
       ConfigToggleItem(
         leading: const GlyphIcon(AppGlyphs.dns),
         title: (l) => l.appendSystemDns,
+        subtitle: (l) => l.appendSystemDnsDesc,
         selector: networkSettingProvider.select(
           (state) => state.appendSystemDns,
         ),
@@ -684,6 +693,7 @@ class GeneralView extends ConsumerWidget {
       _clashToggle(
         leading: const GlyphIcon(AppGlyphs.memory),
         title: (l) => l.geodataLoader,
+        subtitle: (l) => l.geodataLoaderDesc,
         managedKey: 'clash.geodata-loader',
         select: (state) => state.geodataLoader == GeodataLoader.memconservative,
         update: (state, value) => state.copyWith(

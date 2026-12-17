@@ -359,6 +359,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Todos los proveedores de proxies referenciados",
     ),
     "allowLan": MessageLookupByLibrary.simpleMessage("Permitir LAN"),
+    "allowLanDesc": MessageLookupByLibrary.simpleMessage("Permitir conexiones al proxy desde la red local."),
     "allowedIps": MessageLookupByLibrary.simpleMessage("IP permitidas"),
     "alreadyInLocalProxies": m2,
     "announcement": MessageLookupByLibrary.simpleMessage("Anuncio"),
@@ -369,6 +370,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage(
       "Añadir DNS del sistema",
+    ),
+    "appendSystemDnsDesc": MessageLookupByLibrary.simpleMessage(
+      "Añadir el servidor DNS del sistema a la lista de servidores de nombres del núcleo.",
     ),
     "applied": MessageLookupByLibrary.simpleMessage("Aplicado"),
     "applyNow": MessageLookupByLibrary.simpleMessage("Aplicar ahora"),
@@ -381,6 +385,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "autoCheckUpdate": MessageLookupByLibrary.simpleMessage(
       "Buscar actualizaciones automáticamente",
     ),
+    "autoCheckUpdateDesc": MessageLookupByLibrary.simpleMessage("Buscar nuevas versiones al iniciar la aplicación."),
     "autoCloseConnections": MessageLookupByLibrary.simpleMessage(
       "Cerrar conexiones automáticamente",
     ),
@@ -915,6 +920,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "filters": MessageLookupByLibrary.simpleMessage("Filtros"),
     "findProcessAlways": MessageLookupByLibrary.simpleMessage("Siempre"),
     "findProcessMode": MessageLookupByLibrary.simpleMessage("Buscar proceso"),
+    "findProcessModeDesc": MessageLookupByLibrary.simpleMessage("Identificar los procesos detrás de las conexiones de red."),
     "findProcessStrict": MessageLookupByLibrary.simpleMessage(
       "Cuando las reglas lo necesiten",
     ),
@@ -1816,6 +1822,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Fuente no confirmada",
     ),
     "forkUpdateChannel": MessageLookupByLibrary.simpleMessage("Canal de actualizaciones"),
+    "forkUpdateChannelDesc": MessageLookupByLibrary.simpleMessage(
+      "Qué serie de versiones siguen las actualizaciones: la instalada, estable o de desarrollo.",
+    ),
     "forkUpdateInterval": MessageLookupByLibrary.simpleMessage(
       "Intervalo de actualización",
     ),
@@ -1884,6 +1893,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "geodataLoader": MessageLookupByLibrary.simpleMessage(
       "Modo geo de poca memoria",
     ),
+    "geodataLoaderDesc": MessageLookupByLibrary.simpleMessage("Cómo se cargan las bases geográficas en memoria: conservador o estándar."),
     "global": MessageLookupByLibrary.simpleMessage("Global"),
     "go": MessageLookupByLibrary.simpleMessage("Ir"),
     "goDownload": MessageLookupByLibrary.simpleMessage("Descargar"),
@@ -2126,6 +2136,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Se requiere permiso de ubicación",
     ),
     "logLevel": MessageLookupByLibrary.simpleMessage("Nivel del diario del núcleo"),
+    "logLevelDesc": MessageLookupByLibrary.simpleMessage("El nivel de detalle del registro del núcleo."),
     "logcatDesc": MessageLookupByLibrary.simpleMessage("Si desactivas el diario del núcleo, se oculta la entrada del diario."),
     "logs": MessageLookupByLibrary.simpleMessage("Registros"),
     "logsTest": MessageLookupByLibrary.simpleMessage("Prueba de registros"),
@@ -2191,6 +2202,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "minimize": MessageLookupByLibrary.simpleMessage("Minimizar"),
     "minimizeOnExit": MessageLookupByLibrary.simpleMessage(
       "Minimizar al salir",
+    ),
+    "minimizeOnExitDesc": MessageLookupByLibrary.simpleMessage(
+      "Al salir, minimizar la aplicación a la bandeja para que el proxy siga funcionando en segundo plano.",
     ),
     "minutes": MessageLookupByLibrary.simpleMessage("minutos"),
     "minutesAgo": m51,
@@ -2284,6 +2298,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "onlyStatisticsProxy": MessageLookupByLibrary.simpleMessage(
       "Contar solo el tráfico del proxy",
     ),
+    "onlyStatisticsProxyDesc": MessageLookupByLibrary.simpleMessage("Contar en las estadísticas solo el tráfico que pasa por el proxy."),
     "openLogsFolder": MessageLookupByLibrary.simpleMessage(
       "Abrir carpeta de registros",
     ),
@@ -2340,6 +2355,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "portConflictTip": MessageLookupByLibrary.simpleMessage(
       "Introduce un puerto diferente",
     ),
+    "portDesc": MessageLookupByLibrary.simpleMessage("Los puertos principales del proxy: mixto, HTTP y SOCKS."),
     "portHopping": MessageLookupByLibrary.simpleMessage("Salto de puertos"),
     "portTip": m63,
     "portValue": m64,
@@ -2899,6 +2915,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "target": MessageLookupByLibrary.simpleMessage("Destino"),
     "tcpConcurrent": MessageLookupByLibrary.simpleMessage("TCP concurrente"),
+    "tcpConcurrentDesc": MessageLookupByLibrary.simpleMessage("Conectar en paralelo a las direcciones de destino."),
     "testGroupServers": MessageLookupByLibrary.simpleMessage("Probar los miembros del grupo"),
     "testInterval": MessageLookupByLibrary.simpleMessage("Intervalo de prueba"),
     "testUrl": MessageLookupByLibrary.simpleMessage("URL de prueba"),

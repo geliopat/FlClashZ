@@ -350,6 +350,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Все используемые провайдеры прокси",
     ),
     "allowLan": MessageLookupByLibrary.simpleMessage("Разрешить LAN"),
+    "allowLanDesc": MessageLookupByLibrary.simpleMessage("Разрешить подключения к прокси из локальной сети."),
     "allowedIps": MessageLookupByLibrary.simpleMessage("Разрешённые IP"),
     "alreadyInLocalProxies": m2,
     "announcement": MessageLookupByLibrary.simpleMessage("Объявление"),
@@ -361,6 +362,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "appendSystemDns": MessageLookupByLibrary.simpleMessage(
       "Добавлять системный DNS",
     ),
+    "appendSystemDnsDesc": MessageLookupByLibrary.simpleMessage("Добавлять системный DNS-сервер в список серверов имён ядра."),
     "applied": MessageLookupByLibrary.simpleMessage("Применено"),
     "applyNow": MessageLookupByLibrary.simpleMessage("Применить сейчас"),
     "authentication": MessageLookupByLibrary.simpleMessage("Аутентификация"),
@@ -372,6 +374,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "autoCheckUpdate": MessageLookupByLibrary.simpleMessage(
       "Автопроверка обновлений",
     ),
+    "autoCheckUpdateDesc": MessageLookupByLibrary.simpleMessage("Проверять наличие новых версий при запуске приложения."),
     "autoCloseConnections": MessageLookupByLibrary.simpleMessage(
       "Автозакрытие соединений",
     ),
@@ -882,6 +885,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "filters": MessageLookupByLibrary.simpleMessage("Фильтры"),
     "findProcessAlways": MessageLookupByLibrary.simpleMessage("Всегда"),
     "findProcessMode": MessageLookupByLibrary.simpleMessage("Поиск процесса"),
+    "findProcessModeDesc": MessageLookupByLibrary.simpleMessage("Определение процессов, стоящих за сетевыми соединениями."),
     "findProcessStrict": MessageLookupByLibrary.simpleMessage(
       "Когда нужно правилам",
     ),
@@ -1777,6 +1781,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Источник не подтверждён",
     ),
     "forkUpdateChannel": MessageLookupByLibrary.simpleMessage("Канал обновлений"),
+    "forkUpdateChannelDesc": MessageLookupByLibrary.simpleMessage(
+      "Какой линейке версий следовать при обновлениях: установленной, стабильной или dev.",
+    ),
     "forkUpdateInterval": MessageLookupByLibrary.simpleMessage(
       "Интервал обновления",
     ),
@@ -1841,6 +1848,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "geodataLoader": MessageLookupByLibrary.simpleMessage(
       "Geo: экономия памяти",
     ),
+    "geodataLoaderDesc": MessageLookupByLibrary.simpleMessage("Способ загрузки географических баз в память: экономный или обычный."),
     "global": MessageLookupByLibrary.simpleMessage("Глобальный"),
     "go": MessageLookupByLibrary.simpleMessage("Перейти"),
     "goDownload": MessageLookupByLibrary.simpleMessage("Скачать"),
@@ -2073,6 +2081,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Требуется разрешение на геолокацию",
     ),
     "logLevel": MessageLookupByLibrary.simpleMessage("Уровень журнала ядра"),
+    "logLevelDesc": MessageLookupByLibrary.simpleMessage("Уровень подробности журнала ядра."),
     "logcatDesc": MessageLookupByLibrary.simpleMessage("Если журнал ядра выключен, раздел журнала скрыт."),
     "logs": MessageLookupByLibrary.simpleMessage("Логи"),
     "logsTest": MessageLookupByLibrary.simpleMessage("Тест логов"),
@@ -2140,6 +2149,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "minimize": MessageLookupByLibrary.simpleMessage("Свернуть"),
     "minimizeOnExit": MessageLookupByLibrary.simpleMessage(
       "Сворачивать при выходе",
+    ),
+    "minimizeOnExitDesc": MessageLookupByLibrary.simpleMessage(
+      "Сворачивать приложение в трей при выходе, чтобы прокси продолжал работать в фоне.",
     ),
     "minutes": MessageLookupByLibrary.simpleMessage("мин"),
     "minutesAgo": m51,
@@ -2227,6 +2239,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "onlyStatisticsProxy": MessageLookupByLibrary.simpleMessage(
       "Учитывать только трафик прокси",
     ),
+    "onlyStatisticsProxyDesc": MessageLookupByLibrary.simpleMessage("В статистике учитывать только трафик через прокси."),
     "openLogsFolder": MessageLookupByLibrary.simpleMessage(
       "Открыть папку с логами",
     ),
@@ -2285,6 +2298,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "portConflictTip": MessageLookupByLibrary.simpleMessage(
       "Введите другой порт",
     ),
+    "portDesc": MessageLookupByLibrary.simpleMessage("Основные порты прокси: смешанный, HTTP и SOCKS."),
     "portHopping": MessageLookupByLibrary.simpleMessage("Перескок портов"),
     "portTip": m63,
     "portValue": m64,
@@ -2820,6 +2834,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tcpConcurrent": MessageLookupByLibrary.simpleMessage(
       "Параллельные TCP-подключения",
     ),
+    "tcpConcurrentDesc": MessageLookupByLibrary.simpleMessage("Параллельно подключаться к адресам назначения."),
     "testGroupServers": MessageLookupByLibrary.simpleMessage("Проверить серверы группы"),
     "testInterval": MessageLookupByLibrary.simpleMessage(
       "Интервал тестирования",

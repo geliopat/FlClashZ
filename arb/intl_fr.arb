@@ -1370,7 +1370,18 @@
   "forkAdaptiveBalanceNote": "Tient compte de la latence, de la gigue et des échecs récents ; répartit entre les nœuds de score proche.",
   "forkZapretStatus": "État de Zapret",
   "forkZapretOff": "Zapret est désactivé — activez-le",
-  "forkDashboardColumns": "Colonnes du tableau de bord"
+  "forkDashboardColumns": "Colonnes du tableau de bord",
+  "minimizeOnExitDesc": "À la sortie, minimiser l'application dans la zone de notification pour que le proxy continue de fonctionner en arrière-plan.",
+  "portDesc": "Les ports principaux du proxy : mixte, HTTP et SOCKS.",
+  "allowLanDesc": "Autoriser les connexions au proxy depuis le réseau local.",
+  "tcpConcurrentDesc": "Se connecter en parallèle aux adresses de destination.",
+  "findProcessModeDesc": "Identifier les processus derrière les connexions réseau.",
+  "onlyStatisticsProxyDesc": "Ne compter dans les statistiques que le trafic passant par le proxy.",
+  "autoCheckUpdateDesc": "Vérifier les nouvelles versions au démarrage de l'application.",
+  "forkUpdateChannelDesc": "Quelle série de versions suivent les mises à jour : celle installée, stable ou de développement.",
+  "appendSystemDnsDesc": "Ajouter le serveur DNS du système à la liste des serveurs de noms du noyau.",
+  "geodataLoaderDesc": "Comment les bases géographiques sont chargées en mémoire : conservateur ou standard.",
+  "logLevelDesc": "Le niveau de détail du journal du noyau."
 
 
 }

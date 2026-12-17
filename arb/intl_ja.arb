@@ -1370,7 +1370,18 @@
   "forkAdaptiveBalanceNote": "最近の遅延、ジッター、失敗をもとに、スコアの近いノード間で分散します。",
   "forkZapretStatus": "Zapret の状態",
   "forkZapretOff": "Zapret は無効です — 有効にしてください",
-  "forkDashboardColumns": "ダッシュボードの列"
+  "forkDashboardColumns": "ダッシュボードの列",
+  "minimizeOnExitDesc": "終了時にアプリをトレイに最小化し、プロキシがバックグラウンドで動き続けられるようにします。",
+  "portDesc": "プロキシの主要ポート：ミックス、HTTP、SOCKS。",
+  "allowLanDesc": "ローカルネットワークからプロキシへの接続を許可します。",
+  "tcpConcurrentDesc": "接続先アドレスへ並行して接続します。",
+  "findProcessModeDesc": "ネットワーク接続の背後にあるプロセスを識別します。",
+  "onlyStatisticsProxyDesc": "統計ではプロキシを経由するトラフィックのみを集計します。",
+  "autoCheckUpdateDesc": "アプリ起動時に新しいバージョンがあるか確認します。",
+  "forkUpdateChannelDesc": "アップデートが追従するリリース系列：インストール済み、安定版、開発版。",
+  "appendSystemDnsDesc": "システムDNSサーバーをコアの名前サーバー一覧に追加します。",
+  "geodataLoaderDesc": "地理データベースのメモリへの読み込み方：省メモリまたは標準。",
+  "logLevelDesc": "コアログの詳細レベル。"
 
 
 }
