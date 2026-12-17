@@ -226,6 +226,25 @@ void main() {
       'v1.19.34-z.6');
   });
 
+  test('the a8705078 engine pin resolves through the baseline map', () {
+    // The 1.4.x bundled Core shares its sources with the reviewed
+    // v1.19.35-z.1; an identity without the bundledVersion field must
+    // resolve through the registry, and the offer must not claim anything
+    // newer than the revision actually running.
+    final identity = <String, dynamic>{
+      'version': '',
+      'engineRevision': 'a8705078b99bcf60cbf4db283a19b5f3a836016b',
+      'hostRevision': '',
+    };
+    expect(runningCoreReleaseVersion(identity)?.value, 'v1.19.35-z.1');
+    expect(isNewCoreRelease(
+      offered: CoreReleaseVersion.parse('v1.19.35-z.1'),
+      bundledMihomo: 'v1.19.35', runningIdentity: identity), isFalse);
+    expect(isNewCoreRelease(
+      offered: CoreReleaseVersion.parse('v1.19.35-z.2'),
+      bundledMihomo: 'v1.19.35', runningIdentity: identity), isTrue);
+  });
+
   test('orders independent revisions numerically', () {
     final a = CoreReleaseVersion.parse('v1.19.34-z.9');
     final b = CoreReleaseVersion.parse('v1.19.34-z.10');

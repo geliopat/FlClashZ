@@ -33,8 +33,10 @@ func TestBundledCoreIdentityIsNotStandaloneRelease(t *testing.T) {
 		version, engine, bundled string
 	}{
 		{"", "60e54c2047e0fc8cc08940189ded5b5842fa8d5b", "v1.19.34-z.5"},
+		{"", "a8705078b99bcf60cbf4db283a19b5f3a836016b", "v1.19.35-z.1"},
 		{"", "unknown", ""},
 		{"v1.19.34-z.5", "60e54c2047e0fc8cc08940189ded5b5842fa8d5b", ""},
+		{"v1.19.35-z.1", "a8705078b99bcf60cbf4db283a19b5f3a836016b", ""},
 	} {
 		releaseVersion, engineRevision = tc.version, tc.engine
 		var buf bytes.Buffer

@@ -73,9 +73,16 @@ final class CoreReleaseVersion implements Comparable<CoreReleaseVersion> {
 
 /// Bundled builds historically omit the independent release version, but
 /// embed the checked-out engine revision. Map only reviewed, exact revisions;
-/// never infer Z4 from the upstream Mihomo version alone.
+/// never infer Z4 from the upstream Mihomo version alone. This registry
+/// answers for identities that carry no bundledVersion field at all;
+/// identities that have the field are served by the Go mirror in
+/// core/engine_diagnostics.go, and the two tables are reviewed together.
+/// The 60e54c20 pins differ on purpose: a keyless identity of that engine
+/// predates the field and is the Z4 adapter, while keyed builds of it
+/// report the Z5 adapter themselves.
 const bundledCoreReleaseBaselines = <String, String>{
   '60e54c2047e0fc8cc08940189ded5b5842fa8d5b': 'v1.19.34-z.4',
+  'a8705078b99bcf60cbf4db283a19b5f3a836016b': 'v1.19.35-z.1',
 };
 
 CoreReleaseVersion? runningCoreReleaseVersion(Map<String, dynamic>? identity) {

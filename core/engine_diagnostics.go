@@ -33,9 +33,17 @@ var buildIdentity struct {
 // BundledReleaseVersion is shared by the IPC and command-line identity.
 // An adapter-only release may retain the same engine pin as its predecessor.
 // An unknown engine is never assigned a reviewed bundled revision.
+// The Dart mirror (bundledCoreReleaseBaselines) answers for identities that
+// carry no bundledVersion field at all; the two tables are reviewed together.
 func BundledReleaseVersion(version, engine string) string {
-	if version == "" && engine == "60e54c2047e0fc8cc08940189ded5b5842fa8d5b" {
+	if version != "" {
+		return ""
+	}
+	switch engine {
+	case "60e54c2047e0fc8cc08940189ded5b5842fa8d5b":
 		return "v1.19.34-z.5"
+	case "a8705078b99bcf60cbf4db283a19b5f3a836016b":
+		return "v1.19.35-z.1"
 	}
 	return ""
 }
