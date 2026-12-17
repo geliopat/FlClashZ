@@ -8,8 +8,10 @@ import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/state.dart';
 
 import '../helpers/context_menu.dart';
+import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/ui/switch.dart';
 import 'package:fl_clash/ui/title_badge.dart';
+import 'package:fl_clash/views/config/additional_mihomo_settings.dart';
 import 'package:fl_clash/views/config/network.dart';
 import 'package:fl_clash/views/config/tun.dart';
 import 'package:fl_clash/widgets/config_item.dart';
@@ -155,6 +157,56 @@ void main() {
         types(isCustomInterfaceName: false),
         isNot(contains(InterfaceNameItem)),
       );
+    });
+  });
+
+  group('additional core fields', () {
+    testWidgets('the add row carries the TUN-style button and opens the side sheet', (
+      tester,
+    ) async {
+      container.read(profilesProvider.notifier).put(const Profile(
+        id: 1, type: ProfileType.custom, autoUpdateDuration: Duration.zero,
+      ));
+      final active = container.listen(currentProfileIdProvider, (_, _) {});
+      addTearDown(active.close);
+      container.read(currentProfileIdProvider.notifier).value = 1;
+      await pumpItem(
+        tester,
+        const AdditionalMihomoSection(
+          destination: AdditionalMihomoDestination.network,
+        ),
+      );
+      final l = currentAppLocalizations;
+
+      // The control is the same row the TUN section's add carries: the round
+      // plus and the accented title, not the bare icon row.
+      expect(find.text(l.forkMihomoAddParameter), findsOneWidget);
+      expect(find.byType(EntryButton), findsOneWidget);
+      expect(find.byType(FormRow), findsOneWidget);
+
+      // The pick opens as the side sheet listing plain-language names.
+      await tester.tap(find.text(l.forkMihomoAddParameter));
+      await tester.pumpAndSettle();
+      expect(find.byType(SelectionSheet<String>), findsOneWidget);
+      expect(find.text(l.forkInboundTfo), findsWidgets);
+
+      // A boolean pick lands on the boolean side sheet and saves the value.
+      await tester.tap(find.text(l.forkInboundTfo));
+      await tester.pumpAndSettle();
+      expect(find.byType(SelectionSheet<bool>), findsOneWidget);
+      await tester.tap(find.text('enabled'));
+      await tester.pumpAndSettle();
+      expect(
+        decodeAdditionalSettings(
+          container
+              .read(profilesProvider)
+              .getProfile(1)!
+              .overrides
+              .additionalSettingsYaml,
+        ),
+        {'inbound-tfo': true},
+      );
+      expect(tester.takeException(), isNull);
     });
   });
 

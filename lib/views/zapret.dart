@@ -1,4 +1,5 @@
 import 'package:fl_clash/l10n/l10n.dart';
+import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/models/managed_settings.dart';
@@ -43,25 +44,22 @@ class ZapretView extends ConsumerWidget {
     }
 
     Future<void> chooseTestMode() async {
-      final mode = await showDialog<ZapretAutoTuneMode>(
+      // The mode pick opens as the side sheet every other choice in the app
+      // carries, instead of a centered dialog.
+      final mode = await showSheet<ZapretAutoTuneMode>(
         context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(AppLocalizations.of(context).forkAutoTuneMode),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final mode in ZapretAutoTuneMode.values)
-                ListItem(
-                  leading: const GlyphIcon(AppGlyphs.vpn),
-                  title: Text(mode.localizedLabel(AppLocalizations.of(context))),
-                  subtitle: Text(mode.localizedDescription(AppLocalizations.of(context))),
-                  onTap: () => Navigator.of(ctx).pop(mode),
-                ),
-            ],
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(AppLocalizations.of(context).cancel)),
+        builder: (ctx) => SelectionSheet<ZapretAutoTuneMode>(
+          title: AppLocalizations.of(context).forkAutoTuneMode,
+          sections: [
+            SelectionSection<ZapretAutoTuneMode>(
+              items: ZapretAutoTuneMode.values,
+              subtitleBuilder: (context, mode) =>
+                  mode.localizedDescription(AppLocalizations.of(context)),
+            ),
           ],
+          labelBuilder: (mode) => mode.localizedLabel(AppLocalizations.of(context)),
+          selectedOf: (_) => null,
+          onSelected: (mode) => Navigator.of(ctx).pop(mode),
         ),
       );
       if (mode != null && context.mounted) {

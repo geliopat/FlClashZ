@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -95,13 +96,19 @@ class AdditionalMihomoEditor {
     final l = context.appLocalizations;
     final kind = additionalMihomoKeys[path]!;
     if (kind == MihomoValueKind.boolean) {
-      final selected = await showDialog<bool>(context: context, builder: (ctx) =>
-        SimpleDialog(title: Text(title(path, l)), children: [
-          for (final option in [true, false])
-            SimpleDialogOption(onPressed: () => Navigator.pop(ctx, option),
-              child: Text(inheritedOverrideValueLabel(option,
-                russian: Localizations.localeOf(ctx).languageCode == 'ru'))),
-        ]));
+      // The boolean pick opens as the side sheet every other choice in the
+      // app carries, instead of a centered dialog.
+      final selected = await showSheet<bool>(context: context, builder: (ctx) =>
+        SelectionSheet<bool>(
+          title: title(path, l),
+          sections: [
+            const SelectionSection<bool>(items: [true, false]),
+          ],
+          labelBuilder: (option) => inheritedOverrideValueLabel(option,
+            russian: Localizations.localeOf(ctx).languageCode == 'ru'),
+          selectedOf: (_) => null,
+          onSelected: (option) => Navigator.of(ctx).pop(option),
+        ));
       if (selected != null && context.mounted) _save(ref, path, selected);
       return;
     }
@@ -240,6 +247,40 @@ class AdditionalMihomoEditor {
         leading: const GlyphIcon(AppGlyphs.warning),
         title: Text(l.forkMihomoInvalidNote))];
     }
+    // The add control carries the same look the TUN section's add row
+    // carries — the round plus and the accented title — and the choice
+    // opens as the side sheet every other pick in the app carries.
+    final Future<void> Function()? handleAdd =
+        addRow && !state.sourcePending && state.absent.isNotEmpty
+        ? () async {
+            final selected = await showSheet<String>(
+              context: context,
+              builder: (ctx) => SelectionSheet<String>(
+                title: ctx.appLocalizations.forkMihomoAddParameter,
+                sections: [
+                  SelectionSection<String>(
+                    items: state.absent,
+                    subtitleBuilder: (context, path) =>
+                        description(path, context.appLocalizations),
+                  ),
+                ],
+                labelBuilder: (path) => title(path, context.appLocalizations),
+                selectedOf: (_) => null,
+                onSelected: (path) => Navigator.of(ctx).pop(path),
+              ),
+            );
+            if (selected == null || !context.mounted) return;
+            final latest = snapshot(ref, watch: false);
+            if (latest.invalid || !latest.absent.contains(selected)) return;
+            try {
+              await _edit(context, ref, selected, _initial(latest, selected));
+            } catch (error) {
+              if (context.mounted) {
+                dialogs.showNotifier(compactError(error), level: MessageLevel.error);
+              }
+            }
+          }
+        : null;
     return [
       for (final path in state.listed)
         Builder(key: ValueKey(path), builder: (context) {
@@ -288,28 +329,14 @@ class AdditionalMihomoEditor {
         ListItem(
           leading: const GlyphIcon(AppGlyphs.info),
           title: Text(l.forkMihomoPendingNote)),
-      if (addRow && !state.sourcePending && state.absent.isNotEmpty)
-        ListItem(
-          leading: const GlyphIcon(AppGlyphs.add),
-          title: Text(l.forkMihomoAddParameter),
-          onTap: () async {
-            final selected = await showDialog<String>(context: context, builder: (ctx) => SimpleDialog(
-              title: Text(ctx.appLocalizations.forkMihomoAddParameter),
-              children: [for (final path in state.absent)
-                SimpleDialogOption(
-                  onPressed: () => Navigator.of(ctx).pop(path),
-                  child: Text(title(path, ctx.appLocalizations))),
-              ],
-            ));
-            if (selected == null || !context.mounted) return;
-            final latest = snapshot(ref, watch: false);
-            if (latest.invalid || !latest.absent.contains(selected)) return;
-            try {
-              await _edit(context, ref, selected, _initial(latest, selected));
-            } catch (error) {
-              if (context.mounted) dialogs.showNotifier(compactError(error), level: MessageLevel.error);
-            }
-          }),
+      if (handleAdd != null)
+        FormRow(
+          key: const ValueKey('additional-add'),
+          leading: EntryButton.add(onPressed: handleAdd),
+          title: l.forkMihomoAddParameter,
+          titleStyle: TextStyle(color: context.colorScheme.primary),
+          onPressed: handleAdd,
+        ),
     ];
   }
 

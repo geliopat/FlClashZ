@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
@@ -923,7 +924,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Change'));
       await tester.pumpAndSettle();
-      expect(find.byType(SimpleDialog), findsOneWidget);
+      // The boolean pick opens as the side sheet every other choice carries.
+      expect(find.byType(SelectionSheet<bool>), findsOneWidget);
       await tester.tap(find.text('enabled'));
       await tester.pumpAndSettle();
       expect(
