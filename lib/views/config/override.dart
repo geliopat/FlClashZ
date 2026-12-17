@@ -515,22 +515,22 @@ void showOverrideAddSheet<K extends OverrideKey, M>(
   if (additionalEntries.isNotEmpty && onAdditionalSelected != null) {
     // Keep the existing selection sheet and its pick/remove interaction.
     // The string keys belong to the existing profile-scoped additional store.
+    // Both kinds list together in one undivided block: the section headers
+    // split the same pick into two looks at once, and the owner asked for
+    // the whole choice as a single list.
     showSheet<void>(
       context: context,
       builder: (_) => SelectionSheet<Object>(
         title: spec.target.addEntry(appLocalizations),
         sections: [
-          for (final (label, keys) in spec.sectionsOf(appLocalizations, remaining))
-            SelectionSection<Object>(
-              label: label,
-              items: keys,
-              subtitleBuilder: (context, key) =>
-                  spec.description(key as K)?.call(context.appLocalizations),
-            ),
           SelectionSection<Object>(
-            items: additionalEntries.keys.toList(),
-            subtitleBuilder: (_, key) =>
-                key is String ? additionalEntries[key] : null,
+            items: [...remaining, ...additionalEntries.keys],
+            subtitleBuilder: (context, key) => switch (key) {
+              final String path => additionalEntries[path],
+              final K typed =>
+                spec.description(typed)?.call(context.appLocalizations),
+              _ => null,
+            },
           ),
         ],
         labelBuilder: (key) {
