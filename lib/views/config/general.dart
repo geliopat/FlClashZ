@@ -463,13 +463,10 @@ class GeneralView extends ConsumerWidget {
     required bool simple,
   }) {
     return [
-      _appSettingToggle(
-        leading: const GlyphIcon(AppGlyphs.playCircle),
-        title: (l) => l.autoLaunch,
-        managedKey: 'app.autoLaunch',
-        select: (state) => state.autoLaunch,
-        update: (state, value) => state.copyWith(autoLaunch: value),
-      ),
+      // The old «Автозапуск» row is gone: the boot mode below drives the
+      // launch-at-logon toggle itself (the interlock in setBootVpnMode and
+      // in the profile-headers apply), so a second manual switch would only
+      // contradict it.
       _appSettingToggle(
         leading: const GlyphIcon(AppGlyphs.eyeOff),
         title: (l) => l.silentLaunch,
@@ -491,6 +488,7 @@ class GeneralView extends ConsumerWidget {
         ConfigOptionsItem<BootVpnMode>(
           leading: const GlyphIcon(AppGlyphs.restart),
           title: (l) => l.bootVpnMode,
+          managedKey: bootVpnSetting,
           selector: appSettingProvider.select((state) => state.bootVpnMode),
           options: BootVpnMode.values,
           textBuilder: (mode) => switch (mode) {

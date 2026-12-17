@@ -22,7 +22,7 @@ Profile _profile(
   // The clientmode lives inside the special header now, as a `clientmode:`
   // pair, so the two are merged into one value.
   final specials = [
-    if (special != null) special,
+    ?special,
     if (clientMode != null) 'clientmode:$clientMode',
   ];
   final specialHeader = specials.isEmpty ? null : specials.join(';');
@@ -102,7 +102,9 @@ void main() {
       final setting = container.read(appSettingProvider);
       expect(setting.minimizeOnExit, isTrue);
       expect(setting.autoCheckUpdate, isTrue);
-      expect(setting.autoRun, isFalse);
+      // autoRun is the user's now: the old autostart flag is retired, the
+      // boot mode pair drives it only through the interlock below.
+      expect(setting.autoRun, isTrue);
       expect(setting.openLogs, isFalse);
 
       await select(_profile(2));
@@ -113,6 +115,30 @@ void main() {
       expect(own.openLogs, isTrue);
     },
   );
+
+  test('the bootvpn pair sets the mode, locks the picker and keeps the interlock', () async {
+    await select(_profile(1, settings: 'bootvpn:boot'));
+
+    var setting = container.read(appSettingProvider);
+    expect(setting.bootVpnMode, BootVpnMode.boot);
+    expect(setting.autoLaunch, isTrue);
+    expect(container.read(managedSettingsProvider), contains(bootVpnSetting));
+    expect(container.read(settingLockedProvider(bootVpnSetting)), isTrue);
+
+    // A mode the panel moves to logon also starts the VPN with the app.
+    await select(_profile(1, settings: 'bootvpn:logon'));
+    setting = container.read(appSettingProvider);
+    expect(setting.bootVpnMode, BootVpnMode.logon);
+    expect(setting.autoLaunch, isTrue);
+    expect(setting.autoRun, isTrue);
+
+    // A profile without the pair gives the mode back: the user's own value
+    // (off, kept in the backup) returns, and the lock goes away.
+    await select(_profile(2, settings: 'minimize'));
+    setting = container.read(appSettingProvider);
+    expect(setting.bootVpnMode, BootVpnMode.off);
+    expect(container.read(managedSettingsProvider), isNot(contains(bootVpnSetting)));
+  });
 
   test('widget ownership is releasable unless editing is forbidden', () async {
     await select(_profile(1, widgets: 'currentOutbound;profiles'));

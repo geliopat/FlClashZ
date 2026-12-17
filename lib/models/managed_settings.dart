@@ -2,16 +2,19 @@ import 'clash_config.dart';
 import 'config.dart';
 import 'provider_headers.dart';
 
-/// Flags of `flclashz-settings` and the app switch each one drives.
+/// Flags of `flclashz-settings` and the app switch each one drives. The old
+/// `autorun` and `autostart` flags are gone: the boot mode drives the launch
+/// toggles itself now and the panel speaks for it through [bootVpnSetting].
 const appSwitchSettings = {
   'minimize': 'app.minimizeOnExit',
-  'autorun': 'app.autoLaunch',
   'shadowstart': 'app.silentLaunch',
-  'autostart': 'app.autoRun',
   'autoupdate': 'app.autoCheckUpdate',
   'openlogs': 'app.openLogs',
   'closeconnections': 'app.closeConnections',
 };
+
+/// The setting the `flclashz-settings: bootvpn:off|logon|boot` pair drives.
+const bootVpnSetting = 'app.bootVpnMode';
 
 /// Driven by `flclashz-special: hideip`.
 const hideIpSetting = 'app.hideIp';
@@ -178,9 +181,8 @@ Set<String> keptClashKeys({
 /// The lockable keys of each settings page, for its hint.
 const generalPageKeys = {
   'app.minimizeOnExit',
-  'app.autoLaunch',
   'app.silentLaunch',
-  'app.autoRun',
+  bootVpnSetting,
   'app.autoCheckUpdate',
   'app.openLogs',
   'app.closeConnections',

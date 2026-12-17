@@ -54,6 +54,9 @@ Set<String> managedSettings(Ref ref) {
       (profile) => profile?.headers.noVibration ?? false,
     ),
   );
+  final bootVpn = ref.watch(
+    currentProfileProvider.select((profile) => profile?.headers.bootVpnMode),
+  );
   final widgetsManaged = ref.watch(
     currentProfileProvider.select((profile) =>
         profile?.headers.dashboardWidgets != null &&
@@ -62,6 +65,7 @@ Set<String> managedSettings(Ref ref) {
   return {
     if (widgetsManaged) dashboardWidgetsSetting,
     if (switches != null) ...appSwitchSettings.values,
+    if (bootVpn != null) bootVpnSetting,
     if (hideIp) hideIpSetting,
     if (noVibration) vibrationSetting,
     ...managedViewKeysOf(view),

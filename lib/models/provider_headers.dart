@@ -91,6 +91,22 @@ class ProviderHeaders {
     };
   }
 
+  /// `flclashz-settings: bootvpn:off|logon|boot` — when the VPN comes up on
+  /// its own, replacing the old `autorun` and `autostart` flags. The last
+  /// valid pair wins; unknown values and the retired flags are ignored.
+  BootVpnMode? get bootVpnMode {
+    BootVpnMode? mode;
+    for (final item in headerItems(text('flclashz-settings') ?? '')) {
+      final value = item.toLowerCase();
+      if (!value.startsWith('bootvpn:')) {
+        continue;
+      }
+      final name = value.substring('bootvpn:'.length).trim();
+      mode = BootVpnMode.values.asNameMap()[name] ?? mode;
+    }
+    return mode;
+  }
+
   /// A present header controls all four flags, even if its value is empty.
   ZapretHeaderSettings? get zapret => parseZapretHeader(
     _headers['flclashz-zapret'],

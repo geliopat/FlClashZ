@@ -5,6 +5,7 @@ typedef ProfileHeaderSettings = ({
   List<DashboardWidget>? widgets,
   bool widgetsDenied,
   Set<String>? switches,
+  BootVpnMode? bootVpnMode,
   bool globalModeAllowed,
   bool systemProxyAllowed,
   bool hideIp,
@@ -18,6 +19,7 @@ ProfileHeaderSettings profileHeaderSettingsOf(Profile? profile) {
     widgets: headers?.dashboardWidgets,
     widgetsDenied: headers?.widgetEditingDenied ?? false,
     switches: headers?.appSwitches,
+    bootVpnMode: headers?.bootVpnMode,
     globalModeAllowed: headers?.globalModeAllowed ?? true,
     systemProxyAllowed: !(headers?.onlyTun ?? false),
     hideIp: headers?.hideIp ?? false,
@@ -231,6 +233,13 @@ class ProfileHeadersAction extends _$ProfileHeadersAction {
           _cardsCodec,
         );
       }
+      final boot = pick(
+        'switch.bootvpn',
+        bootVpnSetting,
+        settings.bootVpnMode,
+        state.bootVpnMode,
+        _Codec.of(BootVpnMode.values),
+      );
       var next = state.copyWith(
         floatingNavigationBar: pick(
           'app.navbar',
@@ -249,13 +258,22 @@ class ProfileHeadersAction extends _$ProfileHeadersAction {
         dashboardWidgets: cards.$1,
         dashboardWidgetsChosen: cards.$2,
         minimizeOnExit: flag('minimize', state.minimizeOnExit),
-        autoLaunch: flag('autorun', state.autoLaunch),
         silentLaunch: flag('shadowstart', state.silentLaunch),
-        autoRun: flag('autostart', state.autoRun),
+        bootVpnMode: boot,
         autoCheckUpdate: flag('autoupdate', state.autoCheckUpdate),
         openLogs: flag('openlogs', state.openLogs),
         closeConnections: flag('closeconnections', state.closeConnections),
       );
+      // The interlock the picker keeps, kept here for a mode the panel
+      // changes: any mode starts the app at logon, and logon also starts
+      // the VPN with it. An unchanged mode never touches the toggles.
+      if (boot != state.bootVpnMode) {
+        next = switch (boot) {
+          BootVpnMode.boot => next.copyWith(autoLaunch: true),
+          BootVpnMode.logon => next.copyWith(autoLaunch: true, autoRun: true),
+          BootVpnMode.off => next,
+        };
+      }
       next = _special(
         next,
         hideIpSetting,
@@ -509,6 +527,7 @@ Set<String> _backupFieldsOf(String key) => switch (key) {
   'view.app.tabs' => {'app.tabs'},
   dashboardWidgetsSetting => {_cardsField},
   hideIpSetting || vibrationSetting => {'special.$key'},
+  bootVpnSetting => {'switch.bootvpn'},
   _ => {
     for (final MapEntry(key: flag, value: setting) in appSwitchSettings.entries)
       if (setting == key) 'switch.$flag',

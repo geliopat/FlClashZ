@@ -85,15 +85,16 @@ flclashz-widgets: profiles;networkSpeed;networkTakeover;zapret
 | Флаг | Действие |
 |---|---|
 | minimize | Сворачивать вместо выхода |
-| autorun | Автозапуск приложения с системой |
 | shadowstart | Тихий запуск |
-| autostart | Автоматический запуск VPN |
 | autoupdate | Автоматическая проверка обновления приложения |
 | openlogs | Открывать логи |
 | closeconnections | Закрывать соединения при смене прокси |
+| `bootvpn:off` / `bootvpn:logon` / `bootvpn:boot` | Когда VPN поднимается сам: до входа в систему (`boot`, служба Helper), вместе с приложением после входа (`logon`) или выключен (`off`) |
+
+Прежние флаги `autorun` и `autostart` больше не действуют: режим автозапуска VPN задаёт парой `bootvpn`, а запуск приложения при входе он включает сам. Значения пары нечувствительны к регистру; неизвестное значение игнорируется; при повторении применяется последнее корректное значение.
 
 ```http
-flclashz-settings: minimize;autorun;autostart;autoupdate
+flclashz-settings: minimize;autoupdate;bootvpn:logon
 ```
 
 ## flclashz-special
@@ -193,7 +194,7 @@ profile-title: My VPN
 profile-update-interval: 12
 flclashz-view: app.theme:dark
 flclashz-widgets: profiles;networkSpeed;networkTakeover;zapret
-flclashz-settings: minimize;autorun;autostart
+flclashz-settings: minimize;bootvpn:logon
 flclashz-special: clientmode:full
 flclashz-zapret: autostart;mode:fullbypass;autofallback;autotune;tunemode:fast;tuneonfail
 ```

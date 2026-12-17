@@ -25,7 +25,7 @@ void main() {
         'flclashz-view': 'app.theme:dark',
         'flclashz-widgets': 'profiles;zapret',
         'flclashz-background': 'https://example.com/bg.png;25',
-        'flclashz-settings': 'autostart',
+        'flclashz-settings': 'minimize;bootvpn:boot',
         'flclashz-special': 'denywidgets;hideip',
         'flclashz-update': 'https://example.com/stable.json',
         'flclashz-update-pre': 'https://example.com/pre.json',
@@ -39,7 +39,8 @@ void main() {
       expect(headers.view?.themeMode, ThemeMode.dark);
       expect(headers.dashboardWidgets, [DashboardWidget.profiles, DashboardWidget.zapret]);
       expect(headers.background?.visibility, 25);
-      expect(headers.appSwitches, {'autostart'});
+      expect(headers.appSwitches, {'minimize', 'bootvpn:boot'});
+      expect(headers.bootVpnMode, BootVpnMode.boot);
       expect(headers.widgetEditingDenied, isTrue);
       expect(headers.hideIp, isTrue);
       expect(headers.updateManifestUrl, 'https://example.com/stable.json');
@@ -54,7 +55,7 @@ void main() {
     test('new wins, including empty or invalid, without merging', () {
       const headers = ProviderHeaders({
         'flclashx-settings': 'minimize',
-        'flclashz-settings': 'autostart',
+        'flclashz-settings': 'bootvpn:logon',
         'flclashx-special': 'denywidgets',
         'flclashz-special': '',
         'flclashx-update': 'https://old.example.com/manifest.json',
@@ -64,7 +65,8 @@ void main() {
         'flclashx-newdomain': 'backup.example.com',
         'flclashx-zapret': 'autostart',
       });
-      expect(headers.appSwitches, {'autostart'});
+      expect(headers.appSwitches, {'bootvpn:logon'});
+      expect(headers.bootVpnMode, BootVpnMode.logon);
       expect(headers.widgetEditingDenied, isFalse);
       expect(headers.updateManifestUrl, isNull);
       expect(headers.view?.themeMode, ThemeMode.light);
@@ -757,9 +759,9 @@ void main() {
     test('names the switches the panel turns on, lower case and trimmed', () {
       expect(
         const ProviderHeaders({
-          'flclashx-settings': ' Minimize; autostart ;;OPENLOGS',
+          'flclashx-settings': ' Minimize; openlogs ;;OPENLOGS ',
         }).appSwitches,
-        {'minimize', 'autostart', 'openlogs'},
+        {'minimize', 'openlogs'},
       );
     });
 
@@ -783,6 +785,45 @@ void main() {
     });
   });
 
+  group('bootVpnMode', () {
+    test('reads the pair inside flclashz-settings, last valid value wins', () {
+      expect(
+        const ProviderHeaders({'flclashz-settings': 'bootvpn:boot'})
+            .bootVpnMode,
+        BootVpnMode.boot,
+      );
+      expect(
+        const ProviderHeaders({
+          'flclashz-settings': 'minimize; BOOTVPN: LOGON ',
+        }).bootVpnMode,
+        BootVpnMode.logon,
+      );
+      expect(
+        const ProviderHeaders({
+          'flclashz-settings': 'bootvpn:hybrid;bootvpn:off',
+        }).bootVpnMode,
+        BootVpnMode.off,
+      );
+      expect(
+        const ProviderHeaders({'flclashz-settings': 'bootvpn:full'}).bootVpnMode,
+        isNull,
+      );
+    });
+
+    test('the retired autorun and autostart flags mean nothing now', () {
+      expect(
+        const ProviderHeaders({'flclashz-settings': 'autorun;autostart'})
+            .bootVpnMode,
+        isNull,
+      );
+      expect(const ProviderHeaders({}).bootVpnMode, isNull);
+      expect(
+        const ProviderHeaders({'flclashx-settings': 'bootvpn:boot'}).bootVpnMode,
+        BootVpnMode.boot,
+      );
+    });
+  });
+
   group('the semicolon is the only separator', () {
     test('headerItems keeps commas inside items', () {
       expect(headerItems('a,b;c'), ['a,b', 'c']);
@@ -797,9 +838,9 @@ void main() {
         isNull,
       );
       expect(
-        const ProviderHeaders({'flclashx-settings': 'minimize,autostart'})
+        const ProviderHeaders({'flclashx-settings': 'minimize,openlogs'})
             .appSwitches,
-        {'minimize,autostart'},
+        {'minimize,openlogs'},
       );
       expect(
         const ProviderHeaders({'flclashx-special': 'hideip,x'}).hideIp,
