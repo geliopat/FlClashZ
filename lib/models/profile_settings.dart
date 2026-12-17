@@ -220,9 +220,15 @@ PatchClashConfig syncProfileSettings(
       try {
         final parsed = defaultDns.applyOverrideYaml(yaml.encode(document));
         next = next.copyWith(dns: parsed.dns, dnsOverrideKeys: parsed.keys);
-      } on FormatException {
+      } catch (_) {
         // A dns section the model cannot hold leaves the subscription's own
         // dns to the generated config; the override layer stays as it was.
+        // The catch is deliberately broad: the file or the parsed profile can
+        // name an enum field with an empty value, and the model's enum decoder
+        // throws ArgumentError on it rather than FormatException. One
+        // unreadable field must never break the rest of the profile sync — a
+        // throw here would leave every managed setting page without its
+        // subscription source.
       }
     }
   }

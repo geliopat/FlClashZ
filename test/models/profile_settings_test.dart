@@ -311,6 +311,33 @@ void main() {
     expect(synced.dnsOverrideKeys, {DnsOverrideKey.enhancedMode});
   });
 
+  test('a dns enum the profile leaves empty does not break the sync', () {
+    final tuned = _tuned.copyWith(
+      dns: const Dns(enhancedMode: DnsMode.fakeIp),
+      dnsOverrideKeys: {DnsOverrideKey.enhancedMode},
+    );
+
+    // A parsed profile can name an enum field with an empty value; the model's
+    // enum decoder throws ArgumentError on it, not the FormatException the
+    // section's catch used to cover.
+    final synced = syncProfileSettings(
+      tuned,
+      const {
+        'dns': {
+          'enable': true,
+          'enhanced-mode': 'fake-ip',
+          'cache-algorithm': '',
+        },
+      },
+      const ['dns'],
+    );
+
+    // The unreadable field leaves the whole section to the file; the layer the
+    // user owns survives and the sync returns instead of throwing.
+    expect(synced.dns.enhancedMode, DnsMode.fakeIp);
+    expect(synced.dnsOverrideKeys, {DnsOverrideKey.enhancedMode});
+  });
+
   test(
     'the tun app lists are taken from the profile and dropped without it',
     () {
