@@ -1367,7 +1367,9 @@
   "forkStoppingMeasurement": "Deteniendo la medición",
   "forkStopSpeedTests": "Detener las pruebas de velocidad",
   "forkStopQueuedTests": "Detener las pruebas en cola",
-  "forkAdaptiveBalanceNote": "Usa la latencia, la variación y los fallos recientes; reparte entre nodos con puntuaciones similares."
+  "forkAdaptiveBalanceNote": "Usa la latencia, la variación y los fallos recientes; reparte entre nodos con puntuaciones similares.",
+  "forkZapretStatus": "Estado de zapret",
+  "forkZapretOff": "El zapret está desactivado — actívalo"
 
 
 }

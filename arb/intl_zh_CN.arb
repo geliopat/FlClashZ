@@ -1367,7 +1367,9 @@
   "forkStoppingMeasurement": "正在停止测量",
   "forkStopSpeedTests": "停止测速",
   "forkStopQueuedTests": "停止排队测试",
-  "forkAdaptiveBalanceNote": "考虑近期延迟、抖动与失败情况；在评分相近的节点之间分配。"
+  "forkAdaptiveBalanceNote": "考虑近期延迟、抖动与失败情况；在评分相近的节点之间分配。",
+  "forkZapretStatus": "Zapret 状态",
+  "forkZapretOff": "Zapret 已关闭，请启用"
 
 
 }

@@ -170,7 +170,8 @@ void main() {
     addTearDown(tester.view.reset);
 
     final container = ProviderContainer(overrides: [
-      zapretControllerProvider.overrideWith(_QuietZapret.new),
+      // The probe rows and the check action belong to the running service.
+      zapretControllerProvider.overrideWith(_RunningZapret.new),
       zapretDiagnosticsProvider.overrideWith(_MeasuredProbes.new),
     ]);
     addTearDown(container.dispose);
@@ -190,6 +191,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('Zapret status'), findsOneWidget);
     for (final target in ZapretProbeTarget.values) {
       expect(find.text(target.label), findsOneWidget);
     }
@@ -205,6 +207,43 @@ void main() {
     await tester.tap(checkNow);
     await tester.pumpAndSettle();
     expect(probes.requested, hasLength(1));
+  });
+
+  testWidgets('the dashboard card offers to turn zapret on while it is off', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final container = ProviderContainer(overrides: [
+      zapretControllerProvider.overrideWith(_SwitchableZapret.new),
+      zapretDiagnosticsProvider.overrideWith(_MeasuredProbes.new),
+    ]);
+    addTearDown(container.dispose);
+    globalState.container = container;
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const SizedBox(
+          width: 560,
+          height: 420,
+          child: TestApp(child: ZapretDiagnosticsCard()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // The offer replaces the whole measurement body: no probe rows, no
+    // strategy pane, no header actions.
+    expect(find.text('Zapret is off — turn it on'), findsOneWidget);
+    for (final target in ZapretProbeTarget.values) {
+      expect(find.text(target.label), findsNothing);
+    }
+    expect(find.text('Active strategy'), findsNothing);
+    expect(find.text('Check now'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the simple Zapret page keeps the core controls only', (

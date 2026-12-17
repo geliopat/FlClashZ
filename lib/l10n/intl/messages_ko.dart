@@ -1423,6 +1423,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkZapretLists": MessageLookupByLibrary.simpleMessage("Zapret 목록"),
     "forkZapretLogs": MessageLookupByLibrary.simpleMessage("Zapret 로그"),
+    "forkZapretOff": MessageLookupByLibrary.simpleMessage(
+      "Zapret이 꺼져 있습니다 — 켜 주세요",
+    ),
+    "forkZapretStatus": MessageLookupByLibrary.simpleMessage("Zapret 상태"),
     "forkZapretStrategies": MessageLookupByLibrary.simpleMessage("Zapret 전략"),
     "fr": MessageLookupByLibrary.simpleMessage("프랑스어"),
     "fullSettingsUnlocked": MessageLookupByLibrary.simpleMessage(

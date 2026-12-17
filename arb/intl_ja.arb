@@ -1367,7 +1367,9 @@
   "forkStoppingMeasurement": "計測を停止中",
   "forkStopSpeedTests": "速度テストを停止",
   "forkStopQueuedTests": "キュー内のテストを停止",
-  "forkAdaptiveBalanceNote": "最近の遅延、ジッター、失敗をもとに、スコアの近いノード間で分散します。"
+  "forkAdaptiveBalanceNote": "最近の遅延、ジッター、失敗をもとに、スコアの近いノード間で分散します。",
+  "forkZapretStatus": "Zapret の状態",
+  "forkZapretOff": "Zapret は無効です — 有効にしてください"
 
 
 }

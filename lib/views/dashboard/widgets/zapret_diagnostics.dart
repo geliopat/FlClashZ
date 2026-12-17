@@ -22,94 +22,111 @@ class ZapretDiagnosticsCard extends ConsumerWidget {
       }
       return null;
     }
-    final displayedStrategyName = strategyName(
-      zapret.running ? zapret.activeStrategyId : zapret.selectedStrategyId,
-    );
+    final displayedStrategyName = zapret.running
+        ? strategyName(zapret.activeStrategyId)
+        : null;
     return DashboardCard(
-      semanticLabel: AppLocalizations.of(context).forkHttpsLatency,
+      semanticLabel: AppLocalizations.of(context).forkZapretStatus,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DashboardCardHeader(
             glyph: AppGlyphs.latency,
-            title: AppLocalizations.of(context).forkHttpsLatency,
-            trailing: [
-              DashboardIconButton(
-                glyph: AppGlyphs.listChecks,
-                tooltip: AppLocalizations.of(context).forkChooseStrategy,
-                onPressed: () => showZapretStrategiesSheet(context),
-              ),
-              DashboardIconButton(
-                glyph: AppGlyphs.latency,
-                tooltip: AppLocalizations.of(context).forkCheckNow,
-                onPressed: () =>
-                    ref.read(zapretDiagnosticsProvider.notifier).refresh(),
-              ),
-            ],
-          ),
-          // Twelve between the header and the first panel, the way every
-          // other card keeps between its header and its content.
-          const SizedBox(height: 12),
-          // The strategy reads in its own item pane, the way every other
-          // dashboard item sits on a control surface.
-          DashboardItemPane(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    zapret.running ? AppLocalizations.of(context).forkActiveStrategy : AppLocalizations.of(context).forkSelectedStrategy,
-                    style: AppTextStyle.footnote.of(context).copyWith(
-                      color: context.colorScheme.onSurfaceVariant,
+            title: AppLocalizations.of(context).forkZapretStatus,
+            trailing: zapret.running
+                ? [
+                    DashboardIconButton(
+                      glyph: AppGlyphs.listChecks,
+                      tooltip: AppLocalizations.of(context).forkChooseStrategy,
+                      onPressed: () => showZapretStrategiesSheet(context),
                     ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    displayedStrategyName ?? (zapret.running ? AppLocalizations.of(context).forkUndefined : AppLocalizations.of(context).forkNotSelected),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.end,
-                    style: AppTextStyle.subheadline.of(context, emphasized: true),
-                  ),
-                ),
-              ],
-            ),
+                    DashboardIconButton(
+                      glyph: AppGlyphs.latency,
+                      tooltip: AppLocalizations.of(context).forkCheckNow,
+                      onPressed: () =>
+                          ref.read(zapretDiagnosticsProvider.notifier).refresh(),
+                    ),
+                  ]
+                : const [],
           ),
-          const SizedBox(height: 10),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final compact = constraints.maxWidth < 560;
-              final groupWidth = compact
-                  ? constraints.maxWidth
-                  : (constraints.maxWidth - 8) / 2;
-              return Wrap(
-                spacing: 8,
-                runSpacing: 8,
+          // While the service is off the card only offers to turn it on; the
+          // strategy pane and the probe groups wait for the running service.
+          if (!zapret.running)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(
+                AppLocalizations.of(context).forkZapretOff,
+                textAlign: TextAlign.center,
+                style: AppTextStyle.footnote.of(context).copyWith(
+                  color: context.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            )
+          else ...[
+            // Twelve between the header and the first panel, the way every
+            // other card keeps between its header and its content.
+            const SizedBox(height: 12),
+            // The strategy reads in its own item pane, the way every other
+            // dashboard item sits on a control surface.
+            DashboardItemPane(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              child: Row(
                 children: [
-                  SizedBox(
-                    width: groupWidth,
-                    child: _ProbeGroup(
-                      title: 'YouTube / GoogleVideo',
-                      first: ZapretProbeTarget.youtube,
-                      second: ZapretProbeTarget.googleVideo,
-                      state: state,
+                  Expanded(
+                    child: Text(
+                      AppLocalizations.of(context).forkActiveStrategy,
+                      style: AppTextStyle.footnote.of(context).copyWith(
+                        color: context.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
-                  SizedBox(
-                    width: groupWidth,
-                    child: _ProbeGroup(
-                      title: 'Discord Voice / Gateway',
-                      first: ZapretProbeTarget.discordGateway,
-                      second: ZapretProbeTarget.discordVoice,
-                      state: state,
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      displayedStrategyName ?? AppLocalizations.of(context).forkUndefined,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: AppTextStyle.subheadline.of(context, emphasized: true),
                     ),
                   ),
                 ],
-              );
-            },
-          ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final compact = constraints.maxWidth < 560;
+                final groupWidth = compact
+                    ? constraints.maxWidth
+                    : (constraints.maxWidth - 8) / 2;
+                return Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    SizedBox(
+                      width: groupWidth,
+                      child: _ProbeGroup(
+                        title: 'YouTube / GoogleVideo',
+                        first: ZapretProbeTarget.youtube,
+                        second: ZapretProbeTarget.googleVideo,
+                        state: state,
+                      ),
+                    ),
+                    SizedBox(
+                      width: groupWidth,
+                      child: _ProbeGroup(
+                        title: 'Discord Voice / Gateway',
+                        first: ZapretProbeTarget.discordGateway,
+                        second: ZapretProbeTarget.discordVoice,
+                        state: state,
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ],
         ],
       ),
     );

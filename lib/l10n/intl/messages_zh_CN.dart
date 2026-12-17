@@ -1283,6 +1283,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkZapretLists": MessageLookupByLibrary.simpleMessage("Zapret 列表"),
     "forkZapretLogs": MessageLookupByLibrary.simpleMessage("Zapret 日志"),
+    "forkZapretOff": MessageLookupByLibrary.simpleMessage("Zapret 已关闭，请启用"),
+    "forkZapretStatus": MessageLookupByLibrary.simpleMessage("Zapret 状态"),
     "forkZapretStrategies": MessageLookupByLibrary.simpleMessage("Zapret 策略"),
     "fr": MessageLookupByLibrary.simpleMessage("法语"),
     "fullSettingsUnlocked": MessageLookupByLibrary.simpleMessage(

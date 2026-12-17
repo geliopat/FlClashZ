@@ -12056,6 +12056,26 @@ class AppLocalizations {
       args: [],
     );
   }
+  /// `Zapret status`
+  String get forkZapretStatus {
+    return Intl.message(
+      'Zapret status',
+      name: 'forkZapretStatus',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Zapret is off — turn it on`
+  String get forkZapretOff {
+    return Intl.message(
+      'Zapret is off — turn it on',
+      name: 'forkZapretOff',
+      desc: '',
+      args: [],
+    );
+  }
+
 
 
 
