@@ -53,11 +53,6 @@ class SpeedtestView extends ConsumerWidget {
               ListItem.input(
                 leading: const GlyphIcon(AppGlyphs.link),
                 title: Text(ru ? 'Адрес сервера' : 'Server address'),
-                subtitle: Text(
-                  ru
-                      ? 'Публичный HTTPS-адрес вашего speedtest-сервера (Caddy → Python API). Адрес — из вывода установочного скрипта на сервере. Токен сервер передаёт сам при каждом тесте, вводить его не нужно.'
-                      : 'The public HTTPS address of your speedtest server (Caddy → Python API). The address comes from the installer output on the server. The server hands over its token automatically on every test; there is nothing to type in.',
-                ),
                 dialogTitle: ru ? 'Адрес сервера' : 'Server address',
                 value: settings.serverUrl,
                 maxLength: TextInputLimits.url,
@@ -322,13 +317,6 @@ class _SpeedtestRunCard extends StatelessWidget {
               onPressed: onStart,
               child: Text(ru ? 'Начать тест' : 'Start test'),
             ),
-          const SizedBox(height: 8),
-          Text(
-            ru
-                ? 'Порядок: токен сервера → проверка API → Ping → Download → Upload. Весь трафик идёт через активный VPN-туннель.'
-                : 'Order: server token -> API check -> Ping -> Download -> Upload. All traffic goes through the active VPN tunnel.',
-            style: AppTextStyle.footnote.of(context),
-          ),
         ],
       ),
     );
