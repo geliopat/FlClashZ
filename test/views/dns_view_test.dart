@@ -12,6 +12,7 @@ import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/config/dns.dart';
 import 'package:fl_clash/widgets/widgets.dart';
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -668,6 +669,94 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(overrides().dnsOverrideKeys, {DnsOverrideKey.nameserverPolicy});
+    });
+
+    testWidgets('the DNS core fields are first-class rows without an add button', (
+      tester,
+    ) async {
+      await pumpView(tester);
+      container.read(currentProfileIdProvider.notifier).value = _profileId;
+      await tester.pumpAndSettle();
+      final l = currentAppLocalizations;
+
+      // The matching algorithm and the fake-ip store render as plain rows and
+      // the retired add-parameter button is gone with them.
+      expect(find.text(l.forkGeositeMatcher), findsOneWidget);
+      expect(find.text(l.forkStoreFakeIp), findsOneWidget);
+      expect(find.text(l.forkMihomoAddParameter), findsNothing);
+
+      Map<String, Object> saved() =>
+          decodeAdditionalSettings(overrides().additionalSettingsYaml);
+      expect(saved(), isEmpty);
+
+      // The matcher dropdown starts on the core's own succinct matcher and
+      // saves the picked name straight into the profile.
+      await tester.tap(find.text(l.forkGeositeMatcher));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('mph').last);
+      await tester.pumpAndSettle();
+      expect(saved(), {'geosite-matcher': 'mph'});
+
+      // The store flips in place with the shared switch.
+      await tester.tap(find.text(l.forkStoreFakeIp));
+      await tester.pumpAndSettle();
+      expect(saved(), {
+        'geosite-matcher': 'mph',
+        'profile.store-fake-ip': true,
+      });
+    });
+
+    testWidgets('a subscription-stated DNS core field locks and hands back', (
+      tester,
+    ) async {
+      await pumpView(tester);
+      container.read(currentProfileIdProvider.notifier).value = _profileId;
+      container.read(yamlSectionSourcesProvider.notifier).set(
+        yamlSectionSourcesOf(_profileId, {
+          'geosite-matcher': 'mph',
+          'profile': {'store-fake-ip': true},
+        }),
+      );
+      await tester.pumpAndSettle();
+      final l = currentAppLocalizations;
+
+      // Both stated rows carry the closed lock behind the takeover question.
+      expect(
+        find.ancestor(
+          of: find.text(l.forkGeositeMatcher),
+          matching: find.byType(TitleBadge),
+        ).first,
+        findsOneWidget,
+      );
+      expect(
+        find.ancestor(
+          of: find.text(l.forkStoreFakeIp),
+          matching: find.byType(TitleBadge),
+        ).first,
+        findsOneWidget,
+      );
+
+      Map<String, Object> saved() =>
+          decodeAdditionalSettings(overrides().additionalSettingsYaml);
+      expect(saved(), isEmpty);
+
+      // Taking the matcher over claims the subscription's choice as the
+      // profile's first value without opening a second editor.
+      await tester.tap(find.text(l.forkGeositeMatcher));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.takeOver));
+      await tester.pumpAndSettle();
+      expect(saved(), {'geosite-matcher': 'mph'});
+
+      // The owned row hands its value back to the subscription.
+      await tester.tap(
+        find.text(l.forkGeositeMatcher),
+        buttons: kSecondaryButton,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hand back to provider'));
+      await tester.pumpAndSettle();
+      expect(saved(), isEmpty);
     });
   });
 }

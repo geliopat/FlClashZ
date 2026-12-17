@@ -249,7 +249,9 @@ class _DnsOverrideSpec extends OverrideSpec<DnsOverrideKey, Dns> {
     if (!listed.contains(DnsOverrideKey.useSystemHosts))
       generateSection(items: const [_HostsHubItem()]),
     if (system.isWindows)
-      const AdditionalMihomoSection(destination: AdditionalMihomoDestination.dns),
+      // The matching algorithm and the fake-ip store live here as first-class
+      // rows — dropdown and switch — with no add-parameter button.
+      const DnsCoreFieldsSection(),
   ];
 
   @override

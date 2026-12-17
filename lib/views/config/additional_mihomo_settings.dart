@@ -106,15 +106,8 @@ class AdditionalMihomoEditor {
       return;
     }
 
-    if (path == 'geosite-matcher') {
-      final selected = await showDialog<String>(context: context, builder: (ctx) =>
-        SimpleDialog(title: Text(title(path, l)), children: [
-          for (final option in ['succinct', 'mph'])
-            SimpleDialogOption(onPressed: () => Navigator.pop(ctx, option), child: Text(option)),
-        ]));
-      if (selected != null && context.mounted) _save(ref, path, selected);
-      return;
-    }
+    // geosite-matcher never reaches here: the DNS page owns the matcher as a
+    // first-class dropdown row, so the generic editors have no path to it.
     final controller = TextEditingController(text: value is List ? value.join('\n') : value?.toString() ?? '');
     try {
       final result = await showDialog<Object>(context: context, builder: (ctx) {
@@ -414,6 +407,184 @@ class AdditionalMihomoEditor {
     );
   }
 
+  /// The DNS domain matching algorithm as a first-class row on the DNS page.
+  /// A subscription that states the key locks it behind the standard takeover
+  /// question — taking it over claims the subscription's own matcher as the
+  /// profile's first value — the free row refines it through the two-name
+  /// dropdown every other options row carries, and the owned row hands the
+  /// value back to the application default through the context menu. The key
+  /// has no home in the additional editor anymore, so this is the single
+  /// place it is edited.
+  Widget geositeMatcherRow(
+    BuildContext context,
+    WidgetRef ref,
+    AdditionalMihomoSnapshot state,
+  ) {
+    const path = 'geosite-matcher';
+    final l = context.appLocalizations;
+    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    final owned = state.local.containsKey(path);
+    final source = additionalSourceOf(state.explicit, path);
+    // The pinned core accepts exactly two matchers and starts on succinct, so
+    // a value outside the set (a legacy oddity) falls back to the core's own
+    // default and the dropdown always shows a checked entry.
+    final raw = owned ? state.local[path] : source.value;
+    final current = raw is String && geositeMatchers.contains(raw)
+        ? raw
+        : defaultGeositeMatcher;
+    final row = source.present && !owned
+        ? ListItem(
+            leading: const GlyphIcon(AppGlyphs.sliders),
+            title: Text(title(path, l)),
+            subtitle: Text('${description(path, l)} ${identifierOf(path)}'),
+            trailing: SettingValue(
+              value: raw,
+              label: inheritedOverrideValueLabel(raw, russian: ru),
+            ),
+            // Taking the matcher over claims the subscription's own choice as
+            // the profile's first value; the dropdown then refines it in
+            // place, so no separate editor opens.
+            onTap: () => _takeOver(
+              context,
+              ref,
+              path,
+              onAgreed: (ref, inherited) => _save(
+                ref,
+                path,
+                inherited is String && geositeMatchers.contains(inherited)
+                    ? inherited
+                    : defaultGeositeMatcher,
+              ),
+            ),
+          )
+        : ListItem<String>.options(
+            leading: const GlyphIcon(AppGlyphs.sliders),
+            title: Text(title(path, l)),
+            subtitle: Text('${description(path, l)} ${identifierOf(path)}'),
+            options: geositeMatchers,
+            value: current,
+            textBuilder: (matcher) => matcher,
+            onChanged: (next) {
+              if (state.invalid) {
+                // The stored additional YAML cannot be decoded; point at the
+                // invalid-value notice rather than letting _save throw.
+                dialogs.showNotifier(
+                  l.forkMihomoInvalidNote,
+                  level: MessageLevel.error,
+                );
+                return;
+              }
+              _save(ref, path, next);
+            },
+          );
+    if (source.present && !owned) {
+      return TitleBadge(
+        key: const ValueKey('geosite-matcher'),
+        badge: const SettingLock(locked: true),
+        child: row,
+      );
+    }
+    return ManagedSettingRegion(
+      key: const ValueKey('geosite-matcher'),
+      locked: false,
+      releasable: owned,
+      showsOpenLock: source.present,
+      onTakeOver: () {},
+      onRelease: () => _save(ref, path, null, remove: true),
+      child: row,
+    );
+  }
+
+  /// The DNS fake-ip store row. Like the DNS mode and the matching algorithm
+  /// rows it is a first-class setting rather than an additional parameter: a
+  /// subscription that states the key locks it behind the standard takeover
+  /// question, a profile-owned value flips in place with the shared switch,
+  /// and an unset row flips the application's own false default.
+  Widget storeFakeIpRow(
+    BuildContext context,
+    WidgetRef ref,
+    AdditionalMihomoSnapshot state,
+  ) {
+    const path = 'profile.store-fake-ip';
+    final l = context.appLocalizations;
+    final ru = Localizations.localeOf(context).languageCode == 'ru';
+    final owned = state.local.containsKey(path);
+    final source = additionalSourceOf(state.explicit, path);
+    final locked = source.present && !owned;
+    final value = owned
+        ? state.local[path]
+        : source.present
+            ? source.value
+            : false;
+    final row = locked
+        ? ListItem(
+            // The boolean read-out keeps the switch padding so it lines up
+            // with the switch of the free row it turns into after takeover.
+            padding: listControlRowPadding,
+            leading: const GlyphIcon(AppGlyphs.sliders),
+            title: Text(title(path, l)),
+            subtitle: Text('${description(path, l)} ${identifierOf(path)}'),
+            trailing: SettingValue(
+              value: value,
+              label: inheritedOverrideValueLabel(value, russian: ru),
+            ),
+            // Taking the store over claims the subscription's own value as
+            // the profile's first value; the switch then flips it in place.
+            onTap: () => _takeOver(
+              context,
+              ref,
+              path,
+              onAgreed: (ref, inherited) =>
+                  _save(ref, path, inherited is bool ? inherited : false),
+            ),
+          )
+        : ListItem(
+            padding: listControlRowPadding,
+            leading: const GlyphIcon(AppGlyphs.sliders),
+            title: Text(title(path, l)),
+            subtitle: Text('${description(path, l)} ${identifierOf(path)}'),
+            trailing: CommonSwitch(
+              value: value == true,
+              onChanged: (next) {
+                if (state.invalid) {
+                  dialogs.showNotifier(
+                    l.forkMihomoInvalidNote,
+                    level: MessageLevel.error,
+                  );
+                  return;
+                }
+                _save(ref, path, next);
+              },
+            ),
+            onTap: () {
+              if (state.invalid) {
+                dialogs.showNotifier(
+                  l.forkMihomoInvalidNote,
+                  level: MessageLevel.error,
+                );
+                return;
+              }
+              _save(ref, path, value != true);
+            },
+          );
+    if (locked) {
+      return TitleBadge(
+        key: const ValueKey('store-fake-ip'),
+        badge: const SettingLock(locked: true),
+        child: row,
+      );
+    }
+    return ManagedSettingRegion(
+      key: const ValueKey('store-fake-ip'),
+      locked: false,
+      releasable: owned,
+      showsOpenLock: source.present,
+      onTakeOver: () {},
+      onRelease: () => _save(ref, path, null, remove: true),
+      child: row,
+    );
+  }
+
   /// The core's ICMP timeout row on the network tests page. Like the DNS mode
   /// row it is a first-class setting rather than an additional parameter: a
   /// subscription that states the key locks it behind the standard takeover
@@ -480,6 +651,53 @@ class AdditionalMihomoEditor {
       onTakeOver: () {},
       onRelease: () => _save(ref, path, null, remove: true),
       child: row,
+    );
+  }
+}
+
+/// The DNS page's core-field section: the matching algorithm and the fake-ip
+/// store are first-class rows here — the matcher over its two-name dropdown,
+/// the store behind the usual switch, each with the lock, takeover and
+/// hand-back of every managed row — so the section carries no add-parameter
+/// button and no pending dialog: the two keys have no home in the additional
+/// lists anymore, which would leave nothing to add.
+class DnsCoreFieldsSection extends ConsumerWidget {
+  const DnsCoreFieldsSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profileId = ref.watch(currentProfileIdProvider);
+    // Renders nothing until a profile is selected to store into, matching the
+    // other additional-field hosts.
+    if (profileId == null) return const SizedBox.shrink();
+    final l = context.appLocalizations;
+    final editor = AdditionalMihomoEditor(profileId: profileId);
+    final state = editor.snapshot(ref, watch: true);
+    if (state.invalid) {
+      return generateSection(
+        title: l.forkAdditionalCoreSettings,
+        items: editor.rows(context, ref, state),
+        footer: l.forkMihomoProfileNote,
+      );
+    }
+    if (state.sourcePending) {
+      return generateSection(
+        title: l.forkAdditionalCoreSettings,
+        items: [
+          ListItem(
+            leading: const GlyphIcon(AppGlyphs.info),
+            title: Text(l.forkMihomoPendingNote),
+          ),
+        ],
+      );
+    }
+    return generateSection(
+      title: l.forkAdditionalCoreSettings,
+      items: [
+        editor.geositeMatcherRow(context, ref, state),
+        editor.storeFakeIpRow(context, ref, state),
+      ],
+      footer: l.forkMihomoProfileNote,
     );
   }
 }

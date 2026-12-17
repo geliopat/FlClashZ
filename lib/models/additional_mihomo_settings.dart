@@ -28,7 +28,7 @@ const additionalMihomoKeys = <String, MihomoValueKind>{
 /// The page each relocated core field is edited on. The standalone "Additional
 /// Mihomo settings" page is gone: every key moved onto the page that already
 /// owns its subject, which you settled for all sixteen on 2026-12-06.
-enum AdditionalMihomoDestination { network, dns, profiles, tun, ports }
+enum AdditionalMihomoDestination { network, profiles, tun, ports }
 
 /// Where each relocated key lives. `geodata-mode` is deliberately absent: it is
 /// already edited per profile by `ProfileGeoModeItem` in Resources, writing the
@@ -38,8 +38,12 @@ const additionalMihomoDestinations = <String, AdditionalMihomoDestination>{
   'lan-allowed-ips': AdditionalMihomoDestination.network,
   'lan-disallowed-ips': AdditionalMihomoDestination.network,
   'experimental.dialer-ip4p-convert': AdditionalMihomoDestination.network,
-  'geosite-matcher': AdditionalMihomoDestination.dns,
-  'profile.store-fake-ip': AdditionalMihomoDestination.dns,
+  // geosite-matcher and profile.store-fake-ip are deliberately absent: the DNS
+  // page owns both as first-class rows (the matcher with its two-name
+  // dropdown, the store behind the usual switch), so a second home in the
+  // additional editor would list them twice and re-expose the add-parameter
+  // dialog the owner retired. They stay in additionalMihomoKeys so the value
+  // still stores and validates.
   'etag-support': AdditionalMihomoDestination.profiles,
   'tun.inet6-address': AdditionalMihomoDestination.tun,
   'tun.loopback-address': AdditionalMihomoDestination.tun,
@@ -72,6 +76,13 @@ List<String> additionalMihomoKeysOf(AdditionalMihomoDestination destination) =>
 /// survives and a profile override may pick any of the three names below.
 const tunDnsModes = ['disabled', 'native', 'hijack'];
 const defaultTunDnsMode = 'hijack';
+
+/// The GeoSite matcher implementations the pinned core accepts, and its own
+/// default: `geodata.SiteMatcherName()` starts at `succinct` and every value
+/// outside the set falls back to it. The DNS page's first-class row offers
+/// these two names over the same dropdown the DNS-mode row carries.
+const geositeMatchers = ['succinct', 'mph'];
+const defaultGeositeMatcher = 'succinct';
 
 /// The pinned core's own ICMP timeout: `listener/sing/sing.go` keeps
 /// `ICMPTimeout = 10 * time.Second`, and a zero in the YAML keeps that

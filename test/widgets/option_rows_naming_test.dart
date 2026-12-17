@@ -18,10 +18,12 @@ void main() {
     // The enumeration itself: the canonical map of every relocated field.
     // `tun.dns-mode` and `tun.icmp-timeout` are no longer among them — the
     // Network and the network tests page own them as first-class rows, and
-    // both are checked below so the naming rule still holds. The QUIC GSO
-    // and ECN flags left the map for good: the pinned quic-go reads them
-    // only on Linux and the BSDs, so they never had a Windows home.
-    expect(additionalMihomoDestinations, hasLength(11));
+    // both are checked below so the naming rule still holds. The DNS page
+    // took `geosite-matcher` and `profile.store-fake-ip` the same way, also
+    // checked below. The QUIC GSO and ECN flags left the map for good: the
+    // pinned quic-go reads them only on Linux and the BSDs, so they never had
+    // a Windows home.
+    expect(additionalMihomoDestinations, hasLength(9));
 
     for (final entry in additionalMihomoDestinations.entries) {
       final path = entry.key;
@@ -64,5 +66,17 @@ void main() {
     expect(icmpEditor.description('tun.icmp-timeout', l), isNot('tun.icmp-timeout'));
     expect('${icmpEditor.description('tun.icmp-timeout', l)} '
         '${icmpEditor.identifierOf('tun.icmp-timeout')}', endsWith('(tun.icmp-timeout)'));
+
+    // The DNS page's first-class rows hold the same rule: the matching
+    // algorithm (dropdown) and the fake-ip store (switch) name themselves in
+    // plain language with the identifier closing the description line.
+    const dnsEditor = AdditionalMihomoEditor(profileId: 0);
+    for (final path in const ['geosite-matcher', 'profile.store-fake-ip']) {
+      expect(dnsEditor.title(path, l), isNot(path), reason: '$path has no name');
+      expect(dnsEditor.description(path, l), isNot(path),
+          reason: '$path has no description');
+      expect('${dnsEditor.description(path, l)} '
+          '${dnsEditor.identifierOf(path)}', endsWith('($path)'));
+    }
   });
 }
