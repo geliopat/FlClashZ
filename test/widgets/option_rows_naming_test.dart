@@ -17,9 +17,11 @@ void main() {
 
     // The enumeration itself: the canonical map of every relocated field.
     // `tun.dns-mode` and `tun.icmp-timeout` are no longer among them — the
-    // Network and the network tests page own them as first-class rows — but
-    // they are checked below so the naming rule still holds.
-    expect(additionalMihomoDestinations, hasLength(13));
+    // Network and the network tests page own them as first-class rows, and
+    // both are checked below so the naming rule still holds. The QUIC GSO
+    // and ECN flags left the map for good: the pinned quic-go reads them
+    // only on Linux and the BSDs, so they never had a Windows home.
+    expect(additionalMihomoDestinations, hasLength(11));
 
     for (final entry in additionalMihomoDestinations.entries) {
       final path = entry.key;

@@ -4,12 +4,6 @@ import 'package:fl_clash/models/models.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('Z3 flags with process-wide environment semantics are marked restart-required', () {
-    expect(additionalRequiresCoreRestart('experimental.quic-go-disable-gso'), isTrue);
-    expect(additionalRequiresCoreRestart('experimental.quic-go-disable-ecn'), isTrue);
-    expect(additionalRequiresCoreRestart('experimental.dialer-ip4p-convert'), isFalse);
-    expect(additionalRequiresCoreRestart('geodata-mode'), isFalse);
-  });
   test('TUN aliases are compatibility inputs, not extra controls', () {
     const path = 'tun.inet6-route-address';
     expect(additionalMihomoKeys.containsKey(path), isFalse);
@@ -33,6 +27,24 @@ void main() {
     expect(additionalMihomoKeys.containsKey('sniffer.port-whitelist'), isFalse);
     expect(() => validateAdditionalValue('sniffer.sniffing', ['TLS']),
         throwsFormatException);
+  });
+  test('the QUIC GSO and ECN flags the Windows quic-go never reads are retired', () {
+    // The pinned quic-go reads QUIC_GO_DISABLE_GSO only under a linux build
+    // tag and QUIC_GO_DISABLE_ECN under darwin/linux/freebsd, so on Windows
+    // the rows were a no-op and the footer warning described a feature the
+    // Windows core does not have.
+    expect(additionalMihomoKeys.containsKey('experimental.quic-go-disable-gso'), isFalse);
+    expect(additionalMihomoKeys.containsKey('experimental.quic-go-disable-ecn'), isFalse);
+    expect(() => validateAdditionalValue('experimental.quic-go-disable-gso', true),
+        throwsFormatException);
+    // A profile that still carries the retired values keeps its other settings.
+    expect(
+      decodeAdditionalSettings(
+        'experimental.quic-go-disable-gso: true\n'
+        'experimental.quic-go-disable-ecn: true\ngeodata-mode: true',
+      ),
+      {'geodata-mode': true},
+    );
   });
   test('additional overrides replace only explicit paths, preserve zero/false/empty', () {
     final raw = <String,dynamic>{

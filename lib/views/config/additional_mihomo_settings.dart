@@ -43,8 +43,6 @@ class AdditionalMihomoEditor {
     'geosite-matcher' => l.forkGeositeMatcher,
     'etag-support' => l.forkEtagSupport,
     'profile.store-fake-ip' => l.forkStoreFakeIp,
-    'experimental.quic-go-disable-gso' => l.forkQuicDisableGso,
-    'experimental.quic-go-disable-ecn' => l.forkQuicDisableEcn,
     'experimental.dialer-ip4p-convert' => l.forkDialerIp4pConvert,
     'tun.inet6-address' => l.forkTunInet6Address,
     'tun.loopback-address' => l.forkTunLoopbackAddress,
@@ -64,8 +62,6 @@ class AdditionalMihomoEditor {
     'geosite-matcher' => l.forkGeositeMatcherDesc,
     'etag-support' => l.forkEtagSupportDesc,
     'profile.store-fake-ip' => l.forkStoreFakeIpDesc,
-    'experimental.quic-go-disable-gso' => l.forkQuicDisableGsoDesc,
-    'experimental.quic-go-disable-ecn' => l.forkQuicDisableEcnDesc,
     'experimental.dialer-ip4p-convert' => l.forkDialerIp4pConvertDesc,
     'tun.inet6-address' => l.forkTunInet6AddressDesc,
     'tun.loopback-address' => l.forkTunLoopbackAddressDesc,
@@ -509,13 +505,7 @@ class AdditionalMihomoSection extends ConsumerWidget {
     return generateSection(
       title: l.forkAdditionalCoreSettings,
       items: rows,
-      footer: [
-        l.forkMihomoProfileNote,
-        // The QUIC flags live on Network and the core caches their process
-        // options, so the restart warning travels with them.
-        if (destination == AdditionalMihomoDestination.network)
-          l.forkMihomoRestartNote,
-      ].join('\n'),
+      footer: l.forkMihomoProfileNote,
     );
   }
 }

@@ -17,8 +17,6 @@ const additionalMihomoKeys = <String, MihomoValueKind>{
   'geosite-matcher': MihomoValueKind.string,
   'etag-support': MihomoValueKind.boolean,
   'profile.store-fake-ip': MihomoValueKind.boolean,
-  'experimental.quic-go-disable-gso': MihomoValueKind.boolean,
-  'experimental.quic-go-disable-ecn': MihomoValueKind.boolean,
   'experimental.dialer-ip4p-convert': MihomoValueKind.boolean,
   'tun.inet6-address': MihomoValueKind.strings,
   'tun.loopback-address': MihomoValueKind.strings,
@@ -39,8 +37,6 @@ const additionalMihomoDestinations = <String, AdditionalMihomoDestination>{
   'inbound-tfo': AdditionalMihomoDestination.network,
   'lan-allowed-ips': AdditionalMihomoDestination.network,
   'lan-disallowed-ips': AdditionalMihomoDestination.network,
-  'experimental.quic-go-disable-gso': AdditionalMihomoDestination.network,
-  'experimental.quic-go-disable-ecn': AdditionalMihomoDestination.network,
   'experimental.dialer-ip4p-convert': AdditionalMihomoDestination.network,
   'geosite-matcher': AdditionalMihomoDestination.dns,
   'profile.store-fake-ip': AdditionalMihomoDestination.dns,
@@ -125,15 +121,6 @@ bool _isStoredTunAlias(String path) => _tunRouteAliases.values
     .expand((aliases) => aliases)
     .any((alias) => path == 'tun.$alias');
 
-/// In the pinned Z3 executor these flags only set environment variables
-/// to true; false does not unset them. QUIC may cache process-level options.
-/// A full core-process restart, rather than just applying a profile, is
-/// required for deterministic application of changed values.
-bool additionalRequiresCoreRestart(String path) => const {
-  'experimental.quic-go-disable-gso',
-  'experimental.quic-go-disable-ecn',
-}.contains(path);
-
 /// Never infer absence from null/false/zero. Map keys are fixed paths only;
 /// policy domains and lists remain values rather than split path components.
 ({bool present, Object? value}) additionalSourceOf(Map<String, dynamic> config, String path) {
@@ -176,11 +163,20 @@ Map<String, Object> decodeAdditionalSettings(String content) {
   if (decoded == null) return {};
   if (decoded is! Map) throw const FormatException('Additional settings must be a mapping');
   // Retire obsolete and unsupported Windows overrides from the unreleased
-  // additional editor without invalidating the other settings.
+  // additional editor without invalidating the other settings. The QUIC GSO
+  // and ECN flags join here: the pinned quic-go reads them only on Linux and
+  // the BSDs, so on Windows they never reached the transport, and a profile
+  // that still carries them keeps every other setting.
   // Legacy subscription fields are handled separately by the core overlay.
   return {
     for (final e in decoded.entries)
-      if (!const {'sniffer.sniffing', 'sniffer.port-whitelist', 'inbound-mptcp'}.contains(e.key))
+      if (!const {
+        'sniffer.sniffing',
+        'sniffer.port-whitelist',
+        'inbound-mptcp',
+        'experimental.quic-go-disable-gso',
+        'experimental.quic-go-disable-ecn',
+      }.contains(e.key))
         e.key.toString(): _isStoredTunAlias(e.key.toString())
             ? _decodeStoredTunAlias(e.key.toString(), e.value)
             : validateAdditionalValue(e.key.toString(), e.value),
