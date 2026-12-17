@@ -472,7 +472,7 @@ void main() {
         _profile(
           headers: const {
             'flclashx-serverinfo': 'Auto',
-            'flclashz-clientmode': 'full',
+            'flclashz-special': 'clientmode:full',
           },
         ),
       ],
@@ -497,7 +497,7 @@ void main() {
         _profile(
           headers: const {
             'flclashx-serverinfo': 'Auto',
-            'flclashz-clientmode': 'full',
+            'flclashz-special': 'clientmode:full',
           },
         ),
       ],
@@ -520,7 +520,7 @@ void main() {
         _profile(
           headers: const {
             'flclashx-serverinfo': 'Auto',
-            'flclashz-clientmode': 'full',
+            'flclashz-special': 'clientmode:full',
           },
         ),
       ],
@@ -544,7 +544,7 @@ void main() {
         _profile(
           headers: const {
             'flclashx-serverinfo': 'Auto',
-            'flclashz-clientmode': 'full',
+            'flclashz-special': 'clientmode:full',
           },
         ),
       ],
@@ -589,7 +589,7 @@ void main() {
         _profile(
           headers: const {
             'flclashx-serverinfo': 'Auto',
-            'flclashz-clientmode': 'full',
+            'flclashz-special': 'clientmode:full',
           },
         ),
       ],
@@ -617,7 +617,7 @@ void main() {
         _profile(
           headers: const {
             'flclashx-serverinfo': 'Auto',
-            'flclashz-clientmode': 'full',
+            'flclashz-special': 'clientmode:full',
           },
         ),
       ],
@@ -643,7 +643,7 @@ void main() {
         _profile(
           headers: const {
             'flclashx-serverinfo': 'Auto',
-            'flclashz-clientmode': 'full',
+            'flclashz-special': 'clientmode:full',
           },
         ),
       ],
@@ -698,8 +698,7 @@ void main() {
         _profile(
           headers: const {
             'flclashx-serverinfo': 'Auto',
-            'flclashx-special': 'hideip',
-            'flclashz-clientmode': 'full',
+            'flclashx-special': 'hideip;clientmode:full',
           },
         ),
       ],
@@ -809,7 +808,7 @@ void main() {
         _profile(
           headers: const {
             'flclashx-servicename': 'Proxeyed',
-            'flclashx-clientmode': 'full',
+            'flclashx-special': 'clientmode:full',
           },
         ),
       ],
@@ -834,7 +833,7 @@ void main() {
   ) async {
     setUp_(
       profiles: [
-        _profile(headers: const {'flclashx-clientmode': 'full'}),
+        _profile(headers: const {'flclashx-special': 'clientmode:full'}),
       ],
       groups: logoGroups(),
     );

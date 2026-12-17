@@ -124,10 +124,26 @@ class ProviderHeaders {
   /// proxies alone, without group headers or delay tests.
   bool get oneGroup => specials?.contains('onegroup') ?? false;
 
-  /// `flclashz-clientmode: full|simple` — the shape of the client the panel
-  /// mandates: `full` runs the provider client, `simple` the minimal one.
-  /// Any other value, or no header at all, leaves the choice to the user.
-  String? get clientMode => text('flclashz-clientmode')?.toLowerCase();
+  /// `flclashz-special: clientmode:full|simple` — the shape of the client the
+  /// panel mandates: `full` runs the provider client, `simple` the minimal
+  /// one. Any other value, or no such special, leaves the choice to the user.
+  /// A repeated pair behaves like a repeated `flclashz-view` key: the last
+  /// valid value wins. The former standalone `flclashz-clientmode` header is
+  /// gone; panels send the pair inside `flclashz-special` now.
+  String? get clientMode {
+    String? mode;
+    for (final item in headerItems(text('flclashz-special') ?? '')) {
+      final value = item.toLowerCase();
+      if (!value.startsWith('clientmode:')) {
+        continue;
+      }
+      final name = value.substring('clientmode:'.length).trim();
+      if (name == 'full' || name == 'simple') {
+        mode = name;
+      }
+    }
+    return mode;
+  }
 
   /// The panel's mandatory provider-mode policy behind [clientMode], or null
   /// when the user may choose: `full` turns the provider mode on and

@@ -109,15 +109,18 @@ flclashz-settings: minimize;autorun;autostart;autoupdate
 | onegroup | Показывать прокси только серверной группы без заголовков групп и тестов задержки |
 | nologo | Скрыть логотип в режиме провайдера |
 | noservice | Скрыть строку сервиса в режиме провайдера |
+| `clientmode:full` / `clientmode:simple` | Задать форму клиента, см. ниже |
 
 ```http
 flclashz-special: denywidgets;noglobal
 ```
 
-## flclashz-clientmode
+### Пара `clientmode`
+
+Форма клиента задаётся парой `clientmode` внутри `flclashz-special`; отдельного заголовка `flclashz-clientmode` больше нет, прежний заголовок игнорируется.
 
 ```http
-flclashz-clientmode: full
+flclashz-special: clientmode:full
 ```
 
 | Значение | Действие |
@@ -125,7 +128,7 @@ flclashz-clientmode: full
 | full | Полный клиент: режим провайдера включён, переключатель «Общие → Режим провайдера» заблокирован во включённом состоянии |
 | simple | Простой клиент: минимальный интерфейс, переключатель заблокирован в выключенном состоянии |
 
-Значения нечувствительны к регистру; неизвестное значение игнорируется. simple — это ровно выключенный режим провайдера: без заголовка настройка «Общие → Режим провайдера» доступна пользователю (по умолчанию выключена — простой интерфейс). Долгое нажатие на «О себе» открывает полный клиент до перезапуска приложения. Прежние флаги `providermodeon`/`providermodeoff` и `simple` больше не действуют.
+Значения нечувствительны к регистру; неизвестное значение игнорируется; при повторении пары применяется последнее корректное значение. simple — это ровно выключенный режим провайдера: без пары настройка «Общие → Режим провайдера» доступна пользователю (по умолчанию выключена — простой интерфейс). Долгое нажатие на «О себе» открывает полный клиент до перезапуска приложения. Прежние флаги `providermodeon`/`providermodeoff` и `simple` как отдельный флаг больше не действуют.
 
 ## flclashz-zapret (Windows)
 
@@ -191,6 +194,6 @@ profile-update-interval: 12
 flclashz-view: app.theme:dark
 flclashz-widgets: profiles;networkSpeed;networkTakeover;zapret
 flclashz-settings: minimize;autorun;autostart
-flclashz-clientmode: full
+flclashz-special: clientmode:full
 flclashz-zapret: autostart;mode:fullbypass;autofallback;autotune;tunemode:fast;tuneonfail
 ```

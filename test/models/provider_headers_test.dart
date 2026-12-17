@@ -216,43 +216,51 @@ void main() {
       );
     });
 
-    test('the clientmode header decides the provider-mode policy', () {
+    test('the clientmode special decides the provider-mode policy', () {
       expect(
         const ProviderHeaders({
-          'flclashz-clientmode': 'full',
+          'flclashz-special': 'clientmode:full',
         }).providerModePolicy,
         isTrue,
       );
       expect(
         const ProviderHeaders({
-          'flclashz-clientmode': ' FULL ',
+          'flclashz-special': ' hideip; CLIENTMODE: FULL ',
         }).providerModePolicy,
         isTrue,
       );
       expect(
         const ProviderHeaders({
-          'flclashz-clientmode': 'Simple',
+          'flclashz-special': 'clientmode:Simple',
         }).providerModePolicy,
         isFalse,
       );
       expect(
         const ProviderHeaders({
-          'flclashz-clientmode': 'hybrid',
+          'flclashz-special': 'clientmode:hybrid',
         }).providerModePolicy,
         isNull,
       );
+      // A repeated pair behaves like a repeated view key: the last valid
+      // value wins, invalid ones keep the previous one.
       expect(
-        const ProviderHeaders({'flclashz-special': 'hideip'})
+        const ProviderHeaders({
+          'flclashz-special': 'clientmode:full;clientmode:bad;clientmode:simple',
+        }).providerModePolicy,
+        isFalse,
+      );
+      // The standalone header is gone: neither prefix is read any more.
+      expect(
+        const ProviderHeaders({'flclashz-clientmode': 'full'})
+            .providerModePolicy,
+        isNull,
+      );
+      expect(
+        const ProviderHeaders({'flclashx-clientmode': 'full'})
             .providerModePolicy,
         isNull,
       );
       expect(const ProviderHeaders({}).providerModePolicy, isNull);
-      expect(
-        const ProviderHeaders({
-          'flclashx-clientmode': 'full',
-        }).providerMode,
-        isTrue,
-      );
     });
   });
 

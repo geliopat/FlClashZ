@@ -18,18 +18,26 @@ Profile _profile(
   String? settings,
   String? clientMode,
   DateTime? updatedAt,
-}) => Profile(
-  id: id,
-  autoUpdateDuration: Duration.zero,
-  lastUpdateDate: updatedAt,
-  providerHeaders: {
-    'flclashx-view': ?view,
-    'flclashx-widgets': ?widgets,
-    'flclashx-special': ?special,
-    'flclashx-settings': ?settings,
-    'flclashx-clientmode': ?clientMode,
-  },
-);
+}) {
+  // The clientmode lives inside the special header now, as a `clientmode:`
+  // pair, so the two are merged into one value.
+  final specials = [
+    if (special != null) special,
+    if (clientMode != null) 'clientmode:$clientMode',
+  ];
+  final specialHeader = specials.isEmpty ? null : specials.join(';');
+  return Profile(
+    id: id,
+    autoUpdateDuration: Duration.zero,
+    lastUpdateDate: updatedAt,
+    providerHeaders: {
+      'flclashx-view': ?view,
+      'flclashx-widgets': ?widgets,
+      'flclashx-special': ?specialHeader,
+      'flclashx-settings': ?settings,
+    },
+  );
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
