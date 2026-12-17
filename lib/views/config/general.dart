@@ -171,6 +171,7 @@ class AuthenticationItem extends ConsumerWidget {
     return ConfigToggleItem(
       leading: const GlyphIcon(AppGlyphs.lock),
       title: (l) => l.authentication,
+      subtitle: (l) => l.authenticationDesc,
       managedKey: 'clash.authentication',
       selector: networkSettingProvider.select(
         (state) => state.authentication.enable,
@@ -458,10 +459,70 @@ class ProviderModeItem extends ConsumerWidget {
   }
 }
 
+/// The boot mode row carries its own explanation: the three modes behave
+/// differently enough — before login, at login, or not at all — that a single
+/// generic line could not tell the user which one they have picked.
+class BootVpnModeItem extends ConsumerWidget {
+  const BootVpnModeItem({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final mode = ref.watch(
+      appSettingProvider.select((state) => state.bootVpnMode),
+    );
+    return ConfigOptionsItem<BootVpnMode>(
+      leading: const GlyphIcon(AppGlyphs.restart),
+      title: (l) => l.bootVpnMode,
+      managedKey: bootVpnSetting,
+      subtitle: switch (mode) {
+        BootVpnMode.off => (l) => l.bootVpnModeOffDesc,
+        BootVpnMode.boot => (l) => l.bootVpnModeBootDesc,
+        BootVpnMode.logon => (l) => l.bootVpnModeLogonDesc,
+      },
+      selector: appSettingProvider.select((state) => state.bootVpnMode),
+      options: BootVpnMode.values,
+      textBuilder: (mode) => switch (mode) {
+        BootVpnMode.off => l.bootVpnModeOff,
+        BootVpnMode.boot => l.bootVpnModeBoot,
+        BootVpnMode.logon => l.bootVpnModeLogon,
+      },
+      onChanged: (ref, value) => ref
+          .read(setupActionProvider.notifier)
+          .setBootVpnMode(value),
+    );
+  }
+}
+
+/// The external controller row names the address it listens on, because the
+/// description of the control is only useful with the concrete endpoint.
+class ExternalControllerItem extends ConsumerWidget {
+  const ExternalControllerItem({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final address = ref.watch(
+      patchClashConfigProvider.select((state) => state.externalController),
+    );
+    return _clashToggle(
+      leading: const GlyphIcon(AppGlyphs.send),
+      title: (l) => l.externalController,
+      subtitle: (l) => l.externalControllerDesc(
+        address.isEmpty ? defaultExternalController : address,
+      ),
+      managedKey: 'clash.external-controller',
+      select: (state) => state.externalController.isNotEmpty,
+      update: (state, value) => state.copyWith(
+        externalController: value ? defaultExternalController : '',
+      ),
+    );
+  }
+}
+
 class GeneralView extends ConsumerWidget {
   const GeneralView({super.key});
 
-  List<Widget> _startupItems(AppLocalizations appLocalizations) {
+  List<Widget> _startupItems() {
     return [
       // The old «Автозапуск» row is gone: the boot mode below drives the
       // launch-at-logon toggle itself (the interlock in setBootVpnMode and
@@ -470,6 +531,7 @@ class GeneralView extends ConsumerWidget {
       _appSettingToggle(
         leading: const GlyphIcon(AppGlyphs.eyeOff),
         title: (l) => l.silentLaunch,
+        subtitle: (l) => l.silentLaunchDesc,
         managedKey: 'app.silentLaunch',
         select: (state) => state.silentLaunch,
         update: (state, value) => state.copyWith(silentLaunch: value),
@@ -477,6 +539,7 @@ class GeneralView extends ConsumerWidget {
       _appSettingToggle(
         leading: const GlyphIcon(AppGlyphs.vpn),
         title: (l) => l.autoRun,
+        subtitle: (l) => l.autoRunDesc,
         managedKey: 'app.autoRun',
         select: (state) => state.autoRun,
         update: (state, value) => state.copyWith(autoRun: value),
@@ -484,21 +547,7 @@ class GeneralView extends ConsumerWidget {
       // The boot mode reaches the Helper service, which acts before any
       // login; the push and the interlock with the launch toggles live in
       // SetupAction.setBootVpnMode, so the row only picks the value.
-      ConfigOptionsItem<BootVpnMode>(
-        leading: const GlyphIcon(AppGlyphs.restart),
-        title: (l) => l.bootVpnMode,
-        managedKey: bootVpnSetting,
-        selector: appSettingProvider.select((state) => state.bootVpnMode),
-        options: BootVpnMode.values,
-        textBuilder: (mode) => switch (mode) {
-          BootVpnMode.off => appLocalizations.bootVpnModeOff,
-          BootVpnMode.boot => appLocalizations.bootVpnModeBoot,
-          BootVpnMode.logon => appLocalizations.bootVpnModeLogon,
-        },
-        onChanged: (ref, value) => ref
-            .read(setupActionProvider.notifier)
-            .setBootVpnMode(value),
-      ),
+      const BootVpnModeItem(),
       _appSettingToggle(
         leading: const GlyphIcon(AppGlyphs.arrowDown),
         title: (l) => l.minimizeOnExit,
@@ -522,15 +571,7 @@ class GeneralView extends ConsumerWidget {
         select: (state) => state.allowLan,
         update: (state, value) => state.copyWith(allowLan: value),
       ),
-      _clashToggle(
-        leading: const GlyphIcon(AppGlyphs.send),
-        title: (l) => l.externalController,
-        managedKey: 'clash.external-controller',
-        select: (state) => state.externalController.isNotEmpty,
-        update: (state, value) => state.copyWith(
-          externalController: value ? defaultExternalController : '',
-        ),
-      ),
+      const ExternalControllerItem(),
       if (externalController) const ExternalControllerSecretItem(),
       const AuthenticationItem(),
       if (authentication) ...const [
@@ -565,6 +606,7 @@ class GeneralView extends ConsumerWidget {
       _appSettingToggle(
         leading: const GlyphIcon(AppGlyphs.connections),
         title: (l) => l.autoCloseConnections,
+        subtitle: (l) => l.autoCloseConnectionsDesc,
         managedKey: 'app.closeConnections',
         select: (state) => state.closeConnections,
         update: (state, value) => state.copyWith(closeConnections: value),
@@ -578,6 +620,7 @@ class GeneralView extends ConsumerWidget {
       _appSettingToggle(
         leading: const GlyphIcon(AppGlyphs.eyeOff),
         title: (l) => l.hideIp,
+        subtitle: (l) => l.hideIpDesc,
         managedKey: hideIpSetting,
         select: (state) => state.hideIp,
         update: (state, value) => state.copyWith(hideIp: value),
@@ -623,6 +666,7 @@ class GeneralView extends ConsumerWidget {
       _clashToggle(
         leading: const GlyphIcon(AppGlyphs.network),
         title: (l) => 'IPv6',
+        subtitle: (l) => l.ipv6Desc,
         managedKey: 'clash.ipv6',
         select: (state) => state.ipv6,
         update: (state, value) => state.copyWith(ipv6: value),
@@ -661,6 +705,7 @@ class GeneralView extends ConsumerWidget {
       _appSettingToggle(
         leading: const GlyphIcon(AppGlyphs.logs),
         title: (l) => l.forkCoreJournal,
+        subtitle: (l) => l.logcatDesc,
         managedKey: 'app.openLogs',
         select: (state) => state.openLogs,
         update: (state, value) => state.copyWith(openLogs: value),
@@ -668,7 +713,10 @@ class GeneralView extends ConsumerWidget {
       ListItem(
         leading: const GlyphIcon(AppGlyphs.logs),
         title: Text(AppLocalizations.of(context).forkVerboseEngine),
-        subtitle: Text(AppLocalizations.of(context).forkNextZapretStart),
+        subtitle: Text(
+          '${AppLocalizations.of(context).forkNextZapretStart}\n'
+          '${AppLocalizations.of(context).forkEngineDebugTip}',
+        ),
         trailing: Switch(
           value: ref.watch(
             zapretControllerProvider.select((state) => state.debugLogs),
@@ -703,14 +751,7 @@ class GeneralView extends ConsumerWidget {
           generateSection(items: const [ProviderModeItem()]),
           generateSection(
             title: appLocalizations.startupAndBackground,
-            items: _startupItems(appLocalizations),
-            footer: [
-              appLocalizations.silentLaunchDesc,
-              appLocalizations.autoRunDesc,
-              appLocalizations.bootVpnModeOffDesc,
-              appLocalizations.bootVpnModeBootDesc,
-              appLocalizations.bootVpnModeLogonDesc,
-            ].join('\n'),
+            items: _startupItems(),
           ),
           generateSection(
             title: appLocalizations.requestsAndUpdates,
@@ -723,36 +764,19 @@ class GeneralView extends ConsumerWidget {
                 authentication: authentication,
                 externalController: externalController,
               ),
-              footer: [
-                appLocalizations.externalControllerDesc(
-                  externalController
-                      ? controllerAddress
-                      : defaultExternalController,
-                ),
-                appLocalizations.authenticationDesc,
-              ].join('\n'),
             ),
             generateSection(
               title: appLocalizations.connection,
               items: _connectionItems(),
-              footer: [
-                appLocalizations.autoCloseConnectionsDesc,
-                appLocalizations.hideIpDesc,
-              ].join('\n'),
             ),
             generateSection(
               title: appLocalizations.core,
               items: _coreItems(context),
-              footer: appLocalizations.ipv6Desc,
             ),
           ],
           generateSection(
             title: appLocalizations.forkJournals,
             items: _journalItems(context, ref, simple: simple),
-            footer: [
-              appLocalizations.logcatDesc,
-              AppLocalizations.of(context).forkEngineDebugTip,
-            ].join('\n'),
           ),
           generateSection(
             title: AppLocalizations.of(context).forkResetSettings,

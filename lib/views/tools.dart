@@ -82,10 +82,6 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         const _SpeedtestItem(),
         const _DiagnosticsItem(),
       ],
-      footer: [
-        appLocalizations.advancedConfigDesc,
-        appLocalizations.customProfileResourcesDesc,
-      ].join('\n'),
     );
   }
 
@@ -304,6 +300,7 @@ class _AdvancedConfigItem extends StatelessWidget {
     return ListItem.open(
       leading: const GlyphIcon(AppGlyphs.wrench),
       title: Text(context.appLocalizations.advancedConfig),
+      subtitle: Text(context.appLocalizations.advancedConfigDesc),
       widget: const AdvancedConfigView(),
     );
   }
@@ -317,6 +314,7 @@ class _CustomResourcesItem extends StatelessWidget {
     return ListItem.open(
       leading: const GlyphIcon(AppGlyphs.customize),
       title: Text(context.appLocalizations.customProfileResources),
+      subtitle: Text(context.appLocalizations.customProfileResourcesDesc),
       widget: const CustomResourcesView(),
     );
   }

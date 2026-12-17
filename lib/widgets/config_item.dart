@@ -87,6 +87,7 @@ class ConfigToggleItem extends _ConfigItem<bool> {
     required super.selector,
     required super.title,
     required super.onChanged,
+    super.subtitle,
     super.leading,
     super.managedKey,
   });
@@ -113,12 +114,14 @@ class ConfigToggleItem extends _ConfigItem<bool> {
         padding: listControlRowPadding,
         leading: leading,
         title: Text(title(appLocalizations)),
+        subtitle: buildSubtitle(appLocalizations),
         trailing: SettingValue(value: value, label: title(appLocalizations)),
       );
     }
     return ListItem.toggle(
       leading: leading,
       title: Text(title(appLocalizations)),
+      subtitle: buildSubtitle(appLocalizations),
       value: value,
       onChanged: (value) => write(ref, value),
     );

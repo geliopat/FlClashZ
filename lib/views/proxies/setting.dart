@@ -163,11 +163,11 @@ class ProxiesSetting extends ConsumerWidget {
           ),
           generateSection(
             title: appLocalizations.filter,
-            footer: appLocalizations.hideTimeoutProxiesDesc,
             items: [
               ConfigToggleItem(
                 leading: const GlyphIcon(AppGlyphs.eyeOff),
                 title: (l) => l.hideTimeoutProxies,
+                subtitle: (l) => l.hideTimeoutProxiesDesc,
                 managedKey: 'view.proxies.hidetimeout',
                 selector: proxiesStyleSettingProvider.select(
                   (state) => state.hideTimeoutProxies,
