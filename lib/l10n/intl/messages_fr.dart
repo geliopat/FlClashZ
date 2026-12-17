@@ -2529,6 +2529,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "resetAppTip": MessageLookupByLibrary.simpleMessage(
       "Tous les profils, les réglages et le dossier de travail de l’application seront supprimés, puis l’application se fermera. Continuer ?",
     ),
+    "resetOverride": MessageLookupByLibrary.simpleMessage("Réinitialiser"),
     "resetPageChangesTip": MessageLookupByLibrary.simpleMessage(
       "Cette page contient des modifications. Voulez-vous vraiment réinitialiser ?",
     ),

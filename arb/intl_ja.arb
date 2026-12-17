@@ -1381,7 +1381,8 @@
   "forkUpdateChannelDesc": "アップデートが追従するリリース系列：インストール済み、安定版、開発版。",
   "appendSystemDnsDesc": "システムDNSサーバーをコアの名前サーバー一覧に追加します。",
   "geodataLoaderDesc": "地理データベースのメモリへの読み込み方：省メモリまたは標準。",
-  "logLevelDesc": "コアログの詳細レベル。"
+  "logLevelDesc": "コアログの詳細レベル。",
+  "resetOverride": "リセット"
 
 
 }

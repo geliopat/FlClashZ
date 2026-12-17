@@ -112,7 +112,15 @@ class ManagedSettingRegion extends StatelessWidget {
     this.dimsWhenLocked = true,
     this.showsLock = true,
     this.caption,
+    this.releaseLabel,
+    this.releaseGlyph,
   });
+
+  /// The hand-back item's wording and glyph. The override page swaps them for
+  /// a row the subscription never named, where "return to provider" would be
+  /// a lie and the row is simply removed.
+  final String? releaseLabel;
+  final Glyph? releaseGlyph;
 
   final String? caption;
   final bool locked;
@@ -151,8 +159,9 @@ class ManagedSettingRegion extends StatelessWidget {
     return ContextMenuRegion(
       menuItems: [
         CommonPopupMenuItem(
-          glyph: AppGlyphs.lock,
-          label: context.appLocalizations.returnToProvider,
+          glyph: releaseGlyph ?? AppGlyphs.lock,
+          label:
+              releaseLabel ?? context.appLocalizations.returnToProvider,
           onPressed: onRelease,
         ),
       ],

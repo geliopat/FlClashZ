@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/context_menu.dart';
 import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
 
@@ -109,7 +110,16 @@ void main() {
     await tester.pump();
     expect(config().sniffer.enable, isTrue);
 
-    await tester.tap(find.byTooltip(currentAppLocalizations.remove));
+    // No leading icon on the row anymore; the reset lives in its menu.
+    await rightClick(
+      tester,
+      find.ancestor(
+        of: find.text(currentAppLocalizations.status),
+        matching: find.byType(ListTile),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(currentAppLocalizations.resetOverride));
     await tester.pumpAndSettle();
     expect(config().snifferOverrideKeys, isEmpty);
     expect(find.text(emptyLabel()), findsOneWidget);

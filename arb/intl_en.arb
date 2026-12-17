@@ -1381,7 +1381,8 @@
   "forkUpdateChannelDesc": "Which release series the updates follow: the installed one, stable, or dev.",
   "appendSystemDnsDesc": "Add the system DNS server to the core name server list.",
   "geodataLoaderDesc": "How the geographic databases are loaded into memory: conservative or standard.",
-  "logLevelDesc": "How detailed the core journal is."
+  "logLevelDesc": "How detailed the core journal is.",
+  "resetOverride": "Reset"
 
 
 }

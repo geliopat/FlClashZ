@@ -1765,6 +1765,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "resetAppTip": MessageLookupByLibrary.simpleMessage(
       "将删除所有配置文件、设置和应用工作目录，然后应用关闭。继续吗？",
     ),
+    "resetOverride": MessageLookupByLibrary.simpleMessage("重置"),
     "resetPageChangesTip": MessageLookupByLibrary.simpleMessage(
       "当前页面存在更改，确定重置吗？",
     ),

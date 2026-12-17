@@ -1381,7 +1381,8 @@
   "forkUpdateChannelDesc": "Quelle série de versions suivent les mises à jour : celle installée, stable ou de développement.",
   "appendSystemDnsDesc": "Ajouter le serveur DNS du système à la liste des serveurs de noms du noyau.",
   "geodataLoaderDesc": "Comment les bases géographiques sont chargées en mémoire : conservateur ou standard.",
-  "logLevelDesc": "Le niveau de détail du journal du noyau."
+  "logLevelDesc": "Le niveau de détail du journal du noyau.",
+  "resetOverride": "Réinitialiser"
 
 
 }

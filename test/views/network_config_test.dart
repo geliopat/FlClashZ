@@ -6,6 +6,8 @@ import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/state.dart';
+
+import '../helpers/context_menu.dart';
 import 'package:fl_clash/ui/switch.dart';
 import 'package:fl_clash/ui/title_badge.dart';
 import 'package:fl_clash/views/config/network.dart';
@@ -406,7 +408,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a listed override leaves the section with its button', (
+    testWidgets('a listed override leaves the section with its context menu', (
       tester,
     ) async {
       setOverrideKeys({TunOverrideKey.strictRoute});
@@ -415,7 +417,16 @@ void main() {
       expect(find.text(l.strictRoute), findsOneWidget);
       expect(find.textContaining('\n${l.strictRouteDesc}'), findsOneWidget);
 
-      await tester.tap(find.byTooltip(l.remove));
+      // No leading icon on the row anymore; the reset lives in its menu.
+      await rightClick(
+        tester,
+        find.ancestor(
+          of: find.text(l.strictRoute),
+          matching: find.byType(ListTile),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.resetOverride));
       await tester.pumpAndSettle();
 
       expect(container.read(patchClashConfigProvider).tunOverrideKeys, isEmpty);

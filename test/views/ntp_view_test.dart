@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/context_menu.dart';
 import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
 
@@ -199,7 +200,17 @@ void main() {
     await tester.pump();
     expect(config().ntp.enable, isTrue);
 
-    await tester.tap(find.byTooltip(currentAppLocalizations.remove));
+    // The row carries no leading icon anymore; the reset lives in its
+    // context menu.
+    await rightClick(
+      tester,
+      find.ancestor(
+        of: find.text(currentAppLocalizations.status),
+        matching: find.byType(ListTile),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(currentAppLocalizations.resetOverride));
     await tester.pumpAndSettle();
     expect(config().ntpOverrideKeys, isEmpty);
     expect(find.text(emptyLabel()), findsOneWidget);
@@ -236,12 +247,12 @@ void main() {
     await tester.pump();
     final status = find.text(currentAppLocalizations.status);
 
-    await tester.tap(
-      find.descendant(
-        of: find.ancestor(of: status, matching: find.byType(ListTile)),
-        matching: find.byTooltip(currentAppLocalizations.remove),
-      ),
+    await rightClick(
+      tester,
+      find.ancestor(of: status, matching: find.byType(ListTile)),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(currentAppLocalizations.resetOverride));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(config().ntpOverrideKeys, {NtpOverrideKey.server});

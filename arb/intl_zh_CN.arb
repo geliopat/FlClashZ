@@ -1381,7 +1381,8 @@
   "forkUpdateChannelDesc": "更新跟随的发布系列：已安装版本、稳定版或开发版。",
   "appendSystemDnsDesc": "将系统DNS服务器添加到核心的域名服务器列表。",
   "geodataLoaderDesc": "地理数据库加载到内存的方式：节省或标准。",
-  "logLevelDesc": "核心日志的详细程度。"
+  "logLevelDesc": "核心日志的详细程度。",
+  "resetOverride": "重置"
 
 
 }

@@ -1941,6 +1941,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "resetAppTip": MessageLookupByLibrary.simpleMessage(
       "모든 프로필, 설정, 앱 작업 폴더를 삭제한 뒤 앱이 종료됩니다. 계속할까요?",
     ),
+    "resetOverride": MessageLookupByLibrary.simpleMessage("초기화"),
     "resetPageChangesTip": MessageLookupByLibrary.simpleMessage(
       "이 페이지에 변경 사항이 있습니다. 초기화하시겠습니까?",
     ),

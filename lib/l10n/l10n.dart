@@ -12183,6 +12183,16 @@ class AppLocalizations {
       args: [],
     );
   }
+  /// `Reset`
+  String get resetOverride {
+    return Intl.message(
+      'Reset',
+      name: 'resetOverride',
+      desc: '',
+      args: [],
+    );
+  }
+
 
 
 

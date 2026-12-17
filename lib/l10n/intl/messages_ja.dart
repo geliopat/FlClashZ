@@ -1970,6 +1970,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "resetAppTip": MessageLookupByLibrary.simpleMessage(
       "すべてのプロファイル、設定、アプリの作業フォルダーを削除し、アプリを終了します。続行しますか？",
     ),
+    "resetOverride": MessageLookupByLibrary.simpleMessage("リセット"),
     "resetPageChangesTip": MessageLookupByLibrary.simpleMessage(
       "このページには変更があります。リセットしてもよろしいですか？",
     ),

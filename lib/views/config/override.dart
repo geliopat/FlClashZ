@@ -187,7 +187,7 @@ abstract class OverrideField<M> {
   Widget build(
     OverrideModel<M> model, {
     required ConfigLabel title,
-    required Widget leading,
+    Widget? leading,
   });
 
   M reset(M model, M defaults);
@@ -210,7 +210,7 @@ class ToggleOverrideField<M> extends ValueOverrideField<M, bool> {
   Widget build(
     OverrideModel<M> model, {
     required ConfigLabel title,
-    required Widget leading,
+    Widget? leading,
   }) {
     return ConfigToggleItem(
       leading: leading,
@@ -239,7 +239,7 @@ class OptionsOverrideField<M, T extends Object>
   Widget build(
     OverrideModel<M> model, {
     required ConfigLabel title,
-    required Widget leading,
+    Widget? leading,
   }) {
     return ConfigOptionsItem<T>(
       leading: leading,
@@ -280,7 +280,7 @@ class NumberOverrideField<M> extends ValueOverrideField<M, int> {
   Widget build(
     OverrideModel<M> model, {
     required ConfigLabel title,
-    required Widget leading,
+    Widget? leading,
   }) {
     return ConfigTextItem(
       leading: leading,
@@ -313,7 +313,7 @@ class TextOverrideField<M> extends ValueOverrideField<M, String> {
   Widget build(
     OverrideModel<M> model, {
     required ConfigLabel title,
-    required Widget leading,
+    Widget? leading,
   }) {
     return ConfigTextItem(
       leading: leading,
@@ -343,7 +343,7 @@ class ListOverrideField<M> extends ValueOverrideField<M, List<String>> {
   Widget build(
     OverrideModel<M> model, {
     required ConfigLabel title,
-    required Widget leading,
+    Widget? leading,
   }) {
     return ConfigListEditItem(
       leading: leading,
@@ -501,7 +501,9 @@ void showOverrideAddSheet<K extends OverrideKey, M>(
   void pickKey(K key) {
     if (!sourceStillCurrent() ||
         alreadyDisplayed.contains(key) ||
-        spec.listedKeys(ref, watch: false).contains(key)) return;
+        spec.listedKeys(ref, watch: false).contains(key)) {
+      return;
+    }
     spec.target.update(
       ref,
       (state) => (
@@ -821,7 +823,9 @@ class OverrideEntry<K extends OverrideKey, M> extends ConsumerWidget {
           );
           if (agreed != true || !context.mounted ||
               openedProfile != ref.read(currentProfileIdProvider) ||
-              spec.sourcePending(ref, watch: false)) return;
+              spec.sourcePending(ref, watch: false)) {
+            return;
+          }
           final latest = spec.source(ref, watch: false);
           if (!latest.containsKey(overrideKey.path)) return;
           try {
@@ -840,18 +844,40 @@ class OverrideEntry<K extends OverrideKey, M> extends ConsumerWidget {
         ),
       );
     }
+    // No row wears a leading icon: taking a key off the list lives in the row
+    // context menu. A row the subscription named is handed back to it; a row
+    // the user added on their own is removed — the menu says so honestly, and
+    // the row itself stays plain.
+    final handBack = inherited
+        ? context.appLocalizations.returnToProvider
+        : context.appLocalizations.resetOverride;
+    final handBackGlyph =
+        inherited ? AppGlyphs.lock : AppGlyphs.removeCircle;
     final child = field.build(
       field is ValueOverrideField && target.emptyCancels
           ? _ListedValue(spec, overrideKey)
           : target,
       title: (l) => spec.label(overrideKey, l),
-      leading: _RemoveButton(spec: spec, overrideKey: overrideKey),
     );
-    if (spec.yamlSection == null || !owned) return child;
+    if (spec.yamlSection == null) {
+      return ContextMenuRegion(
+        menuItems: [
+          CommonPopupMenuItem(
+            glyph: handBackGlyph,
+            label: handBack,
+            onPressed: release,
+          ),
+        ],
+        child: child,
+      );
+    }
+    if (!owned) return child;
     return ManagedSettingRegion(
       locked: false, releasable: true,
       onTakeOver: () {}, onRelease: release,
       caption: description,
+      releaseLabel: handBack,
+      releaseGlyph: handBackGlyph,
       child: child,
     );
   }
@@ -890,22 +916,7 @@ class _ListedValue<K extends OverrideKey, M> implements OverrideModel<M> {
       );
 }
 
-class _RemoveButton<K extends OverrideKey, M> extends ConsumerWidget {
-  const _RemoveButton({required this.spec, required this.overrideKey});
 
-  final OverrideSpec<K, M> spec;
-  final K overrideKey;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return EntryButton.remove(
-      onPressed: () => spec.target.update(
-        ref,
-        (state) => spec.withoutKeys(state, {overrideKey}),
-      ),
-    );
-  }
-}
 
 
 String inheritedOverrideValueLabel(Object? value, {required bool russian}) => switch (value) {

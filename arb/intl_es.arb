@@ -1381,7 +1381,8 @@
   "forkUpdateChannelDesc": "Qué serie de versiones siguen las actualizaciones: la instalada, estable o de desarrollo.",
   "appendSystemDnsDesc": "Añadir el servidor DNS del sistema a la lista de servidores de nombres del núcleo.",
   "geodataLoaderDesc": "Cómo se cargan las bases geográficas en memoria: conservador o estándar.",
-  "logLevelDesc": "El nivel de detalle del registro del núcleo."
+  "logLevelDesc": "El nivel de detalle del registro del núcleo.",
+  "resetOverride": "Restablecer"
 
 
 }

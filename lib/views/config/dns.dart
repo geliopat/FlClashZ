@@ -440,7 +440,7 @@ class _PolicyField extends ValueOverrideField<Dns, Map<String, String>> {
   Widget build(
     OverrideModel<Dns> model, {
     required ConfigLabel title,
-    required Widget leading,
+    Widget? leading,
   }) {
     return _PolicyItem(
       model: model,
@@ -456,14 +456,14 @@ class _PolicyItem extends ConsumerWidget {
   const _PolicyItem({
     required this.model,
     required this.title,
-    required this.leading,
+    this.leading,
     required this.select,
     required this.update,
   });
 
   final OverrideModel<Dns> model;
   final ConfigLabel title;
-  final Widget leading;
+  final Widget? leading;
   final Map<String, String> Function(Dns dns) select;
   final Dns Function(Dns dns, Map<String, String> value) update;
 

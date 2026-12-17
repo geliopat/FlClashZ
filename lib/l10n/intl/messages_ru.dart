@@ -2456,6 +2456,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "resetAppTip": MessageLookupByLibrary.simpleMessage(
       "Будут удалены все профили, настройки и рабочая папка приложения, после чего приложение закроется. Продолжить?",
     ),
+    "resetOverride": MessageLookupByLibrary.simpleMessage("Сбросить"),
     "resetPageChangesTip": MessageLookupByLibrary.simpleMessage(
       "На этой странице есть изменения. Сбросить их?",
     ),

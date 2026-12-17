@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/context_menu.dart';
 import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
 
@@ -264,7 +265,16 @@ void main() {
     await tester.pump();
     expect(config().dns.ipv6, isTrue);
 
-    await tester.tap(find.byTooltip(currentAppLocalizations.remove));
+    // No leading icon on the row anymore; the reset lives in its menu.
+    await rightClick(
+      tester,
+      find.ancestor(
+        of: find.text('IPv6'),
+        matching: find.byType(ListTile),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(currentAppLocalizations.resetOverride));
     await tester.pumpAndSettle();
     expect(config().dnsOverrideKeys, isEmpty);
     expect(config().dns.ipv6, defaultDns.ipv6);
