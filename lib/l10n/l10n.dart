@@ -12192,6 +12192,16 @@ class AppLocalizations {
       args: [],
     );
   }
+  /// `VPN speed test`
+  String get forkVpnSpeedtest {
+    return Intl.message(
+      'VPN speed test',
+      name: 'forkVpnSpeedtest',
+      desc: '',
+      args: [],
+    );
+  }
+
 
 
 

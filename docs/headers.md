@@ -72,6 +72,7 @@ flclashz-view: proxies.type:tab;proxies.sort:delay;proxies.card-columns:2;app.th
 | intranetIp | Локальный IP |
 | memoryInfo | Память |
 | zapret | Zapret (Windows) |
+| vpnSpeedtest | Тест скорости ВПН (Windows) |
 
 ```http
 flclashz-widgets: profiles;networkSpeed;networkTakeover;zapret

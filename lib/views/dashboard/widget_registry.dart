@@ -20,6 +20,7 @@ extension DashboardWidgetView on DashboardWidget {
     DashboardWidget.intranetIp => const IntranetIpCard(),
     DashboardWidget.memoryInfo => const MemoryInfo(),
     DashboardWidget.zapret => const ZapretDiagnosticsCard(),
+    DashboardWidget.vpnSpeedtest => const VpnSpeedtestCard(),
   };
 
   Glyph get glyph => switch (this) {
@@ -35,6 +36,7 @@ extension DashboardWidgetView on DashboardWidget {
     DashboardWidget.intranetIp => AppGlyphs.devices,
     DashboardWidget.memoryInfo => AppGlyphs.memory,
     DashboardWidget.zapret => AppGlyphs.shieldOff,
+    DashboardWidget.vpnSpeedtest => AppGlyphs.latency,
   };
 
   String label(BuildContext context) {
@@ -52,6 +54,7 @@ extension DashboardWidgetView on DashboardWidget {
       DashboardWidget.intranetIp => appLocalizations.intranetIP,
       DashboardWidget.memoryInfo => appLocalizations.memoryInfo,
       DashboardWidget.zapret => 'Zapret',
+      DashboardWidget.vpnSpeedtest => appLocalizations.forkVpnSpeedtest,
     };
   }
 

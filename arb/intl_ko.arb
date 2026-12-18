@@ -1382,7 +1382,8 @@
   "appendSystemDnsDesc": "시스템 DNS 서버를 코어의 이름 서버 목록에 추가합니다.",
   "geodataLoaderDesc": "지리 데이터베이스를 메모리에 로드하는 방식: 절약형 또는 표준.",
   "logLevelDesc": "코어 로그의 상세 수준.",
-  "resetOverride": "초기화"
+  "resetOverride": "초기화",
+  "forkVpnSpeedtest": "VPN 속도 테스트"
 
 
 }

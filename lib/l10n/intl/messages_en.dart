@@ -1739,6 +1739,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage(
       "View automatic entries",
     ),
+    "forkVpnSpeedtest": MessageLookupByLibrary.simpleMessage("VPN speed test"),
     "forkWarnings": MessageLookupByLibrary.simpleMessage("Warnings"),
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "WinDivert filters",

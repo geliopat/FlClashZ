@@ -1853,6 +1853,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage(
       "Ver entradas automáticas",
     ),
+    "forkVpnSpeedtest": MessageLookupByLibrary.simpleMessage("Prueba de velocidad VPN"),
     "forkWarnings": MessageLookupByLibrary.simpleMessage("Advertencias"),
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "Filtros WinDivert",

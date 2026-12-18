@@ -1382,7 +1382,8 @@
   "appendSystemDnsDesc": "システムDNSサーバーをコアの名前サーバー一覧に追加します。",
   "geodataLoaderDesc": "地理データベースのメモリへの読み込み方：省メモリまたは標準。",
   "logLevelDesc": "コアログの詳細レベル。",
-  "resetOverride": "リセット"
+  "resetOverride": "リセット",
+  "forkVpnSpeedtest": "VPN速度テスト"
 
 
 }

@@ -253,6 +253,7 @@ class _AdaptiveCards extends ConsumerWidget {
       final base = switch (widget) {
         DashboardWidget.currentOutbound => 340.0,
         DashboardWidget.zapret => 400.0,
+        DashboardWidget.vpnSpeedtest => 400.0,
         DashboardWidget.networkSpeed => 420.0,
         DashboardWidget.profiles => 340.0,
         _ => 320.0,

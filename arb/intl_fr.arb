@@ -1382,7 +1382,8 @@
   "appendSystemDnsDesc": "Ajouter le serveur DNS du système à la liste des serveurs de noms du noyau.",
   "geodataLoaderDesc": "Comment les bases géographiques sont chargées en mémoire : conservateur ou standard.",
   "logLevelDesc": "Le niveau de détail du journal du noyau.",
-  "resetOverride": "Réinitialiser"
+  "resetOverride": "Réinitialiser",
+  "forkVpnSpeedtest": "Test de vitesse VPN"
 
 
 }

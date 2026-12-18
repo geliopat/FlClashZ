@@ -1411,6 +1411,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "적용된 Hosts 보기",
     ),
     "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage("자동 항목 보기"),
+    "forkVpnSpeedtest": MessageLookupByLibrary.simpleMessage("VPN 속도 테스트"),
     "forkWarnings": MessageLookupByLibrary.simpleMessage("경고"),
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "WinDivert 필터",

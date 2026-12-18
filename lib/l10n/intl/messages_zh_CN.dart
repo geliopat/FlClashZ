@@ -1271,6 +1271,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "查看已应用的 Hosts",
     ),
     "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage("查看自动记录"),
+    "forkVpnSpeedtest": MessageLookupByLibrary.simpleMessage("VPN 速度测试"),
     "forkWarnings": MessageLookupByLibrary.simpleMessage("警告"),
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "WinDivert 过滤器",

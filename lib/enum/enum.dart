@@ -439,7 +439,8 @@ enum DashboardWidget {
   connectionStats,
   intranetIp,
   memoryInfo,
-  zapret;
+  zapret,
+  vpnSpeedtest;
 }
 
 enum DnsQueryInitiator { app, rule, direct, proxy, other }

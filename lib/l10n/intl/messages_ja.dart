@@ -1428,6 +1428,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "適用済み Hosts を表示",
     ),
     "forkViewAutoHosts": MessageLookupByLibrary.simpleMessage("自動エントリを表示"),
+    "forkVpnSpeedtest": MessageLookupByLibrary.simpleMessage("VPN速度テスト"),
     "forkWarnings": MessageLookupByLibrary.simpleMessage("警告"),
     "forkWinDivertFilters": MessageLookupByLibrary.simpleMessage(
       "WinDivert フィルター",

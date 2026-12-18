@@ -1382,7 +1382,8 @@
   "appendSystemDnsDesc": "将系统DNS服务器添加到核心的域名服务器列表。",
   "geodataLoaderDesc": "地理数据库加载到内存的方式：节省或标准。",
   "logLevelDesc": "核心日志的详细程度。",
-  "resetOverride": "重置"
+  "resetOverride": "重置",
+  "forkVpnSpeedtest": "VPN 速度测试"
 
 
 }
