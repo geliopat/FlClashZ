@@ -365,6 +365,10 @@ abstract class OverrideSpec<K extends OverrideKey, M> {
 
   List<K> get values;
 
+  /// The icon a row of this key wears; null leaves the row plain. The pages
+  /// pick the icons, the row machinery only places them.
+  Glyph? glyphOf(K key) => null;
+
   /// Subscription source for the existing typed editors. Profile targets
   /// must match the selected profile; custom/script profiles have no snapshot.
   String? get yamlSection => null;
@@ -790,6 +794,8 @@ class OverrideEntry<K extends OverrideKey, M> extends ConsumerWidget {
     final inherited = source.containsKey(overrideKey.path);
     final ru = Localizations.localeOf(context).languageCode == 'ru';
     final label = spec.label(overrideKey, context.appLocalizations);
+    final glyph = spec.glyphOf(overrideKey);
+    final leading = glyph == null ? null : GlyphIcon(glyph);
     final value = source[overrideKey.path];
     final protectedHijack = overrideKey == TunOverrideKey.dnsHijack && !owned;
     final effective = protectedHijack ? defaultDnsHijack : value;
@@ -843,17 +849,18 @@ class OverrideEntry<K extends OverrideKey, M> extends ConsumerWidget {
           padding: effective is bool
               ? listControlRowPadding
               : const EdgeInsets.symmetric(horizontal: 16),
+          leading: leading,
           title: Text(label),
           subtitle: Text(inheritedText, maxLines: 3, overflow: TextOverflow.ellipsis),
           trailing: SettingValue(value: effective, label: valueText),
         ),
       );
     }
-    // No row wears a leading icon: taking a key off the list lives in the row
-    // context menu. A row the subscription named wears the open half of the
-    // lock pair and the accent title, because the user's value overrides the
-    // subscription's; a row the user added on their own wears neither, and
-    // the menu says honestly what the action does.
+    // The row wears the spec's glyph when it has one; taking a key off the
+    // list lives in the row context menu. A row the subscription named wears
+    // the open half of the lock pair and the accent title, because the user's
+    // value overrides the subscription's; a row the user added on their own
+    // wears neither, and the menu says honestly what the action does.
     final handBack = inherited
         ? context.appLocalizations.returnToProvider
         : context.appLocalizations.resetOverride;
@@ -864,6 +871,7 @@ class OverrideEntry<K extends OverrideKey, M> extends ConsumerWidget {
           ? _ListedValue(spec, overrideKey)
           : target,
       title: (l) => spec.label(overrideKey, l),
+      leading: leading,
     );
     if (spec.yamlSection == null) {
       return TitleBadge(

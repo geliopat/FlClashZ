@@ -5,6 +5,7 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/pages/editor.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/config/additional_mihomo_settings.dart';
 import 'package:fl_clash/views/config/override.dart';
 import 'package:fl_clash/views/config/smart_hosts.dart';
@@ -165,6 +166,7 @@ class _HostsHubItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListItem.open(
+    leading: const GlyphIcon(AppGlyphs.fileText),
     title: const Text('Hosts'),
     widget: const SmartHostsView(),
   );
@@ -227,6 +229,45 @@ class _DnsOverrideSpec extends OverrideSpec<DnsOverrideKey, Dns> {
 
   @override
   String sectionOf(DnsOverrideKey key, AppLocalizations l) => key.section(l);
+
+  // Every DNS row wears the icon that says what it touches: the DNS mark
+  // for the resolution itself, the network ones for addresses and routes,
+  // the file ones for the hosts, and the control ones for the modes.
+  @override
+  Glyph? glyphOf(DnsOverrideKey key) => switch (key) {
+    DnsOverrideKey.enable => AppGlyphs.dns,
+    DnsOverrideKey.listen => AppGlyphs.network,
+    DnsOverrideKey.listenRoutingMark => AppGlyphs.network,
+    DnsOverrideKey.useHosts => AppGlyphs.fileText,
+    DnsOverrideKey.useSystemHosts => AppGlyphs.files,
+    DnsOverrideKey.ipv6 => AppGlyphs.globe,
+    DnsOverrideKey.ipv6Timeout => AppGlyphs.clock,
+    DnsOverrideKey.respectRules => AppGlyphs.rules,
+    DnsOverrideKey.preferH3 => AppGlyphs.bolt,
+    DnsOverrideKey.cacheAlgorithm => AppGlyphs.cpu,
+    DnsOverrideKey.cacheMaxSize => AppGlyphs.dataUsage,
+    DnsOverrideKey.enhancedMode => AppGlyphs.shuffle,
+    DnsOverrideKey.fakeIpRange => AppGlyphs.target,
+    DnsOverrideKey.fakeIpRange6 => AppGlyphs.target,
+    DnsOverrideKey.fakeIpFilter => AppGlyphs.filter,
+    DnsOverrideKey.fakeIpFilterMode => AppGlyphs.sliders,
+    DnsOverrideKey.fakeIpTtl => AppGlyphs.clock,
+    DnsOverrideKey.fakeIpDisableMapping => AppGlyphs.block,
+    DnsOverrideKey.defaultNameserver => AppGlyphs.dns,
+    DnsOverrideKey.nameserverPolicy => AppGlyphs.rules,
+    DnsOverrideKey.nameserver => AppGlyphs.dns,
+    DnsOverrideKey.fallback => AppGlyphs.shuffle,
+    DnsOverrideKey.fallbackLazyQuery => AppGlyphs.latency,
+    DnsOverrideKey.proxyServerNameserver => AppGlyphs.vpn,
+    DnsOverrideKey.proxyServerNameserverPolicy => AppGlyphs.vpn,
+    DnsOverrideKey.directNameserver => AppGlyphs.wifi,
+    DnsOverrideKey.directNameserverFollowPolicy => AppGlyphs.wifi,
+    DnsOverrideKey.fallbackFilterGeoip => AppGlyphs.locate,
+    DnsOverrideKey.fallbackFilterGeoipCode => AppGlyphs.matchCase,
+    DnsOverrideKey.fallbackFilterGeosite => AppGlyphs.globe,
+    DnsOverrideKey.fallbackFilterIpcidr => AppGlyphs.target,
+    DnsOverrideKey.fallbackFilterDomain => AppGlyphs.textShort,
+  };
 
   @override
   String label(DnsOverrideKey key, AppLocalizations l) => key.label(l);

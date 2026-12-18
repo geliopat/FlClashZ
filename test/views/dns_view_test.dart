@@ -10,6 +10,7 @@ import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/config/dns.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/gestures.dart';
@@ -266,7 +267,7 @@ void main() {
     await tester.pump();
     expect(config().dns.ipv6, isTrue);
 
-    // No leading icon on the row anymore; the reset lives in its menu.
+    // The reset lives in the row's menu, beside the value read-out.
     await rightClick(
       tester,
       find.ancestor(
@@ -284,6 +285,37 @@ void main() {
     // it never goes empty and the plain empty-state label is not shown even
     // with every key removed; the profile page is the one that shows it.
     expect(find.text(emptyLabel()), findsNothing);
+  });
+
+  testWidgets('a DNS row wears the glyph its key maps to', (tester) async {
+    await pumpView(tester);
+    setKeys({DnsOverrideKey.nameserver, DnsOverrideKey.ipv6});
+    // The entry rows enter through a staggered animation; settle it before
+    // the rows' icons are read.
+    await tester.pumpAndSettle();
+
+    // The leading icon is the row's first glyph; the trailing ones belong to
+    // the value controls.
+    GlyphIcon iconOf(String label) => tester.widget<GlyphIcon>(
+      find
+          .descendant(
+            of: find.ancestor(
+              of: find.text(label),
+              matching: find.byType(ListTile),
+            ),
+            matching: find.byType(GlyphIcon),
+          )
+          .first,
+    );
+
+    // The nameserver row wears the DNS mark, the IPv6 one the globe, and the
+    // hosts hub under the toggles wears the record file.
+    expect(iconOf('Nameserver').glyph, same(AppGlyphs.dns));
+    expect(iconOf('IPv6').glyph, same(AppGlyphs.globe));
+    expect(
+      iconOf('Hosts').glyph,
+      same(AppGlyphs.fileText),
+    );
   });
 
   testWidgets('a list entry without a description summarises its items', (

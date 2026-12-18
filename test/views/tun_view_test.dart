@@ -4,6 +4,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/config/tun.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
@@ -91,6 +92,31 @@ void main() {
     await tester.tap(find.byType(CommonSwitch));
     await tester.pump();
     expect(overrides().tun.disableIcmpForwarding, isTrue);
+  });
+
+  testWidgets('a TUN row wears the glyph its key maps to', (tester) async {
+    await pumpView(tester);
+    final l = currentAppLocalizations;
+    setKeys({TunOverrideKey.strictRoute, TunOverrideKey.routeAddress});
+    await tester.pumpAndSettle();
+
+    // The leading icon is the row's first glyph; the trailing ones belong to
+    // the value controls.
+    GlyphIcon iconOf(String label) => tester.widget<GlyphIcon>(
+      find
+          .descendant(
+            of: find.ancestor(
+              of: find.text(label),
+              matching: find.byType(ListTile),
+            ),
+            matching: find.byType(GlyphIcon),
+          )
+          .first,
+    );
+
+    // The strict route wears the lock and the route addresses the locator.
+    expect(iconOf(l.strictRoute).glyph, same(AppGlyphs.lock));
+    expect(iconOf(l.routeAddress).glyph, same(AppGlyphs.locate));
   });
 
   testWidgets('offers no quick edit for a part of the TUN section', (

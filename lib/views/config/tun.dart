@@ -2,6 +2,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/config/override.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:intl/intl.dart';
@@ -166,6 +167,28 @@ class _TunOverrideSpec extends OverrideSpec<TunOverrideKey, ProfileTun> {
 
   @override
   ConfigLabel? description(TunOverrideKey key) => key.description;
+
+  // Every TUN row wears the icon that says what it touches: the size and
+  // speed marks for the packet fields, the lock for the strict route, the
+  // interface and account pairs for the include and exclude lists.
+  @override
+  Glyph? glyphOf(TunOverrideKey key) => switch (key) {
+    TunOverrideKey.mtu => AppGlyphs.textSize,
+    TunOverrideKey.congestionController => AppGlyphs.speed,
+    TunOverrideKey.strictRoute => AppGlyphs.lock,
+    TunOverrideKey.routeAddress => AppGlyphs.locate,
+    TunOverrideKey.routeExcludeAddress => AppGlyphs.block,
+    TunOverrideKey.dnsHijack => AppGlyphs.swap,
+    TunOverrideKey.udpTimeout => AppGlyphs.clock,
+    TunOverrideKey.disableIcmpForwarding => AppGlyphs.wifiOff,
+    TunOverrideKey.gso => AppGlyphs.cpu,
+    TunOverrideKey.includeInterface => AppGlyphs.wifi,
+    TunOverrideKey.excludeInterface => AppGlyphs.wifiOff,
+    TunOverrideKey.includeUid => AppGlyphs.account,
+    TunOverrideKey.excludeUid => AppGlyphs.account,
+    TunOverrideKey.excludeSrcPort => AppGlyphs.connections,
+    TunOverrideKey.excludeDstPort => AppGlyphs.connections,
+  };
 
   @override
   OverrideField<ProfileTun> fieldOf(TunOverrideKey key) => switch (key) {

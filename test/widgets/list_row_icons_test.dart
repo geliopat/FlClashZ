@@ -83,15 +83,6 @@ const _definitionFiles = {
 const _exceptions = <(String, String, String?)>[
   // The About people row is a row of avatars; the avatars are the row.
   ('lib/views/about.dart', 'ListItem', '_Avatar(person:'),
-  // The inherited override row sits under the subscription lock badge; its
-  // owned siblings lead with the remove button, and there is nothing to
-  // remove here, so the slot stays empty on purpose.
-  ('lib/views/config/override.dart', 'ListItem', 'inheritedText'),
-  // The DNS page's Hosts hub entry is a hub door, not a settings row: the
-  // user asked for it glyph-free, its value is the record count on the
-  // right, and it opens the smart hosts editor like an override opens its
-  // own editor.
-  ('lib/views/config/dns.dart', 'ListItem', 'SmartHostsView()'),
   // The service journal record card is a record card, a family of its own.
   ('lib/widgets/record.dart', 'ListItem', 'tileTitleAlignment: ListTileTitleAlignment.top'),
   // The memory card is a sensor read-out: its rows are bars, and the
