@@ -1,6 +1,5 @@
 import 'package:fl_clash/providers/vpn_speedtest.dart';
 import 'package:fl_clash/state.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart';
 import 'package:fl_clash/views/dashboard/widgets/vpn_speedtest.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widgets.dart';
