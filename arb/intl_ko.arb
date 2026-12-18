@@ -1383,7 +1383,10 @@
   "geodataLoaderDesc": "지리 데이터베이스를 메모리에 로드하는 방식: 절약형 또는 표준.",
   "logLevelDesc": "코어 로그의 상세 수준.",
   "resetOverride": "초기화",
-  "forkVpnSpeedtest": "VPN 속도 테스트"
+  "forkVpnSpeedtest": "VPN 속도 테스트",
+  "subscriptionExpiresInHours": "구독이 2시간 미만 후 만료됩니다",
+  "subscriptionTraffic90Used": "구독 트래픽의 90%를 사용했습니다",
+  "subscriptionTraffic99Used": "구독 트래픽의 99%를 사용했습니다"
 
 
 }

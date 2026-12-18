@@ -1383,7 +1383,10 @@
   "geodataLoaderDesc": "地理データベースのメモリへの読み込み方：省メモリまたは標準。",
   "logLevelDesc": "コアログの詳細レベル。",
   "resetOverride": "リセット",
-  "forkVpnSpeedtest": "VPN速度テスト"
+  "forkVpnSpeedtest": "VPN速度テスト",
+  "subscriptionExpiresInHours": "サブスクリプションは残り2時間未満です",
+  "subscriptionTraffic90Used": "サブスクリプションのトラフィックの90%を使用しました",
+  "subscriptionTraffic99Used": "サブスクリプションのトラフィックの99%を使用しました"
 
 
 }

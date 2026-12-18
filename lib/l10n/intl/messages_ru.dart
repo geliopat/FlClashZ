@@ -2811,6 +2811,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Ваша подписка истекла",
     ),
     "subscriptionExpiresInDays": m93,
+    "subscriptionExpiresInHours": MessageLookupByLibrary.simpleMessage("Ваша подписка истекает менее чем через 2 часа"),
     "subscriptionExpiresSoon": MessageLookupByLibrary.simpleMessage(
       "Подписка скоро истекает",
     ),
@@ -2820,6 +2821,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage(
       "Информация о подписке",
     ),
+    "subscriptionTraffic90Used": MessageLookupByLibrary.simpleMessage("Израсходовано 90% трафика вашей подписки"),
+    "subscriptionTraffic99Used": MessageLookupByLibrary.simpleMessage("Израсходовано 99% трафика вашей подписки"),
     "support": MessageLookupByLibrary.simpleMessage("Поддержка"),
     "suspended": MessageLookupByLibrary.simpleMessage("Приостановлено…"),
     "switchProfile": MessageLookupByLibrary.simpleMessage("Сменить профиль"),

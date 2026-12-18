@@ -17,6 +17,9 @@ Profile _profile({
   String? renew,
   String? service,
   int id = 1,
+  int upload = 0,
+  int download = 0,
+  int total = 0,
 }) => Profile(
   id: id,
   label: 'Plan',
@@ -25,6 +28,9 @@ Profile _profile({
   autoUpdateDuration: const Duration(hours: 24),
   subscriptionInfo: SubscriptionInfo(
     expire: DateTime.now().add(left).millisecondsSinceEpoch ~/ 1000,
+    upload: upload,
+    download: download,
+    total: total,
   ),
   providerHeaders: {
     'flclashx-buyplan': ?renew,
@@ -85,7 +91,7 @@ void main() {
 
   ProfilesAction action() => container.read(profilesActionProvider.notifier);
 
-  testWidgets('two days before the end the system is told, with the link', (
+  testWidgets('three days before the end the system is told, with the link', (
     tester,
   ) async {
     await pumpHost(tester);
@@ -103,7 +109,7 @@ void main() {
     expect(notifications.shown, [
       (
         title: 'MyVPN',
-        body: l10n.subscriptionExpiresInDays(2),
+        body: l10n.subscriptionExpiresInDays(3),
         url: 'https://pay.example/renew',
       ),
     ]);
@@ -129,7 +135,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('MyVPN'), findsOneWidget);
-    expect(find.text(l10n.subscriptionExpiresInDays(2)), findsOneWidget);
+    expect(find.text(l10n.subscriptionExpiresInDays(3)), findsOneWidget);
     expect(find.widgetWithText(TextButton, l10n.renew), findsOneWidget);
 
     await tester.tap(find.widgetWithText(TextButton, l10n.confirm));
@@ -154,7 +160,7 @@ void main() {
     );
 
     expect(notifications.shown.map((n) => n.body), [
-      l10n.subscriptionExpiresToday,
+      l10n.subscriptionExpiresInDays(1),
     ]);
   });
 
@@ -174,17 +180,30 @@ void main() {
     await action().noticeSubscriptionExpiry(second);
 
     expect(notifications.shown.map((n) => n.body), [
-      l10n.subscriptionExpiresInDays(1),
-      l10n.subscriptionExpiresInDays(2),
+      l10n.subscriptionExpiresInDays(3),
+      l10n.subscriptionExpiresInDays(3),
     ]);
-    expect(recorded(), unorderedEquals(['1:1', '2:2']));
+    expect(recorded(), unorderedEquals(['1:d3', '2:d3']));
 
     await action().noticeSubscriptionExpiry(
       _profile(left: const Duration(hours: 5)),
     );
 
-    expect(notifications.shown.last.body, l10n.subscriptionExpiresToday);
-    expect(recorded(), unorderedEquals(['1:0', '2:2']));
+    expect(notifications.shown.last.body, l10n.subscriptionExpiresInDays(1));
+    expect(recorded(), unorderedEquals(['1:d1', '2:d3']));
+  });
+
+  testWidgets('under two hours the notice says so, the last step', (
+    tester,
+  ) async {
+    await pumpHost(tester);
+    final l10n = currentAppLocalizations;
+
+    await action().noticeSubscriptionExpiry(
+      _profile(left: const Duration(hours: 1, minutes: 30)),
+    );
+
+    expect(notifications.shown.single.body, l10n.subscriptionExpiresInHours);
   });
 
   testWidgets('an expired plan says so, without a link to renew', (
@@ -199,5 +218,70 @@ void main() {
 
     expect(notifications.shown.single.body, l10n.subscriptionExpired);
     expect(notifications.shown.single.url, isNull);
+  });
+
+  testWidgets('the traffic steps speak at ninety and ninety-nine percent', (
+    tester,
+  ) async {
+    await pumpHost(tester);
+    final l10n = currentAppLocalizations;
+
+    // Under the first step the plan stays quiet, even with an end near.
+    await action().noticeSubscriptionExpiry(
+      _profile(left: const Duration(days: 30), upload: 40, download: 45, total: 100),
+    );
+    expect(notifications.shown, isEmpty);
+
+    await action().noticeSubscriptionExpiry(
+      _profile(left: const Duration(days: 30), upload: 45, download: 46, total: 100),
+    );
+    await action().noticeSubscriptionExpiry(
+      _profile(left: const Duration(days: 30), upload: 45, download: 46, total: 100),
+    );
+    expect(notifications.shown.map((n) => n.body), [
+      l10n.subscriptionTraffic90Used,
+    ]);
+
+    await action().noticeSubscriptionExpiry(
+      _profile(left: const Duration(days: 30), upload: 50, download: 50, total: 100),
+    );
+    expect(notifications.shown.last.body, l10n.subscriptionTraffic99Used);
+  });
+
+  testWidgets('an unlimited quota and a missing one never speak of traffic', (
+    tester,
+  ) async {
+    await pumpHost(tester);
+
+    // The quota is unlimited: the expiry step still may, the traffic one not.
+    await action().noticeSubscriptionExpiry(
+      _profile(left: const Duration(days: 30), upload: 900, download: 900),
+    );
+    await action().noticeSubscriptionExpiry(
+      const Profile(id: 2, autoUpdateDuration: Duration.zero),
+    );
+
+    expect(notifications.shown, isEmpty);
+  });
+
+  testWidgets('the traffic step speaks even without an end date', (
+    tester,
+  ) async {
+    await pumpHost(tester);
+    final l10n = currentAppLocalizations;
+
+    await action().noticeSubscriptionExpiry(
+      const Profile(
+        id: 4,
+        autoUpdateDuration: Duration.zero,
+        subscriptionInfo: SubscriptionInfo(
+          upload: 10,
+          download: 85,
+          total: 100,
+        ),
+      ),
+    );
+
+    expect(notifications.shown.single.body, l10n.subscriptionTraffic90Used);
   });
 }

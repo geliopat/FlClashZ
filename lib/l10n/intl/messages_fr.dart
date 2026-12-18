@@ -2894,6 +2894,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Votre abonnement a expiré",
     ),
     "subscriptionExpiresInDays": m93,
+    "subscriptionExpiresInHours": MessageLookupByLibrary.simpleMessage("Votre abonnement expire dans moins de 2 heures"),
     "subscriptionExpiresSoon": MessageLookupByLibrary.simpleMessage(
       "L’abonnement expire bientôt",
     ),
@@ -2903,6 +2904,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage(
       "Infos d’abonnement",
     ),
+    "subscriptionTraffic90Used": MessageLookupByLibrary.simpleMessage("90 % du trafic de votre abonnement est utilisé"),
+    "subscriptionTraffic99Used": MessageLookupByLibrary.simpleMessage("99 % du trafic de votre abonnement est utilisé"),
     "support": MessageLookupByLibrary.simpleMessage("Assistance"),
     "suspended": MessageLookupByLibrary.simpleMessage("Suspendu…"),
     "switchProfile": MessageLookupByLibrary.simpleMessage("Changer de profil"),

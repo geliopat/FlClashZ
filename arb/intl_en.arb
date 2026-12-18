@@ -1383,7 +1383,10 @@
   "geodataLoaderDesc": "How the geographic databases are loaded into memory: conservative or standard.",
   "logLevelDesc": "How detailed the core journal is.",
   "resetOverride": "Reset",
-  "forkVpnSpeedtest": "VPN speed test"
+  "forkVpnSpeedtest": "VPN speed test",
+  "subscriptionExpiresInHours": "Your subscription expires in less than 2 hours",
+  "subscriptionTraffic90Used": "90% of your subscription traffic is used",
+  "subscriptionTraffic99Used": "99% of your subscription traffic is used"
 
 
 }

@@ -2265,6 +2265,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "サブスクリプションは終了しました",
     ),
     "subscriptionExpiresInDays": m93,
+    "subscriptionExpiresInHours": MessageLookupByLibrary.simpleMessage("サブスクリプションは残り2時間未満です"),
     "subscriptionExpiresSoon": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションがまもなく終了します",
     ),
@@ -2272,6 +2273,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "サブスクリプションは今日で終了します",
     ),
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage("サブスクリプション情報"),
+    "subscriptionTraffic90Used": MessageLookupByLibrary.simpleMessage("サブスクリプションのトラフィックの90%を使用しました"),
+    "subscriptionTraffic99Used": MessageLookupByLibrary.simpleMessage("サブスクリプションのトラフィックの99%を使用しました"),
     "support": MessageLookupByLibrary.simpleMessage("サポート"),
     "suspended": MessageLookupByLibrary.simpleMessage("一時停止中…"),
     "switchProfile": MessageLookupByLibrary.simpleMessage("プロファイルを切り替え"),

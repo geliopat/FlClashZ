@@ -1383,7 +1383,10 @@
   "geodataLoaderDesc": "Способ загрузки географических баз в память: экономный или обычный.",
   "logLevelDesc": "Уровень подробности журнала ядра.",
   "resetOverride": "Сбросить",
-  "forkVpnSpeedtest": "Тест скорости ВПН"
+  "forkVpnSpeedtest": "Тест скорости ВПН",
+  "subscriptionExpiresInHours": "Ваша подписка истекает менее чем через 2 часа",
+  "subscriptionTraffic90Used": "Израсходовано 90% трафика вашей подписки",
+  "subscriptionTraffic99Used": "Израсходовано 99% трафика вашей подписки"
 
 
 }

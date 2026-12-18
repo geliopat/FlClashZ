@@ -2892,6 +2892,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Tu suscripción ha caducado",
     ),
     "subscriptionExpiresInDays": m93,
+    "subscriptionExpiresInHours": MessageLookupByLibrary.simpleMessage("Tu suscripción caduca en menos de 2 horas"),
     "subscriptionExpiresSoon": MessageLookupByLibrary.simpleMessage(
       "La suscripción caduca pronto",
     ),
@@ -2901,6 +2902,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage(
       "Información de la suscripción",
     ),
+    "subscriptionTraffic90Used": MessageLookupByLibrary.simpleMessage("Se ha usado el 90% del tráfico de tu suscripción"),
+    "subscriptionTraffic99Used": MessageLookupByLibrary.simpleMessage("Se ha usado el 99% del tráfico de tu suscripción"),
     "support": MessageLookupByLibrary.simpleMessage("Soporte"),
     "suspended": MessageLookupByLibrary.simpleMessage("Suspendido…"),
     "switchProfile": MessageLookupByLibrary.simpleMessage("Cambiar de perfil"),

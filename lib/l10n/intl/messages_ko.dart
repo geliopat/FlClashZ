@@ -2228,6 +2228,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "submit": MessageLookupByLibrary.simpleMessage("제출"),
     "subscriptionExpired": MessageLookupByLibrary.simpleMessage("구독이 만료되었습니다"),
     "subscriptionExpiresInDays": m93,
+    "subscriptionExpiresInHours": MessageLookupByLibrary.simpleMessage("구독이 2시간 미만 후 만료됩니다"),
     "subscriptionExpiresSoon": MessageLookupByLibrary.simpleMessage(
       "구독이 곧 만료됩니다",
     ),
@@ -2235,6 +2236,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "구독이 오늘 만료됩니다",
     ),
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage("구독 정보"),
+    "subscriptionTraffic90Used": MessageLookupByLibrary.simpleMessage("구독 트래픽의 90%를 사용했습니다"),
+    "subscriptionTraffic99Used": MessageLookupByLibrary.simpleMessage("구독 트래픽의 99%를 사용했습니다"),
     "support": MessageLookupByLibrary.simpleMessage("지원"),
     "suspended": MessageLookupByLibrary.simpleMessage("일시 중지됨…"),
     "switchProfile": MessageLookupByLibrary.simpleMessage("프로필 전환"),

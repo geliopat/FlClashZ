@@ -142,22 +142,71 @@ class ProfilesAction extends _$ProfilesAction {
   @protected
   Future<void> retryWait(Duration delay) => Future<void>.delayed(delay);
 
-  static const expiryNoticeDays = [3, 2, 1, 0];
-
-  /// 3, 2, 1 and 0 days before the end and once it has passed, each said once
-  /// per expiry date, in a dialog that can lead to renewal.
+  /// The steps a plan's expiry sits at: three days, one day and two hours
+  /// before the end, plus the expired step once it has passed. Each is said
+  /// once per expiry date, in a dialog that can lead to renewal.
   Future<void> noticeSubscriptionExpiry(Profile profile) async {
-    final expire = profile.subscriptionInfo?.expire ?? 0;
+    final info = profile.subscriptionInfo;
+    if (info == null) {
+      return;
+    }
+    await _noticeSubscriptionStep(profile, info, _expiryStep(info));
+    await _noticeSubscriptionStep(profile, info, _trafficStep(info));
+  }
+
+  /// The expiry step the plan sits at: null while the end is further out or
+  /// unknown. The buckets read the remaining time, not whole days, so a plan
+  /// two and a half hours out gets the two-hour step, not the day one.
+  static String? _expiryStep(SubscriptionInfo info) {
+    final expire = info.expire;
     if (expire == 0) {
+      return null;
+    }
+    final left = DateTime.fromMillisecondsSinceEpoch(
+      expire * 1000,
+    ).difference(DateTime.now());
+    if (left.isNegative) {
+      return 'expired';
+    }
+    if (left < const Duration(hours: 2)) {
+      return 'h2';
+    }
+    if (left < const Duration(days: 1)) {
+      return 'd1';
+    }
+    if (left < const Duration(days: 3)) {
+      return 'd3';
+    }
+    return null;
+  }
+
+  /// The traffic step the plan sits at: ninety and ninety-nine percent of the
+  /// quota used. Unlimited quotas and use under the first step stay quiet,
+  /// and the step counts once per expiry date, so a renewal re-arms it.
+  static String? _trafficStep(SubscriptionInfo info) {
+    if (info.total <= 0) {
+      return null;
+    }
+    final used = (info.upload + info.download) / info.total;
+    if (used >= 0.99) {
+      return 't99';
+    }
+    if (used >= 0.90) {
+      return 't90';
+    }
+    return null;
+  }
+
+  Future<void> _noticeSubscriptionStep(
+    Profile profile,
+    SubscriptionInfo info,
+    String? step,
+  ) async {
+    if (step == null) {
       return;
     }
-    final expiresAt = DateTime.fromMillisecondsSinceEpoch(expire * 1000);
-    final left = expiresAt.difference(DateTime.now());
-    final threshold = left.isNegative ? -1 : left.inDays;
-    if (threshold > expiryNoticeDays.first) {
-      return;
-    }
-    final key = '${profile.id}:$threshold';
+    final expire = info.expire;
+    final key = '${profile.id}:$step';
     final notices = ref.read(appSettingProvider).subscriptionNotices;
     if (notices[key] == expire) {
       return;
@@ -175,7 +224,19 @@ class ProfilesAction extends _$ProfilesAction {
             },
           ),
         );
-    await _showExpiry(profile, threshold);
+    await _showNotice(profile, _stepMessage(step));
+  }
+
+  String _stepMessage(String step) {
+    final appLocalizations = currentAppLocalizations;
+    return switch (step) {
+      'expired' => appLocalizations.subscriptionExpired,
+      'h2' => appLocalizations.subscriptionExpiresInHours,
+      'd1' => appLocalizations.subscriptionExpiresInDays(1),
+      'd3' => appLocalizations.subscriptionExpiresInDays(3),
+      't90' => appLocalizations.subscriptionTraffic90Used,
+      _ => appLocalizations.subscriptionTraffic99Used,
+    };
   }
 
   Future<void> noticeSubscriptionExpiries() async {
@@ -184,15 +245,10 @@ class ProfilesAction extends _$ProfilesAction {
     }
   }
 
-  Future<void> _showExpiry(Profile profile, int threshold) async {
+  Future<void> _showNotice(Profile profile, String message) async {
     final appLocalizations = currentAppLocalizations;
     final headers = profile.headers;
     final renewUrl = headers.buyPlan?.url ?? headers.supportUrl;
-    final message = threshold < 0
-        ? appLocalizations.subscriptionExpired
-        : threshold == 0
-        ? appLocalizations.subscriptionExpiresToday
-        : appLocalizations.subscriptionExpiresInDays(threshold);
     final label = headers.serviceName ?? profile.label;
     final title = label.isEmpty
         ? appLocalizations.subscriptionExpiresSoon

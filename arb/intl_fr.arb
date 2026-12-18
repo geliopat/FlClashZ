@@ -1383,7 +1383,10 @@
   "geodataLoaderDesc": "Comment les bases géographiques sont chargées en mémoire : conservateur ou standard.",
   "logLevelDesc": "Le niveau de détail du journal du noyau.",
   "resetOverride": "Réinitialiser",
-  "forkVpnSpeedtest": "Test de vitesse VPN"
+  "forkVpnSpeedtest": "Test de vitesse VPN",
+  "subscriptionExpiresInHours": "Votre abonnement expire dans moins de 2 heures",
+  "subscriptionTraffic90Used": "90 % du trafic de votre abonnement est utilisé",
+  "subscriptionTraffic99Used": "99 % du trafic de votre abonnement est utilisé"
 
 
 }

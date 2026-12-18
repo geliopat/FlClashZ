@@ -12201,6 +12201,36 @@ class AppLocalizations {
       args: [],
     );
   }
+  /// `Your subscription expires in less than 2 hours`
+  String get subscriptionExpiresInHours {
+    return Intl.message(
+      'Your subscription expires in less than 2 hours',
+      name: 'subscriptionExpiresInHours',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `90% of your subscription traffic is used`
+  String get subscriptionTraffic90Used {
+    return Intl.message(
+      '90% of your subscription traffic is used',
+      name: 'subscriptionTraffic90Used',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `99% of your subscription traffic is used`
+  String get subscriptionTraffic99Used {
+    return Intl.message(
+      '99% of your subscription traffic is used',
+      name: 'subscriptionTraffic99Used',
+      desc: '',
+      args: [],
+    );
+  }
+
 
 
 
