@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/models/models.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _minDesktopWidth = 640.0;
@@ -99,43 +101,224 @@ class AdaptiveDashboardScope extends InheritedWidget {
   bool updateShouldNotify(AdaptiveDashboardScope oldWidget) => false;
 }
 
-/// Assign cards in their saved order, alternating columns at wide widths.
-/// Each column advances by its own natural card heights, rather than the
-/// tallest card in a shared Wrap run. A narrow window retains one column.
-class AdaptiveDashboardColumns extends StatelessWidget {
-  const AdaptiveDashboardColumns({
+/// One card's resolved cell in the grid: the row band it shares, the column
+/// it starts at and the columns it spans.
+typedef DashboardCell = ({int row, int column, int span});
+
+int _firstFreeRun(List<bool> row, int span) {
+  var run = 0;
+  for (var i = 0; i < row.length; i++) {
+    run = row[i] ? 0 : run + 1;
+    if (run == span) {
+      return i - span + 1;
+    }
+  }
+  return -1;
+}
+
+bool _fits(List<bool> row, int start, int span) =>
+    start >= 0 &&
+    start + span <= row.length &&
+    row.sublist(start, start + span).every((taken) => !taken);
+
+/// Packs the placements into rows of [columns] columns, in list order: a
+/// card pinned to a column takes the first row whose columns at that column
+/// are free, an automatic one the first free run wide enough for its span,
+/// and a card that fits nowhere opens a new row. The span and the pinned
+/// column clamp to the columns the grid actually has, so a narrower window
+/// keeps every card visible. With no placements at all this is the plain
+/// row-major flow the round-robin column assignment used to produce.
+List<DashboardCell> packDashboardCards(
+  List<DashboardCardPlacement> placements,
+  int columns,
+) {
+  final count = math.max(1, columns);
+  final rows = <List<bool>>[];
+  final cells = <DashboardCell>[];
+  for (final placement in placements) {
+    final span = math.min(placement.span, count).clamp(1, count);
+    final pinned = placement.column?.clamp(0, count - 1);
+    final width = pinned == null ? span : math.min(span, count - pinned);
+    var placed = false;
+    for (var row = 0; row < rows.length; row++) {
+      final start = pinned ?? _firstFreeRun(rows[row], width);
+      if (_fits(rows[row], start, width)) {
+        for (var i = start; i < start + width; i++) {
+          rows[row][i] = true;
+        }
+        cells.add((row: row, column: start, span: width));
+        placed = true;
+        break;
+      }
+    }
+    if (!placed) {
+      final row = List<bool>.filled(count, false);
+      final start = pinned ?? 0;
+      for (var i = start; i < start + width; i++) {
+        row[i] = true;
+      }
+      rows.add(row);
+      cells.add((row: rows.length - 1, column: start, span: width));
+    }
+  }
+  return cells;
+}
+
+/// The grid after a drop: over another card the two trade places and column
+/// pins while keeping their spans; over empty space the dragged card pins to
+/// [column] and slides to the order position that packs it into the row
+/// closest to [row]. Returns the new order and placements.
+({List<DashboardWidget> order, Map<String, DashboardCardPlacement> placements})
+dropDashboardCard({
+  required List<DashboardWidget> order,
+  required Map<String, DashboardCardPlacement> placements,
+  required DashboardWidget dragged,
+  required int columns,
+  DashboardWidget? over,
+  int? column,
+  int row = 0,
+}) {
+  final nextOrder = [...order];
+  final nextPlacements = {...placements};
+  DashboardCardPlacement placementOf(DashboardWidget widget) =>
+      nextPlacements[widget.name] ?? const DashboardCardPlacement();
+  if (over == dragged) {
+    return (order: nextOrder, placements: nextPlacements);
+  }
+  if (over != null) {
+    final from = nextOrder.indexOf(dragged);
+    final to = nextOrder.indexOf(over);
+    if (from == -1 || to == -1) {
+      return (order: nextOrder, placements: nextPlacements);
+    }
+    nextOrder[from] = over;
+    nextOrder[to] = dragged;
+    final moved = placementOf(dragged);
+    final met = placementOf(over);
+    nextPlacements[dragged.name] = moved.copyWith(column: met.column);
+    nextPlacements[over.name] = met.copyWith(column: moved.column);
+    return (order: nextOrder, placements: nextPlacements);
+  }
+  nextPlacements[dragged.name] = placementOf(dragged).copyWith(column: column);
+  final rest = [...order]..remove(dragged);
+  var best = rest.length;
+  var bestDistance = 1 << 30;
+  for (var at = 0; at <= rest.length; at++) {
+    final candidate = [...rest]..insert(at, dragged);
+    final cells = packDashboardCards(
+      [
+        for (final widget in candidate) placementOf(widget),
+      ],
+      columns,
+    );
+    final distance =
+        (cells[candidate.indexOf(dragged)].row - row).abs();
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = at;
+    }
+  }
+  nextOrder
+    ..remove(dragged)
+    ..insert(best, dragged);
+  return (order: nextOrder, placements: nextPlacements);
+}
+
+/// The width one card takes with [span] columns, gaps included.
+double dashboardCardWidthOf({
+  required double width,
+  required double gap,
+  required int span,
+}) => span * width + (span - 1) * gap;
+
+/// Lays the dashboard cards out in rows: every card takes its span of the
+/// columns and its pinned column or the first free run, and a row is as tall
+/// as its tallest card. [placements] runs parallel to [children], one entry
+/// per card in the children's order.
+class DashboardGrid extends StatelessWidget {
+  const DashboardGrid({
     super.key,
     required this.width,
     required this.columns,
     required this.gap,
+    required this.placements,
     required this.children,
-  }) : assert(columns >= 1 && columns <= 3);
+  }) : assert(columns >= 1 && children.length == placements.length);
 
   final double width;
   final int columns;
   final double gap;
+  final List<DashboardCardPlacement> placements;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final cells = packDashboardCards(placements, columns);
+    var rowCount = 0;
+    for (final cell in cells) {
+      rowCount = math.max(rowCount, cell.row + 1);
+    }
+    final rows = List.generate(
+      rowCount,
+      (_) => <({int column, int span, int index})>[],
+    );
+    for (var index = 0; index < cells.length; index++) {
+      final cell = cells[index];
+      rows[cell.row].add((
+        column: cell.column,
+        span: cell.span,
+        index: index,
+      ));
+    }
+    return Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
       spacing: gap,
       children: [
-        for (var column = 0; column < columns; column++)
-          SizedBox(
-            width: width,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              spacing: gap,
-              children: [
-                for (var index = column; index < children.length; index += columns)
-                  SizedBox(width: width, child: children[index]),
-              ],
-            ),
-          ),
+        for (final row in rows)
+          _GridRow(width: width, gap: gap, cells: row, children: children),
       ],
+    );
+  }
+}
+
+/// One row band: the cards sit at their columns, spacers fill the gaps a
+/// pinned column leaves, and the band is as tall as its tallest card.
+class _GridRow extends StatelessWidget {
+  const _GridRow({
+    required this.width,
+    required this.gap,
+    required this.cells,
+    required this.children,
+  });
+
+  final double width;
+  final double gap;
+  final List<({int column, int span, int index})> cells;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final ordered = [...cells]..sort((a, b) => a.column.compareTo(b.column));
+    final widgets = <Widget>[];
+    var left = 0.0;
+    for (final cell in ordered) {
+      final start = cell.column * (width + gap);
+      if (start > left) {
+        widgets.add(SizedBox(width: start - left));
+      }
+      final cardWidth = dashboardCardWidthOf(
+        width: width,
+        gap: gap,
+        span: cell.span,
+      );
+      widgets.add(
+        SizedBox(width: cardWidth, child: children[cell.index]),
+      );
+      left = start + cardWidth;
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: widgets,
     );
   }
 }

@@ -14,6 +14,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'dashboard.dart';
 import 'layout.dart';
 import 'style.dart';
 import 'widget_registry.dart';
@@ -30,9 +31,11 @@ const _roomDuration = Duration(milliseconds: 260);
 const _appearDuration = Duration(milliseconds: 200);
 const _appearScale = 0.92;
 const _liftGrowth = 0.03;
+const _draggedOpacity = 0.35;
 
-/// Edits the shown cards where they stand: each sways, a removable one wears
-/// a remove badge, and a held card drags to a new place.
+/// Edits the cards where they stand: the grid keeps the real layout, every
+/// card sways and wears its remove badge, placement chips and a held card
+/// drags to a new column or trades places with another card.
 class DashboardEditor extends ConsumerStatefulWidget {
   const DashboardEditor({
     super.key,
@@ -64,10 +67,35 @@ class _DashboardEditorState extends ConsumerState<DashboardEditor>
   final _leaving = <DashboardWidget>{};
   final _entering = <DashboardWidget>{};
 
+  /// The free placement of every card, keyed by the widget name; kept local
+  /// while editing and saved with the cards.
+  late var _placements = <String, DashboardCardPlacement>{};
+
+  /// The grid geometry of the last build, for the chips and the drag.
+  ({double width, int columns})? _geometry;
+
+  // The drag: the held card, the pointer in both coordinate spaces, the
+  // grabbed cell and the drop target the highlight marks.
+  DashboardWidget? _dragged;
+  Offset _dragPointer = Offset.zero;
+  Offset _dragLocal = Offset.zero;
+  Offset _grabDelta = Offset.zero;
+  Size _dragCellSize = Size.zero;
+  int? _dropRow;
+  int? _dropColumn;
+
+  final _gridKey = GlobalKey();
+
   List<DashboardWidget> get _shown => [
     for (final card in _cards)
       if (!_leaving.contains(card)) card,
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _placements = {...ref.read(appSettingProvider).dashboardCardPlacements};
+  }
 
   @override
   void didChangeDependencies() {
@@ -86,6 +114,7 @@ class _DashboardEditorState extends ConsumerState<DashboardEditor>
       _cards = widget.widgets;
       _leaving.clear();
       _entering.clear();
+      _placements = {...ref.read(appSettingProvider).dashboardCardPlacements};
     }
   }
 
@@ -103,6 +132,7 @@ class _DashboardEditorState extends ConsumerState<DashboardEditor>
           (state) => state.copyWith(
             dashboardWidgets: _keepingHidden(state.dashboardWidgets, shown),
             dashboardWidgetsChosen: true,
+            dashboardCardPlacements: _placements,
             ownedSettings: {...state.ownedSettings, dashboardWidgetsSetting},
             headerBackup: headerBackupWithout(
               state.headerBackup,
@@ -149,17 +179,271 @@ class _DashboardEditorState extends ConsumerState<DashboardEditor>
     _save();
   }
 
-  void _reorder(int from, int to) {
-    setState(() => _cards = _cards.copyAndReorder(from, to));
-    _save();
-  }
-
   void _settle(DashboardWidget card) {
     _entering.remove(card);
     if (mounted && _leaving.remove(card)) {
       setState(() => _cards = [..._cards]..remove(card));
     }
   }
+
+  DashboardCardPlacement _placementOf(DashboardWidget card) =>
+      _placements[card.name] ?? const DashboardCardPlacement();
+
+  void _setPlacement(DashboardWidget card, DashboardCardPlacement placement) {
+    setState(() => _placements = {..._placements, card.name: placement});
+    _save();
+  }
+
+  /// The span chip cycles 1…max and back to 1, where max is what the card's
+  /// pinned column still leaves of the grid.
+  DashboardCardPlacement _nextSpan(
+    DashboardCardPlacement placement,
+    int columns,
+  ) {
+    final column = placement.column;
+    final maxSpan = column == null
+        ? columns
+        : columns - column.clamp(0, columns - 1);
+    final span = placement.span >= maxSpan ? 1 : placement.span + 1;
+    return placement.copyWith(span: span);
+  }
+
+  /// The column chip cycles auto → 1 → … → last and back to auto; pinning
+  /// clamps the span so the card still fits its column.
+  DashboardCardPlacement _nextColumn(
+    DashboardCardPlacement placement,
+    int columns,
+  ) {
+    final column = placement.column;
+    if (column == null) {
+      return placement.copyWith(
+        column: 0,
+        span: math.min(placement.span, columns),
+      );
+    }
+    if (column + 1 >= columns) {
+      return placement.copyWith(column: null);
+    }
+    final next = column + 1;
+    return placement.copyWith(
+      column: next,
+      span: math.min(placement.span, columns - next),
+    );
+  }
+
+  // ---------------------------------------------------------------- drag
+
+  RenderBox? _boxOf(GlobalKey key) {
+    final object = key.currentContext?.findRenderObject();
+    return object is RenderBox && object.hasSize ? object : null;
+  }
+
+  Rect? _cellRectGlobal(DashboardWidget card) {
+    final box = _boxOf(widget.cardKeyOf(card));
+    if (box == null) {
+      return null;
+    }
+    return box.localToGlobal(Offset.zero) & box.size;
+  }
+
+  Rect? _cellRectLocal(DashboardWidget card) {
+    final rect = _cellRectGlobal(card);
+    final grid = _boxOf(_gridKey);
+    if (rect == null || grid == null) {
+      return null;
+    }
+    return grid.globalToLocal(rect.topLeft) & rect.size;
+  }
+
+  /// The row bands of the laid-out cards in grid coordinates, for turning a
+  /// pointer into a drop row.
+  List<({int row, Rect band})> _rowBands() {
+    final geometry = _geometry;
+    if (geometry == null) {
+      return const [];
+    }
+    final shown = _shown;
+    final cells = packDashboardCards(
+      [for (final card in shown) _placementOf(card)],
+      geometry.columns,
+    );
+    final bands = <int, Rect>{};
+    for (var index = 0; index < shown.length; index++) {
+      final rect = _cellRectLocal(shown[index]);
+      if (rect == null) {
+        continue;
+      }
+      final row = cells[index].row;
+      bands[row] = bands.containsKey(row)
+          ? bands[row]!.expandToInclude(rect)
+          : rect;
+    }
+    final result = [
+      for (final entry in bands.entries)
+        (row: entry.key, band: entry.value),
+    ]..sort((a, b) => a.row.compareTo(b.row));
+    return result;
+  }
+
+  int? _rowAt(double y) {
+    final bands = _rowBands();
+    if (bands.isEmpty) {
+      return 0;
+    }
+    for (final band in bands) {
+      if (y <= band.band.bottom) {
+        return band.row;
+      }
+    }
+    return bands.last.row;
+  }
+
+  DashboardWidget? _cardAt(Offset pointer, {required DashboardWidget except}) {
+    for (final card in _shown) {
+      if (card == except) {
+        continue;
+      }
+      final rect = _cellRectGlobal(card);
+      if (rect != null && rect.contains(pointer)) {
+        return card;
+      }
+    }
+    return null;
+  }
+
+  void _beginDrag(DashboardWidget card, DragStartDetails details) {
+    if (_leaving.contains(card)) {
+      return;
+    }
+    final rect = _cellRectGlobal(card);
+    if (rect == null) {
+      return;
+    }
+    setState(() {
+      _dragged = card;
+      _dragPointer = details.globalPosition;
+      _grabDelta = details.globalPosition - rect.topLeft;
+      _dragCellSize = rect.size;
+      _dropRow = null;
+      _dropColumn = null;
+    });
+    _updateDrag(details.globalPosition);
+  }
+
+  void _updateDrag(Offset pointer) {
+    final grid = _boxOf(_gridKey);
+    final geometry = _geometry;
+    if (_dragged == null || grid == null || geometry == null) {
+      return;
+    }
+    final local = grid.globalToLocal(pointer);
+    final column = (local.dx / (geometry.width + widget.gap))
+        .floor()
+        .clamp(0, geometry.columns - 1);
+    setState(() {
+      _dragPointer = pointer;
+      _dragLocal = local;
+      _dropColumn = column;
+      _dropRow = _rowAt(local.dy);
+    });
+  }
+
+  void _endDrag() {
+    final dragged = _dragged;
+    final row = _dropRow;
+    final column = _dropColumn;
+    final geometry = _geometry;
+    if (dragged != null && row != null && column != null && geometry != null) {
+      final over = _cardAt(_dragPointer, except: dragged);
+      final result = dropDashboardCard(
+        order: _cards,
+        placements: _placements,
+        dragged: dragged,
+        over: over,
+        column: over == null ? column : null,
+        row: row,
+        columns: geometry.columns,
+      );
+      setState(() {
+        _cards = result.order;
+        _placements = {...result.placements};
+      });
+      _save();
+    }
+    _clearDrag();
+  }
+
+  void _cancelDrag() => _clearDrag();
+
+  void _clearDrag() {
+    setState(() {
+      _dragged = null;
+      _dropRow = null;
+      _dropColumn = null;
+    });
+  }
+
+  /// The floating copy of the held card and the highlight of its drop
+  /// target, in grid coordinates.
+  Widget? _buildOverlay(BuildContext context) {
+    final dragged = _dragged;
+    final geometry = _geometry;
+    final row = _dropRow;
+    final column = _dropColumn;
+    if (dragged == null || geometry == null || row == null || column == null) {
+      return null;
+    }
+    final colorScheme = context.colorScheme;
+    final placement = _placementOf(dragged);
+    final span = math.min(
+      placement.span.clamp(1, geometry.columns),
+      geometry.columns - column,
+    );
+    final x = column * (geometry.width + widget.gap);
+    final width = dashboardCardWidthOf(
+      width: geometry.width,
+      gap: widget.gap,
+      span: span,
+    );
+    final band = _rowBands()
+        .where((entry) => entry.row == row)
+        .firstOrNull
+        ?.band;
+    final highlight = Rect.fromLTWH(
+      x,
+      band?.top ?? 0,
+      width,
+      band?.height ?? _boxOf(_gridKey)?.size.height ?? 0,
+    );
+    return Stack(
+      children: [
+        Positioned.fromRect(
+          rect: highlight,
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: colorScheme.primary.withValues(alpha: 0.1),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: AppRadius.all(DashboardCorner.mobileCard),
+                side: BorderSide(color: colorScheme.primary, width: 2),
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          left: _dragLocal.dx - _grabDelta.dx,
+          top: _dragLocal.dy - _grabDelta.dy,
+          width: _dragCellSize.width,
+          height: _dragCellSize.height,
+          child: _LiftedCard(
+            animation: const AlwaysStoppedAnimation(1),
+            child: RepaintBoundary(child: dragged.card),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ------------------------------------------------------------- layout
 
   @override
   Widget build(BuildContext context) {
@@ -174,7 +458,6 @@ class _DashboardEditorState extends ConsumerState<DashboardEditor>
                     shown.any(isCompactGroupAlias))))
           card,
     ];
-    final scale = DashboardDensityScope.scaleOf(context);
     final sway = context.disableAnimations ? null : _sway;
     final appLocalizations = context.appLocalizations;
 
@@ -183,66 +466,58 @@ class _DashboardEditorState extends ConsumerState<DashboardEditor>
       bottom: widget.padding.bottom,
     );
 
-    Widget spaced(Widget child) => Padding(
-      padding: EdgeInsets.only(bottom: widget.gap),
-      child: child,
-    );
-
     return BackLayerScope(
       onBack: widget.onDone,
       child: SliverPadding(
         padding: widget.padding,
         sliver: SliverMainAxisGroup(
           slivers: [
-            // The one view choice the editor keeps: how many columns the grid
-            // aims for once the editing is done.
-            SliverPadding(
-              padding: EdgeInsets.only(bottom: widget.gap),
-              sliver: const SliverToBoxAdapter(child: _ColumnsPicker()),
-            ),
-            SliverReorderableList(
-              itemCount: cards.length,
-              itemBuilder: (_, index) {
-                final card = cards[index];
-                return _Presence(
-                  key: ValueKey(card),
-                  entering: _entering.contains(card),
-                  leaving: _leaving.contains(card),
-                  revealPadding: revealPadding,
-                  onSettled: () => _settle(card),
-                  child: spaced(
-                    _EditableCard(
-                      item: card,
-                      cardKey: widget.cardKeyOf(card),
-                      index: index,
-                      sway: sway,
-                      onRemove: card.removable ? () => _remove(card) : null,
+            // The cards keep the very grid they have outside editing: the
+            // geometry is measured here, exactly as the plain view measures
+            // it, so entering edit mode never moves a card.
+            SliverLayoutBuilder(
+              builder: (context, constraints) {
+                final aimed = ref.watch(
+                  appSettingProvider.select(
+                    (state) => state.dashboardColumns,
+                  ),
+                );
+                final size = adaptiveDashboardSize(
+                  available: constraints.crossAxisExtent,
+                  preferred: dashboardPreferredWidth(
+                    context,
+                    cards,
+                    dashboardCardLabels(ref, cards, context),
+                  ),
+                  gap: widget.gap,
+                  aim: aimed == 0 ? null : aimed,
+                );
+                _geometry = size;
+                return SliverToBoxAdapter(
+                  child: DashboardCards(
+                    widgets: cards,
+                    gap: widget.gap,
+                    cardKeyOf: widget.cardKeyOf,
+                    size: size,
+                    gridKey: _gridKey,
+                    cardWrap: (context, item, card) => _Presence(
+                      key: ValueKey(item),
+                      entering: _entering.contains(item),
+                      leaving: _leaving.contains(item),
+                      revealPadding: revealPadding,
+                      onSettled: () => _settle(item),
+                      child: _wrapEditable(context, item, card, sway),
                     ),
+                    overlay: _buildOverlay(context),
                   ),
                 );
               },
-              // The held card rides in the overlay, outside the density scope,
-              // and takes its key along while the list leaves its place empty.
-              // The adaptive scope sits above the keyed boundary, so the move
-              // keeps the card's state like the in-place item does.
-              proxyDecorator: (_, index, animation) => AdaptiveDashboardScope(
-                child: DashboardDensityScope(
-                  density: DashboardDensity.mobile,
-                  scale: scale,
-                  child: spaced(
-                    _LiftedCard(
-                      animation: animation,
-                      child: AbsorbPointer(
-                        child: RepaintBoundary(
-                          key: widget.cardKeyOf(cards[index]),
-                          child: cards[index].card,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              onReorderItem: _reorder,
+            ),
+            // The one view choice the editor keeps: how many columns the grid
+            // aims for once the editing is done.
+            SliverPadding(
+              padding: EdgeInsets.only(top: widget.gap, bottom: widget.gap),
+              sliver: const SliverToBoxAdapter(child: _ColumnsPicker()),
             ),
             if (addable.isNotEmpty)
               SliverPadding(
@@ -259,6 +534,75 @@ class _DashboardEditorState extends ConsumerState<DashboardEditor>
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// One editable cell: the card under a drag gesture, its remove badge and
+  /// its placement chips, all swaying while the grid is held still.
+  Widget _wrapEditable(
+    BuildContext context,
+    DashboardWidget item,
+    Widget card,
+    Animation<double>? sway,
+  ) {
+    final colorScheme = context.colorScheme;
+    final dragged = _dragged == item;
+    final columns = _geometry?.columns ?? dashboardColumnCountMax;
+    final placement = _placementOf(item);
+    final onRemove = item.removable ? () => _remove(item) : null;
+    final content = Stack(
+      fit: StackFit.passthrough,
+      children: [
+        // Desktop moves a card on press-and-move right away: hold the left
+        // mouse button on a card and drag, and it rides with the cursor into
+        // another column or onto another card.
+        GestureDetector(
+          onPanStart: (details) => _beginDrag(item, details),
+          onPanUpdate: (details) => _updateDrag(details.globalPosition),
+          onPanEnd: (_) => _endDrag(),
+          onPanCancel: _cancelDrag,
+          // Editing moves cards, it does not open them: the absorbed tap
+          // keeps the card's own gestures out while the pan above still
+          // rides the held pointer.
+          child: AbsorbPointer(child: card),
+        ),
+        if (onRemove != null)
+          PositionedDirectional(
+            top: 0,
+            end: 0,
+            child: _RoundButton(
+              glyph: AppGlyphs.remove,
+              tooltip:
+                  '${context.appLocalizations.remove} ${item.label(context)}',
+              background: colorScheme.errorContainer,
+              foreground: colorScheme.onErrorContainer,
+              onPressed: onRemove,
+            ),
+          ),
+        PositionedDirectional(
+          top: 0,
+          start: 0,
+          child: _PlacementChips(
+            placement: placement,
+            columns: columns,
+            onSpan: () => _setPlacement(item, _nextSpan(placement, columns)),
+            onColumn: () =>
+                _setPlacement(item, _nextColumn(placement, columns)),
+          ),
+        ),
+      ],
+    );
+    // The sway repaints every frame; the boundary keeps that to this card.
+    return RepaintBoundary(
+      child: Opacity(
+        opacity: dragged ? _draggedOpacity : 1,
+        child: IgnorePointer(
+          ignoring: dragged,
+          child: sway == null
+              ? content
+              : _Sway(sway: sway, seed: item.index, child: content),
         ),
       ),
     );
@@ -423,61 +767,6 @@ class _PresenceState extends State<_Presence>
   }
 }
 
-class _EditableCard extends StatelessWidget {
-  const _EditableCard({
-    required this.item,
-    required this.cardKey,
-    required this.index,
-    required this.sway,
-    required this.onRemove,
-  });
-
-  final DashboardWidget item;
-  final GlobalKey cardKey;
-  final int index;
-  final Animation<double>? sway;
-  final VoidCallback? onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
-    final card = AbsorbPointer(
-      child: RepaintBoundary(key: cardKey, child: item.card),
-    );
-    final onRemove = this.onRemove;
-    final content = Stack(
-      fit: StackFit.passthrough,
-      children: [
-        // Desktop reorders on press-and-move right away: hold the left mouse
-        // button on a card and drag, and it rides with the cursor. The
-        // delayed start would make the same gesture wait for a hold the way
-        // a touch swipe needs before the list may scroll instead.
-        ReorderableDragStartListener(index: index, child: card),
-        if (onRemove != null)
-          PositionedDirectional(
-            top: 0,
-            end: 0,
-            child: _RoundButton(
-              glyph: AppGlyphs.remove,
-              tooltip:
-                  '${context.appLocalizations.remove} ${item.label(context)}',
-              background: colorScheme.errorContainer,
-              foreground: colorScheme.onErrorContainer,
-              onPressed: onRemove,
-            ),
-          ),
-      ],
-    );
-    final sway = this.sway;
-    // The sway repaints every frame; the boundary keeps that to this card.
-    return RepaintBoundary(
-      child: sway == null
-          ? content
-          : _Sway(sway: sway, seed: item.index, child: content),
-    );
-  }
-}
-
 class _Sway extends AnimatedWidget {
   const _Sway({
     required Animation<double> sway,
@@ -532,6 +821,108 @@ class _LiftedCard extends StatelessWidget {
         );
       },
       child: Material(type: MaterialType.transparency, child: child),
+    );
+  }
+}
+
+/// The two placement controls of one card: how many columns it spans and
+/// which column it stands in, or none at all to flow into the first free
+/// slot. Both cycle on tap.
+class _PlacementChips extends StatelessWidget {
+  const _PlacementChips({
+    required this.placement,
+    required this.columns,
+    required this.onSpan,
+    required this.onColumn,
+  });
+
+  final DashboardCardPlacement placement;
+  final int columns;
+  final VoidCallback onSpan;
+  final VoidCallback onColumn;
+
+  @override
+  Widget build(BuildContext context) {
+    final appLocalizations = context.appLocalizations;
+    final column = placement.column;
+    final pinned = column != null;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 4,
+      children: [
+        Tooltip(
+          message: appLocalizations.forkDashboardCardWidth,
+          child: _PlacementChip(
+            glyph: AppGlyphs.swap,
+            label: '${placement.span.clamp(1, columns)}/$columns',
+            onPressed: onSpan,
+          ),
+        ),
+        Tooltip(
+          message: pinned
+              ? '${appLocalizations.forkDashboardCardColumn} ${column + 1}'
+              : appLocalizations.forkDashboardCardColumn,
+          child: _PlacementChip(
+            glyph: AppGlyphs.dashboard,
+            label: pinned ? '${column + 1}' : appLocalizations.auto,
+            selected: pinned,
+            onPressed: onColumn,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PlacementChip extends StatelessWidget {
+  const _PlacementChip({
+    required this.glyph,
+    required this.label,
+    required this.onPressed,
+    this.selected = false,
+  });
+
+  final Glyph glyph;
+  final String label;
+  final bool selected;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final colors = DashboardColors.of(context);
+    final foreground = selected
+        ? colorScheme.onPrimary
+        : colorScheme.onSurfaceVariant;
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: onPressed,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+          decoration: ShapeDecoration(
+            color: selected ? colorScheme.primary : colors.card,
+            shape: AppShape.all(DashboardCorner.badge),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 3,
+            children: [
+              GlyphIcon(glyph, size: 12, color: foreground),
+              Text(
+                label,
+                style: AppTextStyle.footnote
+                    .of(context, emphasized: true)
+                    .copyWith(
+                      color: selected
+                          ? colorScheme.onPrimary
+                          : colorScheme.onSurface,
+                    ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

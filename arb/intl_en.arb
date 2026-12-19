@@ -1386,7 +1386,9 @@
   "forkVpnSpeedtest": "VPN speed test",
   "subscriptionExpiresInHours": "Your subscription expires in less than 2 hours",
   "subscriptionTraffic90Used": "90% of your subscription traffic is used",
-  "subscriptionTraffic99Used": "99% of your subscription traffic is used"
+  "subscriptionTraffic99Used": "99% of your subscription traffic is used",
+  "forkDashboardCardWidth": "Card width",
+  "forkDashboardCardColumn": "Card column"
 
 
 }

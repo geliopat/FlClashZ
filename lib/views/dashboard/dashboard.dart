@@ -187,7 +187,7 @@ class _MobileDashboard extends ConsumerWidget {
             }
             return SliverPadding(
               padding: EdgeInsets.fromLTRB(16, top, 16, bottom),
-              sliver: SliverToBoxAdapter(child: _AdaptiveCards(
+              sliver: SliverToBoxAdapter(child: DashboardCards(
                 widgets: widgets, gap: gap, cardKeyOf: cardKeyOf,
               )),
             );
@@ -213,91 +213,181 @@ class _MobileDashboard extends ConsumerWidget {
 }
 
 
-/// Explicit preferred content widths avoid intrinsic layout on cards that
-/// contain LayoutBuilder, charts and scrollables. Dynamic labels are measured
-/// once per changed model, not by a second layout of every live card.
-class _AdaptiveCards extends ConsumerWidget {
-  const _AdaptiveCards({required this.widgets, required this.gap,
-    required this.cardKeyOf});
+/// The labels the cards can show, for measuring the preferred column width.
+Set<String> dashboardCardLabels(
+  WidgetRef ref,
+  List<DashboardWidget> cards,
+  BuildContext context,
+) {
+  final labels = <String>{};
+  if (cards.contains(DashboardWidget.profiles)) {
+    labels.add(
+      ref.watch(currentProfileProvider.select((p) => p?.realLabel)) ?? '',
+    );
+  }
+  if (cards.contains(DashboardWidget.proxyGroups) ||
+      cards.contains(DashboardWidget.currentOutbound)) {
+    for (final group in ref.watch(currentGroupsStateProvider).value) {
+      labels.add(group.name);
+      final effective = ref.watch(
+        realSelectedProxyStateProvider(group.name),
+      ).proxyName;
+      if (effective.isNotEmpty) labels.add(effective);
+    }
+  }
+  if (cards.contains(DashboardWidget.zapret)) {
+    final strategy = ref.watch(zapretControllerProvider.select((s) {
+      final id = s.running ? s.activeStrategyId : s.selectedStrategyId;
+      return s.strategies.where((item) => item.id == id).firstOrNull?.name;
+    }));
+    if (strategy != null) labels.add(strategy);
+  }
+  return labels;
+}
+
+/// The narrowest a column can be without the cards clipping: the widest
+/// fixed card base and the widest measured label, both grown by [scale].
+double dashboardPreferredWidth(
+  BuildContext context,
+  List<DashboardWidget> cards,
+  Set<String> labels,
+) {
+  final scale = DashboardDensityScope.scaleOf(context);
+  double preferred = 300 * scale;
+  for (final widget in cards) {
+    final base = switch (widget) {
+      DashboardWidget.currentOutbound => 340.0,
+      DashboardWidget.zapret => 400.0,
+      DashboardWidget.vpnSpeedtest => 400.0,
+      DashboardWidget.networkSpeed => 420.0,
+      DashboardWidget.profiles => 340.0,
+      _ => 320.0,
+    };
+    preferred = math.max(preferred, base * scale);
+    labels.add(widget.label(context));
+  }
+  final painter = TextPainter(
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  );
+  final labelStyle = AppTextStyle.custom(context, size: 14, leading: 18);
+  try {
+    for (final label in labels) {
+      if (label.isEmpty) continue;
+      painter.text = TextSpan(text: label, style: labelStyle);
+      painter.layout();
+      preferred = math.max(preferred, painter.width + 130 * scale);
+    }
+  } finally {
+    painter.dispose();
+  }
+  return preferred;
+}
+
+/// The dashboard's card grid: the labels and the adaptive column count pick
+/// the geometry, the placements decide where every card stands. [cardWrap]
+/// decorates each card in edit mode; [overlay] lays the editor's floating
+/// drag copy and drop highlight over the grid. [size], when given, renders
+/// the grid at exactly that geometry instead of measuring the width.
+class DashboardCards extends ConsumerWidget {
+  const DashboardCards({
+    super.key,
+    required this.widgets,
+    required this.gap,
+    required this.cardKeyOf,
+    this.size,
+    this.cardWrap,
+    this.overlay,
+    this.gridKey,
+  });
+
   final List<DashboardWidget> widgets;
   final double gap;
   final GlobalKey Function(DashboardWidget) cardKeyOf;
 
+  /// The grid geometry the caller already measured, so entering edit mode
+  /// renders the very same layout.
+  final ({double width, int columns})? size;
+
+  final Widget Function(BuildContext context, DashboardWidget widget, Widget card)?
+  cardWrap;
+  final Widget? overlay;
+  final GlobalKey? gridKey;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final scale = DashboardDensityScope.scaleOf(context);
     final cards = widgets;
-    final labels = <String>{};
-    if (widgets.contains(DashboardWidget.profiles)) {
-      labels.add(ref.watch(currentProfileProvider.select((p) => p?.realLabel)) ?? '');
-    }
-    if (widgets.contains(DashboardWidget.proxyGroups) ||
-        widgets.contains(DashboardWidget.currentOutbound)) {
-      for (final group in ref.watch(currentGroupsStateProvider).value) {
-        labels.add(group.name);
-        final effective = ref.watch(
-          realSelectedProxyStateProvider(group.name),
-        ).proxyName;
-        if (effective.isNotEmpty) labels.add(effective);
-      }
-    }
-    if (widgets.contains(DashboardWidget.zapret)) {
-      final strategy = ref.watch(zapretControllerProvider.select((s) {
-        final id = s.running ? s.activeStrategyId : s.selectedStrategyId;
-        return s.strategies.where((item) => item.id == id).firstOrNull?.name;
-      }));
-      if (strategy != null) labels.add(strategy);
-    }
-    double preferred = 300 * scale;
-    for (final widget in cards) {
-      final base = switch (widget) {
-        DashboardWidget.currentOutbound => 340.0,
-        DashboardWidget.zapret => 400.0,
-        DashboardWidget.vpnSpeedtest => 400.0,
-        DashboardWidget.networkSpeed => 420.0,
-        DashboardWidget.profiles => 340.0,
-        _ => 320.0,
-      };
-      preferred = math.max(preferred, base * scale);
-      labels.add(widget.label(context));
-    }
-    final painter = TextPainter(textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context), maxLines: 1);
-    final labelStyle = AppTextStyle.custom(context, size: 14, leading: 18);
-    try {
-      for (final label in labels) {
-        if (label.isEmpty) continue;
-        painter.text = TextSpan(text: label, style: labelStyle);
-        painter.layout();
-        preferred = math.max(preferred, painter.width + 130 * scale);
-      }
-    } finally {
-      painter.dispose();
-    }
-    return LayoutBuilder(builder: (context, constraints) {
+    final placements = ref.watch(
+      appSettingProvider.select((state) => state.dashboardCardPlacements),
+    );
+    Widget grid(double available) {
       final aimed = ref.watch(
         appSettingProvider.select((state) => state.dashboardColumns),
       );
-      final size = adaptiveDashboardSize(available: constraints.maxWidth,
-        preferred: preferred, gap: gap,
-        aim: aimed == 0 ? null : aimed);
-      final total = size.width * size.columns + gap * (size.columns - 1);
-      return Center(child: SizedBox(width: total, child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Padding(
-            padding: EdgeInsets.only(bottom: 12), child: ProviderHeader()),
-          AdaptiveDashboardColumns(
-            width: size.width,
-            columns: size.columns,
+      final size =
+          this.size ??
+          adaptiveDashboardSize(
+            available: available,
+            preferred: dashboardPreferredWidth(
+              context,
+              cards,
+              dashboardCardLabels(ref, cards, context),
+            ),
             gap: gap,
+            aim: aimed == 0 ? null : aimed,
+          );
+      final total = size.width * size.columns + gap * (size.columns - 1);
+      final wrap = cardWrap;
+      return Center(
+        child: SizedBox(
+          width: total,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              for (final widget in cards)
-                RepaintBoundary(key: cardKeyOf(widget), child: widget.card),
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: ProviderHeader(),
+              ),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  DashboardGrid(
+                    key: gridKey,
+                    width: size.width,
+                    columns: size.columns,
+                    gap: gap,
+                    placements: [
+                      for (final widget in cards)
+                        placements[widget.name] ??
+                            const DashboardCardPlacement(),
+                    ],
+                    children: [
+                      for (final widget in cards)
+                        () {
+                          final card = RepaintBoundary(
+                            key: cardKeyOf(widget),
+                            child: widget.card,
+                          );
+                          return wrap == null ? card : wrap(context, widget, card);
+                        }(),
+                    ],
+                  ),
+                  if (overlay != null)
+                    Positioned.fill(
+                      child: IgnorePointer(child: overlay!),
+                    ),
+                ],
+              ),
             ],
           ),
-        ],
-      )));
-    });
+        ),
+      );
+    }
+    final given = size;
+    if (given != null) {
+      return grid(0);
+    }
+    return LayoutBuilder(builder: (context, constraints) => grid(constraints.maxWidth));
   }
 }

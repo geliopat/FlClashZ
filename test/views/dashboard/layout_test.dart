@@ -48,15 +48,16 @@ void main() {
       (width: 2000.0, columns: 1));
   });
 
-  testWidgets('adaptive columns preserve saved order and independent natural heights at one to three columns', (tester) async {
+  testWidgets('dashboard grid lays cards out in rows of their span', (tester) async {
     const heights = [180.0, 40.0, 60.0, 50.0, 70.0, 90.0];
     final keys = List.generate(heights.length, (_) => GlobalKey());
     Widget frame(int columns) => MaterialApp(
       home: Center(
-        child: AdaptiveDashboardColumns(
+        child: DashboardGrid(
           width: 150,
           columns: columns,
           gap: 12,
+          placements: List.filled(heights.length, const DashboardCardPlacement()),
           children: [
             for (var i = 0; i < heights.length; i++)
               SizedBox(key: keys[i], height: heights[i]),
@@ -66,28 +67,82 @@ void main() {
     );
     Rect rect(int i) => tester.getRect(find.byKey(keys[i]));
 
+    // One row per band of `columns` cards; a row is as tall as its tallest.
     await tester.pumpWidget(frame(3));
     final elements = [for (final key in keys) key.currentContext];
     expect(rect(0).top, rect(1).top);
     expect(rect(1).top, rect(2).top);
     expect(rect(3).top, rect(0).bottom + 12);
-    expect(rect(4).top, rect(1).bottom + 12);
-    expect(rect(5).top, rect(2).bottom + 12);
-    expect(rect(4).top, lessThan(rect(3).top));
-    expect(rect(5).top, lessThan(rect(3).top));
+    expect(rect(4).top, rect(0).bottom + 12);
+    expect(rect(5).top, rect(0).bottom + 12);
 
     await tester.pumpWidget(frame(2));
     expect(rect(0).top, rect(1).top);
     expect(rect(2).top, rect(0).bottom + 12);
-    expect(rect(3).top, rect(1).bottom + 12);
+    expect(rect(3).top, rect(0).bottom + 12);
     expect(rect(4).top, rect(2).bottom + 12);
-    expect(rect(5).top, rect(3).bottom + 12);
+    expect(rect(5).top, rect(2).bottom + 12);
 
     await tester.pumpWidget(frame(1));
     for (var i = 0; i < heights.length; i++) {
       expect(keys[i].currentContext, same(elements[i]));
       if (i > 0) expect(rect(i).top, rect(i - 1).bottom + 12);
     }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('every card in one column stacks at full width', (tester) async {
+    final keys = List.generate(3, (_) => GlobalKey());
+    await tester.pumpWidget(MaterialApp(
+      home: Center(
+        child: DashboardGrid(
+          width: 150,
+          columns: 3,
+          gap: 12,
+          placements: List.filled(3, const DashboardCardPlacement(span: 3)),
+          children: [
+            for (var i = 0; i < 3; i++)
+              SizedBox(key: keys[i], height: 40 + i * 10),
+          ],
+        ),
+      ),
+    ));
+    Rect previous = Rect.zero;
+    for (var i = 0; i < 3; i++) {
+      final rect = tester.getRect(find.byKey(keys[i]));
+      expect(rect.width, 3 * 150 + 2 * 12);
+      if (i > 0) {
+        expect(rect.top, previous.bottom + 12);
+      }
+      previous = rect;
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a pinned column leaves the columns before it empty', (tester) async {
+    final keys = [GlobalKey(), GlobalKey()];
+    await tester.pumpWidget(MaterialApp(
+      home: Center(
+        child: DashboardGrid(
+          width: 150,
+          columns: 3,
+          gap: 12,
+          placements: const [
+            DashboardCardPlacement(column: 2),
+            DashboardCardPlacement(),
+          ],
+          children: [
+            SizedBox(key: keys[0], height: 40),
+            SizedBox(key: keys[1], height: 60),
+          ],
+        ),
+      ),
+    ));
+    final pinned = tester.getRect(find.byKey(keys[0]));
+    final flowed = tester.getRect(find.byKey(keys[1]));
+    expect(pinned.top, flowed.top);
+    expect(flowed.left, lessThan(pinned.left));
+    expect(pinned.left - flowed.left, 2 * (150 + 12));
     expect(tester.takeException(), isNull);
   });
 

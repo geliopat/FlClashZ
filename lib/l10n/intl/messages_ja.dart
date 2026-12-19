@@ -918,6 +918,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forkDailyHistory": MessageLookupByLibrary.simpleMessage("日別履歴"),
     "forkDailyOff": MessageLookupByLibrary.simpleMessage("毎日、既定では無効"),
+    "forkDashboardCardColumn": MessageLookupByLibrary.simpleMessage("カードの列"),
+    "forkDashboardCardWidth": MessageLookupByLibrary.simpleMessage("カードの幅"),
     "forkDashboardColumns": MessageLookupByLibrary.simpleMessage("ダッシュボードの列"),
     "forkDebug": MessageLookupByLibrary.simpleMessage("デバッグ"),
     "forkDegraded": MessageLookupByLibrary.simpleMessage("制限あり / 高遅延"),

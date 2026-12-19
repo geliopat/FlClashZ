@@ -1185,6 +1185,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkDailyOff": MessageLookupByLibrary.simpleMessage(
       "Diario, desactivado por defecto",
     ),
+    "forkDashboardCardColumn": MessageLookupByLibrary.simpleMessage("Columna de la tarjeta"),
+    "forkDashboardCardWidth": MessageLookupByLibrary.simpleMessage("Ancho de la tarjeta"),
     "forkDashboardColumns": MessageLookupByLibrary.simpleMessage("Columnas del panel"),
     "forkDebug": MessageLookupByLibrary.simpleMessage("Depuración"),
     "forkDegraded": MessageLookupByLibrary.simpleMessage(

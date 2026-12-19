@@ -868,7 +868,7 @@ final class ManagedSettingsProvider
   }
 }
 
-String _$managedSettingsHash() => r'7a3500176714c62b72f6a0b4e5eb6a43ff9b887f';
+String _$managedSettingsHash() => r'9ce4f0a005ff1e197d82461e44e94f2f5225281b';
 
 @ProviderFor(settingOwned)
 final settingOwnedProvider = SettingOwnedFamily._();

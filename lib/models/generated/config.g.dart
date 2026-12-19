@@ -14,6 +14,17 @@ Map<String, dynamic> _$FilterToJson(_Filter instance) => <String, dynamic>{
   'regex': instance.regex,
 };
 
+_DashboardCardPlacement _$DashboardCardPlacementFromJson(
+  Map<String, dynamic> json,
+) => _DashboardCardPlacement(
+  column: (json['column'] as num?)?.toInt(),
+  span: (json['span'] as num?)?.toInt() ?? 1,
+);
+
+Map<String, dynamic> _$DashboardCardPlacementToJson(
+  _DashboardCardPlacement instance,
+) => <String, dynamic>{'column': instance.column, 'span': instance.span};
+
 _AppSettingProps _$AppSettingPropsFromJson(
   Map<String, dynamic> json,
 ) => _AppSettingProps(
@@ -27,6 +38,14 @@ _AppSettingProps _$AppSettingPropsFromJson(
       _readDashboardWidgetsChosen(json, 'dashboardWidgetsChosen') as bool? ??
       false,
   dashboardColumns: (json['dashboardColumns'] as num?)?.toInt() ?? 0,
+  dashboardCardPlacements:
+      (json['dashboardCardPlacements'] as Map<String, dynamic>?)?.map(
+        (k, e) => MapEntry(
+          k,
+          DashboardCardPlacement.fromJson(e as Map<String, dynamic>),
+        ),
+      ) ??
+      const {},
   onlyStatisticsProxy: json['onlyStatisticsProxy'] as bool? ?? false,
   showNotificationStopAction:
       json['showNotificationStopAction'] as bool? ?? true,
@@ -119,6 +138,7 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
           .toList(),
       'dashboardWidgetsChosen': instance.dashboardWidgetsChosen,
       'dashboardColumns': instance.dashboardColumns,
+      'dashboardCardPlacements': instance.dashboardCardPlacements,
       'onlyStatisticsProxy': instance.onlyStatisticsProxy,
       'showNotificationStopAction': instance.showNotificationStopAction,
       'autoLaunch': instance.autoLaunch,

@@ -1386,7 +1386,9 @@
   "forkVpnSpeedtest": "VPN 속도 테스트",
   "subscriptionExpiresInHours": "구독이 2시간 미만 후 만료됩니다",
   "subscriptionTraffic90Used": "구독 트래픽의 90%를 사용했습니다",
-  "subscriptionTraffic99Used": "구독 트래픽의 99%를 사용했습니다"
+  "subscriptionTraffic99Used": "구독 트래픽의 99%를 사용했습니다",
+  "forkDashboardCardWidth": "카드 너비",
+  "forkDashboardCardColumn": "카드 열"
 
 
 }

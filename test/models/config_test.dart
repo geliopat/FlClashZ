@@ -138,6 +138,25 @@ void main() {
       expect(restored.testUrl, defaultTestUrl);
     });
 
+    test('dashboard card placements round-trip', () {
+      final restored = roundTrip(
+        () => const AppSettingProps(
+          dashboardCardPlacements: {
+            'networkSpeed': DashboardCardPlacement(column: 2, span: 2),
+            'memoryInfo': DashboardCardPlacement(),
+          },
+        ).toJson(),
+        AppSettingProps.fromJson,
+      );
+      expect(restored.dashboardCardPlacements['networkSpeed']!.column, 2);
+      expect(restored.dashboardCardPlacements['networkSpeed']!.span, 2);
+      expect(restored.dashboardCardPlacements['memoryInfo']!.column, isNull);
+      expect(restored.dashboardCardPlacements['memoryInfo']!.span, 1);
+      // A settings blob from before the placements stays on the empty map,
+      // which flows every card into the first free slot.
+      expect(const AppSettingProps().dashboardCardPlacements, isEmpty);
+    });
+
     test('bootVpnMode round-trips and drives effectiveAutoRun', () {
       final restored = roundTrip(
         () => const AppSettingProps(bootVpnMode: BootVpnMode.boot).toJson(),

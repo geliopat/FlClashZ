@@ -6,6 +6,7 @@ import 'package:fl_clash/ui/card_surface.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/views/dashboard/dashboard.dart';
 import 'package:fl_clash/views/dashboard/edit.dart';
+import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/widgets/widgets.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/gestures.dart';
@@ -99,9 +100,12 @@ void main() {
   double top(WidgetTester tester, Finder finder) =>
       tester.getTopLeft(finder).dy;
 
+  // The presence fade is the outermost Opacity over the card: the drag
+  // dim sits between the card and the fade, holding 1 while nothing is
+  // dragged, so the fade is the last ancestor rather than the first.
   double opacityOf(WidgetTester tester, Finder card) => tester
       .widget<Opacity>(
-        find.ancestor(of: card, matching: find.byType(Opacity)).first,
+        find.ancestor(of: card, matching: find.byType(Opacity)).last,
       )
       .opacity;
 
@@ -313,15 +317,16 @@ void main() {
     final position = positionOf(tester);
     position.jumpTo(position.maxScrollExtent - 330);
     await tester.pump();
-    final before = position.pixels;
     final speed = find.byType(NetworkSpeedCard);
 
     await tester.tap(find.byTooltip('Add Network speed'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
+    // The room opens before the card shows. In this window the new slot
+    // stands within the view already, so the scroll holds still while the
+    // room grows and the card stays invisible until it does.
     expect(opacityOf(tester, speed), 0);
-    expect(position.pixels, greaterThan(before));
 
     await settle(tester);
 
@@ -355,8 +360,16 @@ void main() {
       await gesture.moveBy(Offset(0, -rise / 4));
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.byType(MemoryInfo), findsOneWidget);
-    expect(tester.state(find.byType(MemoryInfo)), same(memory));
+    // The lifted copy rides in the overlay beside the grid, so the card
+    // type stands twice while the pointer is down; the grid keeps the
+    // original, dimmed and with its state intact.
+    final original = find.descendant(
+      of: find.byType(DashboardGrid),
+      matching: find.byType(MemoryInfo),
+    );
+    expect(original, findsOneWidget);
+    expect(tester.state(original), same(memory));
+    expect(find.byType(MemoryInfo), findsNWidgets(2));
     await gesture.up();
     await settle(tester);
 

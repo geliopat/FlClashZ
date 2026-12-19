@@ -1386,7 +1386,9 @@
   "forkVpnSpeedtest": "VPN 速度测试",
   "subscriptionExpiresInHours": "您的订阅将在不到2小时后到期",
   "subscriptionTraffic90Used": "已使用订阅流量的90%",
-  "subscriptionTraffic99Used": "已使用订阅流量的99%"
+  "subscriptionTraffic99Used": "已使用订阅流量的99%",
+  "forkDashboardCardWidth": "卡片宽度",
+  "forkDashboardCardColumn": "卡片列"
 
 
 }

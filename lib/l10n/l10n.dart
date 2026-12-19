@@ -12230,6 +12230,26 @@ class AppLocalizations {
       args: [],
     );
   }
+  /// `Card width`
+  String get forkDashboardCardWidth {
+    return Intl.message(
+      'Card width',
+      name: 'forkDashboardCardWidth',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Card column`
+  String get forkDashboardCardColumn {
+    return Intl.message(
+      'Card column',
+      name: 'forkDashboardCardColumn',
+      desc: '',
+      args: [],
+    );
+  }
+
 
 
 

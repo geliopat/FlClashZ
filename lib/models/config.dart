@@ -289,6 +289,18 @@ abstract class Filter with _$Filter {
   factory Filter.fromJson(Map<String, Object?> json) => _$FilterFromJson(json);
 }
 
+/// The free placement of one dashboard card: the column it pins to, or null
+/// to flow into the first free slot of the grid, and how many columns it
+/// spans. The grid clamps both to the columns the window actually has.
+@freezed
+abstract class DashboardCardPlacement with _$DashboardCardPlacement {
+  const factory DashboardCardPlacement({int? column, @Default(1) int span}) =
+      _DashboardCardPlacement;
+
+  factory DashboardCardPlacement.fromJson(Map<String, Object?> json) =>
+      _$DashboardCardPlacementFromJson(json);
+}
+
 @freezed
 abstract class AppSettingProps with _$AppSettingProps {
   const factory AppSettingProps({
@@ -308,6 +320,11 @@ abstract class AppSettingProps with _$AppSettingProps {
     /// The dashboard grid's column count: `0` keeps the adaptive choice, a
     /// number aims for that many columns while the window still caps them.
     @Default(0) int dashboardColumns,
+
+    /// The free placement of each dashboard card, keyed by the widget name:
+    /// the column it pins to and the columns it spans. Cards without an
+    /// entry flow into the first free slot, one column wide.
+    @Default({}) Map<String, DashboardCardPlacement> dashboardCardPlacements,
     @Default(false) bool onlyStatisticsProxy,
     @Default(true) bool showNotificationStopAction,
     @Default(false) bool autoLaunch,

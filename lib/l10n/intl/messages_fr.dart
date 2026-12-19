@@ -1187,6 +1187,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "forkDailyOff": MessageLookupByLibrary.simpleMessage(
       "Quotidien, désactivé par défaut",
     ),
+    "forkDashboardCardColumn": MessageLookupByLibrary.simpleMessage("Colonne de la carte"),
+    "forkDashboardCardWidth": MessageLookupByLibrary.simpleMessage("Largeur de la carte"),
     "forkDashboardColumns": MessageLookupByLibrary.simpleMessage("Colonnes du tableau de bord"),
     "forkDebug": MessageLookupByLibrary.simpleMessage("Débogage"),
     "forkDegraded": MessageLookupByLibrary.simpleMessage(

@@ -300,12 +300,301 @@ as String,
 
 
 /// @nodoc
+mixin _$DashboardCardPlacement implements DiagnosticableTreeMixin {
+
+ int? get column; int get span;
+/// Create a copy of DashboardCardPlacement
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DashboardCardPlacementCopyWith<DashboardCardPlacement> get copyWith => _$DashboardCardPlacementCopyWithImpl<DashboardCardPlacement>(this as DashboardCardPlacement, _$identity);
+
+  /// Serializes this DashboardCardPlacement to a JSON map.
+  Map<String, dynamic> toJson();
+
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  final _this = this as DashboardCardPlacement;
+  properties
+    ..add(DiagnosticsProperty('type', 'DashboardCardPlacement'))
+    ..add(DiagnosticsProperty('column', _this.column))..add(DiagnosticsProperty('span', _this.span));
+}
+
+@override
+bool operator ==(Object other) {
+  final _this = this as DashboardCardPlacement;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardCardPlacement&&(identical(other.column, _this.column) || other.column == _this.column)&&(identical(other.span, _this.span) || other.span == _this.span));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as DashboardCardPlacement;
+  return Object.hash(runtimeType,_this.column,_this.span);
+}
+
+@override
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
+  final _this = this as DashboardCardPlacement;
+  return 'DashboardCardPlacement(column: ${_this.column}, span: ${_this.span})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DashboardCardPlacementCopyWith<$Res>  {
+  factory $DashboardCardPlacementCopyWith(DashboardCardPlacement value, $Res Function(DashboardCardPlacement) _then) = _$DashboardCardPlacementCopyWithImpl;
+@useResult
+$Res call({
+ int? column, int span
+});
+
+
+
+
+}
+/// @nodoc
+class _$DashboardCardPlacementCopyWithImpl<$Res>
+    implements $DashboardCardPlacementCopyWith<$Res> {
+  _$DashboardCardPlacementCopyWithImpl(this._self, this._then);
+
+  final DashboardCardPlacement _self;
+  final $Res Function(DashboardCardPlacement) _then;
+
+/// Create a copy of DashboardCardPlacement
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? column = freezed,Object? span = null,}) {
+  return _then(DashboardCardPlacement(
+column: freezed == column ? _self.column : column // ignore: cast_nullable_to_non_nullable
+as int?,span: null == span ? _self.span : span // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [DashboardCardPlacement].
+extension DashboardCardPlacementPatterns on DashboardCardPlacement {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DashboardCardPlacement value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _DashboardCardPlacement() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DashboardCardPlacement value)  $default,){
+final _that = this;
+switch (_that) {
+case _DashboardCardPlacement():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DashboardCardPlacement value)?  $default,){
+final _that = this;
+switch (_that) {
+case _DashboardCardPlacement() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? column,  int span)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _DashboardCardPlacement() when $default != null:
+return $default(_that.column,_that.span);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? column,  int span)  $default,) {final _that = this;
+switch (_that) {
+case _DashboardCardPlacement():
+return $default(_that.column,_that.span);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? column,  int span)?  $default,) {final _that = this;
+switch (_that) {
+case _DashboardCardPlacement() when $default != null:
+return $default(_that.column,_that.span);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _DashboardCardPlacement with DiagnosticableTreeMixin implements DashboardCardPlacement {
+  const _DashboardCardPlacement({this.column, this.span = 1});
+  factory _DashboardCardPlacement.fromJson(Map<String, dynamic> json) => _$DashboardCardPlacementFromJson(json);
+
+@override final  int? column;
+@override@JsonKey() final  int span;
+
+/// Create a copy of DashboardCardPlacement
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DashboardCardPlacementCopyWith<_DashboardCardPlacement> get copyWith => __$DashboardCardPlacementCopyWithImpl<_DashboardCardPlacement>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$DashboardCardPlacementToJson(this, );
+}
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'DashboardCardPlacement'))
+    ..add(DiagnosticsProperty('column', column))..add(DiagnosticsProperty('span', span));
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DashboardCardPlacement&&(identical(other.column, column) || other.column == column)&&(identical(other.span, span) || other.span == span));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,column,span);
+}
+
+@override
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
+    return 'DashboardCardPlacement(column: $column, span: $span)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$DashboardCardPlacementCopyWith<$Res> implements $DashboardCardPlacementCopyWith<$Res> {
+  factory _$DashboardCardPlacementCopyWith(_DashboardCardPlacement value, $Res Function(_DashboardCardPlacement) _then) = __$DashboardCardPlacementCopyWithImpl;
+@override @useResult
+$Res call({
+ int? column, int span
+});
+
+
+
+
+}
+/// @nodoc
+class __$DashboardCardPlacementCopyWithImpl<$Res>
+    implements _$DashboardCardPlacementCopyWith<$Res> {
+  __$DashboardCardPlacementCopyWithImpl(this._self, this._then);
+
+  final _DashboardCardPlacement _self;
+  final $Res Function(_DashboardCardPlacement) _then;
+
+/// Create a copy of DashboardCardPlacement
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? column = freezed,Object? span = null,}) {
+  return _then(_DashboardCardPlacement(
+column: freezed == column ? _self.column : column // ignore: cast_nullable_to_non_nullable
+as int?,span: null == span ? _self.span : span // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$AppSettingProps implements DiagnosticableTreeMixin {
 
  String? get locale;@JsonKey(readValue: _readDashboardWidgets, fromJson: dashboardWidgetsFromJson) List<DashboardWidget> get dashboardWidgets;/// The wide dashboard keeps its full arrangement until this is set.
 @JsonKey(readValue: _readDashboardWidgetsChosen) bool get dashboardWidgetsChosen;/// The dashboard grid's column count: `0` keeps the adaptive choice, a
 /// number aims for that many columns while the window still caps them.
- int get dashboardColumns; bool get onlyStatisticsProxy; bool get showNotificationStopAction; bool get autoLaunch; bool get silentLaunch; bool get autoRun;/// When the VPN comes up on its own; the Helper service mirrors this and
+ int get dashboardColumns;/// The free placement of each dashboard card, keyed by the widget name:
+/// the column it pins to and the columns it spans. Cards without an
+/// entry flow into the first free slot, one column wide.
+ Map<String, DashboardCardPlacement> get dashboardCardPlacements; bool get onlyStatisticsProxy; bool get showNotificationStopAction; bool get autoLaunch; bool get silentLaunch; bool get autoRun;/// When the VPN comes up on its own; the Helper service mirrors this and
 /// acts on it before any login when it is [BootVpnMode.boot].
  BootVpnMode get bootVpnMode; bool get openLogs; bool get closeConnections; RequestFeed get requestFeed; String get testUrl; int get delayTestTimeout;@JsonKey(readValue: _readTabAnimation) TabAnimation get tabAnimation; bool get floatingNavigationBar; bool get autoCheckUpdate;/// The release tag the user hid; automatic checks skip only that one.
  String? get hiddenUpdate;@JsonKey(readValue: _readSidebarExpanded) bool get sidebarExpanded; int get acceptedDisclaimerVersion; bool get minimizeOnExit; bool get hidden; bool get developerMode; bool get localProviderMode; bool get showTrayTitle; bool get monochromeTrayIcon;@JsonKey(includeFromJson: false, includeToJson: false) bool get checkCertificate;@JsonKey(fromJson: filtersFromJson) List<Filter> get filters; bool get hideIp; bool get vibration; bool get editorLineWrap; EditorFontSize get editorFontSize; List<String> get serviceOrder; List<String> get disabledServices; Map<String, Map<String, double>> get tableColumnWidths; Map<String, int> get subscriptionNotices; Set<String> get ownedSettings;/// Special flags the panel set, put back once its headers drop them.
@@ -327,26 +616,26 @@ void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   final _this = this as AppSettingProps;
   properties
     ..add(DiagnosticsProperty('type', 'AppSettingProps'))
-    ..add(DiagnosticsProperty('locale', _this.locale))..add(DiagnosticsProperty('dashboardWidgets', _this.dashboardWidgets))..add(DiagnosticsProperty('dashboardWidgetsChosen', _this.dashboardWidgetsChosen))..add(DiagnosticsProperty('dashboardColumns', _this.dashboardColumns))..add(DiagnosticsProperty('onlyStatisticsProxy', _this.onlyStatisticsProxy))..add(DiagnosticsProperty('showNotificationStopAction', _this.showNotificationStopAction))..add(DiagnosticsProperty('autoLaunch', _this.autoLaunch))..add(DiagnosticsProperty('silentLaunch', _this.silentLaunch))..add(DiagnosticsProperty('autoRun', _this.autoRun))..add(DiagnosticsProperty('bootVpnMode', _this.bootVpnMode))..add(DiagnosticsProperty('openLogs', _this.openLogs))..add(DiagnosticsProperty('closeConnections', _this.closeConnections))..add(DiagnosticsProperty('requestFeed', _this.requestFeed))..add(DiagnosticsProperty('testUrl', _this.testUrl))..add(DiagnosticsProperty('delayTestTimeout', _this.delayTestTimeout))..add(DiagnosticsProperty('tabAnimation', _this.tabAnimation))..add(DiagnosticsProperty('floatingNavigationBar', _this.floatingNavigationBar))..add(DiagnosticsProperty('autoCheckUpdate', _this.autoCheckUpdate))..add(DiagnosticsProperty('hiddenUpdate', _this.hiddenUpdate))..add(DiagnosticsProperty('sidebarExpanded', _this.sidebarExpanded))..add(DiagnosticsProperty('acceptedDisclaimerVersion', _this.acceptedDisclaimerVersion))..add(DiagnosticsProperty('minimizeOnExit', _this.minimizeOnExit))..add(DiagnosticsProperty('hidden', _this.hidden))..add(DiagnosticsProperty('developerMode', _this.developerMode))..add(DiagnosticsProperty('localProviderMode', _this.localProviderMode))..add(DiagnosticsProperty('showTrayTitle', _this.showTrayTitle))..add(DiagnosticsProperty('monochromeTrayIcon', _this.monochromeTrayIcon))..add(DiagnosticsProperty('checkCertificate', _this.checkCertificate))..add(DiagnosticsProperty('filters', _this.filters))..add(DiagnosticsProperty('hideIp', _this.hideIp))..add(DiagnosticsProperty('vibration', _this.vibration))..add(DiagnosticsProperty('editorLineWrap', _this.editorLineWrap))..add(DiagnosticsProperty('editorFontSize', _this.editorFontSize))..add(DiagnosticsProperty('serviceOrder', _this.serviceOrder))..add(DiagnosticsProperty('disabledServices', _this.disabledServices))..add(DiagnosticsProperty('tableColumnWidths', _this.tableColumnWidths))..add(DiagnosticsProperty('subscriptionNotices', _this.subscriptionNotices))..add(DiagnosticsProperty('ownedSettings', _this.ownedSettings))..add(DiagnosticsProperty('panelSetSettings', _this.panelSetSettings))..add(DiagnosticsProperty('appliedHeadersUpdate', _this.appliedHeadersUpdate))..add(DiagnosticsProperty('headerBackup', _this.headerBackup));
+    ..add(DiagnosticsProperty('locale', _this.locale))..add(DiagnosticsProperty('dashboardWidgets', _this.dashboardWidgets))..add(DiagnosticsProperty('dashboardWidgetsChosen', _this.dashboardWidgetsChosen))..add(DiagnosticsProperty('dashboardColumns', _this.dashboardColumns))..add(DiagnosticsProperty('dashboardCardPlacements', _this.dashboardCardPlacements))..add(DiagnosticsProperty('onlyStatisticsProxy', _this.onlyStatisticsProxy))..add(DiagnosticsProperty('showNotificationStopAction', _this.showNotificationStopAction))..add(DiagnosticsProperty('autoLaunch', _this.autoLaunch))..add(DiagnosticsProperty('silentLaunch', _this.silentLaunch))..add(DiagnosticsProperty('autoRun', _this.autoRun))..add(DiagnosticsProperty('bootVpnMode', _this.bootVpnMode))..add(DiagnosticsProperty('openLogs', _this.openLogs))..add(DiagnosticsProperty('closeConnections', _this.closeConnections))..add(DiagnosticsProperty('requestFeed', _this.requestFeed))..add(DiagnosticsProperty('testUrl', _this.testUrl))..add(DiagnosticsProperty('delayTestTimeout', _this.delayTestTimeout))..add(DiagnosticsProperty('tabAnimation', _this.tabAnimation))..add(DiagnosticsProperty('floatingNavigationBar', _this.floatingNavigationBar))..add(DiagnosticsProperty('autoCheckUpdate', _this.autoCheckUpdate))..add(DiagnosticsProperty('hiddenUpdate', _this.hiddenUpdate))..add(DiagnosticsProperty('sidebarExpanded', _this.sidebarExpanded))..add(DiagnosticsProperty('acceptedDisclaimerVersion', _this.acceptedDisclaimerVersion))..add(DiagnosticsProperty('minimizeOnExit', _this.minimizeOnExit))..add(DiagnosticsProperty('hidden', _this.hidden))..add(DiagnosticsProperty('developerMode', _this.developerMode))..add(DiagnosticsProperty('localProviderMode', _this.localProviderMode))..add(DiagnosticsProperty('showTrayTitle', _this.showTrayTitle))..add(DiagnosticsProperty('monochromeTrayIcon', _this.monochromeTrayIcon))..add(DiagnosticsProperty('checkCertificate', _this.checkCertificate))..add(DiagnosticsProperty('filters', _this.filters))..add(DiagnosticsProperty('hideIp', _this.hideIp))..add(DiagnosticsProperty('vibration', _this.vibration))..add(DiagnosticsProperty('editorLineWrap', _this.editorLineWrap))..add(DiagnosticsProperty('editorFontSize', _this.editorFontSize))..add(DiagnosticsProperty('serviceOrder', _this.serviceOrder))..add(DiagnosticsProperty('disabledServices', _this.disabledServices))..add(DiagnosticsProperty('tableColumnWidths', _this.tableColumnWidths))..add(DiagnosticsProperty('subscriptionNotices', _this.subscriptionNotices))..add(DiagnosticsProperty('ownedSettings', _this.ownedSettings))..add(DiagnosticsProperty('panelSetSettings', _this.panelSetSettings))..add(DiagnosticsProperty('appliedHeadersUpdate', _this.appliedHeadersUpdate))..add(DiagnosticsProperty('headerBackup', _this.headerBackup));
 }
 
 @override
 bool operator ==(Object other) {
   final _this = this as AppSettingProps;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettingProps&&(identical(other.locale, _this.locale) || other.locale == _this.locale)&&const DeepCollectionEquality().equals(other.dashboardWidgets, _this.dashboardWidgets)&&(identical(other.dashboardWidgetsChosen, _this.dashboardWidgetsChosen) || other.dashboardWidgetsChosen == _this.dashboardWidgetsChosen)&&(identical(other.dashboardColumns, _this.dashboardColumns) || other.dashboardColumns == _this.dashboardColumns)&&(identical(other.onlyStatisticsProxy, _this.onlyStatisticsProxy) || other.onlyStatisticsProxy == _this.onlyStatisticsProxy)&&(identical(other.showNotificationStopAction, _this.showNotificationStopAction) || other.showNotificationStopAction == _this.showNotificationStopAction)&&(identical(other.autoLaunch, _this.autoLaunch) || other.autoLaunch == _this.autoLaunch)&&(identical(other.silentLaunch, _this.silentLaunch) || other.silentLaunch == _this.silentLaunch)&&(identical(other.autoRun, _this.autoRun) || other.autoRun == _this.autoRun)&&(identical(other.bootVpnMode, _this.bootVpnMode) || other.bootVpnMode == _this.bootVpnMode)&&(identical(other.openLogs, _this.openLogs) || other.openLogs == _this.openLogs)&&(identical(other.closeConnections, _this.closeConnections) || other.closeConnections == _this.closeConnections)&&(identical(other.requestFeed, _this.requestFeed) || other.requestFeed == _this.requestFeed)&&(identical(other.testUrl, _this.testUrl) || other.testUrl == _this.testUrl)&&(identical(other.delayTestTimeout, _this.delayTestTimeout) || other.delayTestTimeout == _this.delayTestTimeout)&&(identical(other.tabAnimation, _this.tabAnimation) || other.tabAnimation == _this.tabAnimation)&&(identical(other.floatingNavigationBar, _this.floatingNavigationBar) || other.floatingNavigationBar == _this.floatingNavigationBar)&&(identical(other.autoCheckUpdate, _this.autoCheckUpdate) || other.autoCheckUpdate == _this.autoCheckUpdate)&&(identical(other.hiddenUpdate, _this.hiddenUpdate) || other.hiddenUpdate == _this.hiddenUpdate)&&(identical(other.sidebarExpanded, _this.sidebarExpanded) || other.sidebarExpanded == _this.sidebarExpanded)&&(identical(other.acceptedDisclaimerVersion, _this.acceptedDisclaimerVersion) || other.acceptedDisclaimerVersion == _this.acceptedDisclaimerVersion)&&(identical(other.minimizeOnExit, _this.minimizeOnExit) || other.minimizeOnExit == _this.minimizeOnExit)&&(identical(other.hidden, _this.hidden) || other.hidden == _this.hidden)&&(identical(other.developerMode, _this.developerMode) || other.developerMode == _this.developerMode)&&(identical(other.localProviderMode, _this.localProviderMode) || other.localProviderMode == _this.localProviderMode)&&(identical(other.showTrayTitle, _this.showTrayTitle) || other.showTrayTitle == _this.showTrayTitle)&&(identical(other.monochromeTrayIcon, _this.monochromeTrayIcon) || other.monochromeTrayIcon == _this.monochromeTrayIcon)&&(identical(other.checkCertificate, _this.checkCertificate) || other.checkCertificate == _this.checkCertificate)&&const DeepCollectionEquality().equals(other.filters, _this.filters)&&(identical(other.hideIp, _this.hideIp) || other.hideIp == _this.hideIp)&&(identical(other.vibration, _this.vibration) || other.vibration == _this.vibration)&&(identical(other.editorLineWrap, _this.editorLineWrap) || other.editorLineWrap == _this.editorLineWrap)&&(identical(other.editorFontSize, _this.editorFontSize) || other.editorFontSize == _this.editorFontSize)&&const DeepCollectionEquality().equals(other.serviceOrder, _this.serviceOrder)&&const DeepCollectionEquality().equals(other.disabledServices, _this.disabledServices)&&const DeepCollectionEquality().equals(other.tableColumnWidths, _this.tableColumnWidths)&&const DeepCollectionEquality().equals(other.subscriptionNotices, _this.subscriptionNotices)&&const DeepCollectionEquality().equals(other.ownedSettings, _this.ownedSettings)&&const DeepCollectionEquality().equals(other.panelSetSettings, _this.panelSetSettings)&&(identical(other.appliedHeadersUpdate, _this.appliedHeadersUpdate) || other.appliedHeadersUpdate == _this.appliedHeadersUpdate)&&const DeepCollectionEquality().equals(other.headerBackup, _this.headerBackup));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettingProps&&(identical(other.locale, _this.locale) || other.locale == _this.locale)&&const DeepCollectionEquality().equals(other.dashboardWidgets, _this.dashboardWidgets)&&(identical(other.dashboardWidgetsChosen, _this.dashboardWidgetsChosen) || other.dashboardWidgetsChosen == _this.dashboardWidgetsChosen)&&(identical(other.dashboardColumns, _this.dashboardColumns) || other.dashboardColumns == _this.dashboardColumns)&&const DeepCollectionEquality().equals(other.dashboardCardPlacements, _this.dashboardCardPlacements)&&(identical(other.onlyStatisticsProxy, _this.onlyStatisticsProxy) || other.onlyStatisticsProxy == _this.onlyStatisticsProxy)&&(identical(other.showNotificationStopAction, _this.showNotificationStopAction) || other.showNotificationStopAction == _this.showNotificationStopAction)&&(identical(other.autoLaunch, _this.autoLaunch) || other.autoLaunch == _this.autoLaunch)&&(identical(other.silentLaunch, _this.silentLaunch) || other.silentLaunch == _this.silentLaunch)&&(identical(other.autoRun, _this.autoRun) || other.autoRun == _this.autoRun)&&(identical(other.bootVpnMode, _this.bootVpnMode) || other.bootVpnMode == _this.bootVpnMode)&&(identical(other.openLogs, _this.openLogs) || other.openLogs == _this.openLogs)&&(identical(other.closeConnections, _this.closeConnections) || other.closeConnections == _this.closeConnections)&&(identical(other.requestFeed, _this.requestFeed) || other.requestFeed == _this.requestFeed)&&(identical(other.testUrl, _this.testUrl) || other.testUrl == _this.testUrl)&&(identical(other.delayTestTimeout, _this.delayTestTimeout) || other.delayTestTimeout == _this.delayTestTimeout)&&(identical(other.tabAnimation, _this.tabAnimation) || other.tabAnimation == _this.tabAnimation)&&(identical(other.floatingNavigationBar, _this.floatingNavigationBar) || other.floatingNavigationBar == _this.floatingNavigationBar)&&(identical(other.autoCheckUpdate, _this.autoCheckUpdate) || other.autoCheckUpdate == _this.autoCheckUpdate)&&(identical(other.hiddenUpdate, _this.hiddenUpdate) || other.hiddenUpdate == _this.hiddenUpdate)&&(identical(other.sidebarExpanded, _this.sidebarExpanded) || other.sidebarExpanded == _this.sidebarExpanded)&&(identical(other.acceptedDisclaimerVersion, _this.acceptedDisclaimerVersion) || other.acceptedDisclaimerVersion == _this.acceptedDisclaimerVersion)&&(identical(other.minimizeOnExit, _this.minimizeOnExit) || other.minimizeOnExit == _this.minimizeOnExit)&&(identical(other.hidden, _this.hidden) || other.hidden == _this.hidden)&&(identical(other.developerMode, _this.developerMode) || other.developerMode == _this.developerMode)&&(identical(other.localProviderMode, _this.localProviderMode) || other.localProviderMode == _this.localProviderMode)&&(identical(other.showTrayTitle, _this.showTrayTitle) || other.showTrayTitle == _this.showTrayTitle)&&(identical(other.monochromeTrayIcon, _this.monochromeTrayIcon) || other.monochromeTrayIcon == _this.monochromeTrayIcon)&&(identical(other.checkCertificate, _this.checkCertificate) || other.checkCertificate == _this.checkCertificate)&&const DeepCollectionEquality().equals(other.filters, _this.filters)&&(identical(other.hideIp, _this.hideIp) || other.hideIp == _this.hideIp)&&(identical(other.vibration, _this.vibration) || other.vibration == _this.vibration)&&(identical(other.editorLineWrap, _this.editorLineWrap) || other.editorLineWrap == _this.editorLineWrap)&&(identical(other.editorFontSize, _this.editorFontSize) || other.editorFontSize == _this.editorFontSize)&&const DeepCollectionEquality().equals(other.serviceOrder, _this.serviceOrder)&&const DeepCollectionEquality().equals(other.disabledServices, _this.disabledServices)&&const DeepCollectionEquality().equals(other.tableColumnWidths, _this.tableColumnWidths)&&const DeepCollectionEquality().equals(other.subscriptionNotices, _this.subscriptionNotices)&&const DeepCollectionEquality().equals(other.ownedSettings, _this.ownedSettings)&&const DeepCollectionEquality().equals(other.panelSetSettings, _this.panelSetSettings)&&(identical(other.appliedHeadersUpdate, _this.appliedHeadersUpdate) || other.appliedHeadersUpdate == _this.appliedHeadersUpdate)&&const DeepCollectionEquality().equals(other.headerBackup, _this.headerBackup));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AppSettingProps;
-  return Object.hashAll([runtimeType,_this.locale,const DeepCollectionEquality().hash(_this.dashboardWidgets),_this.dashboardWidgetsChosen,_this.dashboardColumns,_this.onlyStatisticsProxy,_this.showNotificationStopAction,_this.autoLaunch,_this.silentLaunch,_this.autoRun,_this.bootVpnMode,_this.openLogs,_this.closeConnections,_this.requestFeed,_this.testUrl,_this.delayTestTimeout,_this.tabAnimation,_this.floatingNavigationBar,_this.autoCheckUpdate,_this.hiddenUpdate,_this.sidebarExpanded,_this.acceptedDisclaimerVersion,_this.minimizeOnExit,_this.hidden,_this.developerMode,_this.localProviderMode,_this.showTrayTitle,_this.monochromeTrayIcon,_this.checkCertificate,const DeepCollectionEquality().hash(_this.filters),_this.hideIp,_this.vibration,_this.editorLineWrap,_this.editorFontSize,const DeepCollectionEquality().hash(_this.serviceOrder),const DeepCollectionEquality().hash(_this.disabledServices),const DeepCollectionEquality().hash(_this.tableColumnWidths),const DeepCollectionEquality().hash(_this.subscriptionNotices),const DeepCollectionEquality().hash(_this.ownedSettings),const DeepCollectionEquality().hash(_this.panelSetSettings),_this.appliedHeadersUpdate,const DeepCollectionEquality().hash(_this.headerBackup)]);
+  return Object.hashAll([runtimeType,_this.locale,const DeepCollectionEquality().hash(_this.dashboardWidgets),_this.dashboardWidgetsChosen,_this.dashboardColumns,const DeepCollectionEquality().hash(_this.dashboardCardPlacements),_this.onlyStatisticsProxy,_this.showNotificationStopAction,_this.autoLaunch,_this.silentLaunch,_this.autoRun,_this.bootVpnMode,_this.openLogs,_this.closeConnections,_this.requestFeed,_this.testUrl,_this.delayTestTimeout,_this.tabAnimation,_this.floatingNavigationBar,_this.autoCheckUpdate,_this.hiddenUpdate,_this.sidebarExpanded,_this.acceptedDisclaimerVersion,_this.minimizeOnExit,_this.hidden,_this.developerMode,_this.localProviderMode,_this.showTrayTitle,_this.monochromeTrayIcon,_this.checkCertificate,const DeepCollectionEquality().hash(_this.filters),_this.hideIp,_this.vibration,_this.editorLineWrap,_this.editorFontSize,const DeepCollectionEquality().hash(_this.serviceOrder),const DeepCollectionEquality().hash(_this.disabledServices),const DeepCollectionEquality().hash(_this.tableColumnWidths),const DeepCollectionEquality().hash(_this.subscriptionNotices),const DeepCollectionEquality().hash(_this.ownedSettings),const DeepCollectionEquality().hash(_this.panelSetSettings),_this.appliedHeadersUpdate,const DeepCollectionEquality().hash(_this.headerBackup)]);
 }
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
   final _this = this as AppSettingProps;
-  return 'AppSettingProps(locale: ${_this.locale}, dashboardWidgets: ${_this.dashboardWidgets}, dashboardWidgetsChosen: ${_this.dashboardWidgetsChosen}, dashboardColumns: ${_this.dashboardColumns}, onlyStatisticsProxy: ${_this.onlyStatisticsProxy}, showNotificationStopAction: ${_this.showNotificationStopAction}, autoLaunch: ${_this.autoLaunch}, silentLaunch: ${_this.silentLaunch}, autoRun: ${_this.autoRun}, bootVpnMode: ${_this.bootVpnMode}, openLogs: ${_this.openLogs}, closeConnections: ${_this.closeConnections}, requestFeed: ${_this.requestFeed}, testUrl: ${_this.testUrl}, delayTestTimeout: ${_this.delayTestTimeout}, tabAnimation: ${_this.tabAnimation}, floatingNavigationBar: ${_this.floatingNavigationBar}, autoCheckUpdate: ${_this.autoCheckUpdate}, hiddenUpdate: ${_this.hiddenUpdate}, sidebarExpanded: ${_this.sidebarExpanded}, acceptedDisclaimerVersion: ${_this.acceptedDisclaimerVersion}, minimizeOnExit: ${_this.minimizeOnExit}, hidden: ${_this.hidden}, developerMode: ${_this.developerMode}, localProviderMode: ${_this.localProviderMode}, showTrayTitle: ${_this.showTrayTitle}, monochromeTrayIcon: ${_this.monochromeTrayIcon}, checkCertificate: ${_this.checkCertificate}, filters: ${_this.filters}, hideIp: ${_this.hideIp}, vibration: ${_this.vibration}, editorLineWrap: ${_this.editorLineWrap}, editorFontSize: ${_this.editorFontSize}, serviceOrder: ${_this.serviceOrder}, disabledServices: ${_this.disabledServices}, tableColumnWidths: ${_this.tableColumnWidths}, subscriptionNotices: ${_this.subscriptionNotices}, ownedSettings: ${_this.ownedSettings}, panelSetSettings: ${_this.panelSetSettings}, appliedHeadersUpdate: ${_this.appliedHeadersUpdate}, headerBackup: ${_this.headerBackup})';
+  return 'AppSettingProps(locale: ${_this.locale}, dashboardWidgets: ${_this.dashboardWidgets}, dashboardWidgetsChosen: ${_this.dashboardWidgetsChosen}, dashboardColumns: ${_this.dashboardColumns}, dashboardCardPlacements: ${_this.dashboardCardPlacements}, onlyStatisticsProxy: ${_this.onlyStatisticsProxy}, showNotificationStopAction: ${_this.showNotificationStopAction}, autoLaunch: ${_this.autoLaunch}, silentLaunch: ${_this.silentLaunch}, autoRun: ${_this.autoRun}, bootVpnMode: ${_this.bootVpnMode}, openLogs: ${_this.openLogs}, closeConnections: ${_this.closeConnections}, requestFeed: ${_this.requestFeed}, testUrl: ${_this.testUrl}, delayTestTimeout: ${_this.delayTestTimeout}, tabAnimation: ${_this.tabAnimation}, floatingNavigationBar: ${_this.floatingNavigationBar}, autoCheckUpdate: ${_this.autoCheckUpdate}, hiddenUpdate: ${_this.hiddenUpdate}, sidebarExpanded: ${_this.sidebarExpanded}, acceptedDisclaimerVersion: ${_this.acceptedDisclaimerVersion}, minimizeOnExit: ${_this.minimizeOnExit}, hidden: ${_this.hidden}, developerMode: ${_this.developerMode}, localProviderMode: ${_this.localProviderMode}, showTrayTitle: ${_this.showTrayTitle}, monochromeTrayIcon: ${_this.monochromeTrayIcon}, checkCertificate: ${_this.checkCertificate}, filters: ${_this.filters}, hideIp: ${_this.hideIp}, vibration: ${_this.vibration}, editorLineWrap: ${_this.editorLineWrap}, editorFontSize: ${_this.editorFontSize}, serviceOrder: ${_this.serviceOrder}, disabledServices: ${_this.disabledServices}, tableColumnWidths: ${_this.tableColumnWidths}, subscriptionNotices: ${_this.subscriptionNotices}, ownedSettings: ${_this.ownedSettings}, panelSetSettings: ${_this.panelSetSettings}, appliedHeadersUpdate: ${_this.appliedHeadersUpdate}, headerBackup: ${_this.headerBackup})';
 }
 
 
@@ -357,7 +646,7 @@ abstract mixin class $AppSettingPropsCopyWith<$Res>  {
   factory $AppSettingPropsCopyWith(AppSettingProps value, $Res Function(AppSettingProps) _then) = _$AppSettingPropsCopyWithImpl;
 @useResult
 $Res call({
- String? locale,@JsonKey(readValue: _readDashboardWidgets, fromJson: dashboardWidgetsFromJson) List<DashboardWidget> dashboardWidgets,@JsonKey(readValue: _readDashboardWidgetsChosen) bool dashboardWidgetsChosen, int dashboardColumns, bool onlyStatisticsProxy, bool showNotificationStopAction, bool autoLaunch, bool silentLaunch, bool autoRun, BootVpnMode bootVpnMode, bool openLogs, bool closeConnections, RequestFeed requestFeed, String testUrl, int delayTestTimeout,@JsonKey(readValue: _readTabAnimation) TabAnimation tabAnimation, bool floatingNavigationBar, bool autoCheckUpdate, String? hiddenUpdate,@JsonKey(readValue: _readSidebarExpanded) bool sidebarExpanded, int acceptedDisclaimerVersion, bool minimizeOnExit, bool hidden, bool developerMode, bool localProviderMode, bool showTrayTitle, bool monochromeTrayIcon,@JsonKey(includeFromJson: false, includeToJson: false) bool checkCertificate,@JsonKey(fromJson: filtersFromJson) List<Filter> filters, bool hideIp, bool vibration, bool editorLineWrap, EditorFontSize editorFontSize, List<String> serviceOrder, List<String> disabledServices, Map<String, Map<String, double>> tableColumnWidths, Map<String, int> subscriptionNotices, Set<String> ownedSettings, Set<String> panelSetSettings, String? appliedHeadersUpdate, Map<String, Object?> headerBackup
+ String? locale,@JsonKey(readValue: _readDashboardWidgets, fromJson: dashboardWidgetsFromJson) List<DashboardWidget> dashboardWidgets,@JsonKey(readValue: _readDashboardWidgetsChosen) bool dashboardWidgetsChosen, int dashboardColumns, Map<String, DashboardCardPlacement> dashboardCardPlacements, bool onlyStatisticsProxy, bool showNotificationStopAction, bool autoLaunch, bool silentLaunch, bool autoRun, BootVpnMode bootVpnMode, bool openLogs, bool closeConnections, RequestFeed requestFeed, String testUrl, int delayTestTimeout,@JsonKey(readValue: _readTabAnimation) TabAnimation tabAnimation, bool floatingNavigationBar, bool autoCheckUpdate, String? hiddenUpdate,@JsonKey(readValue: _readSidebarExpanded) bool sidebarExpanded, int acceptedDisclaimerVersion, bool minimizeOnExit, bool hidden, bool developerMode, bool localProviderMode, bool showTrayTitle, bool monochromeTrayIcon,@JsonKey(includeFromJson: false, includeToJson: false) bool checkCertificate,@JsonKey(fromJson: filtersFromJson) List<Filter> filters, bool hideIp, bool vibration, bool editorLineWrap, EditorFontSize editorFontSize, List<String> serviceOrder, List<String> disabledServices, Map<String, Map<String, double>> tableColumnWidths, Map<String, int> subscriptionNotices, Set<String> ownedSettings, Set<String> panelSetSettings, String? appliedHeadersUpdate, Map<String, Object?> headerBackup
 });
 
 
@@ -374,13 +663,14 @@ class _$AppSettingPropsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettingProps
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? locale = freezed,Object? dashboardWidgets = null,Object? dashboardWidgetsChosen = null,Object? dashboardColumns = null,Object? onlyStatisticsProxy = null,Object? showNotificationStopAction = null,Object? autoLaunch = null,Object? silentLaunch = null,Object? autoRun = null,Object? bootVpnMode = null,Object? openLogs = null,Object? closeConnections = null,Object? requestFeed = null,Object? testUrl = null,Object? delayTestTimeout = null,Object? tabAnimation = null,Object? floatingNavigationBar = null,Object? autoCheckUpdate = null,Object? hiddenUpdate = freezed,Object? sidebarExpanded = null,Object? acceptedDisclaimerVersion = null,Object? minimizeOnExit = null,Object? hidden = null,Object? developerMode = null,Object? localProviderMode = null,Object? showTrayTitle = null,Object? monochromeTrayIcon = null,Object? checkCertificate = null,Object? filters = null,Object? hideIp = null,Object? vibration = null,Object? editorLineWrap = null,Object? editorFontSize = null,Object? serviceOrder = null,Object? disabledServices = null,Object? tableColumnWidths = null,Object? subscriptionNotices = null,Object? ownedSettings = null,Object? panelSetSettings = null,Object? appliedHeadersUpdate = freezed,Object? headerBackup = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? locale = freezed,Object? dashboardWidgets = null,Object? dashboardWidgetsChosen = null,Object? dashboardColumns = null,Object? dashboardCardPlacements = null,Object? onlyStatisticsProxy = null,Object? showNotificationStopAction = null,Object? autoLaunch = null,Object? silentLaunch = null,Object? autoRun = null,Object? bootVpnMode = null,Object? openLogs = null,Object? closeConnections = null,Object? requestFeed = null,Object? testUrl = null,Object? delayTestTimeout = null,Object? tabAnimation = null,Object? floatingNavigationBar = null,Object? autoCheckUpdate = null,Object? hiddenUpdate = freezed,Object? sidebarExpanded = null,Object? acceptedDisclaimerVersion = null,Object? minimizeOnExit = null,Object? hidden = null,Object? developerMode = null,Object? localProviderMode = null,Object? showTrayTitle = null,Object? monochromeTrayIcon = null,Object? checkCertificate = null,Object? filters = null,Object? hideIp = null,Object? vibration = null,Object? editorLineWrap = null,Object? editorFontSize = null,Object? serviceOrder = null,Object? disabledServices = null,Object? tableColumnWidths = null,Object? subscriptionNotices = null,Object? ownedSettings = null,Object? panelSetSettings = null,Object? appliedHeadersUpdate = freezed,Object? headerBackup = null,}) {
   return _then(AppSettingProps(
 locale: freezed == locale ? _self.locale : locale // ignore: cast_nullable_to_non_nullable
 as String?,dashboardWidgets: null == dashboardWidgets ? _self.dashboardWidgets : dashboardWidgets // ignore: cast_nullable_to_non_nullable
 as List<DashboardWidget>,dashboardWidgetsChosen: null == dashboardWidgetsChosen ? _self.dashboardWidgetsChosen : dashboardWidgetsChosen // ignore: cast_nullable_to_non_nullable
 as bool,dashboardColumns: null == dashboardColumns ? _self.dashboardColumns : dashboardColumns // ignore: cast_nullable_to_non_nullable
-as int,onlyStatisticsProxy: null == onlyStatisticsProxy ? _self.onlyStatisticsProxy : onlyStatisticsProxy // ignore: cast_nullable_to_non_nullable
+as int,dashboardCardPlacements: null == dashboardCardPlacements ? _self.dashboardCardPlacements : dashboardCardPlacements // ignore: cast_nullable_to_non_nullable
+as Map<String, DashboardCardPlacement>,onlyStatisticsProxy: null == onlyStatisticsProxy ? _self.onlyStatisticsProxy : onlyStatisticsProxy // ignore: cast_nullable_to_non_nullable
 as bool,showNotificationStopAction: null == showNotificationStopAction ? _self.showNotificationStopAction : showNotificationStopAction // ignore: cast_nullable_to_non_nullable
 as bool,autoLaunch: null == autoLaunch ? _self.autoLaunch : autoLaunch // ignore: cast_nullable_to_non_nullable
 as bool,silentLaunch: null == silentLaunch ? _self.silentLaunch : silentLaunch // ignore: cast_nullable_to_non_nullable
@@ -502,10 +792,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? locale, @JsonKey(readValue: _readDashboardWidgets, fromJson: dashboardWidgetsFromJson)  List<DashboardWidget> dashboardWidgets, @JsonKey(readValue: _readDashboardWidgetsChosen)  bool dashboardWidgetsChosen,  int dashboardColumns,  bool onlyStatisticsProxy,  bool showNotificationStopAction,  bool autoLaunch,  bool silentLaunch,  bool autoRun,  BootVpnMode bootVpnMode,  bool openLogs,  bool closeConnections,  RequestFeed requestFeed,  String testUrl,  int delayTestTimeout, @JsonKey(readValue: _readTabAnimation)  TabAnimation tabAnimation,  bool floatingNavigationBar,  bool autoCheckUpdate,  String? hiddenUpdate, @JsonKey(readValue: _readSidebarExpanded)  bool sidebarExpanded,  int acceptedDisclaimerVersion,  bool minimizeOnExit,  bool hidden,  bool developerMode,  bool localProviderMode,  bool showTrayTitle,  bool monochromeTrayIcon, @JsonKey(includeFromJson: false, includeToJson: false)  bool checkCertificate, @JsonKey(fromJson: filtersFromJson)  List<Filter> filters,  bool hideIp,  bool vibration,  bool editorLineWrap,  EditorFontSize editorFontSize,  List<String> serviceOrder,  List<String> disabledServices,  Map<String, Map<String, double>> tableColumnWidths,  Map<String, int> subscriptionNotices,  Set<String> ownedSettings,  Set<String> panelSetSettings,  String? appliedHeadersUpdate,  Map<String, Object?> headerBackup)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? locale, @JsonKey(readValue: _readDashboardWidgets, fromJson: dashboardWidgetsFromJson)  List<DashboardWidget> dashboardWidgets, @JsonKey(readValue: _readDashboardWidgetsChosen)  bool dashboardWidgetsChosen,  int dashboardColumns,  Map<String, DashboardCardPlacement> dashboardCardPlacements,  bool onlyStatisticsProxy,  bool showNotificationStopAction,  bool autoLaunch,  bool silentLaunch,  bool autoRun,  BootVpnMode bootVpnMode,  bool openLogs,  bool closeConnections,  RequestFeed requestFeed,  String testUrl,  int delayTestTimeout, @JsonKey(readValue: _readTabAnimation)  TabAnimation tabAnimation,  bool floatingNavigationBar,  bool autoCheckUpdate,  String? hiddenUpdate, @JsonKey(readValue: _readSidebarExpanded)  bool sidebarExpanded,  int acceptedDisclaimerVersion,  bool minimizeOnExit,  bool hidden,  bool developerMode,  bool localProviderMode,  bool showTrayTitle,  bool monochromeTrayIcon, @JsonKey(includeFromJson: false, includeToJson: false)  bool checkCertificate, @JsonKey(fromJson: filtersFromJson)  List<Filter> filters,  bool hideIp,  bool vibration,  bool editorLineWrap,  EditorFontSize editorFontSize,  List<String> serviceOrder,  List<String> disabledServices,  Map<String, Map<String, double>> tableColumnWidths,  Map<String, int> subscriptionNotices,  Set<String> ownedSettings,  Set<String> panelSetSettings,  String? appliedHeadersUpdate,  Map<String, Object?> headerBackup)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppSettingProps() when $default != null:
-return $default(_that.locale,_that.dashboardWidgets,_that.dashboardWidgetsChosen,_that.dashboardColumns,_that.onlyStatisticsProxy,_that.showNotificationStopAction,_that.autoLaunch,_that.silentLaunch,_that.autoRun,_that.bootVpnMode,_that.openLogs,_that.closeConnections,_that.requestFeed,_that.testUrl,_that.delayTestTimeout,_that.tabAnimation,_that.floatingNavigationBar,_that.autoCheckUpdate,_that.hiddenUpdate,_that.sidebarExpanded,_that.acceptedDisclaimerVersion,_that.minimizeOnExit,_that.hidden,_that.developerMode,_that.localProviderMode,_that.showTrayTitle,_that.monochromeTrayIcon,_that.checkCertificate,_that.filters,_that.hideIp,_that.vibration,_that.editorLineWrap,_that.editorFontSize,_that.serviceOrder,_that.disabledServices,_that.tableColumnWidths,_that.subscriptionNotices,_that.ownedSettings,_that.panelSetSettings,_that.appliedHeadersUpdate,_that.headerBackup);case _:
+return $default(_that.locale,_that.dashboardWidgets,_that.dashboardWidgetsChosen,_that.dashboardColumns,_that.dashboardCardPlacements,_that.onlyStatisticsProxy,_that.showNotificationStopAction,_that.autoLaunch,_that.silentLaunch,_that.autoRun,_that.bootVpnMode,_that.openLogs,_that.closeConnections,_that.requestFeed,_that.testUrl,_that.delayTestTimeout,_that.tabAnimation,_that.floatingNavigationBar,_that.autoCheckUpdate,_that.hiddenUpdate,_that.sidebarExpanded,_that.acceptedDisclaimerVersion,_that.minimizeOnExit,_that.hidden,_that.developerMode,_that.localProviderMode,_that.showTrayTitle,_that.monochromeTrayIcon,_that.checkCertificate,_that.filters,_that.hideIp,_that.vibration,_that.editorLineWrap,_that.editorFontSize,_that.serviceOrder,_that.disabledServices,_that.tableColumnWidths,_that.subscriptionNotices,_that.ownedSettings,_that.panelSetSettings,_that.appliedHeadersUpdate,_that.headerBackup);case _:
   return orElse();
 
 }
@@ -523,10 +813,10 @@ return $default(_that.locale,_that.dashboardWidgets,_that.dashboardWidgetsChosen
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? locale, @JsonKey(readValue: _readDashboardWidgets, fromJson: dashboardWidgetsFromJson)  List<DashboardWidget> dashboardWidgets, @JsonKey(readValue: _readDashboardWidgetsChosen)  bool dashboardWidgetsChosen,  int dashboardColumns,  bool onlyStatisticsProxy,  bool showNotificationStopAction,  bool autoLaunch,  bool silentLaunch,  bool autoRun,  BootVpnMode bootVpnMode,  bool openLogs,  bool closeConnections,  RequestFeed requestFeed,  String testUrl,  int delayTestTimeout, @JsonKey(readValue: _readTabAnimation)  TabAnimation tabAnimation,  bool floatingNavigationBar,  bool autoCheckUpdate,  String? hiddenUpdate, @JsonKey(readValue: _readSidebarExpanded)  bool sidebarExpanded,  int acceptedDisclaimerVersion,  bool minimizeOnExit,  bool hidden,  bool developerMode,  bool localProviderMode,  bool showTrayTitle,  bool monochromeTrayIcon, @JsonKey(includeFromJson: false, includeToJson: false)  bool checkCertificate, @JsonKey(fromJson: filtersFromJson)  List<Filter> filters,  bool hideIp,  bool vibration,  bool editorLineWrap,  EditorFontSize editorFontSize,  List<String> serviceOrder,  List<String> disabledServices,  Map<String, Map<String, double>> tableColumnWidths,  Map<String, int> subscriptionNotices,  Set<String> ownedSettings,  Set<String> panelSetSettings,  String? appliedHeadersUpdate,  Map<String, Object?> headerBackup)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? locale, @JsonKey(readValue: _readDashboardWidgets, fromJson: dashboardWidgetsFromJson)  List<DashboardWidget> dashboardWidgets, @JsonKey(readValue: _readDashboardWidgetsChosen)  bool dashboardWidgetsChosen,  int dashboardColumns,  Map<String, DashboardCardPlacement> dashboardCardPlacements,  bool onlyStatisticsProxy,  bool showNotificationStopAction,  bool autoLaunch,  bool silentLaunch,  bool autoRun,  BootVpnMode bootVpnMode,  bool openLogs,  bool closeConnections,  RequestFeed requestFeed,  String testUrl,  int delayTestTimeout, @JsonKey(readValue: _readTabAnimation)  TabAnimation tabAnimation,  bool floatingNavigationBar,  bool autoCheckUpdate,  String? hiddenUpdate, @JsonKey(readValue: _readSidebarExpanded)  bool sidebarExpanded,  int acceptedDisclaimerVersion,  bool minimizeOnExit,  bool hidden,  bool developerMode,  bool localProviderMode,  bool showTrayTitle,  bool monochromeTrayIcon, @JsonKey(includeFromJson: false, includeToJson: false)  bool checkCertificate, @JsonKey(fromJson: filtersFromJson)  List<Filter> filters,  bool hideIp,  bool vibration,  bool editorLineWrap,  EditorFontSize editorFontSize,  List<String> serviceOrder,  List<String> disabledServices,  Map<String, Map<String, double>> tableColumnWidths,  Map<String, int> subscriptionNotices,  Set<String> ownedSettings,  Set<String> panelSetSettings,  String? appliedHeadersUpdate,  Map<String, Object?> headerBackup)  $default,) {final _that = this;
 switch (_that) {
 case _AppSettingProps():
-return $default(_that.locale,_that.dashboardWidgets,_that.dashboardWidgetsChosen,_that.dashboardColumns,_that.onlyStatisticsProxy,_that.showNotificationStopAction,_that.autoLaunch,_that.silentLaunch,_that.autoRun,_that.bootVpnMode,_that.openLogs,_that.closeConnections,_that.requestFeed,_that.testUrl,_that.delayTestTimeout,_that.tabAnimation,_that.floatingNavigationBar,_that.autoCheckUpdate,_that.hiddenUpdate,_that.sidebarExpanded,_that.acceptedDisclaimerVersion,_that.minimizeOnExit,_that.hidden,_that.developerMode,_that.localProviderMode,_that.showTrayTitle,_that.monochromeTrayIcon,_that.checkCertificate,_that.filters,_that.hideIp,_that.vibration,_that.editorLineWrap,_that.editorFontSize,_that.serviceOrder,_that.disabledServices,_that.tableColumnWidths,_that.subscriptionNotices,_that.ownedSettings,_that.panelSetSettings,_that.appliedHeadersUpdate,_that.headerBackup);case _:
+return $default(_that.locale,_that.dashboardWidgets,_that.dashboardWidgetsChosen,_that.dashboardColumns,_that.dashboardCardPlacements,_that.onlyStatisticsProxy,_that.showNotificationStopAction,_that.autoLaunch,_that.silentLaunch,_that.autoRun,_that.bootVpnMode,_that.openLogs,_that.closeConnections,_that.requestFeed,_that.testUrl,_that.delayTestTimeout,_that.tabAnimation,_that.floatingNavigationBar,_that.autoCheckUpdate,_that.hiddenUpdate,_that.sidebarExpanded,_that.acceptedDisclaimerVersion,_that.minimizeOnExit,_that.hidden,_that.developerMode,_that.localProviderMode,_that.showTrayTitle,_that.monochromeTrayIcon,_that.checkCertificate,_that.filters,_that.hideIp,_that.vibration,_that.editorLineWrap,_that.editorFontSize,_that.serviceOrder,_that.disabledServices,_that.tableColumnWidths,_that.subscriptionNotices,_that.ownedSettings,_that.panelSetSettings,_that.appliedHeadersUpdate,_that.headerBackup);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -543,10 +833,10 @@ return $default(_that.locale,_that.dashboardWidgets,_that.dashboardWidgetsChosen
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? locale, @JsonKey(readValue: _readDashboardWidgets, fromJson: dashboardWidgetsFromJson)  List<DashboardWidget> dashboardWidgets, @JsonKey(readValue: _readDashboardWidgetsChosen)  bool dashboardWidgetsChosen,  int dashboardColumns,  bool onlyStatisticsProxy,  bool showNotificationStopAction,  bool autoLaunch,  bool silentLaunch,  bool autoRun,  BootVpnMode bootVpnMode,  bool openLogs,  bool closeConnections,  RequestFeed requestFeed,  String testUrl,  int delayTestTimeout, @JsonKey(readValue: _readTabAnimation)  TabAnimation tabAnimation,  bool floatingNavigationBar,  bool autoCheckUpdate,  String? hiddenUpdate, @JsonKey(readValue: _readSidebarExpanded)  bool sidebarExpanded,  int acceptedDisclaimerVersion,  bool minimizeOnExit,  bool hidden,  bool developerMode,  bool localProviderMode,  bool showTrayTitle,  bool monochromeTrayIcon, @JsonKey(includeFromJson: false, includeToJson: false)  bool checkCertificate, @JsonKey(fromJson: filtersFromJson)  List<Filter> filters,  bool hideIp,  bool vibration,  bool editorLineWrap,  EditorFontSize editorFontSize,  List<String> serviceOrder,  List<String> disabledServices,  Map<String, Map<String, double>> tableColumnWidths,  Map<String, int> subscriptionNotices,  Set<String> ownedSettings,  Set<String> panelSetSettings,  String? appliedHeadersUpdate,  Map<String, Object?> headerBackup)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? locale, @JsonKey(readValue: _readDashboardWidgets, fromJson: dashboardWidgetsFromJson)  List<DashboardWidget> dashboardWidgets, @JsonKey(readValue: _readDashboardWidgetsChosen)  bool dashboardWidgetsChosen,  int dashboardColumns,  Map<String, DashboardCardPlacement> dashboardCardPlacements,  bool onlyStatisticsProxy,  bool showNotificationStopAction,  bool autoLaunch,  bool silentLaunch,  bool autoRun,  BootVpnMode bootVpnMode,  bool openLogs,  bool closeConnections,  RequestFeed requestFeed,  String testUrl,  int delayTestTimeout, @JsonKey(readValue: _readTabAnimation)  TabAnimation tabAnimation,  bool floatingNavigationBar,  bool autoCheckUpdate,  String? hiddenUpdate, @JsonKey(readValue: _readSidebarExpanded)  bool sidebarExpanded,  int acceptedDisclaimerVersion,  bool minimizeOnExit,  bool hidden,  bool developerMode,  bool localProviderMode,  bool showTrayTitle,  bool monochromeTrayIcon, @JsonKey(includeFromJson: false, includeToJson: false)  bool checkCertificate, @JsonKey(fromJson: filtersFromJson)  List<Filter> filters,  bool hideIp,  bool vibration,  bool editorLineWrap,  EditorFontSize editorFontSize,  List<String> serviceOrder,  List<String> disabledServices,  Map<String, Map<String, double>> tableColumnWidths,  Map<String, int> subscriptionNotices,  Set<String> ownedSettings,  Set<String> panelSetSettings,  String? appliedHeadersUpdate,  Map<String, Object?> headerBackup)?  $default,) {final _that = this;
 switch (_that) {
 case _AppSettingProps() when $default != null:
-return $default(_that.locale,_that.dashboardWidgets,_that.dashboardWidgetsChosen,_that.dashboardColumns,_that.onlyStatisticsProxy,_that.showNotificationStopAction,_that.autoLaunch,_that.silentLaunch,_that.autoRun,_that.bootVpnMode,_that.openLogs,_that.closeConnections,_that.requestFeed,_that.testUrl,_that.delayTestTimeout,_that.tabAnimation,_that.floatingNavigationBar,_that.autoCheckUpdate,_that.hiddenUpdate,_that.sidebarExpanded,_that.acceptedDisclaimerVersion,_that.minimizeOnExit,_that.hidden,_that.developerMode,_that.localProviderMode,_that.showTrayTitle,_that.monochromeTrayIcon,_that.checkCertificate,_that.filters,_that.hideIp,_that.vibration,_that.editorLineWrap,_that.editorFontSize,_that.serviceOrder,_that.disabledServices,_that.tableColumnWidths,_that.subscriptionNotices,_that.ownedSettings,_that.panelSetSettings,_that.appliedHeadersUpdate,_that.headerBackup);case _:
+return $default(_that.locale,_that.dashboardWidgets,_that.dashboardWidgetsChosen,_that.dashboardColumns,_that.dashboardCardPlacements,_that.onlyStatisticsProxy,_that.showNotificationStopAction,_that.autoLaunch,_that.silentLaunch,_that.autoRun,_that.bootVpnMode,_that.openLogs,_that.closeConnections,_that.requestFeed,_that.testUrl,_that.delayTestTimeout,_that.tabAnimation,_that.floatingNavigationBar,_that.autoCheckUpdate,_that.hiddenUpdate,_that.sidebarExpanded,_that.acceptedDisclaimerVersion,_that.minimizeOnExit,_that.hidden,_that.developerMode,_that.localProviderMode,_that.showTrayTitle,_that.monochromeTrayIcon,_that.checkCertificate,_that.filters,_that.hideIp,_that.vibration,_that.editorLineWrap,_that.editorFontSize,_that.serviceOrder,_that.disabledServices,_that.tableColumnWidths,_that.subscriptionNotices,_that.ownedSettings,_that.panelSetSettings,_that.appliedHeadersUpdate,_that.headerBackup);case _:
   return null;
 
 }
@@ -558,7 +848,7 @@ return $default(_that.locale,_that.dashboardWidgets,_that.dashboardWidgetsChosen
 @JsonSerializable()
 
 class _AppSettingProps with DiagnosticableTreeMixin implements AppSettingProps {
-  const _AppSettingProps({this.locale, @JsonKey(readValue: _readDashboardWidgets, fromJson: dashboardWidgetsFromJson)  List<DashboardWidget> dashboardWidgets = defaultDashboardWidgets, @JsonKey(readValue: _readDashboardWidgetsChosen) this.dashboardWidgetsChosen = false, this.dashboardColumns = 0, this.onlyStatisticsProxy = false, this.showNotificationStopAction = true, this.autoLaunch = false, this.silentLaunch = false, this.autoRun = false, this.bootVpnMode = BootVpnMode.off, this.openLogs = false, this.closeConnections = true, this.requestFeed = RequestFeed.live, this.testUrl = defaultTestUrl, this.delayTestTimeout = defaultDelayTestTimeout, @JsonKey(readValue: _readTabAnimation) this.tabAnimation = TabAnimation.fade, this.floatingNavigationBar = true, this.autoCheckUpdate = false, this.hiddenUpdate, @JsonKey(readValue: _readSidebarExpanded) this.sidebarExpanded = true, this.acceptedDisclaimerVersion = 0, this.minimizeOnExit = false, this.hidden = false, this.developerMode = false, this.localProviderMode = false, this.showTrayTitle = true, this.monochromeTrayIcon = true, @JsonKey(includeFromJson: false, includeToJson: false) this.checkCertificate = true, @JsonKey(fromJson: filtersFromJson)  List<Filter> filters = defaultFilters, this.hideIp = false, this.vibration = true, this.editorLineWrap = false, this.editorFontSize = EditorFontSize.standard,  List<String> serviceOrder = const [],  List<String> disabledServices = const [],  Map<String, Map<String, double>> tableColumnWidths = const {},  Map<String, int> subscriptionNotices = const {},  Set<String> ownedSettings = const {},  Set<String> panelSetSettings = const {}, this.appliedHeadersUpdate,  Map<String, Object?> headerBackup = const {}}): _dashboardWidgets = dashboardWidgets,_filters = filters,_serviceOrder = serviceOrder,_disabledServices = disabledServices,_tableColumnWidths = tableColumnWidths,_subscriptionNotices = subscriptionNotices,_ownedSettings = ownedSettings,_panelSetSettings = panelSetSettings,_headerBackup = headerBackup;
+  const _AppSettingProps({this.locale, @JsonKey(readValue: _readDashboardWidgets, fromJson: dashboardWidgetsFromJson)  List<DashboardWidget> dashboardWidgets = defaultDashboardWidgets, @JsonKey(readValue: _readDashboardWidgetsChosen) this.dashboardWidgetsChosen = false, this.dashboardColumns = 0,  Map<String, DashboardCardPlacement> dashboardCardPlacements = const {}, this.onlyStatisticsProxy = false, this.showNotificationStopAction = true, this.autoLaunch = false, this.silentLaunch = false, this.autoRun = false, this.bootVpnMode = BootVpnMode.off, this.openLogs = false, this.closeConnections = true, this.requestFeed = RequestFeed.live, this.testUrl = defaultTestUrl, this.delayTestTimeout = defaultDelayTestTimeout, @JsonKey(readValue: _readTabAnimation) this.tabAnimation = TabAnimation.fade, this.floatingNavigationBar = true, this.autoCheckUpdate = false, this.hiddenUpdate, @JsonKey(readValue: _readSidebarExpanded) this.sidebarExpanded = true, this.acceptedDisclaimerVersion = 0, this.minimizeOnExit = false, this.hidden = false, this.developerMode = false, this.localProviderMode = false, this.showTrayTitle = true, this.monochromeTrayIcon = true, @JsonKey(includeFromJson: false, includeToJson: false) this.checkCertificate = true, @JsonKey(fromJson: filtersFromJson)  List<Filter> filters = defaultFilters, this.hideIp = false, this.vibration = true, this.editorLineWrap = false, this.editorFontSize = EditorFontSize.standard,  List<String> serviceOrder = const [],  List<String> disabledServices = const [],  Map<String, Map<String, double>> tableColumnWidths = const {},  Map<String, int> subscriptionNotices = const {},  Set<String> ownedSettings = const {},  Set<String> panelSetSettings = const {}, this.appliedHeadersUpdate,  Map<String, Object?> headerBackup = const {}}): _dashboardWidgets = dashboardWidgets,_dashboardCardPlacements = dashboardCardPlacements,_filters = filters,_serviceOrder = serviceOrder,_disabledServices = disabledServices,_tableColumnWidths = tableColumnWidths,_subscriptionNotices = subscriptionNotices,_ownedSettings = ownedSettings,_panelSetSettings = panelSetSettings,_headerBackup = headerBackup;
   factory _AppSettingProps.fromJson(Map<String, dynamic> json) => _$AppSettingPropsFromJson(json);
 
 @override final  String? locale;
@@ -574,6 +864,19 @@ class _AppSettingProps with DiagnosticableTreeMixin implements AppSettingProps {
 /// The dashboard grid's column count: `0` keeps the adaptive choice, a
 /// number aims for that many columns while the window still caps them.
 @override@JsonKey() final  int dashboardColumns;
+/// The free placement of each dashboard card, keyed by the widget name:
+/// the column it pins to and the columns it spans. Cards without an
+/// entry flow into the first free slot, one column wide.
+ final  Map<String, DashboardCardPlacement> _dashboardCardPlacements;
+/// The free placement of each dashboard card, keyed by the widget name:
+/// the column it pins to and the columns it spans. Cards without an
+/// entry flow into the first free slot, one column wide.
+@override@JsonKey() Map<String, DashboardCardPlacement> get dashboardCardPlacements {
+  if (_dashboardCardPlacements is EqualUnmodifiableMapView) return _dashboardCardPlacements;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_dashboardCardPlacements);
+}
+
 @override@JsonKey() final  bool onlyStatisticsProxy;
 @override@JsonKey() final  bool showNotificationStopAction;
 @override@JsonKey() final  bool autoLaunch;
@@ -684,23 +987,23 @@ Map<String, dynamic> toJson() {
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     properties
     ..add(DiagnosticsProperty('type', 'AppSettingProps'))
-    ..add(DiagnosticsProperty('locale', locale))..add(DiagnosticsProperty('dashboardWidgets', dashboardWidgets))..add(DiagnosticsProperty('dashboardWidgetsChosen', dashboardWidgetsChosen))..add(DiagnosticsProperty('dashboardColumns', dashboardColumns))..add(DiagnosticsProperty('onlyStatisticsProxy', onlyStatisticsProxy))..add(DiagnosticsProperty('showNotificationStopAction', showNotificationStopAction))..add(DiagnosticsProperty('autoLaunch', autoLaunch))..add(DiagnosticsProperty('silentLaunch', silentLaunch))..add(DiagnosticsProperty('autoRun', autoRun))..add(DiagnosticsProperty('bootVpnMode', bootVpnMode))..add(DiagnosticsProperty('openLogs', openLogs))..add(DiagnosticsProperty('closeConnections', closeConnections))..add(DiagnosticsProperty('requestFeed', requestFeed))..add(DiagnosticsProperty('testUrl', testUrl))..add(DiagnosticsProperty('delayTestTimeout', delayTestTimeout))..add(DiagnosticsProperty('tabAnimation', tabAnimation))..add(DiagnosticsProperty('floatingNavigationBar', floatingNavigationBar))..add(DiagnosticsProperty('autoCheckUpdate', autoCheckUpdate))..add(DiagnosticsProperty('hiddenUpdate', hiddenUpdate))..add(DiagnosticsProperty('sidebarExpanded', sidebarExpanded))..add(DiagnosticsProperty('acceptedDisclaimerVersion', acceptedDisclaimerVersion))..add(DiagnosticsProperty('minimizeOnExit', minimizeOnExit))..add(DiagnosticsProperty('hidden', hidden))..add(DiagnosticsProperty('developerMode', developerMode))..add(DiagnosticsProperty('localProviderMode', localProviderMode))..add(DiagnosticsProperty('showTrayTitle', showTrayTitle))..add(DiagnosticsProperty('monochromeTrayIcon', monochromeTrayIcon))..add(DiagnosticsProperty('checkCertificate', checkCertificate))..add(DiagnosticsProperty('filters', filters))..add(DiagnosticsProperty('hideIp', hideIp))..add(DiagnosticsProperty('vibration', vibration))..add(DiagnosticsProperty('editorLineWrap', editorLineWrap))..add(DiagnosticsProperty('editorFontSize', editorFontSize))..add(DiagnosticsProperty('serviceOrder', serviceOrder))..add(DiagnosticsProperty('disabledServices', disabledServices))..add(DiagnosticsProperty('tableColumnWidths', tableColumnWidths))..add(DiagnosticsProperty('subscriptionNotices', subscriptionNotices))..add(DiagnosticsProperty('ownedSettings', ownedSettings))..add(DiagnosticsProperty('panelSetSettings', panelSetSettings))..add(DiagnosticsProperty('appliedHeadersUpdate', appliedHeadersUpdate))..add(DiagnosticsProperty('headerBackup', headerBackup));
+    ..add(DiagnosticsProperty('locale', locale))..add(DiagnosticsProperty('dashboardWidgets', dashboardWidgets))..add(DiagnosticsProperty('dashboardWidgetsChosen', dashboardWidgetsChosen))..add(DiagnosticsProperty('dashboardColumns', dashboardColumns))..add(DiagnosticsProperty('dashboardCardPlacements', dashboardCardPlacements))..add(DiagnosticsProperty('onlyStatisticsProxy', onlyStatisticsProxy))..add(DiagnosticsProperty('showNotificationStopAction', showNotificationStopAction))..add(DiagnosticsProperty('autoLaunch', autoLaunch))..add(DiagnosticsProperty('silentLaunch', silentLaunch))..add(DiagnosticsProperty('autoRun', autoRun))..add(DiagnosticsProperty('bootVpnMode', bootVpnMode))..add(DiagnosticsProperty('openLogs', openLogs))..add(DiagnosticsProperty('closeConnections', closeConnections))..add(DiagnosticsProperty('requestFeed', requestFeed))..add(DiagnosticsProperty('testUrl', testUrl))..add(DiagnosticsProperty('delayTestTimeout', delayTestTimeout))..add(DiagnosticsProperty('tabAnimation', tabAnimation))..add(DiagnosticsProperty('floatingNavigationBar', floatingNavigationBar))..add(DiagnosticsProperty('autoCheckUpdate', autoCheckUpdate))..add(DiagnosticsProperty('hiddenUpdate', hiddenUpdate))..add(DiagnosticsProperty('sidebarExpanded', sidebarExpanded))..add(DiagnosticsProperty('acceptedDisclaimerVersion', acceptedDisclaimerVersion))..add(DiagnosticsProperty('minimizeOnExit', minimizeOnExit))..add(DiagnosticsProperty('hidden', hidden))..add(DiagnosticsProperty('developerMode', developerMode))..add(DiagnosticsProperty('localProviderMode', localProviderMode))..add(DiagnosticsProperty('showTrayTitle', showTrayTitle))..add(DiagnosticsProperty('monochromeTrayIcon', monochromeTrayIcon))..add(DiagnosticsProperty('checkCertificate', checkCertificate))..add(DiagnosticsProperty('filters', filters))..add(DiagnosticsProperty('hideIp', hideIp))..add(DiagnosticsProperty('vibration', vibration))..add(DiagnosticsProperty('editorLineWrap', editorLineWrap))..add(DiagnosticsProperty('editorFontSize', editorFontSize))..add(DiagnosticsProperty('serviceOrder', serviceOrder))..add(DiagnosticsProperty('disabledServices', disabledServices))..add(DiagnosticsProperty('tableColumnWidths', tableColumnWidths))..add(DiagnosticsProperty('subscriptionNotices', subscriptionNotices))..add(DiagnosticsProperty('ownedSettings', ownedSettings))..add(DiagnosticsProperty('panelSetSettings', panelSetSettings))..add(DiagnosticsProperty('appliedHeadersUpdate', appliedHeadersUpdate))..add(DiagnosticsProperty('headerBackup', headerBackup));
 }
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettingProps&&(identical(other.locale, locale) || other.locale == locale)&&const DeepCollectionEquality().equals(other.dashboardWidgets, _dashboardWidgets)&&(identical(other.dashboardWidgetsChosen, dashboardWidgetsChosen) || other.dashboardWidgetsChosen == dashboardWidgetsChosen)&&(identical(other.dashboardColumns, dashboardColumns) || other.dashboardColumns == dashboardColumns)&&(identical(other.onlyStatisticsProxy, onlyStatisticsProxy) || other.onlyStatisticsProxy == onlyStatisticsProxy)&&(identical(other.showNotificationStopAction, showNotificationStopAction) || other.showNotificationStopAction == showNotificationStopAction)&&(identical(other.autoLaunch, autoLaunch) || other.autoLaunch == autoLaunch)&&(identical(other.silentLaunch, silentLaunch) || other.silentLaunch == silentLaunch)&&(identical(other.autoRun, autoRun) || other.autoRun == autoRun)&&(identical(other.bootVpnMode, bootVpnMode) || other.bootVpnMode == bootVpnMode)&&(identical(other.openLogs, openLogs) || other.openLogs == openLogs)&&(identical(other.closeConnections, closeConnections) || other.closeConnections == closeConnections)&&(identical(other.requestFeed, requestFeed) || other.requestFeed == requestFeed)&&(identical(other.testUrl, testUrl) || other.testUrl == testUrl)&&(identical(other.delayTestTimeout, delayTestTimeout) || other.delayTestTimeout == delayTestTimeout)&&(identical(other.tabAnimation, tabAnimation) || other.tabAnimation == tabAnimation)&&(identical(other.floatingNavigationBar, floatingNavigationBar) || other.floatingNavigationBar == floatingNavigationBar)&&(identical(other.autoCheckUpdate, autoCheckUpdate) || other.autoCheckUpdate == autoCheckUpdate)&&(identical(other.hiddenUpdate, hiddenUpdate) || other.hiddenUpdate == hiddenUpdate)&&(identical(other.sidebarExpanded, sidebarExpanded) || other.sidebarExpanded == sidebarExpanded)&&(identical(other.acceptedDisclaimerVersion, acceptedDisclaimerVersion) || other.acceptedDisclaimerVersion == acceptedDisclaimerVersion)&&(identical(other.minimizeOnExit, minimizeOnExit) || other.minimizeOnExit == minimizeOnExit)&&(identical(other.hidden, hidden) || other.hidden == hidden)&&(identical(other.developerMode, developerMode) || other.developerMode == developerMode)&&(identical(other.localProviderMode, localProviderMode) || other.localProviderMode == localProviderMode)&&(identical(other.showTrayTitle, showTrayTitle) || other.showTrayTitle == showTrayTitle)&&(identical(other.monochromeTrayIcon, monochromeTrayIcon) || other.monochromeTrayIcon == monochromeTrayIcon)&&(identical(other.checkCertificate, checkCertificate) || other.checkCertificate == checkCertificate)&&const DeepCollectionEquality().equals(other.filters, _filters)&&(identical(other.hideIp, hideIp) || other.hideIp == hideIp)&&(identical(other.vibration, vibration) || other.vibration == vibration)&&(identical(other.editorLineWrap, editorLineWrap) || other.editorLineWrap == editorLineWrap)&&(identical(other.editorFontSize, editorFontSize) || other.editorFontSize == editorFontSize)&&const DeepCollectionEquality().equals(other.serviceOrder, _serviceOrder)&&const DeepCollectionEquality().equals(other.disabledServices, _disabledServices)&&const DeepCollectionEquality().equals(other.tableColumnWidths, _tableColumnWidths)&&const DeepCollectionEquality().equals(other.subscriptionNotices, _subscriptionNotices)&&const DeepCollectionEquality().equals(other.ownedSettings, _ownedSettings)&&const DeepCollectionEquality().equals(other.panelSetSettings, _panelSetSettings)&&(identical(other.appliedHeadersUpdate, appliedHeadersUpdate) || other.appliedHeadersUpdate == appliedHeadersUpdate)&&const DeepCollectionEquality().equals(other.headerBackup, _headerBackup));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettingProps&&(identical(other.locale, locale) || other.locale == locale)&&const DeepCollectionEquality().equals(other.dashboardWidgets, _dashboardWidgets)&&(identical(other.dashboardWidgetsChosen, dashboardWidgetsChosen) || other.dashboardWidgetsChosen == dashboardWidgetsChosen)&&(identical(other.dashboardColumns, dashboardColumns) || other.dashboardColumns == dashboardColumns)&&const DeepCollectionEquality().equals(other.dashboardCardPlacements, _dashboardCardPlacements)&&(identical(other.onlyStatisticsProxy, onlyStatisticsProxy) || other.onlyStatisticsProxy == onlyStatisticsProxy)&&(identical(other.showNotificationStopAction, showNotificationStopAction) || other.showNotificationStopAction == showNotificationStopAction)&&(identical(other.autoLaunch, autoLaunch) || other.autoLaunch == autoLaunch)&&(identical(other.silentLaunch, silentLaunch) || other.silentLaunch == silentLaunch)&&(identical(other.autoRun, autoRun) || other.autoRun == autoRun)&&(identical(other.bootVpnMode, bootVpnMode) || other.bootVpnMode == bootVpnMode)&&(identical(other.openLogs, openLogs) || other.openLogs == openLogs)&&(identical(other.closeConnections, closeConnections) || other.closeConnections == closeConnections)&&(identical(other.requestFeed, requestFeed) || other.requestFeed == requestFeed)&&(identical(other.testUrl, testUrl) || other.testUrl == testUrl)&&(identical(other.delayTestTimeout, delayTestTimeout) || other.delayTestTimeout == delayTestTimeout)&&(identical(other.tabAnimation, tabAnimation) || other.tabAnimation == tabAnimation)&&(identical(other.floatingNavigationBar, floatingNavigationBar) || other.floatingNavigationBar == floatingNavigationBar)&&(identical(other.autoCheckUpdate, autoCheckUpdate) || other.autoCheckUpdate == autoCheckUpdate)&&(identical(other.hiddenUpdate, hiddenUpdate) || other.hiddenUpdate == hiddenUpdate)&&(identical(other.sidebarExpanded, sidebarExpanded) || other.sidebarExpanded == sidebarExpanded)&&(identical(other.acceptedDisclaimerVersion, acceptedDisclaimerVersion) || other.acceptedDisclaimerVersion == acceptedDisclaimerVersion)&&(identical(other.minimizeOnExit, minimizeOnExit) || other.minimizeOnExit == minimizeOnExit)&&(identical(other.hidden, hidden) || other.hidden == hidden)&&(identical(other.developerMode, developerMode) || other.developerMode == developerMode)&&(identical(other.localProviderMode, localProviderMode) || other.localProviderMode == localProviderMode)&&(identical(other.showTrayTitle, showTrayTitle) || other.showTrayTitle == showTrayTitle)&&(identical(other.monochromeTrayIcon, monochromeTrayIcon) || other.monochromeTrayIcon == monochromeTrayIcon)&&(identical(other.checkCertificate, checkCertificate) || other.checkCertificate == checkCertificate)&&const DeepCollectionEquality().equals(other.filters, _filters)&&(identical(other.hideIp, hideIp) || other.hideIp == hideIp)&&(identical(other.vibration, vibration) || other.vibration == vibration)&&(identical(other.editorLineWrap, editorLineWrap) || other.editorLineWrap == editorLineWrap)&&(identical(other.editorFontSize, editorFontSize) || other.editorFontSize == editorFontSize)&&const DeepCollectionEquality().equals(other.serviceOrder, _serviceOrder)&&const DeepCollectionEquality().equals(other.disabledServices, _disabledServices)&&const DeepCollectionEquality().equals(other.tableColumnWidths, _tableColumnWidths)&&const DeepCollectionEquality().equals(other.subscriptionNotices, _subscriptionNotices)&&const DeepCollectionEquality().equals(other.ownedSettings, _ownedSettings)&&const DeepCollectionEquality().equals(other.panelSetSettings, _panelSetSettings)&&(identical(other.appliedHeadersUpdate, appliedHeadersUpdate) || other.appliedHeadersUpdate == appliedHeadersUpdate)&&const DeepCollectionEquality().equals(other.headerBackup, _headerBackup));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,locale,const DeepCollectionEquality().hash(_dashboardWidgets),dashboardWidgetsChosen,dashboardColumns,onlyStatisticsProxy,showNotificationStopAction,autoLaunch,silentLaunch,autoRun,bootVpnMode,openLogs,closeConnections,requestFeed,testUrl,delayTestTimeout,tabAnimation,floatingNavigationBar,autoCheckUpdate,hiddenUpdate,sidebarExpanded,acceptedDisclaimerVersion,minimizeOnExit,hidden,developerMode,localProviderMode,showTrayTitle,monochromeTrayIcon,checkCertificate,const DeepCollectionEquality().hash(_filters),hideIp,vibration,editorLineWrap,editorFontSize,const DeepCollectionEquality().hash(_serviceOrder),const DeepCollectionEquality().hash(_disabledServices),const DeepCollectionEquality().hash(_tableColumnWidths),const DeepCollectionEquality().hash(_subscriptionNotices),const DeepCollectionEquality().hash(_ownedSettings),const DeepCollectionEquality().hash(_panelSetSettings),appliedHeadersUpdate,const DeepCollectionEquality().hash(_headerBackup)]);
+    return Object.hashAll([runtimeType,locale,const DeepCollectionEquality().hash(_dashboardWidgets),dashboardWidgetsChosen,dashboardColumns,const DeepCollectionEquality().hash(_dashboardCardPlacements),onlyStatisticsProxy,showNotificationStopAction,autoLaunch,silentLaunch,autoRun,bootVpnMode,openLogs,closeConnections,requestFeed,testUrl,delayTestTimeout,tabAnimation,floatingNavigationBar,autoCheckUpdate,hiddenUpdate,sidebarExpanded,acceptedDisclaimerVersion,minimizeOnExit,hidden,developerMode,localProviderMode,showTrayTitle,monochromeTrayIcon,checkCertificate,const DeepCollectionEquality().hash(_filters),hideIp,vibration,editorLineWrap,editorFontSize,const DeepCollectionEquality().hash(_serviceOrder),const DeepCollectionEquality().hash(_disabledServices),const DeepCollectionEquality().hash(_tableColumnWidths),const DeepCollectionEquality().hash(_subscriptionNotices),const DeepCollectionEquality().hash(_ownedSettings),const DeepCollectionEquality().hash(_panelSetSettings),appliedHeadersUpdate,const DeepCollectionEquality().hash(_headerBackup)]);
 }
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-    return 'AppSettingProps(locale: $locale, dashboardWidgets: $dashboardWidgets, dashboardWidgetsChosen: $dashboardWidgetsChosen, dashboardColumns: $dashboardColumns, onlyStatisticsProxy: $onlyStatisticsProxy, showNotificationStopAction: $showNotificationStopAction, autoLaunch: $autoLaunch, silentLaunch: $silentLaunch, autoRun: $autoRun, bootVpnMode: $bootVpnMode, openLogs: $openLogs, closeConnections: $closeConnections, requestFeed: $requestFeed, testUrl: $testUrl, delayTestTimeout: $delayTestTimeout, tabAnimation: $tabAnimation, floatingNavigationBar: $floatingNavigationBar, autoCheckUpdate: $autoCheckUpdate, hiddenUpdate: $hiddenUpdate, sidebarExpanded: $sidebarExpanded, acceptedDisclaimerVersion: $acceptedDisclaimerVersion, minimizeOnExit: $minimizeOnExit, hidden: $hidden, developerMode: $developerMode, localProviderMode: $localProviderMode, showTrayTitle: $showTrayTitle, monochromeTrayIcon: $monochromeTrayIcon, checkCertificate: $checkCertificate, filters: $filters, hideIp: $hideIp, vibration: $vibration, editorLineWrap: $editorLineWrap, editorFontSize: $editorFontSize, serviceOrder: $serviceOrder, disabledServices: $disabledServices, tableColumnWidths: $tableColumnWidths, subscriptionNotices: $subscriptionNotices, ownedSettings: $ownedSettings, panelSetSettings: $panelSetSettings, appliedHeadersUpdate: $appliedHeadersUpdate, headerBackup: $headerBackup)';
+    return 'AppSettingProps(locale: $locale, dashboardWidgets: $dashboardWidgets, dashboardWidgetsChosen: $dashboardWidgetsChosen, dashboardColumns: $dashboardColumns, dashboardCardPlacements: $dashboardCardPlacements, onlyStatisticsProxy: $onlyStatisticsProxy, showNotificationStopAction: $showNotificationStopAction, autoLaunch: $autoLaunch, silentLaunch: $silentLaunch, autoRun: $autoRun, bootVpnMode: $bootVpnMode, openLogs: $openLogs, closeConnections: $closeConnections, requestFeed: $requestFeed, testUrl: $testUrl, delayTestTimeout: $delayTestTimeout, tabAnimation: $tabAnimation, floatingNavigationBar: $floatingNavigationBar, autoCheckUpdate: $autoCheckUpdate, hiddenUpdate: $hiddenUpdate, sidebarExpanded: $sidebarExpanded, acceptedDisclaimerVersion: $acceptedDisclaimerVersion, minimizeOnExit: $minimizeOnExit, hidden: $hidden, developerMode: $developerMode, localProviderMode: $localProviderMode, showTrayTitle: $showTrayTitle, monochromeTrayIcon: $monochromeTrayIcon, checkCertificate: $checkCertificate, filters: $filters, hideIp: $hideIp, vibration: $vibration, editorLineWrap: $editorLineWrap, editorFontSize: $editorFontSize, serviceOrder: $serviceOrder, disabledServices: $disabledServices, tableColumnWidths: $tableColumnWidths, subscriptionNotices: $subscriptionNotices, ownedSettings: $ownedSettings, panelSetSettings: $panelSetSettings, appliedHeadersUpdate: $appliedHeadersUpdate, headerBackup: $headerBackup)';
 }
 
 
@@ -711,7 +1014,7 @@ abstract mixin class _$AppSettingPropsCopyWith<$Res> implements $AppSettingProps
   factory _$AppSettingPropsCopyWith(_AppSettingProps value, $Res Function(_AppSettingProps) _then) = __$AppSettingPropsCopyWithImpl;
 @override @useResult
 $Res call({
- String? locale,@JsonKey(readValue: _readDashboardWidgets, fromJson: dashboardWidgetsFromJson) List<DashboardWidget> dashboardWidgets,@JsonKey(readValue: _readDashboardWidgetsChosen) bool dashboardWidgetsChosen, int dashboardColumns, bool onlyStatisticsProxy, bool showNotificationStopAction, bool autoLaunch, bool silentLaunch, bool autoRun, BootVpnMode bootVpnMode, bool openLogs, bool closeConnections, RequestFeed requestFeed, String testUrl, int delayTestTimeout,@JsonKey(readValue: _readTabAnimation) TabAnimation tabAnimation, bool floatingNavigationBar, bool autoCheckUpdate, String? hiddenUpdate,@JsonKey(readValue: _readSidebarExpanded) bool sidebarExpanded, int acceptedDisclaimerVersion, bool minimizeOnExit, bool hidden, bool developerMode, bool localProviderMode, bool showTrayTitle, bool monochromeTrayIcon,@JsonKey(includeFromJson: false, includeToJson: false) bool checkCertificate,@JsonKey(fromJson: filtersFromJson) List<Filter> filters, bool hideIp, bool vibration, bool editorLineWrap, EditorFontSize editorFontSize, List<String> serviceOrder, List<String> disabledServices, Map<String, Map<String, double>> tableColumnWidths, Map<String, int> subscriptionNotices, Set<String> ownedSettings, Set<String> panelSetSettings, String? appliedHeadersUpdate, Map<String, Object?> headerBackup
+ String? locale,@JsonKey(readValue: _readDashboardWidgets, fromJson: dashboardWidgetsFromJson) List<DashboardWidget> dashboardWidgets,@JsonKey(readValue: _readDashboardWidgetsChosen) bool dashboardWidgetsChosen, int dashboardColumns, Map<String, DashboardCardPlacement> dashboardCardPlacements, bool onlyStatisticsProxy, bool showNotificationStopAction, bool autoLaunch, bool silentLaunch, bool autoRun, BootVpnMode bootVpnMode, bool openLogs, bool closeConnections, RequestFeed requestFeed, String testUrl, int delayTestTimeout,@JsonKey(readValue: _readTabAnimation) TabAnimation tabAnimation, bool floatingNavigationBar, bool autoCheckUpdate, String? hiddenUpdate,@JsonKey(readValue: _readSidebarExpanded) bool sidebarExpanded, int acceptedDisclaimerVersion, bool minimizeOnExit, bool hidden, bool developerMode, bool localProviderMode, bool showTrayTitle, bool monochromeTrayIcon,@JsonKey(includeFromJson: false, includeToJson: false) bool checkCertificate,@JsonKey(fromJson: filtersFromJson) List<Filter> filters, bool hideIp, bool vibration, bool editorLineWrap, EditorFontSize editorFontSize, List<String> serviceOrder, List<String> disabledServices, Map<String, Map<String, double>> tableColumnWidths, Map<String, int> subscriptionNotices, Set<String> ownedSettings, Set<String> panelSetSettings, String? appliedHeadersUpdate, Map<String, Object?> headerBackup
 });
 
 
@@ -728,13 +1031,14 @@ class __$AppSettingPropsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettingProps
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? locale = freezed,Object? dashboardWidgets = null,Object? dashboardWidgetsChosen = null,Object? dashboardColumns = null,Object? onlyStatisticsProxy = null,Object? showNotificationStopAction = null,Object? autoLaunch = null,Object? silentLaunch = null,Object? autoRun = null,Object? bootVpnMode = null,Object? openLogs = null,Object? closeConnections = null,Object? requestFeed = null,Object? testUrl = null,Object? delayTestTimeout = null,Object? tabAnimation = null,Object? floatingNavigationBar = null,Object? autoCheckUpdate = null,Object? hiddenUpdate = freezed,Object? sidebarExpanded = null,Object? acceptedDisclaimerVersion = null,Object? minimizeOnExit = null,Object? hidden = null,Object? developerMode = null,Object? localProviderMode = null,Object? showTrayTitle = null,Object? monochromeTrayIcon = null,Object? checkCertificate = null,Object? filters = null,Object? hideIp = null,Object? vibration = null,Object? editorLineWrap = null,Object? editorFontSize = null,Object? serviceOrder = null,Object? disabledServices = null,Object? tableColumnWidths = null,Object? subscriptionNotices = null,Object? ownedSettings = null,Object? panelSetSettings = null,Object? appliedHeadersUpdate = freezed,Object? headerBackup = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? locale = freezed,Object? dashboardWidgets = null,Object? dashboardWidgetsChosen = null,Object? dashboardColumns = null,Object? dashboardCardPlacements = null,Object? onlyStatisticsProxy = null,Object? showNotificationStopAction = null,Object? autoLaunch = null,Object? silentLaunch = null,Object? autoRun = null,Object? bootVpnMode = null,Object? openLogs = null,Object? closeConnections = null,Object? requestFeed = null,Object? testUrl = null,Object? delayTestTimeout = null,Object? tabAnimation = null,Object? floatingNavigationBar = null,Object? autoCheckUpdate = null,Object? hiddenUpdate = freezed,Object? sidebarExpanded = null,Object? acceptedDisclaimerVersion = null,Object? minimizeOnExit = null,Object? hidden = null,Object? developerMode = null,Object? localProviderMode = null,Object? showTrayTitle = null,Object? monochromeTrayIcon = null,Object? checkCertificate = null,Object? filters = null,Object? hideIp = null,Object? vibration = null,Object? editorLineWrap = null,Object? editorFontSize = null,Object? serviceOrder = null,Object? disabledServices = null,Object? tableColumnWidths = null,Object? subscriptionNotices = null,Object? ownedSettings = null,Object? panelSetSettings = null,Object? appliedHeadersUpdate = freezed,Object? headerBackup = null,}) {
   return _then(_AppSettingProps(
 locale: freezed == locale ? _self.locale : locale // ignore: cast_nullable_to_non_nullable
 as String?,dashboardWidgets: null == dashboardWidgets ? _self._dashboardWidgets : dashboardWidgets // ignore: cast_nullable_to_non_nullable
 as List<DashboardWidget>,dashboardWidgetsChosen: null == dashboardWidgetsChosen ? _self.dashboardWidgetsChosen : dashboardWidgetsChosen // ignore: cast_nullable_to_non_nullable
 as bool,dashboardColumns: null == dashboardColumns ? _self.dashboardColumns : dashboardColumns // ignore: cast_nullable_to_non_nullable
-as int,onlyStatisticsProxy: null == onlyStatisticsProxy ? _self.onlyStatisticsProxy : onlyStatisticsProxy // ignore: cast_nullable_to_non_nullable
+as int,dashboardCardPlacements: null == dashboardCardPlacements ? _self._dashboardCardPlacements : dashboardCardPlacements // ignore: cast_nullable_to_non_nullable
+as Map<String, DashboardCardPlacement>,onlyStatisticsProxy: null == onlyStatisticsProxy ? _self.onlyStatisticsProxy : onlyStatisticsProxy // ignore: cast_nullable_to_non_nullable
 as bool,showNotificationStopAction: null == showNotificationStopAction ? _self.showNotificationStopAction : showNotificationStopAction // ignore: cast_nullable_to_non_nullable
 as bool,autoLaunch: null == autoLaunch ? _self.autoLaunch : autoLaunch // ignore: cast_nullable_to_non_nullable
 as bool,silentLaunch: null == silentLaunch ? _self.silentLaunch : silentLaunch // ignore: cast_nullable_to_non_nullable
