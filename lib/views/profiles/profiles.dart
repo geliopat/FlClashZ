@@ -475,7 +475,9 @@ class ProfileItem extends ConsumerWidget {
               _handlePreview(context);
             },
           ),
-      ] else if (!simple)
+      ] else
+        // The extension is a first-class door even in simple mode: it shapes
+        // how the profile's own config is generated, not an editor surface.
         CommonPopupMenuItem(
           glyph: AppGlyphs.puzzle,
           label: appLocalizations.extend,

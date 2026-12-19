@@ -14,6 +14,7 @@ import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/config/additional_mihomo_settings.dart';
+import 'package:fl_clash/views/profiles/extend/extend.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -483,6 +484,18 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
           child: _ClosesThroughPopScope(
             child: CommonScaffold(
               title: appLocalizations.edit,
+              // The extension shapes how this profile's config is generated;
+              // keep it one tap away from the editor in every mode.
+              iconActions: [
+                IconButtonData(
+                  glyph: AppGlyphs.puzzle,
+                  tooltip: appLocalizations.extend,
+                  onPressed: () => BaseNavigator.push(
+                    context,
+                    ExtendView(profileId: widget.profile.id),
+                  ),
+                ),
+              ],
               confirmationAction: IconButtonData(
                 glyph: AppGlyphs.check,
                 onPressed: _saving ? null : _handleConfirm,

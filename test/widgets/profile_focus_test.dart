@@ -156,6 +156,37 @@ void main() {
     }
   });
 
+  testWidgets('simple mode keeps the extension entry in the profile menu', (
+    tester,
+  ) async {
+    await pumpProfiles(
+      tester,
+      profiles: [urlProfile('url')],
+      overrides: [simpleModeProvider.overrideWithValue(true)],
+    );
+
+    await rightClick(tester, find.byType(ProfileItem));
+    await tester.pumpAndSettle();
+
+    final menu = find.byType(CommonPopupMenu);
+    expect(
+      find.descendant(
+        of: menu,
+        matching: find.text(currentAppLocalizations.extend),
+      ),
+      findsOneWidget,
+    );
+    // The editor itself stays hidden in simple mode; the extension is the
+    // door the menu still offers.
+    expect(
+      find.descendant(
+        of: menu,
+        matching: find.text(currentAppLocalizations.edit),
+      ),
+      findsNothing,
+    );
+  });
+
   testWidgets('a card shows its quota under the title and its update time '
       'at the end', (tester) async {
     final file = Profile.normal(label: 'file');

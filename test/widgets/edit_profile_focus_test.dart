@@ -1,13 +1,17 @@
 import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/core/core.dart';
+import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/profiles/edit.dart';
+import 'package:fl_clash/views/profiles/extend/extend.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +19,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../helpers/app_paths.dart';
 import '../helpers/test_app.dart';
+import '../helpers/test_database_providers.dart';
 import '../helpers/test_profiles.dart';
 
 /// The edit page disposes the profile by scheduling an auto-apply; keep that a
@@ -22,6 +27,27 @@ import '../helpers/test_profiles.dart';
 class _NoopSetupAction extends SetupAction {
   @override
   void autoApplyProfile() {}
+
+  @override
+  Future<bool> inputsApplied() async => true;
+}
+
+/// The extension page asks the Core for the profile config; without a Core
+/// the real RPC client arms its connect watchdog and the test would end with
+/// a pending timer. A mock keeps the call instant and timer-free.
+class _MockCoreHandlerInterface extends Mock implements CoreHandlerInterface {}
+
+class _TestProfileRules extends ProfileRules {
+  @override
+  Stream<List<Rule>> build(int profileId) => Stream.value(const []);
+
+  @override
+  void order(int oldIndex, int newIndex) {}
+}
+
+class _TestDisabledRuleIds extends ProfileDisabledRuleIds {
+  @override
+  Stream<List<int>> build(int profileId) => Stream.value(const []);
 }
 
 Profile _urlProfile() =>
@@ -219,5 +245,42 @@ void main() {
     final saved = globalState.container.read(profilesProvider).single;
     expect(saved.autoUpdate, isFalse);
     expect(saved.autoUpdateDuration, profile.autoUpdateDuration);
+  });
+
+  testWidgets('the bar opens the extension page for the profile', (
+    tester,
+  ) async {
+    final profile = _urlProfile();
+    final coreInterface = _MockCoreHandlerInterface();
+    when(() => coreInterface.getConfig(any())).thenAnswer((_) async => {});
+    await pumpEditProfile(
+      tester,
+      profile: profile,
+      overrides: [
+        coreHandlerProvider.overrideWithValue(
+          CoreController.scoped(coreInterface),
+        ),
+        profilesProvider.overrideWith(() => TestProfiles([profile])),
+        currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
+        profileRulesProvider.overrideWith2((_) => _TestProfileRules()),
+        profileDisabledRuleIdsProvider.overrideWith2(
+          (_) => _TestDisabledRuleIds(),
+        ),
+        scriptsProvider.overrideWith(() => TestScripts(const [])),
+        clashConfigProvider(profile.id).overrideWithValue(
+          const AsyncData(
+            ClashConfig(
+              proxies: [Proxy(name: 'DIRECT', type: 'Direct')],
+            ),
+          ),
+        ),
+      ],
+    );
+
+    await tester.tap(find.byTooltip(currentAppLocalizations.extend));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ExtendView), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
