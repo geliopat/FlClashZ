@@ -545,6 +545,35 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('a mirrored geo-scope refusal stays in the journal but does '
+      'not toast', (tester) async {
+    final coreInterface = _coreInterface();
+    final container = await _pumpCoreManager(tester, coreInterface);
+
+    // The exact line the Core journals before refusing an apply whose
+    // profile geodata scope the process froze at its first apply.
+    const payload =
+        'config apply rejected; previous configuration retained: '
+        'Profile geodata scope changed; restart the core process';
+    coreEventManager.sendEvent(
+      const CoreEvent(
+        type: CoreEventType.log,
+        data: {'LogLevel': 'error', 'Payload': payload},
+      ),
+    );
+    await tester.pump();
+
+    expect(
+      container.read(logsProvider).list.map((log) => log.payload),
+      contains(payload),
+    );
+    // The setup handoff answers the refusal with a silent core restart,
+    // so the mirrored line must not double-report as an error toast.
+    expect(find.text(payload), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   group('profile switch failure', () {
     late Profile previous;
     late Profile next;

@@ -20,7 +20,9 @@ bool isGeoRestartRejection(Object error) =>
         _geoRestartPhrase.hasMatch(error.message));
 
 /// The same refusal after the code was lost on the way out of the Core.
-@visibleForTesting
+/// The Core also mirrors its refusal into the journal; listeners that
+/// forward journal lines to the user consult this to avoid double-reporting
+/// a recovery the setup handoff already answers with a silent restart.
 bool isGeoRestartMessage(String message) => _geoRestartPhrase.hasMatch(message);
 
 typedef _SetupInputs = (

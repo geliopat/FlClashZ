@@ -127,7 +127,11 @@ class _CoreContainerState extends ConsumerState<CoreManager>
   @override
   void onLog(Log log) {
     ref.read(logsProvider.notifier).add(log);
-    if (log.logLevel == LogLevel.error) {
+    // The Core mirrors a geo-scope refusal into the journal before the
+    // setup handoff answers it with a silent core restart. Toasting that
+    // mirrored line would double-report a recovery already in progress;
+    // the line itself stays in the journal for diagnostics.
+    if (log.logLevel == LogLevel.error && !isGeoRestartMessage(log.payload)) {
       throttler.call(
         FunctionTag.coreErrorNotifier,
         () => dialogs.showNotifier(log.payload, level: MessageLevel.error),
