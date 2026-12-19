@@ -135,8 +135,9 @@ bool simpleMode(Ref ref) {
 }
 
 /// The exit address stays off the screen whenever the setting hides it —
-/// which the panel's hideip special can lock on — or while the simple
-/// client runs. The flag beside it never hides with it.
+/// which the panel's hideip special locks on at the header layer, so the
+/// setting is already true while the header speaks — or the simple client
+/// runs. The flag beside it never hides with it.
 @riverpod
 bool exitIpHidden(Ref ref) {
   return ref.watch(appSettingProvider.select((state) => state.hideIp)) ||

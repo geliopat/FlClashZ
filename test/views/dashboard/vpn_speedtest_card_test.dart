@@ -1,3 +1,4 @@
+import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/vpn_speedtest.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/dashboard/widgets/vpn_speedtest.dart';
@@ -5,8 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:riverpod/misc.dart' show Override;
 
 import '../../helpers/test_app.dart';
+import '../../helpers/test_profiles.dart';
 
 /// A measurement that never touches the network: the card drives the very
 /// provider the tools page uses, so the tests swap the controller and count
@@ -30,8 +33,10 @@ class _CountingSpeedtest extends VpnSpeedtestController {
 
 Future<(ProviderContainer, _CountingSpeedtest)> pumpCard(
   WidgetTester tester,
-  VpnSpeedtestState state,
-) async {
+  VpnSpeedtestState state, {
+  bool simple = false,
+  List<Override> overrides = const [],
+}) async {
   tester.view.physicalSize = const Size(900, 700);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -39,6 +44,11 @@ Future<(ProviderContainer, _CountingSpeedtest)> pumpCard(
   final fake = _CountingSpeedtest(state);
   final container = ProviderContainer(overrides: [
     vpnSpeedtestProvider.overrideWith(() => fake),
+    // The card now reads the exit-address policy, which walks the profiles.
+    profilesProvider.overrideWith(TestProfiles.new),
+    // Provider mode is pinned; the hidden tests run the simple client.
+    simpleModeProvider.overrideWithValue(simple),
+    ...overrides,
   ]);
   addTearDown(container.dispose);
   globalState.container = container;
@@ -125,6 +135,28 @@ void main() {
     await tester.tap(find.text('Run again'));
     await tester.pumpAndSettle();
     expect(fake.starts, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the hidden exit address leaves the IP row out', (
+    tester,
+  ) async {
+    await pumpCard(
+      tester,
+      const VpnSpeedtestState(
+        phase: VpnSpeedtestPhase.done,
+        downloadMbps: 123.4,
+        uploadMbps: 45.6,
+        observedIp: '203.0.113.7',
+      ),
+      simple: true,
+    );
+
+    // The numbers stay; only the address the server saw goes away.
+    expect(find.text('Download'), findsOneWidget);
+    expect(find.text('Upload'), findsOneWidget);
+    expect(find.text('IP seen by the server'), findsNothing);
+    expect(find.text('203.0.113.7'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

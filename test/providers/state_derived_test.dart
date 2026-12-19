@@ -47,7 +47,9 @@ void main() {
     // The simple client hides the address even while the setting is off.
     expect(scoped.read(exitIpHiddenProvider), isTrue);
 
-    // Provider mode: the setting alone decides.
+    // Provider mode: the setting alone decides. The panel's hideip header
+    // reaches this provider only through the setting it locks on at the
+    // header layer, which the header tests walk end to end.
     scoped
         .read(appSettingProvider.notifier)
         .update((state) => state.copyWith(localProviderMode: true));

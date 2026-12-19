@@ -1,4 +1,5 @@
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/vpn_speedtest.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/network_palette.dart';
@@ -24,6 +25,9 @@ class VpnSpeedtestCard extends ConsumerWidget {
     final l = context.appLocalizations;
     final state = ref.watch(vpnSpeedtestProvider);
     final controller = ref.read(vpnSpeedtestProvider.notifier);
+    // The exit address stays off the card whenever the app hides it: the
+    // hide-IP setting, the panel's hideip header or the simple client.
+    final hidden = ref.watch(exitIpHiddenProvider);
     final title = l.forkVpnSpeedtest;
     final transferring =
         state.phase == VpnSpeedtestPhase.download ||
@@ -41,7 +45,7 @@ class VpnSpeedtestCard extends ConsumerWidget {
         state.downloadMbps != null ||
         state.uploadMbps != null ||
         state.ping != null ||
-        state.observedIp != null;
+        (!hidden && state.observedIp != null);
     return DashboardCard(
       semanticLabel: title,
       child: Column(
@@ -122,10 +126,10 @@ class VpnSpeedtestCard extends ConsumerWidget {
                 ('Ping', '${ping.avgMs.toStringAsFixed(1)} ms'),
               if (state.ping case final ping?)
                 ('Jitter', '${ping.jitterMs.toStringAsFixed(1)} ms'),
-              if (state.observedIp case final ip?)
+              if (!hidden && state.observedIp != null)
                 (
                   ru ? 'IP, который видит сервер' : 'IP seen by the server',
-                  ip,
+                  state.observedIp!,
                 ),
             ])
               Padding(

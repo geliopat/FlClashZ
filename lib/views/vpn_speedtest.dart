@@ -1,4 +1,5 @@
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/vpn_speedtest.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/network_palette.dart';
@@ -18,6 +19,9 @@ class SpeedtestView extends ConsumerWidget {
     final state = ref.watch(vpnSpeedtestProvider);
     final settings = ref.watch(vpnSpeedtestSettingsProvider);
     final controller = ref.read(vpnSpeedtestProvider.notifier);
+    // The exit address stays off the results whenever the app hides it: the
+    // hide-IP setting, the panel's hideip header or the simple client.
+    final hidden = ref.watch(exitIpHiddenProvider);
     final settingsController = ref.read(
       vpnSpeedtestSettingsProvider.notifier,
     );
@@ -42,10 +46,10 @@ class SpeedtestView extends ConsumerWidget {
               ),
             ],
           ),
-          if (_hasResults(state))
+          if (_hasResults(state, hidden: hidden))
             generateSection(
               title: ru ? 'Результаты' : 'Results',
-              items: _resultRows(context, state, ru),
+              items: _resultRows(context, state, ru, hidden: hidden),
             ),
           generateSection(
             title: ru ? 'Сервер' : 'Server',
@@ -155,17 +159,21 @@ class SpeedtestView extends ConsumerWidget {
     );
   }
 
-  static bool _hasResults(VpnSpeedtestState state) =>
+  static bool _hasResults(
+    VpnSpeedtestState state, {
+    required bool hidden,
+  }) =>
       state.downloadMbps != null ||
       state.uploadMbps != null ||
       state.ping != null ||
-      state.observedIp != null;
+      (!hidden && state.observedIp != null);
 
   static List<Widget> _resultRows(
     BuildContext context,
     VpnSpeedtestState state,
-    bool ru,
-  ) {
+    bool ru, {
+    required bool hidden,
+  }) {
     final downloadTone = NetworkTone.download.of(context);
     final uploadTone = NetworkTone.upload.of(context);
     final ping = state.ping;
@@ -216,7 +224,7 @@ class SpeedtestView extends ConsumerWidget {
         ),
         trailing: Text(ms(ping?.jitterMs)),
       ),
-      if (state.observedIp != null)
+      if (!hidden && state.observedIp != null)
         ListItem(
           leading: const GlyphIcon(AppGlyphs.globe),
           title: Text(
