@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _minDesktopWidth = 640.0;
@@ -105,6 +106,14 @@ class AdaptiveDashboardScope extends InheritedWidget {
 /// it starts at and the columns it spans.
 typedef DashboardCell = ({int row, int column, int span});
 
+/// The columns a placement covers: its span clamped to the grid, with the
+/// pinned column clamping the span so the card stays inside the edge.
+int coveredDashboardColumns(DashboardCardPlacement placement, int count) {
+  final span = math.min(placement.span, count).clamp(1, count);
+  final pinned = placement.column?.clamp(0, count - 1);
+  return pinned == null ? span : math.min(span, count - pinned);
+}
+
 int _firstFreeRun(List<bool> row, int span) {
   var run = 0;
   for (var i = 0; i < row.length; i++) {
@@ -136,9 +145,8 @@ List<DashboardCell> packDashboardCards(
   final rows = <List<bool>>[];
   final cells = <DashboardCell>[];
   for (final placement in placements) {
-    final span = math.min(placement.span, count).clamp(1, count);
+    final width = coveredDashboardColumns(placement, count);
     final pinned = placement.column?.clamp(0, count - 1);
-    final width = pinned == null ? span : math.min(span, count - pinned);
     var placed = false;
     for (var row = 0; row < rows.length; row++) {
       final start = pinned ?? _firstFreeRun(rows[row], width);
@@ -224,6 +232,68 @@ dropDashboardCard({
   return (order: nextOrder, placements: nextPlacements);
 }
 
+/// One card's resolved masonry cell: the column it starts at, the columns it
+/// spans, the top it stands at and the height it was packed around.
+typedef DashboardMasonryCell = ({
+  int column,
+  int span,
+  double top,
+  double height,
+});
+
+/// Packs the placements into independently growing columns, in list order: a
+/// card pinned to a column stands on the deepest cursor its covered columns
+/// carry, an automatic one the run of columns whose lowest cursor wins — the
+/// leftmost run on a tie — and every covered cursor then moves past the
+/// card's height plus [gap]. A short card therefore stands right under the
+/// cards before it in its own columns, never waiting for a tall neighbour's
+/// row the way the row packing does. [heights] runs parallel to [placements],
+/// one measured card height per entry; the span and the pinned column clamp
+/// to the columns the grid actually has, so a narrower window keeps every
+/// card visible.
+List<DashboardMasonryCell> packDashboardMasonry(
+  List<DashboardCardPlacement> placements,
+  List<double> heights,
+  int columns, {
+  double gap = 0,
+}) {
+  final count = math.max(1, columns);
+  final cursors = List<double>.filled(count, 0);
+  final cells = <DashboardMasonryCell>[];
+  for (var index = 0; index < placements.length; index++) {
+    final placement = placements[index];
+    final height = math.max(
+      0.0,
+      index < heights.length ? heights[index] : 0.0,
+    );
+    final width = coveredDashboardColumns(placement, count);
+    var start = placement.column?.clamp(0, count - 1);
+    if (start == null) {
+      var bestTop = double.infinity;
+      for (var at = 0; at + width <= count; at++) {
+        var top = 0.0;
+        for (var column = at; column < at + width; column++) {
+          top = math.max(top, cursors[column]);
+        }
+        if (top < bestTop) {
+          bestTop = top;
+          start = at;
+        }
+      }
+      start ??= 0;
+    }
+    var top = 0.0;
+    for (var column = start; column < start + width; column++) {
+      top = math.max(top, cursors[column]);
+    }
+    cells.add((column: start, span: width, top: top, height: height));
+    for (var column = start; column < start + width; column++) {
+      cursors[column] = top + height + gap;
+    }
+  }
+  return cells;
+}
+
 /// The width one card takes with [span] columns, gaps included.
 double dashboardCardWidthOf({
   required double width,
@@ -231,94 +301,190 @@ double dashboardCardWidthOf({
   required int span,
 }) => span * width + (span - 1) * gap;
 
-/// Lays the dashboard cards out in rows: every card takes its span of the
-/// columns and its pinned column or the first free run, and a row is as tall
-/// as its tallest card. [placements] runs parallel to [children], one entry
-/// per card in the children's order.
-class DashboardGrid extends StatelessWidget {
+/// Lays the dashboard cards out in independently growing columns: every card
+/// takes its span of the columns and stands on the lowest cursor of its
+/// pinned column or of the lowest run of columns, so a short card fills the
+/// space a tall neighbour's row would otherwise leave empty. [placements]
+/// runs parallel to [children], one entry per card in the children's order;
+/// the card heights are measured as the grid lays them out.
+class DashboardGrid extends MultiChildRenderObjectWidget {
   const DashboardGrid({
     super.key,
     required this.width,
     required this.columns,
     required this.gap,
     required this.placements,
-    required this.children,
+    required super.children,
   }) : assert(columns >= 1 && children.length == placements.length);
 
   final double width;
   final int columns;
   final double gap;
   final List<DashboardCardPlacement> placements;
-  final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) {
-    final cells = packDashboardCards(placements, columns);
-    var rowCount = 0;
-    for (final cell in cells) {
-      rowCount = math.max(rowCount, cell.row + 1);
-    }
-    final rows = List.generate(
-      rowCount,
-      (_) => <({int column, int span, int index})>[],
-    );
-    for (var index = 0; index < cells.length; index++) {
-      final cell = cells[index];
-      rows[cell.row].add((
-        column: cell.column,
-        span: cell.span,
-        index: index,
-      ));
-    }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      spacing: gap,
-      children: [
-        for (final row in rows)
-          _GridRow(width: width, gap: gap, cells: row, children: children),
-      ],
-    );
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderDashboardGrid(
+        width: width,
+        columns: columns,
+        gap: gap,
+        placements: placements,
+      );
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    final grid = renderObject as _RenderDashboardGrid;
+    grid
+      ..width = width
+      ..columns = columns
+      ..gap = gap
+      ..placements = placements;
   }
 }
 
-/// One row band: the cards sit at their columns, spacers fill the gaps a
-/// pinned column leaves, and the band is as tall as its tallest card.
-class _GridRow extends StatelessWidget {
-  const _GridRow({
-    required this.width,
-    required this.gap,
-    required this.cells,
-    required this.children,
-  });
+class _DashboardGridParentData extends ContainerBoxParentData<RenderBox> {}
 
-  final double width;
-  final double gap;
-  final List<({int column, int span, int index})> cells;
-  final List<Widget> children;
+class _RenderDashboardGrid extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _DashboardGridParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _DashboardGridParentData> {
+  _RenderDashboardGrid({
+    required double width,
+    required int columns,
+    required double gap,
+    required List<DashboardCardPlacement> placements,
+  }) : _width = width,
+       _columns = math.max(1, columns),
+       _gap = gap,
+       _placements = placements;
+
+  double _width;
+  double get width => _width;
+  set width(double value) {
+    if (_width == value) {
+      return;
+    }
+    _width = value;
+    markNeedsLayout();
+  }
+
+  int _columns;
+  int get columns => _columns;
+  set columns(int value) {
+    value = math.max(1, value);
+    if (_columns == value) {
+      return;
+    }
+    _columns = value;
+    markNeedsLayout();
+  }
+
+  double _gap;
+  double get gap => _gap;
+  set gap(double value) {
+    if (_gap == value) {
+      return;
+    }
+    _gap = value;
+    markNeedsLayout();
+  }
+
+  List<DashboardCardPlacement> _placements;
+  List<DashboardCardPlacement> get placements => _placements;
+  set placements(List<DashboardCardPlacement> value) {
+    if (_placements == value) {
+      return;
+    }
+    _placements = value;
+    markNeedsLayout();
+  }
+
+  double get _totalWidth => _width * _columns + _gap * (_columns - 1);
 
   @override
-  Widget build(BuildContext context) {
-    final ordered = [...cells]..sort((a, b) => a.column.compareTo(b.column));
-    final widgets = <Widget>[];
-    var left = 0.0;
-    for (final cell in ordered) {
-      final start = cell.column * (width + gap);
-      if (start > left) {
-        widgets.add(SizedBox(width: start - left));
-      }
-      final cardWidth = dashboardCardWidthOf(
-        width: width,
-        gap: gap,
-        span: cell.span,
-      );
-      widgets.add(
-        SizedBox(width: cardWidth, child: children[cell.index]),
-      );
-      left = start + cardWidth;
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _DashboardGridParentData) {
+      child.parentData = _DashboardGridParentData();
     }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: widgets,
-    );
   }
+
+  @override
+  double computeMinIntrinsicWidth(double height) => _totalWidth;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => _totalWidth;
+
+  @override
+  double computeMinIntrinsicHeight(double width) {
+    var result = 0.0;
+    RenderBox? child = firstChild;
+    while (child != null) {
+      result = math.max(result, child.getMinIntrinsicHeight(width));
+      child = (child.parentData! as _DashboardGridParentData).nextSibling;
+    }
+    return result;
+  }
+
+  @override
+  double computeMaxIntrinsicHeight(double width) {
+    var result = 0.0;
+    RenderBox? child = firstChild;
+    while (child != null) {
+      result = math.max(result, child.getMaxIntrinsicHeight(width));
+      child = (child.parentData! as _DashboardGridParentData).nextSibling;
+    }
+    return result;
+  }
+
+  @override
+  void performLayout() {
+    final count = _columns;
+    final placements = _placements;
+    // Measure every card at the width its placement covers, then pack the
+    // columns around the measured heights.
+    final heights = <double>[];
+    var child = firstChild;
+    while (child != null) {
+      final covered = heights.length < placements.length
+          ? coveredDashboardColumns(placements[heights.length], count)
+          : 1;
+      final cardWidth = dashboardCardWidthOf(
+        width: _width,
+        gap: _gap,
+        span: covered,
+      );
+      child.layout(
+        BoxConstraints(minWidth: cardWidth, maxWidth: cardWidth),
+        parentUsesSize: true,
+      );
+      heights.add(child.size.height);
+      child = (child.parentData! as _DashboardGridParentData).nextSibling;
+    }
+    final cells = packDashboardMasonry(placements, heights, count, gap: _gap);
+    var bottom = 0.0;
+    var index = 0;
+    child = firstChild;
+    while (child != null) {
+      final parentData = child.parentData! as _DashboardGridParentData;
+      if (index < cells.length) {
+        final cell = cells[index];
+        parentData.offset = Offset(cell.column * (_width + _gap), cell.top);
+        bottom = math.max(bottom, cell.top + cell.height);
+      }
+      child = parentData.nextSibling;
+      index++;
+    }
+    size = Size(_totalWidth, bottom);
+  }
+
+  @override
+  bool hitTestSelf(Offset position) => false;
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
 }

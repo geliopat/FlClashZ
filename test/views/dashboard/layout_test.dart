@@ -48,7 +48,7 @@ void main() {
       (width: 2000.0, columns: 1));
   });
 
-  testWidgets('dashboard grid lays cards out in rows of their span', (tester) async {
+  testWidgets('dashboard grid lays cards out in independently growing columns', (tester) async {
     const heights = [180.0, 40.0, 60.0, 50.0, 70.0, 90.0];
     final keys = List.generate(heights.length, (_) => GlobalKey());
     Widget frame(int columns) => MaterialApp(
@@ -67,22 +67,37 @@ void main() {
     );
     Rect rect(int i) => tester.getRect(find.byKey(keys[i]));
 
-    // One row per band of `columns` cards; a row is as tall as its tallest.
+    // Each automatic card takes the lowest column, so a short card stands
+    // right under the card before it in its own column instead of waiting
+    // for a tall neighbour's row.
     await tester.pumpWidget(frame(3));
     final elements = [for (final key in keys) key.currentContext];
     expect(rect(0).top, rect(1).top);
     expect(rect(1).top, rect(2).top);
-    expect(rect(3).top, rect(0).bottom + 12);
-    expect(rect(4).top, rect(0).bottom + 12);
-    expect(rect(5).top, rect(0).bottom + 12);
-
-    await tester.pumpWidget(frame(2));
-    expect(rect(0).top, rect(1).top);
-    expect(rect(2).top, rect(0).bottom + 12);
-    expect(rect(3).top, rect(0).bottom + 12);
+    expect(rect(3).top, rect(1).bottom + 12);
     expect(rect(4).top, rect(2).bottom + 12);
-    expect(rect(5).top, rect(2).bottom + 12);
+    expect(rect(5).top, rect(3).bottom + 12);
+    expect(rect(3).left, rect(1).left);
+    expect(rect(5).left, rect(3).left);
+    expect(tester.getSize(find.byType(DashboardGrid)).height, 204);
 
+    // Two columns: the middle cards stack in the column that stays lowest
+    // while the first one keeps its own, and the last card takes the column
+    // the stack never touched.
+    await tester.pumpWidget(frame(2));
+    expect(rect(0).left, lessThan(rect(1).left));
+    expect(rect(1).left, rect(2).left);
+    expect(rect(2).left, rect(3).left);
+    expect(rect(3).left, rect(4).left);
+    for (var i = 2; i <= 4; i++) {
+      expect(rect(i).top, rect(i - 1).bottom + 12);
+    }
+    expect(rect(5).left, rect(0).left);
+    expect(rect(5).top, rect(0).bottom + 12);
+    expect(tester.getSize(find.byType(DashboardGrid)).height, 282);
+
+    // One column stacks everything, and the cards keep their state across
+    // every column change.
     await tester.pumpWidget(frame(1));
     for (var i = 0; i < heights.length; i++) {
       expect(keys[i].currentContext, same(elements[i]));

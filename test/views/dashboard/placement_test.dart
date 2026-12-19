@@ -87,6 +87,82 @@ void main() {
     });
   });
 
+  group('packDashboardMasonry', () {
+    test('automatic cards fill the lowest column one by one', () {
+      final cells = packDashboardMasonry(
+        List.filled(5, const DashboardCardPlacement()),
+        const [100, 20, 30, 40, 50],
+        3,
+        gap: 10,
+      );
+      // Each card takes the column whose cursor is lowest, and a short card
+      // stands right under the card before it instead of waiting for the
+      // tall one beside it.
+      expect(cells, [
+        (column: 0, span: 1, top: 0, height: 100),
+        (column: 1, span: 1, top: 0, height: 20),
+        (column: 2, span: 1, top: 0, height: 30),
+        (column: 1, span: 1, top: 30, height: 40),
+        (column: 2, span: 1, top: 40, height: 50),
+      ]);
+    });
+
+    test('a wide card stands on the deepest of its columns and moves them all', () {
+      final cells = packDashboardMasonry(
+        const [
+          DashboardCardPlacement(),
+          DashboardCardPlacement(span: 2),
+          DashboardCardPlacement(),
+        ],
+        const [50, 80, 10],
+        3,
+        gap: 10,
+      );
+      expect(cells, [
+        (column: 0, span: 1, top: 0, height: 50),
+        (column: 1, span: 2, top: 0, height: 80),
+        (column: 0, span: 1, top: 60, height: 10),
+      ]);
+    });
+
+    test('a pinned column stands on its own cursor', () {
+      final cells = packDashboardMasonry(
+        const [DashboardCardPlacement(), DashboardCardPlacement(column: 0)],
+        const [50, 20],
+        2,
+        gap: 10,
+      );
+      expect(cells, [
+        (column: 0, span: 1, top: 0, height: 50),
+        (column: 0, span: 1, top: 60, height: 20),
+      ]);
+    });
+
+    test('spans and columns clamp to a narrow window', () {
+      final cells = packDashboardMasonry(
+        const [
+          DashboardCardPlacement(span: 3),
+          DashboardCardPlacement(column: 5),
+        ],
+        const [10, 20],
+        2,
+      );
+      expect(cells, [
+        (column: 0, span: 2, top: 0, height: 10),
+        (column: 1, span: 1, top: 10, height: 20),
+      ]);
+    });
+
+    test('a broken span still leaves one usable column', () {
+      final cells = packDashboardMasonry(
+        const [DashboardCardPlacement(span: 0)],
+        const [10],
+        3,
+      );
+      expect(cells, [(column: 0, span: 1, top: 0, height: 10)]);
+    });
+  });
+
   group('dropDashboardCard', () {
     const order = [
       DashboardWidget.networkSpeed,
