@@ -139,23 +139,30 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    for (final shown in ['Language', 'Theme', 'General', 'About']) {
+    // The simple settings keep the everyday basics plus the doors a simple
+    // reader still owns: hotkeys, the profile resources, the VPN speed test,
+    // the core state, and the legal "Other" rows.
+    for (final shown in [
+      'Language',
+      'Theme',
+      'Hotkey management',
+      'General',
+      'Custom profile resources',
+      'VPN speed test',
+      'State',
+      'Disclaimer',
+      'About',
+    ]) {
       expect(find.text(shown), findsOneWidget, reason: shown);
     }
     expect(find.text('Zapret'), findsNothing);
     for (final hidden in [
       'Backup and restore',
       'Advanced configuration',
-      'Disclaimer',
-      // The engineering views and network tools leave the simple settings
-      // with their pages: diagnostics ("State"), the resources list, the
-      // network tests and the speedtest.
-      if (Platform.isWindows) ...[
-        'State',
-        'Resources',
-        'Network tests',
-        'VPN speed test',
-      ],
+      'Resources',
+      // The engineering views and the network tools leave the simple
+      // settings with their pages.
+      'Network tests',
     ]) {
       expect(find.text(hidden), findsNothing, reason: hidden);
     }

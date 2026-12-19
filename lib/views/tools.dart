@@ -47,7 +47,9 @@ class _ToolViewState extends ConsumerState<ToolsView> {
     return generateSection(
       title: context.appLocalizations.other,
       items: [
-        if (!simple) const _DisclaimerItem(),
+        // The disclaimer is a legal surface every reader needs, simple mode
+        // included; only the engineering view stays gated.
+        const _DisclaimerItem(),
         if (enableDeveloperMode && !simple) const _DeveloperItem(),
         const _InfoItem(),
       ],
@@ -57,12 +59,20 @@ class _ToolViewState extends ConsumerState<ToolsView> {
   Widget _getSettingList({required bool simple}) {
     final appLocalizations = context.appLocalizations;
     if (simple) {
+      // Everyday basics first, then the doors a simple reader still owns:
+      // hotkeys, the profile resources they add, the VPN speed test and the
+      // core state. The engineering views (advanced config, the resources
+      // list, network tests) stay out.
       return generateSection(
         title: appLocalizations.settings,
         items: [
           const _LocaleItem(),
           const _ThemeItem(),
+          const _HotkeyItem(),
           const _GeneralItem(),
+          const _CustomResourcesItem(),
+          const _SpeedtestItem(),
+          const _DiagnosticsItem(),
         ],
       );
     }
