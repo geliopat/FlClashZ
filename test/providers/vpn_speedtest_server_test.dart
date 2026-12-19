@@ -4,11 +4,18 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:fl_clash/common/service_probe.dart' show directOutbound;
 import 'package:fl_clash/common/speedtest_token.dart';
+import 'package:fl_clash/core/controller.dart';
+import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/app.dart';
+import 'package:fl_clash/providers/core.dart';
+import 'package:fl_clash/providers/speed_test.dart';
 import 'package:fl_clash/providers/vpn_speedtest.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:riverpod/riverpod.dart';
 
 // This suite talks to a real loopback HttpServer with a real dart:io
@@ -166,14 +173,31 @@ VpnSpeedtestSettings _settings(String serverUrl, {int pingCount = 5}) =>
 
 VpnSpeedtestDeps _deps({
   bool vpnRunning = true,
-  String? knownOutboundIp,
+  VpnOutboundCheck check = const VpnOutboundCheck(),
 }) => VpnSpeedtestDeps(
   vpnRunning: () => vpnRunning,
-  knownOutboundIp: () async => knownOutboundIp,
+  checkOutboundIp: () async => check,
   createClient: () => HttpClient(),
 );
 
+/// The core stand-in for the Yandex path: the direct verdict measures
+/// through the Go core, so the tests answer the measurement there and keep
+/// the fake server out of it entirely.
+class _MockCore extends Mock implements CoreHandlerInterface {}
+
+class _FixedProxySettings extends SpeedTestSettingsController {
+  _FixedProxySettings(this.fixed);
+  final SpeedTestSettings fixed;
+
+  @override
+  SpeedTestSettings build() => fixed;
+}
+
 void main() {
+  setUpAll(() => registerFallbackValue(
+    const ProxySpeedRequest(proxyName: '', service: ''),
+  ));
+
   group('measurement against a fake server', () {
     test('the full run produces all four results in order', () async {
       final server = _FakeServer();
@@ -312,7 +336,7 @@ void main() {
       expect(state.failure, VpnSpeedtestFailure.unauthorized);
     });
 
-    test('an outbound mismatch stops before the bulk transfer', () async {
+    test('a tunnel that does not change the exit stops before the server', () async {
       final server = _FakeServer();
       await server.start();
       addTearDown(server.stop);
@@ -321,7 +345,12 @@ void main() {
           () => _FixedSettings(_settings(server.url)),
         ),
         vpnSpeedtestDepsProvider.overrideWithValue(
-          _deps(knownOutboundIp: '198.51.100.9'),
+          _deps(
+            check: const VpnOutboundCheck(
+              directIp: '198.51.100.9',
+              routedIp: '198.51.100.9',
+            ),
+          ),
         ),
       ]);
       addTearDown(container.dispose);
@@ -333,13 +362,12 @@ void main() {
       final state = container.read(vpnSpeedtestProvider);
       expect(state.phase, VpnSpeedtestPhase.failed);
       expect(state.failure, VpnSpeedtestFailure.ipMismatch);
-      expect(state.observedIp, '203.0.113.7');
-      expect(state.expectedOutboundIp, '198.51.100.9');
-      // Only bootstrap and the warm-up ping happened; no bulk transfer.
-      expect(server.paths, ['GET /bootstrap', 'GET /ping']);
+      expect(state.sharedOutboundIp, '198.51.100.9');
+      // The check runs before any server request: not even the bootstrap.
+      expect(server.paths, isEmpty);
     });
 
-    test('a matching outbound lets the run continue', () async {
+    test('differing exits let the run continue', () async {
       final server = _FakeServer();
       await server.start();
       addTearDown(server.stop);
@@ -348,7 +376,12 @@ void main() {
           () => _FixedSettings(_settings(server.url)),
         ),
         vpnSpeedtestDepsProvider.overrideWithValue(
-          _deps(knownOutboundIp: '203.0.113.7'),
+          _deps(
+            check: const VpnOutboundCheck(
+              directIp: '203.0.113.7',
+              routedIp: '198.51.100.7',
+            ),
+          ),
         ),
       ]);
       addTearDown(container.dispose);
@@ -361,6 +394,91 @@ void main() {
         container.read(vpnSpeedtestProvider).phase,
         VpnSpeedtestPhase.done,
       );
+    });
+
+    test('the direct verdict measures through the core Yandex run', () async {
+      final server = _FakeServer();
+      await server.start();
+      addTearDown(server.stop);
+      final core = _MockCore();
+      ProxySpeedRequest? sent;
+      when(() => core.speedTest(any())).thenAnswer((invocation) async {
+        sent = invocation.positionalArguments.single as ProxySpeedRequest;
+        return const ProxySpeedResult(download: 111, upload: 22.5);
+      });
+      final container = ProviderContainer(overrides: [
+        vpnSpeedtestSettingsProvider.overrideWith(
+          () => _FixedSettings(_settings(server.url)),
+        ),
+        speedTestSettingsProvider.overrideWith(
+          () => _FixedProxySettings(const SpeedTestSettings()),
+        ),
+        coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+        vpnSpeedtestDepsProvider.overrideWithValue(
+          _deps(
+            check: const VpnOutboundCheck(
+              directIp: '192.0.2.10',
+              routedIp: '192.0.2.10',
+              routedDirect: true,
+            ),
+          ),
+        ),
+      ]);
+      addTearDown(container.dispose);
+      final keepAlive = container.listen(vpnSpeedtestProvider, (_, _) {});
+      addTearDown(keepAlive.close);
+
+      await container.read(vpnSpeedtestProvider.notifier).start();
+
+      final state = container.read(vpnSpeedtestProvider);
+      expect(state.phase, VpnSpeedtestPhase.done);
+      expect(state.downloadMbps, 111);
+      expect(state.uploadMbps, 22.5);
+      expect(sent?.proxyName, directOutbound);
+      expect(sent?.service, 'yandex');
+      // The user's server was never touched: no bootstrap, no bulk transfer.
+      expect(server.paths, isEmpty);
+    });
+
+    test('a failed Yandex run surfaces as directFailed', () async {
+      final server = _FakeServer();
+      await server.start();
+      addTearDown(server.stop);
+      final core = _MockCore();
+      when(() => core.speedTest(any())).thenAnswer(
+        (_) async => const ProxySpeedResult(
+          downloadError: 'discovery',
+          uploadError: 'discovery',
+        ),
+      );
+      final container = ProviderContainer(overrides: [
+        vpnSpeedtestSettingsProvider.overrideWith(
+          () => _FixedSettings(_settings(server.url)),
+        ),
+        speedTestSettingsProvider.overrideWith(
+          () => _FixedProxySettings(const SpeedTestSettings()),
+        ),
+        coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+        vpnSpeedtestDepsProvider.overrideWithValue(
+          _deps(
+            check: const VpnOutboundCheck(
+              directIp: '192.0.2.10',
+              routedIp: '192.0.2.10',
+              routedDirect: true,
+            ),
+          ),
+        ),
+      ]);
+      addTearDown(container.dispose);
+      final keepAlive = container.listen(vpnSpeedtestProvider, (_, _) {});
+      addTearDown(keepAlive.close);
+
+      await container.read(vpnSpeedtestProvider.notifier).start();
+
+      final state = container.read(vpnSpeedtestProvider);
+      expect(state.phase, VpnSpeedtestPhase.failed);
+      expect(state.failure, VpnSpeedtestFailure.directFailed);
+      expect(server.paths, isEmpty);
     });
 
     test('cancel stops a running measurement', () async {

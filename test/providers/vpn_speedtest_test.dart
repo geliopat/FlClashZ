@@ -47,6 +47,60 @@ void main() {
     });
   });
 
+  group('the two-channel outbound verdict', () {
+    test('differing addresses prove the tunnel changes the exit', () {
+      expect(
+        vpnSpeedtestVerdict(
+          const VpnOutboundCheck(
+            directIp: '203.0.113.7',
+            routedIp: '198.51.100.7',
+          ),
+        ),
+        VpnOutboundVerdict.measure,
+      );
+    });
+
+    test('a silent channel on either side skips the check', () {
+      expect(
+        vpnSpeedtestVerdict(const VpnOutboundCheck(routedIp: '198.51.100.7')),
+        VpnOutboundVerdict.measure,
+      );
+      expect(
+        vpnSpeedtestVerdict(const VpnOutboundCheck(directIp: '203.0.113.7')),
+        VpnOutboundVerdict.measure,
+      );
+      expect(
+        vpnSpeedtestVerdict(const VpnOutboundCheck()),
+        VpnOutboundVerdict.measure,
+      );
+    });
+
+    test('matching addresses through a proxy route block the run', () {
+      expect(
+        vpnSpeedtestVerdict(
+          const VpnOutboundCheck(
+            directIp: '192.0.2.10',
+            routedIp: '192.0.2.10',
+          ),
+        ),
+        VpnOutboundVerdict.blocked,
+      );
+    });
+
+    test('matching addresses through the DIRECT route measure the direct line', () {
+      expect(
+        vpnSpeedtestVerdict(
+          const VpnOutboundCheck(
+            directIp: '192.0.2.10',
+            routedIp: '192.0.2.10',
+            routedDirect: true,
+          ),
+        ),
+        VpnOutboundVerdict.measureDirect,
+      );
+    });
+  });
+
   group('settings persistence', () {
     test('defaults load and edits persist to preferences', () async {
       SharedPreferences.setMockInitialValues({});

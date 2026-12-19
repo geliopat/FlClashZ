@@ -37,25 +37,16 @@ class OutboundIpProbe extends _$OutboundIpProbe
         ? directOutbound
         : target;
     final settings = ref.read(networkProbeSettingsProvider);
-    final core = ref.read(coreHandlerProvider);
-    final selected = settings.selectedIpUrl;
-    final timeout = Duration(seconds: settings.ipTimeout);
-    final watch = Stopwatch()..start();
-    var result = await lookupOutboundIp(core, proxyName,
-      urls: selected == null ? null : [selected],
-      timeout: selected != null && settings.ipFallback
-          ? Duration(milliseconds: timeout.inMilliseconds ~/ 2) : timeout,
+    final fetched = await fetchOutboundIp(
+      ref.read(coreHandlerProvider),
+      proxyName,
+      selectedUrl: settings.selectedIpUrl,
+      customUrl: settings.customIpUrl,
+      fallback: settings.ipFallback,
+      timeout: Duration(seconds: settings.ipTimeout),
     );
-    var value = parseOutboundIp(result, customUrl: settings.customIpUrl);
-    // Optional fallback uses the same named outbound and remaining budget.
-    if (value == null && selected != null && settings.ipFallback) {
-      final remaining = timeout - watch.elapsed;
-      final alternatives = ipInfoSources.keys.where((url) => url != selected).toList();
-      if (remaining > Duration.zero && alternatives.isNotEmpty) {
-        result = await lookupOutboundIp(core, proxyName, urls: alternatives, timeout: remaining);
-        value = parseOutboundIp(result, customUrl: settings.customIpUrl);
-      }
-    }
+    final result = fetched.result;
+    final value = fetched.info;
     final hits = result?.hits ?? const <RouteHit>[];
     final exit = result?.chains.firstOrNull;
     return {

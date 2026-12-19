@@ -260,4 +260,84 @@ void main() {
       }
     });
   });
+
+  group('fetchOutboundIp', () {
+    test('asks every source when nothing is picked and keeps the raw result', () async {
+      late OutboundIpParams sent;
+      when(() => core.outboundIp(any())).thenAnswer((invocation) async {
+        sent = invocation.positionalArguments.single as OutboundIpParams;
+        return const OutboundIpResult(
+          url: 'http://ip-api.com/json',
+          body: '{"query":"203.0.113.7","countryCode":"US"}',
+          chains: ['DIRECT'],
+        );
+      });
+
+      final fetched = await fetchOutboundIp(
+        controller,
+        '',
+        timeout: const Duration(seconds: 6),
+      );
+
+      expect(sent.proxyName, isEmpty);
+      expect(sent.urls, ipInfoSources.keys.toList());
+      expect(sent.timeout, 6000);
+      expect(fetched.info, const IpInfo(ip: '203.0.113.7', countryCode: 'US'));
+      expect(fetched.result?.chains, ['DIRECT']);
+    });
+
+    test('a picked source gets half the budget and the fallback the rest', () async {
+      final timeouts = <int>[];
+      final asked = <List<String>>[];
+      var proxyName = '';
+      when(() => core.outboundIp(any())).thenAnswer((invocation) async {
+        final params = invocation.positionalArguments.single as OutboundIpParams;
+        proxyName = params.proxyName;
+        timeouts.add(params.timeout);
+        asked.add(params.urls);
+        // The picked source stalls; a fallback source answers.
+        return params.urls.contains('https://ident.me/json')
+            ? const OutboundIpResult(
+                url: 'https://ident.me/json',
+                body: '{"ip":"198.51.100.4","cc":"DE"}',
+              )
+            : const OutboundIpResult(error: 'timeout');
+      });
+
+      final fetched = await fetchOutboundIp(
+        controller,
+        'HK-01',
+        selectedUrl: 'https://ipinfo.io/json',
+        timeout: const Duration(seconds: 6),
+      );
+
+      expect(asked.first, ['https://ipinfo.io/json']);
+      expect(asked.last, isNot(contains('https://ipinfo.io/json')));
+      expect(timeouts.first, 3000);
+      expect(timeouts.last, inInclusiveRange(1, 6000));
+      expect(proxyName, 'HK-01');
+      expect(fetched.info, const IpInfo(ip: '198.51.100.4', countryCode: 'DE'));
+    });
+
+    test('a custom source parses flexibly and never falls back when disabled', () async {
+      when(() => core.outboundIp(any())).thenAnswer(
+        (_) async => const OutboundIpResult(
+          url: 'https://checkip.amazonaws.com/',
+          body: '203.0.113.9\n',
+        ),
+      );
+
+      final fetched = await fetchOutboundIp(
+        controller,
+        '',
+        selectedUrl: 'https://checkip.amazonaws.com/',
+        customUrl: 'https://checkip.amazonaws.com/',
+        fallback: false,
+        timeout: const Duration(seconds: 6),
+      );
+
+      expect(fetched.info, const IpInfo(ip: '203.0.113.9', countryCode: ''));
+      verify(() => core.outboundIp(any())).called(1);
+    });
+  });
 }

@@ -44,7 +44,7 @@ void main() {
       vpnSpeedtestDepsProvider.overrideWithValue(
         VpnSpeedtestDeps(
           vpnRunning: () => false,
-          knownOutboundIp: () async => null,
+          checkOutboundIp: () async => const VpnOutboundCheck(),
           createClient: () => throw StateError('no network in widget tests'),
         ),
       ),

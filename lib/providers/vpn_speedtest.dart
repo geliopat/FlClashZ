@@ -5,9 +5,11 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/common/service_probe.dart' show routedOutbound;
+import 'package:fl_clash/common/service_probe.dart'
+    show directOutbound, fetchOutboundIp, routedOutbound;
 import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/providers/outbound_ip.dart';
+import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/providers/network_probe_settings.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,15 +20,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// The server is NOT a VPN server. Every request leaves through the running
 /// core's mixed port with the same routing rules, DNS and split tunneling
 /// as the rest of the app, so the numbers show what the tunnel really
-/// delivers. The order is fixed: token bootstrap -> API check -> ping ->
-/// download -> upload.
+/// delivers. The order is fixed: outbound check -> token bootstrap ->
+/// API check -> ping -> download -> upload.
 ///
 /// The API token never lives in the client's settings: the server seals it
 /// with the embedded AES-256-GCM seal key on /bootstrap, and the controller
 /// opens it here for the duration of one run.
 ///
-/// The pre-existing per-proxy speedtest (Go IPC, Yandex for DIRECT) is
-/// untouched; this is an independent measurement path.
+/// Before the measurement the controller checks the route itself: the same
+/// IP sources the app's IP checks use are asked through the Core twice —
+/// pinned DIRECT and through the current route. Different addresses prove
+/// the tunnel changes the exit, and the run measures the user's server as
+/// usual. When the current route leaves through DIRECT there is nothing to
+/// compare, so the run measures the direct line through the Go core's
+/// Yandex Internetometer — the very path the server page uses for its
+/// DIRECT row.
 
 const vpnSpeedtestDefaultServer = 'https://speed.sweetyyoba.com';
 
@@ -246,18 +254,64 @@ int vpnSpeedtestEffectiveStreams({
   return effective;
 }
 
-/// The outside world the controller needs: the VPN gate, the currently
-/// known outbound address and the HTTP client factory. The defaults read
-/// the live providers; tests override the pieces they care about.
+/// The raw answer of the two-channel outbound check: the address the pinned
+/// DIRECT lookup saw, the address the current route's lookup saw, and whether
+/// the routed lookup left through the DIRECT adapter.
+class VpnOutboundCheck {
+  const VpnOutboundCheck({
+    this.directIp,
+    this.routedIp,
+    this.routedDirect = false,
+  });
+
+  final String? directIp;
+  final String? routedIp;
+
+  /// The routed lookup's chain starts at DIRECT, so the request never
+  /// entered the tunnel and both addresses describe the same line.
+  final bool routedDirect;
+}
+
+/// What the two-channel check decided the run should do.
+enum VpnOutboundVerdict {
+  /// The tunnel changes the exit — or a channel stayed silent, leaving the
+  /// check best-effort: measure through the user's speedtest server.
+  measure,
+
+  /// Both channels agree and the route leaves through DIRECT: measure the
+  /// direct line through the core's Yandex Internetometer run instead.
+  measureDirect,
+
+  /// Both channels agree through a proxy route: the tunnel does not change
+  /// the exit, and a big measurement would only prove that.
+  blocked,
+}
+
+/// The owner's rule, one branch each: a silent channel skips the check,
+/// differing addresses prove the tunnel, matching ones measure the direct
+/// line only when the route itself is direct.
+VpnOutboundVerdict vpnSpeedtestVerdict(VpnOutboundCheck check) {
+  final direct = check.directIp;
+  final routed = check.routedIp;
+  if (direct == null || routed == null) return VpnOutboundVerdict.measure;
+  if (direct != routed) return VpnOutboundVerdict.measure;
+  return check.routedDirect
+      ? VpnOutboundVerdict.measureDirect
+      : VpnOutboundVerdict.blocked;
+}
+
+/// The outside world the controller needs: the VPN gate, the two-channel
+/// outbound check and the HTTP client factory. The defaults read the live
+/// providers; tests override the pieces they care about.
 class VpnSpeedtestDeps {
   const VpnSpeedtestDeps({
     required this.vpnRunning,
-    required this.knownOutboundIp,
+    required this.checkOutboundIp,
     required this.createClient,
   });
 
   final bool Function() vpnRunning;
-  final Future<String?> Function() knownOutboundIp;
+  final Future<VpnOutboundCheck> Function() checkOutboundIp;
   final HttpClient Function() createClient;
 }
 
@@ -273,24 +327,44 @@ final vpnSpeedtestDepsProvider = Provider<VpnSpeedtestDeps>((ref) {
       );
       return isStart && connected && port != 0;
     },
-    knownOutboundIp: () async {
-      String? current() =>
-          ref.read(outboundIpProbeProvider).entryOf(routedOutbound).value?.ip;
-      var ip = current();
-      if (ip != null) return ip;
-      // Nobody may have watched the route yet: nudge the probe for a fresh
-      // answer and wait briefly. The check stays best-effort — no answer
-      // simply skips the comparison instead of failing the measurement.
-      ref
-          .read(outboundIpProbeProvider.notifier)
-          .refresh(const [routedOutbound]);
-      for (var attempt = 0; attempt < 10; attempt++) {
-        await Future<void>.delayed(const Duration(milliseconds: 500));
-        if (!ref.mounted) return null;
-        ip = current();
-        if (ip != null) return ip;
+    checkOutboundIp: () async {
+      final proxied = ref.read(routeTrackerProvider).proxied;
+      final core = ref.read(coreHandlerProvider);
+      final settings = ref.read(networkProbeSettingsProvider);
+      Future<({String? ip, bool direct})> channel(String proxyName) async {
+        try {
+          final fetched = await fetchOutboundIp(
+            core,
+            proxyName,
+            selectedUrl: settings.selectedIpUrl,
+            customUrl: settings.customIpUrl,
+            fallback: settings.ipFallback,
+            timeout: Duration(seconds: settings.ipTimeout),
+          );
+          return (
+            ip: fetched.info?.ip,
+            // The Core stamps every answer with the chain it left through;
+            // a DIRECT leaf means the request never entered the tunnel.
+            direct: fetched.result?.chains.firstOrNull == directOutbound,
+          );
+        } catch (_) {
+          // A channel that cannot answer simply stays silent.
+          return (ip: null, direct: false);
+        }
       }
-      return null;
+
+      // Both channels race the same sources at once. While the route is
+      // suspended the "routed" lookup pins DIRECT too — the same mapping the
+      // outbound IP probe uses for a route that is not proxied.
+      final answers = await Future.wait([
+        channel(directOutbound),
+        channel(proxied ? routedOutbound : directOutbound),
+      ]);
+      return VpnOutboundCheck(
+        directIp: answers[0].ip,
+        routedIp: answers[1].ip,
+        routedDirect: answers[1].direct,
+      );
     },
     createClient: () {
       final client = HttpClient();
@@ -307,6 +381,10 @@ final vpnSpeedtestDepsProvider = Provider<VpnSpeedtestDeps>((ref) {
 enum VpnSpeedtestPhase {
   idle,
   checking,
+
+  /// The direct line is being measured through the core's Yandex
+  /// Internetometer run; no bytes flow through the app's own client.
+  direct,
   ping,
   download,
   upload,
@@ -321,6 +399,9 @@ enum VpnSpeedtestFailure {
   unauthorized,
   unreachable,
   ipMismatch,
+
+  /// The Yandex Internetometer run for the direct line produced nothing.
+  directFailed,
   timeout,
   server,
   cancelled,
@@ -336,7 +417,7 @@ class VpnSpeedtestState {
     this.uploadMbps,
     this.ping,
     this.observedIp,
-    this.expectedOutboundIp,
+    this.sharedOutboundIp,
     this.failure,
     this.failureDetail,
     this.busy = false,
@@ -351,9 +432,10 @@ class VpnSpeedtestState {
   final double? downloadMbps, uploadMbps;
   final VpnPingStats? ping;
 
-  /// The address the speedtest server saw, and the app's known VPN exit
-  /// when the mismatch check had one to compare against.
-  final String? observedIp, expectedOutboundIp;
+  /// The address the speedtest server saw, and the address both outbound
+  /// channels agreed on when the check stopped the run because the tunnel
+  /// does not change the exit.
+  final String? observedIp, sharedOutboundIp;
   final VpnSpeedtestFailure? failure;
   final String? failureDetail;
   final bool busy;
@@ -367,7 +449,7 @@ class VpnSpeedtestState {
     double? uploadMbps,
     VpnPingStats? ping,
     String? observedIp,
-    String? expectedOutboundIp,
+    String? sharedOutboundIp,
     VpnSpeedtestFailure? failure,
     String? failureDetail,
     bool? busy,
@@ -380,7 +462,7 @@ class VpnSpeedtestState {
     uploadMbps: uploadMbps ?? this.uploadMbps,
     ping: ping ?? this.ping,
     observedIp: observedIp ?? this.observedIp,
-    expectedOutboundIp: expectedOutboundIp ?? this.expectedOutboundIp,
+    sharedOutboundIp: sharedOutboundIp ?? this.sharedOutboundIp,
     failure: failure ?? this.failure,
     failureDetail: failureDetail ?? this.failureDetail,
     busy: busy ?? this.busy,
@@ -408,6 +490,11 @@ class VpnSpeedtestController extends Notifier<VpnSpeedtestState> {
   /// The API token opened from the server's sealed /bootstrap answer for
   /// the run in flight; empty outside a run.
   String _token = '';
+
+  /// The id of a Yandex measurement running inside the core, so Cancel and
+  /// teardown can stop it too. Null when the core cannot cancel or no
+  /// direct measurement is in flight.
+  String? _speedtestRequestId;
   final _streams = <StreamSubscription<void>>[];
   Timer? _liveTimer;
 
@@ -451,17 +538,40 @@ class VpnSpeedtestController extends Notifier<VpnSpeedtestState> {
     }
 
     final generation = ++_generation;
-    final client = deps.createClient()
-      ..connectionTimeout = Duration(seconds: settings.timeoutSeconds)
-      ..autoUncompress = false;
-    _client = client;
-    _token = '';
     state = const VpnSpeedtestState(
       phase: VpnSpeedtestPhase.checking,
       busy: true,
     );
     try {
-      // 0. Bootstrap: the server seals its API token with the embedded
+      // 0. The two-channel outbound check runs first: it needs no client,
+      //    and its verdict decides whether the run measures through the
+      //    user's server at all. The direct verdict measures through the
+      //    core's Yandex run instead, so the server is never touched.
+      final check = await deps.checkOutboundIp();
+      if (!_current(generation)) return;
+      switch (vpnSpeedtestVerdict(check)) {
+        case VpnOutboundVerdict.blocked:
+          state = state.copyWith(
+            phase: VpnSpeedtestPhase.failed,
+            failure: VpnSpeedtestFailure.ipMismatch,
+            sharedOutboundIp: check.routedIp ?? check.directIp,
+            busy: false,
+          );
+          return;
+        case VpnOutboundVerdict.measureDirect:
+          await _measureDirect(generation);
+          return;
+        case VpnOutboundVerdict.measure:
+          break;
+      }
+
+      final client = deps.createClient()
+        ..connectionTimeout = Duration(seconds: settings.timeoutSeconds)
+        ..autoUncompress = false;
+      _client = client;
+      _token = '';
+
+      // 1. Bootstrap: the server seals its API token with the embedded
       //    seal key; open it once here so no later step has to know
       //    where the token came from.
       _token = await openSpeedtestToken(
@@ -471,33 +581,11 @@ class VpnSpeedtestController extends Notifier<VpnSpeedtestState> {
       );
       if (!_current(generation)) return;
 
-      // 1. The API check warms the connection, proves the token and
+      // 2. The API check warms the connection, proves the token and
       //    reveals the address the server saw — before any bulk data.
       final first = await _ping(client, settings);
       if (!_current(generation)) return;
       state = state.copyWith(observedIp: first.observedIp);
-
-      // 2. When the app already knows the routed exit, the address the
-      //    server saw must match it. A mismatch means the traffic to the
-      //    speedtest host bypasses the tunnel, and a big measurement
-      //    would only prove that.
-      final expected = await deps.knownOutboundIp();
-      if (!_current(generation)) return;
-      final observed = first.observedIp;
-      if (expected != null &&
-          observed != null &&
-          InternetAddress.tryParse(expected) != null &&
-          InternetAddress.tryParse(observed) != null &&
-          expected != observed) {
-        _teardown();
-        state = state.copyWith(
-          phase: VpnSpeedtestPhase.failed,
-          failure: VpnSpeedtestFailure.ipMismatch,
-          expectedOutboundIp: expected,
-          busy: false,
-        );
-        return;
-      }
 
       // 3. Ping: the measured samples, one request at a time. The first
       //    request already warmed the connection, so these carry the RTT
@@ -552,6 +640,61 @@ class VpnSpeedtestController extends Notifier<VpnSpeedtestState> {
     }
   }
 
+  /// The current route leaves through DIRECT: measure the direct line
+  /// through the Go core's Yandex Internetometer run — the very path the
+  /// server page uses for its DIRECT row — instead of the user's speedtest
+  /// server. The measurement parameters are the server page's own, so both
+  /// surfaces speak the same numbers for the same line.
+  Future<void> _measureDirect(int generation) async {
+    await ref.read(speedTestSettingsProvider.notifier).ready;
+    if (!ref.mounted || !_current(generation)) return;
+    final settings = ref.read(speedTestSettingsProvider);
+    final supportsCancel = ref
+        .read(coreActionProvider.notifier)
+        .supportsSpeedTestCancel;
+    final requestId = supportsCancel ? generateRandomSecret(32) : '';
+    _speedtestRequestId = supportsCancel ? requestId : null;
+    state = state.copyWith(phase: VpnSpeedtestPhase.direct);
+    ProxySpeedResult? result;
+    try {
+      result = await ref.read(coreHandlerProvider).speedTest(
+        ProxySpeedRequest(
+          proxyName: directOutbound,
+          requestId: requestId,
+          // The core forces Yandex for a DIRECT route no matter what is
+          // asked; naming it keeps the intent visible on the wire.
+          service: 'yandex',
+          streams: settings.streams,
+          seconds: settings.seconds,
+          maxMB: settings.maxMB,
+          direction: settings.direction,
+        ),
+      );
+    } catch (_) {
+      // A transport failure reads like any other measurement failure.
+      result = null;
+    } finally {
+      // Only clear the id this run set: a cancelled successor may already
+      // hold the slot.
+      if (_speedtestRequestId == requestId) _speedtestRequestId = null;
+    }
+    if (!ref.mounted || !_current(generation)) return;
+    final download = result?.download;
+    final upload = result?.upload;
+    if (download == null && upload == null) {
+      _fail(VpnSpeedtestFailure.directFailed);
+      return;
+    }
+    _teardown();
+    state = state.copyWith(
+      phase: VpnSpeedtestPhase.done,
+      downloadMbps: download,
+      uploadMbps: upload,
+      liveMbps: 0,
+      busy: false,
+    );
+  }
+
   /// The user pressed Cancel (or the page went away): stop everything and
   /// keep whatever was already measured.
   void stop() {
@@ -589,6 +732,21 @@ class VpnSpeedtestController extends Notifier<VpnSpeedtestState> {
       stream.cancel();
     }
     _streams.clear();
+    // A Yandex measurement runs inside the core: stop it too, unless the
+    // core is already gone. The pending call still lands on a stale
+    // generation and is discarded there.
+    final requestId = _speedtestRequestId;
+    _speedtestRequestId = null;
+    if (requestId != null &&
+        ref.mounted &&
+        ref.read(coreStatusProvider) == CoreStatus.connected) {
+      unawaited(
+        ref
+            .read(coreHandlerProvider)
+            .cancelSpeedTest(requestId)
+            .catchError((_) => false),
+      );
+    }
     final client = _client;
     _client = null;
     client?.close(force: true);

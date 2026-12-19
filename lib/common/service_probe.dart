@@ -274,3 +274,45 @@ IpInfo? parseOutboundIp(OutboundIpResult? result, {String? customUrl}) {
     return null;
   }
 }
+
+/// Asks the Core for the address one named outbound exits through, honouring
+/// the app's IP-check settings: a picked [selectedUrl] races first with half
+/// the budget and [fallback] lets the remaining sources carry the rest of the
+/// timeout. Returns the parsed answer next to the raw result, whose route
+/// stamp and chain the callers still need.
+Future<({IpInfo? info, OutboundIpResult? result})> fetchOutboundIp(
+  CoreController core,
+  String proxyName, {
+  String? selectedUrl,
+  String? customUrl,
+  bool fallback = true,
+  required Duration timeout,
+}) async {
+  final watch = Stopwatch()..start();
+  var result = await lookupOutboundIp(
+    core,
+    proxyName,
+    urls: selectedUrl == null ? null : [selectedUrl],
+    timeout: selectedUrl != null && fallback
+        ? Duration(milliseconds: timeout.inMilliseconds ~/ 2)
+        : timeout,
+  );
+  var info = parseOutboundIp(result, customUrl: customUrl);
+  // Optional fallback uses the same named outbound and remaining budget.
+  if (info == null && selectedUrl != null && fallback) {
+    final remaining = timeout - watch.elapsed;
+    final alternatives = ipInfoSources.keys
+        .where((url) => url != selectedUrl)
+        .toList();
+    if (remaining > Duration.zero && alternatives.isNotEmpty) {
+      result = await lookupOutboundIp(
+        core,
+        proxyName,
+        urls: alternatives,
+        timeout: remaining,
+      );
+      info = parseOutboundIp(result, customUrl: customUrl);
+    }
+  }
+  return (info: info, result: result);
+}

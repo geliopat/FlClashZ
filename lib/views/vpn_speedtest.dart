@@ -252,6 +252,9 @@ class _SpeedtestRunCard extends StatelessWidget {
       VpnSpeedtestPhase.idle => ru ? 'Готов к запуску' : 'Ready to run',
       VpnSpeedtestPhase.checking =>
         ru ? 'Проверка VPN и сервера...' : 'Checking the VPN and the server...',
+      VpnSpeedtestPhase.direct => ru
+          ? 'Замер через Яндекс Интернетометр...'
+          : 'Measuring via Yandex Internetometer...',
       VpnSpeedtestPhase.ping =>
         ru ? 'Замер задержки...' : 'Measuring latency...',
       VpnSpeedtestPhase.download =>
@@ -336,8 +339,7 @@ class _SpeedtestRunCard extends StatelessWidget {
 /// One human sentence per failure; the view owns the wording so the
 /// controller stays free of localizations.
 String _failureText(VpnSpeedtestState state, bool ru) {
-  final observed = state.observedIp;
-  final expected = state.expectedOutboundIp;
+  final shared = state.sharedOutboundIp;
   final detail = state.failureDetail;
   return switch (state.failure) {
     VpnSpeedtestFailure.vpnOff =>
@@ -354,8 +356,12 @@ String _failureText(VpnSpeedtestState state, bool ru) {
           : 'The server rejected the token (401). The token on the server changed — run the installer again to hand out the new sealed token.',
     VpnSpeedtestFailure.ipMismatch =>
       ru
-          ? 'Трафик к серверу идёт мимо VPN: сервер видит IP $observed, а текущий выход VPN — $expected. Проверьте маршруты для этого домена.'
-          : 'Traffic to the server bypasses the VPN: the server sees IP $observed, while the current VPN exit is $expected. Check the routing rules for this domain.',
+          ? 'Туннель не меняет выход: прямой IP и IP через маршрут совпали — $shared. Проверьте маршруты и выход туннеля.'
+          : 'The tunnel does not change the exit: the direct IP and the routed IP match — $shared. Check the routing rules and the tunnel exit.',
+    VpnSpeedtestFailure.directFailed =>
+      ru
+          ? 'Не удалось измерить прямое соединение через Яндекс Интернетометр. Проверьте интернет и повторите тест.'
+          : 'The direct connection measurement through Yandex Internetometer failed. Check the internet connection and repeat the test.',
     VpnSpeedtestFailure.timeout =>
       ru
           ? 'Сервер перестал отвечать. Увеличьте тайм-аут в настройках или повторите тест.'
