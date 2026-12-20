@@ -3,7 +3,6 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/ui/icons/glyph_icon.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/state.dart';
@@ -327,7 +326,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('compact groups hide IP and stop following it at large text scale', (tester) async {
+  testWidgets('compact groups hide the IP text but keep following it for the flag', (tester) async {
     const longLabel = 'Очень длинное название группы для проверки переноса строк и масштаба';
     container.listen(runTimeProvider, (_, _) {});
     container.read(runTimeProvider.notifier).value = 1;
@@ -345,17 +344,50 @@ void main() {
     final ips = container.read(outboundIpProbeProvider.notifier) as _CompactIps;
     expect(name(longLabel), findsOneWidget);
     expect(find.text('203.0.113.9'), findsNothing);
-    expect(ips.requests, isEmpty);
+    // The probe still runs so the flag can paint its country...
+    expect(ips.watched, {'Node'});
     hide(false);
     await tester.pump();
     await tester.pump();
     expect(find.text('203.0.113.9'), findsOneWidget);
-    expect(ips.requests, ['Node']);
     hide(true);
     await tester.pump();
+    // ...while the text alone disappears with the setting and the
+    // subscription survives it.
     expect(find.text('203.0.113.9'), findsNothing);
-    expect(ips.watched, isEmpty);
+    expect(ips.watched, {'Node'});
     expect(ips.requests, ['Node']);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('simple mode keeps the flag on the looked-up country with the IP hidden', (tester) async {
+    container.listen(runTimeProvider, (_, _) {});
+    container.read(runTimeProvider.notifier).value = 1;
+    // Simple mode is provider mode off; the exit address stays hidden with
+    // it and only the flag should survive.
+    container.read(appSettingProvider.notifier).update(
+      (state) => state.copyWith(localProviderMode: false),
+    );
+    container.read(groupsProvider.notifier).value = [
+      Group(
+        type: GroupType.Selector,
+        name: 'Simple',
+        hidden: false,
+        now: 'Node',
+        testUrl: _testUrl,
+        all: [Proxy(name: 'Node', type: 'ss', serverDescription: '🇯 Tokyo')],
+      ),
+    ];
+    await pumpCard(tester, density: DashboardDensity.mobile,
+      card: const CompactServerGroupsCard());
+
+    // The lookup answers 'Node' with GB even though the name says Japan...
+    final flags = tester
+        .widgetList<CountryFlag>(find.byType(CountryFlag))
+        .toList();
+    expect(flags.single.countryCode, 'GB');
+    // ...and the hidden address text stays off the row.
+    expect(find.text('203.0.113.9'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

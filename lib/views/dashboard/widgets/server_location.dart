@@ -7,7 +7,6 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/ui/button.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/material_appearance.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
@@ -93,13 +92,16 @@ class _ServerLocationCardState extends ConsumerState<ServerLocationCard>
       outboundIpProbeProvider.select((state) => state.entryOf(routedOutbound)),
     );
     final hidden = ref.watch(exitIpHiddenProvider);
-    final shown = isStart && serverName.isNotEmpty && !hidden;
+    final looking = isStart && serverName.isNotEmpty;
+    final shown = looking && !hidden;
     final ipInfo = shown ? entry.value : null;
-    final checking = shown && entry.isLoading;
+    final checking = looking && entry.isLoading;
     final nameCode = picked == null || serverName.isEmpty
         ? null
         : serverFlagCode(picked, serverName, leaf);
-    final code = exitCountryCode(ipInfo) ?? nameCode;
+    // The flag never hides with the address: the country comes from the
+    // lookup whenever the row resolves, the text alone stays gated.
+    final code = exitCountryCode(looking ? entry.value : null) ?? nameCode;
     final others = picked == null
         ? const <String>[]
         : ref
@@ -141,7 +143,7 @@ class _ServerLocationCardState extends ConsumerState<ServerLocationCard>
             count: otherCount,
             active: isStart,
             checking: checking,
-            onRefresh: shown ? refreshExitIp : null,
+            onRefresh: looking ? refreshExitIp : null,
           ),
           Expanded(
             child: Column(
@@ -375,7 +377,8 @@ class CompactServerGroupsCard extends ConsumerWidget {
             child: Text(context.appLocalizations.proxyGroupsAfterStart)),
           for (final group in groups)
             _CompactGroupRow(key: ValueKey(group.name), group: group,
-              showIp: active && !hidden && running && connected),
+              showIp: active && !hidden && running && connected,
+              probe: active && running && connected),
         ],
       ),
     );
@@ -383,9 +386,15 @@ class CompactServerGroupsCard extends ConsumerWidget {
 }
 
 class _CompactGroupRow extends ConsumerWidget {
-  const _CompactGroupRow({super.key, required this.group, required this.showIp});
+  const _CompactGroupRow({
+    super.key,
+    required this.group,
+    required this.showIp,
+    required this.probe,
+  });
   final Group group;
   final bool showIp;
+  final bool probe;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -403,16 +412,17 @@ class _CompactGroupRow extends ConsumerWidget {
     // first, the name's flag when the lookup has no answer. Both a fixed pick
     // and a load balancer get one: the balancer's probe key is its own name,
     // so the lookup answers with whichever member the balancer routes through
-    // right now. Gated on [showIp], the same condition that paints the IP
-    // line, so a hidden IP or a stopped core never paints a country out of a
-    // cached lookup. The probe read stays unconditional to keep the
-    // subscription set stable across rebuilds; an unwatched or empty target
-    // reads back an empty entry, and the name flag then carries the row.
+    // right now. The country paints whenever the row resolves and the probe
+    // runs — a hidden address still gets its flag — while a stopped core never
+    // paints a country out of a cached lookup. The probe read stays
+    // unconditional to keep the subscription set stable across rebuilds; an
+    // unwatched or empty target reads back an empty entry, and the name flag
+    // then carries the row.
     final exitIp = ref.watch(
       outboundIpProbeProvider.select((s) => s.entryOf(name).value),
     );
     final flag = resolved
-        ? (exitCountryCode(showIp ? exitIp : null) ??
+        ? (exitCountryCode(probe ? exitIp : null) ??
             serverFlagCode(group, name, leaf))
         : null;
     final delay = !resolved ? null : ref.watch(delayProvider(proxyName: group.name, testUrl: group.testUrl));
@@ -477,10 +487,10 @@ class _CompactGroupRow extends ConsumerWidget {
                         Expanded(child: EmojiText(resolved ? (balancer ? name : name.withoutLeadingFlag) : '',
                           maxLines: 2, overflow: TextOverflow.ellipsis,
                           style: DashboardText.label(context))),
-                        if (showIp && resolved)
+                        if (probe && resolved)
                           ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 120),
-                            child: _CompactGroupIp(target: name),
+                            child: _CompactGroupIp(target: name, showIp: showIp),
                           ),
                       ]),
                     ])),
@@ -509,8 +519,9 @@ class _CompactGroupRow extends ConsumerWidget {
 }
 
 class _CompactGroupIp extends ConsumerStatefulWidget {
-  const _CompactGroupIp({required this.target});
+  const _CompactGroupIp({required this.target, required this.showIp});
   final String target;
+  final bool showIp;
   @override
   ConsumerState<_CompactGroupIp> createState() => _CompactGroupIpState();
 }
@@ -521,7 +532,9 @@ class _CompactGroupIpState extends ConsumerState<_CompactGroupIp> {
 
   void _sync() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || ref.read(exitIpHiddenProvider)) return;
+      // The probe follows the page, not the hidden setting: the flag beside
+      // the row needs the country even while the address text stays hidden.
+      if (!mounted) return;
       final target = widget.target;
       if (_watched == target) return;
       if (_watched case final previous?) _probe.unwatch(previous);
@@ -545,7 +558,9 @@ class _CompactGroupIpState extends ConsumerState<_CompactGroupIp> {
   @override
   Widget build(BuildContext context) {
     final value = ref.watch(outboundIpProbeProvider.select((s) => s.entryOf(widget.target).value));
-    return value == null ? const SizedBox.shrink() : Text(value.ip,
+    return value == null || !widget.showIp
+        ? const SizedBox.shrink()
+        : Text(value.ip,
       maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end,
       style: DashboardText.label(context));
   }
@@ -567,8 +582,9 @@ String? exitCountryCode(IpInfo? info) {
   return code == null || code.isEmpty ? null : code;
 }
 
-/// Looks the exit address up while the user shows it; with the address hidden
-/// no checker is asked at all.
+/// Looks the exit address up while the page is live. The address text stays
+/// gated by the hidden setting wherever it paints, but the flag needs the
+/// country even then, so the probe follows page activity alone.
 mixin ExitIpLookup<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   late final OutboundIpProbe _exitProbe;
   var _following = false;
@@ -578,10 +594,6 @@ mixin ExitIpLookup<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   void initState() {
     super.initState();
     _exitProbe = ref.read(outboundIpProbeProvider.notifier);
-    ref.listenManual(
-      exitIpHiddenProvider,
-      (_, hidden) => _follow(_pageActive && !hidden),
-    );
   }
 
   @override
@@ -589,7 +601,7 @@ mixin ExitIpLookup<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     super.didChangeDependencies();
     _pageActive = PageActivityScope.isActiveOf(context) &&
         TickerMode.valuesOf(context).enabled;
-    _follow(_pageActive && !ref.read(exitIpHiddenProvider));
+    _follow(_pageActive);
   }
 
   @override

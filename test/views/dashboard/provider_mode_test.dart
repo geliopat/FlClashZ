@@ -536,7 +536,7 @@ void main() {
     expect(flagOf(tester), 'NL');
   });
 
-  testDashboardWidgets('a hidden IP asks no checker, also once hidden later', (
+  testDashboardWidgets('a hidden IP keeps the checker for the flag, the text alone hides', (
     tester,
   ) async {
     setUp_(
@@ -562,10 +562,12 @@ void main() {
     final ips = container.read(outboundIpProbeProvider.notifier) as _Ips;
 
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Retry'), findsNothing);
-    expect(ips.watched, isEmpty);
+    // The flag needs the country, so the checker runs even while the address
+    // text stays hidden; the retry badge paints the flag, not the address.
+    expect(find.byTooltip('Retry'), findsOneWidget);
+    expect(ips.watched, {routedOutbound});
     expect(ips.refreshed, isEmpty);
-    expect(flagOf(tester), 'NL');
+    expect(flagOf(tester), 'GB');
 
     hide(false);
     await tester.pump();
@@ -575,10 +577,10 @@ void main() {
     hide(true);
     await tester.pump();
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Retry'), findsNothing);
-    expect(ips.watched, isEmpty);
+    expect(find.byTooltip('Retry'), findsOneWidget);
+    expect(ips.watched, {routedOutbound});
     expect(ips.refreshed, isEmpty);
-    expect(flagOf(tester), 'NL');
+    expect(flagOf(tester), 'GB');
   });
 
   testDashboardWidgets('the flag rechecks the exit address while running', (
@@ -683,11 +685,13 @@ void main() {
 
     expect(container.read(exitIpHiddenProvider), isTrue);
     expect(find.text(_ip), findsNothing);
-    expect(find.byTooltip('Retry'), findsNothing);
     final ips = container.read(outboundIpProbeProvider.notifier) as _Ips;
-    expect(ips.watched, isEmpty);
+    // The simple client still resolves the exit so its flag paints...
+    expect(ips.watched, {routedOutbound});
     expect(ips.refreshed, isEmpty);
-    expect(flagOf(tester), 'NL');
+    // ...from the lookup: the looked-up country wins over the name's flag.
+    expect(flagOf(tester), 'GB');
+    expect(find.byTooltip('Retry'), findsOneWidget);
   });
 
   testDashboardWidgets('the hideip special hides the IP and locks its switch', (
