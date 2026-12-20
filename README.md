@@ -24,7 +24,7 @@ FlClashZ — самостоятельный форк [FlClashX](https://github.c
 
 ## Скачать
 
-Стабильная версия [1.5.1](https://github.com/geliopat/FlClashZ/releases/tag/v1.5.1) опубликована: установщик и portable прошли проверку сборки, запуска, установки, обновления при работающем приложении и изоляции от FlClashX.
+Стабильная версия [1.5.2](https://github.com/geliopat/FlClashZ/releases/tag/v1.5.2) опубликована: установщик и portable прошли проверку сборки, запуска, установки, обновления при работающем приложении и изоляции от FlClashX.
 
 | Вариант | Формат | Ссылка |
 | --- | --- | --- |
@@ -88,13 +88,13 @@ flclashz://install-config?url=<URL-кодированная ссылка на п
 
 ## Обновления
 
-Стабильные релизы имеют теги вида `v1.5.1`. Проверка обновлений по умолчанию использует подписанный [manifest.json](https://github.com/geliopat/FlClashZ/releases/latest/download/manifest.json) из Latest. Манифест содержит версию, ссылки на пакеты, SHA-256 и цифровую подпись Ed25519. Для конкретной версии используется путь `releases/download/v<версия>/manifest.json`.
+Стабильные релизы имеют теги вида `v1.5.2`. Проверка обновлений по умолчанию использует подписанный [manifest.json](https://github.com/geliopat/FlClashZ/releases/latest/download/manifest.json) из Latest. Манифест содержит версию, ссылки на пакеты, SHA-256 и цифровую подпись Ed25519. Для конкретной версии используется путь `releases/download/v<версия>/manifest.json`.
 
 Установщик завершает работающий FlClashZ перед заменой файлов, сохраняя настройки. Релизная сборка проверяет запуск portable, установку, обновление при работающем приложении и изоляцию FlClashX. Публикация предусмотрена после прохождения проверок и подписания манифеста.
 
 ## Компоненты
 
-| Компонент | Версия в 1.5.1 | Источник |
+| Компонент | Версия в 1.5.2 | Источник |
 | --- | --- | --- |
 | FlClashX (основа) | `0.5.12` | [pluralplay/FlClashX](https://github.com/pluralplay/FlClashX) |
 | Mihomo (в составе FlClashX) | `v1.19.35-z.1` | [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) |

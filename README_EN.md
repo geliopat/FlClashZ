@@ -25,7 +25,7 @@ FlClashZ is an independent fork of [FlClashX](https://github.com/pluralplay/FlCl
 
 ## Download
 
-Stable release [1.5.1](https://github.com/geliopat/FlClashZ/releases/tag/v1.5.1) is published. Both packages passed build, startup, installation, running-app upgrade and FlClashX isolation checks.
+Stable release [1.5.2](https://github.com/geliopat/FlClashZ/releases/tag/v1.5.2) is published. Both packages passed build, startup, installation, running-app upgrade and FlClashX isolation checks.
 
 | Edition | Format | Download |
 | --- | --- | --- |
@@ -83,7 +83,7 @@ flclashz://install-config?url=<URL-encoded subscription URL>
 
 ## Updates
 
-Stable releases use tags such as `v1.5.1`. The default stable update source is the signed [latest manifest](https://github.com/geliopat/FlClashZ/releases/latest/download/manifest.json). It includes the version, asset URLs, SHA-256 hashes and an Ed25519 signature. Version-specific manifests are available under `releases/download/v<version>/manifest.json`.
+Stable releases use tags such as `v1.5.2`. The default stable update source is the signed [latest manifest](https://github.com/geliopat/FlClashZ/releases/latest/download/manifest.json). It includes the version, asset URLs, SHA-256 hashes and an Ed25519 signature. Version-specific manifests are available under `releases/download/v<version>/manifest.json`.
 
 The installer is designed to stop the running application before replacing files and preserve settings. Windows CI checks portable startup, installation, upgrade while running and FlClashX isolation before release publication.
 
@@ -92,7 +92,7 @@ The installer is designed to stop the running application before replacing files
 
 ## Components
 
-| Component | Version in 1.5.1 | Source |
+| Component | Version in 1.5.2 | Source |
 | --- | --- | --- |
 | FlClashX (base) | `0.5.12` | [pluralplay/FlClashX](https://github.com/pluralplay/FlClashX) |
 | Mihomo (via FlClashX) | `v1.19.35-z.1` | [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) |

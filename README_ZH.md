@@ -23,7 +23,7 @@ FlClashZ 是 [FlClashX](https://github.com/pluralplay/FlClashX) 的独立分支�
 
 ## 下载
 
-稳定版 [1.5.1](https://github.com/geliopat/FlClashZ/releases/tag/v1.5.1) 已发布。安装版和便携版均已通过构建、启动、安装、运行中升级及与 FlClashX 隔离检查。
+稳定版 [1.5.2](https://github.com/geliopat/FlClashZ/releases/tag/v1.5.2) 已发布。安装版和便携版均已通过构建、启动、安装、运行中升级及与 FlClashX 隔离检查。
 
 | 版本 | 格式 | 下载 |
 | --- | --- | --- |
@@ -81,7 +81,7 @@ flclashz://install-config?url=<URL 编码后的订阅地址>
 
 ## 更新
 
-稳定版标签形如 `v1.5.1`。默认通过 [Latest 签名清单](https://github.com/geliopat/FlClashZ/releases/latest/download/manifest.json) 检查稳定版更新，其中包含版本、文件 URL、SHA-256 及 Ed25519 签名。指定版本的清单位于 `releases/download/v<版本>/manifest.json`。
+稳定版标签形如 `v1.5.2`。默认通过 [Latest 签名清单](https://github.com/geliopat/FlClashZ/releases/latest/download/manifest.json) 检查稳定版更新，其中包含版本、文件 URL、SHA-256 及 Ed25519 签名。指定版本的清单位于 `releases/download/v<版本>/manifest.json`。
 
 安装程序在替换文件前结束正在运行的 FlClashZ，并保留设置。Windows CI 在发布前检查便携版启动、安装、运行中升级以及与 FlClashX 的隔离。
 
@@ -90,7 +90,7 @@ flclashz://install-config?url=<URL 编码后的订阅地址>
 
 ## 组件
 
-| 组件 | 1.5.1 中的版本 | 来源 |
+| 组件 | 1.5.2 中的版本 | 来源 |
 | --- | --- | --- |
 | FlClashX（基础） | `0.5.12` | [pluralplay/FlClashX](https://github.com/pluralplay/FlClashX) |
 | Mihomo（随 FlClashX 集成） | `v1.19.35-z.1` | [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) |
